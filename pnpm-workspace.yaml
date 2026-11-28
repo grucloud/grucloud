@@ -6,6 +6,9 @@ allowBuilds:
   nx: false
   ssh2: false
 blockExoticSubdeps: false
+saveExact: true
+linkWorkspacePackages: true
+preferWorkspacePackages: true
 packages:
   # all packages in direct subdirs of packages/
   - "packages/**/*"
