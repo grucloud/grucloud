@@ -43,7 +43,6 @@ const {
   callProp,
   when,
 } = require("rubico/x");
-const fse = require("fs-extra");
 const os = require("os");
 const { envLoader } = require("./EnvLoader");
 const logger = require("../logger")({ prefix: "CliCommands" });
@@ -65,7 +64,7 @@ const {
 } = require("./displayUtils");
 const { convertError, HookType } = require("../Common");
 const { tos } = require("../tos");
-
+const { dotToSvg, pumlToSvg } = require("./toSvg");
 const DisplayAndThrow =
   ({ name }) =>
   (error) => {
@@ -1216,7 +1215,7 @@ const doGraphLive =
             lives: lives.results,
             options: commandOptions,
           }),
-        (result) => dotToSvg({ commandOptions, programOptions, result }),
+        dotToSvg({ commandOptions, programOptions }),
       ])
     )();
 
@@ -1589,59 +1588,6 @@ const unInit = ({
     DisplayAndThrow({ name: "UnInit" })
   )(infra);
 
-const graphOutputFileName = ({ file, type }) =>
-  pipe([
-    tap(() => {
-      assert(file);
-    }),
-    () => path.parse(file),
-    ({ name, dir }) => path.resolve(dir, `${name}.${type}`),
-  ])();
-
-const dotToSvg = ({
-  result,
-  commandOptions: { dotFile = "diagram.dot", type = "svg" },
-  programOptions: { workingDirectory = process.cwd(), noOpen },
-}) =>
-  pipe([
-    tap(() => {
-      assert(dotFile);
-    }),
-    tap(() => fse.outputFile(path.resolve(workingDirectory, dotFile), result)),
-    tap(() => {
-      //console.log(`dot file written to: ${file}`);
-    }),
-    tap(() => {
-      const output = graphOutputFileName({ file: dotFile, type });
-      const command = `dot -T${type} ${dotFile} -o ${output}`;
-      logger.debug(`dotToSvg '${command}'`);
-
-      const { stdout, stderr, code } = shell.exec(command, {
-        silent: true,
-      });
-      if (code !== 0) {
-        throw {
-          message: `command '${command}' failed`,
-          stdout,
-          stderr,
-          code,
-        };
-      }
-      //console.log(`output saved to: ${output}`);
-    }),
-    unless(
-      () => noOpen,
-      pipe([
-        () => graphOutputFileName({ file: dotFile, type }),
-        (filename) => {
-          shell.exec(`open ${filename}`, {
-            silent: true,
-          });
-        },
-      ])
-    ),
-  ])();
-
 const graphTarget = ({
   infra,
   mapGloblalNameToResource,
@@ -1671,70 +1617,10 @@ const graphTarget = ({
           () => providerGru.buildGraphTarget({ options: commandOptions }),
         ])(),
       // TODO add title from config.projectName
-      (result) => dotToSvg({ commandOptions, programOptions, result }),
+      dotToSvg({ commandOptions, programOptions }),
     ]),
     DisplayAndThrow({ name: "graphTarget" })
   )();
-
-const pumlToSvg =
-  ({
-    commandOptions: { pumlFile, type, plantumlJar },
-    programOptions: { workingDirectory = process.cwd(), noOpen },
-  }) =>
-  (result) =>
-    pipe([
-      tap(() => {
-        assert(result);
-        assert(pumlFile);
-        assert(plantumlJar);
-        assert(type);
-        //logger.debug(`pumlToSvg`);
-      }),
-      () => path.resolve(workingDirectory, pumlFile),
-      (pumlFileFull) =>
-        pipe([
-          tap(() => fse.outputFile(pumlFileFull, result)),
-          tap(() => {
-            console.log(`Resource tree file written to: ${pumlFileFull}`);
-          }),
-          () => `java -jar ${plantumlJar} -t${type} ${pumlFileFull}`,
-          tap((command) => {
-            console.log(`Executing: '${command}'`);
-          }),
-          (command) =>
-            shell.exec(command, {
-              silent: true,
-            }),
-          switchCase([
-            eq(get("code"), 0),
-            pipe([
-              get("stdout"),
-              pipe([
-                (stdout) => {
-                  assert(true);
-                },
-                unless(
-                  () => noOpen,
-                  pipe([
-                    () => graphOutputFileName({ file: pumlFileFull, type }),
-                    (filename) => {
-                      shell.exec(`open ${filename}`, {
-                        silent: true,
-                      });
-                    },
-                  ])
-                ),
-              ]),
-            ]),
-            pipe([
-              get("stderr"),
-              (stderr) => {
-                throw Error(stderr);
-              },
-            ]),
-          ]),
-        ])(),
-    ])();
 
 const graphTree = ({
   mapGloblalNameToResource,
@@ -1934,9 +1820,9 @@ exports.Cli = ({
               () => commandOptions,
               defaultsDeep({
                 title: defaultTitle(programOptions),
-                dotFile: path.resolve(
+                svgFile: path.resolve(
                   programOptions.workingDirectory,
-                  "artifacts/diagram-live.dot"
+                  "artifacts/diagram-live.svg"
                 ),
               }),
             ])(),
@@ -2051,9 +1937,9 @@ exports.Cli = ({
               () => commandOptions,
               defaultsDeep({
                 title: defaultTitle(programOptions),
-                dotFile: path.resolve(
+                svgFile: path.resolve(
                   programOptions.workingDirectory,
-                  "artifacts/diagram-target.dot"
+                  "artifacts/diagram-target.svg"
                 ),
               }),
             ])(),

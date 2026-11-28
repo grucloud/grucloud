@@ -50,14 +50,14 @@ const optionFileResourceTree = [
 ];
 
 const optionDotFileTarget = [
-  "--dot-file <dotFile>",
-  "output 'dot' file name for the target diagam",
-  "artifacts/diagram-target.dot",
+  "--svg-file <svgFile>",
+  "output filename for the target diagam",
+  "artifacts/diagram-target.svg",
 ];
 const optionDotFileLive = [
-  "--dot-file <dotFile>",
-  "output 'dot' file name for the live diagram",
-  "artifacts/diagram-live.dot",
+  "--svg-file <svgFile>",
+  "output filename for the live diagram",
+  "artifacts/diagram-live.svg",
 ];
 
 const handleError = (error) => {
@@ -290,14 +290,11 @@ exports.createProgram = () => {
 
   program
     .command("graph")
-    .description(
-      "Output the target resources in a dot file and a graphical format such as SVG"
-    )
+    .description("Output the target resources in SVG")
     .alias("gt")
     .alias("g")
     .option(...optionDotFileTarget)
     .option("--title <value>", "diagram title", defautTitle)
-    .option("-t, --type <type>", "file type: png, svg", "svg")
     .option(...optionFilteredByProvider)
     .action(runCommand({ commandName: "graphTarget", program }));
 
@@ -307,7 +304,6 @@ exports.createProgram = () => {
     .alias("t")
     .option(...optionFileResourceTree)
     .option("--title <value>", "title", defautTitle)
-    .option("-t, --type <type>", "file type: png, svg", "svg")
     .option("-f, --full", "display resources name")
     .option(
       "-j, --plantumlJar <type>",
