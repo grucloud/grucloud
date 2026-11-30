@@ -3,7 +3,6 @@ const path = require("path");
 const { Command } = require("commander");
 const { pipe, tryCatch, tap } = require("rubico");
 const { last } = require("rubico/x");
-const os = require("os");
 const pkg = require("../package.json");
 const { Cli } = require("./cliCommands");
 const { createInfra } = require("./infra");
@@ -44,9 +43,9 @@ const optionExcludesByTypes = [
 ];
 
 const optionFileResourceTree = [
-  "--pumlFile <file>",
-  "plantuml output file name",
-  "artifacts/resources-mindmap.puml",
+  "--svg-file <svgFile>",
+  "output filename for the resource mind map",
+  "artifacts/resources-mindmap.svg",
 ];
 
 const optionDotFileTarget = [
@@ -305,11 +304,6 @@ exports.createProgram = () => {
     .option(...optionFileResourceTree)
     .option("--title <value>", "title", defautTitle)
     .option("-f, --full", "display resources name")
-    .option(
-      "-j, --plantumlJar <type>",
-      "plantuml.jar location",
-      path.resolve(os.homedir(), "Downloads", "plantuml.jar")
-    )
     .option(...optionFilteredByProvider)
     .action(runCommand({ commandName: "graphTree", program }));
 

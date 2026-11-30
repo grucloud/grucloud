@@ -28,6 +28,7 @@
   },
   "dependencies": {
     "@aws-sdk/client-s3": "3.332.0",
+    "@grucloud/mindmap": "0.4.0",
     "@knowvah/dot-engine": "2.13.1",
     "axios": "1.6.2",
     "change-case": "5.4.4",

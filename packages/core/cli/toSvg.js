@@ -3,22 +3,12 @@ const path = require("path");
 const shell = require("shelljs");
 const fse = require("fs-extra");
 
-const { pipe, switchCase, tap, get, eq } = require("rubico");
+const { pipe, tap } = require("rubico");
 const { unless } = require("rubico/x");
+const { render } = require("@grucloud/mindmap");
 process.env.GV_FONT_QUIET = "1";
 const { renderSvg } = require("@knowvah/dot-engine");
 const logger = require("../logger")({ prefix: "dot2Svg" });
-
-const graphOutputFileName =
-  (type = "svg") =>
-  (file) =>
-    pipe([
-      tap(() => {
-        assert(file);
-      }),
-      () => path.parse(file),
-      ({ name, dir }) => path.resolve(dir, `${name}.${type}`),
-    ])();
 
 exports.dotToSvg = ({
   commandOptions: { svgFile = "diagram.svg" },
@@ -51,62 +41,32 @@ exports.dotToSvg = ({
     ),
   ]);
 
-exports.pumlToSvg =
+exports.mindmapToSvg =
   ({
-    commandOptions: { pumlFile, type, plantumlJar },
-    programOptions: { workingDirectory = process.cwd(), noOpen },
+    commandOptions: { svgFile = "resources-mindmap.svg" },
+    programOptions: { workingDirectory = process.cwd(), noOpen = false },
   }) =>
-  (result) =>
+  (puml) =>
     pipe([
       tap(() => {
-        assert(result);
-        assert(pumlFile);
-        assert(plantumlJar);
-        assert(type);
-        //logger.debug(`pumlToSvg`);
+        assert(puml);
       }),
-      () => path.resolve(workingDirectory, pumlFile),
-      (pumlFileFull) =>
+      () => path.resolve(workingDirectory, svgFile),
+      (svgFileFull) =>
         pipe([
-          tap(() => fse.outputFile(pumlFileFull, result)),
+          () => puml,
+          render(),
+          (svg) => fse.outputFile(svgFileFull, svg),
+          unless(
+            () => noOpen,
+            () => {
+              shell.exec(`open ${svgFileFull}`, {
+                silent: true,
+              });
+            }
+          ),
           tap(() => {
-            console.log(`Resource tree file written to: ${pumlFileFull}`);
+            console.log(`Resource tree written to: ${svgFileFull}`);
           }),
-          () => `java -jar ${plantumlJar} -t${type} ${pumlFileFull}`,
-          tap((command) => {
-            console.log(`Executing: '${command}'`);
-          }),
-          (command) =>
-            shell.exec(command, {
-              silent: true,
-            }),
-          switchCase([
-            eq(get("code"), 0),
-            pipe([
-              get("stdout"),
-              pipe([
-                (stdout) => {
-                  assert(true);
-                },
-                unless(
-                  () => noOpen,
-                  pipe([
-                    () => graphOutputFileName({ file: pumlFileFull, type }),
-                    (filename) => {
-                      shell.exec(`open ${filename}`, {
-                        silent: true,
-                      });
-                    },
-                  ])
-                ),
-              ]),
-            ]),
-            pipe([
-              get("stderr"),
-              (stderr) => {
-                throw Error(stderr);
-              },
-            ]),
-          ]),
         ])(),
     ])();

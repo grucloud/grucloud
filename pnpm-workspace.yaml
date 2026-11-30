@@ -24,3 +24,5 @@ packages:
   - "!examples/aws/StepFunctions/lambda-sfn/sam-app-LambdaProxy*"
   - "!packages/providers/azure/az-spec-api-gen"
   - "!packages/providers/openstack"
+minimumReleaseAgeExclude:
+  - "@grucloud/mindmap@0.4.0"

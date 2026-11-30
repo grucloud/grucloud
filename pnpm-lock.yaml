@@ -11649,6 +11649,9 @@ importers:
       '@aws-sdk/client-s3':
         specifier: 3.332.0
         version: 3.332.0
+      '@grucloud/mindmap':
+        specifier: 0.4.0
+        version: 0.4.0
       '@knowvah/dot-engine':
         specifier: 2.13.1
         version: 2.13.1
@@ -14960,6 +14963,11 @@ packages:
 
   '@grucloud/core@1.39.0':
     resolution: {integrity: sha512-6ofDnGM1XHJTya800M7jGqT4+phNIoOh3odGZ1eV3sCCog8QNpP5dHJUUxqelmNuL89k38rhVTnbb1Lc9M8vvQ==}
+    hasBin: true
+
+  '@grucloud/mindmap@0.4.0':
+    resolution: {integrity: sha512-jYdpMdMRNmL6HAYFqCyFkWG78kww3/iUn9EDdtLhP0ep1YlK4UG4tF9cRAOirnN0Bf5KHfGfxhHWP6csUR65sg==}
+    engines: {node: '>=22.12'}
     hasBin: true
 
   '@grucloud/provider-mock@1.10.22':
@@ -27940,6 +27948,8 @@ snapshots:
       winston: 3.19.0
     transitivePeerDependencies:
       - debug
+
+  '@grucloud/mindmap@0.4.0': {}
 
   '@grucloud/provider-mock@1.10.22(debug@4.4.3(supports-color@8.1.1))':
     dependencies:

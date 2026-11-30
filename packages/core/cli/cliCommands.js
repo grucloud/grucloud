@@ -43,7 +43,6 @@ const {
   callProp,
   when,
 } = require("rubico/x");
-const os = require("os");
 const { envLoader } = require("./EnvLoader");
 const logger = require("../logger")({ prefix: "CliCommands" });
 const YAML = require("./json2yaml");
@@ -64,7 +63,7 @@ const {
 } = require("./displayUtils");
 const { convertError, HookType } = require("../Common");
 const { tos } = require("../tos");
-const { dotToSvg, pumlToSvg } = require("./toSvg");
+const { dotToSvg, mindmapToSvg } = require("./toSvg");
 const DisplayAndThrow =
   ({ name }) =>
   (error) => {
@@ -1651,7 +1650,7 @@ const graphTree = ({
         assert(true);
       }),
       // TODO add title from config.projectName
-      pumlToSvg({ commandOptions, programOptions }),
+      mindmapToSvg({ commandOptions, programOptions }),
     ]),
     DisplayAndThrow({ name: "tree" })
   )();
@@ -1907,14 +1906,8 @@ exports.Cli = ({
             commandOptions: pipe([
               () => commandOptions,
               defaultsDeep({
-                pumlFile: "artifacts/resources-mindmap.puml",
-                type: "svg",
+                svgFile: "artifacts/resources-mindmap.svg",
                 title: defaultTitle(programOptions),
-                plantumlJar: path.resolve(
-                  os.homedir(),
-                  "Downloads",
-                  "plantuml.jar"
-                ),
               }),
             ])(),
           }),
