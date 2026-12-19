@@ -12624,8 +12624,8 @@ importers:
         specifier: 7.2.1
         version: 7.2.1
       mocha:
-        specifier: 10.2.0
-        version: 10.2.0
+        specifier: 12.0.3
+        version: 12.0.3
 
   packages/providers/azure:
     dependencies:
@@ -12661,8 +12661,8 @@ importers:
         specifier: 7.2.1
         version: 7.2.1
       mocha:
-        specifier: 10.2.0
-        version: 10.2.0
+        specifier: 12.0.3
+        version: 12.0.3
 
   packages/providers/google:
     dependencies:
@@ -12701,8 +12701,8 @@ importers:
         version: 4.0.1
     devDependencies:
       mocha:
-        specifier: 10.2.0
-        version: 10.2.0
+        specifier: 12.0.3
+        version: 12.0.3
 
   packages/providers/google/google-spec-api-gen:
     dependencies:
@@ -12720,14 +12720,14 @@ importers:
         version: 1.9.6
     devDependencies:
       mocha:
-        specifier: 10.2.0
-        version: 10.2.0
+        specifier: 12.0.3
+        version: 12.0.3
       mocha-junit-reporter:
         specifier: 2.2.0
-        version: 2.2.0(mocha@10.2.0)(supports-color@8.1.1)
+        version: 2.2.0(mocha@12.0.3)(supports-color@8.1.1)
       mochawesome:
-        specifier: 7.1.3
-        version: 7.1.3(mocha@10.2.0)
+        specifier: 8.1.1
+        version: 8.1.1(mocha@12.0.3)
       nyc:
         specifier: 15.1.0
         version: 15.1.0(supports-color@8.1.1)
@@ -12757,8 +12757,8 @@ importers:
         version: 4.0.1
     devDependencies:
       mocha:
-        specifier: 10.2.0
-        version: 10.2.0
+        specifier: 12.0.3
+        version: 12.0.3
       nyc:
         specifier: 15.1.0
         version: 15.1.0(supports-color@8.1.1)
@@ -13344,8 +13344,8 @@ importers:
         version: 0.5.1
     devDependencies:
       mocha:
-        specifier: 10.2.0
-        version: 10.2.0
+        specifier: 12.0.3
+        version: 12.0.3
 
   packages/tools/gc_ci_runner:
     dependencies:
@@ -13390,8 +13390,8 @@ importers:
         version: 3.8.2
     devDependencies:
       mocha:
-        specifier: 10.2.0
-        version: 10.2.0
+        specifier: 12.0.3
+        version: 12.0.3
 
   packages/tools/mockServer:
     dependencies:
@@ -13427,11 +13427,11 @@ importers:
         version: 3.8.2
     devDependencies:
       mocha:
-        specifier: 10.2.0
-        version: 10.2.0
+        specifier: 12.0.3
+        version: 12.0.3
       mocha-junit-reporter:
         specifier: 2.2.0
-        version: 2.2.0(mocha@10.2.0)(supports-color@5.5.0)
+        version: 2.2.0(mocha@12.0.3)(supports-color@5.5.0)
 
   packages/tools/test-runner:
     dependencies:
@@ -13452,11 +13452,11 @@ importers:
         version: 3.8.2
     devDependencies:
       mocha:
-        specifier: 10.2.0
-        version: 10.2.0
+        specifier: 12.0.3
+        version: 12.0.3
       mocha-junit-reporter:
         specifier: 2.2.0
-        version: 2.2.0(mocha@10.2.0)(supports-color@8.1.1)
+        version: 2.2.0(mocha@12.0.3)(supports-color@8.1.1)
 
 packages:
 
@@ -17610,9 +17610,6 @@ packages:
   lodash.isboolean@3.0.3:
     resolution: {integrity: sha512-Bz5mupy2SVbPHURB98VAcw+aHh4vRV5IPNhILUCsOzRmsTmSQ17jIuqopAentWoehktxGd9e/hbIXq980/1QJg==}
 
-  lodash.isempty@4.4.0:
-    resolution: {integrity: sha512-oKMuF3xEeqDltrGMfDxAPGIVMSSRv8tbRSODbrs4KGsRRLEhrW8N8Rd4DRgB2+621hY8A8XwwrTVhXWpxFvMzg==}
-
   lodash.isfunction@3.0.9:
     resolution: {integrity: sha512-AirXNj15uRIMMPihnkInB4i3NHeb4iBtNg9WRWuK2o31S+ePwwNmDPaTL3o7dTJ+VXNZim7rFs4rxN4YU1oUJw==}
 
@@ -17621,9 +17618,6 @@ packages:
 
   lodash.isnumber@3.0.3:
     resolution: {integrity: sha512-QYqzpfwO3/CWf3XP+Z+tkQsfaLL/EnUlXWVkIk5FUPc4sBdTehEqZONuyRt2P67PXAk+NXmTBcc97zw9t1FQrw==}
-
-  lodash.isobject@3.0.2:
-    resolution: {integrity: sha512-3/Qptq2vr7WeJbB4KHUSKlq8Pl7ASXi3UG6CMbBm8WRtXi8+GHm7mKaU3urfpSEzWe2wCIChs6/sdocUsTKJiA==}
 
   lodash.isplainobject@4.0.6:
     resolution: {integrity: sha512-oSXzaWypCMHkPC3NvBEaPHf0KsA5mvPrOPgQWDsbg8n7orZ290M0BmC/jgRZ4vcJ6DTAhjrsSYgdsW/F+MFOBA==}
@@ -17939,10 +17933,11 @@ packages:
     resolution: {integrity: sha512-iB6iyOUMyMr8XOUYTNfrqYuZQLZka3K/Gr2GPc6CHPe7t2ZhxxfcoVkpMLOtyDKnWbY1zgu1/7VNRsigrvKnOQ==}
     hasBin: true
 
-  mochawesome@7.1.3:
-    resolution: {integrity: sha512-Vkb3jR5GZ1cXohMQQ73H3cZz7RoxGjjUo0G5hu0jLaW+0FdUxUwg3Cj29bqQdh0rFcnyV06pWmqmi5eBPnEuNQ==}
+  mochawesome@8.1.1:
+    resolution: {integrity: sha512-4CXdjYoxqO3RMAAZfP8kwNTQqYaYdTHfLM2WLrLYncDei8yScXnjJhKG5CkAcH+VCXY5Wkvk9XVTCROH2vk8Fw==}
+    engines: {node: '>=18'}
     peerDependencies:
-      mocha: '>=7'
+      mocha: '>=8'
 
   mri@1.2.0:
     resolution: {integrity: sha512-tzzskb3bG8LvYGFF/mDTpq3jpI6Q9wc3LEmBaghu+DdCssd1FakN7Bc0hVNmEyGq1bq3RgfkCb3cmQLpNPOroA==}
@@ -30886,15 +30881,11 @@ snapshots:
 
   lodash.isboolean@3.0.3: {}
 
-  lodash.isempty@4.4.0: {}
-
   lodash.isfunction@3.0.9: {}
 
   lodash.isinteger@4.0.4: {}
 
   lodash.isnumber@3.0.3: {}
-
-  lodash.isobject@3.0.2: {}
 
   lodash.isplainobject@4.0.6: {}
 
@@ -31365,9 +31356,9 @@ snapshots:
     dependencies:
       obliterator: 1.6.1
 
-  mocha-junit-reporter@2.2.0(mocha@10.2.0)(supports-color@5.5.0):
+  mocha-junit-reporter@2.2.0(mocha@10.2.0)(supports-color@8.1.1):
     dependencies:
-      debug: 4.4.3(supports-color@5.5.0)
+      debug: 4.4.3(supports-color@8.1.1)
       md5: 2.3.0
       mkdirp: 1.0.4
       mocha: 10.2.0
@@ -31376,12 +31367,12 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  mocha-junit-reporter@2.2.0(mocha@10.2.0)(supports-color@8.1.1):
+  mocha-junit-reporter@2.2.0(mocha@12.0.3)(supports-color@5.5.0):
     dependencies:
-      debug: 4.4.3(supports-color@8.1.1)
+      debug: 4.4.3(supports-color@5.5.0)
       md5: 2.3.0
       mkdirp: 1.0.4
-      mocha: 10.2.0
+      mocha: 12.0.3
       strip-ansi: 6.0.1
       xml: 1.0.1
     transitivePeerDependencies:
@@ -31455,19 +31446,12 @@ snapshots:
       tcomb-validation: 3.4.1
       yargs: 17.7.3
 
-  mochawesome@7.1.3(mocha@10.2.0):
+  mochawesome@8.1.1(mocha@12.0.3):
     dependencies:
-      chalk: 4.1.2
       diff: 5.2.2
       json-stringify-safe: 5.0.1
-      lodash.isempty: 4.4.0
-      lodash.isfunction: 3.0.9
-      lodash.isobject: 3.0.2
-      lodash.isstring: 4.0.1
-      mocha: 10.2.0
+      mocha: 12.0.3
       mochawesome-report-generator: 6.3.2
-      strip-ansi: 6.0.1
-      uuid: 8.3.2
 
   mri@1.2.0: {}
 
