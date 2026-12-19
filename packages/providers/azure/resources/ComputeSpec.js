@@ -1,4 +1,5 @@
-const assert = require("assert");
+import assert from "node:assert";
+import rubico from "rubico";
 const {
   pipe,
   eq,
@@ -13,7 +14,8 @@ const {
   not,
   and,
   switchCase,
-} = require("rubico");
+} = rubico;
+import rubicoX from "rubico/x/index.js";
 const {
   defaultsDeep,
   pluck,
@@ -25,18 +27,18 @@ const {
   unless,
   flatten,
   callProp,
-} = require("rubico/x");
-const fs = require("fs").promises;
-const path = require("path");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { omitIfEmpty, replaceWithName } = require("@grucloud/core/Common");
+} = rubicoX;
+import fs from "node:fs/promises";
+import path from "node:path";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { omitIfEmpty, replaceWithName } from "@grucloud/core/Common.js";
 
-const {
+import {
   findDependenciesResourceGroup,
   findDependenciesUserAssignedIdentity,
   configDefaultGeneric,
   assignDependenciesId,
-} = require("../AzureCommon");
+} from "../AzureCommon.js";
 
 const group = "Compute";
 
@@ -415,7 +417,7 @@ const VirtualMachineDependencySshPublicKey = ({
   ])(),
 });
 
-exports.fnSpecs = ({ config }) =>
+export const fnSpecs = ({ config }) =>
   pipe([
     () => [
       {

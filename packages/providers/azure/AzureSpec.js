@@ -1,4 +1,5 @@
-const assert = require("assert");
+import assert from "node:assert";
+import rubico from "rubico";
 const {
   pipe,
   map,
@@ -16,8 +17,9 @@ const {
   fork,
   switchCase,
   any,
-} = require("rubico");
+} = rubico;
 
+import rubicoX from "rubico/x/index.js";
 const {
   pluck,
   includes,
@@ -32,37 +34,40 @@ const {
   append,
   isEmpty,
   identity,
-} = require("rubico/x");
+} = rubicoX;
 
-const {
+import {
   compare,
   omitIfEmpty,
   replaceWithName,
-} = require("@grucloud/core/Common");
-const { deepPick } = require("@grucloud/core/utils/deepPick");
-const { deepDefaults } = require("@grucloud/core/utils/deepDefault");
+} from "@grucloud/core/Common.js";
+import { deepPick } from "@grucloud/core/utils/deepPick.js";
+import { deepDefaults } from "@grucloud/core/utils/deepDefault.js";
 
-const AppSpec = require("./resources/AppSpec");
-const AuthorizationSpec = require("./resources/AuthorizationSpec");
-const ContainerServiceSpec = require("./resources/ContainerServiceSpec");
-const ComputeSpec = require("./resources/ComputeSpec");
+import * as AppSpec from "./resources/AppSpec.js";
+import * as AuthorizationSpec from "./resources/AuthorizationSpec.js";
+import * as ContainerServiceSpec from "./resources/ContainerServiceSpec.js";
+import * as ComputeSpec from "./resources/ComputeSpec.js";
 
-const DBForPortgreSQLSpec = require("./resources/DBForPostgreSQLSpec");
-const DocumentDBSpec = require("./resources/DocumentDBSpec");
-const KeyVaultSpec = require("./resources/KeyVaultSpec");
-const NetworkSpec = require("./resources/NetworkSpec");
-const OperationalInsightsSpec = require("./resources/OperationalInsightsSpec");
-const ResourceManagementSpec = require("./resources/ResourcesSpec");
+import * as DBForPortgreSQLSpec from "./resources/DBForPostgreSQLSpec.js";
+import * as DocumentDBSpec from "./resources/DocumentDBSpec.js";
+import * as KeyVaultSpec from "./resources/KeyVaultSpec.js";
+import * as NetworkSpec from "./resources/NetworkSpec.js";
+import * as OperationalInsightsSpec from "./resources/OperationalInsightsSpec.js";
+import * as ResourceManagementSpec from "./resources/ResourcesSpec.js";
 
-const StorageSpec = require("./resources/StorageSpec");
-const WebSpec = require("./resources/WebSpec");
+import * as StorageSpec from "./resources/StorageSpec.js";
+import * as WebSpec from "./resources/WebSpec.js";
 
-const AzTag = require("./AzTag");
+import * as AzTag from "./AzTag.js";
 
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
 const Schema = require("./schema/AzureSchema.json");
 
-const { AzClient } = require("./AzClient");
-const { isSubstituable } = require("./AzureCommon");
+import { AzClient } from "./AzClient.js";
+import { isSubstituable } from "./AzureCommon.js";
 
 const createSpecsOveride = (config) =>
   pipe([
@@ -86,7 +91,7 @@ const createSpecsOveride = (config) =>
     }),
   ])();
 
-exports.createSpecsOveride = createSpecsOveride;
+export { createSpecsOveride };
 
 const removeBracket = callProp("replace", "[]", "");
 const hasBracket = includes("[]");
@@ -394,7 +399,7 @@ const findByGroupAndType = ({ group, type }) =>
     }),
     find(and([eq(get("group"), group), eq(get("type"), type)])),
   ]);
-exports.findByGroupAndType = findByGroupAndType;
+export { findByGroupAndType };
 
 const mergeSpec = ({ specsGen, specsOveride }) =>
   pipe([
@@ -418,9 +423,9 @@ const mergeSpec = ({ specsGen, specsOveride }) =>
     }),
   ])();
 
-exports.mergeSpec = mergeSpec;
+export { mergeSpec };
 
-exports.fnSpecs = (config) =>
+export const fnSpecs = (config) =>
   pipe([
     assign({
       specsOveride: () => createSpecsOveride(config),

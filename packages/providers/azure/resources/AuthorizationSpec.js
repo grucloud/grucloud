@@ -1,4 +1,5 @@
-const assert = require("assert");
+import assert from "node:assert";
+import rubico from "rubico";
 const {
   pipe,
   not,
@@ -14,18 +15,12 @@ const {
   and,
   filter,
   any,
-} = require("rubico");
-const {
-  includes,
-  defaultsDeep,
-  pluck,
-  flatten,
-  find,
-  when,
-  callProp,
-} = require("rubico/x");
+} = rubico;
+import rubicoX from "rubico/x/index.js";
+const { includes, defaultsDeep, pluck, flatten, find, when, callProp } =
+  rubicoX;
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const group = "Authorization";
 
@@ -81,7 +76,7 @@ const roleAssignmentManagedByOther = ({ lives, config }) =>
     }),
   ]);
 
-exports.fnSpecs = ({ config }) =>
+export const fnSpecs = ({ config }) =>
   pipe([
     () => [
       {

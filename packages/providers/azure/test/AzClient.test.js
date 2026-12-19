@@ -1,7 +1,8 @@
-const assert = require("assert");
-const { pipe, tap, get, tryCatch } = require("rubico");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, tryCatch } = rubico;
 
-const { pathCreate } = require("../AzClient");
+import { pathCreate } from "../AzClient.js";
 
 assert(process.env.AZURE_SUBSCRIPTION_ID);
 

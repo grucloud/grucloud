@@ -1,33 +1,25 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  eq,
-  and,
-  map,
-  fork,
-  filter,
-  assign,
-} = require("rubico");
-const { find, callProp, when, includes } = require("rubico/x");
-const path = require("path");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, eq, and, map, fork, filter, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { find, callProp, when, includes } = rubicoX;
+import path from "node:path";
 
-const {
+import {
   readModel,
   generatorMain,
   createWritersSpec,
   filterModel,
-} = require("@grucloud/core/generatorUtils");
-const { configTpl } = require("./configTpl");
+} from "@grucloud/core/generatorUtils.js";
+import { configTpl } from "./configTpl.js";
 
-const {
+import {
   getStorageAccountName,
   createContainerClient,
   getContainerName,
   getBlobName,
   readStreamToLocalFileWithLogs,
-} = require("./resources/StorageUtils");
+} from "./resources/StorageUtils.js";
 
 const downloadBlobs = ({ lives, commandOptions, programOptions }) =>
   pipe([
@@ -130,7 +122,7 @@ const azFilterModel = ({ providerConfig }) =>
     }),
   ]);
 
-exports.generateCode = ({
+export const generateCode = ({
   specs,
   providers,
   providerName,

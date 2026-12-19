@@ -1,13 +1,15 @@
-const assert = require("assert");
-const { pipe, eq, get, tap, map, or } = require("rubico");
-const { defaultsDeep, callProp, last, identity } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, eq, get, tap, map, or } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, callProp, last, identity } = rubicoX;
 
 const group = "DocumentDB";
 
 const SqlResourceSqlRoleDefinitionManagedByOther = () =>
   eq(get("properties.type"), "BuiltInRole");
 
-exports.fnSpecs = ({ config }) =>
+export const fnSpecs = ({ config }) =>
   pipe([
     () => [
       {

@@ -1,27 +1,11 @@
-const assert = require("assert");
-const {
-  pipe,
-  eq,
-  or,
-  get,
-  not,
-  and,
-  tap,
-  flatMap,
-  filter,
-  reduce,
-} = require("rubico");
-const {
-  includes,
-  callProp,
-  append,
-  unless,
-  isEmpty,
-  find,
-  defaultsDeep,
-} = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, eq, or, get, not, and, tap, flatMap, filter, reduce } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { includes, callProp, append, unless, isEmpty, find, defaultsDeep } =
+  rubicoX;
 
-exports.isKeyExcluded = ({ key }) =>
+export const isKeyExcluded = ({ key }) =>
   pipe([
     tap(() => {
       assert(key);
@@ -33,9 +17,9 @@ exports.isKeyExcluded = ({ key }) =>
 const isSecret = (key) =>
   or([() => key.match(new RegExp("password$", "gi")), get("x-ms-secret")]);
 
-exports.isSecret = isSecret;
+export { isSecret };
 
-exports.resolveSwaggerObject = ({ allOf = [], ...other }) =>
+export const resolveSwaggerObject = ({ allOf = [], ...other }) =>
   pipe([
     () => allOf,
     tap((params) => {
@@ -47,7 +31,7 @@ exports.resolveSwaggerObject = ({ allOf = [], ...other }) =>
     }),
   ])();
 
-exports.getAllProperties = ({ allOf = [], properties = {} }) =>
+export const getAllProperties = ({ allOf = [], properties = {} }) =>
   pipe([
     () => allOf,
     tap((params) => {
@@ -60,14 +44,14 @@ exports.getAllProperties = ({ allOf = [], properties = {} }) =>
     }),
   ])();
 
-exports.isSwaggerObject = pipe([
+export const isSwaggerObject = pipe([
   tap((params) => {
     assert(true);
   }),
   or([get("properties"), get("allOf"), get("additionalProperties")]),
 ]);
 
-exports.isPreviousProperties = ({ parentPath, key }) =>
+export const isPreviousProperties = ({ parentPath, key }) =>
   pipe([
     tap((params) => {
       //console.log("isPreviousProperties", key, parentPath);
@@ -80,7 +64,7 @@ exports.isPreviousProperties = ({ parentPath, key }) =>
     ]),
   ]);
 
-exports.isOmit = ({ key, obj }) =>
+export const isOmit = ({ key, obj }) =>
   pipe([
     tap((params) => {
       assert(key);
@@ -106,7 +90,7 @@ exports.isOmit = ({ key, obj }) =>
     ]),
   ]);
 
-exports.findTypesByDiscriminator =
+export const findTypesByDiscriminator =
   ({ swagger }) =>
   (typedef) =>
     pipe([
@@ -127,7 +111,7 @@ exports.findTypesByDiscriminator =
       ),
     ])();
 
-exports.buildParentPath = (key) =>
+export const buildParentPath = (key) =>
   pipe([
     unless(() => isEmpty(key), append(key)),
     tap((params) => {

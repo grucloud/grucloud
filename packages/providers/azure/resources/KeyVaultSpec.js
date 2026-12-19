@@ -1,33 +1,18 @@
-const assert = require("assert");
-const {
-  pipe,
-  assign,
-  tryCatch,
-  get,
-  tap,
-  map,
-  pick,
-  omit,
-  eq,
-} = require("rubico");
-const {
-  defaultsDeep,
-  pluck,
-  callProp,
-  when,
-  isEmpty,
-  find,
-} = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, assign, tryCatch, get, tap, map, pick, omit, eq } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, pluck, callProp, when, isEmpty, find } = rubicoX;
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildGetId } from "@grucloud/core/Common.js";
 
-const {
+import {
   findDependenciesResourceGroup,
   configDefaultGeneric,
   createAxiosAzure,
   AZURE_KEYVAULT_AUDIENCE,
-  buildGetId,
-} = require("../AzureCommon");
+} from "../AzureCommon.js";
 
 const group = "KeyVault";
 
@@ -148,7 +133,7 @@ const assignObjectId =
         ])(),
     ])();
 
-exports.fnSpecs = ({ config }) =>
+export const fnSpecs = ({ config }) =>
   pipe([
     () => [
       {

@@ -1,4 +1,5 @@
-const assert = require("assert");
+import assert from "node:assert";
+import rubico from "rubico";
 const {
   pipe,
   tap,
@@ -16,7 +17,8 @@ const {
   pick,
   reduce,
   gte,
-} = require("rubico");
+} = rubico;
+import rubicoX from "rubico/x/index.js";
 const {
   prepend,
   when,
@@ -35,34 +37,34 @@ const {
   findIndex,
   identity,
   uniq,
-} = require("rubico/x");
+} = rubicoX;
 
-const path = require("path");
-const fs = require("fs").promises;
-const { camelCase, snakeCase, pascalCase } = require("change-case");
-const pluralize = require("pluralize");
-const SwaggerParser = require("@apidevtools/swagger-parser");
+import path from "node:path";
+import fs from "node:fs/promises";
+import { camelCase, snakeCase, pascalCase } from "change-case";
+import pluralize from "pluralize";
+import SwaggerParser from "@apidevtools/swagger-parser";
 
-const { omitIfEmpty } = require("@grucloud/core/Common");
-const { isSubstituable } = require("../AzureCommon");
-const { writeDoc } = require("./AzureDoc");
-const { ResourcesExcludes } = require("../AzureResourcesExcludes");
-const {
+import { omitIfEmpty } from "@grucloud/core/Common.js";
+import { isSubstituable } from "../AzureCommon.js";
+import { writeDoc } from "./AzureDoc.js";
+import { ResourcesExcludes } from "../AzureResourcesExcludes.js";
+import {
   buildPickPropertiesObject,
   buildPickProperties,
-} = require("./buildPickProperties");
-const { buildOmitPropertiesObject } = require("./buildOmitProperties");
-const { buildDefaultPropertiesObject } = require("./buildDefaultProperties");
-const {
+} from "./buildPickProperties.js";
+import { buildOmitPropertiesObject } from "./buildOmitProperties.js";
+import { buildDefaultPropertiesObject } from "./buildDefaultProperties.js";
+import {
   buildDependenciesFromBodyObject,
   PreDefinedDependenciesMap,
-} = require("./buildDependenciesFromBody");
+} from "./buildDependenciesFromBody.js";
 
-const {
+import {
   isSecret,
   isPreviousProperties,
   isOmit,
-} = require("./AzureRestApiCommon");
+} from "./AzureRestApiCommon.js";
 
 const OpertionIdReplaceMap = {
   Servers_Get: "FlexibleServers_Get",
@@ -443,7 +445,7 @@ const processSwagger = (filename) =>
     }),
   ])();
 
-exports.processSwagger = processSwagger;
+export { processSwagger };
 
 const walkDir = () => (dir) =>
   pipe([
@@ -823,7 +825,7 @@ const findDependenciesFromResources = ({
             () => resources,
             filter(not(eq(get("type"), type))),
             (resources) => {
-              for (fn of [
+              for (const fn of [
                 findDependenciesSameGroupStrict,
                 findDependenciesDepMatchesResource,
                 findDependenciesSameGroup,
@@ -1344,4 +1346,4 @@ const processSwaggerFiles = ({
     }),
   ])();
 
-exports.processSwaggerFiles = processSwaggerFiles;
+export { processSwaggerFiles };

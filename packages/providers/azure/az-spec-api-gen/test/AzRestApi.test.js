@@ -1,11 +1,12 @@
-const assert = require("assert");
-const path = require("path");
+import assert from "node:assert";
+import path from "node:path";
 
-const { pipe, tap, get, eq, tryCatch } = require("rubico");
+import rubico from "rubico";
+const { pipe, tap, get, eq, tryCatch } = rubico;
 
-const { SpecGroupDirs } = require("../../AzureSpecDirs");
+import { SpecGroupDirs } from "../../AzureSpecDirs.js";
 
-const { processSwaggerFiles, processSwagger } = require("../AzureRestApi");
+import { processSwaggerFiles, processSwagger } from "../AzureRestApi.js";
 
 //const specDir = "node_modules/azure-rest-api-specs/specification/";
 const specDir = "../../../../../azure-rest-api-specs/specification/";

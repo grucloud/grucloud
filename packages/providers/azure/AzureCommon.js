@@ -1,4 +1,5 @@
-const assert = require("assert");
+import assert from "node:assert";
+import rubico from "rubico";
 const {
   pipe,
   tap,
@@ -14,7 +15,8 @@ const {
   not,
   flatMap,
   or,
-} = require("rubico");
+} = rubico;
+import rubicoX from "rubico/x/index.js";
 const {
   isFunction,
   find,
@@ -28,19 +30,19 @@ const {
   values,
   includes,
   identity,
-} = require("rubico/x");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildGetId } = require("@grucloud/core/Common");
+} = rubicoX;
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildGetId } from "@grucloud/core/Common.js";
 
-const AxiosMaker = require("@grucloud/core/AxiosMaker");
+import AxiosMaker from "@grucloud/core/AxiosMaker.js";
 
-exports.AZURE_MANAGEMENT_BASE_URL = "https://management.azure.com";
-exports.AZURE_GRAPH_BASE_URL = "https://graph.microsoft.com";
+export const AZURE_MANAGEMENT_BASE_URL = "https://management.azure.com";
+export const AZURE_GRAPH_BASE_URL = "https://graph.microsoft.com";
 
-exports.AZURE_KEYVAULT_AUDIENCE = "https://vault.azure.net";
-exports.AZURE_STORAGE_AUDIENCE = "https://storage.azure.com/";
+export const AZURE_KEYVAULT_AUDIENCE = "https://vault.azure.net";
+export const AZURE_STORAGE_AUDIENCE = "https://storage.azure.com/";
 
-exports.createAxiosAzure = ({ baseURL, bearerToken }) =>
+export const createAxiosAzure = ({ baseURL, bearerToken }) =>
   pipe([
     tap(() => {
       assert(baseURL);
@@ -55,16 +57,16 @@ exports.createAxiosAzure = ({ baseURL, bearerToken }) =>
       }),
   ])();
 
-exports.shortName = pipe([
+export const shortName = pipe([
   callProp("split", "::"),
   last,
   //TODO
   //callProp("toLowerCase"),
 ]);
 
-exports.isSubstituable = callProp("startsWith", "{");
+export const isSubstituable = callProp("startsWith", "{");
 
-exports.replaceSubscription = ({ providerConfig }) =>
+export const replaceSubscription = ({ providerConfig }) =>
   pipe([
     tap((params) => {
       assert(true);
@@ -112,7 +114,7 @@ const findResourceById =
       ),
     ])();
 
-exports.assignDependenciesId = ({
+export const assignDependenciesId = ({
   group,
   type,
   lives,
@@ -162,9 +164,9 @@ const buildTags = ({ managedByKey, managedByValue, stageTagKey, stage }) => ({
   [managedByKey]: managedByValue,
   [stageTagKey]: stage,
 });
-exports.buildTags = buildTags;
+export { buildTags };
 
-exports.findDependenciesResourceGroup = ({ live, lives, config }) => ({
+export const findDependenciesResourceGroup = ({ live, lives, config }) => ({
   type: "ResourceGroup",
   group: "Resources",
   ids: [
@@ -182,7 +184,7 @@ exports.findDependenciesResourceGroup = ({ live, lives, config }) => ({
   ],
 });
 
-exports.findDependenciesUserAssignedIdentity = ({ live, lives, config }) =>
+export const findDependenciesUserAssignedIdentity = ({ live, lives, config }) =>
   pipe([
     () => live,
     get("identity.userAssignedIdentities", []),
@@ -213,14 +215,14 @@ const isInstanceUp = switchCase([
   not(isEmpty), // Last resort
 ]);
 
-exports.isInstanceUp = isInstanceUp;
+export { isInstanceUp };
 
 const isInstanceDown = or([
   isEmpty,
   eq(get("properties.provisioningState"), "ScheduledForDelete"),
 ]);
 
-exports.isInstanceDown = isInstanceDown;
+export { isInstanceDown };
 
 const configDefaultDependenciesId = ({ dependencies, spec }) =>
   pipe([
@@ -264,7 +266,7 @@ const configDefaultDependenciesId = ({ dependencies, spec }) =>
     }),
   ])();
 
-exports.configDefaultDependenciesId = configDefaultDependenciesId;
+export { configDefaultDependenciesId };
 
 const configDefaultGeneric = ({ properties, dependencies, config, spec }) =>
   pipe([
@@ -314,4 +316,4 @@ const configDefaultGeneric = ({ properties, dependencies, config, spec }) =>
     }),
   ])();
 
-exports.configDefaultGeneric = configDefaultGeneric;
+export { configDefaultGeneric };

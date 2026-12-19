@@ -1,4 +1,5 @@
-const assert = require("assert");
+import assert from "node:assert";
+import rubico from "rubico";
 const {
   filter,
   eq,
@@ -13,38 +14,30 @@ const {
   switchCase,
   not,
   or,
-} = require("rubico");
-const {
-  size,
-  when,
-  uniq,
-  pluck,
-  callProp,
-  isEmpty,
-  values,
-  includes,
-} = require("rubico/x");
-const pluralize = require("pluralize");
+} = rubico;
+import rubicoX from "rubico/x/index.js";
+const { size, when, uniq, pluck, callProp, isEmpty, values, includes } =
+  rubicoX;
+import pluralize from "pluralize";
 
-const path = require("path");
-const CoreProvider = require("@grucloud/core/CoreProvider");
-const {
-  createProjectAzure,
-  writeConfigToFile,
-} = require("@grucloud/core/cli/providers/createProjectAzure");
+import path from "node:path";
+import CoreProvider from "@grucloud/core/CoreProvider.js";
+import { createProjectAzure } from "@grucloud/core/cli/providers/createProjectAzure.js";
+import { writeConfigToFile } from "@grucloud/core/cli/createProject.js";
 
-const { mergeConfig } = require("@grucloud/core/ProviderCommon");
-const {
+import { mergeConfig } from "@grucloud/core/ProviderCommon.js";
+import {
   AZURE_MANAGEMENT_BASE_URL,
   AZURE_KEYVAULT_AUDIENCE,
   createAxiosAzure,
   AZURE_GRAPH_BASE_URL,
-} = require("./AzureCommon");
-const { AzAuthorize } = require("./AzAuthorize");
-const { checkEnv } = require("@grucloud/core/Utils");
-const { generateCode } = require("./Az2gc");
-const { fnSpecs } = require("./AzureSpec");
-const logger = require("@grucloud/core/logger")({ prefix: "AzureProvider" });
+} from "./AzureCommon.js";
+import { AzAuthorize } from "./AzAuthorize.js";
+import { checkEnv } from "@grucloud/core/Utils.js";
+import { generateCode } from "./Az2gc.js";
+import { fnSpecs } from "./AzureSpec.js";
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "AzureProvider" });
 
 const AUDIENCES = [
   AZURE_MANAGEMENT_BASE_URL,
@@ -107,7 +100,7 @@ const getListHof = ({ getList, spec }) =>
       ])()
   );
 
-exports.AzureProvider = ({
+export const AzureProvider = ({
   name = "azure",
   config,
   configs = [],

@@ -1,8 +1,9 @@
-const assert = require("assert");
-const { pipe, tap, get } = require("rubico");
-const path = require("path");
-const { AzureProvider } = require("../AzureProvider");
-const { Cli } = require("@grucloud/core/cli/cliCommands");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get } = rubico;
+import path from "node:path";
+import { AzureProvider } from "../AzureProvider.js";
+import { Cli } from "@grucloud/core/cli/cliCommands.js";
 
 describe("AzProvider", async function () {
   let config;
@@ -21,7 +22,10 @@ describe("AzProvider", async function () {
   after(async () => {});
   it("az info", async function () {
     const programOptions = {
-      workingDirectory: path.resolve(__dirname, "../../../../examples/multi"),
+      workingDirectory: path.resolve(
+        import.meta.dirname,
+        "../../../../examples/multi"
+      ),
     };
 
     const cli = await Cli({

@@ -1,8 +1,9 @@
-const assert = require("assert");
-const Axios = require("axios");
-const Path = require("path");
-const { pipe, tap, get, switchCase, or } = require("rubico");
-const { getWebIdentityToken } = require("@grucloud/core/getJwt");
+import assert from "node:assert";
+import Axios from "axios";
+import Path from "node:path";
+import rubico from "rubico";
+const { pipe, tap, get, switchCase, or } = rubico;
+import { getWebIdentityToken } from "@grucloud/core/getJwt.js";
 
 const AZ_AUTHORIZATION_URL = "https://login.microsoftonline.com/";
 
@@ -67,7 +68,7 @@ const AzAuthorizeFederated =
       }),
     ])();
 
-exports.AzAuthorize = pipe([
+export const AzAuthorize = pipe([
   switchCase([
     pipe([() => process.env.AZURE_USE_OAUTH]),
     AzAuthorizeFederated,

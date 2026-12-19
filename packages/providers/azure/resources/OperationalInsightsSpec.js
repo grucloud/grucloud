@@ -1,6 +1,8 @@
-const assert = require("assert");
-const { pipe, get, tap, assign } = require("rubico");
-const { callProp } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, get, tap, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { callProp } = rubicoX;
 
 const isDefaultSavedSearch = () =>
   pipe([
@@ -11,7 +13,7 @@ const isDefaultSavedSearch = () =>
     callProp("startsWith", "LogManagement("),
   ]);
 
-exports.fnSpecs = ({ config }) => {
+export const fnSpecs = ({ config }) => {
   return pipe([
     () => [
       {

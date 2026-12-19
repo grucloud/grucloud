@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, eq, get, tap, map } = require("rubico");
-const { defaultsDeep, find } = require("rubico/x");
-const { compare } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { findDependenciesResourceGroup, buildTags } = require("../AzureCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, eq, get, tap, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, find } = rubicoX;
+import { compare } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { findDependenciesResourceGroup, buildTags } from "../AzureCommon.js";
 
-exports.fnSpecs = ({ config }) =>
+export const fnSpecs = ({ config }) =>
   pipe([
     () => [
       {

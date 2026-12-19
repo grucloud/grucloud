@@ -1,27 +1,18 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  filter,
-  map,
-  eq,
-  or,
-  get,
-  flatMap,
-  not,
-  fork,
-  switchCase,
-} = require("rubico");
-const { isEmpty, flatten, values } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, filter, map, eq, or, get, flatMap, not, fork, switchCase } =
+  rubico;
+import rubicoX from "rubico/x/index.js";
+const { isEmpty, flatten, values } = rubicoX;
 
-const {
+import {
   isPreviousProperties,
   isOmit,
   isSwaggerObject,
   findTypesByDiscriminator,
   buildParentPath,
   getAllProperties,
-} = require("./AzureRestApiCommon");
+} from "./AzureRestApiCommon.js";
 
 const buildPickPropertiesEnum = ({ key, swagger, parentPath, accumulator }) =>
   pipe([
@@ -97,7 +88,7 @@ const buildPickPropertiesObject = ({ key, swagger, parentPath, accumulator }) =>
     }),
   ]);
 
-exports.buildPickPropertiesObject = buildPickPropertiesObject;
+export { buildPickPropertiesObject };
 
 const buildPickPropertiesArray = ({ key, swagger, parentPath, accumulator }) =>
   pipe([
@@ -172,4 +163,4 @@ const buildPickProperties =
       (results) => [...accumulator, ...results],
     ])();
 
-exports.buildPickProperties = buildPickProperties;
+export { buildPickProperties };

@@ -1,9 +1,12 @@
-const assert = require("assert");
-const { pipe, tap, map, pick, omit, assign, get, fork } = require("rubico");
-const { defaultsDeep, when, callProp } = require("rubico/x");
-const { shellRun } = require("@grucloud/core/utils/shellRun");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, map, pick, omit, assign, get, fork } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, callProp } = rubicoX;
+import { shellRun } from "@grucloud/core/utils/shellRun.js";
 
-const logger = require("@grucloud/core/logger")({ prefix: "ContainerService" });
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "ContainerService" });
 
 const group = "ContainerService";
 
@@ -98,7 +101,7 @@ const assignContainerProp = assign({
   ]),
 });
 
-exports.fnSpecs = ({ config }) =>
+export const fnSpecs = ({ config }) =>
   pipe([
     () => [
       {

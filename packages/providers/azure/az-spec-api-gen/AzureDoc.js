@@ -1,19 +1,13 @@
-const assert = require("assert");
-const { pipe, tap, map, get, switchCase, eq } = require("rubico");
-const {
-  append,
-  prepend,
-  callProp,
-  isEmpty,
-  values,
-  isObject,
-  find,
-} = require("rubico/x");
-const path = require("path");
-const fse = require("fs-extra");
-const prettier = require("prettier");
-const util = require("node:util");
-const { createSpecsOveride, findByGroupAndType } = require("../AzureSpec");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, map, get, switchCase, eq } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { append, prepend, callProp, isEmpty, values, isObject, find } = rubicoX;
+import path from "node:path";
+import fse from "fs-extra";
+import prettier from "prettier";
+import util from "node:util";
+import { createSpecsOveride, findByGroupAndType } from "../AzureSpec.js";
 
 const buildDocResourceFilename =
   ({ directoryDoc }) =>
@@ -48,7 +42,7 @@ const buildProperties = ({ example }) =>
       assert(example);
     }),
     (parameters) => {
-      for (key in parameters) {
+      for (const key in parameters) {
         const value = parameters[key];
         if (isObject(value)) {
           return value;
@@ -223,7 +217,7 @@ const writeDocResource =
       ),
     ])();
 
-exports.writeDoc = ({ directoryDoc }) =>
+export const writeDoc = ({ directoryDoc }) =>
   pipe([
     tap((params) => {
       assert(directoryDoc);

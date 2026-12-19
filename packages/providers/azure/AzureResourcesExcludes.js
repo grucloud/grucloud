@@ -1,4 +1,4 @@
-exports.ResourcesExcludes = [
+export const ResourcesExcludes = [
   "App::ContainerAppsAuthConfig",
   "Authorization::AccessReviewDefaultSetting",
   "Authorization::AccessReviewHistoryDefinitionById",

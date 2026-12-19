@@ -1,4 +1,5 @@
-const assert = require("assert");
+import assert from "node:assert";
+import rubico from "rubico";
 const {
   tap,
   get,
@@ -14,7 +15,8 @@ const {
   always,
   any,
   fork,
-} = require("rubico");
+} = rubico;
+import rubicoX from "rubico/x/index.js";
 const {
   callProp,
   identity,
@@ -30,22 +32,23 @@ const {
   isEmpty,
   includes,
   defaultsDeep,
-} = require("rubico/x");
+} = rubicoX;
 
-const CoreClient = require("@grucloud/core/CoreClient");
-const { findIdsByPath } = require("@grucloud/core/Common");
+import CoreClient from "@grucloud/core/CoreClient.js";
+import { findIdsByPath } from "@grucloud/core/Common.js";
 
-const {
-  isInstanceUp: isInstanceUpDefault,
-  isInstanceDown: isInstanceDownDefault,
+import {
+  isInstanceUp as isInstanceUpDefault,
+  isInstanceDown as isInstanceDownDefault,
   AZURE_MANAGEMENT_BASE_URL,
   isSubstituable,
   configDefaultGeneric,
   findDependenciesUserAssignedIdentity,
   createAxiosAzure,
   shortName,
-} = require("./AzureCommon");
-const logger = require("@grucloud/core/logger")({ prefix: "AzClient" });
+} from "./AzureCommon.js";
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "AzClient" });
 
 const listExpectedExceptionCodes = [404];
 
@@ -230,14 +233,14 @@ const pathCreate =
       }),
     ])();
 
-exports.pathCreate = pathCreate;
+export { pathCreate };
 
 const pathDelete =
   ({ apiVersion }) =>
   ({ id }) =>
     `${id}${queryParameters({ apiVersion })}`;
 
-exports.AzClient = ({
+export const AzClient = ({
   lives,
   spec,
   isInstanceUp = isInstanceUpDefault,

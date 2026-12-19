@@ -1,12 +1,11 @@
-const assert = require("assert");
-const path = require("path");
+import assert from "node:assert";
+import path from "node:path";
 
-const { pipe, tap, get, eq, tryCatch } = require("rubico");
+import rubico from "rubico";
+const { pipe, tap, get, eq, tryCatch } = rubico;
 
-const {
-  buildDependenciesFromBodyObject,
-} = require("../buildDependenciesFromBody");
-const { NatGatewaySchema } = require("./natGatewaySchema");
+import { buildDependenciesFromBodyObject } from "../buildDependenciesFromBody.js";
+import { NatGatewaySchema } from "./natGatewaySchema.js";
 
 describe("buildDependenciesFromBody", function () {
   before(async function () {});

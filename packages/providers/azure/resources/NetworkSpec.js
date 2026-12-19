@@ -1,4 +1,5 @@
-const assert = require("assert");
+import assert from "node:assert";
+import rubico from "rubico";
 const {
   pipe,
   eq,
@@ -12,7 +13,8 @@ const {
   and,
   switchCase,
   fork,
-} = require("rubico");
+} = rubico;
+import rubicoX from "rubico/x/index.js";
 const {
   defaultsDeep,
   pluck,
@@ -23,22 +25,22 @@ const {
   find,
   first,
   isString,
-} = require("rubico/x");
+} = rubicoX;
 
-const {
+import {
   omitIfEmpty,
   compare,
   replaceWithName,
-} = require("@grucloud/core/Common");
+} from "@grucloud/core/Common.js";
 
-const {
+import {
   findDependenciesResourceGroup,
   buildTags,
   configDefaultDependenciesId,
   configDefaultGeneric,
   assignDependenciesId,
   replaceSubscription,
-} = require("../AzureCommon");
+} from "../AzureCommon.js";
 
 const group = "Network";
 
@@ -123,7 +125,7 @@ const findEC2VpcConnection = ({ value }) =>
     }),
   ]);
 
-exports.fnSpecs = ({ config }) => {
+export const fnSpecs = ({ config }) => {
   const { location } = config;
 
   return pipe([

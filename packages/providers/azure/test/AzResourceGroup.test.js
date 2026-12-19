@@ -1,11 +1,11 @@
-const assert = require("assert");
-const { AzureProvider } = require("../AzureProvider");
-const { ConfigLoader } = require("@grucloud/core");
+import assert from "node:assert";
+import { AzureProvider } from "../AzureProvider.js";
+import { ConfigLoader } from "@grucloud/core/cli/ConfigLoader.js";
 
-const {
+import {
   testPlanDeploy,
   testPlanDestroy,
-} = require("@grucloud/core/E2ETestUtils");
+} from "@grucloud/core/E2ETestUtils.js";
 
 describe("AzResourceGroup", async function () {
   let config;

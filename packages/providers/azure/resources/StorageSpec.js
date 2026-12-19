@@ -1,22 +1,15 @@
-const assert = require("assert");
-const fs = require("fs").promises;
-const path = require("path");
-const {
-  pipe,
-  assign,
-  get,
-  tap,
-  map,
-  pick,
-  fork,
-  switchCase,
-} = require("rubico");
-const { defaultsDeep, callProp, flatten, prepend } = require("rubico/x");
+import assert from "node:assert";
+import fs from "node:fs/promises";
+import path from "node:path";
+import rubico from "rubico";
+const { pipe, assign, get, tap, map, pick, fork, switchCase } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, callProp, flatten, prepend } = rubicoX;
 
-const { omitIfEmpty } = require("@grucloud/core/Common");
-const { md5FileBase64 } = require("@grucloud/core/utils/md5");
+import { omitIfEmpty } from "@grucloud/core/Common.js";
+import { md5FileBase64 } from "@grucloud/core/utils/md5.js";
 
-const {
+import {
   getSharedAccessKeys,
   createContainerClient,
   getBlobServiceProperties,
@@ -27,13 +20,13 @@ const {
   upsertBlob,
   getBlobName,
   upsert,
-} = require("./StorageUtils");
+} from "./StorageUtils.js";
 
-const { findDependenciesResourceGroup } = require("../AzureCommon");
+import { findDependenciesResourceGroup } from "../AzureCommon.js";
 
 const group = "Storage";
 
-exports.fnSpecs = ({ config }) =>
+export const fnSpecs = ({ config }) =>
   pipe([
     () => [
       {

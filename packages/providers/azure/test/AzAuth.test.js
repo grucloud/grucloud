@@ -1,9 +1,11 @@
-const assert = require("assert");
-const { pipe, tap, get, tryCatch } = require("rubico");
-const { callProp } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, tryCatch } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { callProp } = rubicoX;
 
-const Axios = require("axios");
-const { AzAuthorize } = require("../AzAuthorize");
+import Axios from "axios";
+import { AzAuthorize } from "../AzAuthorize.js";
 
 describe("AzAuth", function () {
   before(async function () {});

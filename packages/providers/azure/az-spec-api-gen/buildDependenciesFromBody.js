@@ -1,28 +1,11 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  filter,
-  map,
-  eq,
-  or,
-  get,
-  not,
-  fork,
-  switchCase,
-  assign,
-} = require("rubico");
-const {
-  isEmpty,
-  flatten,
-  values,
-  callProp,
-  isObject,
-  last,
-  when,
-} = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, filter, map, eq, or, get, not, fork, switchCase, assign } =
+  rubico;
+import rubicoX from "rubico/x/index.js";
+const { isEmpty, flatten, values, callProp, isObject, last, when } = rubicoX;
 
-const {
+import {
   isPreviousProperties,
   isOmit,
   isSwaggerObject,
@@ -30,7 +13,7 @@ const {
   isKeyExcluded,
   getAllProperties,
   resolveSwaggerObject,
-} = require("./AzureRestApiCommon");
+} from "./AzureRestApiCommon.js";
 
 const PreDefinedDependenciesMap = {
   virtualNetworkSubnetResourceId: {
@@ -65,7 +48,7 @@ const PreDefinedDependenciesMap = {
   },
 };
 
-exports.PreDefinedDependenciesMap = PreDefinedDependenciesMap;
+export { PreDefinedDependenciesMap };
 
 const buildDependenciesFromBodyObject = ({
   key,
@@ -88,7 +71,7 @@ const buildDependenciesFromBodyObject = ({
     }),
   ]);
 
-exports.buildDependenciesFromBodyObject = buildDependenciesFromBodyObject;
+export { buildDependenciesFromBodyObject };
 
 const buildDependenciesFromBodyArray = ({
   key,
@@ -277,4 +260,4 @@ const buildDependenciesFromBody =
       (results) => [...accumulator, ...results],
     ])();
 
-exports.buildDependenciesFromBody = buildDependenciesFromBody;
+export { buildDependenciesFromBody };

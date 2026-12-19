@@ -1,22 +1,24 @@
-const assert = require("assert");
-const fsSync = require("fs");
+import assert from "node:assert";
+import fsSync from "node:fs";
 
-const fs = require("fs").promises;
-const path = require("path");
-const { pipe, get, tap, map, pick, tryCatch, fork } = require("rubico");
-const { callProp, last } = require("rubico/x");
-const {
+import fs from "node:fs/promises";
+import path from "node:path";
+import rubico from "rubico";
+const { pipe, get, tap, map, pick, tryCatch, fork } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { callProp, last } = rubicoX;
+import {
   BlobServiceClient,
   ContainerClient,
   StorageSharedKeyCredential,
-} = require("@azure/storage-blob");
+} from "@azure/storage-blob";
 
 const getStorageAccountName = pipe([
   callProp("split", "::"),
   callProp("slice", 0, 2),
   callProp("join", "::"),
 ]);
-exports.getStorageAccountName = getStorageAccountName;
+export { getStorageAccountName };
 
 const getContainerName = (fullName) =>
   pipe([
@@ -28,10 +30,10 @@ const getContainerName = (fullName) =>
     }),
   ])();
 
-exports.getContainerName = getContainerName;
+export { getContainerName };
 
 const getBlobName = pipe([callProp("split", "::"), last]);
-exports.getBlobName = getBlobName;
+export { getBlobName };
 
 const storageAccountNameFromId = pipe([
   get("id"),
@@ -42,7 +44,7 @@ const storageAccountNameFromId = pipe([
   }),
 ]);
 
-exports.getSharedAccessKeys =
+export const getSharedAccessKeys =
   ({ axios }) =>
   (account) =>
     pipe([
@@ -99,9 +101,9 @@ const createContainerClient =
         ),
     ])();
 
-exports.createContainerClient = createContainerClient;
+export { createContainerClient };
 
-exports.getBlobServiceProperties = ({ live, name }) =>
+export const getBlobServiceProperties = ({ live, name }) =>
   pipe([
     tap(() => {
       assert(live);
@@ -140,7 +142,7 @@ const getStorageAccountByName = ({ lives, config }) =>
     get("live"),
   ]);
 
-exports.getBlobsByContainer =
+export const getBlobsByContainer =
   ({ config, lives }) =>
   ({ live, name }) =>
     pipe([
@@ -186,7 +188,7 @@ const getContainerClient = ({ name, config, lives }) =>
     }),
   ]);
 
-exports.getContainerClient = getContainerClient;
+export { getContainerClient };
 
 const setBlobServiceProperties =
   ({ payload }) =>
@@ -201,9 +203,9 @@ const setBlobServiceProperties =
       createBlobServiceClient,
       callProp("setProperties", payload.properties),
     ])();
-exports.setBlobServiceProperties = setBlobServiceProperties;
+export { setBlobServiceProperties };
 
-exports.upsertBlob =
+export const upsertBlob =
   ({ config }) =>
   ({ name, payload, lives, programOptions }) =>
     pipe([
@@ -242,7 +244,7 @@ exports.upsertBlob =
         }),
     ])();
 
-exports.readStreamToLocalFileWithLogs = async ({ readStream, fileName }) =>
+export const readStreamToLocalFileWithLogs = async ({ readStream, fileName }) =>
   new Promise((resolve, reject) => {
     assert(readStream);
     assert(fileName);
@@ -271,7 +273,7 @@ exports.readStreamToLocalFileWithLogs = async ({ readStream, fileName }) =>
     readStream.pipe(writeStream);
   });
 
-exports.upsert =
+export const upsert =
   ({ config }) =>
   ({ name, payload, lives }) =>
     pipe([

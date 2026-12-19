@@ -3,6 +3,7 @@
   "version": "13.2.5",
   "description": "The GruCloud Azure provider",
   "main": "AzureProvider.js",
+  "type": "module",
   "homepage": "https://github.com/grucloud/grucloud/tree/main/packages/providers/azure",
   "author": "",
   "scripts": {

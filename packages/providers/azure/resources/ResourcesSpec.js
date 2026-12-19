@@ -1,8 +1,10 @@
-const assert = require("assert");
-const { pipe, eq, get, tap, pick, map, filter, not, any } = require("rubico");
-const { callProp } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, eq, get, tap, pick, map, filter, not, any } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { callProp } = rubicoX;
 
-exports.fnSpecs = ({ config }) => {
+export const fnSpecs = ({ config }) => {
   const isDefaultResourceGroup = () =>
     pipe([get("name"), callProp("startsWith", "DefaultResourceGroup")]);
 

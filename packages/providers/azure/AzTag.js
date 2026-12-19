@@ -1,7 +1,8 @@
-const assert = require("assert");
-const logger = require("@grucloud/core/logger")({ prefix: "AzTag" });
-const { tos } = require("@grucloud/core/tos");
-exports.isOurMinion = ({ live, config }) => {
+import assert from "node:assert";
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "AzTag" });
+import { tos } from "@grucloud/core/tos.js";
+export const isOurMinion = ({ live, config }) => {
   //logger.info(`isOurMinion ? ${tos({ config, resource })}`);
   const { managedByKey, managedByValue } = config;
   assert(managedByKey);

@@ -1,20 +1,11 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  filter,
-  map,
-  eq,
-  or,
-  get,
-  flatMap,
-  not,
-  fork,
-  switchCase,
-} = require("rubico");
-const { isEmpty, flatten, values, callProp } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, filter, map, eq, or, get, flatMap, not, fork, switchCase } =
+  rubico;
+import rubicoX from "rubico/x/index.js";
+const { isEmpty, flatten, values, callProp } = rubicoX;
 
-const {
+import {
   isPreviousProperties,
   isOmit,
   isSwaggerObject,
@@ -22,7 +13,7 @@ const {
   findTypesByDiscriminator,
   isKeyExcluded,
   getAllProperties,
-} = require("./AzureRestApiCommon");
+} from "./AzureRestApiCommon.js";
 
 const buildDefaultPropertiesObject = ({
   key,
@@ -79,7 +70,7 @@ const buildDefaultPropertiesObject = ({
     }),
   ]);
 
-exports.buildDefaultPropertiesObject = buildDefaultPropertiesObject;
+export { buildDefaultPropertiesObject };
 
 const buildDefaultPropertiesArray = ({
   key,
@@ -245,4 +236,4 @@ const buildDefaultProperties =
       (results) => [...accumulator, ...results],
     ])();
 
-exports.buildDefaultProperties = buildDefaultProperties;
+export { buildDefaultProperties };

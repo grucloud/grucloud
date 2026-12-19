@@ -3,6 +3,7 @@
   "version": "13.2.5",
   "description": "Generate artifacts from the azure swagger specification for the Azure GruCloud provider",
   "main": "index.js",
+  "type": "module",
   "private": true,
   "scripts": {
     "test": "mocha './test/**.test.js' "

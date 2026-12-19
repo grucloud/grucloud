@@ -1,4 +1,4 @@
-exports.NatGatewaySchema = {
+export const NatGatewaySchema = {
   properties: {
     sku: {
       description: "The nat gateway SKU.",
