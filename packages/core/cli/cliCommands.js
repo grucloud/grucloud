@@ -312,7 +312,6 @@ const doPlanQuery = ({ commandOptions } = {}) =>
               }),
               unless(get("start.error"), ({ start }) =>
                 pipe(
-                  // eslint-disable-next-line riocuru/no-eager-computed-pipe -- planQuery returns a stage
                   providerGru.planQuery({
                     onStateChange,
                     commandOptions,
@@ -999,7 +998,6 @@ const planDestroy = ({
                 }),
                 unless(get("start.error"), ({ start }) =>
                   pipe(
-                    // eslint-disable-next-line riocuru/no-eager-computed-pipe -- planQueryDestroy returns a stage
                     providerGru.planQueryDestroy({
                       onStateChange,
                       options: commandOptions,
@@ -1223,7 +1221,6 @@ const listDoOk = ({
                       () => providers,
                       all({
                         lives: pipe(
-                          // eslint-disable-next-line riocuru/no-eager-computed-pipe -- listLives returns a stage
                           providerGru.listLives({
                             onStateChange,
                             onProviderEnd: ({ provider, error }) =>

@@ -289,7 +289,6 @@ export const getByNameCore =
       }),
       find(
         pipe(
-          // eslint-disable-next-line riocuru/no-eager-computed-pipe -- findName returns a stage
           findName({ lives, config }),
           switchCase(
             isString,

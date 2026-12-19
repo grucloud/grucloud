@@ -569,7 +569,6 @@ export const ResourceMaker = ({
         switchCase(
           () => filterLives,
           pipe(
-            // eslint-disable-next-line riocuru/no-eager-computed-pipe -- getByType returns a stage
             provider.lives.getByType({
               type,
               group,

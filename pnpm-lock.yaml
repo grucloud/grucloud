@@ -11747,8 +11747,8 @@ importers:
         version: 8.14.2
     devDependencies:
       eslint-plugin-riocuru:
-        specifier: 0.27.0
-        version: 0.27.0(eslint@8.54.0(supports-color@8.1.1))
+        specifier: 0.28.0
+        version: 0.28.0(eslint@8.54.0(supports-color@8.1.1))
       mocha:
         specifier: 12.0.3
         version: 12.0.3
@@ -16707,8 +16707,8 @@ packages:
     peerDependencies:
       eslint: '>= 5.12.1'
 
-  eslint-plugin-riocuru@0.27.0:
-    resolution: {integrity: sha512-rlcon0Rs/25HKuedgxFiPMH2uvtBtonQJY75JLcDF1DBx8imypImNxzjy52uXXDNpr2nTK8xDB1dYt9hAm0X6A==}
+  eslint-plugin-riocuru@0.28.0:
+    resolution: {integrity: sha512-L1PxCK+yA9Z8AfL+Uw7QtmOTQQEioaMpTTi0/ZstvJijD6FjHJXJnieK/dA+pJCVDT9LkmF5zBRo2Oz8j7T3WQ==}
     engines: {node: '>=26'}
     peerDependencies:
       eslint: '>=8.0.0'
@@ -29766,7 +29766,7 @@ snapshots:
       lodash: 4.18.1
       string-similarity: 4.0.4
 
-  eslint-plugin-riocuru@0.27.0(eslint@8.54.0(supports-color@8.1.1)):
+  eslint-plugin-riocuru@0.28.0(eslint@8.54.0(supports-color@8.1.1)):
     dependencies:
       eslint: 8.54.0(supports-color@8.1.1)
       riocuru: 0.3.0

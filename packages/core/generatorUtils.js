@@ -533,7 +533,6 @@ const dependencyValue = ({ key, list, resource, providerConfig }) =>
         switchCase(
           isString,
           pipe(
-            // eslint-disable-next-line riocuru/no-eager-computed-pipe -- transformResourceName returns a stage
             providerConfig.transformResourceName({ resource }),
             replaceRegion({ providerConfig, asFunction: false }),
             unless(includes("`"), pipe(prepend('"'), append('"')))
@@ -626,7 +625,6 @@ const transformName = ({ providerConfig, resource }) =>
     switchCase(
       pipe(includes(providerConfig.region)),
       pipe(
-        // eslint-disable-next-line riocuru/no-eager-computed-pipe -- replaceRegion returns a stage
         replaceRegion({ providerConfig, asFunction: false }),
         prepend("name: ({config}) => "),
         append(",")
@@ -1064,7 +1062,6 @@ const removeDefaultDependencies =
                                 () => ids,
                                 filterOut(
                                   pipe(
-                                    // eslint-disable-next-line riocuru/no-eager-computed-pipe -- findLiveById returns a stage
                                     findLiveById({
                                       lives,
                                       type,
