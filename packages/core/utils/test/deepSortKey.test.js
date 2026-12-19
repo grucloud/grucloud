@@ -1,7 +1,5 @@
-const assert = require("assert");
-
-const { deepSortKey } = require("../deepSortKey");
-
+import assert from "assert";
+import { deepSortKey } from "../deepSortKey.js";
 describe("deepSortKey", function () {
   it("deepSortKey simple", async function () {
     const obj = {

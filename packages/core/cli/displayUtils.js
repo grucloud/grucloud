@@ -1,59 +1,64 @@
-const assert = require("assert");
-const util = require("node:util");
-const Table = require("cli-table3");
-const colors = require("colors/safe");
-const YAML = require("./json2yaml");
-const {
-  tryCatch,
-  switchCase,
-  pipe,
-  tap,
-  map,
-  reduce,
+import assert from "assert";
+import util from "node:util";
+import Table from "cli-table3";
+import colors from "colors/safe.js";
+import { stringify } from "./json2yaml.js";
+import {
+  all,
+  and,
+  append,
+  callProp,
+  eq,
   filter,
+  filterOut,
+  find,
+  forEach,
+  get,
+  gt,
+  identity,
+  isEmpty,
+  keys,
+  map,
   not,
   or,
-  get,
-  eq,
-  and,
-  fork,
-  gt,
-} = require("rubico");
-const {
-  callProp,
-  isEmpty,
-  forEach,
+  pipe,
   pluck,
-  size,
-  find,
-  identity,
-  when,
-  append,
   prepend,
-} = require("rubico/x");
-const logger = require("../logger")({ prefix: "Display" });
+  reduce,
+  size,
+  switchCase,
+  tap,
+  tryCatch,
+  when,
+} from "riocuru";
+import createLogger from "../logger.js";
+import { planToResourcesPerType } from "../Common.js";
+import { displayType } from "../ProviderCommon.js";
+const logger = createLogger({ prefix: "Display" });
 
-const { planToResourcesPerType } = require("../Common");
+const hasPlan = or(
+  pipe(get("newOrUpdate"), not(isEmpty)),
+  pipe(get("destroy"), not(isEmpty))
+);
 
-const { displayType } = require("../ProviderCommon");
+const displayManagedByUs = switchCase(
+  get("managedByUs"),
+  () => colors.green("Yes"),
+  () => colors.red("NO")
+);
 
-const hasPlan = or([
-  pipe([get("newOrUpdate"), not(isEmpty)]),
-  pipe([get("destroy"), not(isEmpty)]),
-]);
+const getColumnSize = () => process.stdout.columns ?? 140;
 
-const displayManagedByUs = ({ managedByUs }) =>
-  managedByUs ? colors.green("Yes") : colors.red("NO");
+// A table, cli-table3, is an array: push needs its receiver.
+const pushRow = (table) => (row) => table.push(row);
 
-const getColumnSize = () => process.stdout.columns || 140;
-
-exports.displayListSummary = pipe([
+export const displayListSummary = pipe(
   tap((input) => {
     console.log("List Summary:");
     assert(input);
   }),
   map(({ providerName, error, results }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(providerName);
         console.log(`Provider: ${providerName}`);
@@ -67,7 +72,7 @@ exports.displayListSummary = pipe([
           style: { head: [], border: [] },
         }),
       (table) =>
-        pipe([
+        pipe(
           tap(() => {
             table.push([
               {
@@ -87,9 +92,9 @@ exports.displayListSummary = pipe([
               ])
           ),
           () => results,
-          filter(not(get("error"))),
+          filterOut(get("error")),
           forEach(({ groupType, resources }) =>
-            pipe([
+            pipe(
               tap(() => {
                 assert(groupType);
                 assert(
@@ -98,7 +103,7 @@ exports.displayListSummary = pipe([
                 );
               }),
               () => resources,
-              filter(not(callProp("hideResource"))),
+              filterOut(callProp("hideResource")),
               pluck("displayName"),
               callProp("join", "\n"),
               tap.if(not(isEmpty), (content) =>
@@ -108,18 +113,18 @@ exports.displayListSummary = pipe([
                   },
                   { content },
                 ])
-              ),
-            ])()
+              )
+            )()
           ),
           tap(() => {
             //logger.debug("display table summary");
             console.log(table.toString());
             //logger.debug("display table summary done");
-          }),
-        ])(),
-    ])()
-  ),
-]);
+          })
+        )()
+    )()
+  )
+);
 
 const displayResourcePerType = ({
   table,
@@ -128,45 +133,56 @@ const displayResourcePerType = ({
   plans,
   colorName,
 }) =>
-  tap.if(
-    not(isEmpty),
-    pipe([
-      tap(() =>
-        table.push([
-          {
-            colSpan: 2,
-            content: colors[colorName]["bold"](title),
-          },
-        ])
-      ),
-      () =>
-        planToResourcesPerType({
-          providerName,
-          plans,
-        }),
-      map((resourcesPerType) =>
-        table.push([
-          {
-            content: `${colors[colorName]["bold"](
-              displayType(resourcesPerType)
-            )}`,
-          },
-          {
-            content: pipe([
-              pluck("displayName"),
-              (names) => names.join(", "),
-              (names) => colors[colorName](names),
-            ])(resourcesPerType.resources),
-          },
-        ])
-      ),
-    ])
-  )(plans);
+  pipe(
+    plans,
+    tap.if(
+      not(isEmpty),
+      pipe(
+        tap(
+          pipe(
+            () => [
+              {
+                colSpan: 2,
+                content: colors[colorName]["bold"](title),
+              },
+            ],
+            pushRow(table)
+          )
+        ),
+        () =>
+          planToResourcesPerType({
+            providerName,
+            plans,
+          }),
+        map((resourcesPerType) =>
+          pipe(
+            () => [
+              {
+                content: `${colors[colorName]["bold"](
+                  displayType(resourcesPerType)
+                )}`,
+              },
+              {
+                content: pipe(
+                  resourcesPerType,
+                  get("resources"),
+                  pluck("displayName"),
+                  callProp("join", ", "),
+                  (names) => colors[colorName](names)
+                ),
+              },
+            ],
+            pushRow(table)
+          )()
+        )
+      )
+    )
+  );
 
-exports.displayPlanSummary = pipe([
-  filter(not(get("error"))),
+export const displayPlanSummary = pipe(
+  filterOut(get("error")),
   map(({ providerName, resultCreate, resultDestroy }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(providerName);
         assert(resultCreate);
@@ -176,7 +192,10 @@ exports.displayPlanSummary = pipe([
         new Table({
           colWidths: tableSummaryDefs.colWidths({
             columns: getColumnSize(),
-            results: pluck("resource")([...resultCreate, ...resultDestroy]),
+            results: pipe(
+              [...resultCreate, ...resultDestroy],
+              pluck("resource")
+            ),
           }),
           wordWrap: true,
           style: { head: [], border: [] },
@@ -209,82 +228,77 @@ exports.displayPlanSummary = pipe([
       ),
       tap((table) => {
         console.log(table.toString());
-      }),
-    ])()
-  ),
-]);
+      })
+    )()
+  )
+);
 
-exports.displayPlanDestroySummary = forEach(({ providerName, error, plans }) =>
-  pipe([
-    tap(() => {
-      assert(providerName);
-    }),
-    () =>
-      new Table({
-        colWidths: tableSummaryDefs.colWidths({
-          columns: getColumnSize(),
-          results: pluck("resource")(plans),
-        }),
-        wordWrap: true,
-        style: { head: [], border: [] },
+export const displayPlanDestroySummary = forEach(
+  ({ providerName, error, plans }) =>
+    pipe(
+      tap(() => {
+        assert(providerName);
       }),
-    tap.if(
-      () => error,
-      (table) =>
-        table.push([
-          {
-            colSpan: 2,
-            content: colors.red(error),
-          },
-        ])
-    ),
-    tap.if(
-      () => !isEmpty(plans),
-      (table) =>
-        displayResourcePerType({
-          table,
-          providerName,
-          plans: plans,
-          title: `Destroy summary for provider ${providerName}`,
-          colorName: "brightRed",
-        })
-    ),
-    tap((table) => {
-      console.log(table.toString());
-    }),
-  ])()
+      () =>
+        new Table({
+          colWidths: tableSummaryDefs.colWidths({
+            columns: getColumnSize(),
+            results: pipe(plans, pluck("resource")),
+          }),
+          wordWrap: true,
+          style: { head: [], border: [] },
+        }),
+      tap.if(
+        () => error,
+        (table) =>
+          table.push([
+            {
+              colSpan: 2,
+              content: colors.red(error),
+            },
+          ])
+      ),
+      tap.if(
+        not(() => isEmpty(plans)),
+        (table) =>
+          displayResourcePerType({
+            table,
+            providerName,
+            plans: plans,
+            title: `Destroy summary for provider ${providerName}`,
+            colorName: "brightRed",
+          })
+      ),
+      tap((table) => {
+        console.log(table.toString());
+      })
+    )()
 );
 
 const groupByType = (init = {}) =>
-  pipe([
-    tap((xxx) => {
-      assert(true);
-    }),
+  pipe(
     filter(get("resource")),
     reduce(
       (acc, item) =>
-        pipe([
+        pipe(
           () => displayType(item.resource),
-          switchCase([
-            (fullType) => acc[fullType],
+          switchCase(
+            (fullType) => pipe(acc, get([fullType])),
             (fullType) => ({
               ...acc,
               [fullType]: [item, ...acc[fullType]],
             }),
-            (fullType) => ({ ...acc, [fullType]: [item] }),
-          ]),
-        ])(),
+            (fullType) => ({ ...acc, [fullType]: [item] })
+          )
+        )(),
       init
-    ),
-    tap((xxx) => {
-      assert(true);
-    }),
-  ]);
+    )
+  );
 
-const maxGroupTypeLength = pipe([
+const maxGroupTypeLength = pipe(
   pluck("groupType"),
-  reduce((max, item) => Math.max(max, size(item)), 0),
-]);
+  reduce((max, item) => Math.max(max, size(item)), 0)
+);
 
 const tableSummaryDefs = {
   columns: ["Type", "Resources"],
@@ -295,46 +309,53 @@ const tableSummaryDefs = {
   },
   fields: [
     //
-    (item) => displayType(item.resource),
-    (item) => item.resource.name,
+    pipe(get("resource"), displayType),
+    get("resource.name"),
   ],
 };
 
-exports.displayPlan = async (plan) => {
+export const displayPlan = async (plan) => {
   if (!hasPlan(plan)) {
     return plan;
   }
   assert(Array.isArray(plan.destroy, "Array.isArray(plan.destroy"));
 
   assert(plan.providerName);
-  pipe([
+  pipe(
     () => groupByType({})(plan.newOrUpdate),
     (result) => groupByType(result)(plan.destroy),
     (result) =>
-      map((fullType) => {
-        const resources = result[fullType];
-        const columns = getColumnSize();
-        const table = new Table({
-          colWidths: [columns - 2],
-          style: {
-            head: [],
-            border: [],
-          },
-        });
-        table.push([
-          {
-            content: colors.yellow(
-              `${size(resources)} ${fullType} from ${plan.providerName}`
-            ),
-          },
-        ]);
+      pipe(
+        result,
+        keys,
+        map((fullType) => {
+          const resources = result[fullType];
+          const columns = getColumnSize();
+          const table = new Table({
+            colWidths: [columns - 2],
+            style: {
+              head: [],
+              border: [],
+            },
+          });
+          table.push([
+            {
+              content: colors.yellow(
+                `${size(resources)} ${fullType} from ${plan.providerName}`
+              ),
+            },
+          ]);
 
-        forEach((resource) => displayPlanItem({ table, resource }))(resources);
+          pipe(
+            resources,
+            forEach((resource) => displayPlanItem({ table, resource }))
+          );
 
-        console.log(table.toString());
-        console.log("\n");
-      })(Object.keys(result)),
-  ])();
+          console.log(table.toString());
+          console.log("\n");
+        })
+      )
+  )();
 
   return plan;
 };
@@ -343,14 +364,14 @@ const tablePerTypeDefinitions = [
   {
     type: "ServiceAccount",
     fields: [
-      pipe([
-        fork({
+      pipe(
+        all({
           name: get("data.email"),
           managedByUs: displayManagedByUs,
           live: get("live"),
         }),
-        YAML.stringify,
-      ]),
+        stringify
+      ),
     ],
   },
 ];
@@ -358,35 +379,35 @@ const tablePerTypeDefinitions = [
 const MaxLine = 400;
 
 const stringifyLimit = tryCatch(
-  pipe([
-    YAML.stringify,
+  pipe(
+    stringify,
     callProp("split", "\n"),
     when(
       gt(size, MaxLine),
-      pipe([callProp("slice", 0, MaxLine), append("[TRUNCATED]")])
+      pipe(callProp("slice", 0, MaxLine), append("[TRUNCATED]"))
     ),
-    callProp("join", "\n"),
-  ]),
+    callProp("join", "\n")
+  ),
   (error, toFormat) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(error);
         assert(toFormat);
       }),
-      () => "ERROR",
-    ])()
+      () => "ERROR"
+    )()
 );
 
 const tablePerTypeDefault = {
   fields: [
-    pipe([
-      fork({
+    pipe(
+      all({
         name: get("displayName"),
         managedByUs: displayManagedByUs,
-        live: pipe([({ displayResource, live }) => displayResource({ live })]),
+        live: pipe(({ displayResource, live }) => displayResource({ live })),
       }),
-      stringifyLimit,
-    ]),
+      stringifyLimit
+    ),
   ],
 };
 
@@ -395,9 +416,9 @@ const displayLiveItem =
   (resource) => {
     assert(resource);
     assert(tableDefinitions);
-    switchCase([
+    switchCase(
       () => resource.hideResource(),
-      () => undefined,
+      undefined,
       () => resource.error,
       () =>
         table.push([
@@ -405,65 +426,60 @@ const displayLiveItem =
             content: colors.red(stringifyLimit(resource)),
           },
         ]),
-      () => table.push(tableDefinitions.fields.map((field) => field(resource))),
-    ])();
+      () => table.push(tableDefinitions.fields.map((field) => field(resource)))
+    )();
   };
 
 const addSymbol = ({ symbol, color }) =>
-  pipe([
-    tap((params) => {
-      assert(true);
-    }),
+  pipe(
     get("value", ""),
     callProp("split", "\n"),
     map(prepend(`${symbol} `)),
     callProp("join", "\n"),
-    (value) => colors[color](value),
-  ]);
+    (value) => colors[color](value)
+  );
 
-const contentFromChange = pipe([
+const contentFromChange = pipe(
   tap((params) => {
     assert(true);
   }),
-  switchCase([
+  switchCase(
     get("added"),
     addSymbol({ symbol: "+", color: "bold" }),
     get("removed"),
     addSymbol({ symbol: "-", color: "red" }),
-    addSymbol({ symbol: " ", color: "green" }),
-  ]),
-]);
+    addSymbol({ symbol: " ", color: "green" })
+  )
+);
 
 const displayJsonDiff = ({ tableItem }) =>
-  pipe([
+  pipe(
     map(contentFromChange),
     callProp("join", ""),
-    (content) =>
-      tableItem.push([
-        {
-          colSpan: 2,
-          content,
-        },
-      ]),
-  ]);
+    (content) => [{ colSpan: 2, content }],
+    pushRow(tableItem)
+  );
 
 const displayPlanItemUpdate =
   ({ tableItem }) =>
   ({ diff, resource, id, action }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(diff.liveDiff);
       }),
       () => diff,
-      tap(() =>
-        tableItem.push([
-          {
-            colSpan: 2,
-            content: colors.green(
-              `${action}: name: ${resource.displayName}, id: ${id}`
-            ),
-          },
-        ])
+      tap(
+        pipe(
+          () => [
+            {
+              colSpan: 2,
+              content: colors.green(
+                `${action}: name: ${resource.displayName}, id: ${id}`
+              ),
+            },
+          ],
+          pushRow(tableItem)
+        )
       ),
       tap.if(get("updateNeedDestroy"), () =>
         tableItem.push([
@@ -473,86 +489,74 @@ const displayPlanItemUpdate =
           },
         ])
       ),
-      tap.if(
-        and([get("updateNeedRestart"), not(get("updateNeedDestroy"))]),
-        () =>
-          tableItem.push([
-            {
-              colSpan: 2,
-              content: colors.yellow(`REQUIRES STOPPING AND STARTING`),
-            },
-          ])
+      tap.if(and(get("updateNeedRestart"), not(get("updateNeedDestroy"))), () =>
+        tableItem.push([
+          {
+            colSpan: 2,
+            content: colors.yellow(`REQUIRES STOPPING AND STARTING`),
+          },
+        ])
       ),
-      tap((params) => {
-        assert(true);
-      }),
       tap.if(
         get("hasDataDiff"),
-        pipe([get("jsonDiff"), displayJsonDiff({ tableItem })])
+        pipe(get("jsonDiff"), displayJsonDiff({ tableItem }))
       ),
       tap.if(
         get("hasTagsDiff"),
-        pipe([
-          tap(() =>
-            tableItem.push([
-              {
-                colSpan: 2,
-                content: colors.yellow(`UPDATE TAGS`),
-              },
-            ])
+        pipe(
+          tap(
+            pipe(
+              () => [{ colSpan: 2, content: colors.yellow(`UPDATE TAGS`) }],
+              pushRow(tableItem)
+            )
           ),
           get("tags.diffTags"),
-          displayJsonDiff({ tableItem }),
-        ])
-      ),
-    ])();
+          displayJsonDiff({ tableItem })
+        )
+      )
+    )();
 
-const itemHeader =
-  ({ tableItem, resource, color = "green" }) =>
-  () =>
-    tableItem.push([
+const itemHeader = ({ tableItem, resource, color = "green" }) =>
+  pipe(
+    () => [
       {
         colSpan: 2,
         content: colors[color](
           `${resource.action}: ${resource.resource.displayName}`
         ),
       },
-    ]);
+    ],
+    pushRow(tableItem)
+  );
 
 const displayPlanItemCreate =
   ({ tableItem }) =>
   (resource) =>
-    pipe([
+    pipe(
       itemHeader({ tableItem, resource }),
-      () =>
-        tableItem.push([
-          {
-            colSpan: 2,
-            content: colors.green(stringifyLimit(resource.target)),
-          },
-        ]),
-    ])();
+      () => [
+        { colSpan: 2, content: colors.green(stringifyLimit(resource.target)) },
+      ],
+      pushRow(tableItem)
+    )();
 
 const displayPlanItemDestroy =
   ({ tableItem }) =>
   (resource) =>
-    pipe([
+    pipe(
       itemHeader({ tableItem, resource, color: "red" }),
-      () =>
-        tableItem.push([
-          {
-            colSpan: 2,
-            content: colors.red(stringifyLimit(resource.live)),
-          },
-        ]),
-    ])();
+      () => [
+        { colSpan: 2, content: colors.red(stringifyLimit(resource.live)) },
+      ],
+      pushRow(tableItem)
+    )();
 
 const displayPlanItemWaitAvailability =
   ({ tableItem }) =>
   (resource) =>
-    pipe([itemHeader({ tableItem, resource })])();
+    pipe(itemHeader({ tableItem, resource }))();
 
-const displayError = switchCase([get("stack"), identity, YAML.stringify]);
+const displayError = switchCase(get("stack"), identity, stringify);
 
 const displayPlanItem = ({ table, resource }) => {
   assert(resource);
@@ -563,17 +567,15 @@ const displayPlanItem = ({ table, resource }) => {
     style: { head: [], border: [] },
   });
 
-  switchCase([
+  switchCase(
     () => resource.error,
-    () =>
-      table.push([
-        {
-          content: colors.red(displayError(resource.error)),
-        },
-      ]),
-    pipe([
+    pipe(
+      () => [{ content: colors.red(displayError(resource.error)) }],
+      pushRow(table)
+    ),
+    pipe(
       () => resource,
-      switchCase([
+      switchCase(
         eq(get("action"), "UPDATE"),
         displayPlanItemUpdate({ tableItem }),
         eq(get("action"), "CREATE"),
@@ -590,11 +592,12 @@ const displayPlanItem = ({ table, resource }) => {
               4
             )}`
           );
-        },
-      ]),
-      () => table.push([{ content: tableItem.toString() }]),
-    ]),
-  ])();
+        }
+      ),
+      () => [{ content: tableItem.toString() }],
+      pushRow(table)
+    )
+  )();
 };
 
 const displayTablePerType = ({
@@ -604,51 +607,55 @@ const displayTablePerType = ({
   assert(providerName);
   assert(groupType);
   const tableDefinitions =
-    find(eq(get("type")))(tablePerTypeDefinitions) || tablePerTypeDefault;
+    pipe(tablePerTypeDefinitions, find(eq(get("type"), undefined))) ??
+    tablePerTypeDefault;
 
   const table = new Table({
     colWidths: [getColumnSize() - 4],
     style: { head: [], border: [] },
   });
   tap.if(
-    () => !isEmpty(resources) || error,
-    pipe([
-      () =>
-        table.push([
-          {
-            content: colors.yellow(
-              `${resources.length} ${groupType} from ${providerName}`
-            ),
-          },
-        ]),
-      switchCase([
+    or(
+      not(() => isEmpty(resources)),
+      () => error
+    ),
+    pipe(
+      () => [
+        {
+          content: colors.yellow(
+            `${resources.length} ${groupType} from ${providerName}`
+          ),
+        },
+      ],
+      pushRow(table),
+      switchCase(
         () => error,
         () =>
           table.push([
             {
-              content: colors.red(YAML.stringify(util.inspect(error))),
+              content: colors.red(stringify(util.inspect(error))),
             },
           ]),
-        pipe([
+        pipe(
           () => resources,
-          forEach(displayLiveItem({ table, tableDefinitions })),
-        ]),
-      ]),
+          forEach(displayLiveItem({ table, tableDefinitions }))
+        )
+      ),
       () => {
         console.log(table.toString());
         console.log("\n");
-      },
-    ])
+      }
+    )
   )();
 };
 
-exports.displayLive = ({ providerName, error, resources = [] }) =>
-  pipe([
+export const displayLive = ({ providerName, error, resources = [] }) =>
+  pipe(
     tap(() => {
       assert(providerName);
     }),
     () => resources,
     forEach((resourcesByType) =>
       displayTablePerType({ providerName, resourcesByType })
-    ),
-  ])();
+    )
+  )();

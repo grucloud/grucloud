@@ -1,31 +1,29 @@
-const assert = require("assert");
-const { EOL } = require("os");
-const {
-  pipe,
-  get,
-  tap,
-  assign,
-  eq,
-  map,
-  tryCatch,
-  switchCase,
-} = require("rubico");
-const {
+import assert from "assert";
+import { EOL } from "os";
+import {
   append,
-  isEmpty,
-  findIndex,
-  when,
-  includes,
+  assign,
   callProp,
+  eq,
+  findIndex,
+  get,
   identity,
+  includes,
+  isEmpty,
+  map,
+  pipe,
+  prepend,
+  switchCase,
+  tap,
+  tryCatch,
   unless,
-} = require("rubico/x");
-
-const shell = require("shelljs");
-const { execCommandShell, myPrompts } = require("./createProjectCommon");
+  when,
+} from "riocuru";
+import shell from "shelljs";
+import { execCommandShell, myPrompts } from "./createProjectCommon.js";
 
 const createConfig = ({ profile, partition }) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(partition);
     }),
@@ -37,11 +35,8 @@ module.exports = () => ({
   credentials: { profile: "${profile}" },
   partition: "${partition}"
 });
-`,
-    tap((params) => {
-      assert(true);
-    }),
-  ])();
+`
+  )();
 
 const PARTITIONS = [
   { title: "aws", description: "Public AWS partition" },
@@ -49,88 +44,78 @@ const PARTITIONS = [
   { title: "aws-cn", description: " AWS China." },
 ];
 
-const buildProfileOption = switchCase([
-  isEmpty,
-  () => "",
-  (profile) => `--profile ${profile}`,
-]);
+const buildProfileOption = switchCase(isEmpty, "", prepend("--profile "));
 
 const awsExecCommand =
   ({ displayText, textEnd } = {}) =>
   (command) =>
-    pipe([
+    pipe(
       () => `aws ${command}`,
       execCommandShell({
         transform: append(" --output json"),
         displayText,
         textEnd,
-      }),
-    ])();
-
-exports.awsExecCommand = awsExecCommand;
+      })
+    )();
 
 const isAwsPresent = tap(
-  pipe([
+  pipe(
     () => "--version",
     tryCatch(
-      pipe([
+      pipe(
         awsExecCommand({
-          textEnd: pipe([
+          textEnd: pipe(
             ({ textStart, result = "" }) =>
-              `${textStart}\n${result.replace(EOL, "")}`,
-          ]),
+              `${textStart}\n${result.replace(EOL, "")}`
+          ),
         }),
         tap((params) => {
           assert(true);
-        }),
-      ]),
+        })
+      ),
       (error) => {
         console.error(
           "The aws CLI is not installed.\nVisit https://docs.aws.amazon.com/cli/latest/userguide/install-cliv2.html to install the aws CLI\n"
         );
         process.exit(-1);
       }
-    ),
-  ])
+    )
+  )
 );
 
-exports.isAwsPresent = isAwsPresent;
-
-const promptAccessKeyId = pipe([
+const promptAccessKeyId = pipe(
   () => ({
     type: "text",
     name: "AWSAccessKeyId",
     message: "AWS Access Key ID",
-    validate: (AWSAccessKeyId) =>
-      isEmpty(AWSAccessKeyId) ? `should not be empty` : true,
+    validate: switchCase(isEmpty, `should not be empty`, true),
   }),
   myPrompts,
-  get("AWSAccessKeyId"),
-]);
+  get("AWSAccessKeyId")
+);
 
-const promptSecretKey = pipe([
+const promptSecretKey = pipe(
   () => ({
     type: "password",
     name: "AWSSecretKey",
     message: "AWS Secret Access Key",
-    validate: (AWSSecretKey) =>
-      isEmpty(AWSSecretKey) ? `should not be empty` : true,
+    validate: switchCase(isEmpty, `should not be empty`, true),
   }),
   myPrompts,
-  get("AWSSecretKey"),
-]);
+  get("AWSSecretKey")
+);
 
 const initialRegionIndex = ({ currentRegion, regions }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(regions);
     }),
     () => regions,
     findIndex(eq(get("RegionName"), currentRegion)),
-    when(eq(identity, -1), () => 0),
-  ])();
+    when(eq(identity, -1), () => 0)
+  )();
 
-const promptProfile = pipe([
+const promptProfile = pipe(
   ({ profile = "" }) => ({
     type: "text",
     name: "profile",
@@ -138,10 +123,10 @@ const promptProfile = pipe([
     initial: profile,
   }),
   myPrompts,
-  get("profile"),
-]);
+  get("profile")
+);
 
-const promptPartition = pipe([
+const promptPartition = pipe(
   () => PARTITIONS,
   map(({ description, title }) => ({
     title,
@@ -156,39 +141,33 @@ const promptPartition = pipe([
     initial: 0,
   }),
   myPrompts,
-  get("partition"),
-]);
+  get("partition")
+);
 
-const promptRegion = pipe([
-  tap((params) => {
-    assert(true);
-  }),
+const promptRegion = pipe(
   assign({
-    regions: pipe([
+    regions: pipe(
       ({ profile, regionMain }) =>
         `ec2 describe-regions --region ${regionMain} ${buildProfileOption(
           profile
         )}`,
       awsExecCommand(),
-      get("Regions"),
-    ]),
+      get("Regions")
+    ),
   }),
   assign({
     currentRegion: tryCatch(
-      pipe([
+      pipe(
         ({ profile }) => `configure get region ${buildProfileOption(profile)}`,
         awsExecCommand(),
         callProp("replace", EOL, ""),
-        when(includes("undefined"), () => undefined),
-      ]),
+        when(includes("undefined"), () => undefined)
+      ),
       () => undefined
     ),
   }),
-  tap((params) => {
-    assert(true);
-  }),
   ({ regions, currentRegion, profile }) =>
-    pipe([
+    pipe(
       () => regions,
       map(({ RegionName }) => ({
         title: RegionName,
@@ -204,25 +183,22 @@ const promptRegion = pipe([
         initial: initialRegionIndex({ regions, currentRegion }),
       }),
       myPrompts,
-      tap((params) => {
-        assert(true);
-      }),
       get("region"),
       unless(
         isEmpty,
         tap((region) =>
-          pipe([
+          pipe(
             () =>
               `configure set region ${region} ${buildProfileOption(profile)}`,
-            awsExecCommand(),
-          ])()
+            awsExecCommand()
+          )()
         )
-      ),
-    ])(),
-]);
+      )
+    )()
+);
 
 const execAwsConfigure = ({ profile = "" }) =>
-  pipe([
+  pipe(
     tap((params) => {
       console.log(
         "Create and retrieve the AWS Access Key ID and AWS Secret Access Key by visiting the following page:"
@@ -247,7 +223,7 @@ const execAwsConfigure = ({ profile = "" }) =>
       AWSSecretKey: promptSecretKey,
     }),
     tap(({ AWSAccessKeyId, AWSSecretKey }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(AWSAccessKeyId);
           assert(AWSSecretKey);
@@ -265,55 +241,52 @@ const execAwsConfigure = ({ profile = "" }) =>
           displayText: `aws configure set aws_secret_access_key XXXXXXXXXXXXXXX ${buildProfileOption(
             profile
           )}`,
-        }),
-      ])()
-    ),
-  ]);
+        })
+      )()
+    )
+  );
 
 const isAuthenticated = ({ profile = "", regionMain = "us-east-1" }) =>
-  pipe([
+  pipe(
     () =>
       `sts get-caller-identity --region ${regionMain} ${buildProfileOption(
         profile
       )}`,
     tryCatch(
-      pipe([
+      pipe(
         awsExecCommand({
-          textEnd: pipe([
+          textEnd: pipe(
             ({ textStart, result }) =>
-              `${textStart}\nAWS Account is ${result.Account}`,
-          ]),
-        }),
-      ]),
-      pipe([
-        switchCase([
+              `${textStart}\nAWS Account is ${result.Account}`
+          ),
+        })
+      ),
+      pipe(
+        switchCase(
           includes("could not be found"),
           (error) => ({ error }),
-          pipe([
-            execAwsConfigure({ profile }),
-            () => isAuthenticated({ profile }),
-          ]),
-        ]),
-      ])
-    ),
-  ])();
+          pipe(execAwsConfigure({ profile }), () =>
+            isAuthenticated({ profile })
+          )
+        )
+      )
+    )
+  )();
 
-exports.isAuthenticated = isAuthenticated;
-
-const inferRegionMainFromPartition = pipe([
-  switchCase([
+const inferRegionMainFromPartition = pipe(
+  switchCase(
     eq(get("partition"), "aws-us-gov"),
-    () => "us-gov-west-1",
+    "us-gov-west-1",
     eq(get("partition"), "aws-cn"),
-    () => "cn-north-1",
-    () => "us-east-1",
-  ]),
-]);
+    "cn-north-1",
+    "us-east-1"
+  )
+);
 
-exports.createProjectAws = ({}) =>
-  pipe([
+export const createProjectAws = ({}) =>
+  pipe(
     tap(({ dirs }) => {
-      dirs.providerDirectory &&
+      if (dirs.providerDirectory)
         console.log(
           `Initializing AWS provider in directory: ${dirs.providerDirectory}`
         );
@@ -326,8 +299,7 @@ exports.createProjectAws = ({}) =>
     assign({ profile: promptProfile }),
     tap(isAuthenticated),
     assign({ region: promptRegion }),
-    assign({ config: createConfig }),
-    tap((params) => {
-      assert(true);
-    }),
-  ]);
+    assign({ config: createConfig })
+  );
+
+export { awsExecCommand, isAwsPresent, isAuthenticated };

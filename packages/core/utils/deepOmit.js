@@ -1,127 +1,126 @@
-const assert = require("assert");
-const { pipe, tap, get, omit, reduce, switchCase, set, or } = require("rubico");
-const {
-  when,
+import assert from "assert";
+import {
   callProp,
-  isObject,
+  eq,
+  get,
   identity,
-  isEmpty,
   includes,
-  unless,
+  isEmpty,
+  isObject,
   isString,
-} = require("rubico/x");
-
-const removeKeyBracket = pipe([callProp("replace", "[]", "")]);
-const hasKeyBracket = pipe([includes("[]")]);
+  omit,
+  or,
+  pipe,
+  reduce,
+  set,
+  switchCase,
+  tap,
+  unless,
+  when,
+} from "riocuru";
+const removeKeyBracket = pipe(callProp("replace", "[]", ""));
+const hasKeyBracket = pipe(includes("[]"));
 
 const deepOmitByPath =
   ([firstKey, ...remainingKeys]) =>
   (source) =>
-    pipe([
+    pipe(
       () => firstKey,
       (firstKey) => [firstKey],
       (firstKeyArray) =>
-        pipe([
+        pipe(
           () => source,
-          tap((params) => {
-            assert(true);
-          }),
-          switchCase([
+          switchCase(
             isEmpty,
             identity,
             () => hasKeyBracket(firstKey),
             // Deal with array
-            pipe([
+            pipe(
               get(removeKeyBracket(firstKey)),
-              switchCase([
+              switchCase(
                 isEmpty,
                 // no key
-                pipe([() => source]),
+                pipe(() => source),
                 // has key
-                pipe([
+                pipe(
                   // TODO back to map
                   reduce(
                     (acc, item) =>
-                      pipe([
+                      pipe(
                         () => item,
                         deepOmitByPath(remainingKeys),
-                        (newItem) => [...acc, newItem],
-                      ])(),
+                        (newItem) => [...acc, newItem]
+                      )(),
                     []
                   ),
                   (objNested) =>
-                    pipe([
+                    pipe(
                       () => source,
                       when(
                         get(removeKeyBracket(firstKey)),
                         set(removeKeyBracket(firstKey), objNested)
-                      ),
-                    ])(),
-                ]),
-              ]),
-            ]),
+                      )
+                    )()
+                )
+              )
+            ),
             // No array
-            pipe([
-              switchCase([
+            pipe(
+              switchCase(
                 () => isEmpty(remainingKeys),
                 // no remaining keys
-                pipe([
+                pipe(
                   tap((params) => {
                     assert(true);
                   }),
                   when(
                     isObject,
-                    pipe([
+                    pipe(
                       omit([firstKeyArray]),
                       tap((params) => {
                         assert(true);
-                      }),
-                    ])
-                  ),
-                ]),
+                      })
+                    )
+                  )
+                ),
                 // has remaining keys
-                pipe([
+                pipe(
                   get(firstKeyArray),
                   deepOmitByPath(remainingKeys),
                   (objNested) =>
-                    pipe([
+                    pipe(
                       () => source,
-                      when(get(firstKeyArray), set(firstKeyArray, objNested)),
-                    ])(),
-                ]),
-              ]),
-            ]),
-          ]),
-        ])(),
-    ])();
-
-exports.deepOmitByPath = deepOmitByPath;
+                      when(get(firstKeyArray), set(firstKeyArray, objNested))
+                    )()
+                )
+              )
+            )
+          )
+        )()
+    )();
 
 const deepOmit = (paths) => (source) =>
-  pipe([
+  pipe(
     () => source,
     unless(
-      or([isEmpty, () => paths === undefined]),
-      pipe([
+      or(
+        isEmpty,
+        eq(() => paths, undefined)
+      ),
+      pipe(
         () => paths,
         reduce(
           (acc, path) =>
-            pipe([
+            pipe(
               () => acc,
               deepOmitByPath(
-                pipe([
-                  () => path,
-                  tap((params) => {
-                    assert(true);
-                  }),
-                  when(isString, callProp("split", ".")),
-                ])()
-              ),
-            ])(),
+                pipe(() => path, when(isString, callProp("split", ".")))()
+              )
+            )(),
           source
-        ),
-      ])
-    ),
-  ])();
+        )
+      )
+    )
+  )();
 
-exports.deepOmit = deepOmit;
+export { deepOmitByPath, deepOmit };

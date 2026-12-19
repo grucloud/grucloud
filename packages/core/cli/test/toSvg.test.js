@@ -1,12 +1,10 @@
-const assert = require("assert");
-const { pipe, tap, tryCatch } = require("rubico");
-const path = require("path");
-const fse = require("fs-extra");
-
+import assert from "assert";
+import { pipe, tap } from "riocuru";
+import path from "path";
+import fse from "fs-extra";
+import { renderSvg } from "@knowvah/dot-engine";
+import { dotToSvg, mindmapToSvg } from "../toSvg.js";
 process.env.GV_FONT_QUIET = "1";
-const { renderSvg } = require("@knowvah/dot-engine");
-
-const { dotToSvg, mindmapToSvg } = require("../toSvg");
 
 const dot = `
   digraph {
@@ -24,7 +22,7 @@ describe("toSvg", function () {
     assert(svg.startsWith("<?xml"));
   });
   it("dotToSvg", async function () {
-    pipe([
+    pipe(
       () => dot,
       dotToSvg({
         commandOptions: { svgFile: "diagram-test.svg" },
@@ -41,8 +39,8 @@ describe("toSvg", function () {
       tap((svg) => {
         assert(svg);
         assert(svg.startsWith("<?xml"));
-      }),
-    ])();
+      })
+    )();
   });
   it("mindmapToSvg", async function () {
     const workingDirectory = path.resolve(
@@ -51,7 +49,7 @@ describe("toSvg", function () {
       "test",
       "fixtures"
     );
-    await pipe([
+    await pipe(
       () => `@startmindmap
 title Resources for project test
 skinparam monochrome true
@@ -63,10 +61,11 @@ skinparam monochrome true
         commandOptions: { svgFile: "mindmap-test.svg" },
         programOptions: { workingDirectory, noOpen: true },
       }),
-      tap(() => {
-        const svgFile = path.resolve(workingDirectory, "mindmap-test.svg");
-        assert(fse.readFileSync(svgFile, "utf8").includes("<svg"));
-      }),
-    ])();
+      () => path.resolve(workingDirectory, "mindmap-test.svg"),
+      (svgFile) => fse.readFile(svgFile, "utf8"),
+      tap((svg) => {
+        assert(svg.includes("<svg"));
+      })
+    )();
   });
 });

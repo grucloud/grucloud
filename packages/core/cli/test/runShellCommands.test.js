@@ -1,7 +1,5 @@
-const assert = require("assert");
-
-const { runShellCommands } = require("../runShellCommands");
-
+import assert from "assert";
+import { runShellCommands } from "../runShellCommands.js";
 describe("runShellCommands", function () {
   it("ok", async function () {
     try {

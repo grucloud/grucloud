@@ -1,40 +1,38 @@
-const assert = require("assert");
-const { pipe, tap, map, switchCase } = require("rubico");
-const { isObject, identity } = require("rubico/x");
-
+import assert from "assert";
+import { identity, isObject, map, pipe, switchCase, tap } from "riocuru";
 const deepMap = (predicate) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(predicate);
     }),
-    switchCase([
+    switchCase(
       Array.isArray,
-      pipe([map((obj) => deepMap(predicate)(obj))]),
+      pipe(map((obj) => deepMap(predicate)(obj))),
       isObject,
-      pipe([
+      pipe(
         Object.entries,
         map(([key, value]) =>
-          pipe([
+          pipe(
             () => value,
-            switchCase([
+            switchCase(
               Array.isArray,
-              pipe([
+              pipe(
                 map((obj) => deepMap(predicate)(obj)),
-                (result) => [key, result],
-              ]),
+                (result) => [key, result]
+              ),
               isObject,
-              pipe([
+              pipe(
                 (obj) => deepMap(predicate)(obj),
-                (result) => [key, result],
-              ]),
-              predicate([key, value]),
-            ]),
-          ])()
+                (result) => [key, result]
+              ),
+              predicate([key, value])
+            )
+          )()
         ),
-        Object.fromEntries,
-      ]),
-      identity,
-    ]),
-  ]);
+        Object.fromEntries
+      ),
+      identity
+    )
+  );
 
-exports.deepMap = deepMap;
+export { deepMap };

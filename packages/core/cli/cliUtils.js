@@ -1,12 +1,27 @@
-const Spinnies = require("spinnies");
-const assert = require("assert");
-const fse = require("fs-extra");
-const path = require("path");
-const { pipe, tap, filter, not, any, or, get, assign } = require("rubico");
-const { pluck, isEmpty, when, callProp, last } = require("rubico/x");
-const logger = require("../logger")({ prefix: "CliUtils" });
-const { tos } = require("../tos");
-const { ProviderGru } = require("../ProviderGru");
+import Spinnies from "spinnies";
+import assert from "assert";
+import fse from "fs-extra";
+import path from "path";
+import {
+  assign,
+  callProp,
+  filter,
+  filterOut,
+  get,
+  isEmpty,
+  last,
+  not,
+  or,
+  pipe,
+  pluck,
+  some,
+  tap,
+  when,
+} from "riocuru";
+import createLogger from "../logger.js";
+import { tos } from "../tos.js";
+import { ProviderGru } from "../ProviderGru.js";
+const logger = createLogger({ prefix: "CliUtils" });
 
 const frames = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
 
@@ -29,10 +44,9 @@ const runAsyncCommand = async ({ ws, text, command }) => {
     indent,
     ...other
   }) => {
-    ws &&
-      ws.send(
-        JSON.stringify({ command: "logs", data: { context, nextState, error } })
-      );
+    ws?.send(
+      JSON.stringify({ command: "logs", data: { context, nextState, error } })
+    );
     // logger.info(
     //   `onStateChange: ${JSON.stringify({
     //     context,
@@ -164,7 +178,7 @@ const runAsyncCommand = async ({ ws, text, command }) => {
           const textWithError = `${displayText(spinner.state).padEnd(
             30,
             " "
-          )} ${error.Message || ""} ${error.message || ""}`;
+          )} ${error.Message ?? ""} ${error.message ?? ""}`;
           logger.error(textWithError);
 
           spinnies.fail(uri, { text: textWithError });
@@ -191,68 +205,59 @@ const runAsyncCommand = async ({ ws, text, command }) => {
     throw error;
   }
 };
-exports.runAsyncCommand = runAsyncCommand;
 
-const displayProviderList = pipe([
-  tap((param) => {
-    assert(true);
-  }),
+const displayProviderList = pipe(
   pluck("name"),
   tap((list) => {
     assert(list[0]);
   }),
-  callProp("join", ", "),
-]);
-exports.displayProviderList = displayProviderList;
+  callProp("join", ", ")
+);
 
 const filterProvider =
   ({ commandOptions: { provider: providerOptions = [] } }) =>
   ({ provider }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(provider);
       }),
       () => provider,
-      or([
+      or(
         () => isEmpty(providerOptions),
         (provider) =>
-          any((providerName) =>
-            new RegExp(`${providerName}`, "i").test(provider.name)
-          )(providerOptions),
-      ]),
-      tap((keep) => {
-        // logger.debug(
-        //   `filterProvider ${provider.name}: ${providerOptions}, keep: ${keep}`
-        // );
-      }),
-    ])();
+          pipe(
+            providerOptions,
+            some((providerName) =>
+              new RegExp(`${providerName}`, "i").test(provider.name)
+            )
+          )
+      )
+    )();
 
-exports.filterProvider = filterProvider;
-
-exports.setupProviders =
+export const setupProviders =
   ({
     mapGloblalNameToResource,
     commandOptions = {},
     programOptions = {},
   } = {}) =>
   (infra) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(infra);
         assert(mapGloblalNameToResource);
       }),
       () => infra,
       assign({
-        stacks: pipe([
+        stacks: pipe(
           get("stacks"),
           when(isEmpty, () => [infra]),
           //TODO infra validation, has provider ?
-          filter(not(isEmpty)),
+          filterOut(isEmpty),
           filter(filterProvider({ commandOptions })),
           tap.if(isEmpty, () => {
             throw Error("no provider provided");
-          }),
-        ]),
+          })
+        ),
       }),
       (infraNew) => ({
         providerGru: ProviderGru({
@@ -261,25 +266,24 @@ exports.setupProviders =
           programOptions,
           ...infraNew,
         }),
-      }),
-    ])();
+      })
+    )();
 
-exports.saveToJson =
+export const saveToJson =
   ({ ws, command, commandOptions = {}, programOptions = {} }) =>
   (result) =>
-    pipe([
+    pipe(
       tap(() => {
-        ws &&
-          ws.send(
-            JSON.stringify({ command: command, programOptions, data: result })
-          );
+        ws?.send(
+          JSON.stringify({ command: command, programOptions, data: result })
+        );
         assert(programOptions.workingDirectory);
       }),
       () => programOptions,
       get("json", commandOptions.inventory),
       when(
         not(isEmpty),
-        pipe([
+        pipe(
           (filename) => path.resolve(programOptions.workingDirectory, filename),
           tap((fullPath) => {
             logger.debug(`saveToJson: ${fullPath}`);
@@ -292,17 +296,19 @@ exports.saveToJson =
                 null,
                 4
               )
-            ),
-        ])
+            )
+        )
       ),
-      () => result,
-    ])();
+      () => result
+    )();
 
-exports.defaultTitle = pipe([
+export const defaultTitle = pipe(
   tap((programOptions) => {
     assert(programOptions);
   }),
   get("workingDirectory", process.cwd()),
   callProp("split", path.sep),
-  last,
-]);
+  last
+);
+
+export { runAsyncCommand, displayProviderList, filterProvider };

@@ -1,7 +1,6 @@
-const assert = require("assert");
-const { replacerCredentials, hiddenCredentials } = require("../tos");
-const YAML = require("../cli/json2yaml");
-
+import assert from "assert";
+import { replacerCredentials, hiddenCredentials } from "../tos.js";
+import * as YAML from "../cli/json2yaml.js";
 const properties = {
   storageProfile: {
     imageReference: {

@@ -1,57 +1,46 @@
-const assert = require("assert");
-const { pipe, tap, get, map, filter, or } = require("rubico");
-const { isDeepEqual } = require("rubico/x");
-
-const Diff = require("diff");
-
+import assert from "assert";
+import { filter, get, isDeepEqual, map, or, pipe, tap } from "riocuru";
+import * as Diff from "diff";
 const diffArrayOptions = {
-  comparator: (left, right) => isDeepEqual(left, right),
+  comparator: (left, right) => isDeepEqual(left)(right),
 };
 
-exports.updateResourceArray =
+export const updateResourceArray =
   ({ endpoint, arrayPath, onAdd, onRemove }) =>
   async ({ payload, live, diff }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(endpoint);
         assert(arrayPath);
       }),
       () => diff,
       tap.if(
-        or([
+        or(
           get(`liveDiff.updated.${arrayPath}`),
           get(`targetDiff.added.${arrayPath}`),
-          get(`liveDiff.added.${arrayPath}`),
-        ]),
-        pipe([
-          () =>
-            Diff.diffArrays(
-              get(arrayPath, [])(live),
-              get(arrayPath, [])(payload),
-              diffArrayOptions
-            ),
-          tap((params) => {
-            assert(true);
-          }),
+          get(`liveDiff.added.${arrayPath}`)
+        ),
+        pipe(
+          () => [live, payload],
+          map(get(arrayPath, () => [])),
+          ([liveArray, payloadArray]) =>
+            Diff.diffArrays(liveArray, payloadArray, diffArrayOptions),
           (arrayDiff) =>
-            pipe([
+            pipe(
               () => arrayDiff,
               filter(get("removed")),
               map.series(
-                pipe([get("value"), map.series(onRemove({ endpoint, live }))])
+                pipe(get("value"), map.series(onRemove({ endpoint, live })))
               ),
               () => arrayDiff,
               filter(get("added")),
               map.series(
-                pipe([
+                pipe(
                   get("value"),
-                  map.series(onAdd({ endpoint, live, payload })),
-                ])
-              ),
-            ])(),
-        ])
-      ),
-      tap((params) => {
-        assert(true);
-      }),
-    ])();
+                  map.series(onAdd({ endpoint, live, payload }))
+                )
+              )
+            )()
+        )
+      )
+    )();

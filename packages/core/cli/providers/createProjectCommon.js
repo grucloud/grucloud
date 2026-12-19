@@ -1,11 +1,16 @@
-const assert = require("assert");
-const { pipe, get, tap, switchCase, eq, tryCatch } = require("rubico");
-const { identity, isFunction, append } = require("rubico/x");
-const shell = require("shelljs");
-const prompts = require("prompts");
-
-const Spinnies = require("spinnies");
-
+import assert from "assert";
+import {
+  eq,
+  identity,
+  isFunction,
+  pipe,
+  switchCase,
+  tap,
+  tryCatch,
+} from "riocuru";
+import shell from "shelljs";
+import prompts from "prompts";
+import Spinnies from "spinnies";
 const frames = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
 const spinner = { interval: 300, frames };
 
@@ -14,16 +19,16 @@ const promptOnCancel = (prompt) => {
   process.exit(-2);
 };
 
-exports.myPrompts = (question) =>
+export const myPrompts = (question) =>
   prompts(question, { onCancel: promptOnCancel });
 
 const execCommand =
   ({ textStart, textEnd, textError }) =>
   (asyncCommand) =>
-    pipe([
+    pipe(
       () => new Spinnies({ spinner }),
       (spinnies) =>
-        pipe([
+        pipe(
           tap((params) => {
             assert(isFunction(asyncCommand));
           }),
@@ -35,34 +40,39 @@ const execCommand =
             });
           }),
           tryCatch(
-            pipe([
+            pipe(
               asyncCommand,
               tap((result) => {
                 spinnies.succeed(textStart, {
-                  text: textEnd ? textEnd({ textStart, result }) : textStart,
+                  text: pipe(
+                    textEnd,
+                    switchCase(
+                      identity,
+                      () => textEnd({ textStart, result }),
+                      () => textStart
+                    )
+                  ),
                 });
-              }),
-            ]),
-            pipe([
+              })
+            ),
+            pipe(
               tap((error) => {
                 spinnies.fail(textStart, {
-                  text: `${textError || textStart}, error: ${error}`,
+                  text: `${textError ?? textStart}, error: ${error}`,
                 });
               }),
               (error) => {
                 throw error;
-              },
-            ])
-          ),
-        ])(),
-    ])();
+              }
+            )
+          )
+        )()
+    )();
 
-exports.execCommand = execCommand;
-
-exports.execCommandShell =
+export const execCommandShell =
   ({ transform = identity, textEnd } = {}) =>
   (command) =>
-    pipe([
+    pipe(
       () => () =>
         new Promise((resolve, reject) => {
           shell.exec(
@@ -72,26 +82,26 @@ exports.execCommandShell =
               async: true,
             },
             (code, stdout, stderr) =>
-              pipe([
-                switchCase([
-                  () => code === 0,
-                  pipe([
+              pipe(
+                switchCase(
+                  eq(() => code, 0),
+                  pipe(
                     () => stdout,
-                    pipe([
+                    pipe(
                       tryCatch(JSON.parse, (error, output) => output),
-                      resolve,
-                    ]),
-                  ]),
-                  pipe([() => stderr, reject]),
-                ]),
-              ])()
+                      resolve
+                    )
+                  ),
+                  pipe(() => stderr, reject)
+                )
+              )()
           );
         }),
-      execCommand({ textStart: command, textEnd }),
-    ])();
+      execCommand({ textStart: command, textEnd })
+    )();
 
-exports.createConfig = ({}) =>
-  pipe([
+export const createConfig = ({}) =>
+  pipe(
     () => `const pkg = require("./package.json");
 module.exports = () => ({
   projectName: pkg.name,
@@ -99,5 +109,7 @@ module.exports = () => ({
 `,
     tap((params) => {
       assert(true);
-    }),
-  ])();
+    })
+  )();
+
+export { execCommand };

@@ -1,42 +1,48 @@
-const assert = require("assert");
-const { pipe, tap, map, get, any, eq, filter, fork } = require("rubico");
-const {
-  size,
-  isEmpty,
-  find,
-  when,
+import assert from "assert";
+import {
+  all,
   callProp,
-  isString,
-  values,
-  groupBy,
-  flatten,
   defaultsDeep,
-} = require("rubico/x");
-
-const logger = require("./logger")({ prefix: "Lives" });
+  eq,
+  filter,
+  find,
+  flatMap,
+  get,
+  groupBy,
+  isEmpty,
+  isString,
+  map,
+  or,
+  pipe,
+  some,
+  tap,
+  values,
+  when,
+} from "riocuru";
+import createLogger from "./logger.js";
+const logger = createLogger({ prefix: "Lives" });
 
 const toGroupType = ({ group, type }) => `${group}::${type}`;
 
-exports.createLives = () => {
+export const createLives = () => {
   const mapPerType = new Map();
 
   const getMapByIdByGroupType = (groupType) =>
-    mapPerType.get(groupType) || new Map();
+    mapPerType.get(groupType) ?? new Map();
 
-  const getResourcesAll = pipe([
+  const getResourcesAll = pipe(
     () => mapPerType,
-    map((mapById) => [...mapById.values()]),
     values,
-    flatten,
+    flatMap(values),
     callProp("sort", (a, b) =>
       `${a.providerName}${a.groupType}${a.name}`.localeCompare(
         `${b.providerName}${b.groupType}${b.name}`
       )
-    ),
-  ]);
+    )
+  );
 
   const toJSON = () =>
-    pipe([
+    pipe(
       tap(() => {
         logger.debug(`toJSON `);
       }),
@@ -44,30 +50,30 @@ exports.createLives = () => {
       groupBy("providerName"),
       map.entries(([providerName, resourcesPerType]) => [
         providerName,
-        pipe([
+        pipe(
           () => resourcesPerType,
-          fork({
-            error: any(get("error")),
-            results: pipe([
+          all({
+            error: some(get("error")),
+            results: pipe(
               groupBy("groupType"),
               map.entries(([groupType, resources]) => [
                 groupType,
                 { groupType, resources },
               ]),
-              values,
-            ]),
+              values
+            ),
           }),
-          defaultsDeep({ providerName, kind: "livesPerType" }),
-        ])(),
+          defaultsDeep({ providerName, kind: "livesPerType" })
+        )(),
       ]),
       values,
       tap((params) => {
         logger.debug(`toJSON done`);
-      }),
-    ])();
+      })
+    )();
 
   const getByType = ({ type, group, providerName }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(type);
       }),
@@ -75,7 +81,7 @@ exports.createLives = () => {
       toGroupType,
       getMapByIdByGroupType,
       (mapById) => [...mapById.values()],
-      when(() => providerName, filter(eq(get("providerName"), providerName))),
+      when(() => providerName, filter(eq(get("providerName"), providerName)))
       // tap((resources) => {
       //   logger.debug(
       //     `getByType ${JSON.stringify({
@@ -85,12 +91,12 @@ exports.createLives = () => {
       //     })}`
       //   );
       // }),
-    ]);
+    );
 
   const getById =
     ({ providerName, type, group }) =>
     (id = "") =>
-      pipe([
+      pipe(
         tap(() => {
           if (!isString(id)) {
             assert(isString(id));
@@ -99,22 +105,19 @@ exports.createLives = () => {
         () => ({ group, type }),
         toGroupType,
         getMapByIdByGroupType,
-        (mapById) => mapById.get(id.toLowerCase()),
-        tap((params) => {
-          assert(true);
-        }),
-      ])();
+        (mapById) => mapById.get(id.toLowerCase())
+      )();
 
   const getByName =
     ({ providerName, type, group }) =>
     (name) =>
-      pipe([
+      pipe(
         // tap(() => {
         //   logger.debug(`getByName ${group}::${type}, name: ${name}`);
         // }),
         getByType({ providerName, type, group }),
-        find(eq(get("name"), name)),
-      ])();
+        find(eq(get("name"), name))
+      )();
 
   return {
     get error() {
@@ -124,7 +127,7 @@ exports.createLives = () => {
       //return any(get("error"))(toJSON());
     },
     addResource: ({ groupType, resource }) =>
-      pipe([
+      pipe(
         tap((params) => {
           logger.debug(
             `live addResource ${groupType}, ${JSON.stringify({
@@ -160,11 +163,16 @@ exports.createLives = () => {
         tap((mapById) => mapById.set(resource.id.toLowerCase(), resource)),
         tap((mapById) => {
           mapPerType.set(groupType, mapById);
-        }),
-      ])(),
+        })
+      )(),
     addResources: ({ groupType, resources = [], error: latestError }) => {
       assert(groupType);
-      assert(Array.isArray(resources) || latestError);
+      assert(
+        or(
+          () => Array.isArray(resources),
+          () => latestError
+        )()
+      );
       // logger.info(
       //   `live addResources ${JSON.stringify({
       //     //providerName: resources[0].providerName,
@@ -178,10 +186,10 @@ exports.createLives = () => {
       }
       const mapById = getMapByIdByGroupType(groupType);
 
-      return pipe([
+      return pipe(
         () => resources,
         map((resource) =>
-          pipe([
+          pipe(
             () => resource,
             get("id"),
             tap((id) => {
@@ -195,13 +203,13 @@ exports.createLives = () => {
                 );
               }
               mapById.set(id, resource);
-            }),
-          ])()
+            })
+          )()
         ),
         tap((params) => {
           mapPerType.set(groupType, mapById);
-        }),
-      ])();
+        })
+      )();
     },
     get json() {
       logger.info(`toJSON`);
@@ -210,7 +218,7 @@ exports.createLives = () => {
     // remove
     toJSON,
     getByProvider: ({ providerName }) =>
-      pipe([
+      pipe(
         getResourcesAll,
         filter(eq(get("providerName"), providerName)),
         groupBy("groupType"),
@@ -218,8 +226,8 @@ exports.createLives = () => {
           groupType,
           { groupType, resources },
         ]),
-        values,
-      ])(),
+        values
+      )(),
     getByType,
     getById,
     getByName,

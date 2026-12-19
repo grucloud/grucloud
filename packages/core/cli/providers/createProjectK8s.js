@@ -1,44 +1,38 @@
-const assert = require("assert");
-const { pipe, get, tap, assign, eq, map, tryCatch } = require("rubico");
-const { execCommandShell, createConfig } = require("./createProjectCommon");
+import assert from "assert";
+import { assign, pipe, tap, tryCatch } from "riocuru";
+import { execCommandShell, createConfig } from "./createProjectCommon.js";
 
 const k8sExecCommand =
   ({ displayText } = {}) =>
   (command) =>
-    pipe([
+    pipe(
       () => `kubectl ${command}`,
       execCommandShell({
         /*transform: append(" --output json"),*/ displayText,
-      }),
-    ])();
+      })
+    )();
 
-const isKubectlPresent = pipe([
+const isKubectlPresent = pipe(
   () => "help",
   tryCatch(
-    pipe([
+    pipe(
       k8sExecCommand(),
       tap((params) => {
         assert(true);
-      }),
-    ]),
+      })
+    ),
     (error) => {
       console.error(
         "The kubectl CLI is not installed.\nVisit https://kubernetes.io/docs/tasks/tools/ to install kubectl\n"
       );
       process.exit(-1);
     }
-  ),
-]);
+  )
+);
 
-exports.createProjectK8s = ({}) =>
-  pipe([
-    tap((params) => {
-      assert(true);
-    }),
+export const createProjectK8s = ({}) =>
+  pipe(
     tap(isKubectlPresent),
-    assign({ config: createConfig }),
-    tap((params) => {
-      assert(true);
-    }),
+    assign({ config: createConfig })
     //TODO
-  ]);
+  );

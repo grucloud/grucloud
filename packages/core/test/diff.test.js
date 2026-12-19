@@ -1,6 +1,5 @@
-const assert = require("assert");
-const { detailedDiff } = require("deep-object-diff");
-
+import assert from "assert";
+import { detailedDiff } from "deep-object-diff";
 const live = {
   rules: [
     {

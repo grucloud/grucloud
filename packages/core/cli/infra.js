@@ -1,13 +1,26 @@
-const assert = require("assert");
-const path = require("path");
-const fs = require("fs");
-const { pipe, tap, filter, switchCase } = require("rubico");
-const { isFunction, when, isEmpty, append, identity } = require("rubico/x");
-
+import { createRequire } from "node:module";
+import assert from "assert";
+import path from "path";
+import { access } from "fs/promises";
+import {
+  append,
+  filter,
+  identity,
+  isEmpty,
+  isFunction,
+  or,
+  pipe,
+  switchCase,
+  tap,
+  tryCatch,
+  unless,
+  when,
+} from "riocuru";
+const require = createRequire(import.meta.url);
 const buildCreateResources = ({ createResources, createResourcesUpdate }) =>
-  pipe([
+  pipe(
     () => createResources,
-    switchCase([
+    switchCase(
       Array.isArray,
       identity,
       isFunction,
@@ -16,13 +29,10 @@ const buildCreateResources = ({ createResources, createResourcesUpdate }) =>
         throw Error(
           "createResources should be a function or an array of function"
         );
-      },
-    ]),
-    when(() => createResourcesUpdate, append(createResourcesUpdate)),
-    tap((params) => {
-      assert(true);
-    }),
-  ])();
+      }
+    ),
+    when(() => createResourcesUpdate, append(createResourcesUpdate))
+  )();
 
 const createProviderMaker =
   ({
@@ -42,17 +52,17 @@ const createProviderMaker =
       ...otherProps
     } = {}
   ) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(isFunction(provider), "provider must be a function");
         assert(
-          isFunction(createResources) || Array.isArray(createResources),
+          pipe(createResources, or(isFunction, Array.isArray)),
           "createResources must be a function or an array of functions"
         );
       }),
       () => [configOverride, ...configsOverride, configUser, ...configsUser],
       // isEmpty does not work with function
-      filter((x) => x),
+      filter(identity),
       (configs) =>
         provider({
           configs,
@@ -64,10 +74,8 @@ const createProviderMaker =
           }),
           mapGloblalNameToResource,
           ...otherProps,
-        }),
-    ])();
-
-exports.createProviderMaker = createProviderMaker;
+        })
+    )();
 
 const createStackFromFile = ({ infraFileName }) => {
   const InfraCode = require(infraFileName);
@@ -78,42 +86,53 @@ const createStackFromFile = ({ infraFileName }) => {
 };
 
 const resolveFilename = ({ fileName, defaultName }) =>
-  path.resolve(process.cwd(), fileName ? fileName : defaultName);
+  pipe(
+    fileName,
+    when(isEmpty, () => defaultName),
+    (name) => path.resolve(process.cwd(), name)
+  );
 
-const checkFileExist = ({ fileName }) => {
-  if (!fs.existsSync(fileName)) {
-    const message = `Cannot open file ${fileName}`;
-    console.log(message);
-    throw { code: 422, message };
-  }
-};
+const fileExists = tryCatch(
+  pipe(access, () => true),
+  () => false
+);
 
-const requireConfig = ({ fileName, stage }) => {
+const checkFileExist = ({ fileName }) =>
+  pipe(
+    fileName,
+    unless(fileExists, () => {
+      const message = `Cannot open file ${fileName}`;
+      console.log(message);
+      throw { code: 422, message };
+    })
+  );
+
+const requireConfig = async ({ fileName, stage }) => {
   if (!fileName) {
     //return ConfigLoader({ stage });
     return;
   }
-  checkFileExist({ fileName });
+  await checkFileExist({ fileName });
 
   const configFileNameFull = path.resolve(process.cwd(), fileName);
-  checkFileExist({ fileName: configFileNameFull });
+  await checkFileExist({ fileName: configFileNameFull });
   const config = require(configFileNameFull);
   return config;
 };
 
-const requireResources = ({ fileName }) => {
+const requireResources = async ({ fileName }) => {
   if (!fileName) {
     return;
   }
-  checkFileExist({ fileName });
+  await checkFileExist({ fileName });
 
   const resourceNameFull = path.resolve(process.cwd(), fileName);
-  checkFileExist({ fileName: resourceNameFull });
+  await checkFileExist({ fileName: resourceNameFull });
   const resources = require(resourceNameFull);
   assert(resources.createResources);
   return resources.createResources;
 };
-exports.createInfra =
+export const createInfra =
   ({ commandOptions, programOptions }) =>
   async ({ infraFileName, configFileName, stage = "dev" }) => {
     assert(programOptions);
@@ -121,13 +140,17 @@ exports.createInfra =
       fileName: infraFileName,
       defaultName: "iac.js",
     });
-    checkFileExist({ fileName: infraFileNameFull });
+    await checkFileExist({ fileName: infraFileNameFull });
 
-    const config = requireConfig({ fileName: configFileName, stage });
+    const config = await requireConfig({ fileName: configFileName, stage });
     return {
       config,
       stage,
-      createResources: requireResources({ fileName: programOptions.resource }),
+      createResources: await requireResources({
+        fileName: programOptions.resource,
+      }),
       createStack: createStackFromFile({ infraFileName: infraFileNameFull }),
     };
   };
+
+export { createProviderMaker };

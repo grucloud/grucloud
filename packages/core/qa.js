@@ -1,8 +1,20 @@
-const assert = require("assert");
-const { pipe, map, tap, and, get, tryCatch } = require("rubico");
-const { isEmpty, first, callProp } = require("rubico/x");
-const util = require("node:util");
-const logger = require("./logger")({ prefix: "ProviderGru" });
+import assert from "assert";
+import {
+  and,
+  callProp,
+  first,
+  get,
+  isEmpty,
+  map,
+  pipe,
+  tap,
+  tryCatch,
+} from "riocuru";
+import util from "node:util";
+import createLogger from "./logger.js";
+import { Cli } from "./cli/cliCommands.js";
+import { retryCall } from "./Retry.js";
+const logger = createLogger({ prefix: "ProviderGru" });
 
 process.on("uncaughtException", function (err) {
   console.error("ERROR: uncaughtException");
@@ -10,17 +22,12 @@ process.on("uncaughtException", function (err) {
   console.error(err.stack);
 });
 
-const { Cli } = require("./cli/cliCommands");
-const { retryCall } = require("./Retry");
-const isEmptyPlan = pipe([
+const isEmptyPlan = pipe(
   get("resultQuery.results[0]"),
-  and([
-    pipe([get("resultCreate"), isEmpty]),
-    pipe([get("resultDestroy"), isEmpty]),
-  ]),
-]);
+  and(pipe(get("resultCreate"), isEmpty), pipe(get("resultDestroy"), isEmpty))
+);
 
-exports.testEnd2End = ({
+export const testEnd2End = ({
   programOptions,
   commandOptions,
   title,
@@ -31,7 +38,7 @@ exports.testEnd2End = ({
   destroyAll = true,
 }) =>
   tryCatch(
-    pipe([
+    pipe(
       () => steps,
       first,
       tap((step) => {
@@ -40,11 +47,9 @@ exports.testEnd2End = ({
       ({ createStack, createResources, configs }) =>
         Cli({ programOptions, createStack, createResources, configs }),
       (cli) =>
-        pipe([
-          () => cli.info({}),
-          tap((params) => {
-            assert(true);
-          }),
+        pipe(
+          () => ({}),
+          cli.info,
           tap.if(
             () => doGraph,
             () =>
@@ -61,10 +66,8 @@ exports.testEnd2End = ({
                 programOptions: { noOpen: true },
               })
           ),
-          () =>
-            cli.planDestroy({
-              commandOptions: { force: true, all: destroyAll },
-            }),
+          () => ({ commandOptions: { force: true, all: destroyAll } }),
+          cli.planDestroy,
           // () =>
           //   cli.list({
           //     commandOptions: {
@@ -73,28 +76,26 @@ exports.testEnd2End = ({
           //       json: "artifacts/inventoryAfterDestroy.json",
           //     },
           //   }),
-          () =>
-            cli.planApply({
-              commandOptions: { force: true },
-            }),
+          () => ({ commandOptions: { force: true } }),
+          cli.planApply,
           // () =>
           //   cli.list({
           //     commandOptions: { our: true, canBeDeleted: true },
           //   }),
-          () =>
-            cli.genCode({
-              commandOptions: {
-                inventory: "artifacts/inventory.json",
-                outputDir,
-                outputEnv: "default.template.env",
-                prompt: false,
-                ...commandOptions,
-              },
-            }),
+          () => ({
+            commandOptions: {
+              inventory: "artifacts/inventory.json",
+              outputDir,
+              outputEnv: "default.template.env",
+              prompt: false,
+              ...commandOptions,
+            },
+          }),
+          cli.genCode,
           () =>
             retryCall({
               name: `planQuery`,
-              fn: pipe([() => ({}), cli.planQuery]),
+              fn: pipe(() => ({}), cli.planQuery),
               config: { retryCount: 2, retryDelay: 5e3 },
               isExpectedResult: isEmptyPlan,
             }),
@@ -123,48 +124,39 @@ exports.testEnd2End = ({
           //   }),
           () => steps,
           callProp("splice", 1),
-          tap((params) => {
-            assert(true);
-          }),
           map.series(({ createStack, createResources, configs }) =>
-            pipe([
+            pipe(
               () =>
                 Cli({ programOptions, createStack, createResources, configs }),
               (cliNext) =>
-                pipe([
-                  () => cliNext.info({}),
-                  tap((params) => {
-                    assert(true);
+                pipe(
+                  () => ({}),
+                  cliNext.info,
+                  () => ({ commandOptions: { force: true } }),
+                  cliNext.planApply,
+                  () => ({
+                    commandOptions: {
+                      canBeDeleted: true,
+                      json: "artifacts/inventoryAfterUpdate.json",
+                    },
                   }),
-                  () =>
-                    cliNext.planApply({
-                      commandOptions: { force: true },
-                    }),
-                  () =>
-                    cli.list({
-                      commandOptions: {
-                        canBeDeleted: true,
-                        json: "artifacts/inventoryAfterUpdate.json",
-                      },
-                    }),
+                  cli.list,
                   () =>
                     retryCall({
                       name: `planQuery`,
-                      fn: pipe([() => ({}), cliNext.planQuery]),
+                      fn: pipe(() => ({}), cliNext.planQuery),
                       config: {
                         repeatCount: 1,
                         retryCount: 6 * 5,
                         retryDelay: 10e3,
                       },
                       isExpectedResult: isEmptyPlan,
-                    }),
-                ])(),
-            ])()
+                    })
+                )()
+            )()
           ),
-          () =>
-            cli.planDestroy({
-              commandOptions: { force: true },
-            }),
+          () => ({ commandOptions: { force: true } }),
+          cli.planDestroy,
           // () =>
           //   cli.list({
           //     commandOptions: { canBeDeleted: true, defaultExclude: true },
@@ -172,9 +164,9 @@ exports.testEnd2End = ({
           //   }),
           tap((policies) => {
             logger.debug(` ${title}: done`);
-          }),
-        ])(),
-    ]),
+          })
+        )()
+    ),
     (error) => {
       logger.error(`Error running tests '${title}':`);
       logger.error(util.inspect(error, { depth: 8 }));

@@ -1,3 +1,4 @@
+import { keys } from "riocuru";
 const hiddenCredentials = "****************";
 
 const exlusionList = {
@@ -16,7 +17,7 @@ const exlusionList = {
   MasterUserPassword: hiddenCredentials,
 };
 
-const exlusionListKeys = Object.keys(exlusionList);
+const exlusionListKeys = keys(exlusionList);
 
 const replacerCredentials = (name, value) => {
   //console.log(name, " = ", value);
@@ -27,9 +28,7 @@ const replacerCredentials = (name, value) => {
   }
 };
 
-exports.hiddenCredentials = hiddenCredentials;
-exports.replacerCredentials = replacerCredentials;
-exports.tos = (x) => {
+export const tos = (x) => {
   try {
     return JSON.stringify(x, replacerCredentials, 4);
   } catch (error) {
@@ -37,3 +36,5 @@ exports.tos = (x) => {
     return "Cannot stringify error";
   }
 };
+
+export { hiddenCredentials, replacerCredentials };

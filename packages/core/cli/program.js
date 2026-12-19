@@ -1,17 +1,16 @@
-const assert = require("assert");
-const path = require("path");
-const { Command } = require("commander");
-const { pipe, tryCatch, tap } = require("rubico");
-const { last } = require("rubico/x");
-const pkg = require("../package.json");
-const { Cli } = require("./cliCommands");
-const { createInfra } = require("./infra");
-const YAML = require("./json2yaml");
-const util = require("node:util");
-const { uploadDirToS3 } = require("./uploadDirToS3");
-
-const { createProject } = require("./createProject");
-const { connectToWebSocketServer } = require("./websocket");
+import assert from "assert";
+import path from "path";
+import { Command } from "commander";
+import { callProp, last, pipe, tap, tryCatch } from "riocuru";
+import { createRequire } from "node:module";
+import { Cli } from "./cliCommands.js";
+import { createInfra } from "./infra.js";
+import * as YAML from "./json2yaml.js";
+import util from "node:util";
+import { uploadDirToS3 } from "./uploadDirToS3.js";
+import { createProject } from "./createProject.js";
+import { connectToWebSocketServer } from "./websocket.js";
+const pkg = createRequire(import.meta.url)("../package.json");
 const collect = (value, previous = []) => previous.concat([value]);
 
 const optionFilteredByProvider = [
@@ -66,9 +65,14 @@ const handleError = (error) => {
   return { error };
 };
 
-const defautTitle = last(process.cwd().split(path.sep));
+const defautTitle = pipe(
+  process,
+  callProp("cwd"),
+  callProp("split", path.sep),
+  last
+);
 
-exports.createProgram = () => {
+export const createProgram = () => {
   const program = new Command();
   program.storeOptionsAsProperties(false);
   program.allowUnknownOption(); // For testing
@@ -97,11 +101,11 @@ exports.createProgram = () => {
   const infraOptions = ({ infra, config, stage }) => ({
     infraFileName: infra,
     configFileName: config,
-    stage: stage || process.env.STAGE || "dev",
+    stage: stage ?? process.env.STAGE ?? "dev",
   });
 
   const sendEndCommand = ({ ws }) =>
-    pipe([
+    pipe(
       () => ({
         command: "end",
         data: {
@@ -109,28 +113,25 @@ exports.createProgram = () => {
         },
       }),
       JSON.stringify,
-      (data) => ws.send(data),
-    ]);
+      (data) => ws.send(data)
+    );
 
   const runCommand =
     ({ commandName, program }) =>
     (commandOptions) =>
-      pipe([
+      pipe(
         () => program.opts(),
         (programOptions) =>
-          pipe([
+          pipe(
             () => programOptions,
             connectToWebSocketServer,
             (ws) =>
-              pipe([
+              pipe(
                 tryCatch(
-                  pipe([
+                  pipe(
                     () => programOptions,
                     infraOptions,
                     createInfra({ commandOptions, programOptions }),
-                    tap((params) => {
-                      assert(true);
-                    }),
                     ({ createStack, createResources, config, stage }) =>
                       Cli({
                         createStack,
@@ -148,12 +149,12 @@ exports.createProgram = () => {
                         commandOptions,
                         programOptions,
                         ws,
-                      }),
-                  ]),
+                      })
+                  ),
                   handleError
                 ),
                 ({ error } = {}) =>
-                  pipe([
+                  pipe(
                     () => uploadDirToS3(programOptions),
                     sendEndCommand({ ws }),
                     tap.if(
@@ -161,11 +162,11 @@ exports.createProgram = () => {
                       () => {
                         throw error;
                       }
-                    ),
-                  ])(),
-              ])(),
-          ])(),
-      ])();
+                    )
+                  )()
+              )()
+          )()
+      )();
 
   program
     .command("info")

@@ -1,8 +1,9 @@
-const assert = require("assert");
-const { isEmpty } = require("rubico/x");
-
-exports.checkEnv = (mandatoryEnv = []) => {
-  const missingEnv = mandatoryEnv.filter((env) => !process.env[env]);
+import { filterOut, get, isEmpty, pipe } from "riocuru";
+export const checkEnv = (mandatoryEnv = []) => {
+  const missingEnv = pipe(
+    mandatoryEnv,
+    filterOut((env) => pipe(process.env, get([env])))
+  );
   const { CONFIG_ENV = "dev" } = process.env;
 
   if (!isEmpty(missingEnv)) {
@@ -14,8 +15,11 @@ exports.checkEnv = (mandatoryEnv = []) => {
   }
 };
 //TODO do we need this ?
-exports.checkConfig = (config, mandatoryConfigKeys = []) => {
-  const missingKeys = mandatoryConfigKeys.filter((key) => !config[key]);
+export const checkConfig = (config, mandatoryConfigKeys = []) => {
+  const missingKeys = pipe(
+    mandatoryConfigKeys,
+    filterOut((key) => pipe(config, get([key])))
+  );
   const { CONFIG_ENV = "dev" } = process.env;
 
   if (!isEmpty(missingKeys)) {

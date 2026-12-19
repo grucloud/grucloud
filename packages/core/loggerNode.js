@@ -1,12 +1,12 @@
-const { createLogger, format, transports } = require("winston");
-const fs = require("fs");
-
+import { createLogger, format, transports } from "winston";
+import { eq, get, identity, pipe, switchCase } from "riocuru";
+import fs from "fs";
 const formatTimestamp = format.combine(
   format.timestamp({ format: "HH:mm:ss.SSS" }),
   format.printf(
     (info) =>
       `${info.timestamp} ${info.level.padEnd(5, " ")}: ${info.message}` +
-      (info.splat !== undefined ? `${info.splat}` : " ")
+      pipe(info, get("splat"), switchCase(eq(identity, undefined), " ", String))
   )
 );
 
@@ -25,6 +25,9 @@ const transportFiles = [
 
 transportFiles.forEach((item) => {
   try {
+    // Synchronous: the file transports below open these files right after.
+    // An await at the top level would stop CommonJS from requiring the logger.
+    // eslint-disable-next-line riocuru/no-sync
     fs.unlinkSync(item.filename);
   } catch (error) {}
 });
@@ -51,7 +54,7 @@ logger.add(
   })
 );
 
-module.exports = ({ prefix = "" }) => {
+const loggerNode = ({ prefix = "" }) => {
   return {
     logger,
     error: (...args) => logger.error(`${prefix.padEnd(12, " ")} ${args}`),
@@ -59,3 +62,5 @@ module.exports = ({ prefix = "" }) => {
     debug: (...args) => logger.debug(`${prefix.padEnd(12, " ")} ${args}`),
   };
 };
+export default loggerNode;
+export { loggerNode as "module.exports" };

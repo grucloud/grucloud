@@ -1,16 +1,26 @@
-const assert = require("assert");
-const { pipe, map, tap, filter, not, tryCatch, get } = require("rubico");
-const { callProp, isEmpty, groupBy, values } = require("rubico/x");
-const logger = require("./logger")({ prefix: "GraphTarget" });
-const { tos } = require("./tos");
-
-const {
+import assert from "assert";
+import {
+  callProp,
+  filterOut,
+  get,
+  groupBy,
+  isEmpty,
+  map,
+  pipe,
+  tap,
+  tryCatch,
+  values,
+} from "riocuru";
+import createLogger from "./logger.js";
+import { tos } from "./tos.js";
+import {
   formatNodeName,
   formatNamespace,
   buildSubGraphClusterNamespace,
   buildSubGraphClusterProvider,
   buildGraphRootLabel,
-} = require("./GraphCommon");
+} from "./GraphCommon.js";
+const logger = createLogger({ prefix: "GraphTarget" });
 
 const buildNode =
   ({ cluster }) =>
@@ -30,16 +40,7 @@ const buildNode =
   </table>>];\n`;
 
 const buildNodes = ({ options }) =>
-  pipe([
-    tap((resources) => {
-      assert(true);
-    }),
-    map(buildNode(options)),
-    callProp("join", "\n"),
-    tap((nodes) => {
-      assert(true);
-    }),
-  ]);
+  pipe(map(buildNode(options)), callProp("join", "\n"));
 
 const buildEdge =
   ({ options: { edge }, resource }) =>
@@ -47,28 +48,19 @@ const buildEdge =
     `"${resource.type}::${resource.name}" -> "${dependency.type}::${dependency.name}" [color="${edge.color}"];\n`;
 
 const buildNamespaceGraph = ({ options, providerName, namespace, resources }) =>
-  pipe([
-    tap(() => {
-      assert(true);
-    }),
+  pipe(
     () => resources,
     buildNodes({ options, namespace }),
-    buildSubGraphClusterNamespace({ namespace, providerName, options }),
-    tap((xxx) => {
-      assert(true);
-    }),
-  ])();
+    buildSubGraphClusterNamespace({ namespace, providerName, options })
+  )();
 
 const buildSubGraphTargetNode = ({ providerName, resources, options }) =>
-  pipe([
+  pipe(
     tap((xxx) => {
       logger.debug(`buildSubGraphTargetNode`);
     }),
     () => resources,
     groupBy("namespace"),
-    tap((xxx) => {
-      assert(true);
-    }),
     map.entries(([namespace, resources]) => [
       namespace,
       buildNamespaceGraph({
@@ -79,42 +71,34 @@ const buildSubGraphTargetNode = ({ providerName, resources, options }) =>
       }),
     ]),
     values,
-    tap((xxx) => {
-      assert(true);
-    }),
     callProp("join", "\n"),
-    buildSubGraphClusterProvider({ options, providerName }),
-    tap((result) => {
-      assert(true);
-    }),
-  ])();
+    buildSubGraphClusterProvider({ options, providerName })
+  )();
 
 const buildSubGraphTargetNodeAssociation = ({ resources, options }) =>
-  pipe([
+  pipe(
     tap(() => {
       logger.debug(`buildSubGraphTargetNodeAssociation `);
       assert(Array.isArray(resources));
     }),
     () => resources,
     map((resource) =>
-      pipe([
-        resource.getDependencyList,
+      pipe(
+        resource,
+        callProp("getDependencyList"),
         tap((deps) => {
           assert(Array.isArray(deps));
         }),
         map(buildEdge({ options, resource })),
-        callProp("join", "\n"),
-      ])()
+        callProp("join", "\n")
+      )
     ),
-    filter(not(isEmpty)),
-    callProp("join", "\n"),
-    tap((result) => {
-      assert(true);
-    }),
-  ])();
+    filterOut(isEmpty),
+    callProp("join", "\n")
+  )();
 
 const buildGraphTargetNodes = ({ providers, options }) =>
-  pipe([
+  pipe(
     () => providers,
     map(
       tryCatch(
@@ -132,14 +116,11 @@ const buildGraphTargetNodes = ({ providers, options }) =>
     tap.if(get("error"), (error) => {
       throw error;
     }),
-    callProp("join", "\n"),
-    tap((result) => {
-      assert(true);
-    }),
-  ])();
+    callProp("join", "\n")
+  )();
 
 const buildGraphTargetAssociation = ({ providers, options }) =>
-  pipe([
+  pipe(
     () => providers,
     map(
       tryCatch(
@@ -155,14 +136,11 @@ const buildGraphTargetAssociation = ({ providers, options }) =>
         }
       )
     ),
-    callProp("join", "\n"),
-    tap((result) => {
-      assert(true);
-    }),
-  ])();
+    callProp("join", "\n")
+  )();
 
-exports.buildGraphTarget = ({ providers, options }) =>
-  pipe([
+export const buildGraphTarget = ({ providers, options }) =>
+  pipe(
     tap(() => {
       assert(providers);
       logger.info(`buildGraphTarget ${tos(options)}`);
@@ -175,5 +153,5 @@ ${buildGraphTargetAssociation({ providers, options })}
 }`,
     tap((result) => {
       logger.info(`buildGraphTarget done`);
-    }),
-  ])();
+    })
+  )();

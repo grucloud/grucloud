@@ -1,3 +1,5 @@
+import createLoggerNode from "./loggerNode.js";
+
 const LoggerBrowser = ({ prefix }) => {
   return {
     logger: { end: () => {} },
@@ -7,13 +9,15 @@ const LoggerBrowser = ({ prefix }) => {
   };
 };
 
-const isBrowser = () => typeof window !== `undefined`;
+const isBrowser = () => "window" in globalThis;
 
-module.exports = ({ prefix = "" }) => {
+const logger = ({ prefix = "" }) => {
   if (isBrowser()) {
     return LoggerBrowser({ prefix });
   } else {
     //return LoggerBrowser({ prefix });
-    return require("./loggerNode")({ prefix });
+    return createLoggerNode({ prefix });
   }
 };
+export default logger;
+export { logger as "module.exports" };

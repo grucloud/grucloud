@@ -1,13 +1,11 @@
-const assert = require("assert");
-
-const {
+import assert from "assert";
+import {
   cidrSubnetV6,
   cidrSubnetV4,
   ipToInt32,
   cidrsToNetworkNumber,
   cidrsToNewBits,
-} = require("../ipUtils");
-
+} from "../ipUtils.js";
 describe("ipUtils", function () {
   it("cidrSubnetV6", async function () {
     const cidrBlock = "2600:1f18:26dd:fe00::/56";

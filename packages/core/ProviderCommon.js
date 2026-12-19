@@ -1,189 +1,147 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  map,
-  flatMap,
-  filter,
-  switchCase,
-  get,
-  any,
-  reduce,
-  eq,
-  not,
+import assert from "assert";
+import {
+  all,
   and,
-  or,
-  fork,
+  append,
   assign,
-} = require("rubico");
-
-const {
+  callProp,
+  defaultsDeep,
+  eq,
+  filter,
+  filterOut,
+  find,
+  flatMap,
+  get,
+  identity,
+  includes,
+  isEmpty,
   isObject,
   isString,
-  isEmpty,
-  size,
-  pluck,
-  find,
-  defaultsDeep,
-  includes,
-  identity,
-  uniq,
-  callProp,
-  when,
-  unless,
+  map,
+  not,
+  or,
+  pipe,
   prepend,
-} = require("rubico/x");
-
-const logger = require("./logger")({ prefix: "ProviderCommon" });
+  reduce,
+  size,
+  some,
+  switchCase,
+  tap,
+  uniq,
+  unless,
+  when,
+} from "riocuru";
+import createLogger from "./logger.js";
+const logger = createLogger({ prefix: "ProviderCommon" });
 
 const PlanDirection = {
   UP: 1,
   DOWN: -1,
 };
 
-exports.PlanDirection = PlanDirection;
-
-exports.addErrorToResults = pipe([
+export const addErrorToResults = pipe(
   tap((results) => {
     assert(Array.isArray(results));
   }),
-  fork({
-    error: any(get("error")),
+  all({
+    error: some(get("error")),
     results: identity,
-  }),
-]);
+  })
+);
 
-exports.assignErrorToObject = pipe([
+export const assignErrorToObject = pipe(
   tap((obj) => {
     assert(isObject(obj));
   }),
-  assign({ error: any(get("error")) }),
-]);
+  assign({ error: some(get("error")) })
+);
 
 const displayType = ({ group, type }) =>
-  `${isEmpty(group) ? "" : `${group}::`}${type}`;
-
-exports.displayType = displayType;
+  pipe(group, switchCase(isEmpty, "", append("::")), append(type));
 
 const notAvailable = (name, field) => {
   assert(field);
   return `<< ${field} of ${name} not available yet >>`;
 };
 
-exports.notAvailable = notAvailable;
+export const hasResultError = some(get("error"));
+export const nextStateOnError = switchCase(identity, "ERROR", "DONE");
 
-exports.hasResultError = any(get("error"));
-exports.nextStateOnError = (error) => (error ? "ERROR" : "DONE");
+export const isValidPlan = not(isEmpty);
 
-exports.isValidPlan = not(isEmpty);
-
-exports.mergeConfig = ({ configDefault = {}, config, configs = [] }) =>
-  pipe([
-    tap(() => {
-      assert(true);
-    }),
+export const mergeConfig = ({ configDefault = {}, config, configs = [] }) =>
+  pipe(
     () => [...configs, config],
-    filter((x) => x),
+    filter(identity),
     callProp("reverse"),
     reduce(
-      (acc, config) =>
-        pipe([
-          () => config(acc),
-          tap((params) => {
-            assert(true);
-          }),
-          defaultsDeep(acc),
-          tap((params) => {
-            assert(true);
-          }),
-        ])(),
+      (acc, config) => pipe(() => config(acc), defaultsDeep(acc))(),
       configDefault
     ),
-    defaultsDeep(configDefault),
-    tap((merged) => {
-      //logger.info(`mergeConfig : ${tos(merged)}`);
-    }),
-  ])();
+    defaultsDeep(configDefault)
+  )();
 
-exports.getField = ({ resource = {}, live } = {}, field) =>
-  get(field, notAvailable(resource.name, field))(live);
+export const getField = ({ resource = {}, live } = {}, field) =>
+  pipe(live, get(field, notAvailable(resource.name, field)));
 
 const isTypesMatch = ({ typeToMatch }) =>
-  switchCase([
+  switchCase(
     isEmpty,
-    () => true,
-    any((type) => isTypeMatch({ type, typeToMatch })),
-  ]);
-exports.isTypesMatch = isTypesMatch;
+    true,
+    some((type) => isTypeMatch({ type, typeToMatch }))
+  );
 
-const isTypeMatch = pipe([
+const isTypeMatch = pipe(
   tap((params) => {
     assert(true);
   }),
-  or([
+  or(
     ({ type, typeToMatch }) => new RegExp(`^${type}`, "i").test(typeToMatch),
     ({ type, groupTypeToMatch }) =>
-      new RegExp(`^${type}`, "i").test(groupTypeToMatch),
-  ]),
+      new RegExp(`^${type}`, "i").test(groupTypeToMatch)
+  ),
   tap((params) => {
     assert(true);
-  }),
-]);
-
-exports.isTypeMatch = isTypeMatch;
+  })
+);
 
 const findDependentType =
   ({ groupTypesAcc, specs }) =>
   (groupType) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(isString(groupType));
         assert(Array.isArray(groupTypesAcc));
         // logger.debug(`findDependentType ${groupType} ${size(groupTypesAcc)}`);
         //assert(!includes(groupType)(groupTypesAcc));
       }),
-      pipe([
+      pipe(
         () => specs,
         find(eq(get("groupType"), groupType)),
         get("dependsOnList", []),
-        filter(not(eq(identity, groupType))),
+        filterOut(eq(identity, groupType)),
         // tap((groupTypes) => {
         //   logger.debug("groupType", groupType, `, groupTypes: ${groupTypes}`);
         // }),
         (groupTypes) =>
-          pipe([
+          pipe(
             () => groupTypes,
-            tap((params) => {
-              assert(true);
-            }),
-            filter(
-              not((groupType) =>
-                pipe([
-                  () => groupTypesAcc,
-                  // tap(() => {
-                  //   logger.debug(
-                  //     `AA ${groupType} ${size(groupTypesAcc)}, ${groupTypesAcc}`
-                  //   );
-                  // }),
-                  any(eq(identity, groupType)),
-                  // tap.if(identity, (params) => {
-                  //   logger.debug("reject ", groupType);
-                  // }),
-                ])()
-              )
+            filterOut((groupType) =>
+              pipe(
+                () => groupTypesAcc,
+                // tap(() => {
+                //   logger.debug(
+                //     `AA ${groupType} ${size(groupTypesAcc)}, ${groupTypesAcc}`
+                //   );
+                // }),
+                some(eq(identity, groupType))
+                // tap.if(identity, (params) => {
+                //   logger.debug("reject ", groupType);
+                // }),
+              )()
             ),
-            tap((params) => {
-              assert(true);
-            }),
-            // tap((groupTypes) => {
-            //   logger.debug(
-            //     "\ngroupType",
-            //     groupType,
-            //     `, updated groupTypes: ${groupTypes}`
-            //   );
-            // }),
             (groupTypes) =>
-              pipe([
+              pipe(
                 () => groupTypes,
                 // tap((params) => {
                 //   logger.debug(
@@ -197,40 +155,29 @@ const findDependentType =
                     groupTypesAcc: [...groupTypesAcc, ...groupTypes],
                     specs,
                   })
-                ),
-              ])(),
-            tap((params) => {
-              assert(true);
-            }),
-            prepend(groupType),
-            // tap((results) => {
-            //   logger.debug(
-            //     `findDependentType ${groupType}, results: ${results}, depth: ${depth}`
-            //   );
-            // }),
-            tap((params) => {
-              assert(true);
-            }),
-          ])(),
-      ]),
+                )
+              )(),
+            prepend(groupType)
+          )()
+      )
       // ]),
-    ])();
+    )();
 
 const findDependentTypes = ({ groupTypes, specs }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(specs);
     }),
     () => groupTypes,
     flatMap(findDependentType({ groupTypesAcc: [], specs })),
-    uniq,
-  ])();
+    uniq
+  )();
 
 //TODO targetTypes => targetGroupTypes
 const filterByType =
   ({ types = [], groups = [], targetTypes }) =>
   (specs) =>
-    pipe([
+    pipe(
       tap(() => {
         logger.debug(
           `filterByType inputs #specs ${size(specs)}, #targetTypes ${size(
@@ -241,64 +188,50 @@ const filterByType =
       }),
       () => specs,
       filter((spec) =>
-        pipe([
+        pipe(
           () => types,
           when(isEmpty, () => targetTypes),
           tap((params) => {
             assert(spec.groupType);
             assert(spec.type);
           }),
-          switchCase([
-            or([
+          switchCase(
+            or(
               isEmpty,
-              pipe([
-                tap((params) => {
-                  assert(true);
-                }),
+              pipe(
                 (groupTypes) => findDependentTypes({ groupTypes, specs }),
                 tap((dependentTypes) => {
                   assert(dependentTypes);
                 }),
-                includes(spec.groupType),
-                tap((keep) => {
-                  //logger.debug(`filterByType ${spec.groupType}, keep: ${keep}`);
-                }),
-              ]),
-            ]),
-            () => true,
+                includes(spec.groupType)
+              )
+            ),
+            true,
             isTypesMatch({
               typeToMatch: spec.type,
               groupTypeToMatch: spec.groupType,
-            }),
-          ]),
-        ])()
-      ),
-      tap((specs) => {
-        // logger.debug(
-        //   `filterByType ${size(specs)} specs: ${pluck("groupType")(specs)}`
-        // );
-      }),
-    ])();
+            })
+          )
+        )()
+      )
+    )();
 
-const displayClientsType = pipe([map(displayType), callProp("join", ", ")]);
+const displayClientsType = pipe(map(displayType), callProp("join", ", "));
 
 const findClientByGroupType = (specs) => (groupType) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(Array.isArray(specs));
       assert(groupType);
     }),
     () => specs,
-    find(eq(get("groupType"), groupType)),
-    tap((params) => {
-      assert(true);
-    }),
-  ])();
+    find(eq(get("groupType"), groupType))
+  )();
 
 const findClientDependencies =
   ({ specs }) =>
   (spec) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(specs);
         assert(spec);
@@ -310,21 +243,15 @@ const findClientDependencies =
       }),
       () => specs,
       get("dependsOnList", []),
-      tap((params) => {
-        assert(true);
-      }),
-      filter(not(eq(identity, spec.groupType))),
+      filterOut(eq(identity, spec.groupType)),
       map(findClientByGroupType(specs)),
-      tap((params) => {
-        assert(true);
-      }),
-      filter(not(isEmpty)),
+      filterOut(isEmpty),
       flatMap(findClientDependencies({ specs })),
-      prepend(spec),
-    ])();
+      prepend(spec)
+    )();
 
 const addDependentClients = (specsAll) => (specs) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(specs);
       assert(specsAll);
@@ -334,21 +261,14 @@ const addDependentClients = (specsAll) => (specs) =>
     }),
     () => specs,
     flatMap(findClientDependencies({ specs: specsAll })),
-    filter(not(isEmpty)),
-    uniq,
-    tap((clientsDependents) => {
-      // logger.debug(
-      //   `addDependentClients #specsAll ${size(
-      //     specsAll
-      //   )}, #clientsDependents ${size(clientsDependents)}`
-      // );
-    }),
-  ])();
+    filterOut(isEmpty),
+    uniq
+  )();
 
-exports.filterReadClient =
+export const filterReadClient =
   ({ options: { types, all, group: groups } = {}, targetTypes }) =>
   (specs) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(targetTypes);
         // logger.debug(
@@ -358,27 +278,15 @@ exports.filterReadClient =
         // );
       }),
       () => specs,
-      filter(not(get("isHide"))),
+      filterOut(get("isHide")),
       unless(() => all, filterByType({ types, groups, all, targetTypes })),
-      tap((specs) => {
-        // logger.info(
-        //   `filterReadClient types: ${types}, ${size(
-        //     targetTypes
-        //   )} targetTypes: ${targetTypes}`
-        // );
-        // logger.debug(
-        //   `filterReadClient #specs ${size(
-        //     specs
-        //   )}, final types: ${displayClientsType(specs)}`
-        // );
-      }),
-      addDependentClients(specs),
-    ])();
+      addDependentClients(specs)
+    )();
 
-exports.filterReadWriteClient =
+export const filterReadWriteClient =
   ({ options: { types, groups, all } = {}, targetTypes }) =>
   (specs) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(targetTypes);
         logger.info(
@@ -389,7 +297,7 @@ exports.filterReadWriteClient =
       }),
       () => specs,
       unless(() => all, filterByType({ types, all, targetTypes })),
-      filter(and([not(get("singleton")), not(get("listOnly"))])),
+      filter(and(not(get("singleton")), not(get("listOnly")))),
       tap((specs) => {
         logger.info(
           `filterReadWriteClient ${types}, result #clients ${size(
@@ -397,8 +305,8 @@ exports.filterReadWriteClient =
           )}, ${displayClientsType(specs)}`
         );
       }),
-      addDependentClients(specs),
-    ])();
+      addDependentClients(specs)
+    )();
 
 const setCompleted = ({ state, uri, spinnies, spinnerMap, displayText }) => {
   const completed = state.completed + 1;
@@ -411,13 +319,13 @@ const setCompleted = ({ state, uri, spinnies, spinnerMap, displayText }) => {
 
   spinnerMap.set(uri, { state: newState });
 
-  if (completed === state.total) {
+  if (eq(completed, state.total)()) {
     spinnies.succeed(uri);
     spinnerMap.delete(uri);
   }
 };
 
-exports.contextFromResource = ({ operation, resource }) => {
+export const contextFromResource = ({ operation, resource }) => {
   assert(operation);
   assert(resource);
   const { type, group, providerName } = resource;
@@ -449,7 +357,7 @@ exports.contextFromResource = ({ operation, resource }) => {
   };
 };
 
-exports.contextFromClient = ({ spec, title }) => {
+export const contextFromClient = ({ spec, title }) => {
   assert(spec, "spec");
   const { type, providerName, group } = spec;
   assert(providerName);
@@ -489,9 +397,8 @@ const contextFromProvider = ({ providerName }) => {
     displayText: () => providerName,
   };
 };
-exports.contextFromProvider = contextFromProvider;
 
-exports.providerRunning = ({ onStateChange, providerName }) =>
+export const providerRunning = ({ onStateChange, providerName }) =>
   tap(() =>
     onStateChange({
       context: contextFromProvider({ providerName }),
@@ -499,7 +406,7 @@ exports.providerRunning = ({ onStateChange, providerName }) =>
     })
   );
 
-exports.contextFromProviderInit = ({ providerName }) => {
+export const contextFromProviderInit = ({ providerName }) => {
   assert(providerName);
   return {
     uri: `${providerName}::start`,
@@ -507,7 +414,7 @@ exports.contextFromProviderInit = ({ providerName }) => {
   };
 };
 
-exports.contextFromResourceType = ({ operation, resourcesPerType }) => {
+export const contextFromResourceType = ({ operation, resourcesPerType }) => {
   assert(operation);
   const { provider, type, group, resources } = resourcesPerType;
   assert(Array.isArray(resources), "Array.isArray(resources)");
@@ -519,7 +426,7 @@ exports.contextFromResourceType = ({ operation, resourcesPerType }) => {
   };
 };
 
-exports.contextFromPlanner = ({ providerName, title, total = 0 }) => {
+export const contextFromPlanner = ({ providerName, title, total = 0 }) => {
   assert(providerName);
   assert(title);
   const uri = `${providerName}::${title}`;
@@ -530,12 +437,19 @@ exports.contextFromPlanner = ({ providerName, title, total = 0 }) => {
 
     displayText: (state) => {
       assert(state, `no state for ${uri}`);
-      return total ? `${title} ${state.completed}/${state.total}` : `${title}`;
+      return pipe(
+        state,
+        switchCase(
+          () => total,
+          ({ completed, total }) => `${title} ${completed}/${total}`,
+          () => title
+        )
+      );
     },
   };
 };
 
-exports.contextFromHook = ({ providerName, hookType, hookName }) => {
+export const contextFromHook = ({ providerName, hookType, hookName }) => {
   assert(providerName);
   assert(hookType);
   assert(hookName);
@@ -546,7 +460,7 @@ exports.contextFromHook = ({ providerName, hookType, hookName }) => {
   };
 };
 
-exports.contextFromHookAction = ({
+export const contextFromHookAction = ({
   providerName,
   hookType,
   hookName,
@@ -564,7 +478,7 @@ exports.contextFromHookAction = ({
 };
 
 // Global Hooks
-exports.contextFromHookGlobal = ({ hookType }) => {
+export const contextFromHookGlobal = ({ hookType }) => {
   assert(hookType);
 
   return {
@@ -573,7 +487,7 @@ exports.contextFromHookGlobal = ({ hookType }) => {
   };
 };
 
-exports.contextFromHookGlobalInit = ({ hookType }) => {
+export const contextFromHookGlobalInit = ({ hookType }) => {
   assert(hookType);
 
   return {
@@ -582,7 +496,7 @@ exports.contextFromHookGlobalInit = ({ hookType }) => {
   };
 };
 
-exports.contextFromHookGlobalAction = ({ hookType, name }) => {
+export const contextFromHookGlobalAction = ({ hookType, name }) => {
   assert(hookType);
   assert(name);
 
@@ -593,8 +507,8 @@ exports.contextFromHookGlobalAction = ({ hookType, name }) => {
 };
 
 // TODO add param to throw
-exports.createGetResource = ({ mapGloblalNameToResource }) =>
-  pipe([
+export const createGetResource = ({ mapGloblalNameToResource }) =>
+  pipe(
     tap(({ providerName, type, name }) => {
       assert(providerName);
       assert(isString(providerName));
@@ -605,7 +519,7 @@ exports.createGetResource = ({ mapGloblalNameToResource }) =>
     ({ providerName, group, type, name }) =>
       `${providerName}::${group}::${type}::${name}`,
     (uri) =>
-      pipe([
+      pipe(
         () => mapGloblalNameToResource.get(uri),
         tap.if(isEmpty, () => {
           assert(true);
@@ -614,6 +528,15 @@ exports.createGetResource = ({ mapGloblalNameToResource }) =>
           //       ...mapGloblalNameToResource.keys(),
           //     ].join("\n")} )}`
           //   );
-        }),
-      ])(),
-  ]);
+        })
+      )()
+  );
+
+export {
+  PlanDirection,
+  displayType,
+  notAvailable,
+  isTypesMatch,
+  isTypeMatch,
+  contextFromProvider,
+};

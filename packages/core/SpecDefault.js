@@ -1,21 +1,28 @@
-const assert = require("assert");
-const { map, tap, pipe, assign, eq, get, filter, not, and } = require("rubico");
-const {
+import assert from "assert";
+import {
+  and,
+  assign,
   defaultsDeep,
+  eq,
+  filter,
+  filterOut,
   find,
-  isEmpty,
-  unless,
-  prepend,
+  get,
   identity,
-  values,
+  isEmpty,
   isString,
-} = require("rubico/x");
-
-const { ResourceMaker } = require("./CoreResource");
-
+  map,
+  pipe,
+  prepend,
+  set,
+  tap,
+  unless,
+  values,
+} from "riocuru";
+import { ResourceMaker } from "./CoreResource.js";
 const buildGroupKey = unless(isEmpty, prepend("::"));
 
-const resourceKeyDefault = pipe([
+const resourceKeyDefault = pipe(
   tap((resource) => {
     assert(resource.providerName);
     assert(resource.type);
@@ -31,17 +38,17 @@ const resourceKeyDefault = pipe([
     dependencies,
     id,
     live,
-  }) => `${providerName}${buildGroupKey(group)}::${type}::${name || id}`,
-]);
+  }) => `${providerName}${buildGroupKey(group)}::${type}::${name ?? id}`
+);
 
 const defaultConfig = ({ config = {}, provider }) =>
-  pipe([() => config, defaultsDeep(provider.getConfig())])();
+  pipe(() => config, defaultsDeep(provider.getConfig()))();
 
 const useParams = ({ params, provider, programOptions, spec }) => ({
   ...params,
   spec,
   readOnly: true,
-  spec: assign({ listOnly: () => true })(spec),
+  spec: pipe(spec, set("listOnly", true)),
   provider,
   config: defaultConfig({ provider, config: params.config }),
   programOptions,
@@ -64,14 +71,14 @@ const SpecDefault = ({ providerName }) => ({
   displayResource: () => identity,
   hideResource: () => () => false,
   findResource: ({ resources, name, lives }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(resources);
         assert(name);
       }),
       () => resources,
       //TODO check for multiple default and assert
-      find(and([eq(get("name"), name), get("live")])),
+      find(and(eq(get("name"), name), get("live"))),
       tap.if(isEmpty, () => {
         // logger.info(
         //   `findResource: Cannot find resource '${name}', ${JSON.stringify(
@@ -80,21 +87,21 @@ const SpecDefault = ({ providerName }) => ({
         //     4
         //   )}`
         // );
-      }),
-    ])(),
+      })
+    )(),
   findDefault: ({ resources }) =>
-    pipe([
+    pipe(
       () => resources,
       //TODO check for multiple default and assert
       find(get("isDefault")),
       tap((live) => {
         assert(live, `Cannot find default resource`);
-      }),
-    ])(),
+      })
+    )(),
   makeResource:
     ({ provider, spec, programOptions }) =>
     (params) =>
-      pipe([
+      pipe(
         () => ({
           ...params,
           spec,
@@ -103,39 +110,39 @@ const SpecDefault = ({ providerName }) => ({
           programOptions,
         }),
         ResourceMaker,
-        tap(provider.targetResourcesAdd),
-      ])(),
+        tap(provider.targetResourcesAdd)
+      )(),
   useResource:
     ({ provider, spec, programOptions }) =>
     (params) =>
-      pipe([
+      pipe(
         () => ({ params, provider, programOptions, spec }),
         useParams,
         defaultsDeep({
           filterLives: spec.findResource,
         }),
         ResourceMaker,
-        tap(provider.targetResourcesAdd),
-      ])(),
+        tap(provider.targetResourcesAdd)
+      )(),
   useDefaultResource:
     ({ provider, spec, programOptions }) =>
     (params) =>
-      pipe([
+      pipe(
         () => ({ params, provider, programOptions, spec }),
         useParams,
         defaultsDeep({
           filterLives: spec.findDefault,
         }),
         ResourceMaker,
-        tap(provider.targetResourcesAdd),
-      ])(),
+        tap(provider.targetResourcesAdd)
+      )(),
 });
 const buildGroupType = ({ group, type }) => `${group}::${type}`;
 
-exports.createSpec =
+export const createSpec =
   ({ config, defaultOptions = { group: "" } }) =>
   (spec) =>
-    pipe([
+    pipe(
       () => ({ ...SpecDefault(config), ...spec }),
       defaultsDeep(defaultOptions),
       assign({
@@ -144,37 +151,34 @@ exports.createSpec =
       unless(
         get("dependsOn"),
         assign({
-          dependsOn: pipe([get("dependencies"), values, map(buildGroupType)]),
+          dependsOn: pipe(get("dependencies"), values, map(buildGroupType)),
         })
       ),
       unless(
         get("dependsOnList"),
         assign({
-          dependsOnList: pipe([
+          dependsOnList: pipe(
             get("dependencies"),
             filter(get("parent")),
             values,
-            map(buildGroupType),
-          ]),
+            map(buildGroupType)
+          ),
         })
       ),
       assign({
-        dependsOnType: pipe([
+        dependsOnType: pipe(
           get("dependencies"),
           filter(get("dependsOnTypeOnly")),
           values,
-          map(buildGroupType),
-        ]),
+          map(buildGroupType)
+        ),
       }),
       assign({
-        dependsOnTypeDestroy: pipe([
+        dependsOnTypeDestroy: pipe(
           get("dependencies"),
-          filter(not(get("ignoreOnDestroy"))),
+          filterOut(get("ignoreOnDestroy")),
           values,
-          map(buildGroupType),
-        ]),
-      }),
-      tap((params) => {
-        assert(true);
-      }),
-    ])();
+          map(buildGroupType)
+        ),
+      })
+    )();

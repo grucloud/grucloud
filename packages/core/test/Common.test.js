@@ -1,13 +1,10 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
-const { isDeepEqual } = require("rubico/x");
-
-const { differenceObject, flattenObject } = require("../Common");
-
+import assert from "assert";
+import { eq, identity, isDeepEqual } from "riocuru";
+import { differenceObject, flattenObject } from "../Common.js";
 describe("Common", function () {
   it("flattenObject", async function () {
     const result = flattenObject({
-      filterKey: pipe([(key) => key === "c"]),
+      filterKey: eq(identity, "c"),
     })({
       a: true,
       b: { c: "toto" },
@@ -18,7 +15,7 @@ describe("Common", function () {
   it("differenceObject 1", async function () {
     const result = differenceObject({ b: true })({ a: true });
     assert(
-      isDeepEqual(result, {
+      isDeepEqual(result)({
         a: true,
       })
     );
@@ -26,31 +23,31 @@ describe("Common", function () {
   it("differenceObject 2", async function () {
     const result = differenceObject({ a: false })({ a: true });
     assert(
-      isDeepEqual(result, {
+      isDeepEqual(result)({
         a: true,
       })
     );
   });
   it("differenceObject 3", async function () {
     const result = differenceObject({ a: false })({ a: false });
-    assert(isDeepEqual(result, {}));
+    assert(isDeepEqual(result)({}));
   });
   it("differenceObject 4", async function () {
     const result = differenceObject({ a: { a1: 1 } })({
       a: { a2: 2 },
     });
-    assert(isDeepEqual(result, { a: { a2: 2 } }));
+    assert(isDeepEqual(result)({ a: { a2: 2 } }));
   });
   it("differenceObject 5", async function () {
     const result = differenceObject({ a: { a1: 1 } })({
       a: { a1: 1 },
     });
-    assert(isDeepEqual(result, {}));
+    assert(isDeepEqual(result)({}));
   });
   it("differenceObject []", async function () {
     const result = differenceObject({ a: ["toto"] })({
       a: ["toto", "new"],
     });
-    assert(isDeepEqual(result, { a: ["new"] }));
+    assert(isDeepEqual(result)({ a: ["new"] }));
   });
 });

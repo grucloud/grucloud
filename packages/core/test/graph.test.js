@@ -1,14 +1,12 @@
-const assert = require("assert");
-const { pipe, tap, map, eq, get } = require("rubico");
-const { size, pluck, flatten } = require("rubico/x");
-const logger = require("../logger")({ prefix: "GraphLive" });
+import assert from "assert";
+import createLogger from "../logger.js";
+// buildGraphAssociationLive is not exported: the suite is skipped
+import * as GraphLive from "../GraphLive.js";
+
+const { buildSubGraphLive, buildGraphAssociationLive } = GraphLive;
+const logger = createLogger({ prefix: "GraphLive" });
 //const gcList = require("./fixture/gc-list.json");
 const gcList = [];
-
-const {
-  buildSubGraphLive,
-  buildGraphAssociationLive,
-} = require("../GraphLive");
 
 describe.skip("graph", function () {
   it("ok", async function () {

@@ -1,6 +1,5 @@
-const assert = require("assert");
-const { checkConfig, checkEnv } = require("../Utils");
-
+import assert from "assert";
+import { checkConfig, checkEnv } from "../Utils.js";
 describe("checkConfig", function () {
   it("checkConfig empty", async function () {
     checkConfig({}, []);

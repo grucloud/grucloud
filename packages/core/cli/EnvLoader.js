@@ -1,36 +1,61 @@
-const { map, pipe, tap, filter, switchCase, get } = require("rubico");
-const { isEmpty, forEach, when, callProp } = require("rubico/x");
-const assert = require("assert");
-const npath = require("path");
-const fs = require("fs");
-const logger = require("../logger")({ prefix: "EnvLoader" });
+import {
+  callProp,
+  filterOut,
+  first,
+  forEach,
+  get,
+  isEmpty,
+  last,
+  map,
+  or,
+  pipe,
+  switchCase,
+  tap,
+  tryCatch,
+  unless,
+  when,
+} from "riocuru";
+import assert from "assert";
+import npath from "path";
+import { access, readFile } from "fs/promises";
+import createLogger from "../logger.js";
+const logger = createLogger({ prefix: "EnvLoader" });
 
-const checkFileExist = (fileName) => {
-  assert(fileName);
-  if (!fs.existsSync(fileName)) {
-    const message = `Cannot open file ${fileName}`;
-    throw Error(message);
-  }
-};
+const fileExists = tryCatch(
+  pipe(access, () => true),
+  () => false
+);
+
+const checkFileExist = (fileName) =>
+  pipe(
+    fileName,
+    tap((fileName) => {
+      assert(fileName);
+    }),
+    unless(fileExists, () => {
+      throw Error(`Cannot open file ${fileName}`);
+    })
+  );
 
 const envFromFile = (envFile) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(envFile);
       logger.info(`envFromFile: ${envFile}`);
-      checkFileExist(envFile);
     }),
-    () => fs.readFileSync(envFile, "utf8"),
+    () => envFile,
+    checkFileExist,
+    () => readFile(envFile, "utf8"),
     callProp("split", /\r?\n/),
-    filter((line) => !line.match(/^\s*#/)),
+    filterOut(callProp("match", /^\s*#/)),
     map(
-      pipe([
+      pipe(
         callProp("match", /^(?<key>[^=]+)=(?<value>.+)/),
         get("groups", {}),
-        ({ key, value }) => [key, value],
-      ])
+        ({ key, value }) => [key, value]
+      )
     ),
-    filter(([key, value]) => !isEmpty(key) && !isEmpty(value)),
+    filterOut(or(pipe(first, isEmpty), pipe(last, isEmpty))),
     map(([key, value]) => [
       // Remove surrounding spaces from key and value
       key.trim(),
@@ -44,34 +69,34 @@ const envFromFile = (envFile) =>
     //tap(console.log),
 
     map(([key, value]) =>
-      pipe([
+      pipe(
         tap((params) => {
           logger.debug(`envFromFile: key: ${key}`);
         }),
         () => process.env[key],
-        switchCase([
+        switchCase(
           isEmpty,
           () => {
             process.env[key] = value;
           },
           () => {
             logger.debug(`envFromFile: key: ${key} already set`);
-          },
-        ]),
-        () => [key, value],
-      ])()
-    ),
-  ])();
+          }
+        ),
+        () => [key, value]
+      )()
+    )
+  )();
 
-exports.envFromFile = envFromFile;
-
-exports.envLoader = ({ configDir = process.cwd(), stage = "dev" }) =>
-  pipe([
+export const envLoader = ({ configDir = process.cwd(), stage = "dev" }) =>
+  pipe(
     () => [`default.env`, `auth.env`, `${stage}.env`],
     forEach(
-      pipe([
+      pipe(
         (filename) => npath.join(configDir, filename),
-        when(fs.existsSync, envFromFile),
-      ])
-    ),
-  ])();
+        when(fileExists, envFromFile)
+      )
+    )
+  )();
+
+export { envFromFile };

@@ -1,6 +1,4 @@
-const assert = require("assert");
-const { displayPlan } = require("../displayUtils");
-
+import { displayPlan } from "../displayUtils.js";
 describe("displayUtils", function () {
   it("displayPlan error", async function () {
     const plan = {

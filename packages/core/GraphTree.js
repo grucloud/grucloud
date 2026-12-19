@@ -1,45 +1,50 @@
-const assert = require("assert");
-const { pipe, map, tap, fork, switchCase } = require("rubico");
-const {
+import assert from "assert";
+import {
+  all,
   callProp,
-  pluck,
-  groupBy,
-  values,
   flatten,
+  groupBy,
   isEmpty,
-  identity,
+  map,
+  pipe,
+  pluck,
+  prepend,
   size,
-} = require("rubico/x");
-const logger = require("./logger")({ prefix: "GraphTree" });
-const { tos } = require("./tos");
+  switchCase,
+  tap,
+  unless,
+  values,
+} from "riocuru";
+import createLogger from "./logger.js";
+import { tos } from "./tos.js";
+const logger = createLogger({ prefix: "GraphTree" });
 
 // https://plantuml.com/mindmap-diagram
-const repeat = ({ depth, symbol = "+" }) =>
-  new Array(depth).fill(symbol).join("");
+const repeat = ({ depth, symbol = "+" }) => symbol.repeat(depth);
+
+// Alternate the symbol from one provider to the next.
+const symbolOf = switchCase((index) => index % 2, "-", "+");
 
 const buildPerType = ({ options, type, depth = 4, symbol, resources }) =>
-  pipe([
+  pipe(
     () => resources,
-    fork({
+    all({
       typeLabel: (resources) =>
         `${repeat({ depth, symbol })} ${type} (${size(resources)})`,
-      resourcesLabel: pipe([
+      resourcesLabel: pipe(
         pluck("name"),
-        map((name) => `${repeat({ depth: depth + 1, symbol })} ${name}`),
-      ]),
+        map(prepend(`${repeat({ depth: depth + 1, symbol })} `))
+      ),
     }),
-    switchCase([
+    switchCase(
       () => options.full,
       ({ typeLabel, resourcesLabel }) => [typeLabel, ...resourcesLabel],
-      ({ typeLabel }) => [typeLabel],
-    ]),
-    tap((xxx) => {
-      assert(true);
-    }),
-  ])();
+      ({ typeLabel }) => [typeLabel]
+    )
+  )();
 
 const buildPerGroup = ({ options, group, resources, depth = 3, symbol }) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(resources);
     }),
@@ -57,20 +62,19 @@ const buildPerGroup = ({ options, group, resources, depth = 3, symbol }) =>
     ]),
     values,
     flatten,
-    switchCase([
+    unless(
       () => isEmpty(group),
-      identity,
-      (results) => [`${repeat({ depth, symbol })} ${group}`, ...results],
-    ]),
+      (results) => [`${repeat({ depth, symbol })} ${group}`, ...results]
+    ),
     tap((result) => {
       assert(result);
-    }),
-  ])();
+    })
+  )();
 
 const buildPerProvider =
   ({ options, depth = 2, symbol, index }) =>
   (provider) =>
-    pipe([
+    pipe(
       tap(() => {
         logger.debug(`${provider.name} ${index}`);
       }),
@@ -83,7 +87,7 @@ const buildPerProvider =
         group,
         buildPerGroup({
           group,
-          depth: depth + (isEmpty(group) ? 0 : 1),
+          depth: depth + pipe(group, switchCase(isEmpty, 0, 1)),
           symbol,
           options,
           resources,
@@ -95,27 +99,28 @@ const buildPerProvider =
         assert(result);
       }),
       callProp("join", "\n"),
-      tap((result) => {
-        assert(true);
-      }),
-      (result) => `${repeat({ depth, symbol })} ${provider.name}\n${result}`,
-    ])();
+      prepend(`${repeat({ depth, symbol })} ${provider.name}\n`)
+    )();
 
 const doBuildGraphTree = ({ root = "Infra", providers, options }) =>
-  pipe([
+  pipe(
     () => [
       `+ ${root}`,
-      ...map.withIndex((provider, index) =>
-        buildPerProvider({ options, depth: 2, symbol: index % 2 ? "-" : "+" })(
-          provider
+      ...pipe(
+        providers,
+        map((provider, index) =>
+          pipe(
+            provider,
+            buildPerProvider({ options, depth: 2, symbol: symbolOf(index) })
+          )
         )
-      )(providers),
+      ),
     ],
-    callProp("join", "\n"),
-  ])();
+    callProp("join", "\n")
+  )();
 
-exports.buildGraphTree = ({ providers, options }) =>
-  pipe([
+export const buildGraphTree = ({ providers, options }) =>
+  pipe(
     tap(() => {
       assert(providers);
       logger.info(`buildGraphTree ${tos(options)}`);
@@ -127,5 +132,5 @@ ${doBuildGraphTree({ providers, options })}
 @endmindmap`,
     tap((result) => {
       logger.info(`buildGraphTree done`);
-    }),
-  ])();
+    })
+  )();

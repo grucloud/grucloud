@@ -1,13 +1,12 @@
-const assert = require("assert");
-const { tap, pipe, get, assign } = require("rubico");
-const { when } = require("rubico/x");
-const Axios = require("axios");
-const { decodeJwt } = require("jose");
-
-const logger = require("./logger")({ prefix: "JWT" });
+import assert from "assert";
+import { assign, every, get, identity, pipe, tap, when } from "riocuru";
+import Axios from "axios";
+import { decodeJwt } from "jose";
+import createLogger from "./logger.js";
+const logger = createLogger({ prefix: "JWT" });
 
 const requestJwt = ({ tokenUrl, subject, client_secret, audience }) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(tokenUrl);
       assert(subject);
@@ -31,16 +30,16 @@ const requestJwt = ({ tokenUrl, subject, client_secret, audience }) =>
       assert(access_token);
     }),
     tap(
-      pipe([
+      pipe(
         decodeJwt,
         tap((pcarams) => {
           assert(true);
-        }),
-      ])
-    ),
-  ])();
+        })
+      )
+    )
+  )();
 
-exports.getWebIdentityToken = async ({ audience }) => {
+export const getWebIdentityToken = async ({ audience }) => {
   const {
     GRUCLOUD_OAUTH_SERVER,
     GRUCLOUD_OAUTH_CLIENT_SECRET,
@@ -48,9 +47,14 @@ exports.getWebIdentityToken = async ({ audience }) => {
     GRUCLOUD_OAUTH_TOKEN,
   } = process.env;
   if (
-    GRUCLOUD_OAUTH_SERVER &&
-    GRUCLOUD_OAUTH_CLIENT_SECRET &&
-    GRUCLOUD_OAUTH_SUBJECT
+    pipe(
+      [
+        GRUCLOUD_OAUTH_SERVER,
+        GRUCLOUD_OAUTH_CLIENT_SECRET,
+        GRUCLOUD_OAUTH_SUBJECT,
+      ],
+      every(identity)
+    )
   ) {
     logger.debug(`fetch a jwt from ${GRUCLOUD_OAUTH_SERVER}`);
     return requestJwt({

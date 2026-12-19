@@ -1,11 +1,13 @@
 #!/usr/bin/env node
-const { inspect } = require("node:util");
-const { performance } = require("node:perf_hooks");
-const pkg = require("../package.json");
-const { createProgram } = require("./program");
-const logger = require("../logger")({ prefix: "CliMain" });
+import { inspect } from "node:util";
+import { performance } from "node:perf_hooks";
+import { createRequire } from "node:module";
+import { createProgram } from "./program.js";
+import createLogger from "../logger.js";
+const pkg = createRequire(import.meta.url)("../package.json");
+const logger = createLogger({ prefix: "CliMain" });
 
-exports.main = async ({ argv, onExit }) => {
+export const main = async ({ argv, onExit }) => {
   const program = createProgram();
   const argsStr = argv.join(" ");
   logger.info(`GruCloud ${pkg.version}`);
@@ -27,7 +29,7 @@ exports.main = async ({ argv, onExit }) => {
   } catch (error) {
     logger.info(`Error: ${inspect(error, { depth: 10 })}`);
     const code = 1;
-    error?.stack && logger.error(error.stack);
+    if (error?.stack) logger.error(error.stack);
     await onExit({ code, error });
     return code;
   }

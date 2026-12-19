@@ -26,3 +26,5 @@ packages:
   - "!packages/providers/openstack"
 minimumReleaseAgeExclude:
   - "@grucloud/mindmap@0.4.0"
+  - riocuru@0.3.0
+  - eslint-plugin-riocuru@0.27.0

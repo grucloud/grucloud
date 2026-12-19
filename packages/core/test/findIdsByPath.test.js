@@ -1,6 +1,5 @@
-const assert = require("assert");
-const { findIdsByPath } = require("../Common");
-
+import assert from "assert";
+import { findIdsByPath } from "../Common.js";
 const obj = {
   //
   a: { a1: 1 },

@@ -1,29 +1,27 @@
-const assert = require("assert");
-const logger = require("./logger")({ prefix: "Lister" });
-const {
-  filter,
-  map,
-  pipe,
-  tap,
-  any,
-  tryCatch,
-  eq,
-  get,
-  not,
-  switchCase,
+import assert from "assert";
+import createLogger from "./logger.js";
+import {
+  all,
   assign,
-  fork,
-} = require("rubico");
-
-const {
+  eq,
+  filter,
+  filterOut,
+  find,
+  get,
   identity,
+  includes,
   isEmpty,
   isFunction,
-  includes,
-  find,
+  map,
+  pipe,
   size,
-} = require("rubico/x");
-const { logError } = require("./Common");
+  some,
+  switchCase,
+  tap,
+  tryCatch,
+} from "riocuru";
+import { logError } from "./Common.js";
+const logger = createLogger({ prefix: "Lister" });
 
 const STATES = {
   WAITING: "WAITING",
@@ -32,7 +30,7 @@ const STATES = {
   DONE: "DONE",
 };
 
-exports.Lister =
+export const Lister =
   ({ onStateChange, name, poolSize = 20 }) =>
   (inputs) => {
     assert(Array.isArray(inputs));
@@ -44,7 +42,7 @@ exports.Lister =
     const runItem =
       ({ onEnd, inputsFiltered }) =>
       ({ meta, key, isUp = () => true, executor }) =>
-        pipe([
+        pipe(
           tap(() => {
             assert(onEnd);
             assert(key);
@@ -53,7 +51,7 @@ exports.Lister =
             // logger.debug(`runItem key: ${key}`);
           }),
           tryCatch(
-            pipe([
+            pipe(
               tap(() =>
                 onStateChange({ key, meta, nextState: STATES.RUNNING })
               ),
@@ -61,8 +59,8 @@ exports.Lister =
               executor,
               tap((result) =>
                 onStateChange({ key, meta, result, nextState: STATES.DONE })
-              ),
-            ]),
+              )
+            ),
             (error) => {
               logger.error(`runItem error with key: ${key}`);
               logError("runItem", error);
@@ -73,48 +71,40 @@ exports.Lister =
           tap((result) => {
             resultMap.set(key, result);
           }),
-          onEnd({ inputsFiltered, key, isUp }),
-        ])();
+          onEnd({ inputsFiltered, key, isUp })
+        )();
 
     const onEnd =
       ({ inputsFiltered, key, isUp, meta }) =>
       (result) =>
-        pipe([
+        pipe(
           tap(() => {
             assert(inputsFiltered);
           }),
           () => inputsFiltered,
           //Exclude the current resource
-          filter(not(eq(get("key"), key))),
+          filterOut(eq(get("key"), key)),
           // Find resources that depends on the one that just ended
-          tap((params) => {
-            assert(true);
-          }),
-          filter(pipe([get("dependsOn"), includes(key)])),
-          tap((results) => {
-            // logger.debug(`Lister onEnd ${key}, #${size(results)}`);
-          }),
-          switchCase([
+          filter(pipe(get("dependsOn"), includes(key))),
+          switchCase(
             isUp,
             map.pool(5, (entry) =>
-              pipe([
+              pipe(
                 () => entry,
                 get("dependsOn"),
                 // Remove from the dependsOn array the one that just ended
-                filter(not(includes(key))),
+                filterOut(includes(key)),
                 tap((updatedDependsOn) => {
                   // logger.debug(
                   //   `Lister onEnd ${entry.key}, new updatedDependsOn: ${updatedDependsOn}`
                   // );
                   entry.dependsOn = updatedDependsOn;
                 }),
-                tap.if(isEmpty, () =>
-                  runItem({ inputsFiltered, onEnd })(entry)
-                ),
-              ])()
+                tap.if(isEmpty, () => runItem({ inputsFiltered, onEnd })(entry))
+              )()
             ),
             map((entry) =>
-              pipe([
+              pipe(
                 () => entry,
                 tap(() => {
                   logger.debug(`Lister ${key} is not up`, entry);
@@ -125,32 +115,32 @@ exports.Lister =
                     ...entry.meta,
                     error: `Dependency ${key} is not up`,
                     errorClass: "Dependency",
-                  }),
-              ])()
-            ),
-          ]),
+                  })
+              )()
+            )
+          )
           // tap((result) => {
           //   logger.debug(`Lister onEnd ${key}`);
           // }),
-        ])();
+        )();
 
-    return pipe([
+    return pipe(
       () => inputs,
       map(
         assign({
-          dependsOn: pipe([
+          dependsOn: pipe(
             get("dependsOn"),
             filter((dependsOn) =>
-              pipe([() => inputs, find(eq(get("key"), dependsOn))])()
-            ),
-          ]),
+              pipe(() => inputs, find(eq(get("key"), dependsOn)))()
+            )
+          ),
         })
       ),
       (inputsFiltered) =>
-        pipe([
+        pipe(
           () => inputsFiltered,
           //TODO we could have items in dependsOn as long as they are not on the plan
-          filter(pipe([get("dependsOn"), isEmpty])),
+          filter(pipe(get("dependsOn"), isEmpty)),
           tap((params) => {
             logger.debug(`Lister run: start ${size(params)}/${inputs.length}`);
           }),
@@ -160,11 +150,11 @@ exports.Lister =
           map.pool(poolSize, runItem({ onEnd, inputsFiltered })),
           () => inputs,
           map(({ key }) => resultMap.get(key)),
-          fork({ error: any(get("error")), results: identity }),
+          all({ error: some(get("error")), results: identity }),
           tap(({ error, results }) => {
             //logger.info(`Lister ${error && "error"}`);
-            error.stack && logger.error(error.stack);
-          }),
-        ])(),
-    ])();
+            if (error.stack) logger.error(error.stack);
+          })
+        )()
+    )();
   };

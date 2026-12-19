@@ -1,6 +1,5 @@
-const assert = require("assert");
-const { runAsyncCommand } = require("../cliUtils");
-
+import assert from "assert";
+import { runAsyncCommand } from "../cliUtils.js";
 describe("cliUtils", function () {
   it("runAsyncCommand", async function () {
     try {

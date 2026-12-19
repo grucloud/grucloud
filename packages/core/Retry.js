@@ -1,8 +1,8 @@
-const assert = require("assert");
-const { pipe, or, get } = require("rubico");
-const { identity, isIn } = require("rubico/x");
-const logger = require("./logger")({ prefix: "Retry" });
-const { convertError } = require("./Common");
+import assert from "assert";
+import { get, gte, identity, isIn, or, pipe } from "riocuru";
+import createLogger from "./logger.js";
+import { convertError } from "./Common.js";
+const logger = createLogger({ prefix: "Retry" });
 
 const sleep = (waitMs) => new Promise((resolve) => setTimeout(resolve, waitMs));
 
@@ -17,7 +17,7 @@ const retryCall = async ({
         convertError({ error })
       )}`
     );
-    error.stack && logger.error(error.stack);
+    if (error.stack) logger.error(error.stack);
     return !error.stack;
   },
   config: {
@@ -30,45 +30,39 @@ const retryCall = async ({
   // logger.debug(
   //   `retryCall ${name}, retryCount: ${retryCount}, retryDelay: ${retryDelay}, repeatCount: ${repeatCount}, repeatDelay ${repeatDelay}`
   // );
-  let _error;
-  for (let index = 0; index < retryCount; index++) {
-    //console.log("retryCall", name, index, "/", retryCount);
+  // Tries again after retryDelay, remembering the last error.
+  const attempt = async ({ index, lastError }) => {
+    if (gte(index, retryCount)()) {
+      throw (
+        lastError ?? {
+          code: 503,
+          type: "retryCall",
+          message: `${name}: not expected result`,
+        }
+      );
+    }
     try {
       const res = await fn();
       if (isExpectedResult(res)) {
-        //console.log("retryCall isExpectedResult");
         return res;
-      } else {
-        //console.log("retryCall not Expected Result, retry");
       }
     } catch (error) {
-      _error = error;
       if (isExpectedException(error)) {
         return;
       }
       if (!shouldRetryOnException({ error, name })) {
-        //console.log("retryCall shouldRetryOnException ko");
         throw error;
       }
+      await sleep(retryDelay);
+      return attempt({ index: index + 1, lastError: error });
     }
-
     await sleep(retryDelay);
-  }
-
-  if (_error) {
-    throw _error;
-  } else {
-    throw {
-      code: 503,
-      type: "retryCall",
-      message: `${name}: not expected result`,
-    };
-  }
+    return attempt({ index: index + 1, lastError });
+  };
+  return attempt({ index: 0, lastError: undefined });
 };
 
-exports.retryCall = retryCall;
-
-const shouldRetryOnExceptionDefault = pipe([
+const shouldRetryOnExceptionDefault = pipe(
   get("error.code"),
   isIn([
     "ECONNABORTED",
@@ -78,10 +72,10 @@ const shouldRetryOnExceptionDefault = pipe([
     "EHOSTUNREACH",
     "ERR_BAD_RESPONSE", //"maxContentLength size of -1 exceeded "
     "ERR_SOCKET_CONNECTION_TIMEOUT",
-  ]),
-]);
+  ])
+);
 
-exports.retryCallOnError = ({
+export const retryCallOnError = ({
   name,
   fn,
   config,
@@ -96,11 +90,13 @@ exports.retryCallOnError = ({
   retryCall({
     name,
     fn,
-    shouldRetryOnException: or([
+    shouldRetryOnException: or(
       shouldRetryOnException,
-      shouldRetryOnExceptionDefault,
-    ]),
+      shouldRetryOnExceptionDefault
+    ),
     isExpectedResult,
     isExpectedException,
     config,
   });
+
+export { retryCall };

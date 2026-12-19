@@ -1,10 +1,10 @@
-const assert = require("assert");
-const Axios = require("axios");
-const logger = require("./logger")({ prefix: "AxiosMaker" });
-const { assign, pipe, tap } = require("rubico");
-const { retryCallOnError } = require("./Retry");
+import Axios from "axios";
+import createLogger from "./logger.js";
+import { assign, pipe } from "riocuru";
+import { retryCallOnError } from "./Retry.js";
+const logger = createLogger({ prefix: "AxiosMaker" });
 
-module.exports = AxiosMaker = ({
+const AxiosMaker = ({
   baseURL,
   httpsAgent,
   onHeaders = () => ({}),
@@ -54,31 +54,31 @@ module.exports = AxiosMaker = ({
     }
   );
 
-  return pipe([
+  return pipe(
     () => axios,
     assign({
       get:
         () =>
         (...args) =>
-          pipe([
-            () =>
-              retryCallOnError({
-                name: `get url ${args[0]}`,
-                fn: () => axios.get(...args),
-                config: { retryDelay: 10e3 },
-              }),
-          ])(),
+          pipe(() =>
+            retryCallOnError({
+              name: `get url ${args[0]}`,
+              fn: () => axios.get(...args),
+              config: { retryDelay: 10e3 },
+            })
+          )(),
       post:
         () =>
         (...args) =>
-          pipe([
-            () =>
-              retryCallOnError({
-                name: `post url ${args[0]}`,
-                fn: () => axios.post(...args),
-                config: { retryDelay: 10e3 },
-              }),
-          ])(),
-    }),
-  ])();
+          pipe(() =>
+            retryCallOnError({
+              name: `post url ${args[0]}`,
+              fn: () => axios.post(...args),
+              config: { retryDelay: 10e3 },
+            })
+          )(),
+    })
+  )();
 };
+export default AxiosMaker;
+export { AxiosMaker as "module.exports" };

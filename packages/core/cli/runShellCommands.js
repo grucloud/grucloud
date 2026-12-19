@@ -1,32 +1,32 @@
-const assert = require("assert");
-const shell = require("shelljs");
-const { map, pipe, switchCase, tap, tryCatch } = require("rubico");
-const logger = require("../logger")({ prefix: "ShellCommands" });
-
-const { runAsyncCommand } = require("./cliUtils");
+import assert from "assert";
+import shell from "shelljs";
+import { eq, map, pipe, switchCase, tap } from "riocuru";
+import createLogger from "../logger.js";
+import { runAsyncCommand } from "./cliUtils.js";
+const logger = createLogger({ prefix: "ShellCommands" });
 
 const buildContext = ({ command, index }) => ({
   uri: `${command}${index}`,
   displayText: () => command,
 });
 
-exports.runShellCommands =
+export const runShellCommands =
   ({ text, ignoreError = () => false }) =>
   (commands) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(Array.isArray(commands));
       }),
       () => ({
         text,
         command: ({ onStateChange }) =>
-          pipe([
+          pipe(
             tap(() => {
               assert(onStateChange);
             }),
             () => commands,
-            map.withIndex((command, index) =>
-              pipe([
+            map((command, index) =>
+              pipe(
                 tap(() =>
                   onStateChange({
                     context: buildContext({ command, index }),
@@ -48,10 +48,10 @@ exports.runShellCommands =
                         async: true,
                       },
                       (code, stdout, stderr) =>
-                        pipe([
-                          switchCase([
-                            () => code === 0,
-                            pipe([
+                        pipe(
+                          switchCase(
+                            eq(() => code, 0),
+                            pipe(
                               tap(() =>
                                 onStateChange({
                                   context: buildContext({ command, index }),
@@ -59,17 +59,13 @@ exports.runShellCommands =
                                 })
                               ),
                               () => ({ stdout }),
-                              resolve,
-                            ]),
-                            pipe([
+                              resolve
+                            ),
+                            pipe(
                               tap((params) => {
                                 logger.error(stderr);
                               }),
-                              switchCase([
-                                ignoreError(stderr),
-                                () => "DONE",
-                                () => "ERROR",
-                              ]),
+                              switchCase(ignoreError(stderr), "DONE", "ERROR"),
                               tap((nextState) =>
                                 onStateChange({
                                   context: buildContext({ command, index }),
@@ -77,15 +73,15 @@ exports.runShellCommands =
                                 })
                               ),
                               () => ({ stderr, error: true }),
-                              resolve,
-                            ]),
-                          ]),
-                        ])()
+                              resolve
+                            )
+                          )
+                        )()
                     )
-                  ),
-              ])()
-            ),
-          ])(),
+                  )
+              )()
+            )
+          )(),
       }),
-      runAsyncCommand,
-    ])();
+      runAsyncCommand
+    )();

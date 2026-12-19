@@ -1,12 +1,11 @@
-const assert = require("assert");
-
+import { isFunction } from "riocuru";
 // https://github.com/sindresorhus/multiline/blob/main/index.js
 
 const reCommentContents =
   /\/\*!?(?:@preserve)?[ \t]*(?:\r\n|\n)([\s\S]*?)(?:\r\n|\n)[ \t]*\*\//;
 
-exports.multiline = (fn) => {
-  if (typeof fn !== "function") {
+export const multiline = (fn) => {
+  if (!isFunction(fn)) {
     throw new TypeError("Expected a function");
   }
 

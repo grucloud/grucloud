@@ -1,11 +1,8 @@
-const assert = require("assert");
-const { gte, switchCase } = require("rubico");
-const { size, identity, isEmpty } = require("rubico/x");
-const changeCase = require("change-case");
-
+import { gte, isEmpty, pipe, size, switchCase, when } from "riocuru";
+import * as changeCase from "change-case";
 const NodeNameMaxLength = 32;
 
-exports.optionsDefault = ({ kind }) => ({
+export const optionsDefault = ({ kind }) => ({
   kind,
   fontName: "Helvetica",
   edge: { color: "#707070" },
@@ -43,18 +40,24 @@ exports.optionsDefault = ({ kind }) => ({
   },
 });
 
-exports.formatNodeName = ({ name }) =>
-  switchCase([
-    gte(size, NodeNameMaxLength),
-    () => `${name.substring(0, NodeNameMaxLength)}...`,
-    identity,
-  ])(name);
+export const formatNodeName = ({ name }) =>
+  pipe(
+    name,
+    when(
+      gte(size, NodeNameMaxLength),
+      () => `${name.substring(0, NodeNameMaxLength)}...`
+    )
+  );
 
-exports.formatNamespace = switchCase([isEmpty, () => "", identity]);
+export const formatNamespace = when(isEmpty, () => "");
 
 const rootTitle = ({ titleLabel, title, titleKind, kind }) =>
-  !isEmpty(title)
-    ? `label=<<table border="0">
+  pipe(
+    title,
+    switchCase(
+      isEmpty,
+      "",
+      () => `label=<<table border="0">
   <tr>
   <td align="text"><FONT color='${titleLabel.fontColor}' POINT-SIZE="${
         titleLabel.pointSize
@@ -68,11 +71,12 @@ const rootTitle = ({ titleLabel, title, titleKind, kind }) =>
       )} Diagram</B></FONT><br align="left" /></td></tr>
   </table>>
   `
-    : "";
+    )
+  );
 
 const providerTitle = ({ providerName }) => `Provider ${providerName}`;
 
-exports.buildGraphRootLabel = ({
+export const buildGraphRootLabel = ({
   options: {
     fontName,
     title,
@@ -108,7 +112,7 @@ const buildClusterProviderLabel = ({
   })}</B></FONT><br align="left" /></td></tr>
   </table>>`;
 
-exports.buildSubGraphClusterProvider =
+export const buildSubGraphClusterProvider =
   ({ providerName, options }) =>
   (content) =>
     `subgraph "cluster_${providerName}" {
@@ -116,13 +120,20 @@ exports.buildSubGraphClusterProvider =
     ${content}}
 `;
 const labelClusterNamespace = ({ namespace, options: { cluster } }) =>
-  isEmpty(namespace)
-    ? `label=<<FONT color='${
-        cluster.namespace.fontColor
-      }' POINT-SIZE="${1}"> </FONT>>;`
-    : `label=<<FONT color='${cluster.namespace.fontColor}' POINT-SIZE="${cluster.namespace.pointSize}"><B>${namespace}</B></FONT>>;`;
+  pipe(
+    namespace,
+    switchCase(
+      isEmpty,
+      () =>
+        `label=<<FONT color='${
+          cluster.namespace.fontColor
+        }' POINT-SIZE="${1}"> </FONT>>;`,
+      () =>
+        `label=<<FONT color='${cluster.namespace.fontColor}' POINT-SIZE="${cluster.namespace.pointSize}"><B>${namespace}</B></FONT>>;`
+    )
+  );
 
-exports.buildSubGraphClusterNamespace =
+export const buildSubGraphClusterNamespace =
   ({ options: { fontName, cluster }, providerName, namespace }) =>
   (content) =>
     `subgraph "cluster_${providerName}_${namespace}" {

@@ -1,11 +1,15 @@
-const { pipe, tap, tryCatch } = require("rubico");
-const { consentPermission } = require("../providers/createProjectAzure");
-
+import { callProp, get, isEmpty, or, pipe } from "riocuru";
+import { consentPermission } from "../providers/createProjectAzure.js";
 describe("createProjectAzure", function () {
   before(async function () {
     if (
-      process.env.CONTINUOUS_INTEGRATION ||
-      !process.env.AZURE_SUBSCRIPTION_ID?.trim()
+      pipe(
+        process.env,
+        or(
+          get("CONTINUOUS_INTEGRATION"),
+          pipe(get("AZURE_SUBSCRIPTION_ID", ""), callProp("trim"), isEmpty)
+        )
+      )
     ) {
       this.skip();
     }

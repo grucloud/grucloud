@@ -1,20 +1,14 @@
-const assert = require("assert");
-const { switchCase, and } = require("rubico");
-const { isEmpty } = require("rubico/x");
-const logger = require("./logger")({ prefix: "TestUtils" });
-const { tos } = require("./tos");
-const { Cli } = require("./cli/cliCommands");
+import assert from "assert";
+import { and, find, first, get, isEmpty, pipe } from "riocuru";
+import createLogger from "./logger.js";
+import { tos } from "./tos.js";
+import { Cli } from "./cli/cliCommands.js";
+const logger = createLogger({ prefix: "TestUtils" });
 
-const isPlanEmpty = switchCase([
-  and([
-    (plan) => isEmpty(plan.resultDestroy),
-    (plan) => isEmpty(plan.resultCreate),
-  ]),
-  () => true,
-  () => false,
-]);
-
-exports.isPlanEmpty = isPlanEmpty;
+const isPlanEmpty = and(
+  pipe(get("resultDestroy"), isEmpty),
+  pipe(get("resultCreate"), isEmpty)
+);
 
 const testList = async ({ provider }) => {
   const { results: livesAll } = provider.listLives();
@@ -27,9 +21,13 @@ const testList = async ({ provider }) => {
 
 const testListByName = async ({ provider, livesAll }) => {
   //Filter By Name
-  const { name } = livesAll[0].resources.filter(
-    (resources) => resources.name
-  )[0];
+  const name = pipe(
+    livesAll,
+    first,
+    get("resources"),
+    find(get("name")),
+    get("name")
+  );
   assert(name);
   //TODO
   const { results: liveByName } = provider.listLives({
@@ -37,7 +35,7 @@ const testListByName = async ({ provider, livesAll }) => {
       name,
     },
   });
-  assert(liveByName.length >= 1);
+  assert(!isEmpty(liveByName));
   assert.equal(liveByName[0].resources[0].name, name);
 };
 
@@ -50,7 +48,7 @@ const testListById = async ({ provider, livesAll }) => {
       id,
     },
   });
-  assert(live.length >= 1);
+  assert(!isEmpty(live));
   assert.equal(live[0].resources[0].id, id);
 };
 
@@ -99,7 +97,7 @@ const testDestroyByType = async ({ provider, lives }) => {
       types: [type],
     },
   });
-  assert(plans.length >= 1);
+  assert(!isEmpty(plans));
   assert.equal(plans[0].resource.type, type);
 };
 
@@ -144,9 +142,7 @@ const testPlanDestroy = async ({ provider, types = [], full = false }) => {
   logger.debug(`testPlanDestroy ${provider.name} DONE`);
 };
 
-exports.testPlanDestroy = testPlanDestroy;
-
-exports.testPlanDeploy = async ({
+export const testPlanDeploy = async ({
   provider,
   types = [],
   full = false,
@@ -207,3 +203,5 @@ exports.testPlanDeploy = async ({
   }
   return resultApply;
 };
+
+export { isPlanEmpty, testPlanDestroy };

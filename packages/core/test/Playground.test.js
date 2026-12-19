@@ -1,13 +1,24 @@
-const assert = require("assert");
-const {
+import assert from "assert";
+import {
+  and,
   defaultsDeep,
-  isDeepEqual,
-  unionWith,
   differenceWith,
-} = require("rubico/x");
-const { get, switchCase, all, transform, map, pick, pipe } = require("rubico");
-const { copyDeep } = require("rubico/monad/Struct");
-
+  every,
+  get,
+  isDeepEqual,
+  isEmpty,
+  isFunction,
+  isObject,
+  map,
+  not,
+  or,
+  pipe,
+  pluck,
+  switchCase,
+  unionWith,
+  values,
+  when,
+} from "riocuru";
 const list = {
   data: {
     items: [
@@ -18,39 +29,49 @@ const list = {
   },
 };
 
+// A deep copy of plain objects and arrays, functions kept
+// map maps an array's items and an object's values.
+const copyDeep = when(
+  or(Array.isArray, and(isObject, not(isFunction))),
+  map((item) => copyDeep(item))
+);
+
 describe("Playground", function () {
-  it("transform", async function () {
+  it("values then pluck", async function () {
     const deps = { instance: { name: "server" }, record: { name: "record-A" } };
     const expectedResult = ["server", "record-A"];
 
-    const result = transform(
-      map(({ name }) => [name]),
-      () => []
-    )(deps);
+    const result = pipe(deps, values, pluck("name"));
     assert.deepStrictEqual(expectedResult, result);
   });
   it("differenceWith array", async function () {
-    const result = differenceWith(isDeepEqual, ["a", "b"])(["b", "a"]);
+    const result = differenceWith(
+      (left, right) => isDeepEqual(left)(right),
+      ["a", "b"]
+    )(["b", "a"]);
     assert(isEmpty(result));
   });
   it("differenceWith ", async function () {
-    const result = differenceWith(isDeepEqual, [
-      {
-        Name: "acllog-max-len",
-        Value: "128",
-      },
-      {
-        Name: "activedefrag",
-        Value: "no",
-      },
-    ])([
+    const result = differenceWith(
+      (left, right) => isDeepEqual(left)(right),
+      [
+        {
+          Name: "acllog-max-len",
+          Value: "128",
+        },
+        {
+          Name: "activedefrag",
+          Value: "no",
+        },
+      ]
+    )([
       {
         Name: "acllog-max-len",
         Value: "128",
       },
     ]);
     assert(
-      isDeepEqual(result, [
+      isDeepEqual(result)([
         {
           Name: "activedefrag",
           Value: "no",
@@ -59,12 +80,12 @@ describe("Playground", function () {
     );
   });
   it("defaultsDeep", async function () {
-    const result = defaultsDeep({ size: 10 })({ size: 20 });
-    assert(isDeepEqual(result, { size: 20 }));
+    const result = pipe({ size: 20 }, defaultsDeep({ size: 10 }));
+    assert(isDeepEqual(result)({ size: 20 }));
   });
   it("get", async function () {
     const obj = { a: "aaa" };
-    assert.equal(get("a")(obj), "aaa");
+    assert.equal(pipe(obj, get("a")), "aaa");
   });
   it("unionWith", async function () {
     const managementTags = [
@@ -87,7 +108,10 @@ describe("Playground", function () {
         Value: "value1",
       },
     ];
-    const result = unionWith(isDeepEqual)([managementTags, otherTags]);
+    const result = unionWith((left, right) => isDeepEqual(left)(right))([
+      managementTags,
+      otherTags,
+    ]);
     assert.deepEqual(result, [
       {
         Key: "managedBy",
@@ -115,7 +139,10 @@ describe("Playground", function () {
       },
     ];
 
-    const result = unionWith(isDeepEqual)([undefined, managementTags]);
+    const result = unionWith((left, right) => isDeepEqual(left)(right))([
+      undefined,
+      managementTags,
+    ]);
     assert.deepEqual(result, managementTags);
   });
   it("defaultsDeep no mutation", async function () {
@@ -134,38 +161,41 @@ describe("Playground", function () {
       },
     };
     const hookCloned = copyDeep(hook);
-    defaultsDeep(defaultHook)(hookCloned);
-    assert(isDeepEqual(hookCloned, hook));
+    pipe(hookCloned, defaultsDeep(defaultHook));
+    assert(isDeepEqual(hookCloned)(hook));
   });
   it("defaultsDeep Cannot read property 'Rules' of undefined", async function () {
-    const result = defaultsDeep({ Bucket: "ciccio" })({
-      ServerSideEncryptionConfiguration: {
-        Rules: [
-          {
-            ApplyServerSideEncryptionByDefault: {
-              SSEAlgorithm: "AES256",
+    const result = pipe(
+      {
+        ServerSideEncryptionConfiguration: {
+          Rules: [
+            {
+              ApplyServerSideEncryptionByDefault: {
+                SSEAlgorithm: "AES256",
+              },
             },
-          },
-        ],
+          ],
+        },
       },
-    });
+      defaultsDeep({ Bucket: "ciccio" })
+    );
   });
 
   it("all", async function () {
     const resultsWithError = [{ data: "a" }, { error: true }];
-    assert.equal(all((result) => !result.error)(resultsWithError), false);
+    assert.equal(pipe(resultsWithError, every(not(get("error")))), false);
     const resultsOk = [{ data: "a" }, { data: "b" }];
-    assert.equal(all((result) => !result.error)(resultsOk), true);
+    assert.equal(pipe(resultsOk, every(not(get("error")))), true);
   });
   it.skip("switchCase", async function () {
-    await switchCase([
+    await switchCase(
       () => true,
       async () => {
         console.log("throw 422");
         throw { code: 422 };
       },
-      () => {},
-    ])();
+      () => {}
+    )();
     console.log("after switchCase");
   });
 });

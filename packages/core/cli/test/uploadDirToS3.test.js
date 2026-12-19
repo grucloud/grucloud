@@ -1,7 +1,5 @@
-const assert = require("assert");
-const { uploadDirToS3 } = require("../uploadDirToS3");
-const Path = require("node:path");
-
+import { uploadDirToS3 } from "../uploadDirToS3.js";
+import Path from "node:path";
 describe("UploadDirToS3", function () {
   before(async function () {
     if (!process.env.S3_AWS_REGION) {
@@ -14,7 +12,7 @@ describe("UploadDirToS3", function () {
       await uploadDirToS3({
         s3Bucket: "grucloud-console-dev",
         s3Key: "test",
-        s3LocalDir: Path.join(__dirname, "uploadDir"),
+        s3LocalDir: Path.join(import.meta.dirname, "uploadDir"),
       });
     } catch (error) {
       console.log(error);

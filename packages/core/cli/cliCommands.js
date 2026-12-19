@@ -1,69 +1,69 @@
-const assert = require("assert");
-const plu = require("pluralize");
-const prompts = require("prompts");
-const colors = require("colors/safe");
-const fs = require("fs").promises;
-const path = require("path");
-const shell = require("shelljs");
-const util = require("node:util");
-const { displayLive } = require("./displayUtils");
-
-const {
-  map,
-  pipe,
-  switchCase,
-  reduce,
-  tap,
-  assign,
+import assert from "assert";
+import plu from "pluralize";
+import prompts from "prompts";
+import colors from "colors/safe.js";
+import { promises as fs } from "fs";
+import path from "path";
+import shell from "shelljs";
+import util from "node:util";
+import { displayLive } from "./displayUtils.js";
+import {
   all,
-  filter,
-  not,
-  any,
   and,
-  or,
-  tryCatch,
-  get,
-  eq,
-  gte,
-  fork,
-} = require("rubico");
-const {
-  find,
-  pluck,
-  isEmpty,
-  flatten,
-  forEach,
-  uniq,
-  size,
-  first,
-  identity,
-  isFunction,
-  defaultsDeep,
-  unless,
+  assign,
   callProp,
+  defaultsDeep,
+  eq,
+  filter,
+  find,
+  filterOut,
+  first,
+  flatMap,
+  forEach,
+  get,
+  gt,
+  gte,
+  identity,
+  isEmpty,
+  isFunction,
+  map,
+  not,
+  or,
+  pipe,
+  pluck,
+  prepend,
+  reduce,
+  size,
+  some,
+  switchCase,
+  tap,
+  tryCatch,
+  uniq,
+  unless,
   when,
-} = require("rubico/x");
-const { envLoader } = require("./EnvLoader");
-const logger = require("../logger")({ prefix: "CliCommands" });
-const YAML = require("./json2yaml");
-const {
+} from "riocuru";
+import { envLoader } from "./EnvLoader.js";
+import createLogger from "../logger.js";
+import * as YAML from "./json2yaml.js";
+import {
   runAsyncCommand,
   displayProviderList,
   setupProviders,
   saveToJson,
   defaultTitle,
-} = require("./cliUtils");
-const { ConfigLoader } = require("./ConfigLoader");
-const { createProviderMaker } = require("./infra");
-const {
+} from "./cliUtils.js";
+import { ConfigLoader } from "./ConfigLoader.js";
+import { createProviderMaker } from "./infra.js";
+import {
   displayPlan,
   displayPlanSummary,
   displayPlanDestroySummary,
   displayListSummary,
-} = require("./displayUtils");
-const { convertError, HookType } = require("../Common");
-const { tos } = require("../tos");
-const { dotToSvg, mindmapToSvg } = require("./toSvg");
+} from "./displayUtils.js";
+import { convertError, HookType } from "../Common.js";
+import { tos } from "../tos.js";
+import { dotToSvg, mindmapToSvg } from "./toSvg.js";
+const logger = createLogger({ prefix: "CliCommands" });
 const DisplayAndThrow =
   ({ name }) =>
   (error) => {
@@ -79,101 +79,88 @@ const throwIfError = tap.if(get("error"), (result) => {
 });
 
 const formatResource = ({ providerName, type, name, id }) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(providerName);
       assert(type);
-      assert(name || id);
+      assert(name ?? id);
     }),
-    () => `${providerName}/${type}/${name || id}`,
-  ])();
+    () => `${providerName}/${type}/${name ?? id}`
+  )();
 
-const countDeployResources = pipe([
+const countDeployResources = pipe(
   tap((results) => {
     assert(Array.isArray(results));
   }),
-  filter(not(get("error"))),
+  filterOut(get("error")),
   reduce(
     (acc, value) => {
       assert(Array.isArray(value.resultCreate), "resultCreate");
       assert(Array.isArray(value.resultDestroy), "resultDestroy");
 
-      const createCount = value.resultCreate.length;
-      const destroyCount = value.resultDestroy.length;
-      const providerActive = createCount > 0 || destroyCount > 0 ? 1 : 0;
+      const createCount = size(value.resultCreate);
+      const destroyCount = size(value.resultDestroy);
+      const providerActive = pipe(
+        [createCount, destroyCount],
+        some(gt(identity, 0)),
+        Number
+      );
       //TODO count types for destroy
       return {
         providers: acc.providers + providerActive,
         types:
           acc.types +
-          pipe([pluck("resource.type"), uniq, size])(value.resultCreate),
+          pipe(value, get("resultCreate"), pluck("resource.type"), uniq, size),
         create: acc.create + createCount,
         destroy: acc.destroy + destroyCount,
       };
     },
     { providers: 0, types: 0, create: 0, destroy: 0 }
-  ),
-  tap((result) => {
-    //logger.debug(`countDeployResources ${JSON.stringify(result)}`);
-  }),
-]);
+  )
+);
 
-const hasPlans = pipe([
-  tap((input) => {
-    //assert(input);
-    //assert(input.results);
-  }),
+const hasPlans = pipe(
   get("results"),
   //filter(not(get("error"))),
-  any(
-    or([
-      pipe([get("resultCreate"), not(isEmpty)]),
-      pipe([get("resultDestroy"), not(isEmpty)]),
-    ])
-  ),
-  tap((hasPlan) => {
-    //logger.debug(`hasPlans ${hasPlan}`);
-  }),
-]);
+  some(
+    or(
+      pipe(get("resultCreate"), not(isEmpty)),
+      pipe(get("resultDestroy"), not(isEmpty))
+    )
+  )
+);
 
-const displayLiveError = (result) =>
-  pipe([
-    tap((results) => {
-      //TODO
-      //logger.debug(results);
-    }),
-    filter(get("error")),
-    forEach(({ type, error }) => {
-      console.error(`${type}: ${error.message}`);
-      error.stack && console.error(error.stack);
-    }),
-  ])(result.results);
+const displayLiveError = pipe(
+  get("results"),
+  filter(get("error")),
+  forEach(({ type, error }) => {
+    console.error(`${type}: ${error.message}`);
+    if (error.stack) console.error(error.stack);
+  })
+);
 
-const displayPlanQueryErrorResult = pipe([
-  tap((result) => {
-    //logger.debug(result);
-  }),
+const displayPlanQueryErrorResult = pipe(
   filter(get("error")),
   forEach(({ resource, error }) => {
     console.error(`Resource: ${resource.uri}`);
     console.log(YAML.stringify(convertError({ error })));
-  }),
-]);
+  })
+);
 
-const displayPlanApplyErrorResult = pipe([
-  tap((xx) => {
-    //logger.debug(tos(xx));
-  }),
-  filter(({ error }) => error),
+const displayPlanApplyErrorResult = pipe(
+  filter(get("error")),
   forEach(({ error, item: { resource } }) => {
     console.error(`Resource: ${resource.uri}`);
     console.log(YAML.stringify(convertError({ error })));
-  }),
-]);
+  })
+);
 
-const displayErrorHooks = ({ resultsHook }) => {
-  if (resultsHook?.error) {
-    pipe([
+const displayErrorHooks = pipe(
+  get("resultsHook"),
+  when(
+    get("error"),
+    pipe(
+      get("results"),
       tap((xx) => {
         logger.debug(tos(xx));
       }),
@@ -182,8 +169,7 @@ const displayErrorHooks = ({ resultsHook }) => {
         logger.debug(tos(xx));
       }),
       filter(get("error")),
-      pluck("results"),
-      flatten,
+      flatMap(get("results")),
       tap((xx) => {
         logger.debug(tos(xx));
       }),
@@ -191,11 +177,7 @@ const displayErrorHooks = ({ resultsHook }) => {
       tap((xx) => {
         logger.debug(tos(xx));
       }),
-      pluck("results"),
-      tap((xx) => {
-        logger.debug(tos(xx));
-      }),
-      flatten,
+      flatMap(get("results")),
       tap((xx) => {
         logger.debug(tos(xx));
       }),
@@ -203,29 +185,26 @@ const displayErrorHooks = ({ resultsHook }) => {
       forEach(({ error, hookName, providerName, hookType, action }) => {
         assert(providerName);
         const fullName = `${providerName}::${hookName}::${hookType}::${
-          action ? action : "init"
+          action ?? "init"
         }`;
         console.log(`Error running hook '${fullName}'`);
         console.log(YAML.stringify(convertError({ error })));
-      }),
-    ])(resultsHook.results);
-  }
-};
+      })
+    )
+  )
+);
 
 const displayErrorResults = ({ results = [], name }) => {
   if (!isEmpty(results)) {
-    pipe([
-      //TODO
-      tap((results) => {
-        assert(true);
-      }),
+    pipe(
+      results,
       filter(get("error")),
       forEach(({ result, error, resultQuery }) => {
         if (error) {
           console.log(YAML.stringify(convertError({ error, name })));
         }
         if (resultQuery) {
-          resultQuery.lives.error && displayLiveError(resultQuery.lives);
+          if (resultQuery.lives.error) displayLiveError(resultQuery.lives);
           displayPlanQueryErrorResult(resultQuery.resultCreate);
           displayPlanQueryErrorResult(resultQuery.resultDestroy);
         }
@@ -238,45 +217,47 @@ const displayErrorResults = ({ results = [], name }) => {
         }
 
         if (result?.results) {
-          pipe([
-            filter(({ error }) => error),
+          pipe(
+            result,
+            get("results"),
+            filter(get("error")),
             forEach(({ item, type, client, error }) => {
-              item && console.log(`Resource ${formatResource(item.resource)}`);
-              client && console.log(`Client ${client.type}`);
-              type && console.log(`Client ${type}`);
+              if (item)
+                console.log(`Resource ${formatResource(item.resource)}`);
+              if (client) console.log(`Client ${client.type}`);
+              if (type) console.log(`Client ${type}`);
 
               console.log(YAML.stringify(convertError({ error, name })));
-            }),
-          ])(result.results);
+            })
+          );
         }
-      }),
-    ])(results);
+      })
+    );
   }
 };
 
 //TODO
 const displayListError = (input) =>
-  pipe([
+  pipe(
     () => input,
-    pluck("results"),
-    flatten,
+    flatMap(get("results")),
     filter(get("error")),
     map(
-      pipe([
+      pipe(
         tap(({ error, providerName, groupType }) => {
           assert(groupType);
           console.error(`Resource ${providerName}::${groupType}`);
           console.error(YAML.stringify(convertError({ error })));
-        }),
-      ])
-    ),
-  ])();
+        })
+      )
+    )
+  )();
 
 const displayError = ({ name, error }) => {
   assert(error);
   assert(name);
   console.error(`ERROR running command '${name}', See grucloud-error.log`);
-  error.stack && console.error(error.stack);
+  if (error.stack) console.error(error.stack);
 
   displayErrorResults({ name, results: error.results });
   displayErrorResults({ name, results: error.resultQuery?.results });
@@ -285,18 +266,6 @@ const displayError = ({ name, error }) => {
   displayErrorHooks({ name, resultsHook: error.resultHook });
   if (error.lives?.error) {
     displayListError(error.lives.json);
-  }
-  const results =
-    error.resultQuery ||
-    error.resultsDestroy ||
-    error.result ||
-    error.resultQueryDestroy ||
-    error.results ||
-    error.lives?.error;
-
-  if (!results) {
-    const convertedError = convertError({ error });
-    //console.log(YAML.stringify(util.inspect(convertedError, { depth: 5 })));
   }
 };
 
@@ -309,58 +278,62 @@ const displayCommandHeader = ({ providers, verb }) =>
 
 // Plan Query
 const doPlanQuery = ({ commandOptions } = {}) =>
-  pipe([
+  pipe(
     tap((input) => {
       //logger.debug("doPlanQuery");
       assert(input.providerGru);
-      assert(input.providerGru.getProviders().length > 0);
+      assert(
+        pipe(input, get("providerGru"), callProp("getProviders"), not(isEmpty))
+      );
     }),
     ({ providerGru }) =>
-      pipe([
-        providerGru.getProviders,
+      pipe(
+        providerGru,
+        callProp("getProviders"),
         (providers) => ({
           text: displayCommandHeader({
             providers,
             verb: "Querying",
           }),
           command: ({ onStateChange }) =>
-            pipe([
-              () => providers,
-              map.series((provider) =>
-                provider.spinnersStartQuery({
+            pipe(
+              providers,
+              map.series(
+                callProp("spinnersStartQuery", {
                   onStateChange,
                   options: commandOptions,
                 })
               ),
-              fork({
-                start: pipe([
+              all({
+                start: pipe(
                   () => ({ onStateChange }),
-                  providerGru.startProvider,
-                ]),
+                  providerGru.startProvider
+                ),
               }),
               unless(get("start.error"), ({ start }) =>
-                pipe([
+                pipe(
+                  // eslint-disable-next-line riocuru/no-eager-computed-pipe -- planQuery returns a stage
                   providerGru.planQuery({
                     onStateChange,
                     commandOptions,
                     providers,
                   }),
-                  defaultsDeep({ start }),
-                ])()
-              ),
-            ])({}),
+                  defaultsDeep({ start })
+                )()
+              )
+            ),
         }),
-        runAsyncCommand,
-      ])(),
+        runAsyncCommand
+      ),
     tap((result) => {
       assert(result);
     }),
-    assign({ error: any(get("error")) }),
+    assign({ error: some(get("error")) }),
     //TODO create own function
     tap.if(
       //not(get("error")),
       () => true,
-      pipe([
+      pipe(
         tap((result) => {
           assert(result);
         }),
@@ -378,19 +351,24 @@ const doPlanQuery = ({ commandOptions } = {}) =>
         tap(displayPlanSummary),
         tap((result) => {
           assert(result);
-        }),
-      ])
-    ),
-  ]);
+        })
+      )
+    )
+  );
 
 const displayQueryNoPlan = () =>
   console.log("Nothing to deploy, everything is up to date");
 
 const displayQueryPlanSummary = ({ providers, create, destroy }) =>
   console.log(
-    `${plu("resource", create, true)} to deploy${
-      destroy > 0 ? ` and ${plu("resource", destroy, true)} to destroy` : ""
-    } on ${plu("provider", providers, true)}`
+    `${plu("resource", create, true)} to deploy${pipe(
+      destroy,
+      switchCase(
+        gt(identity, 0),
+        (count) => ` and ${plu("resource", count, true)} to destroy`,
+        ""
+      )
+    )} on ${plu("provider", providers, true)}`
   );
 
 const planQuery = ({
@@ -401,7 +379,7 @@ const planQuery = ({
   ws,
 }) =>
   tryCatch(
-    pipe([
+    pipe(
       () => infra,
       setupProviders({
         mapGloblalNameToResource,
@@ -417,32 +395,38 @@ const planQuery = ({
       }),
       throwIfError,
       tap(
-        pipe([
+        pipe(
           tap((result) => {
             assert(result.resultQuery);
           }),
           get("resultQuery"),
-          switchCase([
+          switchCase(
             hasPlans,
-            pipe([
+            pipe(
               get("results"),
-              filter(not(get("error"))),
+              filterOut(get("error")),
               countDeployResources,
-              displayQueryPlanSummary,
-            ]),
-            displayQueryNoPlan,
-          ]),
-        ])
-      ),
-    ]),
+              displayQueryPlanSummary
+            ),
+            displayQueryNoPlan
+          )
+        )
+      )
+    ),
     DisplayAndThrow({ name: "Plan" })
   )();
 
-const commandToFunction = (command) =>
-  `run${command.charAt(0).toUpperCase()}${command.slice(1)}`;
+const commandToFunction = pipe(
+  all([
+    pipe(callProp("charAt", 0), callProp("toUpperCase")),
+    callProp("slice", 1),
+  ]),
+  callProp("join", ""),
+  prepend("run")
+);
 
 const runAsyncCommandHook = ({ hookType, commandTitle, providerGru }) =>
-  pipe([
+  pipe(
     tap(() => {
       //logger.debug(`runAsyncCommandHook hookType: ${hookType}`);
       assert(providerGru);
@@ -454,30 +438,22 @@ const runAsyncCommandHook = ({ hookType, commandTitle, providerGru }) =>
           verb: commandTitle,
         }),
         command: ({ onStateChange }) =>
-          pipe([
-            tap(() =>
-              map((provider) =>
-                provider.spinnersStartHook({
-                  onStateChange,
-                  hookType,
-                })
-              )(providerGru.getProviders())
-            ),
-            () =>
-              providerGru.runCommand({
-                onStateChange,
-                functionName: commandToFunction(hookType),
-              }),
-          ])({}),
+          pipe(
+            providerGru,
+            callProp("getProviders"),
+            map(callProp("spinnersStartHook", { onStateChange, hookType })),
+            () => ({
+              onStateChange,
+              functionName: commandToFunction(hookType),
+            }),
+            providerGru.runCommand
+          ),
       }),
-    tap((xxx) => {
-      //logger.debug(`runAsyncCommandHook hookType: ${hookType} DONE`);
-    }),
-    throwIfError,
-  ]);
+    throwIfError
+  );
 
 const runAsyncCommandHookGlobal = ({ hookType, commandTitle, providerGru }) =>
-  pipe([
+  pipe(
     tap(() => {
       //logger.debug(`runAsyncCommandHookGlobal hookType: ${hookType}`);
       assert(providerGru);
@@ -488,15 +464,10 @@ const runAsyncCommandHookGlobal = ({ hookType, commandTitle, providerGru }) =>
         verb: commandTitle,
       }),
       command: ({ onStateChange }) =>
-        pipe([() => providerGru.runCommandGlobal({ onStateChange, hookType })])(
-          {}
-        ),
+        pipe({ onStateChange, hookType }, providerGru.runCommandGlobal),
     }),
-    runAsyncCommand,
-    tap((xxx) => {
-      //logger.debug(`runAsyncCommandHookGlobal hookType: ${hookType} DONE`);
-    }),
-  ])();
+    runAsyncCommand
+  )();
 
 // planRunScript
 const planRunScript = ({
@@ -507,7 +478,7 @@ const planRunScript = ({
   ws,
 }) =>
   tryCatch(
-    pipe([
+    pipe(
       tap(() => {
         logger.debug("planRunScript");
       }),
@@ -521,7 +492,7 @@ const planRunScript = ({
         assert(input.providerGru);
       }),
       ({ providerGru }) =>
-        switchCase([
+        switchCase(
           () => commandOptions.onDeployed,
           () =>
             runAsyncCommandHook({
@@ -552,19 +523,16 @@ const planRunScript = ({
             }),
           () => {
             throw { code: 422, message: "no command found" };
-          },
-        ])(),
-      tap((result) => {
-        //logger.debug("planRunScript Done");
-      }),
+          }
+        )(),
       saveToJson({
         ws,
         command: "runScript",
         commandOptions,
         programOptions,
       }),
-      throwIfError,
-    ]),
+      throwIfError
+    ),
     DisplayAndThrow({ name: "Run Script" })
   )();
 
@@ -579,7 +547,7 @@ const abortDeploy = () => {
 };
 
 const promptConfirmDeploy = (result) =>
-  pipe([
+  pipe(
     tap(() => {
       logger.debug("promptConfirmDeploy");
       assert(result.resultQuery.results);
@@ -595,35 +563,50 @@ const promptConfirmDeploy = (result) =>
           "resource",
           create,
           true
-        )}, ${plu("type", types, true)} on ${plu("provider", providers, true)}${
-          destroy > 0 ? ` and destroy ${plu("resource", destroy, true)}` : ""
-        }?`,
+        )}, ${plu("type", types, true)} on ${plu(
+          "provider",
+          providers,
+          true
+        )}${pipe(
+          destroy,
+          switchCase(
+            gt(identity, 0),
+            (count) => ` and destroy ${plu("resource", count, true)}`,
+            ""
+          )
+        )}?`,
         initial: false,
       }),
     get("confirmDeploy"),
     tap((confirmDeploy) => {
       logger.debug(`promptConfirmDeploy ${confirmDeploy}`);
-    }),
-  ])();
+    })
+  )();
 
-const displayDeploySuccess = pipe([
+const displayDeploySuccess = pipe(
   tap((results) => {
     //logger.debug("displayDeploySuccess");
     assert(Array.isArray(results));
   }),
   countDeployResources,
-  ({ providers, types, create, destroy }) =>
+  tap(({ providers, types, create, destroy }) =>
     console.log(
-      `${plu("resource", create, true)} deployed${
-        destroy > 0 ? ` and ${plu("resource", destroy, true)} destroyed` : ""
-      } of ${plu("type", types, true)} and ${plu("provider", providers, true)}`
-    ),
-]);
+      `${plu("resource", create, true)} deployed${pipe(
+        destroy,
+        switchCase(
+          gt(identity, 0),
+          (count) => ` and ${plu("resource", count, true)} destroyed`,
+          ""
+        )
+      )} of ${plu("type", types, true)} and ${plu("provider", providers, true)}`
+    )
+  )
+);
 
 const doPlansDeploy =
   ({ commandOptions, programOptions, providerGru, ws }) =>
   ({ resultQuery }) =>
-    pipe([
+    pipe(
       tap(() => {
         //logger.debug("doPlansDeploy ");
         assert(resultQuery);
@@ -635,11 +618,11 @@ const doPlansDeploy =
           verb: "Deploying",
         }),
         command: ({ onStateChange }) =>
-          pipe([
+          pipe(
             tap(
-              pipe([
+              pipe(
                 () => results,
-                filter(not(get("error"))),
+                filterOut(get("error")),
                 map.series((plan) =>
                   providerGru
                     .getProvider({ providerName: plan.providerName })
@@ -647,8 +630,8 @@ const doPlansDeploy =
                       onStateChange,
                       plan,
                     })
-                ),
-              ])
+                )
+              )
             ),
             () => ({
               onStateChange,
@@ -659,34 +642,25 @@ const doPlansDeploy =
                   error,
                 }),
             }),
-            providerGru.planApply,
-            tap((params) => {
-              assert(true);
-            }),
-          ])(),
+            providerGru.planApply
+          )(),
       }),
       runAsyncCommand,
-      tap((params) => {
-        assert(true);
-      }),
       saveToJson({
         ws,
         command: "apply",
         commandOptions,
         programOptions,
       }),
-      tap((params) => {
-        assert(true);
-      }),
-      tap(() => displayDeploySuccess(resultQuery.results)),
-    ])();
+      tap(() => displayDeploySuccess(resultQuery.results))
+    )();
 
 const processDeployPlans = ({ commandOptions, programOptions, providerGru }) =>
-  switchCase([
-    (allplans) => commandOptions.force || promptConfirmDeploy(allplans),
+  switchCase(
+    or(() => commandOptions.force, promptConfirmDeploy),
     doPlansDeploy({ commandOptions, programOptions, providerGru }),
-    abortDeploy,
-  ]);
+    abortDeploy
+  );
 
 const doPlanApply = async ({
   ws,
@@ -694,39 +668,33 @@ const doPlanApply = async ({
   commandOptions = {},
   programOptions = {},
 }) =>
-  pipe([
+  pipe(
     () => ({ providerGru }),
     doPlanQuery({ commandOptions, programOptions }),
     assign({
-      resultDeploy: pipe([
-        switchCase([
-          pipe([get("resultQuery"), hasPlans]),
+      resultDeploy: pipe(
+        switchCase(
+          pipe(get("resultQuery"), hasPlans),
           processDeployPlans({
             providerGru,
             commandOptions,
             programOptions,
           }),
-          processNoPlan,
-        ]),
-      ]),
+          processNoPlan
+        )
+      ),
     }),
-    assign({ error: any(get("error")) }),
-    tap((result) => {
-      assert(true);
-    }),
+    assign({ error: some(get("error")) }),
     saveToJson({
       ws,
       command: "apply",
       commandOptions,
       programOptions,
-    }),
-    tap((result) => {
-      assert(true);
-    }),
-  ])();
+    })
+  )();
 
 const isMultiProvider = ({ infra }) =>
-  pipe([
+  pipe(
     tap(() => {
       logger.debug(`isMultiProvider`);
     }),
@@ -739,11 +707,11 @@ const isMultiProvider = ({ infra }) =>
     gte(identity, 2),
     tap((result) => {
       logger.debug(`isMultiProvider ${result}`);
-    }),
-  ])();
+    })
+  )();
 
 const applyNeedsRetry = ({ infra }) =>
-  pipe([
+  pipe(
     tap((result) => {
       assert(result);
       assert(infra);
@@ -752,29 +720,27 @@ const applyNeedsRetry = ({ infra }) =>
       //assert(result.resultQuery);
       //assert(result.resultQuery.results);
     }),
-    and([
+    and(
       () => isMultiProvider({ infra }),
-      or([
-        pipe([
+      or(
+        pipe(
           get("resultDeploy.results"),
-          pluck("resultCreate"),
-          pluck("results"),
-          flatten,
+          flatMap(get("resultCreate.results")),
           find(eq(get("error.errorClass"), "Dependency")),
           tap((hasError) => {
             logger.info(`has dependency error: ${hasError}`);
-          }),
-        ]),
-        and([
-          pipe([
+          })
+        ),
+        and(
+          pipe(
             get("resultQuery.results"),
-            find(eq(get("errorClass"), "Dependency")),
-          ]),
-          not(get("resultDeploy.error")),
-        ]),
-      ]),
-    ]),
-  ]);
+            find(eq(get("errorClass"), "Dependency"))
+          ),
+          not(get("resultDeploy.error"))
+        )
+      )
+    )
+  );
 
 const planApply = ({
   ws,
@@ -784,7 +750,7 @@ const planApply = ({
   programOptions = {},
 }) =>
   tryCatch(
-    pipe([
+    pipe(
       tap((params) => {
         //assert(ws);
         assert(infra);
@@ -796,49 +762,15 @@ const planApply = ({
         programOptions,
       }),
       ({ providerGru }) =>
-        pipe([
-          async () => {
-            let quit = false;
-            let tries = 1;
-            let result;
-            do {
-              result = await pipe([
-                () =>
-                  doPlanApply({
-                    ws,
-                    providerGru,
-                    commandOptions,
-                    programOptions,
-                  }),
-                switchCase([
-                  //TODO
-                  () => false,
-                  //applyNeedsRetry({ infra }),
-                  pipe([
-                    tap(() => {
-                      logger.info(
-                        `finishing deployment, attempt number: ${tries + 1}`
-                      );
-                    }),
-                    tap(() => {
-                      tries = tries + 1;
-                    }),
-                  ]),
-                  pipe([
-                    tap(() => {
-                      quit = true;
-                    }),
-                  ]),
-                ]),
-              ])();
-            } while (tries <= 3 && !quit);
-            return result;
-          },
+        pipe(
+          //TODO retry up to 3 times when applyNeedsRetry({ infra })
+          { ws, providerGru, commandOptions, programOptions },
+          doPlanApply,
           tap((result) => {
             assert(result);
           }),
           assign({
-            lives: pipe([
+            lives: pipe(
               () => infra,
               listDoOk({
                 ws,
@@ -846,8 +778,8 @@ const planApply = ({
                 commandOptions,
                 programOptions,
               }),
-              get("lives"),
-            ]),
+              get("lives")
+            ),
           }),
           assign({
             resultHook: () =>
@@ -857,13 +789,13 @@ const planApply = ({
                 commandTitle: `Running OnDeployedGlobal`,
               }),
           }),
-          assign({ error: any(get("error")) }),
+          assign({ error: some(get("error")) }),
           tap((result) => {
             assert(result);
           }),
-          throwIfError,
-        ])(),
-    ]),
+          throwIfError
+        )
+    ),
     DisplayAndThrow({ name: "Plan Apply" })
   )();
 
@@ -879,42 +811,37 @@ const countDestroyed = reduce(
     const plans = value.plans;
     assert(Array.isArray(plans), "plans");
 
-    const resourceCount = plans.length;
-    const providerActive = resourceCount > 0 ? 1 : 0;
+    const resourceCount = size(plans);
+    const providerActive = pipe(resourceCount, gt(identity, 0), Number);
     return {
       providers: acc.providers + providerActive,
-      types: acc.types + pipe([pluck("resource.type"), uniq, size])(plans),
+      types: acc.types + pipe(plans, pluck("resource.type"), uniq, size),
       resources: acc.resources + resourceCount,
     };
   },
   { providers: 0, types: 0, resources: 0 }
 );
 
-const displayDestroySuccess = pipe([
-  tap((x) => {
-    // logger.debug(`displayDestroySuccess`);
-  }),
+const displayDestroySuccess = pipe(
   get("results"),
-  map(get("resultDestroy")),
+  pluck("resultDestroy"),
   tap((results) => {
     assert(results);
   }),
   countDestroyed,
-  tap((stats) => {
-    //logger.debug(`displayDestroySuccess ${tos(stats)}`);
-  }),
-  ({ providers, types, resources }) =>
+  tap(({ providers, types, resources }) =>
     console.log(
       `${plu("resource", resources, true)} destroyed, ${plu(
         "type",
         types,
         true
       )} on ${plu("provider", providers, true)}`
-    ),
-]);
+    )
+  )
+);
 
 const promptConfirmDestroy = (result) =>
-  pipe([
+  pipe(
     () => result,
     tap((result) => {
       assert(result);
@@ -937,15 +864,15 @@ const promptConfirmDestroy = (result) =>
     get("confirmDestroy"),
     tap((confirmDestroy) => {
       logger.debug(`promptConfirmDestroy ${confirmDestroy}`);
-    }),
-  ])();
+    })
+  )();
 
-const displayDestroyErrors = pipe([
+const displayDestroyErrors = pipe(
   tap((x) => {
     //TODO
     //logger.error(`displayDestroyErrors ${tos(x)}`);
-  }),
-]);
+  })
+);
 
 const doPlansDestroy = ({
   commandOptions,
@@ -954,7 +881,7 @@ const doPlansDestroy = ({
   resultQueryDestroy,
   ws,
 }) =>
-  pipe([
+  pipe(
     tap(() => {
       //logger.debug(`doPlansDestroy`);
       assert(resultQueryDestroy);
@@ -966,25 +893,25 @@ const doPlansDestroy = ({
         verb: "Destroying",
       }),
       command: ({ onStateChange }) =>
-        pipe([
+        pipe(
           tap(
-            pipe([
+            pipe(
               () => resultQueryDestroy.results,
-              filter(not(get("error"))),
+              filterOut(get("error")),
               map.series(({ providerName, plans }) =>
                 providerGru.getProvider({ providerName }).spinnersStartDestroy({
                   onStateChange,
                   plans,
                 })
-              ),
-            ])
+              )
+            )
           ),
           () => ({
             onStateChange,
             plan: resultQueryDestroy,
           }),
-          providerGru.planDestroy,
-        ])(),
+          providerGru.planDestroy
+        )(),
     }),
     runAsyncCommand,
     tap((params) => {
@@ -996,13 +923,8 @@ const doPlansDestroy = ({
       commandOptions,
       programOptions,
     }),
-    tap(
-      switchCase([get("error"), displayDestroyErrors, displayDestroySuccess])
-    ),
-    tap((result) => {
-      //logger.debug(`doPlansDestroy finished, error: ${result.error}`);
-    }),
-  ])();
+    tap(switchCase(get("error"), displayDestroyErrors, displayDestroySuccess))
+  )();
 
 const processDestroyPlans = ({
   providerGru,
@@ -1011,14 +933,14 @@ const processDestroyPlans = ({
   ws,
   resultQueryDestroy,
 }) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(Array.isArray(resultQueryDestroy.results));
       //logger.debug("processDestroyPlans");
     }),
     () => resultQueryDestroy.results,
-    switchCase([
-      (plans) => commandOptions.force || promptConfirmDestroy(plans),
+    switchCase(
+      or(() => commandOptions.force, promptConfirmDestroy),
       () =>
         doPlansDestroy({
           ws,
@@ -1029,9 +951,9 @@ const processDestroyPlans = ({
         }),
       tap(() => {
         console.log("Abort destroying plan");
-      }),
-    ]),
-  ])();
+      })
+    )
+  )();
 
 const planDestroy = ({
   infra,
@@ -1041,7 +963,7 @@ const planDestroy = ({
   ws,
 }) =>
   tryCatch(
-    pipe([
+    pipe(
       tap((params) => {
         assert(programOptions);
       }),
@@ -1052,47 +974,46 @@ const planDestroy = ({
         programOptions,
       }),
       ({ providerGru }) =>
-        pipe([
-          providerGru.getProviders,
+        pipe(
+          providerGru,
+          callProp("getProviders"),
           (providers) => ({
             text: displayCommandHeader({
               providers,
               verb: "Find Deletable",
             }),
             command: ({ onStateChange }) =>
-              pipe([
-                () => providers,
-                map.series((provider) =>
-                  provider.spinnersStartDestroyQuery({
+              pipe(
+                providers,
+                map.series(
+                  callProp("spinnersStartDestroyQuery", {
                     onStateChange,
                     options: commandOptions,
                   })
                 ),
-                fork({
-                  start: pipe([
+                all({
+                  start: pipe(
                     () => ({ onStateChange }),
-                    providerGru.startProvider,
-                  ]),
+                    providerGru.startProvider
+                  ),
                 }),
                 unless(get("start.error"), ({ start }) =>
-                  pipe([
+                  pipe(
+                    // eslint-disable-next-line riocuru/no-eager-computed-pipe -- planQueryDestroy returns a stage
                     providerGru.planQueryDestroy({
                       onStateChange,
                       options: commandOptions,
                       // TODO remove
                       providers,
                     }),
-                    defaultsDeep({ start }),
-                  ])()
-                ),
-              ])({}),
+                    defaultsDeep({ start })
+                  )()
+                )
+              ),
           }),
           runAsyncCommand,
           tap(
-            pipe([
-              tap((params) => {
-                assert(true);
-              }),
+            pipe(
               get("resultQueryDestroy.results"),
               forEach(({ providerName, plans }) =>
                 displayPlan({
@@ -1101,20 +1022,16 @@ const planDestroy = ({
                   destroy: plans,
                 })
               ),
-              displayPlanDestroySummary,
-            ])
+              displayPlanDestroySummary
+            )
           ),
           assign({
             resultDestroy: ({ resultQueryDestroy }) =>
-              pipe([
-                tap((params) => {
-                  assert(true);
-                }),
-                //TODO
+              pipe(
                 () => resultQueryDestroy,
                 get("results"),
-                switchCase([
-                  find(pipe([get("plans"), not(isEmpty)])),
+                switchCase(
+                  find(pipe(get("plans"), not(isEmpty))),
                   () =>
                     processDestroyPlans({
                       ws,
@@ -1123,9 +1040,9 @@ const planDestroy = ({
                       programOptions,
                       resultQueryDestroy,
                     }),
-                  processHasNoPlan,
-                ]),
-              ])(),
+                  processHasNoPlan
+                )
+              )(),
           }),
           assign({
             resultHook: () =>
@@ -1135,12 +1052,9 @@ const planDestroy = ({
                 commandTitle: `Running OnDestroyedGlobal`,
               }),
           }),
-          assign({ error: any(get("error")) }),
-          tap((result) => {
-            assert(true);
-          }),
+          assign({ error: some(get("error")) }),
           assign({
-            lives: pipe([
+            lives: pipe(
               () => infra,
               listDoOk({
                 ws,
@@ -1151,8 +1065,8 @@ const planDestroy = ({
               tap((result) => {
                 assert(result);
               }),
-              get("lives"),
-            ]),
+              get("lives")
+            ),
           }),
           saveToJson({
             ws,
@@ -1160,35 +1074,29 @@ const planDestroy = ({
             commandOptions,
             programOptions,
           }),
-          throwIfError,
-          tap((result) => {
-            assert(true);
-          }),
-        ])(),
-    ]),
+          throwIfError
+        )
+    ),
     DisplayAndThrow({ name: "Plan Destroy" })
   )();
 
-const countResources = pipe([
+const countResources = pipe(
   tap((perProviders) => {
     assert(Array.isArray(perProviders));
   }),
-  filter(not(get("error"))),
+  filterOut(get("error")),
   reduce(
     (acc, { results }) => ({
       providers: acc.providers + 1,
-      types: reduce((acc) => acc + 1, acc.types)(results),
-      resources: reduce(
-        (acc, value) => acc + size(value.resources),
-        acc.resources
-      )(results),
+      types: acc.types + size(results),
+      resources: pipe(
+        results,
+        reduce((sum, value) => sum + size(value.resources), acc.resources)
+      ),
     }),
     { providers: 0, types: 0, resources: 0 }
-  ),
-  tap((result) => {
-    //logger.debug(`countResources ${JSON.stringify(result)}`);
-  }),
-]);
+  )
+);
 
 const displayNoList = () => {
   console.log("No live resources to list");
@@ -1208,52 +1116,40 @@ const doGraphLive =
   (lives) =>
     tap.if(
       () => commandOptions.graph,
-      pipe([
-        () =>
-          providerGru.buildGraphLive({
-            lives: lives.results,
-            options: commandOptions,
-          }),
-        dotToSvg({ commandOptions, programOptions }),
-      ])
+      pipe(
+        () => ({ lives: lives.results, options: commandOptions }),
+        providerGru.buildGraphLive,
+        dotToSvg({ commandOptions, programOptions })
+      )
     )();
 
-const filterShow = pipe([
+const filterShow = pipe(
   tap(({ results }) => {
     assert(results);
   }),
   assign({
-    results: pipe([
+    results: pipe(
       get("results"),
       map(
         assign({
-          results: pipe([
+          results: pipe(
             get("results"),
-            tap((results) => {
-              //logger.debug(`filterShow : ${size(results)}`);
-            }),
             map(
               assign({
                 resources: ({ providerName, resources, type, error }) =>
-                  pipe([() => resources, filter(get("show"))])(),
+                  pipe(() => resources, filter(get("show")))(),
               })
             ),
-            tap((params) => {
-              assert(true);
-            }),
-            filter(or([get("error"), pipe([get("resources"), not(isEmpty)])])),
-            tap((params) => {
-              assert(true);
-            }),
-          ]),
+            filter(or(get("error"), pipe(get("resources"), not(isEmpty))))
+          ),
         })
-      ),
-    ]),
-  }),
-]);
+      )
+    ),
+  })
+);
 
 const displayLives = (lives) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(lives);
       // logger.info(`displayLive`);
@@ -1265,23 +1161,20 @@ const displayLives = (lives) =>
     }),
     forEach(({ results, providerName }) => {
       displayLive({ providerName, resources: results });
-    }),
-  ])();
+    })
+  )();
 
-const displayListResult = pipe([
-  tap((params) => {
-    //logger.debug(`displayListResult`);
-  }),
+const displayListResult = pipe(
   get("results"),
   tap((results) => {
     assert(results);
   }),
-  switchCase([
-    pipe([countResources, eq(get("resources"), 0)]),
+  switchCase(
+    pipe(countResources, eq(get("resources"), 0)),
     displayNoList,
-    pipe([tap(displayListSummary), countResources, displayListSummaryResults]),
-  ]),
-]);
+    pipe(tap(displayListSummary), countResources, displayListSummaryResults)
+  )
+);
 
 const listDoOk = ({
   mapGloblalNameToResource,
@@ -1289,7 +1182,7 @@ const listDoOk = ({
   programOptions,
   ws,
 }) =>
-  pipe([
+  pipe(
     tap((infra) => {
       assert(infra);
     }),
@@ -1299,10 +1192,11 @@ const listDoOk = ({
       programOptions,
     }),
     ({ providerGru }) =>
-      pipe([
-        providerGru.getProviders,
+      pipe(
+        providerGru,
+        callProp("getProviders"),
         (providers) =>
-          pipe([
+          pipe(
             () => ({
               ws,
               text: displayCommandHeader({
@@ -1310,25 +1204,26 @@ const listDoOk = ({
                 verb: "Listing",
               }),
               command: ({ onStateChange }) =>
-                pipe([
-                  () => providers,
-                  map.series((provider) =>
-                    provider.spinnersStartListLives({
+                pipe(
+                  providers,
+                  map.series(
+                    callProp("spinnersStartListLives", {
                       onStateChange,
                       options: commandOptions,
                     })
                   ),
-                  fork({
-                    start: pipe([
+                  all({
+                    start: pipe(
                       () => ({ onStateChange }),
-                      providerGru.startProvider,
-                    ]),
+                      providerGru.startProvider
+                    ),
                   }),
                   unless(get("start.error"), ({ start }) =>
-                    pipe([
+                    pipe(
                       () => providers,
-                      fork({
-                        lives: pipe([
+                      all({
+                        lives: pipe(
+                          // eslint-disable-next-line riocuru/no-eager-computed-pipe -- listLives returns a stage
                           providerGru.listLives({
                             onStateChange,
                             onProviderEnd: ({ provider, error }) =>
@@ -1347,35 +1242,29 @@ const listDoOk = ({
                           ),
                           filterShow,
                           tap(displayLives),
-                          tap(displayListResult),
-                        ]),
+                          tap(displayListResult)
+                        ),
                       }),
-                      tap((params) => {
-                        assert(true);
-                      }),
-                      defaultsDeep({ start }),
-                      tap((params) => {
-                        assert(true);
-                      }),
-                    ])()
-                  ),
-                ])(),
+                      defaultsDeep({ start })
+                    )()
+                  )
+                ),
             }),
-            runAsyncCommand,
-          ])(),
+            runAsyncCommand
+          )(),
         tap((lives) => {
           assert(lives);
         }),
-        assign({ error: any(get("error")) }),
+        assign({ error: some(get("error")) }),
         // saveToJson({
         //   ws,
         //   command: "list",
         //   commandOptions,
         //   programOptions,
         // }),
-        throwIfError,
-      ])(),
-  ]);
+        throwIfError
+      )
+  );
 
 //List all
 const list = ({
@@ -1385,10 +1274,10 @@ const list = ({
   programOptions = {},
   ws,
 }) =>
-  pipe([
+  pipe(
     () => infra,
     tryCatch(
-      pipe([
+      pipe(
         listDoOk({
           ws,
           mapGloblalNameToResource,
@@ -1400,11 +1289,11 @@ const list = ({
           command: "list",
           commandOptions,
           programOptions,
-        }),
-      ]),
+        })
+      ),
       DisplayAndThrow({ name: "List" })
-    ),
-  ])();
+    )
+  )();
 
 //Output
 const OutputDoOk = ({
@@ -1412,7 +1301,7 @@ const OutputDoOk = ({
   commandOptions,
   programOptions,
 }) =>
-  pipe([
+  pipe(
     tap(() => {
       logger.info(`output`);
     }),
@@ -1422,7 +1311,7 @@ const OutputDoOk = ({
       programOptions,
     }),
     ({ providerGru }) =>
-      pipe([
+      pipe(
         () => providerGru.getProviders(),
         tap((providers) => {
           logger.debug(`output #providers ${providers.length}`);
@@ -1430,38 +1319,39 @@ const OutputDoOk = ({
         // TODO try catch
         // TODO use Lister
         map((provider) =>
-          pipe([
-            () => provider.start(),
+          pipe(
+            provider,
+            callProp("start"),
             //TODO group is optional
-            () =>
-              provider.getResource({
-                uri: `${provider.name}::${commandOptions.group}::${commandOptions.type}::${commandOptions.name}`,
-                providerName: provider.name,
-                ...commandOptions,
-              }),
-          ])()
+            () => ({
+              uri: `${provider.name}::${commandOptions.group}::${commandOptions.type}::${commandOptions.name}`,
+              providerName: provider.name,
+              ...commandOptions,
+            }),
+            provider.getResource
+          )
         ),
-        filter((resource) => resource),
-        switchCase([
+        filter(identity),
+        switchCase(
           isEmpty,
           () => {
             throw {
               message: `Cannot find resource: '${commandOptions.type}::${commandOptions.name}'`,
             };
           },
-          (resources) => size(resources) > 1,
+          gt(size, 1),
           () => {
             throw {
               message: `resource: '${commandOptions.name}' found in multiple providers, use the --provider option`,
             };
           },
-          first,
-        ]),
+          first
+        ),
         tap((resource) => {
           assert(resource);
           logger.debug(`output resource: ${resource.toString()}`);
         }),
-        (resource) => resource.getLive(),
+        callProp("getLive"),
         tap((live) => {
           logger.debug(`output live: ${live}`);
         }),
@@ -1469,9 +1359,9 @@ const OutputDoOk = ({
         tap((result) => {
           logger.info(`output result: ${result}`);
           console.log(result);
-        }),
-      ])(),
-  ]);
+        })
+      )()
+  );
 
 const output = ({
   mapGloblalNameToResource,
@@ -1479,10 +1369,13 @@ const output = ({
   commandOptions = {},
   programOptions = {},
 }) =>
-  tryCatch(
-    OutputDoOk({ mapGloblalNameToResource, commandOptions, programOptions }),
-    DisplayAndThrow({ name: "Output" })
-  )(infra);
+  pipe(
+    infra,
+    tryCatch(
+      OutputDoOk({ mapGloblalNameToResource, commandOptions, programOptions }),
+      DisplayAndThrow({ name: "Output" })
+    )
+  );
 
 //Init
 const DoCommand = ({
@@ -1491,10 +1384,7 @@ const DoCommand = ({
   programOptions,
   command,
 }) =>
-  pipe([
-    tap(() => {
-      //logger.debug(`DoCommand ${command}`);
-    }),
+  pipe(
     setupProviders({
       mapGloblalNameToResource,
       commandOptions,
@@ -1505,27 +1395,27 @@ const DoCommand = ({
     map.pool(
       1,
       tryCatch(
-        pipe([callProp(command, { options: commandOptions, programOptions })]),
+        pipe(callProp(command, { options: commandOptions, programOptions })),
         (error, provider) => {
           return { error, provider: provider.toString() };
         }
       )
     ),
-    (results) => ({
-      error: any(get("error"))(results),
-      results,
-      command,
+    all({
+      error: some(get("error")),
+      results: identity,
+      command: () => command,
     }),
-    switchCase([
+    switchCase(
       get("error"),
       (result) => {
         throw result;
       },
       tap((params) => {
         //logger.debug(`${command} done`);
-      }),
-    ]),
-  ]);
+      })
+    )
+  );
 
 const information = ({
   mapGloblalNameToResource,
@@ -1534,7 +1424,7 @@ const information = ({
   programOptions,
 }) =>
   tryCatch(
-    pipe([
+    pipe(
       tap(() => {
         logger.debug(
           `info ${JSON.stringify({ commandOptions, programOptions })}`
@@ -1550,8 +1440,8 @@ const information = ({
         }),
       tap((info) => {
         console.log(YAML.stringify(util.inspect(info.results, { depth: 8 })));
-      }),
-    ]),
+      })
+    ),
     DisplayAndThrow({ name: "info" })
   )();
 
@@ -1561,15 +1451,18 @@ const init = ({
   commandOptions = {},
   programOptions = {},
 }) =>
-  tryCatch(
-    DoCommand({
-      mapGloblalNameToResource,
-      commandOptions,
-      programOptions,
-      command: "init",
-    }),
-    DisplayAndThrow({ name: "Init" })
-  )(infra);
+  pipe(
+    infra,
+    tryCatch(
+      DoCommand({
+        mapGloblalNameToResource,
+        commandOptions,
+        programOptions,
+        command: "init",
+      }),
+      DisplayAndThrow({ name: "Init" })
+    )
+  );
 
 const unInit = ({
   mapGloblalNameToResource,
@@ -1577,15 +1470,18 @@ const unInit = ({
   commandOptions = {},
   programOptions = {},
 }) =>
-  tryCatch(
-    DoCommand({
-      mapGloblalNameToResource,
-      commandOptions,
-      programOptions,
-      command: "unInit",
-    }),
-    DisplayAndThrow({ name: "UnInit" })
-  )(infra);
+  pipe(
+    infra,
+    tryCatch(
+      DoCommand({
+        mapGloblalNameToResource,
+        commandOptions,
+        programOptions,
+        command: "unInit",
+      }),
+      DisplayAndThrow({ name: "UnInit" })
+    )
+  );
 
 const graphTarget = ({
   infra,
@@ -1595,7 +1491,7 @@ const graphTarget = ({
   programOptions,
 }) =>
   tryCatch(
-    pipe([
+    pipe(
       () => infra,
       setupProviders({ mapGloblalNameToResource, commandOptions }),
       tap((input) => {
@@ -1603,21 +1499,16 @@ const graphTarget = ({
         assert(input.providerGru);
       }),
       ({ providerGru }) =>
-        pipe([
-          tap((params) => {
-            assert(true);
-          }),
+        pipe(
           () => ({ onStateChange: identity }),
           providerGru.startProvider,
           //TODO unless error
-          tap((params) => {
-            assert(true);
-          }),
-          () => providerGru.buildGraphTarget({ options: commandOptions }),
-        ])(),
+          () => ({ options: commandOptions }),
+          providerGru.buildGraphTarget
+        )(),
       // TODO add title from config.projectName
-      dotToSvg({ commandOptions, programOptions }),
-    ]),
+      dotToSvg({ commandOptions, programOptions })
+    ),
     DisplayAndThrow({ name: "graphTarget" })
   )();
 
@@ -1628,7 +1519,7 @@ const graphTree = ({
   programOptions,
 }) =>
   tryCatch(
-    pipe([
+    pipe(
       () => infra,
       setupProviders({ mapGloblalNameToResource, commandOptions }),
       tap((input) => {
@@ -1637,21 +1528,14 @@ const graphTree = ({
         //assert(config);
       }),
       ({ providerGru }) =>
-        pipe([
+        pipe(
           () => ({ onStateChange: identity }),
           providerGru.startProvider,
-          tap((params) => {
-            assert(true);
-          }),
-          //TODO unless error
-          () => providerGru.buildGraphTree({ options: commandOptions }),
-        ])(),
-      tap((xxx) => {
-        assert(true);
-      }),
-      // TODO add title from config.projectName
-      mindmapToSvg({ commandOptions, programOptions }),
-    ]),
+          () => ({ options: commandOptions }),
+          providerGru.buildGraphTree
+        )(),
+      mindmapToSvg({ commandOptions, programOptions })
+    ),
     DisplayAndThrow({ name: "tree" })
   )();
 
@@ -1662,7 +1546,7 @@ const genCode = ({
   programOptions,
 }) =>
   tryCatch(
-    pipe([
+    pipe(
       tap(() => {
         logger.debug(
           `genCode ${JSON.stringify({ commandOptions, programOptions })}`
@@ -1671,57 +1555,54 @@ const genCode = ({
       () => infra,
       setupProviders({ mapGloblalNameToResource, commandOptions }),
       ({ providerGru }) =>
-        pipe([
+        pipe(
           () => ({ onStateChange: identity }),
           providerGru.startProvider,
           //TODO handle error
           //TODO only if --no-fetch-inventory
-          () =>
-            providerGru.generateCode({
-              commandOptions,
-              programOptions,
-            }),
-        ])(),
-      throwIfError,
-    ]),
+          () => ({ commandOptions, programOptions }),
+          providerGru.generateCode
+        )(),
+      throwIfError
+    ),
     DisplayAndThrow({ name: "genCode" })
   )();
 
 const projectNameDefault = ({ programOptions }) =>
   tryCatch(
-    pipe([
+    pipe(
       () => path.resolve(programOptions.workingDirectory, "package.json"),
       (filename) => fs.readFile(filename, "utf-8"),
       JSON.parse,
-      get("name"),
-    ]),
+      get("name")
+    ),
     (error) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(error);
         }),
-        () => "GruCloud Project",
-      ])()
+        () => "GruCloud Project"
+      )()
   )();
 
 const projectIdDefault = ({ programOptions, stage }) =>
   tryCatch(
-    pipe([
+    pipe(
       () => ({ baseDir: programOptions.workingDirectory, stage }),
       ConfigLoader,
       (makeConfig) => makeConfig({ stage }),
-      get("projectId"),
-    ]),
+      get("projectId")
+    ),
     (error) =>
-      pipe([
+      pipe(
         tap(() => {
           //logger.error(`Cannot find projetId in config.js`);
         }),
-        () => undefined,
-      ])()
+        () => undefined
+      )()
   )();
 
-exports.Cli = ({
+export const Cli = ({
   programOptions = {},
   createStack,
   createResources,
@@ -1732,27 +1613,30 @@ exports.Cli = ({
   mapGloblalNameToResource = new Map(),
   ws,
 } = {}) =>
-  pipe([
+  pipe(
     tap(() => {
       //logger.debug(`Cli ${JSON.stringify({ programOptions, stage })}`);
       assert(isFunction(createStack), "createStack must be a function");
-      assert(config ? isFunction(config) : true, "config must be a function");
+      assert(
+        pipe(config, switchCase(identity, isFunction, true)),
+        "config must be a function"
+      );
     }),
     () => promptsInject,
     tap.if(not(isEmpty), () => {
       prompts.inject(promptsInject);
     }),
     () => ({
-      programOptions: pipe([
+      programOptions: pipe(
         () => programOptions,
-        defaultsDeep({ workingDirectory: process.cwd() }),
-      ])(),
+        defaultsDeep({ workingDirectory: process.cwd() })
+      )(),
     }),
-    tap(({ programOptions }) => {
-      envLoader({ configDir: programOptions.workingDirectory });
-    }),
+    tap(({ programOptions }) =>
+      envLoader({ configDir: programOptions.workingDirectory })
+    ),
     assign({
-      infra: pipe([
+      infra: pipe(
         ({ programOptions }) =>
           createStack({
             // TODO remove later on
@@ -1765,57 +1649,53 @@ exports.Cli = ({
               mapGloblalNameToResource,
             }),
           }),
-        tap((params) => {
-          assert(true);
-        }),
         unless(get("stacks"), ({ hookGlobal, ...stack }) => ({
           hookGlobal,
           stacks: [{ ...stack }],
         })),
         assign({
-          stacks: pipe([
+          stacks: pipe(
             get("stacks"),
             map(
               when(
                 get("providerFactory"),
-                pipe([
+                pipe(
                   assign({
                     provider: ({ providerFactory, ...other }) =>
-                      pipe([
-                        () =>
-                          createProviderMaker({
-                            createResources,
-                            programOptions,
-                            config,
-                            configs,
-                            stage,
-                            mapGloblalNameToResource,
-                          })(providerFactory, other),
-                      ])(),
-                  }),
-                ])
+                      pipe(() =>
+                        createProviderMaker({
+                          createResources,
+                          programOptions,
+                          config,
+                          configs,
+                          stage,
+                          mapGloblalNameToResource,
+                        })(providerFactory, other)
+                      )(),
+                  })
+                )
               )
-            ),
-          ]),
+            )
+          ),
         }),
-        tap.if(() => createResources, createResources),
-        tap((params) => {
-          assert(true);
-        }),
-      ]),
+        tap.if(() => createResources, createResources)
+      ),
     }),
     tap.if(not(get("infra")), () => {
       throw Error("no infra provided in createStack");
     }),
     ({ infra, programOptions }) => ({
       list: ({ commandOptions, programOptions: programOptionsUser = {} }) =>
-        pipe([
+        pipe(
           () => ({
             ws,
             infra,
             mapGloblalNameToResource,
-            programOptions: defaultsDeep(programOptions)(programOptionsUser),
-            commandOptions: pipe([
+            programOptions: pipe(
+              programOptionsUser,
+              defaultsDeep(programOptions)
+            ),
+            commandOptions: pipe(
               () => commandOptions,
               defaultsDeep({
                 title: defaultTitle(programOptions),
@@ -1823,11 +1703,11 @@ exports.Cli = ({
                   programOptions.workingDirectory,
                   "artifacts/diagram-live.svg"
                 ),
-              }),
-            ])(),
+              })
+            )(),
           }),
-          list,
-        ])(),
+          list
+        )(),
       planApply: ({ commandOptions } = {}) =>
         planApply({
           ws,
@@ -1897,36 +1777,39 @@ exports.Cli = ({
         commandOptions,
         programOptions: programOptionsUser = {},
       } = {}) =>
-        pipe([
+        pipe(
           () => ({
             infra,
             mapGloblalNameToResource,
             ws,
-            programOptions: defaultsDeep(programOptions)(programOptionsUser),
-            commandOptions: pipe([
+            programOptions: pipe(
+              programOptionsUser,
+              defaultsDeep(programOptions)
+            ),
+            commandOptions: pipe(
               () => commandOptions,
               defaultsDeep({
                 svgFile: "artifacts/resources-mindmap.svg",
                 title: defaultTitle(programOptions),
-              }),
-            ])(),
+              })
+            )(),
           }),
-          tap((params) => {
-            assert(true);
-          }),
-          graphTree,
-        ])(),
+          graphTree
+        )(),
       graphTarget: ({
         ws,
         commandOptions,
         programOptions: programOptionsUser = {},
       } = {}) =>
-        pipe([
+        pipe(
           () => ({
             infra,
             mapGloblalNameToResource,
-            programOptions: defaultsDeep(programOptions)(programOptionsUser),
-            commandOptions: pipe([
+            programOptions: pipe(
+              programOptionsUser,
+              defaultsDeep(programOptions)
+            ),
+            commandOptions: pipe(
               () => commandOptions,
               defaultsDeep({
                 title: defaultTitle(programOptions),
@@ -1934,18 +1817,19 @@ exports.Cli = ({
                   programOptions.workingDirectory,
                   "artifacts/diagram-target.svg"
                 ),
-              }),
-            ])(),
+              })
+            )(),
           }),
-          graphTarget,
-        ])(),
+          graphTarget
+        )(),
       genCode: ({ commandOptions } = {}) =>
-        pipe([
-          fork({
+        pipe(
+          all({
             projectName: () => projectNameDefault({ programOptions }),
             projectId: () => projectIdDefault({ programOptions, stage }),
           }),
-          (projectDefaults) => defaultsDeep(projectDefaults)(commandOptions),
+          (projectDefaults) =>
+            pipe(commandOptions, defaultsDeep(projectDefaults)),
           defaultsDeep({
             outputDir: path.resolve(
               programOptions.workingDirectory,
@@ -1970,11 +1854,8 @@ exports.Cli = ({
             commandOptions,
             ws,
           }),
-          tap((params) => {
-            assert(true);
-          }),
           tap.if(get("commandOptions.inventoryFetch"), list),
-          genCode,
-        ])(),
-    }),
-  ])();
+          genCode
+        )(),
+    })
+  )();

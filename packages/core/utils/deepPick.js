@@ -1,78 +1,81 @@
-const { pipe, or, tap, get, map, pick, reduce, switchCase } = require("rubico");
-const {
+import {
   callProp,
-  when,
-  identity,
-  isEmpty,
   defaultsDeep,
+  get,
+  identity,
   includes,
+  isEmpty,
+  map,
+  not,
+  or,
+  pick,
+  pipe,
+  reduce,
+  switchCase,
   unless,
-} = require("rubico/x");
-
+  when,
+} from "riocuru";
 const removeKeyBracket = callProp("replace", "[]", "");
 const hasKeyBracket = includes("[]");
 
 const deepPickByPath =
   ([firstKey, ...remainingKeys]) =>
   (source) =>
-    pipe([
+    pipe(
       () => source,
-      switchCase([
+      switchCase(
         isEmpty,
         identity,
         () => hasKeyBracket(firstKey),
         // Deal with array
-        pipe([
+        pipe(
           get(removeKeyBracket(firstKey)),
-          switchCase([
+          switchCase(
             isEmpty,
             () => ({}),
-            pipe([
-              map(pipe([deepPickByPath(remainingKeys)])),
-              (results) => ({ [removeKeyBracket(firstKey)]: results }),
-            ]),
-          ]),
-        ]),
+            pipe(map(pipe(deepPickByPath(remainingKeys))), (results) => ({
+              [removeKeyBracket(firstKey)]: results,
+            }))
+          )
+        ),
         // No array
-        pipe([
+        pipe(
           pick([firstKey]),
           when(
-            () => !isEmpty(remainingKeys),
+            not(() => isEmpty(remainingKeys)),
             // has remaining keys
-            pipe([
+            pipe(
               get(firstKey),
               deepPickByPath(remainingKeys),
-              switchCase([
+              switchCase(
                 isEmpty,
                 () => ({}),
-                (objNested) => ({ [firstKey]: objNested }),
-              ]),
-            ])
-          ),
-        ]),
-      ]),
-    ])();
-
-exports.deepPickByPath = deepPickByPath;
+                (objNested) => ({ [firstKey]: objNested })
+              )
+            )
+          )
+        )
+      )
+    )();
 
 const deepPick = (paths) => (source) =>
-  pipe([
+  pipe(
     () => source,
     unless(
-      or([isEmpty, () => paths == undefined]),
-      pipe([
+      or(isEmpty, () => paths == undefined),
+      pipe(
         () => paths,
         reduce(
           (acc, path) =>
-            pipe([
+            pipe(
               () => source,
-              deepPickByPath(pipe([() => path, callProp("split", ".")])()),
-              (obj) => pipe([() => acc, defaultsDeep(obj)])(),
-            ])(),
+              deepPickByPath(pipe(() => path, callProp("split", "."))()),
+              (obj) => pipe(() => acc, defaultsDeep(obj))()
+            )(),
           {}
-        ),
-      ])
-    ),
-  ])();
+        )
+      )
+    )
+  )();
 
-exports.deepPick = deepPick;
+export { deepPickByPath, deepPick };

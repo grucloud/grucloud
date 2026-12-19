@@ -1,14 +1,13 @@
-const assert = require("assert");
-const { pipe, tap, tryCatch } = require("rubico");
-const os = require("os");
-const prompts = require("prompts");
-const path = require("path");
-const { createProject } = require("../createProject");
-const fs = require("fs").promises;
-
+import assert from "assert";
+import { pipe, tap, tryCatch } from "riocuru";
+import os from "os";
+import prompts from "prompts";
+import path from "path";
+import { createProject } from "../createProject.js";
+import { promises as fs } from "fs";
 const runProject = ({ injects, commandOptions = {} }) =>
   tryCatch(
-    pipe([
+    pipe(
       tap(() => prompts.inject(injects)),
       () => fs.mkdtemp(path.join(os.tmpdir(), "gc-")),
       (tempPath) =>
@@ -16,8 +15,8 @@ const runProject = ({ injects, commandOptions = {} }) =>
           programOptions: {
             workingDirectory: tempPath,
           },
-        })(commandOptions),
-    ]),
+        })(commandOptions)
+    ),
     (error) => {
       throw error;
     }

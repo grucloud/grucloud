@@ -1,5 +1,7 @@
 #!/usr/bin/env node
-const logger = require("../logger")({ prefix: "CliEntry" });
+import createLogger from "../logger.js";
+import { main } from "./cliMain.js";
+const logger = createLogger({ prefix: "CliEntry" });
 
 process.on("unhandledRejection", (reason, p) => {
   console.log("Unhandled Rejection at: Promise", p, "reason:", reason);
@@ -14,7 +16,6 @@ process.on("exit", function (code) {
   //console.log("grucloud exit", code);
 });
 
-const { main } = require("./cliMain");
 main({
   argv: process.argv,
   onExit: async ({ code }) => {

@@ -1,16 +1,14 @@
-const assert = require("assert");
-
-const { retryCall } = require("../Retry");
-
+import assert from "assert";
+import { eq, identity } from "riocuru";
+import { retryCall } from "../Retry.js";
 const retryDelay = 50;
 
 const createMock = ({ seq }) => {
-  let callCount = 0;
-  return (fn = async () => {
+  const steps = [...seq];
+  return async () => {
     return new Promise((resolve, reject) => {
-      const step = seq[callCount];
+      const step = steps.shift();
       assert(step);
-      callCount++;
       if (step.throwError) {
         //console.log(`throw error callCount:  ${callCount}`);
         return reject(step.throwError);
@@ -18,7 +16,7 @@ const createMock = ({ seq }) => {
       //console.log(`callCount ${callCount}, return: ${step.return}`);
       return resolve(step.return);
     });
-  });
+  };
 };
 
 describe("Retry", function () {
@@ -60,7 +58,7 @@ describe("Retry", function () {
     const result = await retryCall({
       name: "retryCall expect 42 success",
       fn: async () => fn({}),
-      isExpectedResult: (result) => result === 42,
+      isExpectedResult: eq(identity, 42),
       config: { retryCount: 2, retryDelay },
     });
     assert.equal(result, 42);
@@ -75,7 +73,7 @@ describe("Retry", function () {
         name: "retryCall expect 42 success",
         fn: async () => fn({}),
         shouldRetryOnException: () => false,
-        isExpectedResult: (result) => result === 42,
+        isExpectedResult: eq(identity, 42),
         config: { retryCount: 1, retryDelay },
       });
       assert(false);
@@ -93,7 +91,7 @@ describe("Retry", function () {
         name: "retryCall timeout",
         fn: async () => fn({}),
         shouldRetryOnException: () => false,
-        isExpectedResult: (result) => result === 42,
+        isExpectedResult: eq(identity, 42),
         config: { retryCount: 1, retryDelay },
       });
       assert(false, "should not be here");

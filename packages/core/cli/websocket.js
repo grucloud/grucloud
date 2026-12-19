@@ -1,19 +1,21 @@
-const assert = require("assert");
-const { pipe, tryCatch, tap, switchCase } = require("rubico");
-const WebSocket = require("ws");
-
-const logger = require("../logger")({ prefix: "websocket" });
+import { and, pipe, switchCase, tap, tryCatch } from "riocuru";
+import WebSocket from "ws";
+import createLogger from "../logger.js";
+const logger = createLogger({ prefix: "websocket" });
 
 const websockerMock = { close: () => {}, send: (message) => {} };
 
-exports.connectToWebSocketServer = ({ wsUrl, wsRoom }) =>
-  pipe([
+export const connectToWebSocketServer = ({ wsUrl, wsRoom }) =>
+  pipe(
     tap((params) => {
       //logger.debug("connectToWebSocketServer", wsUrl, "wsRoom", wsRoom);
     }),
-    switchCase([
-      () => wsUrl && wsRoom,
-      pipe([
+    switchCase(
+      and(
+        () => wsUrl,
+        () => wsRoom
+      ),
+      pipe(
         () => new WebSocket(wsUrl),
         tryCatch(
           (ws) =>
@@ -40,8 +42,8 @@ exports.connectToWebSocketServer = ({ wsUrl, wsRoom }) =>
               });
             }),
           (error) => websockerMock
-        ),
-      ]),
-      () => websockerMock,
-    ]),
-  ])();
+        )
+      ),
+      () => websockerMock
+    )
+  )();
