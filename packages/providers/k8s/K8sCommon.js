@@ -1,4 +1,5 @@
-const assert = require("assert");
+import assert from "node:assert";
+import rubico from "rubico";
 const {
   pipe,
   get,
@@ -12,31 +13,26 @@ const {
   map,
   not,
   omit,
-} = require("rubico");
-const {
-  find,
-  first,
-  isEmpty,
-  isFunction,
-  identity,
-  defaultsDeep,
-} = require("rubico/x");
-const { detailedDiff } = require("deep-object-diff");
-const Diff = require("diff");
+} = rubico;
+import rubicoX from "rubico/x/index.js";
+const { find, first, isEmpty, isFunction, identity, defaultsDeep } = rubicoX;
+import { detailedDiff } from "deep-object-diff";
+import * as Diff from "diff";
 
-const fs = require("fs");
-const https = require("https");
-const logger = require("@grucloud/core/logger")({ prefix: "K8sCommon" });
-const { tos } = require("@grucloud/core/tos");
-const AxiosMaker = require("@grucloud/core/AxiosMaker");
-const {
+import fs from "node:fs";
+import https from "node:https";
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "K8sCommon" });
+import { tos } from "@grucloud/core/tos.js";
+import AxiosMaker from "@grucloud/core/AxiosMaker.js";
+import {
   isOurMinionObject,
   omitIfEmpty,
   compare,
   assignHasDiff,
-} = require("@grucloud/core/Common");
+} from "@grucloud/core/Common.js";
 
-exports.inferNameNamespace = () =>
+export const inferNameNamespace = () =>
   pipe([
     get("metadata"),
     tap((metadata) => {
@@ -48,7 +44,7 @@ exports.inferNameNamespace = () =>
     }),
   ]);
 
-exports.inferNameNamespaceLess = () =>
+export const inferNameNamespaceLess = () =>
   pipe([
     get("metadata.name"),
     tap((name) => {
@@ -64,7 +60,7 @@ const getNamespace = pipe([
   }),
 ]);
 
-exports.getNamespace = getNamespace;
+export { getNamespace };
 
 const pickCompare = ({ metadata, spec, data }) => ({
   metadata: pick(["annotations", "labels"])(metadata),
@@ -98,7 +94,7 @@ const pickCompare = ({ metadata, spec, data }) => ({
   data,
 });
 
-exports.compareK8s = ({ filterAll, filterTarget, filterLive } = {}) =>
+export const compareK8s = ({ filterAll, filterTarget, filterLive } = {}) =>
   pipe([
     compare({
       filterAll,
@@ -132,8 +128,12 @@ exports.compareK8s = ({ filterAll, filterTarget, filterLive } = {}) =>
     assignHasDiff,
   ]);
 
-exports.displayNameResourceDefault = ({ name }) => name;
-exports.displayNameResourceNamespace = ({ name, dependencies, properties }) =>
+export const displayNameResourceDefault = ({ name }) => name;
+export const displayNameResourceNamespace = ({
+  name,
+  dependencies,
+  properties,
+}) =>
   pipe([
     tap(() => {
       assert(name);
@@ -143,8 +143,8 @@ exports.displayNameResourceNamespace = ({ name, dependencies, properties }) =>
     () => name,
   ])();
 
-exports.displayNameDefault = pipe([get("name")]);
-exports.displayNameNamespace = ({ name }) =>
+export const displayNameDefault = pipe([get("name")]);
+export const displayNameNamespace = ({ name }) =>
   pipe([
     tap(() => {
       assert(name);
@@ -152,12 +152,12 @@ exports.displayNameNamespace = ({ name }) =>
     () => name,
   ])();
 
-exports.shouldRetryOnException = ({ error, name }) => {
+export const shouldRetryOnException = ({ error, name }) => {
   logger.error(`k8s shouldRetryOnException ${tos({ name, error })}`);
   return false;
 };
 
-exports.getServerUrl = (kubeConfig) =>
+export const getServerUrl = (kubeConfig) =>
   pipe([
     () => kubeConfig,
     tap((kubeConfig) => {
@@ -201,7 +201,7 @@ const findContext = (kubeConfig) =>
     }),
   ])();
 
-exports.findContext = findContext;
+export { findContext };
 
 const findUser = (kubeConfig) =>
   pipe([
@@ -226,9 +226,9 @@ const findUser = (kubeConfig) =>
       assert(true);
     }),
   ])();
-exports.findUser = findUser;
+export { findUser };
 
-exports.createAxiosMakerK8s = ({ config, contentType }) =>
+export const createAxiosMakerK8s = ({ config, contentType }) =>
   pipe([
     config.kubeConfig,
     (kubeConfig) =>
@@ -298,7 +298,7 @@ exports.createAxiosMakerK8s = ({ config, contentType }) =>
       ])(),
   ])();
 
-exports.isOurMinion = ({ live, lives, config }) =>
+export const isOurMinion = ({ live, lives, config }) =>
   or([
     () => isOurMinionObject({ tags: live.metadata.annotations, config }),
     pipe([

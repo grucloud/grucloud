@@ -1,16 +1,19 @@
-const assert = require("assert");
-const { pipe, get, tap, eq, or } = require("rubico");
-const { find, first, isEmpty } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, get, tap, eq, or } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { find, first, isEmpty } = rubicoX;
 
-const logger = require("@grucloud/core/logger")({
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({
   prefix: "K8sPersistentVolumeClaim",
 });
-const { tos } = require("@grucloud/core/tos");
-const { isOurMinionObject } = require("@grucloud/core/Common");
+import { tos } from "@grucloud/core/tos.js";
+import { isOurMinionObject } from "@grucloud/core/Common.js";
 
 // https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.20/#persistentvolumeclaim-v1-core
 
-exports.isOurMinionPersistentVolumeClaim = ({ live, lives, config }) =>
+export const isOurMinionPersistentVolumeClaim = ({ live, lives, config }) =>
   or([
     () => isOurMinionObject({ tags: live.metadata.annotations, config }),
     pipe([

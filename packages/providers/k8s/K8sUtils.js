@@ -1,31 +1,23 @@
-const {
-  map,
-  eq,
-  tap,
-  pipe,
-  get,
-  fork,
-  and,
-  filter,
-  not,
-  tryCatch,
-} = require("rubico");
-const { first, defaultsDeep, isEmpty, find, last } = require("rubico/x");
-const assert = require("assert");
-const urljoin = require("url-join");
+import rubico from "rubico";
+const { map, eq, tap, pipe, get, fork, and, filter, not, tryCatch } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { first, defaultsDeep, isEmpty, find, last } = rubicoX;
+import assert from "node:assert";
+import urljoin from "url-join";
 
-const logger = require("@grucloud/core/logger")({ prefix: "K8sUtils" });
-const { tos } = require("@grucloud/core/tos");
-const { retryCallOnError } = require("@grucloud/core/Retry");
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "K8sUtils" });
+import { tos } from "@grucloud/core/tos.js";
+import { retryCallOnError } from "@grucloud/core/Retry.js";
 
-const { getServerUrl, createAxiosMakerK8s } = require("./K8sCommon");
+import { getServerUrl, createAxiosMakerK8s } from "./K8sCommon.js";
 
 const toApiVersion = ({ group, versions }) =>
   `${group}/${pipe([() => versions, last, get("name")])()}`;
 
-exports.toApiVersion = toApiVersion;
+export { toApiVersion };
 
-exports.K8sUtils = ({ config }) => {
+export const K8sUtils = ({ config }) => {
   const { kubeConfig } = config;
 
   const axios = () => createAxiosMakerK8s({ config });

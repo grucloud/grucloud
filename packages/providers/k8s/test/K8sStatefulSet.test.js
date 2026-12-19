@@ -1,14 +1,15 @@
-const assert = require("assert");
-const { K8sProvider } = require("../K8sProvider");
-const {
+import assert from "node:assert";
+import { K8sProvider } from "../K8sProvider.js";
+import {
   testPlanDeploy,
   testPlanDestroy,
-} = require("@grucloud/core/E2ETestUtils");
+} from "@grucloud/core/E2ETestUtils.js";
 
 describe.skip("K8sStatefulSet", async function () {
   let config;
   let provider;
   let namespace;
+  let statefulSetPostgres;
   let persistentVolume;
   const myNamespace = "test-statefulset";
   const pv = { name: "pv-db" };

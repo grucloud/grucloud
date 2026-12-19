@@ -3,6 +3,7 @@
   "version": "13.2.5",
   "description": "The GruCloud Kubernetes provider",
   "main": "K8sProvider.js",
+  "type": "module",
   "homepage": "https://github.com/grucloud/grucloud/tree/main/packages/providers/k8s",
   "scripts": {
     "e2e": "gc d -a -f && gc d -a && gc l && gc a -f && gc a && gc d -f && gc d && gc l -o",

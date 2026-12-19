@@ -1,9 +1,9 @@
-const assert = require("assert");
-const { K8sProvider } = require("../K8sProvider");
-const {
+import assert from "node:assert";
+import { K8sProvider } from "../K8sProvider.js";
+import {
   testPlanDeploy,
   testPlanDestroy,
-} = require("@grucloud/core/E2ETestUtils");
+} from "@grucloud/core/E2ETestUtils.js";
 
 describe("K8sProvider", async function () {
   let config;
@@ -13,6 +13,8 @@ describe("K8sProvider", async function () {
   const myNamespace = "test";
 
   let deployment;
+  let ingress;
+  let statefulSetPostgres;
   const deploymentWebName = "web-deployment";
 
   let configMap;

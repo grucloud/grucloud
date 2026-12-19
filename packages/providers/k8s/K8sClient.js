@@ -1,6 +1,7 @@
-const assert = require("assert");
-const urljoin = require("url-join");
+import assert from "node:assert";
+import urljoin from "url-join";
 
+import rubico from "rubico";
 const {
   map,
   pipe,
@@ -13,30 +14,25 @@ const {
   assign,
   fork,
   not,
-} = require("rubico");
-const {
-  size,
-  defaultsDeep,
-  isEmpty,
-  includes,
-  isFunction,
-  append,
-} = require("rubico/x");
+} = rubico;
+import rubicoX from "rubico/x/index.js";
+const { size, defaultsDeep, isEmpty, includes, isFunction, append } = rubicoX;
 
-const { retryCall, retryCallOnError } = require("@grucloud/core/Retry");
-const { tos } = require("@grucloud/core/tos");
-const { logError, axiosErrorToJSON } = require("@grucloud/core/Common");
+import { retryCall, retryCallOnError } from "@grucloud/core/Retry.js";
+import { tos } from "@grucloud/core/tos.js";
+import { logError, axiosErrorToJSON } from "@grucloud/core/Common.js";
 
-const logger = require("@grucloud/core/logger")({ prefix: "K8sClient" });
-const {
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "K8sClient" });
+import {
   createAxiosMakerK8s,
   getServerUrl,
   getNamespace,
   displayNameResourceNamespace,
   displayNameNamespace,
-} = require("./K8sCommon");
+} from "./K8sCommon.js";
 
-module.exports = K8sClient = ({
+export default ({
   spec,
   config,
   configDefault,

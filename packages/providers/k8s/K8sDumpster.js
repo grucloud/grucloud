@@ -1,16 +1,18 @@
-const { get, not } = require("rubico");
-const { defaultsDeep, isEmpty } = require("rubico/x");
-const K8sClient = require("./K8sClient");
-const { buildTagsObject } = require("@grucloud/core/Common");
-const {
+import rubico from "rubico";
+const { get, not } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, isEmpty } = rubicoX;
+import K8sClient from "./K8sClient.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import {
   displayNameDefault,
   displayNameNamespace,
   displayNameResourceDefault,
   displayNameResourceNamespace,
   getNamespace,
-} = require("./K8sCommon");
+} from "./K8sCommon.js";
 
-exports.createResourceNamespaceless =
+export const createResourceNamespaceless =
   ({
     baseUrl,
     configKey,
@@ -66,7 +68,7 @@ exports.createResourceNamespaceless =
       findDependencies,
     });
   };
-exports.createResourceNamespace =
+export const createResourceNamespace =
   ({
     baseUrl,
     pathList,

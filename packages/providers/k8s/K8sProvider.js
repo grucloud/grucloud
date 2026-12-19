@@ -1,4 +1,5 @@
-const assert = require("assert");
+import assert from "node:assert";
+import rubico from "rubico";
 const {
   map,
   pipe,
@@ -14,7 +15,8 @@ const {
   set,
   omit,
   assign,
-} = require("rubico");
+} = rubico;
+import rubicoX from "rubico/x/index.js";
 const {
   defaultsDeep,
   first,
@@ -26,33 +28,32 @@ const {
   identity,
   uniq,
   when,
-} = require("rubico/x");
-const os = require("os");
-const path = require("path");
-const fs = require("fs").promises;
-const yaml = require("js-yaml");
+} = rubicoX;
+import os from "node:os";
+import path from "node:path";
+import fs from "node:fs/promises";
+import yaml from "js-yaml";
 
-const logger = require("@grucloud/core/logger")({ prefix: "K8sProvider" });
-const { tos } = require("@grucloud/core/tos");
-const CoreProvider = require("@grucloud/core/CoreProvider");
-const { compare, omitIfEmpty } = require("@grucloud/core/Common");
-const { shellRun } = require("@grucloud/core/utils/shellRun");
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "K8sProvider" });
+import { tos } from "@grucloud/core/tos.js";
+import CoreProvider from "@grucloud/core/CoreProvider.js";
+import { compare, omitIfEmpty } from "@grucloud/core/Common.js";
+import { shellRun } from "@grucloud/core/utils/shellRun.js";
 
-const {
+import {
   compareK8s,
   isOurMinion,
   findUser,
   inferNameNamespace,
   inferNameNamespaceLess,
-} = require("./K8sCommon");
-const { K8sUtils, toApiVersion } = require("./K8sUtils");
-const {
+} from "./K8sCommon.js";
+import { K8sUtils, toApiVersion } from "./K8sUtils.js";
+import {
   createResourceNamespaceless,
   createResourceNamespace,
-} = require("./K8sDumpster");
-const {
-  isOurMinionPersistentVolumeClaim,
-} = require("./K8sPersistentVolumeClaim");
+} from "./K8sDumpster.js";
+import { isOurMinionPersistentVolumeClaim } from "./K8sPersistentVolumeClaim.js";
 
 const cannotBeDeletedDefault =
   ({ config }) =>
@@ -1092,7 +1093,7 @@ const getListHof = ({ getList, spec }) =>
     ])()
   );
 
-exports.K8sProvider = ({
+export const K8sProvider = ({
   name = providerType,
   manifests = [],
   stage = "dev",
