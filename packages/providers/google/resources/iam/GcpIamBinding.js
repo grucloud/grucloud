@@ -1,9 +1,22 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, map, get, eq, any, filter, tryCatch, not, assign } = rubico;
-
-import rubicoX from "rubico/x/index.js";
-const { find, defaultsDeep, isDeepEqual, uniq, callProp, when } = rubicoX;
+import {
+  assign,
+  callProp,
+  defaultsDeep,
+  eq,
+  filter,
+  find,
+  get,
+  isDeepEqual,
+  map,
+  not,
+  pipe,
+  some,
+  tap,
+  tryCatch,
+  uniq,
+  when,
+} from "riocuru";
 
 import { retryCallOnError } from "@grucloud/core/Retry.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -20,17 +33,17 @@ const findId = findName;
 const isOurMinionIamBinding =
   ({ resources }) =>
   (live) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(live, "live");
         assert(Array.isArray(resources), "resources");
       }),
       () => resources,
-      any(pipe([get("name"), (name) => isDeepEqual(name, findName({})(live))])),
+      some(pipe(get("name"), (name) => isDeepEqual(name)(findName({})(live)))),
       tap((isOur) => {
         // logger.debug(`isOurMinionIamBinding: ${findName({})(live)}: ${isOur}`);
-      }),
-    ])();
+      })
+    )();
 
 const cannotBeDeleted = ({ resources }) =>
   not(isOurMinionIamBinding({ resources }));
@@ -51,31 +64,29 @@ export const GcpIamBinding = ({ spec, config }) => {
     {
       type: "ServiceAccount",
       group: "iam",
-      ids: pipe([
+      ids: pipe(
         () => live,
         get("members"),
         filter(callProp("startsWith", "serviceAccount:")),
         map(
-          pipe([
-            callProp("replace", "serviceAccount:", ""),
-            (email) =>
-              pipe([
-                lives.getByType({
-                  providerName: config.providerName,
-                  type: "ServiceAccount",
-                  group: "iam",
-                }),
-                find(eq(get("live.email"), email)),
-                get("id"),
-              ])(),
-          ])
-        ),
-      ])(),
+          pipe(callProp("replace", "serviceAccount:", ""), (email) =>
+            pipe(
+              lives.getByType({
+                providerName: config.providerName,
+                type: "ServiceAccount",
+                group: "iam",
+              }),
+              find(eq(get("live.email"), email)),
+              get("id")
+            )()
+          )
+        )
+      )(),
     },
   ];
 
   const configDefault = ({ name, properties, dependencies }) =>
-    pipe([
+    pipe(
       () => properties,
       defaultsDeep({
         role: name,
@@ -85,11 +96,11 @@ export const GcpIamBinding = ({ spec, config }) => {
       }),
       tap((params) => {
         assert(true);
-      }),
-    ])();
+      })
+    )();
 
   const getIamPolicy = tryCatch(
-    pipe([
+    pipe(
       () =>
         retryCallOnError({
           name: `getIamPolicy`,
@@ -99,21 +110,21 @@ export const GcpIamBinding = ({ spec, config }) => {
       get("data"),
       tap((result) => {
         logger.debug(`getIamPolicy ${tos(result)}`);
-      }),
-    ]),
+      })
+    ),
     (error) => {
       logError(`getIamPolicy`, error);
       throw axiosErrorToJSON(error);
     }
   );
 
-  const getList = tryCatch(pipe([getIamPolicy, get("bindings")]), (error) => {
+  const getList = tryCatch(pipe(getIamPolicy, get("bindings")), (error) => {
     logError(`getList`, error);
     throw axiosErrorToJSON(error);
   });
 
   const getByName = ({ name }) =>
-    pipe([
+    pipe(
       tap(() => {
         logger.debug(`getByName ${name}`);
       }),
@@ -121,15 +132,15 @@ export const GcpIamBinding = ({ spec, config }) => {
       find(eq(get("role"), name)),
       tap((binding) => {
         // logger.debug(`getByName result: ${tos(binding)}`);
-      }),
-    ])();
+      })
+    )();
 
   const getById = ({ id }) => getByName({ name: id });
 
   const isDownById = isDownByIdCore({ getById, getList, findId });
 
   const create = ({ payload }) =>
-    pipe([
+    pipe(
       getIamPolicy,
       (policy) => ({ ...policy, bindings: [...policy.bindings, payload] }),
       tap((policy) => {
@@ -141,22 +152,22 @@ export const GcpIamBinding = ({ spec, config }) => {
           fn: () => axios.post(":setIamPolicy", { policy }),
           config,
         }),
-      get("data"),
-    ])();
+      get("data")
+    )();
 
   const updateBinding = ({ currentBindings, newBinding }) =>
-    pipe([
+    pipe(
       () => currentBindings,
       map(
         when(eq(get("role"), newBinding.role), ({ role, members }) => ({
           role,
           members: uniq([...members, ...newBinding.members]),
         }))
-      ),
-    ])();
+      )
+    )();
 
   const update = ({ payload }) =>
-    pipe([
+    pipe(
       tap(() => {
         logger.info(`update new binding ${tos(payload)}`);
       }),
@@ -180,21 +191,21 @@ export const GcpIamBinding = ({ spec, config }) => {
       get("data"),
       tap((xx) => {
         logger.info(`new binding updated ${tos(payload)}`);
-      }),
-    ])();
+      })
+    )();
 
   const destroy = ({ live }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(live.role);
         logger.debug(`destroy iam binding ${live.role}`);
       }),
       getIamPolicy,
       assign({
-        bindings: pipe([
+        bindings: pipe(
           get("bindings"),
-          filter(not(eq(get("role"), live.role))),
-        ]),
+          filter(not(eq(get("role"), live.role)))
+        ),
       }),
       (policy) =>
         retryCallOnError({
@@ -202,8 +213,8 @@ export const GcpIamBinding = ({ spec, config }) => {
           fn: () => axios.post(":setIamPolicy", { policy }),
           config,
         }),
-      get("data"),
-    ])();
+      get("data")
+    )();
 
   return {
     spec,

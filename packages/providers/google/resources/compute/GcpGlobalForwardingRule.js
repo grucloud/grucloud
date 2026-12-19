@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { get, pipe, eq, map, tap } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, find } = rubicoX;
+import { defaultsDeep, eq, find, get, map, pipe, tap } from "riocuru";
 import GoogleClient from "../../GoogleClient.js";
 import { GCP_COMPUTE_BASE_URL } from "./GcpComputeCommon.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -30,21 +27,21 @@ export const GcpGlobalForwardingRule = ({ spec, config }) => {
     {
       type: "HttpsTargetProxy",
       group: "compute",
-      ids: pipe([
+      ids: pipe(
         () => live,
         get("target"),
         (target) => [
-          pipe([
+          pipe(
             lives.getByType({
               type: "HttpsTargetProxy",
               group: "compute",
               providerName,
             }),
             find(eq(get("live.selfLink"), target)),
-            get("id"),
-          ])(),
-        ],
-      ])(),
+            get("id")
+          )(),
+        ]
+      )(),
     },
   ];
   return GoogleClient({

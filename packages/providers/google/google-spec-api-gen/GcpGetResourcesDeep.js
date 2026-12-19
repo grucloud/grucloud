@@ -1,60 +1,71 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, filter, or, switchCase, not, map, gte } = rubico;
-import rubicoX from "rubico/x/index.js";
-const {
-  isEmpty,
-  flatten,
-  values,
-  isObject,
-  unless,
+import {
   append,
-  keys,
-  size,
   callProp,
-} = rubicoX;
+  filter,
+  flatten,
+  gte,
+  isEmpty,
+  isObject,
+  keys,
+  map,
+  not,
+  or,
+  pipe,
+  size,
+  switchCase,
+  tap,
+  unless,
+  values,
+} from "riocuru";
 
 const buildParentPath = (key) =>
-  pipe([
-    unless(or([() => isEmpty(key), () => key === "resources"]), append(key)),
-  ]);
+  pipe(
+    unless(
+      or(
+        () => isEmpty(key),
+        () => key === "resources"
+      ),
+      append(key)
+    )
+  );
 
 const getResourcesDeep =
   ({ parentPath = [], accumulator = [] } = {}) =>
   (properties = {}) =>
-    pipe([
+    pipe(
       () => properties,
       map.entries(([key, obj]) => [
         key,
-        pipe([
+        pipe(
           () => obj,
-          switchCase([
+          switchCase(
             () => key === "methods",
-            pipe([
+            pipe(
               keys,
-              switchCase([
+              switchCase(
                 gte(size, 2),
-                pipe([
+                pipe(
                   () => parentPath,
                   callProp("join", "."),
-                  (typeFull) => [{ typeFull, methods: obj }],
-                ]),
-                () => [],
-              ]),
-            ]),
+                  (typeFull) => [{ typeFull, methods: obj }]
+                ),
+                () => []
+              )
+            ),
             Array.isArray,
             () => [],
             isObject,
             getResourcesDeep({ parentPath: buildParentPath(key)(parentPath) }),
             // Default
-            () => [],
-          ]),
-        ])(),
+            () => []
+          )
+        )(),
       ]),
       values,
       filter(not(isEmpty)),
       flatten,
-      (results) => [...accumulator, ...results],
-    ])();
+      (results) => [...accumulator, ...results]
+    )();
 
 export { getResourcesDeep };

@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import Axios from "axios";
-import rubico from "rubico";
-const { pipe, tap, get, switchCase, or } = rubico;
+import { get, or, pipe, switchCase, tap } from "riocuru";
 import { getWebIdentityToken } from "@grucloud/core/getJwt.js";
 import { GeneralSign, importPKCS8 } from "jose";
 
@@ -15,7 +14,7 @@ const alg = "RS256";
 const GoogleAuthorizeServicePrincipal = ({
   credentials: { private_key, client_email, private_key_id },
 }) =>
-  pipe([
+  pipe(
     tap((params) => {
       logger.info(
         `GoogleAuthorizeServicePrincipal: ${client_email}, private_key_id: ${private_key_id}`
@@ -54,8 +53,8 @@ const GoogleAuthorizeServicePrincipal = ({
     get("data.access_token"),
     tap((bearerToken) => {
       assert(bearerToken);
-    }),
-  ])();
+    })
+  )();
 
 const GoogleAuthorizeWorkloadIdentity = ({
   credentials: {
@@ -64,7 +63,7 @@ const GoogleAuthorizeWorkloadIdentity = ({
     token_url = "https://sts.googleapis.com/v1/token",
   },
 }) =>
-  pipe([
+  pipe(
     tap((params) => {
       logger.info(`GoogleAuthorizeWorkloadIdentity: audience: ${audience}`);
       assert(audience, "missing audience");
@@ -108,19 +107,19 @@ const GoogleAuthorizeWorkloadIdentity = ({
     get("data.accessToken"),
     tap((accessToken) => {
       assert(accessToken);
-    }),
-  ])();
+    })
+  )();
 
-export const authorize = pipe([
-  switchCase([
-    pipe([
+export const authorize = pipe(
+  switchCase(
+    pipe(
       tap((params) => {
         assert(params);
       }),
       () => process.env,
-      or([get("GRUCLOUD_OAUTH_SUBJECT"), get("GRUCLOUD_OAUTH_TOKEN")]),
-    ]),
+      or(get("GRUCLOUD_OAUTH_SUBJECT"), get("GRUCLOUD_OAUTH_TOKEN"))
+    ),
     GoogleAuthorizeWorkloadIdentity,
-    GoogleAuthorizeServicePrincipal,
-  ]),
-]);
+    GoogleAuthorizeServicePrincipal
+  )
+);

@@ -2,10 +2,20 @@ import assert from "node:assert";
 import path from "node:path";
 import os from "node:os";
 import fs from "node:fs/promises";
-import rubico from "rubico";
-const { map, pipe, pick, get, tap, filter, switchCase, omit, reduce } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, isEmpty, when } = rubicoX;
+import {
+  defaultsDeep,
+  filter,
+  get,
+  isEmpty,
+  map,
+  omit,
+  pick,
+  pipe,
+  reduce,
+  switchCase,
+  tap,
+  when,
+} from "riocuru";
 
 import CoreProvider from "@grucloud/core/CoreProvider.js";
 import AxiosMaker from "@grucloud/core/AxiosMaker.js";
@@ -27,13 +37,13 @@ import { fnSpecs } from "./GoogleSpec.js";
 
 const ServiceAccountName = "grucloud";
 
-const ApplicationCredentialsFile = pipe([
+const ApplicationCredentialsFile = pipe(
   tap(({ projectId }) => {
     assert(projectId);
   }),
   ({ configDir = path.resolve(os.homedir(), ".config/gcloud"), projectId }) =>
-    path.resolve(configDir, `${projectId}.json`),
-]);
+    path.resolve(configDir, `${projectId}.json`)
+);
 
 const getConfig = () =>
   runGCloudCommand({ command: "gcloud info --format json" });
@@ -69,7 +79,7 @@ export const GoogleProvider = ({
   const gcloudConfig = getConfig();
 
   const mergeConfig = ({ config, configs }) =>
-    pipe([
+    pipe(
       () => [...configs, config],
       filter((x) => x),
       reduce((acc, config) => defaultsDeep(acc)(config(acc)), {
@@ -88,43 +98,43 @@ export const GoogleProvider = ({
       when(
         () => gcloudConfig,
         defaultsDeep(
-          pipe([
+          pipe(
             () => gcloudConfig,
             get("config.properties.compute", {}),
             pick(["region", "zone"]),
             map(get("value")),
-            defaultsDeep(config),
-          ])()
+            defaultsDeep(config)
+          )()
         )
       ),
-      defaultsDeep(computeDefault),
-    ])();
+      defaultsDeep(computeDefault)
+    )();
 
   const mergedConfig = mergeConfig({ config, configs });
 
-  const projectId = pipe([() => mergedConfig, get("projectId")]);
+  const projectId = pipe(() => mergedConfig, get("projectId"));
   const projectName = () => get("projectName", projectId())(mergedConfig);
   const region = () => get("region")(mergedConfig);
 
-  const resolveApplicationCredentialsFile = switchCase([
+  const resolveApplicationCredentialsFile = switchCase(
     () => mergedConfig.credentialFile,
     () => path.resolve(mergedConfig.credentialFile),
     () =>
       ApplicationCredentialsFile({
         configDir: gcloudConfig?.config?.paths.global_config_dir,
         projectId: projectId(),
-      }),
-  ]);
+      })
+  );
 
   const readCredentialsJson = () =>
-    pipe([
+    pipe(
       () => process.env.GOOGLE_CREDENTIALS,
       when(
         isEmpty,
-        pipe([() => fs.readFile(resolveApplicationCredentialsFile(), "utf-8")])
+        pipe(() => fs.readFile(resolveApplicationCredentialsFile(), "utf-8"))
       ),
-      JSON.parse,
-    ])();
+      JSON.parse
+    )();
 
   let serviceAccountAccessToken;
   let _projectNumber;
@@ -140,7 +150,7 @@ export const GoogleProvider = ({
       });
     }
 
-    return pipe([
+    return pipe(
       tap((params) => {
         assert(projectId(), "projectId");
       }),
@@ -162,8 +172,8 @@ export const GoogleProvider = ({
       tap(({ projectNumber }) => {
         logger.debug(`started`);
         _projectNumber = projectNumber;
-      }),
-    ])();
+      })
+    )();
   };
 
   const core = CoreProvider({

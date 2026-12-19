@@ -1,7 +1,6 @@
 import assert from "node:assert";
 
-import rubico from "rubico";
-const { pipe, tryCatch, tap, get } = rubico;
+import { get, pipe, tap, tryCatch } from "riocuru";
 
 import { buildDependenciesObject } from "../GcpBuildDependencies.js";
 import { SubnetworkSchema } from "./fixture/fixture.js";
@@ -10,7 +9,7 @@ describe("GcpBuildDependencies", async function () {
   it(
     "subnetwork",
     tryCatch(
-      pipe([
+      pipe(
         tap((params) => {
           assert(true);
         }),
@@ -18,8 +17,8 @@ describe("GcpBuildDependencies", async function () {
         buildDependenciesObject({}),
         tap((params) => {
           assert(true);
-        }),
-      ]),
+        })
+      ),
       (error) => {
         throw error;
       }

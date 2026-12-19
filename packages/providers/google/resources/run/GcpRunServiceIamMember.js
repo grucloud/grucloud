@@ -1,8 +1,17 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { get, pipe, assign, filter, not, map, tap, tryCatch } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, isEmpty, callProp } = rubicoX;
+import {
+  assign,
+  callProp,
+  defaultsDeep,
+  filter,
+  get,
+  isEmpty,
+  map,
+  not,
+  pipe,
+  tap,
+  tryCatch,
+} from "riocuru";
 import { retryCallOnError } from "@grucloud/core/Retry.js";
 
 import Logger from "@grucloud/core/logger.js";
@@ -20,25 +29,25 @@ export const GcpRunServiceIamMember = ({ spec, config }) => {
   const { projectId, region, providerName } = config;
 
   const findName = () =>
-    pipe([({ service, location }) => `${service}::${location}`]);
+    pipe(({ service, location }) => `${service}::${location}`);
   const findId = findName;
 
   const getByName = ({ name }) =>
-    pipe([
+    pipe(
       () => name,
       callProp("split", "::"),
       ([service, location]) => ({ service, location }),
       tap((params) => {
         assert(true);
-      }),
-    ])();
+      })
+    )();
 
   const findDependencies = ({ live, lives }) => [
     {
       type: "Service",
       group: "run",
       ids: [
-        pipe([
+        pipe(
           () => live.service,
           lives.getByName({
             providerName,
@@ -48,8 +57,8 @@ export const GcpRunServiceIamMember = ({ spec, config }) => {
           tap((service) => {
             assert(service);
           }),
-          get("id"),
-        ])(),
+          get("id")
+        )(),
       ],
     },
   ];
@@ -61,7 +70,7 @@ export const GcpRunServiceIamMember = ({ spec, config }) => {
   });
 
   const configDefault = ({ name, properties, dependencies: { service } }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(service);
       }),
@@ -71,11 +80,11 @@ export const GcpRunServiceIamMember = ({ spec, config }) => {
       }),
       tap((params) => {
         assert(true);
-      }),
-    ])();
+      })
+    )();
 
   const getIamPolicy = ({ service }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(service);
       }),
@@ -85,18 +94,18 @@ export const GcpRunServiceIamMember = ({ spec, config }) => {
           throw error;
         }
       ),
-      get("data"),
-    ])();
+      get("data")
+    )();
 
   const getList = ({ lives }) =>
-    pipe([
+    pipe(
       lives.getByType({
         providerName,
         type: "Service",
         group: "run",
       }),
       map(
-        pipe([
+        pipe(
           get("live.metadata"),
           ({ name, labels }) => ({
             service: name,
@@ -104,17 +113,17 @@ export const GcpRunServiceIamMember = ({ spec, config }) => {
           }),
           assign({
             policy: getIamPolicy,
-          }),
-        ])
+          })
+        )
       ),
       filter(not(isEmpty)),
       tap((params) => {
         assert(true);
-      }),
-    ])();
+      })
+    )();
 
   const create = ({ payload }) =>
-    pipe([
+    pipe(
       tap((xx) => {
         logger.info("create");
       }),
@@ -132,10 +141,10 @@ export const GcpRunServiceIamMember = ({ spec, config }) => {
         }),
       tap((xx) => {
         logger.info("created");
-      }),
-    ])();
+      })
+    )();
 
-  const update = pipe([
+  const update = pipe(
     tap((xx) => {
       logger.info("update");
     }),
@@ -151,8 +160,8 @@ export const GcpRunServiceIamMember = ({ spec, config }) => {
       }),
     tap((xx) => {
       logger.info("updated");
-    }),
-  ]);
+    })
+  );
 
   return {
     spec,

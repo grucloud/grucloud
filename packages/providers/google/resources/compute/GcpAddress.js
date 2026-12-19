@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { get, pipe, eq, map, tap } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, find } = rubicoX;
+import { defaultsDeep, eq, find, get, map, pipe, tap } from "riocuru";
 
 import GoogleClient from "../../GoogleClient.js";
 import { GCP_COMPUTE_BASE_URL } from "./GcpComputeCommon.js";

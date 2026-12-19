@@ -1,6 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { generatorMain, filterModel } from "@grucloud/core/generatorUtils.js";
 
@@ -14,7 +13,7 @@ export const generateCode = ({
   commandOptions,
   programOptions,
 }) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(specs);
       assert(providerName);
@@ -31,11 +30,11 @@ export const generateCode = ({
         programOptions,
         configTpl,
         filterModel: filterModel({ field: "labels" }),
-      }),
+      })
     // () =>
     //   downloadAssets({
     //     writersSpec,
     //     commandOptions,
     //     programOptions,
     //   }),
-  ])();
+  )();

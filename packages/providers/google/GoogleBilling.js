@@ -1,9 +1,6 @@
 import assert from "node:assert";
 
-import rubico from "rubico";
-const { pipe, get, tap, filter, switchCase } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { isEmpty, first } = rubicoX;
+import { filter, first, get, isEmpty, pipe, switchCase, tap } from "riocuru";
 
 import AxiosMaker from "@grucloud/core/AxiosMaker.js";
 
@@ -23,7 +20,7 @@ export const billingEnable = async ({ accessToken, projectId }) => {
   const axiosBilling = createAxiosBilling({ accessToken });
   console.log(`Setup billing`);
 
-  return pipe([
+  return pipe(
     tap(() => {
       logger.debug(`billingEnable for project ${projectId}`);
     }),
@@ -32,7 +29,7 @@ export const billingEnable = async ({ accessToken, projectId }) => {
     tap((billingInfo) => {
       logger.debug(`billingEnable billingInfo for project: ${billingInfo}`);
     }),
-    switchCase([
+    switchCase(
       get("billingEnabled"),
       tap((billingInfo) => {
         console.log(
@@ -40,7 +37,7 @@ export const billingEnable = async ({ accessToken, projectId }) => {
         );
         logger.debug(`billing already enabled`);
       }),
-      pipe([
+      pipe(
         () => axiosBilling.get(`/billingAccounts`),
         get("data.billingAccounts"),
         tap((billingAccounts) => {
@@ -49,12 +46,12 @@ export const billingEnable = async ({ accessToken, projectId }) => {
           );
         }),
         filter(({ open }) => open),
-        switchCase([
+        switchCase(
           isEmpty,
           () => {
             throw "no active billing account";
           },
-          pipe([
+          pipe(
             first,
             tap((billingAccount) => {
               logger.debug(`enabling billing account ${tos(billingAccount)}`);
@@ -67,19 +64,19 @@ export const billingEnable = async ({ accessToken, projectId }) => {
             ),
             tap(() => {
               logger.debug(`billing account enabled`);
-            }),
-          ]),
-        ]),
-      ]),
-    ]),
-  ])();
+            })
+          )
+        )
+      )
+    )
+  )();
 };
 
 export const billingDisable = async ({ accessToken, projectId }) => {
   const axiosBilling = createAxiosBilling({ accessToken });
   console.log(`Disable billing`);
 
-  return pipe([
+  return pipe(
     tap(() => {
       logger.debug(`billingDisable for project ${projectId}`);
     }),
@@ -88,9 +85,9 @@ export const billingDisable = async ({ accessToken, projectId }) => {
     tap((billingInfo) => {
       logger.debug(`billingDisable billingInfo: ${billingInfo}`);
     }),
-    switchCase([
+    switchCase(
       get("billingEnabled"),
-      pipe([
+      pipe(
         tap((billingInfo) => {
           console.log(`billing '${billingInfo.billingAccountName}'`);
           logger.debug(`disable billing`);
@@ -103,11 +100,11 @@ export const billingDisable = async ({ accessToken, projectId }) => {
         ),
         tap((billingInfo) => {
           console.log(`billing '${billingInfo.billingAccountName}' disabled`);
-        }),
-      ]),
+        })
+      ),
       tap(() => {
         logger.debug(`billing already disabled`);
-      }),
-    ]),
-  ])();
+      })
+    )
+  )();
 };

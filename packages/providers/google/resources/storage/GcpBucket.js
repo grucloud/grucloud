@@ -1,8 +1,16 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, map, eq, get, switchCase, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, identity, when } = rubicoX;
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  get,
+  identity,
+  map,
+  pipe,
+  switchCase,
+  tap,
+  when,
+} from "riocuru";
 import GoogleClient from "../../GoogleClient.js";
 import { buildLabel } from "../../GoogleCommon.js";
 import Logger from "@grucloud/core/logger.js";
@@ -43,7 +51,7 @@ export const GcpBucket = ({ spec, config: configProvider }) => {
 
   const { axios } = client;
 
-  const getIam = pipe([
+  const getIam = pipe(
     tap((item) => {
       assert(item.name, "item.name");
       logger.debug(`getIam name: ${tos(item.name)}`);
@@ -57,27 +65,27 @@ export const GcpBucket = ({ spec, config: configProvider }) => {
     get("data"),
     tap((result) => {
       logger.debug(`getIam result: ${tos(result)}`);
-    }),
-  ]);
+    })
+  );
 
   const assignIam = assign({ iam: getIam });
 
   const getById = async ({ id, name, deep }) =>
-    pipe([
+    pipe(
       tap(() => {
         logger.info(`getById ${JSON.stringify({ id, name })}`);
       }),
       () => client.getById({ id, name }),
-      switchCase([(result) => result && deep, assignIam, identity]),
+      switchCase((result) => result && deep, assignIam, identity),
       tap((result) => {
         logger.debug(`getById result: ${tos(result)}`);
-      }),
-    ])();
+      })
+    )();
 
   const getByName = ({ name, deep }) => getById({ id: name, name, deep });
 
   const create = async ({ name, payload, dependencies }) =>
-    pipe([
+    pipe(
       tap(() => {
         logger.info(`create bucket ${name}`);
         logger.debug(`bucket create payload ${tos(payload)}`);
@@ -89,7 +97,7 @@ export const GcpBucket = ({ spec, config: configProvider }) => {
       // https://cloud.google.com/storage/docs/json_api/v1/buckets/setIamPolicy
       tap.if(
         () => payload.iam,
-        pipe([
+        pipe(
           getIam,
           tap((iamCurrent) => {
             logger.info(`create bucket ${name}`);
@@ -107,13 +115,13 @@ export const GcpBucket = ({ spec, config: configProvider }) => {
               name: `setIam ${name}`,
               fn: () => axios.put(`/b/${name}/iam`, data),
               config: configProvider,
-            }),
-        ])
-      ),
-    ])();
+            })
+        )
+      )
+    )();
 
   const getList = ({ deep }) =>
-    pipe([
+    pipe(
       tap(() => {
         logger.info(`getList bucket, deep: ${deep}`);
       }),
@@ -121,11 +129,11 @@ export const GcpBucket = ({ spec, config: configProvider }) => {
       when(() => deep, map.pool(mapPoolSize, assignIam)),
       tap((result) => {
         logger.debug(`getList bucket result: ${tos(result)}`);
-      }),
-    ])();
+      })
+    )();
 
   const destroy = ({ id: bucketName }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(bucketName, `destroy invalid id`);
         logger.info(`destroy bucket ${bucketName}`);
@@ -158,8 +166,8 @@ export const GcpBucket = ({ spec, config: configProvider }) => {
       get("data"),
       tap((xx) => {
         logger.info(`destroy bucket done: ${bucketName}`);
-      }),
-    ])();
+      })
+    )();
 
   return {
     ...client,

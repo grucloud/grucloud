@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { get, pipe, eq, map, tap } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, find } = rubicoX;
+import { defaultsDeep, eq, find, get, map, pipe, tap } from "riocuru";
 import GoogleClient from "../../GoogleClient.js";
 import { GCP_COMPUTE_BASE_URL } from "./GcpComputeCommon.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -33,40 +30,40 @@ export const GcpHttpsTargetProxy = ({ spec, config }) => {
     {
       type: "SslCertificate",
       group: "compute",
-      ids: pipe([
+      ids: pipe(
         () => live,
         get("sslCertificates"),
         map((sslCertificateLink) =>
-          pipe([
+          pipe(
             lives.getByType({
               type: "SslCertificate",
               group: "compute",
               providerName,
             }),
             find(eq(get("live.selfLink"), sslCertificateLink)),
-            get("id"),
-          ])()
-        ),
-      ])(),
+            get("id")
+          )()
+        )
+      )(),
     },
     {
       type: "UrlMap",
       group: "compute",
       ids: [
-        pipe([
+        pipe(
           () => live,
           get("urlMap"),
           (urlMap) =>
-            pipe([
+            pipe(
               lives.getByType({
                 type: "UrlMap",
                 group: "compute",
                 providerName,
               }),
               find(eq(get("live.selfLink"), urlMap)),
-              get("id"),
-            ])(),
-        ])(),
+              get("id")
+            )()
+        )(),
       ],
     },
   ];

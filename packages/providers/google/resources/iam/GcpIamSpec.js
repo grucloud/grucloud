@@ -1,21 +1,24 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const {
-  pipe,
-  assign,
-  map,
-  tap,
-  pick,
-  or,
-  get,
-  filter,
-  eq,
-  all,
+import {
   and,
+  assign,
+  callProp,
+  eq,
+  every,
+  filter,
+  find,
+  first,
+  get,
+  identity,
+  isEmpty,
+  map,
+  or,
+  pick,
+  pipe,
+  prepend,
   switchCase,
-} = rubico;
-import rubicoX from "rubico/x/index.js";
-const { prepend, find, isEmpty, callProp, identity, first } = rubicoX;
+  tap,
+} from "riocuru";
 import { camelCase } from "change-case";
 import { compareGoogle } from "../../GoogleCommon.js";
 import { hasDependency } from "@grucloud/core/generatorUtils.js";
@@ -40,7 +43,7 @@ export default () =>
     {
       type: "ServiceAccount",
       Client: GcpServiceAccount,
-      inferName: () => pipe([get("accountId")]),
+      inferName: () => pipe(get("accountId")),
       //TODO remove
       methods: {
         get: {
@@ -55,32 +58,32 @@ export default () =>
         },
       },
       isOurMinion: isOurMinionServiceAccount,
-      resourceVarName: pipe([prepend("sa_"), camelCase]),
+      resourceVarName: pipe(prepend("sa_"), camelCase),
       filterLive: () =>
-        pipe([
+        pipe(
           ({ email, description, displayName }) => ({
-            accountId: pipe([() => email, callProp("split", "@"), first])(),
+            accountId: pipe(() => email, callProp("split", "@"), first)(),
             serviceAccount: { displayName, description },
           }),
           tap((params) => {
             assert(true);
-          }),
-        ]),
+          })
+        ),
       compare: compareGoogle({
         filterTarget: () =>
-          pipe([
+          pipe(
             tap(({ serviceAccount }) => {
               assert(true);
             }),
-            ({ serviceAccount }) => serviceAccount,
-          ]),
+            ({ serviceAccount }) => serviceAccount
+          ),
         filterLive: () =>
-          pipe([
+          pipe(
             tap((params) => {
               assert(true);
             }),
-            pick(["displayName", "description", "name"]),
-          ]),
+            pick(["displayName", "description", "name"])
+          ),
       }),
     },
     {
@@ -92,7 +95,7 @@ export default () =>
       Client: GcpIamPolicy,
       isOurMinion: () => true,
       compare: compareIamPolicy,
-      filterLive: () => pipe([pick(["bindings"])]),
+      filterLive: () => pipe(pick(["bindings"])),
       ignoreResource: () => () => true,
     },
     {
@@ -100,62 +103,56 @@ export default () =>
       dependencies: {
         serviceAccount: { type: "ServiceAccount", group: "iam" },
       },
-      inferName: () => pipe([get("role")]),
+      inferName: () => pipe(get("role")),
       Client: GcpIamBinding,
       isOurMinion: isOurMinionIamBinding,
       compare: compareGoogle({
         filterTarget: () =>
-          pipe([
+          pipe(
             tap(({ serviceAccount }) => {
               assert(true);
-            }),
-          ]),
+            })
+          ),
         filterLive: () =>
-          pipe([
+          pipe(
             tap((params) => {
               assert(true);
-            }),
-          ]),
+            })
+          ),
       }),
-      filterLive: () => pipe([pick(["role"])]),
+      filterLive: () => pipe(pick(["role"])),
       dependencies: {
         serviceAccounts: { type: "ServiceAccount", group: "iam", list: true },
       },
       ignoreResource:
         ({ lives }) =>
         ({ dependencies, live, name }) =>
-          pipe([
+          pipe(
             () => live,
-            or([
-              pipe([and([eq(get("role"), "roles/owner")])]),
-              pipe([
+            or(
+              pipe(and(eq(get("role"), "roles/owner"))),
+              pipe(
                 get("members"),
                 filter(callProp("startsWith", "serviceAccount:")),
-                all(
-                  pipe([
-                    callProp("replace", "serviceAccount:", ""),
-                    (email) =>
-                      pipe([
-                        () => lives,
-                        find(
-                          and([
-                            eq(get("live.email"), email),
-                            eq(get("groupType"), "iam::ServiceAccount"),
-                          ])
-                        ),
-                        switchCase([
-                          isEmpty,
-                          () => true,
-                          get("managedByOther"),
-                        ]),
-                      ])(),
-                  ])
-                ),
-              ]),
-            ]),
+                every(
+                  pipe(callProp("replace", "serviceAccount:", ""), (email) =>
+                    pipe(
+                      () => lives,
+                      find(
+                        and(
+                          eq(get("live.email"), email),
+                          eq(get("groupType"), "iam::ServiceAccount")
+                        )
+                      ),
+                      switchCase(isEmpty, () => true, get("managedByOther"))
+                    )()
+                  )
+                )
+              )
+            ),
             tap.if(identity, () => {
               console.log(`Ignore binding ${name}`);
-            }),
-          ])(),
+            })
+          )(),
     },
   ]);

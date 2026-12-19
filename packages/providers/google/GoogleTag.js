@@ -1,6 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { switchCase } = rubico;
+import { switchCase } from "riocuru";
 import Logger from "@grucloud/core/logger.js";
 const logger = Logger({ prefix: "GoogleTag" });
 import { tos } from "@grucloud/core/tos.js";
@@ -15,13 +14,13 @@ export const isOurMinion = ({ live, config }) => {
   const isGruLabel = (key, value) =>
     key === managedByKey && value === managedByValue;
 
-  const isMinion = switchCase([
+  const isMinion = switchCase(
     () => hasTag(description, managedByDescription),
     () => true,
     () => Object.keys(labels).some((key) => isGruLabel(key, labels[key])),
     () => true,
-    () => false,
-  ])();
+    () => false
+  )();
 
   logger.debug(`isOurMinion: ${isMinion}`);
   return isMinion;

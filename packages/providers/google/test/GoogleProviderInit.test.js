@@ -2,8 +2,7 @@ import assert from "node:assert";
 import { GoogleProvider } from "../GoogleProvider.js";
 import { createProviderMaker } from "@grucloud/core/cli/infra.js";
 import { Cli } from "@grucloud/core/cli/cliCommands.js";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 const promptsInject = ["grucloud-test", "us-central1", "us-central1-a"];
 
@@ -20,20 +19,20 @@ describe("GoogleProviderInit", async function () {
   after(async () => {});
 
   it("init and unit", async function () {
-    return pipe([
+    return pipe(
       () =>
         Cli({
           createStack: () => ({ provider }),
           promptsInject: [...promptsInject, ...promptsInject, ...promptsInject],
         }),
       (cli) =>
-        pipe([
+        pipe(
           () => cli.init(),
           () => cli.unInit({}),
           () => cli.unInit({}),
           () => cli.init(),
-          () => cli.init(),
-        ])(),
-    ])();
+          () => cli.init()
+        )()
+    )();
   }).timeout(1000e3);
 });

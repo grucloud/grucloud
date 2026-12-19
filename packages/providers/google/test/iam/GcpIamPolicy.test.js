@@ -1,9 +1,6 @@
 import assert from "node:assert";
 import { GoogleProvider } from "../../GoogleProvider.js";
-import rubico from "rubico";
-const { pipe, tap, map, get, filter } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { find, isDeepEqual } = rubicoX;
+import { filter, find, get, isDeepEqual, map, pipe, tap } from "riocuru";
 import Chance from "chance";
 const chance = Chance();
 import {
@@ -77,7 +74,7 @@ describe.skip("GcpIamPolicy", async function () {
     const live = await iamPolicy.getLive();
 
     assert(
-      find((binding) => isDeepEqual(binding, bindingEditor))(live.bindings)
+      find((binding) => isDeepEqual(binding)(bindingEditor))(live.bindings)
     );
 
     await testPlanDestroy({ provider, types });

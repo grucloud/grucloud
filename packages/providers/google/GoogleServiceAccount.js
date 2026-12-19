@@ -1,10 +1,7 @@
 import assert from "node:assert";
 import fs from "node:fs/promises";
 
-import rubico from "rubico";
-const { pipe, get, tap, switchCase } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { find } = rubicoX;
+import { find, get, pipe, switchCase, tap } from "riocuru";
 import Logger from "@grucloud/core/logger.js";
 const logger = Logger({
   prefix: "GoogleServiceAccount",
@@ -34,7 +31,7 @@ export const serviceAccountCreate = async ({
 
   console.log(`Creating service account ${serviceAccountEmail}`);
 
-  return pipe([
+  return pipe(
     tap((xx) => {
       logger.debug("getting service accounts");
     }),
@@ -44,9 +41,9 @@ export const serviceAccountCreate = async ({
     tap((xx) => {
       logger.debug("serviceAccountCreate");
     }),
-    switchCase([
+    switchCase(
       (account) => !account,
-      pipe([
+      pipe(
         () => {
           logger.debug(`creating service account ${serviceAccountName}`);
         },
@@ -59,13 +56,13 @@ export const serviceAccountCreate = async ({
           }),
         () => {
           logger.debug(`Service account ${serviceAccountEmail} created`);
-        },
-      ]),
+        }
+      ),
       tap((account) => {
         logger.debug("service account already created");
-      }),
-    ]),
-  ])();
+      })
+    )
+  )();
 };
 
 export const serviceAccountDelete = async ({
@@ -81,7 +78,7 @@ export const serviceAccountDelete = async ({
 
   console.log(`Deleting service account ${serviceAccountEmail}`);
 
-  return pipe([
+  return pipe(
     tap((xx) => {
       logger.debug("getting service accounts");
     }),
@@ -91,9 +88,9 @@ export const serviceAccountDelete = async ({
     tap((xx) => {
       logger.debug("serviceAccountDelete");
     }),
-    switchCase([
+    switchCase(
       (account) => account,
-      pipe([
+      pipe(
         tap((account) => {
           logger.debug(`deleting service account ${serviceAccountName}`);
         }),
@@ -105,13 +102,13 @@ export const serviceAccountDelete = async ({
           }),
         () => {
           console.log(`Service account ${serviceAccountEmail} deleted`);
-        },
-      ]),
+        }
+      ),
       tap(() => {
         console.log("service account already deleted");
-      }),
-    ]),
-  ])();
+      })
+    )
+  )();
 };
 
 const createAxiosServiceAccountKey = ({
@@ -143,14 +140,14 @@ export const serviceAccountKeyCreate = async ({
     serviceAccountEmail,
   });
 
-  return pipe([
-    switchCase([
+  return pipe(
+    switchCase(
       () =>
         fs
           .access(applicationCredentialsFile)
           .then(() => false)
           .catch(() => true),
-      pipe([
+      pipe(
         tap((xx) => {
           logger.debug(
             `creating service account keys for ${serviceAccountEmail}`
@@ -168,13 +165,13 @@ export const serviceAccountKeyCreate = async ({
           logger.debug(
             `service account keys saved in ${applicationCredentialsFile}`
           );
-        }),
-      ]),
+        })
+      ),
       tap(() => {
         console.log("Service account key already created");
-      }),
-    ]),
-  ])();
+      })
+    )
+  )();
 };
 
 export const serviceAccountKeyDelete = async ({
@@ -194,14 +191,14 @@ export const serviceAccountKeyDelete = async ({
     serviceAccountEmail,
   });
 
-  return pipe([
-    switchCase([
+  return pipe(
+    switchCase(
       () =>
         fs
           .access(applicationCredentialsFile)
           .then(() => true)
           .catch(() => false),
-      pipe([
+      pipe(
         tap((xx) => {
           logger.debug(
             `delete service account keys for ${serviceAccountEmail}`
@@ -224,11 +221,11 @@ export const serviceAccountKeyDelete = async ({
           console.log(
             `service account keys file '${applicationCredentialsFile}' deleted`
           );
-        }),
-      ]),
+        })
+      ),
       tap(() => {
         console.log("Service account key already deleted");
-      }),
-    ]),
-  ])();
+      })
+    )
+  )();
 };

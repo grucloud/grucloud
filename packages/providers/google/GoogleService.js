@@ -1,9 +1,16 @@
 import assert from "node:assert";
 
-import rubico from "rubico";
-const { map, pipe, get, tap, filter, switchCase, not } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { pluck, isEmpty } = rubicoX;
+import {
+  filter,
+  get,
+  isEmpty,
+  map,
+  not,
+  pipe,
+  pluck,
+  switchCase,
+  tap,
+} from "riocuru";
 
 import AxiosMaker from "@grucloud/core/AxiosMaker.js";
 
@@ -37,7 +44,7 @@ export const serviceEnable = async ({
   const axiosService = createAxiosService({ accessToken, projectId });
   const axios = createAxiosGeneric({ accessToken, projectId });
   const servicesApis = Object.keys(servicesApiMap);
-  return pipe([
+  return pipe(
     tap(() => {
       console.log(
         `Enabling ${servicesApis.length} services: ${servicesApis.join(", ")}`
@@ -59,9 +66,9 @@ export const serviceEnable = async ({
     pluck("config.name"),
     (servicesEnabled = []) =>
       filter((service) => !servicesEnabled.includes(service))(servicesApis),
-    switchCase([
+    switchCase(
       not(isEmpty),
-      pipe([
+      pipe(
         tap((serviceIds) => {
           logger.info(`Enabling ${serviceIds.length} services`);
         }),
@@ -74,7 +81,7 @@ export const serviceEnable = async ({
           );
         }),
         map((serviceId) =>
-          pipe([
+          pipe(
             () => servicesApiMap[serviceId].url({ projectId, region }),
             (url) =>
               retryCallOnError({
@@ -91,18 +98,18 @@ export const serviceEnable = async ({
               }),
             tap(() => {
               console.log(`Service ${serviceId} is up`);
-            }),
-          ])()
+            })
+          )()
         ),
         tap(() => {
           logger.info(`services up and running`);
-        }),
-      ]),
+        })
+      ),
       tap(() => {
         console.log("Services already enabled");
-      }),
-    ]),
-  ])();
+      })
+    )
+  )();
 };
 
 export const serviceDisable = async ({
@@ -113,7 +120,7 @@ export const serviceDisable = async ({
   const axios = createAxiosService({ accessToken, projectId });
   const servicesApis = Object.keys(servicesApiMap);
 
-  return pipe([
+  return pipe(
     tap(() => {
       console.log(
         `Disabling ${servicesApis.length} services: ${servicesApis.join(", ")}`
@@ -127,9 +134,9 @@ export const serviceDisable = async ({
     pluck("config.name"),
     (servicesEnabled = []) =>
       filter((service) => servicesEnabled.includes(service))(servicesApis),
-    switchCase([
+    switchCase(
       (serviceIds) => !isEmpty(serviceIds),
-      pipe([
+      pipe(
         tap((serviceIds) => {
           logger.info(`Disabled ${serviceIds.length} services`);
         }),
@@ -140,11 +147,11 @@ export const serviceDisable = async ({
         ),
         tap((xxx) => {
           console.log("Services disabled");
-        }),
-      ]),
+        })
+      ),
       tap(() => {
         console.log("Services already disabled");
-      }),
-    ]),
-  ])();
+      })
+    )
+  )();
 };

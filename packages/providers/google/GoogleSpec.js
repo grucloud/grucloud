@@ -1,22 +1,26 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const {
-  flatMap,
-  pipe,
-  tap,
-  map,
-  assign,
-  eq,
-  get,
-  filter,
+import {
+  all,
   and,
+  append,
+  assign,
+  callProp,
+  eq,
+  filter,
+  find,
+  flatMap,
+  get,
+  identity,
+  isEmpty,
+  last,
+  map,
   not,
-  fork,
   omit,
+  pipe,
   switchCase,
-} = rubico;
-import rubicoX from "rubico/x/index.js";
-const { callProp, find, identity, values, last, append, isEmpty } = rubicoX;
+  tap,
+  values,
+} from "riocuru";
 
 import { compare, omitIfEmpty } from "@grucloud/core/Common.js";
 
@@ -38,7 +42,7 @@ const require = createRequire(import.meta.url);
 const Schema = require("./schema/GoogleSchema.json");
 
 const createSpecsOveride = (config) =>
-  pipe([
+  pipe(
     () => [
       //
       GcpStorage,
@@ -47,11 +51,11 @@ const createSpecsOveride = (config) =>
       GcpDns,
       GcpRun,
     ],
-    flatMap((spec) => spec({ config })),
-  ])();
+    flatMap((spec) => spec({ config }))
+  )();
 
-const buildDefaultSpec = fork({
-  ignoreResource: () => () => pipe([get("isDefault")]),
+const buildDefaultSpec = all({
+  ignoreResource: () => () => pipe(get("isDefault")),
   pathLiveFromParent:
     () =>
     ({ live, id }) =>
@@ -60,7 +64,7 @@ const buildDefaultSpec = fork({
     ({ methods, dependencies }) =>
     () =>
     (live) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(live);
           //assert(dependencies);
@@ -69,13 +73,13 @@ const buildDefaultSpec = fork({
         get("name"),
         tap((name) => {
           assert(name, `missing name ${JSON.stringify(live)}`);
-        }),
-      ])(),
+        })
+      )(),
   inferName:
     ({ dependencies }) =>
     ({ dependenciesSpec }) =>
     ({ name }) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(dependencies);
           assert(dependenciesSpec);
@@ -85,21 +89,21 @@ const buildDefaultSpec = fork({
         filter(get("parent")),
         values,
         last,
-        switchCase([
+        switchCase(
           isEmpty,
           () => "",
           ({ varName }) =>
-            pipe([
+            pipe(
               () => dependenciesSpec,
               get(varName),
               tap((name) => {
                 assert(name);
               }),
-              append("::"),
-            ])(),
-        ]),
-        append(name),
-      ])(),
+              append("::")
+            )()
+        ),
+        append(name)
+      )(),
   Client:
     ({ dependencies }) =>
     ({ spec, config, lives }) =>
@@ -113,7 +117,7 @@ const buildDefaultSpec = fork({
     ({ pickPropertiesCreate = [], omitProperties = [], dependencies }) =>
     ({ providerConfig, lives }) =>
       //TODO
-      pipe([
+      pipe(
         tap((params) => {
           assert(lives);
           assert(pickPropertiesCreate);
@@ -124,9 +128,9 @@ const buildDefaultSpec = fork({
         omit(["labelFingerprint", "fingerprint"]),
         tap((params) => {
           assert(true);
-        }),
+        })
         //filterLiveDependencyArray({ dependencies, providerConfig, lives }),
-      ]),
+      ),
   compare: ({
     pickPropertiesCreate = [],
     omitProperties = [],
@@ -135,23 +139,23 @@ const buildDefaultSpec = fork({
   }) =>
     compare({
       filterTarget: (input) =>
-        pipe([
+        pipe(
           tap((params) => {
             assert(input);
-          }),
-        ]),
+          })
+        ),
       filterLive: ({ live, config, filterLiveExtra = () => identity }) =>
-        pipe([
+        pipe(
           tap((params) => {
             assert(true);
           }),
           filterLiveExtra({ live, providerConfig: config }),
           tap((params) => {
             assert(true);
-          }),
-        ]),
+          })
+        ),
       filterAll: () =>
-        pipe([
+        pipe(
           tap((params) => {
             assert(pickPropertiesCreate);
           }),
@@ -172,71 +176,67 @@ const buildDefaultSpec = fork({
           omitIfEmpty(["properties"]),
           tap((params) => {
             assert(true);
-          }),
-        ]),
+          })
+        ),
     }),
   //isOurMinion: () => AzTag.isOurMinion,
 });
 
-const addDefaultSpecs = pipe([
+const addDefaultSpecs = pipe(
   map((spec) => ({ ...buildDefaultSpec(spec), ...spec })),
   tap((params) => {
     assert(true);
-  }),
-]);
+  })
+);
 
 const findByGroupAndType = ({ group, type }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(type);
       assert(group);
     }),
-    find(and([eq(get("group"), group), eq(get("type"), type)])),
-  ]);
+    find(and(eq(get("group"), group), eq(get("type"), type)))
+  );
 
 const mergeSpec = ({ specsGen, specsOveride }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(Array.isArray(specsGen));
       assert(Array.isArray(specsOveride));
     }),
     () => specsOveride,
     map((overideSpec) =>
-      pipe([
+      pipe(
         () => specsGen,
         findByGroupAndType(overideSpec),
-        (found) => ({ ...found, ...overideSpec }),
-      ])()
-    ),
-  ])();
+        (found) => ({ ...found, ...overideSpec })
+      )()
+    )
+  )();
 
 export const fnSpecs = (config) =>
-  pipe([
+  pipe(
     assign({
       specsOveride: () => createSpecsOveride(config),
-      specsGen: pipe([() => Schema]),
+      specsGen: pipe(() => Schema),
     }),
     assign({
       specsOveride: mergeSpec,
     }),
     assign({
       specsGen: ({ specsGen, specsOveride }) =>
-        pipe([
+        pipe(
           () => specsGen,
           filter(
-            not((spec) =>
-              pipe([() => specsOveride, findByGroupAndType(spec)])()
-            )
-          ),
-        ])(),
+            not((spec) => pipe(() => specsOveride, findByGroupAndType(spec))())
+          )
+        )(),
     }),
     ({ specsGen, specsOveride }) => [...specsGen, ...specsOveride],
-    map(
-      assign({ groupType: pipe([({ group, type }) => `${group}::${type}`]) })
-    ),
+    map(assign({ groupType: pipe(({ group, type }) => `${group}::${type}`) })),
     callProp("sort", (a, b) => a.groupType.localeCompare(b.groupType)),
     addDefaultSpecs,
     tap((params) => {
       assert(true);
-    }),
-  ])();
+    })
+  )();

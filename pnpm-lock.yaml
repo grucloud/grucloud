@@ -12696,9 +12696,9 @@ importers:
       mime-types:
         specifier: 2.1.35
         version: 2.1.35
-      rubico:
-        specifier: 1.9.7
-        version: 1.9.7
+      riocuru:
+        specifier: 0.3.0
+        version: 0.3.0
       shelljs:
         specifier: 0.8.5
         version: 0.8.5
@@ -12721,9 +12721,9 @@ importers:
       pluralize:
         specifier: 8.0.0
         version: 8.0.0
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
+      riocuru:
+        specifier: 0.3.0
+        version: 0.3.0
     devDependencies:
       mocha:
         specifier: 12.0.3

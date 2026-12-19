@@ -1,9 +1,6 @@
 import assert from "node:assert";
 
-import rubico from "rubico";
-const { pipe, get, tap, filter, switchCase, eq } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { isEmpty, find } = rubicoX;
+import { eq, filter, find, get, isEmpty, pipe, switchCase, tap } from "riocuru";
 
 import AxiosMaker from "@grucloud/core/AxiosMaker.js";
 
@@ -25,7 +22,7 @@ export const createProject = async ({
     }),
   });
 
-  return pipe([
+  return pipe(
     () => axiosProject.get("/"),
     get("data.projects"),
     tap((projects) => {
@@ -33,9 +30,9 @@ export const createProject = async ({
     }),
     filter(eq(get("lifecycleState"), "ACTIVE")),
     find(eq(get("projectId"), projectId)),
-    switchCase([
+    switchCase(
       isEmpty,
-      pipe([
+      pipe(
         tap(() => {
           logger.debug(
             `Creating project ${projectName}, projectId: ${projectId}`
@@ -48,11 +45,11 @@ export const createProject = async ({
           }),
         tap(() => {
           logger.debug(`project ${projectName} created`);
-        }),
-      ]),
+        })
+      ),
       tap((project) => {
         console.log(`project ${projectId} already exist`);
-      }),
-    ]),
-  ])();
+      })
+    )
+  )();
 };

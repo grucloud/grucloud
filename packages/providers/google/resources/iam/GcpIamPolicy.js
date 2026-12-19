@@ -1,17 +1,20 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, map, get, filter, tryCatch } = rubico;
-import rubicoX from "rubico/x/index.js";
-const {
+import {
+  defaultsDeep,
+  differenceWith,
+  filter,
   find,
   first,
-  pluck,
-  defaultsDeep,
-  isEmpty,
-  differenceWith,
-  isDeepEqual,
   flatten,
-} = rubicoX;
+  get,
+  isDeepEqual,
+  isEmpty,
+  map,
+  pipe,
+  pluck,
+  tap,
+  tryCatch,
+} from "riocuru";
 import { retryCallOnError } from "@grucloud/core/Retry.js";
 
 import Logger from "@grucloud/core/logger.js";
@@ -46,7 +49,7 @@ export const GcpIamPolicy = ({ spec, config }) => {
   ];
 
   const configDefault = ({ properties, live }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(live);
       }),
@@ -68,11 +71,11 @@ export const GcpIamPolicy = ({ spec, config }) => {
       }),
       tap((policy) => {
         logger.debug(`configDefault ${tos(policy)}`);
-      }),
-    ])();
+      })
+    )();
 
   const getList = tryCatch(
-    pipe([
+    pipe(
       () =>
         retryCallOnError({
           name: `getList getIamPolicy`,
@@ -80,23 +83,23 @@ export const GcpIamPolicy = ({ spec, config }) => {
           config,
         }),
       get("data"),
-      (policy) => [policy],
-    ]),
+      (policy) => [policy]
+    ),
     (error) => {
       logError(`getList`, error);
       throw axiosErrorToJSON(error);
     }
   );
 
-  const getByName = pipe([
+  const getByName = pipe(
     tap(() => {
       logger.debug(`getByName`);
     }),
     getList,
-    first,
-  ]);
+    first
+  );
 
-  const update = pipe([
+  const update = pipe(
     tap((xx) => {
       logger.info("update");
     }),
@@ -112,8 +115,8 @@ export const GcpIamPolicy = ({ spec, config }) => {
       }),
     tap((xx) => {
       logger.info("updated");
-    }),
-  ]);
+    })
+  );
 
   return {
     spec,
@@ -128,7 +131,7 @@ export const GcpIamPolicy = ({ spec, config }) => {
   };
 };
 
-export const compareIamPolicy = pipe([
+export const compareIamPolicy = pipe(
   ({ target, live }) => ({
     liveDiff: {
       added: {
@@ -149,5 +152,5 @@ export const compareIamPolicy = pipe([
   omitIfEmpty(["liveDiff.added.bindings", "liveDiff.deleted.bindings"]),
   tap((diff) => {
     logger.debug(`compareIamPolicy ${tos(diff)}`);
-  }),
-]);
+  })
+);

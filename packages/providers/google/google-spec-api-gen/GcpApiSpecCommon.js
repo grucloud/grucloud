@@ -1,68 +1,82 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, or, get, not, and, tap, reduce, flatMap, filter, eq } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { includes, callProp, append, unless, isEmpty, defaultsDeep, find } =
-  rubicoX;
+import {
+  and,
+  append,
+  callProp,
+  defaultsDeep,
+  eq,
+  filter,
+  find,
+  flatMap,
+  get,
+  includes,
+  isEmpty,
+  not,
+  or,
+  pipe,
+  reduce,
+  tap,
+  unless,
+} from "riocuru";
 
-export const isSwaggerObject = pipe([
+export const isSwaggerObject = pipe(
   tap((params) => {
     assert(true);
   }),
-  or([get("properties"), get("allOf"), get("additionalProperties")]),
-]);
+  or(get("properties"), get("allOf"), get("additionalProperties"))
+);
 
 export const isKeyExcluded = ({ key }) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(key);
     }),
     () => [],
-    includes(key),
-  ]);
+    includes(key)
+  );
 
 export const getAllProperties = ({ allOf = [], properties = {} }) =>
-  pipe([
+  pipe(
     () => allOf,
     tap((params) => {
       assert(properties);
     }),
     reduce((acc, value) => ({ ...acc, ...value.properties }), {}),
-    defaultsDeep(properties),
-  ])();
+    defaultsDeep(properties)
+  )();
 
 export const buildParentPath = (key) =>
-  pipe([
+  pipe(
     unless(() => isEmpty(key), append(key)),
     tap((params) => {
       assert(true);
-    }),
-  ]);
+    })
+  );
 
 export const isPreviousProperties = ({ parentPath, key }) =>
-  pipe([
+  pipe(
     tap((params) => {
       //console.log("isPreviousProperties", key, parentPath);
     }),
-    or([
-      and([
+    or(
+      and(
         () => key != "properties",
-        pipe([() => parentPath, find(includes(key))]),
-      ]),
-    ]),
-  ]);
+        pipe(() => parentPath, find(includes(key)))
+      )
+    )
+  );
 
 const isSecret = (key) =>
-  or([
-    () => key.match(new RegExp("password$", "gi")),
+  or(
+    () => key.match(new RegExp("password$", "gi"))
     //
     //get("x-ms-secret"),
-  ]);
+  );
 
 export const findTypesByDiscriminator =
   ({ swagger }) =>
   (typedef) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(swagger);
         assert(typedef);
@@ -72,34 +86,34 @@ export const findTypesByDiscriminator =
       get(typedef.discriminator),
       get("enum", []),
       flatMap((enumValue) =>
-        pipe([
+        pipe(
           () => swagger,
           get("definitions"),
-          filter(pipe([eq(get("x-ms-discriminator-value"), enumValue)])),
-        ])()
-      ),
-    ])();
+          filter(pipe(eq(get("x-ms-discriminator-value"), enumValue)))
+        )()
+      )
+    )();
 
 export const isOmit = ({ key, obj }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(key);
     }),
-    or([
-      pipe([get("description"), includes("[Output Only]")]),
+    or(
+      pipe(get("description"), includes("[Output Only]")),
       get("readOnly"),
-      and([
+      and(
         () => key.match(new RegExp("Id$", "gi")),
         not(
-          pipe([
+          pipe(
             () => obj,
             get("description", ""),
-            callProp("startsWith", "Name"),
-          ])
-        ),
-      ]),
+            callProp("startsWith", "Name")
+          )
+        )
+      ),
       () => key.match(new RegExp("status", "gi")),
       () => key.match(new RegExp("state", "gi")),
-      isSecret(key),
-    ]),
-  ]);
+      isSecret(key)
+    )
+  );

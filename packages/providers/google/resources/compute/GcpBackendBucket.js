@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { get, pipe, eq, map, tap } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, find } = rubicoX;
+import { defaultsDeep, eq, find, get, map, pipe, tap } from "riocuru";
 import GoogleClient from "../../GoogleClient.js";
 import { GCP_COMPUTE_BASE_URL } from "./GcpComputeCommon.js";
 
@@ -25,21 +22,21 @@ export const GcpBackendBucket = ({ spec, config }) => {
     {
       type: "Bucket",
       group: "storage",
-      ids: pipe([
+      ids: pipe(
         () => live,
         get("bucketName"),
         (bucketName) => [
-          pipe([
+          pipe(
             lives.getByType({
               type: "Bucket",
               group: "storage",
               providerName,
             }),
             find(eq(get("live.name"), bucketName)),
-            get("id"),
-          ])(),
-        ],
-      ])(),
+            get("id")
+          )(),
+        ]
+      )(),
     },
   ];
 

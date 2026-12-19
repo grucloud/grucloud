@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { tap, map, pipe, get, flatten, tryCatch } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, flatten, get, map, pipe, tap, tryCatch } from "riocuru";
 import { GCP_DOMAIN_BASE_URL } from "./GcpDnsCommon.js";
 import { createAxiosMakerGoogle } from "../../GoogleCommon.js";
 
@@ -19,15 +16,15 @@ const logger = Logger({ prefix: "GcpDomain" });
 import { tos } from "@grucloud/core/tos.js";
 
 export const compareDomain = async ({ target, live }) =>
-  pipe([
+  pipe(
     tap(() => {
       logger.debug(`compareDomain ${tos({ target, live })}`);
       //assert(target.recordSet, "target.recordSet");
     }),
     tap((diff) => {
       logger.debug(`compareDomain ${tos(diff)}`);
-    }),
-  ])();
+    })
+  )();
 
 // https://cloud.google.com/domains/docs/
 
@@ -52,7 +49,7 @@ export const GcpDomain = ({ spec, config }) => {
 
   const getList = () =>
     tryCatch(
-      pipe([
+      pipe(
         () =>
           retryCallOnError({
             name: `getList`,
@@ -62,8 +59,8 @@ export const GcpDomain = ({ spec, config }) => {
         get("data.registrations"),
         tap((xxx) => {
           logger.debug(`getList`);
-        }),
-      ]),
+        })
+      ),
       (error) => {
         logError(`list`, error);
         throw axiosErrorToJSON(error);
@@ -72,7 +69,7 @@ export const GcpDomain = ({ spec, config }) => {
 
   const getById = ({ id }) =>
     tryCatch(
-      pipe([
+      pipe(
         tap(() => {
           logger.debug(`getById id: ${id}`);
         }),
@@ -85,8 +82,8 @@ export const GcpDomain = ({ spec, config }) => {
         get("data"),
         tap((result) => {
           logger.debug(`getById ${tos(result)}`);
-        }),
-      ]),
+        })
+      ),
       (error) => {
         if (error.response?.status !== 404) {
           logError(`getById ${id}`, error);

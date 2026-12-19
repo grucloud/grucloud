@@ -1,8 +1,15 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { get, eq, pipe, tap, any, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, find, when } = rubicoX;
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  pipe,
+  some,
+  tap,
+  when,
+} from "riocuru";
 
 import GoogleClient from "../../GoogleClient.js";
 import { GCP_COMPUTE_BASE_URL } from "./GcpComputeCommon.js";
@@ -17,7 +24,7 @@ export const GcpDisk = ({ spec, config }) => {
   assert(zone);
 
   const configDefault = ({ name, properties }) =>
-    pipe([
+    pipe(
       () => properties,
       when(
         get("type"),
@@ -29,15 +36,15 @@ export const GcpDisk = ({ spec, config }) => {
       defaultsDeep({
         name,
         labels: buildLabel(config),
-      }),
-    ])();
+      })
+    )();
 
   const isInstanceUp = eq(get("status"), "READY");
 
   const managedByOther =
     ({ lives, config }) =>
     (live) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(lives);
           assert(live);
@@ -47,14 +54,14 @@ export const GcpDisk = ({ spec, config }) => {
           group: "compute",
           providerName: config.providerName,
         }),
-        any(
-          pipe([
+        some(
+          pipe(
             get("live.disks"),
             find(eq(get("source"), live.selfLink)),
-            get("boot"),
-          ])
-        ),
-      ])();
+            get("boot")
+          )
+        )
+      )();
 
   return GoogleClient({
     spec,

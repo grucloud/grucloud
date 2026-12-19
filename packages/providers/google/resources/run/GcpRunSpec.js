@@ -1,6 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, assign, map, tap, omit, set, get } = rubico;
+import { assign, get, map, omit, pipe, set, tap } from "riocuru";
 import { omitIfEmpty } from "@grucloud/core/Common.js";
 import { compareGoogle } from "../../GoogleCommon.js";
 
@@ -15,14 +14,14 @@ export default () =>
       type: "Service",
       Client: GcpRunService,
       inferName: () =>
-        pipe([
+        pipe(
           get("metadata.name"),
           tap((name) => {
             assert(name);
-          }),
-        ]),
+          })
+        ),
       filterLive: () =>
-        pipe([
+        pipe(
           omit(["metadata.uid"]),
           omit(["metadata.namespace"]),
           omit(["metadata.selfLink"]),
@@ -52,23 +51,23 @@ export default () =>
           ]),
 
           omit(["status"]),
-          omitIfEmpty(["metadata.labels"]),
+          omitIfEmpty(["metadata.labels"])
           // set(
           //   "spec.template.spec.serviceAccountName",
           //   () => () =>
           //     "`${config.projectNumber()}-compute@developer.gserviceaccount.com`"
           // ),
-        ]),
+        ),
       compare: compareGoogle({
         filterLive: () =>
-          pipe([
+          pipe(
             omit([
               "metadata.annotations",
               "policy.etag",
               "status",
               ["metadata", "labels", "cloud.googleapis.com/location"],
-            ]),
-          ]),
+            ])
+          ),
       }),
     },
     {
@@ -80,20 +79,20 @@ export default () =>
       inferName:
         ({ dependenciesSpec: { service } }) =>
         ({ location }) =>
-          pipe([
+          pipe(
             tap(() => {
               assert(service);
               assert(location);
             }),
-            () => `${service}::${location}`,
-          ])(),
+            () => `${service}::${location}`
+          )(),
       filterLive: () =>
-        pipe([
+        pipe(
           omit(["policy.etag", "service"]),
-          set("location", () => () => "config.region"),
-        ]),
+          set("location", () => () => "config.region")
+        ),
       compare: compareGoogle({
-        filterLive: () => pipe([omit(["policy.etag"])]),
+        filterLive: () => pipe(omit(["policy.etag"])),
       }),
     },
   ]);

@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { eq, get, pipe, tap, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, pluck, find } = rubicoX;
+import { defaultsDeep, eq, find, get, map, pipe, pluck, tap } from "riocuru";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import GoogleClient from "../../GoogleClient.js";
 import {

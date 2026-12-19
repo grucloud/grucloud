@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, tryCatch, omit, switchCase } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { isEmpty } = rubicoX;
+import { get, isEmpty, omit, pipe, switchCase, tap, tryCatch } from "riocuru";
 import urljoin from "url-join";
 import { omitIfEmpty, compare } from "@grucloud/core/Common.js";
 import AxiosMaker from "@grucloud/core/AxiosMaker.js";
@@ -26,7 +23,7 @@ export const createAxiosMakerGoogle = ({
   config,
   contentType,
 }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(baseURL);
     }),
@@ -42,20 +39,20 @@ export const createAxiosMakerGoogle = ({
             Authorization: `Bearer ${accessToken}`,
           };
         },
-      }),
-  ])();
+      })
+  )();
 
 export const compareGoogle = ({ filterAll, filterTarget, filterLive } = {}) =>
-  pipe([
+  pipe(
     compare({
       filterAll,
       filterTarget,
-      filterTargetDefault: pipe([
+      filterTargetDefault: pipe(
         omit(["kind", "name", "zone", "metadata.name", "metadata.kind"]),
-        omitIfEmpty(["metadata"]),
-      ]),
+        omitIfEmpty(["metadata"])
+      ),
       filterLive,
-      filterLiveDefault: pipe([
+      filterLiveDefault: pipe(
         omit([
           "kind",
           "selfLink",
@@ -88,13 +85,13 @@ export const compareGoogle = ({ filterAll, filterTarget, filterLive } = {}) =>
         omitIfEmpty(["tags", "metadata.labels", "metadata"]),
         tap((params) => {
           assert(true);
-        }),
-      ]),
+        })
+      ),
     }),
     tap((params) => {
       assert(true);
-    }),
-  ]);
+    })
+  );
 
 const runGCloudCommand = tryCatch(
   ({ command }) => {
@@ -119,35 +116,35 @@ const runGCloudCommand = tryCatch(
 
 export { runGCloudCommand };
 
-const getDefaultAccessToken = pipe([
+const getDefaultAccessToken = pipe(
   () => ({
     command: "gcloud auth print-access-token --format json",
   }),
   runGCloudCommand,
-  switchCase([
+  switchCase(
     get("error"),
-    pipe([
+    pipe(
       () => ({
         command: "gcloud auth login",
       }),
       runGCloudCommand,
       get("error"),
-      switchCase([
+      switchCase(
         isEmpty,
         () => getDefaultAccessToken(),
         (error) => {
           throw error;
-        },
-      ]),
-    ]),
-    pipe([
+        }
+      )
+    ),
+    pipe(
       get("token"),
       tap((token) => {
         assert(token, `no token`);
-      }),
-    ]),
-  ]),
-]);
+      })
+    )
+  )
+);
 
 export { getDefaultAccessToken };
 

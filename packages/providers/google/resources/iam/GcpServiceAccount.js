@@ -1,8 +1,17 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, map, get, eq, assign, not, or } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, first, callProp } = rubicoX;
+import {
+  assign,
+  callProp,
+  defaultsDeep,
+  eq,
+  first,
+  get,
+  map,
+  not,
+  or,
+  pipe,
+  tap,
+} from "riocuru";
 
 import Logger from "@grucloud/core/logger.js";
 const logger = Logger({
@@ -13,12 +22,12 @@ import GoogleClient from "../../GoogleClient.js";
 import { createAxiosMakerGoogle } from "../../GoogleCommon.js";
 import { retryCallOnError } from "@grucloud/core/Retry.js";
 
-const findName = () => pipe([get("email"), callProp("split", "@"), first]);
+const findName = () => pipe(get("email"), callProp("split", "@"), first);
 
 const isOurMinionServiceAccount =
   ({ config }) =>
   (live) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(config);
         assert(config.managedByDescription, `missing managedByDescription`);
@@ -28,21 +37,21 @@ const isOurMinionServiceAccount =
       eq(get("description"), config.managedByDescription),
       tap((isOur) => {
         //logger.info(`isOurMinionServiceAccount: name: ${live.email} ${isOur}`);
-      }),
-    ])();
+      })
+    )();
 
 const managedByGoogle =
   ({ config }) =>
   (live) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(config);
         assert(live, "live");
       }),
       () => live,
       get("name"),
-      callProp("endsWith", "-compute@developer.gserviceaccount.com"),
-    ])();
+      callProp("endsWith", "-compute@developer.gserviceaccount.com")
+    )();
 
 export { isOurMinionServiceAccount };
 // https://cloud.google.com/iam/docs/reference/rest/v1/projects.serviceAccounts
@@ -60,16 +69,16 @@ export const GcpServiceAccount = ({ spec, config }) => {
     config,
   });
 
-  const fetchIamPolicy = pipe([
+  const fetchIamPolicy = pipe(
     ({ name }) =>
       retryCallOnError({
         name: `fetchIamPolicy ${name}`,
-        fn: pipe([() => axios.post(`${name}:getIamPolicy`)]),
+        fn: pipe(() => axios.post(`${name}:getIamPolicy`)),
         isExpectedException: eq(get("response.status"), 404),
         config: { retryCount: 20, retryDelay: 5e3 },
       }),
-    get("data"),
-  ]);
+    get("data")
+  );
 
   const configDefault = ({ name, properties }) =>
     defaultsDeep({
@@ -82,7 +91,7 @@ export const GcpServiceAccount = ({ spec, config }) => {
   const findTargetId = () => get("uniqueId");
 
   const onResponseGet = ({ data }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(data);
         assert(data.name);
@@ -93,26 +102,23 @@ export const GcpServiceAccount = ({ spec, config }) => {
       }),
       tap((xxx) => {
         logger.debug("onResponseGet");
-      }),
-    ])();
+      })
+    )();
 
   const onResponseList =
     () =>
     ({ accounts = [] }) =>
-      pipe([
+      pipe(
         () => accounts,
         map(
           assign({
             iamPolicy: (account) => fetchIamPolicy({ name: account.name }),
           })
-        ),
-      ])();
+        )
+      )();
 
   const cannotBeDeleted = ({ config }) =>
-    or([
-      managedByGoogle({ config }),
-      not(isOurMinionServiceAccount({ config })),
-    ]);
+    or(managedByGoogle({ config }), not(isOurMinionServiceAccount({ config })));
 
   return GoogleClient({
     spec,

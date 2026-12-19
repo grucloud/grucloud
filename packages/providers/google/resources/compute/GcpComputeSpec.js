@@ -1,32 +1,28 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const {
-  pipe,
-  assign,
-  map,
-  pick,
-  tap,
-  omit,
-  get,
-  eq,
+import {
+  all,
   and,
-  filter,
-  any,
-  switchCase,
-  fork,
-} = rubico;
-import rubicoX from "rubico/x/index.js";
-const {
+  assign,
   callProp,
-  find,
   defaultsDeep,
+  eq,
+  filter,
+  find,
+  findIndex,
+  first,
+  flatten,
+  get,
   includes,
   isEmpty,
-  findIndex,
+  map,
+  omit,
+  pick,
+  pipe,
   pluck,
-  flatten,
-  first,
-} = rubicoX;
+  some,
+  switchCase,
+  tap,
+} from "riocuru";
 import { omitIfEmpty, replaceWithName } from "@grucloud/core/Common.js";
 import * as GoogleTag from "../../GoogleTag.js";
 import { compareGoogle } from "../../GoogleCommon.js";
@@ -49,50 +45,50 @@ const GROUP = "compute";
 
 const findEC2VpnConnectionByIp = ({ peerIp }) =>
   find(
-    and([
+    and(
       eq(get("groupType"), "EC2::VpnConnection"),
-      pipe([
+      pipe(
         get("live.Options.TunnelOptions"),
-        any(eq(pipe([get("OutsideIpAddress")]), peerIp)),
-      ]),
-    ])
+        some(eq(pipe(get("OutsideIpAddress")), peerIp))
+      )
+    )
   );
 
 const findVpnConnectionIndex = ({ peerIp }) =>
-  pipe([
+  pipe(
     get("Options.TunnelOptions"),
-    findIndex(eq(pipe([get("OutsideIpAddress")]), peerIp)),
+    findIndex(eq(pipe(get("OutsideIpAddress")), peerIp)),
     tap((index) => {
       assert(index >= 0);
-    }),
-  ]);
+    })
+  );
 
 const findVirtualNetworkGatewayIndex = ({ peerIp }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(true);
     }),
     get("properties.bgpSettings.bgpPeeringAddresses"),
-    findIndex(eq(pipe([get("tunnelIpAddresses"), first]), peerIp)),
+    findIndex(eq(pipe(get("tunnelIpAddresses"), first), peerIp)),
     tap((index) => {
       assert(index >= 0);
-    }),
-  ]);
+    })
+  );
 
 const findAzureVirtualNetworkGateway = ({ peerIp }) =>
   find(
-    and([
+    and(
       eq(get("groupType"), "Network::VirtualNetworkGateway"),
-      pipe([
+      pipe(
         get("live.properties.bgpSettings.bgpPeeringAddresses"),
         pluck("tunnelIpAddresses"),
         flatten,
-        any(includes(peerIp)),
-      ]),
-    ])
+        some(includes(peerIp))
+      )
+    )
   );
 
-export default pipe([
+export default pipe(
   () => [
     {
       type: "Address",
@@ -127,19 +123,19 @@ export default pipe([
       type: "Disk",
       Client: GcpDisk,
       filterLive: ({ providerConfig }) =>
-        pipe([
+        pipe(
           pick(["name", "sizeGb", "type"]),
           assign({
-            type: pipe([
+            type: pipe(
               get("type"),
               callProp(
                 "replace",
                 `${GCP_COMPUTE_BASE_URL}/projects/${providerConfig.projectId}/zones/${providerConfig.zone}/diskTypes/`,
                 ""
-              ),
-            ]),
-          }),
-        ]),
+              )
+            ),
+          })
+        ),
     },
     {
       type: "ForwardingRule",
@@ -151,7 +147,7 @@ export default pipe([
           dependencyId:
             ({ lives, config }) =>
             ({ IPAddress }) =>
-              pipe([
+              pipe(
                 tap((params) => {
                   //assert(IPAddress);
                 }),
@@ -161,8 +157,8 @@ export default pipe([
                   group: "compute",
                 }),
                 find(eq(get("live.address"), IPAddress)),
-                get("id"),
-              ])(),
+                get("id")
+              )(),
         },
         targetVpnGateway: {
           type: "TargetVpnGateway",
@@ -184,14 +180,14 @@ export default pipe([
       },
       compare: compareGoogle({
         filterTarget: () =>
-          pipe([omit(["network"]), defaultsDeep({ disabled: false })]),
-        filterLive: () => pipe([omit(["network", "creationTimestamp"])]),
+          pipe(omit(["network"]), defaultsDeep({ disabled: false })),
+        filterLive: () => pipe(omit(["network", "creationTimestamp"])),
       }),
       propertiesDefault: {
         sourceRanges: ["0.0.0.0/0"],
       },
       filterLive: () =>
-        pipe([
+        pipe(
           pick([
             "name",
             "description",
@@ -200,8 +196,8 @@ export default pipe([
             "allowed",
             "direction",
             "logConfig",
-          ]),
-        ]),
+          ])
+        ),
     },
     {
       type: "Instance",
@@ -273,35 +269,35 @@ export default pipe([
         },
       },
       filterLive: ({ providerConfig, lives, omitProperties }) =>
-        pipe([
+        pipe(
           assign({
-            sourceImage: pipe([
+            sourceImage: pipe(
               get("disks"),
               find(get("boot")),
               get("source"),
               (source) =>
-                pipe([
+                pipe(
                   () => lives,
                   filter(eq(get("groupType"), "compute::Disk")),
                   find(eq(get("live.selfLink"), source)),
                   get("live.sourceImage", ""),
-                  callProp("replace", `${GCP_COMPUTE_BASE_URL}/`, ""),
-                ])(),
-            ]),
+                  callProp("replace", `${GCP_COMPUTE_BASE_URL}/`, "")
+                )()
+            ),
           }),
           omit(omitProperties),
           omitIfEmpty(["tags", "description", "metadata"]),
           assign({
-            machineType: pipe([
+            machineType: pipe(
               get("machineType"),
               callProp(
                 "replace",
                 `${GCP_COMPUTE_BASE_URL}/projects/${providerConfig.projectId}/zones/${providerConfig.zone}/machineTypes/`,
                 ""
-              ),
-            ]),
-          }),
-        ]),
+              )
+            ),
+          })
+        ),
     },
     {
       type: "Network",
@@ -312,12 +308,12 @@ export default pipe([
     {
       type: "Subnetwork",
       filterLive: () =>
-        pipe([
+        pipe(
           pick(["name", "ipCidrRange"]),
           tap((params) => {
             assert(true);
-          }),
-        ]),
+          })
+        ),
       Client: GcpSubNetwork,
       dependencies: {
         network: { type: "Network", group: "compute" },
@@ -375,7 +371,7 @@ export default pipe([
           dependencyId:
             ({ lives, config }) =>
             ({ peerIp }) =>
-              pipe([
+              pipe(
                 tap((params) => {
                   assert(peerIp);
                 }),
@@ -385,13 +381,13 @@ export default pipe([
                   group: "EC2",
                 }),
                 find(
-                  pipe([
+                  pipe(
                     get("live.Options.TunnelOptions"),
-                    any(eq(get("OutsideIpAddress"), peerIp)),
-                  ])
+                    some(eq(get("OutsideIpAddress"), peerIp))
+                  )
                 ),
-                get("id"),
-              ])(),
+                get("id")
+              )(),
         },
         virtualNetworkGatewayAzure: {
           type: "VirtualNetworkGateway",
@@ -401,7 +397,7 @@ export default pipe([
           dependencyId:
             ({ lives, config }) =>
             ({ peerIp }) =>
-              pipe([
+              pipe(
                 tap((params) => {
                   assert(peerIp);
                 }),
@@ -411,129 +407,125 @@ export default pipe([
                   group: "Network",
                 }),
                 find(
-                  pipe([
+                  pipe(
                     get("live.properties.bgpSettings.bgpPeeringAddresses"),
                     pluck("tunnelIpAddresses"),
                     flatten,
-                    any(includes(peerIp)),
-                  ])
+                    some(includes(peerIp))
+                  )
                 ),
-                get("id"),
-              ])(),
+                get("id")
+              )(),
         },
       },
       omitPropertiesExtra: ["sharedSecretHash"],
       environmentVariables: [{ path: "sharedSecret", suffix: "SHAREDSECRET" }],
-      shouldRetryOnExceptionCreate: pipe([
+      shouldRetryOnExceptionCreate: pipe(
         tap(({ error }) => {
           assert(error);
         }),
         get("error.response"),
-        and([
+        and(
           eq(get("status"), 400),
-          pipe([
+          pipe(
             get("data.error.message"),
             includes(
               "VPN gateway must be configured with an ESP forwarding rule before creating tunnel"
-            ),
-          ]),
-        ]),
-      ]),
+            )
+          )
+        )
+      ),
       filterLiveExtra: ({ lives, providerConfig }) =>
-        pipe([
+        pipe(
           assign({
             sharedSecret: ({ peerIp, sharedSecret }) =>
-              pipe([
+              pipe(
                 () => lives,
                 findEC2VpnConnectionByIp({ peerIp }),
-                switchCase([
+                switchCase(
                   isEmpty,
                   () => sharedSecret,
                   ({ id, live }) =>
-                    pipe([
+                    pipe(
                       () => live,
                       findVpnConnectionIndex({ peerIp }),
                       (index) =>
-                        pipe([
+                        pipe(
                           () => id,
                           replaceWithName({
                             groupType: "EC2::VpnConnection",
                             path: `live.Options.TunnelOptions[${index}].PreSharedKey`,
                             providerConfig,
                             lives,
-                          }),
-                        ])(),
-                    ])(),
-                ]),
-              ])(),
+                          })
+                        )()
+                    )()
+                )
+              )(),
           }),
           assign({
             peerIp: ({ peerIp }) =>
-              pipe([
+              pipe(
                 tap((params) => {
                   assert(peerIp);
                 }),
                 () => lives,
-                fork({
+                all({
                   ec2VpnConnection: findEC2VpnConnectionByIp({ peerIp }),
                   azureVirtualNetworkGateway: findAzureVirtualNetworkGateway({
                     peerIp,
                   }),
                 }),
-                switchCase([
+                switchCase(
                   get("ec2VpnConnection"),
-                  pipe([
-                    get("ec2VpnConnection"),
-                    ({ id, live }) =>
-                      pipe([
-                        () => live,
-                        findVpnConnectionIndex({ peerIp }),
-                        (index) =>
-                          pipe([
-                            () => id,
-                            replaceWithName({
-                              groupType: "EC2::VpnConnection",
-                              path: `live.Options.TunnelOptions[${index}].OutsideIpAddress`,
-                              providerConfig,
-                              lives,
-                            }),
-                          ])(),
-                      ])(),
-                  ]),
+                  pipe(get("ec2VpnConnection"), ({ id, live }) =>
+                    pipe(
+                      () => live,
+                      findVpnConnectionIndex({ peerIp }),
+                      (index) =>
+                        pipe(
+                          () => id,
+                          replaceWithName({
+                            groupType: "EC2::VpnConnection",
+                            path: `live.Options.TunnelOptions[${index}].OutsideIpAddress`,
+                            providerConfig,
+                            lives,
+                          })
+                        )()
+                    )()
+                  ),
                   get("azureVirtualNetworkGateway"),
-                  pipe([
-                    get("azureVirtualNetworkGateway"),
-                    ({ id, live }) =>
-                      pipe([
-                        () => live,
-                        findVirtualNetworkGatewayIndex({ peerIp }),
-                        (index) =>
-                          pipe([
-                            () => id,
-                            replaceWithName({
-                              groupType: "Network::VirtualNetworkGateway",
-                              path: `live.properties.bgpSettings.bgpPeeringAddresses[${index}].tunnelIpAddresses[0]`,
-                              providerConfig,
-                              lives,
-                            }),
-                          ])(),
-                      ])(),
-                  ]),
-                  () => peerIp,
-                ]),
-              ])(),
-          }),
-        ]),
+                  pipe(get("azureVirtualNetworkGateway"), ({ id, live }) =>
+                    pipe(
+                      () => live,
+                      findVirtualNetworkGatewayIndex({ peerIp }),
+                      (index) =>
+                        pipe(
+                          () => id,
+                          replaceWithName({
+                            groupType: "Network::VirtualNetworkGateway",
+                            path: `live.properties.bgpSettings.bgpPeeringAddresses[${index}].tunnelIpAddresses[0]`,
+                            providerConfig,
+                            lives,
+                          })
+                        )()
+                    )()
+                  ),
+                  () => peerIp
+                )
+              )(),
+          })
+        ),
     },
   ],
   map(
-    pipe([
+    pipe(
       defaultsDeep({
         group: GROUP,
         isOurMinion: GoogleTag.isOurMinion,
         compare: compareGoogle,
         tagsKey: "tags",
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

@@ -1,7 +1,6 @@
 import assert from "node:assert";
 
-import rubico from "rubico";
-const { pipe, tryCatch, tap } = rubico;
+import { pipe, tap, tryCatch } from "riocuru";
 
 import { downloadDiscovery } from "../GcpDownloadSpec.js";
 
@@ -11,15 +10,15 @@ describe("GcpDownloadSpec", async function () {
   it.only(
     "download",
     tryCatch(
-      pipe([
+      pipe(
         tap((params) => {
           assert(true);
         }),
         downloadDiscovery,
         tap((params) => {
           assert(true);
-        }),
-      ]),
+        })
+      ),
       (error) => {
         throw error;
       }

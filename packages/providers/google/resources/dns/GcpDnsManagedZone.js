@@ -1,21 +1,21 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const {
-  tap,
-  map,
-  pipe,
-  get,
-  flatten,
-  tryCatch,
+import {
+  all,
   assign,
-  omit,
+  defaultsDeep,
   filter,
-  fork,
+  find,
+  flatten,
+  get,
+  isEmpty,
+  map,
+  omit,
   or,
+  pipe,
   switchCase,
-} = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, isEmpty, find } = rubicoX;
+  tap,
+  tryCatch,
+} from "riocuru";
 import fp from "lodash/fp.js";
 const { differenceWith, isEqual } = fp;
 import { GCP_DNS_BASE_URL } from "./GcpDnsCommon.js";
@@ -36,7 +36,7 @@ const logger = Logger({
 import { tos } from "@grucloud/core/tos.js";
 
 export const compareDnsManagedZone = async ({ target, live }) =>
-  pipe([
+  pipe(
     tap(() => {
       logger.debug(`compareDnsManagedZone ${tos({ target, live })}`);
       assert(target.recordSet, "target.recordSet");
@@ -47,32 +47,32 @@ export const compareDnsManagedZone = async ({ target, live }) =>
         targetRecordSet: target.recordSet,
         liveRecordSet: live.recordSet,
       }),
-    fork({
+    all({
       additions: (liveRecordSet) =>
         differenceWith(isEqual, target.recordSet)(liveRecordSet),
       deletions: (liveRecordSet) =>
         differenceWith(isEqual, liveRecordSet)(target.recordSet),
     }),
     assign({
-      needUpdateRecordSet: or([
+      needUpdateRecordSet: or(
         (diff) => !isEmpty(diff.additions),
-        (diff) => !isEmpty(diff.deletions),
-      ]),
+        (diff) => !isEmpty(diff.deletions)
+      ),
       needUpdateManagedZone: () => target.dnsName !== live.dnsName,
     }),
     assign({
-      needUpdate: or([
+      needUpdate: or(
         (diff) => diff.needUpdateRecordSet,
-        (diff) => diff.needUpdateManagedZone,
-      ]),
+        (diff) => diff.needUpdateManagedZone
+      ),
     }),
     tap((diff) => {
       logger.debug(`compareDnsManagedZone ${tos(diff)}`);
-    }),
-  ])();
+    })
+  )();
 
 const filterNonDeletableRecords = ({ targetRecordSet, liveRecordSet }) =>
-  pipe([
+  pipe(
     () =>
       filter(
         (type) =>
@@ -85,8 +85,8 @@ const filterNonDeletableRecords = ({ targetRecordSet, liveRecordSet }) =>
     map(omit(["kind", "signatureRrdatas"])),
     tap((liveRecordSet) => {
       logger.debug(`filterNonDeletableRecords: ${tos(liveRecordSet)}`);
-    }),
-  ])();
+    })
+  )();
 
 // https://cloud.google.com/dns/docs/reference/v1/managedZones
 export const GcpDnsManagedZone = ({ spec, config }) => {
@@ -110,7 +110,7 @@ export const GcpDnsManagedZone = ({ spec, config }) => {
 
   const getList = () =>
     tryCatch(
-      pipe([
+      pipe(
         () =>
           retryCallOnError({
             name: `getList`,
@@ -120,21 +120,21 @@ export const GcpDnsManagedZone = ({ spec, config }) => {
         get("data.managedZones"),
         map(
           assign({
-            recordSet: pipe([
+            recordSet: pipe(
               (managedZone) =>
                 retryCallOnError({
                   name: `getList`,
                   fn: () => axios.get(`/${managedZone.name}/rrsets`),
                   config,
                 }),
-              get("data.rrsets"),
-            ]),
+              get("data.rrsets")
+            ),
           })
         ),
         tap((xxx) => {
           logger.debug(`getList`);
-        }),
-      ]),
+        })
+      ),
       (error) => {
         logError(`list`, error);
         throw axiosErrorToJSON(error);
@@ -143,7 +143,7 @@ export const GcpDnsManagedZone = ({ spec, config }) => {
 
   const getById = async ({ id }) =>
     tryCatch(
-      pipe([
+      pipe(
         tap(() => {
           logger.debug(`getById id: ${id}`);
         }),
@@ -159,8 +159,8 @@ export const GcpDnsManagedZone = ({ spec, config }) => {
         get("data"),
         tap((result) => {
           logger.debug(`getById ${tos(result)}`);
-        }),
-      ]),
+        })
+      ),
       (error) => {
         if (error.response?.status !== 404) {
           logError(`getById ${id}`, error);
@@ -171,7 +171,7 @@ export const GcpDnsManagedZone = ({ spec, config }) => {
     )();
 
   const create = ({ name, payload }) =>
-    pipe([
+    pipe(
       tap(() => {
         logger.debug(`create ${name}, payload: ${tos(payload)}`);
         assert(name, "name");
@@ -179,7 +179,7 @@ export const GcpDnsManagedZone = ({ spec, config }) => {
         assert(payload.recordSet, "missing recordSet");
       }),
       tryCatch(
-        pipe([
+        pipe(
           () =>
             retryCallOnError({
               name: `create ${name}`,
@@ -229,18 +229,18 @@ export const GcpDnsManagedZone = ({ spec, config }) => {
           get("data"),
           tap((result) => {
             logger.debug(`create recordset ${result}`);
-          }),
-        ]),
+          })
+        ),
         (error) => {
           logError(`create`, error);
           throw axiosErrorToJSON(error);
         }
-      ),
-    ])();
+      )
+    )();
 
   // https://cloud.google.com/dns/docs/reference/v1beta2/changes/create
   const update = async ({ name, payload, live, diff }) =>
-    pipe([
+    pipe(
       tap(() => {
         logger.info(`update ${name}, payload: ${tos(payload)}`);
         assert(name, "name");
@@ -249,10 +249,10 @@ export const GcpDnsManagedZone = ({ spec, config }) => {
         assert(payload.recordSet, "missing recordSet");
         assert(diff.needUpdate, "diff.needUpate");
       }),
-      switchCase([
+      switchCase(
         () => diff.needUpdateManagedZone,
         tryCatch(
-          pipe([
+          pipe(
             () =>
               retryCallOnError({
                 name: `update dns managed zone ${name}`,
@@ -266,8 +266,8 @@ export const GcpDnsManagedZone = ({ spec, config }) => {
             get("data"),
             tap((result) => {
               logger.debug(`update ${result}`);
-            }),
-          ]),
+            })
+          ),
           (error) => {
             logError(`update`, error);
             throw axiosErrorToJSON(error);
@@ -275,7 +275,7 @@ export const GcpDnsManagedZone = ({ spec, config }) => {
         ),
         () => diff.needUpdateRecordSet,
         tryCatch(
-          pipe([
+          pipe(
             () =>
               retryCallOnError({
                 name: `update dns changes ${name}`,
@@ -292,19 +292,20 @@ export const GcpDnsManagedZone = ({ spec, config }) => {
             get("data"),
             tap((result) => {
               logger.info(`update ${result}`);
-            }),
-          ]),
+            })
+          ),
           (error) => {
             logError(`update`, error);
             throw axiosErrorToJSON(error);
           }
         ),
-      ]),
-    ])();
+        () => undefined
+      )
+    )();
 
   const destroy = async ({ id, name }) =>
     tryCatch(
-      pipe([
+      pipe(
         tap(() => {
           logger.info(`destroy ${name}`);
         }),
@@ -354,8 +355,8 @@ export const GcpDnsManagedZone = ({ spec, config }) => {
         get("data"),
         tap((result) => {
           logger.info(`destroyed`);
-        }),
-      ]),
+        })
+      ),
       (error) => {
         logError(`delete ${name}`, error);
         throw axiosErrorToJSON(error);

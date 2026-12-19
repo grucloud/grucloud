@@ -1,10 +1,7 @@
 import assert from "node:assert";
 import path from "node:path";
 
-import rubico from "rubico";
-const { tryCatch, pipe, tap, switchCase, fork } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { isEmpty } = rubicoX;
+import { all, isEmpty, pipe, switchCase, tap, tryCatch } from "riocuru";
 
 import { convertError } from "@grucloud/core/Common.js";
 import * as YAML from "@grucloud/core/cli/json2yaml.js";
@@ -74,15 +71,15 @@ export const init = ({
   options,
   programOptions,
 }) =>
-  switchCase([
+  switchCase(
     () => gcloudConfig?.config,
     tryCatch(
-      pipe([
+      pipe(
         tap(() => {
           assert(region);
           assert(programOptions.workingDirectory);
         }),
-        fork({
+        all({
           dirs: () => ({
             destination: path.resolve(programOptions.workingDirectory),
           }),
@@ -95,7 +92,7 @@ export const init = ({
           console.log(`Initializing project ${projectId}`);
         },
         () => getDefaultAccessToken(),
-        switchCase([
+        switchCase(
           isEmpty,
           () => {
             console.error(
@@ -103,7 +100,7 @@ export const init = ({
             );
           },
           (accessToken) =>
-            pipe([
+            pipe(
               () => createProject({ projectName, projectId, accessToken }),
               () =>
                 serviceEnable({
@@ -150,11 +147,11 @@ export const init = ({
                 }),
               () => {
                 console.log(`Project ${projectName} is now initialized`);
-              },
-            ])(),
-        ]),
-      ]),
-      pipe([
+              }
+            )()
+        )
+      ),
+      pipe(
         tap((error) => {
           assert(true);
         }),
@@ -164,13 +161,13 @@ export const init = ({
         }),
         (error) => {
           throw error;
-        },
-      ])
+        }
+      )
     ),
     () => {
       console.error(`gcloud is not installed, setup aborted`);
-    },
-  ])();
+    }
+  )();
 
 export const unInit = async ({
   gcloudConfig,

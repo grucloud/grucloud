@@ -1,24 +1,28 @@
 import assert from "node:assert";
 import path from "node:path";
 
-import rubico from "rubico";
-const {
-  get,
-  eq,
-  switchCase,
-  pipe,
-  tap,
-  map,
-  omit,
+import {
   assign,
-  tryCatch,
-  or,
+  defaultsDeep,
+  eq,
   filter,
+  find,
+  flatten,
+  get,
+  includes,
+  isEmpty,
+  keys,
+  map,
   not,
-} = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, pluck, find, includes, size, isEmpty, flatten, keys } =
-  rubicoX;
+  omit,
+  or,
+  pipe,
+  pluck,
+  size,
+  switchCase,
+  tap,
+  tryCatch,
+} from "riocuru";
 
 import Logger from "@grucloud/core/logger.js";
 const logger = Logger({ prefix: "GcpVmInstance" });
@@ -59,84 +63,84 @@ export const GoogleVmInstance = ({ spec, config: configProvider }) => {
     {
       type: "Network",
       group: "compute",
-      ids: pipe([
+      ids: pipe(
         () => live,
         get("networkInterfaces"),
         pluck("network"),
         map((network) =>
-          pipe([
+          pipe(
             lives.getByType({
               type: "Network",
               group: "compute",
               providerName,
             }),
             find(eq(get("live.selfLink"), network)),
-            get("id"),
-          ])()
-        ),
-      ])(),
+            get("id")
+          )()
+        )
+      )(),
     },
     {
       type: "Subnetwork",
       group: "compute",
-      ids: pipe([
+      ids: pipe(
         () => live,
         get("networkInterfaces"),
         pluck("subnetwork"),
         map((network) =>
-          pipe([
+          pipe(
             lives.getByType({
               type: "Subnetwork",
               group: "compute",
               providerName,
             }),
             find(eq(get("live.selfLink"), network)),
-            get("id"),
-          ])()
-        ),
-      ])(),
+            get("id")
+          )()
+        )
+      )(),
     },
     {
       type: "Disk",
       group: "compute",
-      ids: pipe([
+      ids: pipe(
         () => live,
         get("disks"),
         pluck("source"),
         map((source) =>
-          pipe([
+          pipe(
             lives.getByType({
               type: "Disk",
               group: "compute",
               providerName,
             }),
             find(eq(get("live.selfLink"), source)),
-            get("id"),
-          ])()
-        ),
-      ])(),
+            get("id")
+          )()
+        )
+      )(),
     },
     {
       type: "Address",
       group: "compute",
-      ids: pipe([
+      ids: pipe(
         () => live,
         get("networkInterfaces"),
         pluck("accessConfigs"),
         flatten,
         pluck("natIP"),
         map((natIP) =>
-          pipe([
+          pipe(
             lives.getByType({
               type: "Address",
               group: "compute",
               providerName,
             }),
             find(eq(get("live.address"), natIP)),
-            get("id"),
-          ])()
-        ),
-      ])(),
+            get("id")
+          )()
+        )
+      )(),
     },
   ];
 
@@ -163,11 +167,11 @@ export const GoogleVmInstance = ({ spec, config: configProvider }) => {
       }
     };
 
-    const buildSubNetwork = switchCase([
+    const buildSubNetwork = switchCase(
       isEmpty,
       () => "default",
-      get("resource.name"),
-    ]);
+      get("resource.name")
+    );
 
     const config = defaultsDeep({
       kind: "compute#instance",
@@ -219,7 +223,7 @@ export const GoogleVmInstance = ({ spec, config: configProvider }) => {
   };
 
   const isInstanceUp = eq(get("status"), "RUNNING");
-  const isInstanceDown = or([isEmpty, eq(get("status"), "TERMINATED")]);
+  const isInstanceDown = or(isEmpty, eq(get("status"), "TERMINATED"));
 
   const client = GoogleClient({
     spec,
@@ -233,7 +237,7 @@ export const GoogleVmInstance = ({ spec, config: configProvider }) => {
   });
 
   const instanceStop = ({ name, id }) =>
-    pipe([
+    pipe(
       tap(() => {
         logger.debug(`instanceStop ${name}, id: ${id}`);
       }),
@@ -247,11 +251,11 @@ export const GoogleVmInstance = ({ spec, config: configProvider }) => {
       ),
       tap(() => {
         logger.debug(`instanceStop done`);
-      }),
-    ])();
+      })
+    )();
 
   const instanceStart = ({ name, id }) =>
-    pipe([
+    pipe(
       tap(() => {
         logger.debug(`instanceStart ${name}`);
       }),
@@ -265,46 +269,46 @@ export const GoogleVmInstance = ({ spec, config: configProvider }) => {
       ),
       tap(() => {
         logger.debug(`instanceStart done`);
-      }),
-    ])();
+      })
+    )();
 
   const disksAttach = ({ disks = [], name }) =>
-    pipe([
+    pipe(
       tap(() => {
         logger.debug(`disksAttach ${name} #disks: ${size(disks)}`);
       }),
       () => disks,
       map(
         tryCatch(
-          pipe([
+          pipe(
             tap((disk) => {
               logger.debug(`disksAttach disks ${disk.name}`);
             }),
             (disk) => ({
               source: `/compute/v1/projects/${projectId}/zones/${zone}/disks/${disk.name}`,
             }),
-            (params) => axios.post(`/${name}/attachDisk`, params),
-          ]),
+            (params) => axios.post(`/${name}/attachDisk`, params)
+          ),
           (error, disk) =>
-            pipe([
+            pipe(
               tap(() => {
                 logger.error(
                   `disksAttach error disks ${disk.name}, ${tos(error)}`
                 );
               }),
-              () => ({ error, disk }),
-            ])()
+              () => ({ error, disk })
+            )()
         )
       ),
       filter(get("error")),
       tap.if(not(isEmpty), (errors) => {
         throw Error(`cannot attach volume: ${tos(errors)}`);
-      }),
-    ])();
+      })
+    )();
 
   const create = ({ name, payload, dependencies }) =>
     tryCatch(
-      pipe([
+      pipe(
         tap(() => {
           logger.debug(`create ${name}, payload: ${tos({ payload })}`);
         }),
@@ -312,8 +316,8 @@ export const GoogleVmInstance = ({ spec, config: configProvider }) => {
         tap(() => disksAttach({ disks: dependencies().disks, name })),
         tap(({ id }) => {
           logger.debug(`created vm ${name}, id: ${id}`);
-        }),
-      ]),
+        })
+      ),
       (error) => {
         throw axiosErrorToJSON(error);
       }
@@ -321,7 +325,7 @@ export const GoogleVmInstance = ({ spec, config: configProvider }) => {
 
   const update = ({ name, payload, dependencies, diff, live, id }) =>
     tryCatch(
-      pipe([
+      pipe(
         tap(() => {
           logger.debug(
             `update ${name}, payload: ${tos({ payload, diff, live, id })}`
@@ -332,9 +336,9 @@ export const GoogleVmInstance = ({ spec, config: configProvider }) => {
           assert(!spec.listOnly);
         }),
         () => diff,
-        switchCase([
+        switchCase(
           get("updateNeedRestart"),
-          pipe([
+          pipe(
             tap(() => {
               logger.debug(`updateNeedRestart`);
             }),
@@ -345,10 +349,10 @@ export const GoogleVmInstance = ({ spec, config: configProvider }) => {
                 ...payload,
                 fingerprint,
               }),
-            () => instanceStart({ name, id }),
-          ]),
+            () => instanceStart({ name, id })
+          ),
           //get("updateNeedRefresh"),
-          pipe([
+          pipe(
             tap(() => {
               logger.debug(`updateNeedRefresh`);
             }),
@@ -356,13 +360,13 @@ export const GoogleVmInstance = ({ spec, config: configProvider }) => {
               axios.put(`/${name}`, {
                 ...payload,
                 fingerprint: live.fingerprint,
-              }),
-          ]),
+              })
+          )
           // () => {
           //   assert(false, "updateNeedRestart or updateNeedRefresh not set");
           // },
-        ]),
-      ]),
+        )
+      ),
       (error) => {
         throw axiosErrorToJSON(error);
       }
@@ -372,7 +376,7 @@ export const GoogleVmInstance = ({ spec, config: configProvider }) => {
 };
 
 const filterItem = ({ config }) =>
-  pipe([
+  pipe(
     tap((item) => {
       assert(config.zone);
       assert(config.projectId);
@@ -387,8 +391,8 @@ const filterItem = ({ config }) =>
     }),
     tap((xxx) => {
       assert(true);
-    }),
-  ]);
+    })
+  );
 
 // See https://cloud.google.com/compute/docs/instances/update-instance-properties#updatable-properties
 const VM_INSTANCE_ATTRIBUTES_RESTART = [
@@ -412,14 +416,14 @@ const VM_INSTANCE_ATTRIBUTES_REFRESH = [
   "tags",
 ];
 
-export const compareVmInstance = pipe([
+export const compareVmInstance = pipe(
   tap(({ config }) => {
     assert(config);
   }),
   //TODO
   compareGoogle({
-    filterTarget: ({ config }) => pipe([filterItem({ config })]),
-    filterLive: ({ config }) => pipe([filterItem({ config })]),
+    filterTarget: ({ config }) => pipe(filterItem({ config })),
+    filterLive: ({ config }) => pipe(filterItem({ config })),
   }),
   assign({
     // TODO change image ?
@@ -440,20 +444,20 @@ export const compareVmInstance = pipe([
     //     or([find((key) => includes(key)(VM_INSTANCE_ATTRIBUTES_REFRESH))]),
     //   ]),
     // ]),
-    updateNeedRestart: or([
-      pipe([
+    updateNeedRestart: or(
+      pipe(
         get("liveDiff.updated"),
         keys,
-        or([find((key) => includes(key)(VM_INSTANCE_ATTRIBUTES_RESTART))]),
-      ]),
-      pipe([
+        or(find((key) => includes(key)(VM_INSTANCE_ATTRIBUTES_RESTART)))
+      ),
+      pipe(
         get("liveDiff.added"),
         keys,
-        or([find((key) => includes(key)(VM_INSTANCE_ATTRIBUTES_RESTART))]),
-      ]),
-    ]),
+        or(find((key) => includes(key)(VM_INSTANCE_ATTRIBUTES_RESTART)))
+      )
+    ),
   }),
   tap((diff) => {
     logger.debug(`compareVmInstance ${tos(diff)}`);
-  }),
-]);
+  })
+);

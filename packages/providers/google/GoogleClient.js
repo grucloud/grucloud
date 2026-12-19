@@ -1,24 +1,28 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const {
-  get,
-  pipe,
-  tap,
+import {
+  all,
   and,
-  fork,
+  callProp,
+  defaultsDeep,
   eq,
-  any,
-  switchCase,
   filter,
+  find,
+  first,
+  get,
+  isEmpty,
+  last,
   map,
   not,
   or,
+  pipe,
   reduce,
   set,
-} = rubico;
-import rubicoX from "rubico/x/index.js";
-const { first, find, callProp, last, values, isEmpty, defaultsDeep, when } =
-  rubicoX;
+  some,
+  switchCase,
+  tap,
+  values,
+  when,
+} from "riocuru";
 import util from "node:util";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -33,14 +37,14 @@ import { createAxiosMakerGoogle } from "./GoogleCommon.js";
 
 const onResponseListDefault = () => get("items", []);
 
-const onResponseDelete = pipe([
+const onResponseDelete = pipe(
   tap((result) => {
     logger.debug(`onResponseDelete ${tos(result)}`);
-  }),
-]);
+  })
+);
 
 const substituteProjectRegionZone = ({ config }) =>
-  pipe([
+  pipe(
     tap((path) => {
       assert(path);
       assert(config.projectId);
@@ -54,32 +58,32 @@ const substituteProjectRegionZone = ({ config }) =>
     callProp("replace", "{zone}", config.zone),
     // Google Cloud Run
     callProp("replace", "{namespacesId}", config.projectId),
-    callProp("replace", "{locationsId}", config.region),
-  ]);
+    callProp("replace", "{locationsId}", config.region)
+  );
 
 const substitutePathId = ({ id }) =>
-  pipe([
+  pipe(
     tap((path) => {
       assert(id);
       assert(path);
     }),
-    callProp("replace", new RegExp(`({.*})`), id),
-  ]);
+    callProp("replace", new RegExp(`({.*})`), id)
+  );
 
-const getMethodPath = pipe([
-  switchCase([
+const getMethodPath = pipe(
+  switchCase(
     get("flatPath"),
     get("flatPath"),
     get("path"),
     get("path"),
     (method) => {
       //assert(false, `no path or flatPath in ${JSON.stringify(method)}`);
-    },
-  ]),
-]);
+    }
+  )
+);
 
-const getListMethod = pipe([
-  switchCase([
+const getListMethod = pipe(
+  switchCase(
     get("search"),
     get("search"),
     get("list"),
@@ -90,17 +94,17 @@ const getListMethod = pipe([
     get("get"),
     (methods) => {
       assert(false, `no list or aggregatedList in  ${JSON.stringify(methods)}`);
-    },
-  ]),
-]);
+    }
+  )
+);
 
 const pathListDefaultNoDeps = ({ spec, config }) =>
-  pipe([
+  pipe(
     () => spec,
     get("methods"),
     getListMethod,
     (method) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(true);
         }),
@@ -114,12 +118,12 @@ const pathListDefaultNoDeps = ({ spec, config }) =>
             );
           }
         }),
-        substituteProjectRegionZone({ config }),
-      ])(),
-  ]);
+        substituteProjectRegionZone({ config })
+      )()
+  );
 
 const pathListDefaultWithDeps = ({ lives, spec, config }) =>
-  pipe([
+  pipe(
     () => spec,
     get("dependencies"),
     values,
@@ -138,7 +142,7 @@ const pathListDefaultWithDeps = ({ lives, spec, config }) =>
       assert(true);
     }),
     map(({ id, live }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(id);
         }),
@@ -150,35 +154,35 @@ const pathListDefaultWithDeps = ({ lives, spec, config }) =>
           assert(path, `no getAll or get`);
         }),
         substituteProjectRegionZone({ config }),
-        spec.pathLiveFromParent({ live, id }),
-      ])()
+        spec.pathLiveFromParent({ live, id })
+      )()
     ),
     tap((params) => {
       assert(true);
-    }),
-  ]);
+    })
+  );
 
 //Look into the url query for dependencies
 const pathListDefault =
   ({ spec, config }) =>
   ({ lives }) =>
-    pipe([
+    pipe(
       () => spec,
       get("dependencies"),
       values,
       filter(get("parent")),
       last,
-      switchCase([
+      switchCase(
         isEmpty,
         pathListDefaultNoDeps({ spec, config }),
-        pathListDefaultWithDeps({ lives, spec, config }),
-      ]),
-    ])();
+        pathListDefaultWithDeps({ lives, spec, config })
+      )
+    )();
 
 const pathGetDefault =
   ({ spec, config }) =>
   ({ id }) =>
-    pipe([
+    pipe(
       () => spec,
       get("methods.get"),
       tap((params) => {
@@ -188,29 +192,29 @@ const pathGetDefault =
         assert(getMethod, `missing methods.get for ${spec.groupType}`);
       }),
       ({ path }) =>
-        pipe([
+        pipe(
           () => path,
           substituteProjectRegionZone({ config }),
-          substitutePathId({ config, id }),
-        ])(),
-    ])();
+          substitutePathId({ config, id })
+        )()
+    )();
 
-const getCreateMethod = pipe([
-  switchCase([
+const getCreateMethod = pipe(
+  switchCase(
     get("insert"),
     get("insert"),
     get("create"),
     get("create"),
     (methods) => {
       assert(false, `no create method in  ${JSON.stringify(methods)}`);
-    },
-  ]),
-]);
+    }
+  )
+);
 
 const pathCreateDefault =
   ({ spec, config }) =>
   ({}) =>
-    pipe([
+    pipe(
       () => spec,
       get("methods"),
       getCreateMethod,
@@ -218,13 +222,13 @@ const pathCreateDefault =
         assert(insert, `missing methods.insert for ${spec.groupType}`);
       }),
       get("path"),
-      substituteProjectRegionZone({ config }),
-    ])();
+      substituteProjectRegionZone({ config })
+    )();
 
 const pathDeleteDefault =
   ({ spec, config }) =>
   ({ id }) =>
-    pipe([
+    pipe(
       () => spec,
       tap((params) => {
         assert(true);
@@ -238,17 +242,17 @@ const pathDeleteDefault =
       substitutePathId({ config, id }),
       tap((params) => {
         assert(true);
-      }),
-    ])();
+      })
+    )();
 
 const pathUpdateDefault =
   ({ spec, config }) =>
   ({ id }) =>
-    pipe([
+    pipe(
       () => spec,
       get("methods"),
       values,
-      fork({
+      all({
         patches: filter(eq(get("httpMethod"), "PATCH")),
         puts: filter(eq(get("httpMethod"), "PUT")),
       }),
@@ -262,29 +266,29 @@ const pathUpdateDefault =
       substitutePathId({ config, id }),
       tap((params) => {
         assert(true);
-      }),
-    ])();
+      })
+    )();
 
 const isDefaultDefault = () =>
-  pipe([
+  pipe(
     tap((live) => {
       assert(live);
     }),
     get("name", ""),
-    callProp("startsWith", "default"),
-  ]);
+    callProp("startsWith", "default")
+  );
 
 const cannotBeDeletedDefault =
   ({ spec }) =>
   ({ config }) =>
-    or([
+    or(
       //
-      pipe([() => spec, not(get("methods.delete"))]),
-      isDefaultDefault({ config }),
-    ]);
+      pipe(() => spec, not(get("methods.delete"))),
+      isDefaultDefault({ config })
+    );
 
 const findDependenciesFromCreate = ({ spec, live, lives, config }) =>
-  pipe([
+  pipe(
     () => spec,
     get("dependencies"),
     tap((dependencies) => {
@@ -293,53 +297,53 @@ const findDependenciesFromCreate = ({ spec, live, lives, config }) =>
     filter(get("pathId")),
     map.entries(([key, { group, type, pathId }]) => [
       key,
-      pipe([
+      pipe(
         () => live,
         findIdsByPath({ pathId }),
         map((selfLink) =>
-          pipe([
+          pipe(
             lives.getByType({
               providerName: config.providerName,
               group,
               type,
             }),
             find(eq(get("live.selfLink"), selfLink)),
-            get("id"),
-          ])()
+            get("id")
+          )()
         ),
         filter(not(isEmpty)),
         (ids) => ({
           group,
           type,
           ids,
-        }),
-      ])(),
+        })
+      )(),
     ]),
-    values,
-  ])();
+    values
+  )();
 
 const findDependenciesDefault =
   ({ spec }) =>
   ({ live, lives, config }) =>
-    pipe([
+    pipe(
       () => [
         // TODO
         //...findDependenciesFromList({ live, lives }),
         ...findDependenciesFromCreate({ spec, live, lives, config }),
       ],
-      filter(not(isEmpty)),
-    ])();
+      filter(not(isEmpty))
+    )();
 
 const findIdDefault = () =>
-  pipe([
+  pipe(
     get("id"),
     tap((id) => {
       assert(id);
-    }),
-  ]);
+    })
+  );
 
 const configDefaultDependenciesId = ({ dependencies, spec }) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(spec);
       assert(dependencies);
@@ -350,36 +354,36 @@ const configDefaultDependenciesId = ({ dependencies, spec }) =>
     filter(not(isEmpty)),
     map.entries(([varName, { list, pathId }]) => [
       varName,
-      pipe([
+      pipe(
         tap((params) => {
           assert(pathId);
         }),
         () => ({}),
         when(
           () => dependencies[varName],
-          pipe([
-            switchCase([
+          pipe(
+            switchCase(
               () => list,
-              pipe([
+              pipe(
                 tap((params) => {
                   assert(true);
-                }),
-              ]),
-              pipe([set(pathId, getField(dependencies[varName], "selfLink"))]),
-            ]),
-          ])
-        ),
-      ])(),
+                })
+              ),
+              pipe(set(pathId, getField(dependencies[varName], "selfLink")))
+            )
+          )
+        )
+      )(),
     ]),
     values,
-    reduce((acc, value) => pipe([() => acc, defaultsDeep(value)])(), {}),
+    reduce((acc, value) => pipe(() => acc, defaultsDeep(value))(), {}),
     tap((params) => {
       assert(true);
-    }),
-  ])();
+    })
+  )();
 
 const configDefaultGeneric = ({ properties, dependencies, config, spec }) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(config);
       assert(spec);
@@ -396,8 +400,8 @@ const configDefaultGeneric = ({ properties, dependencies, config, spec }) =>
     ),
     tap((params) => {
       assert(true);
-    }),
-  ])();
+    })
+  )();
 
 export default ({
   spec,
@@ -420,24 +424,24 @@ export default ({
   managedByOther = isDefaultDefault,
   onResponseList = onResponseListDefault,
   cannotBeDeleted = cannotBeDeletedDefault({ spec }),
-  onCreateExpectedException = pipe([
+  onCreateExpectedException = pipe(
     tap((error) => {
       logger.info(`onCreateExpectedException ${util.inspect(error)}`);
     }),
-    eq(get("response.status"), 409),
-  ]),
-  shouldRetryOnExceptionCreate = pipe([
+    eq(get("response.status"), 409)
+  ),
+  shouldRetryOnExceptionCreate = pipe(
     tap(({ error }) => {
       logger.info(`shouldRetryOnExceptionCreate ${util.inspect(error)}`);
     }),
-    and([
+    and(
       eq(get("error.response.status"), 400),
-      pipe([
+      pipe(
         get("error.response.data.error.errors"),
-        any(eq(get("reason"), "resourceNotReady")),
-      ]),
-    ]),
-  ]),
+        some(eq(get("reason"), "resourceNotReady"))
+      )
+    )
+  ),
   findDependencies,
 }) => {
   assert(spec);

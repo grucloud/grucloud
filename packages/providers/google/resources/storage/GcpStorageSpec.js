@@ -1,7 +1,4 @@
-import rubico from "rubico";
-const { tap, pipe, assign, map, get, pick, fork } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { callProp } = rubicoX;
+import { all, assign, callProp, get, map, pick, pipe, tap } from "riocuru";
 import path from "node:path";
 import assert from "node:assert";
 import { md5FileBase64 } from "@grucloud/core/utils/md5.js";
@@ -22,93 +19,87 @@ export default () =>
       propertiesDefault: { storageClass: "STANDARD" },
       isOurMinion: GoogleTag.isOurMinion,
       filterLive: () =>
-        pipe([
+        pipe(
           pick(["name", "storageClass", "iamConfiguration", "iam"]),
-          assign({ iam: pipe([get("iam"), pick(["bindings"])]) }),
-        ]),
+          assign({ iam: pipe(get("iam"), pick(["bindings"])) })
+        ),
       compare: compareGoogle({
         filterTarget: () =>
-          pipe([
+          pipe(
             assign({
-              location: pipe([get("location"), callProp("toUpperCase")]),
-            }),
-          ]),
+              location: pipe(get("location"), callProp("toUpperCase")),
+            })
+          ),
       }),
     },
     {
       type: "BucketAccessControl",
       managedByOther: () => () => true,
       findName: () =>
-        pipe([
+        pipe(
           tap(({ bucket, entity }) => {
             assert(bucket);
           }),
-          ({ bucket, entity }) => `${bucket}::${entity}`,
-        ]),
+          ({ bucket, entity }) => `${bucket}::${entity}`
+        ),
     },
     {
       type: "DefaultObjectAccessControl",
       cannotBeDeleted: () => () => true,
       managedByOther: () => () => true,
       findId: () =>
-        pipe([
+        pipe(
           get("entity"),
           tap((name) => {
             assert(name);
-          }),
-        ]),
+          })
+        ),
       findName: () =>
-        pipe([
+        pipe(
           get("entity"),
           tap((name) => {
             assert(name);
-          }),
-        ]),
+          })
+        ),
     },
     {
       type: "ObjectAccessControl",
       managedByOther: () => () => true,
       pathLiveFromParent: ({ live }) =>
-        pipe([
+        pipe(
           tap((params) => {
             assert(live.bucket);
             assert(live.name);
           }),
-          () => `b/${live.bucket}/o/${live.name}/acl`,
-        ]),
+          () => `b/${live.bucket}/o/${live.name}/acl`
+        ),
       findName: () =>
-        pipe([
-          ({ bucket, object, entity }) => `${bucket}::${object}::${entity}`,
-        ]),
+        pipe(({ bucket, object, entity }) => `${bucket}::${object}::${entity}`),
     },
     {
       type: "Object",
       Client: GcpObject,
       filterLive: () =>
-        pipe([pick(["name", "path", "contentType", "storageClass"])]),
+        pipe(pick(["name", "path", "contentType", "storageClass"])),
       compare: compareGoogle({
         filterTarget: ({ programOptions }) =>
-          pipe([
-            (target) =>
-              fork({
-                md5Hash: pipe([
-                  tap(() => {
-                    assert(programOptions.workingDirectory);
-                    assert(target.source, "missing source");
-                  }),
-                  () =>
-                    path.resolve(
-                      programOptions.workingDirectory,
-                      target.source
-                    ),
-                  md5FileBase64,
-                  tap((targetHash) => {
-                    assert(targetHash);
-                  }),
-                ]),
-              })(),
-          ]),
-        filterLive: () => pipe([pick(["md5Hash"])]),
+          pipe((target) =>
+            all({
+              md5Hash: pipe(
+                tap(() => {
+                  assert(programOptions.workingDirectory);
+                  assert(target.source, "missing source");
+                }),
+                () =>
+                  path.resolve(programOptions.workingDirectory, target.source),
+                md5FileBase64,
+                tap((targetHash) => {
+                  assert(targetHash);
+                })
+              ),
+            })()
+          ),
+        filterLive: () => pipe(pick(["md5Hash"])),
       }),
       isOurMinion: isGcpObjectOurMinion,
     },

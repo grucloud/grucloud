@@ -1,9 +1,17 @@
 import assert from "node:assert";
 
-import rubico from "rubico";
-const { map, pipe, get, tap, filter, switchCase } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { isEmpty, find, uniq, isDeepEqual } = rubicoX;
+import {
+  filter,
+  find,
+  get,
+  isDeepEqual,
+  isEmpty,
+  map,
+  pipe,
+  switchCase,
+  tap,
+  uniq,
+} from "riocuru";
 import AxiosMaker from "@grucloud/core/AxiosMaker.js";
 
 import Logger from "@grucloud/core/logger.js";
@@ -24,10 +32,10 @@ const rolesDefault = [
 ];
 
 const bindingsAdd = ({ currentBindings, rolesToAdd, member }) =>
-  pipe([
+  pipe(
     () => map((role) => `roles/${role}`)(rolesToAdd),
     (rolesToAddPrefixed) =>
-      pipe([
+      pipe(
         tap(() => {
           console.log(
             `Bind ${rolesToAdd.length} roles: ${rolesToAdd.join(
@@ -43,39 +51,39 @@ const bindingsAdd = ({ currentBindings, rolesToAdd, member }) =>
           }
         }),
         (bindings) =>
-          pipe([
+          pipe(
             () =>
               filter(
                 (role) => !find((binding) => binding.role === role)(bindings)
               )(rolesToAddPrefixed),
             map((role) => ({ role, members: [member] })),
-            (newBindings) => [...bindings, ...newBindings],
-          ])(),
+            (newBindings) => [...bindings, ...newBindings]
+          )(),
         tap((xx) => {
           logger.debug("bindingsAdd");
-        }),
-      ])(currentBindings),
-  ])();
+        })
+      )(currentBindings)
+  )();
 
 const bindingsRemove = ({ currentBindings, memberToRemove }) =>
-  pipe([
+  pipe(
     tap(() => {
       console.log(`Remove Bindings for member: ${memberToRemove}`);
     }),
     map(({ role, members }) => {
       return {
         role,
-        members: pipe([
+        members: pipe(
           filter((member) => member != memberToRemove),
-          filter((member) => !member.startsWith("deleted:")),
-        ])(members),
+          filter((member) => !member.startsWith("deleted:"))
+        )(members),
       };
     }),
     filter((binding) => !isEmpty(binding.members)),
     tap((xx) => {
       logger.debug("bindingsRemove");
-    }),
-  ])(currentBindings);
+    })
+  )(currentBindings);
 
 const createAxiosIam = ({ projectId, accessToken }) =>
   AxiosMaker({
@@ -99,14 +107,14 @@ export const iamPolicyAdd = async ({
   const axios = createAxiosIam({ projectId, accessToken });
   const member = MemberServiceAccount({ serviceAccountName, projectId });
 
-  return pipe([
+  return pipe(
     tap(() => {
       logger.debug("getting iam policy");
     }),
     () => axios.post(":getIamPolicy"),
     get("data"),
     (currentPolicy) =>
-      pipe([
+      pipe(
         () => ({
           etag: currentPolicy.etag,
           bindings: bindingsAdd({
@@ -115,10 +123,10 @@ export const iamPolicyAdd = async ({
             member,
           }),
         }),
-        switchCase([
+        switchCase(
           (newPolicy) =>
-            !isDeepEqual(currentPolicy.bindings, newPolicy.bindings),
-          pipe([
+            !isDeepEqual(currentPolicy.bindings)(newPolicy.bindings),
+          pipe(
             tap((newPolicy) => {
               logger.debug(`updating iam policy`);
               logger.debug(tos(currentPolicy));
@@ -128,14 +136,14 @@ export const iamPolicyAdd = async ({
             (policy) => axios.post(":setIamPolicy", { policy }),
             tap((xx) => {
               logger.debug("iam policy updated");
-            }),
-          ]),
+            })
+          ),
           tap(() => {
             console.log(`Iam policy already up to date`);
-          }),
-        ]),
-      ])(),
-  ])();
+          })
+        )
+      )()
+  )();
 };
 
 export const iamPolicyRemove = async ({
@@ -151,14 +159,14 @@ export const iamPolicyRemove = async ({
 
   console.log(`Removing Iam binding for member ${memberToRemove} `);
 
-  return pipe([
+  return pipe(
     tap(() => {
       logger.debug("getting iam policy");
     }),
     () => axios.post(":getIamPolicy"),
     get("data"),
     (currentPolicy) =>
-      pipe([
+      pipe(
         tap(() => {
           logger.debug("iamPolicyRemove ");
         }),
@@ -169,10 +177,10 @@ export const iamPolicyRemove = async ({
             memberToRemove,
           }),
         }),
-        switchCase([
+        switchCase(
           (newPolicy) =>
-            !isDeepEqual(currentPolicy.bindings, newPolicy.bindings),
-          pipe([
+            !isDeepEqual(currentPolicy.bindings)(newPolicy.bindings),
+          pipe(
             tap((newPolicy) => {
               logger.debug(`updating iam policy`);
               logger.debug(tos(currentPolicy));
@@ -182,12 +190,12 @@ export const iamPolicyRemove = async ({
             (policy) => axios.post(":setIamPolicy", { policy }),
             tap((xx) => {
               logger.debug("iam policy updated");
-            }),
-          ]),
+            })
+          ),
           tap(() => {
             console.log(`Iam policy already up to date`);
-          }),
-        ]),
-      ])(),
-  ])();
+          })
+        )
+      )()
+  )();
 };

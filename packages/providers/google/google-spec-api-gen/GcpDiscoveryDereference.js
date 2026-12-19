@@ -1,63 +1,70 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, map, get, switchCase, assign, reduce } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { isObject, identity } = rubicoX;
+import {
+  assign,
+  get,
+  identity,
+  isObject,
+  map,
+  pipe,
+  reduce,
+  switchCase,
+  tap,
+} from "riocuru";
 
 const dereference = ({ schemas }) =>
-  pipe([
+  pipe(
     tap((obj) => {
       assert(schemas);
     }),
-    switchCase([
+    switchCase(
       Array.isArray,
       map((obj) => dereference({ schemas })(obj)),
       isObject,
-      pipe([
+      pipe(
         Object.entries,
         map(([key, value]) =>
-          pipe([
-            switchCase([
+          pipe(
+            switchCase(
               () => key === "$ref",
-              pipe([() => [dereference({ schemas })(schemas[value])]]),
-              pipe([() => [key, dereference({ schemas })(value)]]),
-            ]),
-          ])()
+              pipe(() => [dereference({ schemas })(schemas[value])]),
+              pipe(() => [key, dereference({ schemas })(value)])
+            )
+          )()
         ),
         // Cannot use Object.fromEntries because key can be an object.
         reduce(
           (acc, [key, value]) =>
-            switchCase([
+            switchCase(
               () => isObject(key),
               () => ({ ...acc, ...key }),
-              () => ({ ...acc, [key]: value }),
-            ])(),
+              () => ({ ...acc, [key]: value })
+            )(),
           {}
-        ),
-      ]),
-      identity,
-    ]),
-  ]);
+        )
+      ),
+      identity
+    )
+  );
 
 export const discoveryDereference = ({ schemas }) =>
-  pipe([
+  pipe(
     map(
       assign({
         methods: ({ methods }) =>
-          pipe([
+          pipe(
             () => methods,
             map(
               assign({
-                response: pipe([
+                response: pipe(
                   get("response"),
                   tap((response) => {
                     //assert(response);
                   }),
-                  dereference({ schemas }),
-                ]),
+                  dereference({ schemas })
+                ),
               })
-            ),
-          ])(),
+            )
+          )(),
       })
-    ),
-  ]);
+    )
+  );

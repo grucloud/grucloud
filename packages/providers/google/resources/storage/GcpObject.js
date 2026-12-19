@@ -2,10 +2,20 @@ import assert from "node:assert";
 import fs from "node:fs/promises";
 import querystring from "node:querystring";
 
-import rubico from "rubico";
-const { pipe, tap, eq, map, get, filter, tryCatch, not } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { callProp, find, isEmpty, when } = rubicoX;
+import {
+  callProp,
+  eq,
+  filter,
+  find,
+  get,
+  isEmpty,
+  map,
+  not,
+  pipe,
+  tap,
+  tryCatch,
+  when,
+} from "riocuru";
 import {
   logError,
   axiosErrorToJSON,
@@ -29,18 +39,18 @@ import Logger from "@grucloud/core/logger.js";
 const logger = Logger({ prefix: "GcpObject" });
 import { tos } from "@grucloud/core/tos.js";
 
-const findName = () => pipe([({ bucket, name }) => `${bucket}::${name}`]);
+const findName = () => pipe(({ bucket, name }) => `${bucket}::${name}`);
 const findId = () => get("id");
 const findTargetId = () => get("id");
 
 const objectPath = ({ bucket, name }) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(bucket);
       assert(name);
     }),
-    () => `/${bucket}/o/${querystring.escape(name)}`,
-  ])();
+    () => `/${bucket}/o/${querystring.escape(name)}`
+  )();
 
 export const GcpObject = ({ spec, config: configProvider }) => {
   assert(spec);
@@ -70,21 +80,21 @@ export const GcpObject = ({ spec, config: configProvider }) => {
     {
       type: "Bucket",
       group: "storage",
-      ids: pipe([
+      ids: pipe(
         () => live,
         get("bucket"),
         (bucket) => [
-          pipe([
+          pipe(
             lives.getByType({
               type: "Bucket",
               group: "storage",
               providerName,
             }),
             find(eq(get("live.name"), bucket)),
-            get("id"),
-          ])(),
-        ],
-      ])(),
+            get("id")
+          )(),
+        ]
+      )(),
     },
   ];
 
@@ -101,7 +111,7 @@ export const GcpObject = ({ spec, config: configProvider }) => {
   };
 
   const getObject = tryCatch(
-    pipe([
+    pipe(
       objectPath,
       (path) =>
         retryCallOnError({
@@ -113,8 +123,8 @@ export const GcpObject = ({ spec, config: configProvider }) => {
       get("data"),
       tap((result) => {
         //logger.debug(`getObject ${tos(result)}`);
-      }),
-    ]),
+      })
+    ),
     (error) => {
       logError(`getObject`, error);
       throw axiosErrorToJSON(error);
@@ -122,20 +132,19 @@ export const GcpObject = ({ spec, config: configProvider }) => {
   );
 
   const getList = ({ resources = [] } = {}) =>
-    pipe([
+    pipe(
       () => resources,
       tap(() => {
         logger.debug(`getList #resources ${resources.length}`);
       }),
       map.pool(mapPoolSize, (resource) =>
-        pipe([
+        pipe(
           () => resource,
           getBucket,
           tryCatch(
-            pipe([
-              (bucket) =>
-                getObject({ bucket: bucket.name, name: resource.name }),
-            ]),
+            pipe((bucket) =>
+              getObject({ bucket: bucket.name, name: resource.name })
+            ),
             (error, params) => ({
               error: convertError({
                 error,
@@ -143,14 +152,14 @@ export const GcpObject = ({ spec, config: configProvider }) => {
                 params,
               }),
             })
-          ),
-        ])()
+          )
+        )()
       ),
       tap((result) => {
         logger.debug(`getList #items ${result.length}`);
       }),
       filter(not(isEmpty)),
-      when(pipe([filter(get("error")), not(isEmpty)]), (objects) => {
+      when(pipe(filter(get("error")), not(isEmpty)), (objects) => {
         const error = new Error("get object error");
         error.status = 500;
         error.objects = objects;
@@ -158,11 +167,11 @@ export const GcpObject = ({ spec, config: configProvider }) => {
       }),
       tap((result) => {
         logger.debug(`getList result: ${tos(result)}`);
-      }),
-    ])();
+      })
+    )();
 
   const getByName = ({ name, dependencies, properties }) =>
-    pipe([
+    pipe(
       tap((obj) => {
         logger.debug(`getByName ${name}`);
         assert(properties);
@@ -172,15 +181,15 @@ export const GcpObject = ({ spec, config: configProvider }) => {
       ([bucket, name]) => getObject({ bucket, name }),
       tap((result) => {
         logger.debug(`getByName name: ${name}, result: ${tos(result)}`);
-      }),
-    ])();
+      })
+    )();
 
   const getById = ({ id }) => getByName({ name: id });
 
   const isDownById = isDownByIdCore({ getById, getList, findId });
 
   const create = ({ name, payload, dependencies }) =>
-    pipe([
+    pipe(
       tap((obj) => {
         logger.info(`create ${name}`);
         assert(name, "missing name");
@@ -189,7 +198,7 @@ export const GcpObject = ({ spec, config: configProvider }) => {
       () =>
         retryCallOnError({
           name: `upload ${name} sessionId`,
-          fn: pipe([
+          fn: pipe(
             () => payload.source,
             md5FileBase64,
             (md5Hash) =>
@@ -208,8 +217,8 @@ export const GcpObject = ({ spec, config: configProvider }) => {
                     md5Hash,
                   },
                 }
-              ),
-          ]),
+              )
+          ),
           config: configProvider,
         }),
       get("headers.location"),
@@ -226,16 +235,16 @@ export const GcpObject = ({ spec, config: configProvider }) => {
       get("data"),
       tap((obj) => {
         logger.info(`object created ${name}`);
-      }),
-    ])();
+      })
+    )();
 
   const update = create;
 
   const destroy = ({ live }) =>
-    pipe([
+    pipe(
       () => live,
       tryCatch(
-        pipe([
+        pipe(
           tap(({ bucket, name }) => {
             assert(bucket);
             assert(name);
@@ -251,14 +260,14 @@ export const GcpObject = ({ spec, config: configProvider }) => {
           get("data"),
           tap(() => {
             logger.debug(`destroyed object ${live.id}`);
-          }),
-        ]),
+          })
+        ),
         (error, { bucket, name }) => {
           logError(`destroyed ${bucket}::${name}`, error);
           throw axiosErrorToJSON(error);
         }
-      ),
-    ])();
+      )
+    )();
 
   return {
     ...client,

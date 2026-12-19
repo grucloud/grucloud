@@ -1,5 +1,4 @@
-import rubico from "rubico";
-const { pipe, assign, map } = rubico;
+import { assign, map, pipe } from "riocuru";
 import assert from "node:assert";
 
 import * as GoogleTag from "../../GoogleTag.js";
