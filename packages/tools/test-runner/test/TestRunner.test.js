@@ -3,14 +3,13 @@ import path from "node:path";
 
 import { testRunner, environments } from "../TestRunner.js";
 
-import rubico from "rubico";
-const { map, pipe, tap, get, assign } = rubico;
+import { assign, get, map, pipe, tap } from "riocuru";
 
 const defaultDirectory = "../../../examples/aws/APIGateway";
 
 describe("TestRunner", function () {
   it("test runner", () =>
-    pipe([
+    pipe(
       () => [
         { name: "apigw-api-key" },
         { name: "apigw-canary-deployment-cdk" },
@@ -18,15 +17,14 @@ describe("TestRunner", function () {
       ],
       map(
         assign({
-          directory: pipe([
-            get("name"),
-            (name) => path.resolve(defaultDirectory, name),
-          ]),
+          directory: pipe(get("name"), (name) =>
+            path.resolve(defaultDirectory, name)
+          ),
         })
       ),
       testRunner({
         command: "gc plan",
         environments,
-      }),
-    ])());
+      })
+    )());
 });

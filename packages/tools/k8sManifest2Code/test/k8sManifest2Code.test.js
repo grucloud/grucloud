@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import path from "node:path";
-import rubico from "rubico";
-const { map, pipe, tap, tryCatch } = rubico;
+import { map, pipe, tap, tryCatch } from "riocuru";
 import { main } from "../k8s-manifest2code.js";
 describe("K8sManifest2Code", function () {
   before(async function () {});

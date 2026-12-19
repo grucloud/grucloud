@@ -1,33 +1,43 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, tryCatch, map, assign, get, switchCase } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { callProp, when, includes, defaultsDeep, pluck } = rubicoX;
+import {
+  assign,
+  callProp,
+  defaultsDeep,
+  get,
+  includes,
+  map,
+  pipe,
+  pluck,
+  switchCase,
+  tap,
+  tryCatch,
+  when,
+} from "riocuru";
 import prompts from "prompts";
 import { EOL } from "node:os";
 import { awsExecCommand } from "@grucloud/core/cli/providers/createProjectAws.js";
 
-const getCurrentRegion = pipe([
+const getCurrentRegion = pipe(
   tryCatch(
-    pipe([
+    pipe(
       tap(({ profile }) => {
         assert(profile);
       }),
       ({ profile }) => `configure get region --profile ${profile}`,
       awsExecCommand(),
       callProp("replace", EOL, ""),
-      when(includes("undefined"), () => undefined),
-    ]),
+      when(includes("undefined"), () => undefined)
+    ),
     () => undefined
-  ),
-]);
+  )
+);
 
 const promptOnCancel = (prompt) => {
   console.log("Canceled, quit now");
   process.exit(-2);
 };
 
-const confirmMoreRegion = pipe([
+const confirmMoreRegion = pipe(
   tap(({ currentRegion }) => {
     assert(currentRegion);
   }),
@@ -38,10 +48,10 @@ const confirmMoreRegion = pipe([
     initial: false,
   }),
   (question) => prompts(question, { onCancel: promptOnCancel }),
-  get("moreRegions"),
-]);
+  get("moreRegions")
+);
 
-const describeRegions = pipe([
+const describeRegions = pipe(
   tap(({ profile }) => {
     assert(profile);
   }),
@@ -50,11 +60,11 @@ const describeRegions = pipe([
   awsExecCommand(),
   get("Regions"),
   pluck("RegionName"),
-  callProp("sort", (a, b) => a.localeCompare(b)),
-]);
+  callProp("sort", (a, b) => a.localeCompare(b))
+);
 
 const selectRegions = ({ regionsAvailable, currentRegion }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(regionsAvailable);
     }),
@@ -77,41 +87,41 @@ const selectRegions = ({ regionsAvailable, currentRegion }) =>
     tap((params) => {
       assert(true);
     }),
-    get("regions"),
-  ])();
+    get("regions")
+  )();
 
-export const promptRegion = pipe([
+export const promptRegion = pipe(
   defaultsDeep({ profile: "default" }),
   assign({
     currentRegion: getCurrentRegion,
   }),
-  switchCase([
+  switchCase(
     get("currentRegion"),
-    pipe([
+    pipe(
       assign({
         moreRegions: confirmMoreRegion,
-      }),
-    ]),
-    pipe([assign({ moreRegions: () => true })]),
-  ]),
-  switchCase([
+      })
+    ),
+    pipe(assign({ moreRegions: () => true }))
+  ),
+  switchCase(
     get("moreRegions"),
     // Select more regions
-    pipe([
+    pipe(
       assign({
         regionsAvailable: describeRegions,
       }),
-      selectRegions,
-    ]),
+      selectRegions
+    ),
     // Just choose the configured region
-    pipe([
+    pipe(
       tap(({ currentRegion }) => {
         assert(currentRegion);
       }),
-      pipe([({ currentRegion }) => [currentRegion]]),
-    ]),
-  ]),
+      pipe(({ currentRegion }) => [currentRegion])
+    )
+  ),
   tap((params) => {
     assert(true);
-  }),
-]);
+  })
+);

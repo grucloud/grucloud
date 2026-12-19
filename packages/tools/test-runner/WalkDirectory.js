@@ -1,20 +1,24 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const {
+import {
+  and,
+  callProp,
   eq,
+  filter,
+  filterOut,
+  find,
+  flatMap,
+  get,
+  includes,
+  isEmpty,
+  isIn,
+  keys,
   map,
   pipe,
+  some,
+  switchCase,
   tap,
   tryCatch,
-  get,
-  filter,
-  switchCase,
-  flatMap,
-  any,
-  and,
-} = rubico;
-import rubicoX from "rubico/x/index.js";
-const { filterOut, isIn, callProp, isEmpty, find, keys, includes } = rubicoX;
+} from "riocuru";
 
 import constants from "node:fs";
 import { readdir } from "node:fs/promises";
@@ -287,39 +291,39 @@ const ExcludeDirsDefault = [
   "next-sst-grucloud",
 ];
 
-const fileExist = pipe([
+const fileExist = pipe(
   tap((directory) => {
     assert(directory);
   }),
   tryCatch(
-    tap(pipe([(fileName) => fs.access(fileName, constants.F_OK)])),
+    tap(pipe((fileName) => fs.access(fileName, constants.F_OK))),
     (error, filename) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(error);
         }),
         () => {
           throw Error(`directory '${filename}' does not exist`);
-        },
-      ])()
-  ),
-]);
+        }
+      )()
+  )
+);
 
 const filterExcludeFiles = ({ excludeDirs }) =>
-  pipe([
+  pipe(
     filterOut(
-      pipe([
+      pipe(
         get("name"),
         tap((content) => {
           assert(content);
         }),
-        isIn([excludeDirs, ...ExcludeDirsDefault]),
-      ])
-    ),
-  ]);
+        isIn([excludeDirs, ...ExcludeDirsDefault])
+      )
+    )
+  );
 
 const filterIncludeDir = ({ IncludeList }) =>
-  pipe([filter(({ name }) => pipe([() => IncludeList, includes(name)])())]);
+  pipe(filter(({ name }) => pipe(() => IncludeList, includes(name))()));
 //
 
 // const isGruCloudExample = ({ directory, name }) =>
@@ -342,7 +346,7 @@ const filterIncludeDir = ({ IncludeList }) =>
 const walkDirectoryUnit =
   ({ excludeDirs = [], directory }) =>
   (name) =>
-    pipe([
+    pipe(
       () => name,
       tap((params) => {
         assert(directory);
@@ -355,38 +359,38 @@ const walkDirectoryUnit =
         assert(true);
       }),
       (dirs) =>
-        pipe([
+        pipe(
           () => dirs,
-          switchCase([
-            and([
+          switchCase(
+            and(
               find(eq(get("name"), "resources.js")),
-              find(eq(get("name"), "package.json")),
-            ]),
-            pipe([() => [{ name, directory: path.resolve(directory, name) }]]),
-            pipe([
+              find(eq(get("name"), "package.json"))
+            ),
+            pipe(() => [{ name, directory: path.resolve(directory, name) }]),
+            pipe(
               filter(callProp("isDirectory")),
               flatMap(
-                pipe([
+                pipe(
                   get("name"),
                   walkDirectoryUnit({
                     excludeDirs,
                     directory: path.resolve(directory, name),
-                  }),
-                ])
-              ),
-            ]),
-          ]),
-        ])(),
+                  })
+                )
+              )
+            )
+          )
+        )(),
       tap((params) => {
         assert(true);
       }),
-      filterOut(isEmpty),
-    ])();
+      filterOut(isEmpty)
+    )();
 
 export const walkDirectory =
   ({ excludeDirs = [] }) =>
   (directory) =>
-    pipe([
+    pipe(
       //
       () => directory,
       fileExist,
@@ -395,10 +399,8 @@ export const walkDirectory =
       filterExcludeFiles({ excludeDirs }),
       //filterIncludeDir({ IncludeList }),
       //filterIncludeDir({ IncludeList: IncludeListExpensive }),
-      flatMap(
-        pipe([get("name"), walkDirectoryUnit({ excludeDirs, directory })])
-      ),
+      flatMap(pipe(get("name"), walkDirectoryUnit({ excludeDirs, directory }))),
       tap((directory) => {
         assert(true);
-      }),
-    ])();
+      })
+    )();

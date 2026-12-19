@@ -1,18 +1,17 @@
 import assert from "assert";
 import WebSocket from "ws";
-import rubico from "rubico";
-const { pipe, tap, switchCase, tryCatch } = rubico;
+import { pipe, switchCase, tap, tryCatch } from "riocuru";
 
 const websockerMock = { close: () => {}, send: (message) => {} };
 
 export const connectToWebSocketServer = ({ wsUrl, wsRoom }) =>
-  pipe([
+  pipe(
     tap((params) => {
       console.log("connectToWebSocketServer", wsUrl, "wsRoom", wsRoom);
     }),
-    switchCase([
+    switchCase(
       () => wsUrl && wsRoom,
-      pipe([
+      pipe(
         () => new WebSocket(wsUrl),
         tryCatch(
           (ws) =>
@@ -39,8 +38,8 @@ export const connectToWebSocketServer = ({ wsUrl, wsRoom }) =>
               });
             }),
           (error) => websockerMock
-        ),
-      ]),
-      () => websockerMock,
-    ]),
-  ])();
+        )
+      ),
+      () => websockerMock
+    )
+  )();

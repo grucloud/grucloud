@@ -2,13 +2,10 @@ import assert from "assert";
 import { S3Client } from "@aws-sdk/client-s3";
 import Stream from "node:stream";
 import { Upload } from "@aws-sdk/lib-storage";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
-import defaultsDeep from "rubico/x/defaultsDeep.js";
-import when from "rubico/x/when.js";
+import { defaultsDeep, pipe, tap, when } from "riocuru";
 
 export const createS3Client = (env) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(env.S3_AWS_REGION);
     }),
@@ -22,8 +19,8 @@ export const createS3Client = (env) =>
         },
       })
     ),
-    (params) => new S3Client(params),
-  ]);
+    (params) => new S3Client(params)
+  );
 
 export async function createUploadStream({
   s3Client,

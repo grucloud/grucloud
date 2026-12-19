@@ -1,6 +1,5 @@
 #!/usr/bin/env node
-import rubicoX from "rubico/x/index.js";
-const { last } = rubicoX;
+import { last } from "riocuru";
 import path from "node:path";
 import { Command } from "commander";
 import { main } from "./k8s-manifest2code.js";

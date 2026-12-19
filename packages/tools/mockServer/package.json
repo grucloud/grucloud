@@ -37,7 +37,7 @@
     "koa": "2.14.2",
     "koa-body": "6.0.1",
     "nodemon": "2.0.22",
-    "rubico": "1.9.6",
+    "riocuru": "0.3.0",
     "shortid": "2.2.16",
     "winston": "3.8.2"
   },

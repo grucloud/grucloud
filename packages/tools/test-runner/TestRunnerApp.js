@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 import path from "node:path";
 import { Command } from "commander";
 
@@ -22,7 +21,7 @@ const createProgram = ({ version }) => {
 };
 
 const main = (options) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(options);
       assert(options.input);
@@ -36,8 +35,8 @@ const main = (options) =>
     testRunner({
       command: options.command,
       environments,
-    }),
-  ])();
+    })
+  )();
 
 const program = createProgram({ version: "1.0" });
 const options = program.opts();

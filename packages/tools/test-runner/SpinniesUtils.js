@@ -1,6 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, assign } = rubico;
+import { assign, pipe, tap } from "riocuru";
 import Spinnies from "spinnies";
 
 const onDoneDefault = ({ uri, displayText, spinnies, spinnerMap }) => {
@@ -111,7 +110,7 @@ const onStateChange =
     }
   };
 
-export const createSpinnies = pipe([
+export const createSpinnies = pipe(
   () => ({
     spinnies: new Spinnies({
       spinner: {
@@ -123,5 +122,5 @@ export const createSpinnies = pipe([
   }),
   assign({
     onStateChange,
-  }),
-]);
+  })
+);

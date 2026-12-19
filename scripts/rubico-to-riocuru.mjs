@@ -1,11 +1,13 @@
 #!/usr/bin/env node
-// Migrates JavaScript from rubico 1.x to riocuru.
+// Migrates JavaScript from rubico 1.x or 2.x to riocuru.
 //
 // Usage: node scripts/rubico-to-riocuru.mjs [--dry-run] <file or directory>...
 //
+// The rubico version of each file is read from the nearest package.json that depends on rubico.
+//
 // Rewrites what has one meaning in both libraries:
 // - the rubico and rubico/x imports, ES module or CommonJS, become one riocuru import;
-// - fork, any and all are renamed all, some and every;
+// - rubico 1.x: fork, any and all are renamed all, some and every, the names of rubico 2.x;
 // - the arrays of stages, tests and cases of pipe, compose, and, or, switchCase become arguments;
 // - a switchCase without a fallback gets () => undefined;
 // - eq, gt, gte, lt and lte: two values get the () that runs the comparison, two functions
@@ -16,7 +18,7 @@
 // Reports, file:line, what needs a decision by hand:
 // - a comparison or isDeepEqual whose operands may be functions or values;
 // - a callback of filter, filterOut, find, findIndex, some, every or forEach that takes the
-//   index: rubico 1.x does not pass it, riocuru does;
+//   index: rubico does not pass it (rubico 2.x passes it to filter and filterOut), riocuru does;
 // - flatten and flatMap: rubico also spreads strings, objects and sets;
 // - get with a default: rubico uses it for null too, riocuru for undefined only;
 // - has, maxBy with a function, transform, and the rubico functions riocuru does not have,
@@ -34,18 +36,14 @@ const RIOCURU = new Set(
   omit or pick pipe pluck prepend reduce set size some switchCase tap trace tryCatch unionWith
   uniq unless values when`.split(/\s+/)
 );
-const RENAMES = { fork: "all", any: "some", all: "every" };
+// By rubico major version.
+const RENAMES_OF = { 1: { fork: "all", any: "some", all: "every" }, 2: {} };
 const VARIADIC = new Set(["pipe", "compose", "and", "or", "switchCase"]);
 const COMPARISONS = new Set(["eq", "gt", "gte", "lt", "lte"]);
-const WITHOUT_INDEX = new Set([
-  "filter",
-  "filterOut",
-  "find",
-  "findIndex",
-  "some",
-  "every",
-  "forEach",
-]);
+const WITHOUT_INDEX_OF = {
+  1: new Set(["filter", "filterOut", "find", "findIndex", "some", "every", "forEach"]),
+  2: new Set(["find", "findIndex", "some", "every", "forEach"]),
+};
 // Helpers that return a value when called, not a stage.
 const VALUE_RESULT = new Set([
   "isEmpty",
@@ -162,7 +160,9 @@ const render = ({ source, edits, start, end }) => {
   return out + source.slice(position, end);
 };
 
-const migrate = ({ file, source }) => {
+const migrate = ({ file, source, major = 1 }) => {
+  const RENAMES = RENAMES_OF[major];
+  const WITHOUT_INDEX = WITHOUT_INDEX_OF[major];
   const report = [];
   const note = ({ node, kind, message }) =>
     report.push(`${file}:${node.loc.start.line}: ${kind}: ${message}`);
@@ -404,7 +404,7 @@ const migrate = ({ file, source }) => {
       const callback = args[0];
       const isFunction = callback && /Function/.test(callback.type);
       if (WITHOUT_INDEX.has(name) && isFunction && callback.params.length > 1) {
-        note({ node, kind: "index", message: `${name} callback takes an index, rubico 1.x passed none: ${call}` });
+        note({ node, kind: "index", message: `${name} callback takes an index, rubico passed none: ${call}` });
       }
       if (name === "flatten") note({ node, kind: "flatten", message: `flatten: rubico also spreads strings, objects and sets: ${call}` });
       if (name === "flatMap" && !(isFunction && callback.body.type === "ArrayExpression")) {
@@ -459,6 +459,26 @@ const listFiles = async (target) => {
   return nested.flat();
 };
 
+// The rubico major version of a file, from the nearest package.json that depends on rubico.
+const rubicoMajors = new Map(); // directory -> major
+const rubicoMajorOf = async (file) => {
+  const directory = path.dirname(path.resolve(file));
+  if (!rubicoMajors.has(directory)) {
+    const range = await readFile(path.join(directory, "package.json"), "utf8")
+      .then((content) => {
+        const { dependencies, devDependencies, peerDependencies } = JSON.parse(content);
+        return { ...peerDependencies, ...devDependencies, ...dependencies }.rubico;
+      })
+      .catch(() => undefined);
+    const parent = path.dirname(directory);
+    rubicoMajors.set(
+      directory,
+      range ? Number(range.match(/\d+/)[0]) : parent === directory ? 1 : await rubicoMajorOf(path.join(parent, "x"))
+    );
+  }
+  return rubicoMajors.get(directory);
+};
+
 const main = async ({ argv }) => {
   const dryRun = argv.includes("--dry-run");
   const targets = argv.filter((arg) => arg !== "--dry-run");
@@ -471,7 +491,9 @@ const main = async ({ argv }) => {
   let changed = 0;
   for (const file of files) {
     const source = await readFile(file, "utf8");
-    const { output, report } = migrate({ file, source });
+    const major = await rubicoMajorOf(file);
+    if (!RENAMES_OF[major]) throw Error(`${file}: rubico ${major}.x is not supported`);
+    const { output, report } = migrate({ file, source, major });
     reports.push(...report);
     if (output !== source) {
       changed++;

@@ -1,9 +1,23 @@
 import assert from "node:assert";
 import path from "node:path";
-import rubico from "rubico";
-const { pipe, tap, get, map, omit, switchCase, tryCatch, not, filter } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { first, forEach, callProp, isEmpty, pluck, groupBy, values } = rubicoX;
+import {
+  callProp,
+  filter,
+  first,
+  forEach,
+  get,
+  groupBy,
+  isEmpty,
+  map,
+  not,
+  omit,
+  pipe,
+  pluck,
+  switchCase,
+  tap,
+  tryCatch,
+  values,
+} from "riocuru";
 import Axios from "axios";
 import yaml from "js-yaml";
 import prettier from "prettier";
@@ -25,17 +39,17 @@ const buildResourceVariableName = ({
 const buildResourceName = ({ metadata: { name, namespace = "" } }) => name;
 
 const writeResources = map((manifest) =>
-  pipe([
+  pipe(
     tap(() => {
       //console.log(manifest);
       assert(manifest);
     }),
     () => manifest,
     get("items"),
-    switchCase([
+    switchCase(
       Array.isArray,
       writeResources, // Recursive
-      pipe([
+      pipe(
         tap(() => {
           assert(manifest);
         }),
@@ -50,37 +64,40 @@ const writeResources = map((manifest) =>
         tap((code) => {
           assert(true);
         }),
-        (code) => ({ manifest, code }),
-      ]),
-    ]),
-  ])()
+        (code) => ({ manifest, code })
+      )
+    )
+  )()
 );
 
 const processDirectory = ({ dir, fullYamlFile }) =>
-  pipe([
+  pipe(
     () => getFiles({ dir, includePattern: new RegExp("^.*(yml|yaml)$") }),
     tap((xxx) => {
       assert(true);
     }),
     map((file) =>
-      pipe([
+      pipe(
         () => fs.readFile(path.resolve(dir, file), "utf-8"),
-        (content) => `${content}`,
-      ])()
+        (content) => `${content}`
+      )()
     ),
     callProp("join", "\n---\n"),
     tap((xxx) => {
       assert(true);
     }),
-    tap((content) => fs.writeFile(fullYamlFile, content)),
-  ])();
+    tap((content) => fs.writeFile(fullYamlFile, content))
+  )();
 
 const isValidUrl = tryCatch(
-  pipe([(url) => new URL(url), () => true]),
+  pipe(
+    (url) => new URL(url),
+    () => true
+  ),
   () => false
 );
 
-const displayManifests = pipe([
+const displayManifests = pipe(
   tap((xxx) => {
     assert(true);
   }),
@@ -88,25 +105,25 @@ const displayManifests = pipe([
   groupBy("kind"),
   values,
   map((manifests) =>
-    pipe([
+    pipe(
       tap((result) => {
         assert(true);
       }),
       () => manifests,
       map(({ metadata: { name, namespace } }) => `${namespace}::${name}`),
       callProp("join", ", "),
-      (result) => `${first(manifests).kind}: ${result}`,
-    ])()
+      (result) => `${first(manifests).kind}: ${result}`
+    )()
   ),
   callProp("join", "\n"),
   tap((result) => {
     console.log(result);
-  }),
-]);
+  })
+);
 
 export const main = (options) =>
   tryCatch(
-    pipe([
+    pipe(
       tap(() => {
         assert(options.input, "missing input");
       }),
@@ -115,11 +132,11 @@ export const main = (options) =>
         assert(true);
       }),
       tryCatch(
-        pipe([
+        pipe(
           (file) => fs.lstat(file),
-          switchCase([
+          switchCase(
             callProp("isFile"),
-            pipe([() => fs.readFile(options.input)]),
+            pipe(() => fs.readFile(options.input)),
             callProp("isDirectory"),
             () =>
               processDirectory({
@@ -128,16 +145,16 @@ export const main = (options) =>
               }),
             () => {
               throw Error(`'${options.input}' is not a file or directory`);
-            },
-          ]),
-        ]),
-        switchCase([
+            }
+          )
+        ),
+        switchCase(
           () => isValidUrl(options.input),
-          pipe([() => Axios.get(options.input), get("data")]),
+          pipe(() => Axios.get(options.input), get("data")),
           (error) => {
             throw error;
-          },
-        ])
+          }
+        )
       ),
       tap((content) => {
         assert(true);
@@ -159,7 +176,7 @@ export const main = (options) =>
 ${map(get("code"))(results).join("\n")}
 
 return {
-    ${pipe([
+    ${pipe(
       () => results,
       tap((xxx) => {
         assert(true);
@@ -172,9 +189,9 @@ return {
       tap((xxx) => {
         assert(true);
       }),
-      map(pipe([buildResourceVariableName, (name) => `${name},`])),
-      (results) => results.join("\n"),
-    ])()}
+      map(pipe(buildResourceVariableName, (name) => `${name},`)),
+      (results) => results.join("\n")
+    )()}
 }
 }
 `,
@@ -185,9 +202,8 @@ return {
       tap((formatted) => {
         assert(true);
       }),
-      (formatted) =>
-        fs.writeFile(options.output || "./resources.js", formatted),
-    ]),
+      (formatted) => fs.writeFile(options.output || "./resources.js", formatted)
+    ),
     (error) => {
       console.error(error);
       return -1;

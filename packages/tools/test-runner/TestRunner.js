@@ -1,8 +1,19 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { map, pipe, tap, eq, get, tryCatch, switchCase, filter } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { find, isEmpty, unless, size, isIn } = rubicoX;
+import {
+  eq,
+  filter,
+  find,
+  get,
+  isEmpty,
+  isIn,
+  map,
+  pipe,
+  size,
+  switchCase,
+  tap,
+  tryCatch,
+  unless,
+} from "riocuru";
 import { spawn } from "node:child_process";
 
 import { createSpinnies } from "./SpinniesUtils.js";
@@ -31,7 +42,7 @@ const environments = [
 export { environments };
 
 const executeCommand = ({ command, environment }) =>
-  pipe([
+  pipe(
     tap((directory) => {
       assert(environment);
       assert(command);
@@ -71,8 +82,8 @@ const executeCommand = ({ command, environment }) =>
       }),
     tap((directory) => {
       assert(true);
-    }),
-  ]);
+    })
+  );
 
 const buildContextSummary = ({ total, completed }) => ({
   uri: "summary",
@@ -91,7 +102,7 @@ const runCommandWrapper = ({
   environment,
   onStateChange,
 }) =>
-  pipe([
+  pipe(
     tap(({ directory, name }) => {
       assert(environment);
       assert(command);
@@ -102,7 +113,7 @@ const runCommandWrapper = ({
     }),
     tryCatch(
       ({ directory, name }) =>
-        pipe([
+        pipe(
           tap(() => {
             resultMap.set(directory, { state: "running" });
             onStateChange({
@@ -129,10 +140,10 @@ const runCommandWrapper = ({
               }),
               nextState: "RUNNING",
             });
-          }),
-        ])(),
+          })
+        )(),
       (error, { directory, name }) =>
-        pipe([
+        pipe(
           tap(() => {
             resultMap.set(directory, { state: "error", error });
             onStateChange({
@@ -140,42 +151,42 @@ const runCommandWrapper = ({
               nextState: "ERROR",
               error,
             });
-          }),
-        ])()
+          })
+        )()
     ),
     () => ({ resultMap, environment }),
     findNextDirectory,
-    switchCase([
+    switchCase(
       isEmpty,
       () => ({ resultMap }),
-      pipe([
+      pipe(
         // Recursive
         (params) =>
           runCommandWrapper({ command, resultMap, environment, onStateChange })(
             params
-          ),
-      ]),
-    ]),
-  ]);
+          )
+      )
+    )
+  );
 
 const findNextDirectory = ({ resultMap, environment }) =>
-  pipe([
+  pipe(
     //
     () => [...resultMap.values()],
-    find(eq(get("state"), "init")),
-  ])();
+    find(eq(get("state"), "init"))
+  )();
 
 const findCompletedCount = ({ resultMap }) =>
-  pipe([
+  pipe(
     () => [...resultMap.values()],
-    filter(pipe([get("state"), isIn(["done", "error"])])),
-    size,
-  ])();
+    filter(pipe(get("state"), isIn(["done", "error"]))),
+    size
+  )();
 
 const testRunner =
   ({ command, environments }) =>
   (testSuite) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(environments);
         assert(command);
@@ -191,7 +202,7 @@ const testRunner =
         ...createSpinnies(),
       }),
       tap(({ resultMap, onStateChange }) =>
-        pipe([
+        pipe(
           tap((params) => {
             onStateChange({
               context: buildContextSummary({
@@ -203,7 +214,7 @@ const testRunner =
           }),
           () => environments,
           map((environment) =>
-            pipe([
+            pipe(
               () => ({ resultMap, environment }),
               findNextDirectory,
               unless(
@@ -214,14 +225,14 @@ const testRunner =
                   environment,
                   onStateChange,
                 })
-              ),
-            ])()
-          ),
-        ])()
+              )
+            )()
+          )
+        )()
       ),
       tap(({ spinnies, resultMap }) => {
         spinnies.stopAll();
-      }),
-    ])();
+      })
+    )();
 
 export { testRunner };

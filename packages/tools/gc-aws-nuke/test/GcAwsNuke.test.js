@@ -1,12 +1,11 @@
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import assert from "node:assert";
 import { GcAwsNuke } from "../GcAwsNuke.js";
 
 describe("GcAwsNuke", () => {
   it("list groups", async () =>
-    pipe([
+    pipe(
       tap((result) => {
         assert(true);
       }),
@@ -14,10 +13,10 @@ describe("GcAwsNuke", () => {
       GcAwsNuke,
       tap((result) => {
         assert(true);
-      }),
-    ])());
+      })
+    )());
   it("list all groups", async () =>
-    pipe([
+    pipe(
       tap((result) => {
         assert(true);
       }),
@@ -25,19 +24,19 @@ describe("GcAwsNuke", () => {
       GcAwsNuke,
       tap((result) => {
         assert(true);
-      }),
-    ])());
+      })
+    )());
   it("wrong-region", async () =>
-    pipe([
+    pipe(
       () => ({ argv: ["", "", "--regions", "wrong-region"] }),
       GcAwsNuke,
       tap(({ error }) => {
         assert(error);
         assert(error.message.includes("no service for region"));
-      }),
-    ])());
+      })
+    )());
   it("wrong-profile", async () =>
-    pipe([
+    pipe(
       () => ({
         argv: ["", "", "--regions", "us-east-1", "--profile", "wrong-profile"],
       }),
@@ -48,6 +47,6 @@ describe("GcAwsNuke", () => {
         //   error.error.start.results[0].error.name,
         //   "CredentialsProviderError"
         // );
-      }),
-    ])());
+      })
+    )());
 });

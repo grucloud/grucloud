@@ -1,8 +1,7 @@
 import assert from "node:assert";
 import { MockServer } from "../MockServer.js";
 import Axios from "axios";
-import rubico from "rubico";
-const { map, pipe, tap, tryCatch } = rubico;
+import { map, pipe, tap, tryCatch } from "riocuru";
 
 import { portDefault } from "../MockServer.js";
 assert(portDefault);
@@ -36,7 +35,7 @@ describe("MockServer", function () {
   });
   it("e2e", async () => {
     await map(async (route) =>
-      pipe([
+      pipe(
         // Create
         (route) => axios.post(route, {}),
         (result) => {
@@ -45,7 +44,7 @@ describe("MockServer", function () {
           return result.data.id;
         },
         (id) =>
-          pipe([
+          pipe(
             (id) => axios.get(`${route}/${id}`),
             (result) => {
               assert.equal(result.status, 200);
@@ -74,9 +73,9 @@ describe("MockServer", function () {
                 (error) => {
                   assert.equal(error.response.status, 404);
                 }
-              )(id),
-          ])(id),
-      ])(route)
+              )(id)
+          )(id)
+      )(route)
     )(routes);
   });
 });

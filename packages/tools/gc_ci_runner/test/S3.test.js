@@ -1,8 +1,7 @@
 import assert from "assert";
 import { describe, it } from "node:test";
 import Stream from "node:stream";
-import rubico from "rubico";
-const { pipe, tap, tryCatch } = rubico;
+import { pipe, tap, tryCatch } from "riocuru";
 import { ListObjectsV2Command } from "@aws-sdk/client-s3";
 import { createS3Client, createUploadStream } from "../src/S3Client.js";
 
@@ -13,11 +12,11 @@ describe("S3", () => {
   let stream = new Stream.PassThrough();
 
   it("list s3 bucket", () =>
-    pipe([
+    pipe(
       () => ({}),
       createS3Client(process.env),
       (s3Client) =>
-        pipe([
+        pipe(
           () =>
             new ListObjectsV2Command({
               Bucket: S3_BUCKET,
@@ -26,17 +25,17 @@ describe("S3", () => {
           (cmd) => s3Client.send(cmd),
           tap((params) => {
             assert(true);
-          }),
-        ])(),
-    ])());
+          })
+        )()
+    )());
 
   it("stream to s3 bucket", () =>
     tryCatch(
-      pipe([
+      pipe(
         () => ({}),
         createS3Client(process.env),
         (s3Client) =>
-          pipe([
+          pipe(
             () => ({
               s3Client,
               stream,
@@ -45,19 +44,19 @@ describe("S3", () => {
             }),
             createUploadStream,
             (uploadStream) =>
-              pipe([
+              pipe(
                 tap((params) => {
                   assert(true);
                   stream.write("toto");
                   stream.end("toto");
                 }),
-                () => uploadStream.done(),
-              ])(),
+                () => uploadStream.done()
+              )(),
             tap((params) => {
               assert(true);
-            }),
-          ])(),
-      ]),
+            })
+          )()
+      ),
       (error) => {
         throw error;
       }

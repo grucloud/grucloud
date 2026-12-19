@@ -1,6 +1,5 @@
 import assert from "assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 import { describe, it } from "node:test";
 
 import { connectToWebSocketServer } from "../src/WebSocketClient.js";
@@ -20,7 +19,7 @@ const promisifyWsClient = (ws) =>
 
 describe("Websocket", () => {
   it("connectToWebSocketServer", () =>
-    pipe([
+    pipe(
       tap(() => {
         assert(process.env.WS_ROOM);
         assert(process.env.WS_URL);
@@ -28,7 +27,7 @@ describe("Websocket", () => {
       () => ({ wsUrl: process.env.WS_URL, wsRoom: process.env.WS_ROOM }),
       connectToWebSocketServer,
       (ws) =>
-        pipe([
+        pipe(
           tap(async () => {
             assert(ws);
             ws.send(
@@ -40,7 +39,7 @@ describe("Websocket", () => {
             );
             ws.close();
             await promisifyWsClient(ws);
-          }),
-        ])(),
-    ])());
+          })
+        )()
+    )());
 });

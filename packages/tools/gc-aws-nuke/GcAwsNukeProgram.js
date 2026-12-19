@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 import { Command } from "commander";
 
 export const createProgram = ({ version = "1.0.test", argv, commands }) => {

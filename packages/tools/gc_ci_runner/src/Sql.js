@@ -1,6 +1,5 @@
 import assert from "assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import postgres from "postgres";
 

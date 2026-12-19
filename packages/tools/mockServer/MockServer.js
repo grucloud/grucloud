@@ -8,8 +8,7 @@ import Promise from "bluebird";
 import { koaBody } from "koa-body";
 import Logger from "./logger.js";
 const logger = Logger({ prefix: "MockServer" });
-import rubico from "rubico";
-const { map } = rubico;
+import { map } from "riocuru";
 const portDefault = 7089;
 
 export { portDefault };

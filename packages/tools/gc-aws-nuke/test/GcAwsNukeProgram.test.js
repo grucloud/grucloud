@@ -1,17 +1,14 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, tryCatch, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { callProp, isDeepEqual } = rubicoX;
+import { callProp, isDeepEqual, map, pipe, tap, tryCatch } from "riocuru";
 
 import { createProgram } from "../GcAwsNukeProgram.js";
 
 describe("GcAwsNukeProgram", () => {
   it("region simple", () =>
-    pipe([
+    pipe(
       () => ["", "", "--regions", "us-east-1", "us-west-2"],
       (argv) =>
-        pipe([
+        pipe(
           () => ({
             argv,
           }),
@@ -19,7 +16,7 @@ describe("GcAwsNukeProgram", () => {
           callProp("parse", argv),
           callProp("opts"),
           ({ regions }) =>
-            assert(isDeepEqual(regions, ["us-east-1", "us-west-2"])),
-        ]),
-    ])());
+            assert(isDeepEqual(regions)(["us-east-1", "us-west-2"]))
+        )
+    )());
 });
