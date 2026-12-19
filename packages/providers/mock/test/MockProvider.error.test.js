@@ -1,17 +1,12 @@
-const assert = require("assert");
-const { MockProvider } = require("../MockProvider");
-const { createAxiosMock } = require("../MockAxios");
-const { ConfigLoader } = require("@grucloud/core/ConfigLoader");
-const { pipe, tap } = require("rubico");
-const { Cli } = require("@grucloud/core/cli/cliCommands");
+import assert from "node:assert";
+import { MockProvider } from "../MockProvider.js";
+import { MockCloud } from "../MockCloud.js";
+import { createAxiosMock } from "../MockAxios.js";
+import { Cli } from "@grucloud/core/cli/cliCommands.js";
 
 describe("MockProvider errors", async function () {
-  let config;
-  let mockCloud;
-  before(async () => {
-    config = ConfigLoader({ path: "examples/multi" });
-    mockCloud = MockCloud();
-  });
+  const mockCloud = MockCloud();
+  const config = () => ({ mockCloud, createAxios: createAxiosMock });
   after(async () => {});
 
   it("create 2 resources with the same name", async function () {
@@ -22,16 +17,10 @@ describe("MockProvider errors", async function () {
             provider: createProvider(MockProvider, {
               name: "mock",
               config,
-              mockCloud: MockCloud(),
-              createResources: pipe([
-                tap((params) => {
-                  assert(true);
-                }),
-                () => [
-                  { type: "Ip", group: "Compute", name: "myip" },
-                  { type: "Ip", group: "Compute", name: "myip" },
-                ],
-              ]),
+              createResources: () => [
+                { type: "Ip", group: "Compute", name: "myip" },
+                { type: "Ip", group: "Compute", name: "myip" },
+              ],
             }),
           },
         ],
@@ -42,8 +31,6 @@ describe("MockProvider errors", async function () {
     assert(!result.error);
   });
   it("create 2 providers with the same resource name", async function () {
-    const config = () => ({ mockCloud, createAxios: createAxiosMock });
-
     const cli = await Cli({
       createStack: ({ createProvider }) => ({
         stacks: [
@@ -75,8 +62,6 @@ describe("MockProvider errors", async function () {
   });
 
   it("empty create plan, non empty destroy plan", async function () {
-    const config = () => ({ mockCloud, createAxios: createAxiosMock });
-
     const cli = await Cli({
       createStack: ({ createProvider }) => ({
         stacks: [

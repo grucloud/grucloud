@@ -1,4 +1,4 @@
-module.exports = () => ({
+export default () => ({
   project: "starhackit",
   region: "us-central1",
   zone: "us-central1-a",

@@ -1,6 +1,5 @@
-const assert = require("assert");
-const { MockProvider } = require("../MockProvider");
-const { Cli } = require("@grucloud/core/cli/cliCommands");
+import { MockProvider } from "../MockProvider.js";
+import { Cli } from "@grucloud/core/cli/cliCommands.js";
 
 describe("MockProviderCornerCase", async function () {
   before(async () => {});

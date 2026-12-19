@@ -1,50 +1,43 @@
-const assert = require("assert");
-const { get } = require("rubico");
+import assert from "node:assert";
+import { and, eq, get, identity, pipe, some, tap, when } from "riocuru";
+import CoreClient from "@grucloud/core/CoreClient.js";
+import Logger from "@grucloud/core/logger.js";
 
-const CoreClient = require("@grucloud/core/CoreClient");
-const logger = require("@grucloud/core/logger")({ prefix: "MockClient" });
+const logger = Logger({ prefix: "MockClient" });
 
-module.exports = MockClient = ({
-  spec,
-  url,
-  config,
-  findId,
-  configDefault,
-}) => {
+const shouldRetryOnExceptionCreate = pipe(
+  tap(() => {
+    logger.debug("shouldRetryOnException");
+  }),
+  get("error.response"),
+  and(
+    eq(get("status"), 400),
+    pipe(
+      get("data.error.errors", []),
+      some(eq(get("reason"), "resourceNotReady"))
+    )
+  ),
+  tap(
+    when(identity, () => {
+      logger.info("shouldRetryOnException retrying");
+    })
+  )
+);
+
+export const MockClient = ({ spec, url, config, findId, configDefault }) => {
   assert(spec);
   assert(url);
   assert(config);
-
   const { createAxios } = config;
   assert(createAxios);
-  //TODO take from google
-  const shouldRetryOnExceptionCreate = ({ error }) => {
-    logger.debug("shouldRetryOnException");
-    const { response } = error;
-    if (!response) return false;
-    if (
-      response.status === 400 &&
-      response.data?.error?.errors?.find(
-        (error) => error.reason === "resourceNotReady"
-      )
-    ) {
-      logger.info("shouldRetryOnException retrying");
-      return true;
-    }
-    return false;
-  };
-
-  const findName = () => get("name");
-
-  const core = CoreClient({
+  return CoreClient({
     type: "mock",
     spec,
     config,
     axios: createAxios({ spec, url, config }),
     findId,
     configDefault,
-    findName,
+    findName: () => get("name"),
     shouldRetryOnExceptionCreate,
   });
-  return core;
 };

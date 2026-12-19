@@ -1,9 +1,9 @@
-const assert = require("assert");
-const Axios = require("axios");
-const urljoin = require("url-join");
+import assert from "node:assert";
+import Axios from "axios";
+import urljoin from "url-join";
 
-const { forEach } = require("rubico/x");
-const { createStack } = require("./MockStack");
+import { createStack } from "./MockStack.js";
+import { forEach, get, pipe, tap } from "riocuru";
 
 const BASE_URL = "http://localhost:8089";
 
@@ -15,32 +15,24 @@ const createAxios = ({ url }) => {
   });
 };
 
-const displayResource = (resource, depth = 0) => {
-  console.log(
-    "  ".repeat(depth),
-    resource.toJSON && resource.toJSON(),
-    resource.usedBy && [...resource.usedBy().keys()].join("\n")
+const displayResource = ({ resource, depth = 0 }) =>
+  pipe(
+    resource,
+    tap((resource) => {
+      console.log("  ".repeat(depth), resource.toJSON?.());
+    }),
+    get("dependencies", []),
+    forEach((dependency) => {
+      displayResource({ resource: dependency, depth: depth + 1 });
+    })
   );
-  resource.dependencies &&
-    forEach((dep) => {
-      displayResource(dep, depth + 1);
-    })(resource.dependencies);
-};
 
 describe("MockProvider", async function () {
-  let stack;
-  let provider;
-  let resources;
-
-  before(async () => {
-    stack = await createStack({
-      createProvider: (provider) =>
-        provider({ config: () => ({ createAxios }) }),
-    });
-    provider = stack.provider;
-    await provider.start();
-    resources = stack.resources;
+  const { provider } = createStack({
+    createProvider: (provider) => provider({ config: () => ({ createAxios }) }),
   });
+
+  before(() => provider.start());
 
   it("type", async function () {
     assert.equal(provider.type(), "mock");
@@ -54,8 +46,11 @@ describe("MockProvider", async function () {
   it("list resources", async function () {
     const resources = provider.getTargetResources();
     assert(resources);
-    resources.map((resource) => {
-      displayResource(resource);
-    });
+    pipe(
+      resources,
+      forEach((resource) => {
+        displayResource({ resource });
+      })
+    );
   });
 });

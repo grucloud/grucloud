@@ -1,32 +1,41 @@
-const assert = require("assert");
-const path = require("path");
-const shell = require("shelljs");
-const { map } = require("rubico");
-const { main } = require("@grucloud/core/cli/cliMain");
+import assert from "node:assert";
+import path from "node:path";
+import shell from "shelljs";
+import { main } from "@grucloud/core/cli/cliMain.js";
+import { map, pipe } from "riocuru";
 
 const filename = "./test/MockStack.js";
 const configFileDefault = "./test/config.js";
-const configFile404 = path.join(__dirname, "./config/config.404.js");
-const configFile500 = path.join(__dirname, "./config/config.500.js");
-const configFile409 = path.join(__dirname, "./config/config.409.js");
+const configFile404 = path.join(import.meta.dirname, "./config/config.404.js");
+const configFile500 = path.join(import.meta.dirname, "./config/config.500.js");
+const configFile409 = path.join(import.meta.dirname, "./config/config.409.js");
 
-const configFileGetId500 = path.join(__dirname, "./config/config.getId.500.js");
+const configFileGetId500 = path.join(
+  import.meta.dirname,
+  "./config/config.getId.500.js"
+);
 
 const configFileNetworkError = path.join(
-  __dirname,
+  import.meta.dirname,
   "./config/config.networkError.js"
 );
 
-const configFile400Retry = path.join(__dirname, "./config/config.400.retry.js");
+const configFile400Retry = path.join(
+  import.meta.dirname,
+  "./config/config.400.retry.js"
+);
 const configFile400RetryOnce = path.join(
-  __dirname,
+  import.meta.dirname,
   "./config/config.400.retry.once.js"
 );
 
-const configFileTimeout = path.join(__dirname, "./config/config.timeout.js");
+const configFileTimeout = path.join(
+  import.meta.dirname,
+  "./config/config.timeout.js"
+);
 
 const configFileTimeoutOnce = path.join(
-  __dirname,
+  import.meta.dirname,
   "./config/config.timeout.once.js"
 );
 const commandsReadOnly = ["plan", "list"];
@@ -150,7 +159,7 @@ describe("cli", function () {
         "node",
         "gc",
         "--infra",
-        path.join(__dirname, "infra", "infraNoCreateStack.js"),
+        path.join(import.meta.dirname, "infra", "infraNoCreateStack.js"),
         "--config",
         configFileDefault,
         "list",
@@ -167,7 +176,7 @@ describe("cli", function () {
         "node",
         "gc",
         "--infra",
-        path.join(__dirname, "infra", "infraNoInfra.js"),
+        path.join(import.meta.dirname, "infra", "infraNoInfra.js"),
         "--config",
         configFileDefault,
         "list",
@@ -184,7 +193,7 @@ describe("cli", function () {
         "node",
         "gc",
         "--infra",
-        path.join(__dirname, "infra", "infraNoProvider.js"),
+        path.join(import.meta.dirname, "infra", "infraNoProvider.js"),
         "--config",
         configFileDefault,
         "list",
@@ -196,7 +205,7 @@ describe("cli", function () {
     });
   });
   it.skip("version", function () {
-    const program = path.join(__dirname, "../cliEntry.js");
+    const program = path.join(import.meta.dirname, "../cliEntry.js");
     const command = `${program} --version`;
     shell.cd("test"); // Avoid deleting the main log file
     const { stdout, code } = shell.exec(command);
@@ -213,51 +222,60 @@ describe("cli", function () {
 
 describe("cli error", function () {
   it("cli invalid provider", async function () {
-    const results = await map.series((command) =>
-      runProgram({
-        cmds: `${command} --provider idonotexist`.split(" "),
-        onExit: ({ code, error }) => {
-          assert.equal(
-            code,
-            1,
-            `invalid code error code for command ${command}`
-          );
-          assert(error.error.message, `no message in command: ${command}`);
-        },
-      })
-    )(commandsAll);
+    const results = await pipe(
+      commandsAll,
+      map.series((command) =>
+        runProgram({
+          cmds: `${command} --provider idonotexist`.split(" "),
+          onExit: ({ code, error }) => {
+            assert.equal(
+              code,
+              1,
+              `invalid code error code for command ${command}`
+            );
+            assert(error.error.message, `no message in command: ${command}`);
+          },
+        })
+      )
+    );
     assert.deepEqual(results, [1, 1, 1, 1, 1, 1]);
   });
   //TODO
   it("cli 500", async function () {
-    const results = await map.series((command) =>
-      runProgram({
-        cmds: command.split(" "),
-        configFile: configFile500,
-        onExit: ({ code, error }) => {
-          assert.equal(code, 1, `error i command ${command}`);
+    const results = await pipe(
+      commandsWrite,
+      map.series((command) =>
+        runProgram({
+          cmds: command.split(" "),
+          configFile: configFile500,
+          onExit: ({ code, error }) => {
+            assert.equal(code, 1, `error i command ${command}`);
 
-          assert(error.error.resultDestroy);
-          error.error.resultDestroy.results[0].resultDestroy.results.forEach(
-            (error) => assert(error)
-          );
-        },
-      })
-    )(commandsWrite);
+            assert(error.error.resultDestroy);
+            error.error.resultDestroy.results[0].resultDestroy.results.forEach(
+              (error) => assert(error)
+            );
+          },
+        })
+      )
+    );
     assert.deepEqual(results, [1]);
   });
 
   it("cli timeout once", async function () {
-    await map.series((command) =>
-      runProgram({
-        cmds: command.split(" "),
-        configFile: configFileTimeoutOnce,
-        onExit: ({ code, error }) => {
-          assert.equal(code, 0, `error for command: ${command}`);
-          assert(!error);
-        },
-      })
-    )(commandsAll);
+    await pipe(
+      commandsAll,
+      map.series((command) =>
+        runProgram({
+          cmds: command.split(" "),
+          configFile: configFileTimeoutOnce,
+          onExit: ({ code, error }) => {
+            assert.equal(code, 0, `error for command: ${command}`);
+            assert(!error);
+          },
+        })
+      )
+    );
   });
   it("cli Apply get Id 500", async function () {
     const result = await runProgram({
@@ -374,30 +392,36 @@ describe("cli error", function () {
   });
 
   it("cli 404", async function () {
-    const results = await map.series((command) =>
-      runProgram({
-        cmds: command.split(" "),
-        configFile: configFile404,
-        onExit: ({ code, error }) => {
-          assert.equal(code, 1, `should be an error for command ${command}`);
-          assert(error);
-        },
-      })
-    )(commandsReadOnly);
+    const results = await pipe(
+      commandsReadOnly,
+      map.series((command) =>
+        runProgram({
+          cmds: command.split(" "),
+          configFile: configFile404,
+          onExit: ({ code, error }) => {
+            assert.equal(code, 1, `should be an error for command ${command}`);
+            assert(error);
+          },
+        })
+      )
+    );
     assert.deepEqual(results, [1, 1]);
   });
 
   it("cli network error", async function () {
-    const results = await map.series((command) =>
-      runProgram({
-        cmds: command.split(" "),
-        configFile: configFileNetworkError,
-        onExit: ({ code, error }) => {
-          assert.equal(code, 1, `command ${command}`);
-          assert(error.error, `command ${command}`);
-        },
-      })
-    )([...commandsReadOnly, ...commandsWrite]);
+    const results = await pipe(
+      [...commandsReadOnly, ...commandsWrite],
+      map.series((command) =>
+        runProgram({
+          cmds: command.split(" "),
+          configFile: configFileNetworkError,
+          onExit: ({ code, error }) => {
+            assert.equal(code, 1, `command ${command}`);
+            assert(error.error, `command ${command}`);
+          },
+        })
+      )
+    );
     assert.deepEqual(results, [1, 1, 1]);
   });
 
@@ -413,21 +437,24 @@ describe("cli error", function () {
   });
 
   it("cli timeout ", async function () {
-    const results = await map.series((command) =>
-      runProgram({
-        cmds: command.split(" "),
-        configFile: configFileTimeout,
-        onExit: ({ code, error }) => {
-          assert.equal(code, 1);
-          assert(error.error);
+    const results = await pipe(
+      commandsReadOnly,
+      map.series((command) =>
+        runProgram({
+          cmds: command.split(" "),
+          configFile: configFileTimeout,
+          onExit: ({ code, error }) => {
+            assert.equal(code, 1);
+            assert(error.error);
 
-          /*assert.equal(
+            /*assert.equal(
             error.results[0].result.results[0].error.Code,
             "ECONNABORTED"
           );*/
-        },
-      })
-    )(commandsReadOnly);
+          },
+        })
+      )
+    );
     assert.deepEqual(results, [1, 1]);
   });
   it.skip("cli 400 retry once", async function () {

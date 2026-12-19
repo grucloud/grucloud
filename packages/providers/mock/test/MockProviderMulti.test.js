@@ -1,9 +1,9 @@
-const assert = require("assert");
-const { groupBy } = require("rubico/x");
+import assert from "node:assert";
 
-const { Cli } = require("@grucloud/core/cli/cliCommands");
+import { Cli } from "@grucloud/core/cli/cliCommands.js";
 
-const { MockProvider } = require("../MockProvider");
+import { MockProvider } from "../MockProvider.js";
+import { get, groupBy, pipe } from "riocuru";
 
 describe("MockProviderMulti", async function () {
   const providerName1 = "provider1";
@@ -58,7 +58,7 @@ describe("MockProviderMulti", async function () {
         commandOptions: { provider: [providerName2] },
       });
       assert(!lives.error);
-      const mapProvider = groupBy("providerName")(lives.results);
+      const mapProvider = pipe(lives, get("results"), groupBy("providerName"));
       assert.equal(mapProvider.size, 1);
     }
     {
@@ -75,7 +75,7 @@ describe("MockProviderMulti", async function () {
     {
       const { lives } = await cli.list({});
       assert(!lives.error);
-      const mapProvider = groupBy("providerName")(lives.results);
+      const mapProvider = pipe(lives, get("results"), groupBy("providerName"));
       assert.equal(mapProvider.size, 2);
     }
     {

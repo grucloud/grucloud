@@ -3,10 +3,11 @@
   "version": "13.2.5",
   "description": "The GruCloud Mock provider",
   "main": "MockProvider.js",
+  "type": "module",
   "private": true,
   "scripts": {
     "e2e": "gc d -a -f && gc d -a && gc l && gc a -f && gc a && gc d -f && gc d && gc l -o",
-    "test": "NODE_PATH=. mocha  './test/**/*.test.js'"
+    "test": "node node_modules/mocha/bin/mocha.js './test/**/*.test.js'"
   },
   "author": "",
   "license": "ISC",
@@ -14,14 +15,15 @@
     "@grucloud/core": "^13.2.5",
     "axios": "1.3.6",
     "axios-mock-adapter": "1.21.4",
-    "rubico": "1.9.6",
+    "riocuru": "0.3.0",
     "shelljs": "0.8.5",
     "url-join": "4.0.1",
     "uuid": "9.0.0"
   },
   "devDependencies": {
-    "bluebird": "3.7.2",
-    "mocha": "10.2.0",
+    "eslint": "8.54.0",
+    "eslint-plugin-riocuru": "0.29.0",
+    "mocha": "12.0.3",
     "mocha-junit-reporter": "2.2.0",
     "prompts": "2.4.2",
     "sinon": "15.0.4"

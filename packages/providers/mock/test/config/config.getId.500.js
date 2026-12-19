@@ -1,8 +1,8 @@
-const Axios = require("axios");
-const urljoin = require("url-join");
-const MockAdapter = require("axios-mock-adapter");
+import Axios from "axios";
+import urljoin from "url-join";
+import MockAdapter from "axios-mock-adapter";
 
-const { BASE_URL } = require("./config.common");
+import { BASE_URL } from "./config.common.js";
 
 const createAxios = ({ url }) => {
   const axios = Axios.create({ baseURL: urljoin(BASE_URL, url) });
@@ -10,6 +10,6 @@ const createAxios = ({ url }) => {
   mock.onGet(/^\/\w{3,}/).reply(500);
   return axios;
 };
-module.exports = () => ({
+export default () => ({
   createAxios,
 });

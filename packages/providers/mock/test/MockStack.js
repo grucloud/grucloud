@@ -1,7 +1,7 @@
-const assert = require("assert");
-const { MockProvider } = require("../MockProvider");
+import { MockProvider } from "../MockProvider.js";
+import config from "./config.js";
 
-const createResources = () => [
+export const createResources = () => [
   { type: "Ip", group: "Compute", name: "myip" },
   {
     type: "Volume",
@@ -49,14 +49,12 @@ const createResources = () => [
   },
 ];
 
-exports.createResources = createResources;
-
-exports.createStack = ({ name = "mock", createProvider }) => {
+export const createStack = ({ name = "mock", createProvider }) => {
   return {
     provider: createProvider(MockProvider, {
       name,
       createResources,
-      config: require("./config"),
+      config,
     }),
   };
 };

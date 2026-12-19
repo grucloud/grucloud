@@ -1,32 +1,24 @@
-const assert = require("assert");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
 
-const MockClient = require("../MockClient");
-const { createSpec } = require("../../../core/SpecDefault");
-const { createAxiosMock } = require("../MockAxios");
-const MockCloud = require("../MockCloud");
+import { MockClient } from "../MockClient.js";
+import { createSpec } from "@grucloud/core/SpecDefault.js";
+import { createAxiosMock } from "../MockAxios.js";
+import { MockCloud } from "../MockCloud.js";
 
 describe("MockClient", function () {
   const BASE_URL = "http://localhost:8089";
   const url = `/server`;
-  let mockClient;
   const config = { mockCloud: MockCloud(), createAxios: createAxiosMock };
 
   const spec = createSpec({ config })({
     type: "Server",
   });
+  const mockClient = MockClient({ spec, url, config });
 
   it("regex", async function () {
     const r = new RegExp(/^\/.+/);
     assert(!r.test("http://ggg/"));
     assert(r.test("/123"));
-  });
-  before(async function () {
-    mockClient = MockClient({
-      spec,
-      url,
-      config,
-    });
   });
   it("list", async function () {
     const items = await mockClient.getList();

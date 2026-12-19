@@ -1,5 +1,5 @@
-const Axios = require("axios");
-const MockAdapter = require("axios-mock-adapter");
+import Axios from "axios";
+import MockAdapter from "axios-mock-adapter";
 
 const createAxios = () => {
   const axios = Axios.create({ baseURL: "http://mock:1234" });
@@ -7,6 +7,6 @@ const createAxios = () => {
   mock.onGet("").networkError();
   return axios;
 };
-module.exports = () => ({
+export default () => ({
   createAxios,
 });

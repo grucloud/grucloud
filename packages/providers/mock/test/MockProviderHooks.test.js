@@ -1,12 +1,12 @@
-const assert = require("assert");
-const sinon = require("sinon");
+import assert from "node:assert";
+import sinon from "sinon";
 
-const { createResources } = require("./MockStack");
-const config404 = require("./config/config.404");
-const { MockProvider } = require("../MockProvider");
-const { Cli } = require("@grucloud/core/cli/cliCommands");
+import { createResources } from "./MockStack.js";
+import config404 from "./config/config.404.js";
+import { MockProvider } from "../MockProvider.js";
+import { Cli } from "@grucloud/core/cli/cliCommands.js";
 
-const { tos } = require("@grucloud/core/tos");
+import { tos } from "@grucloud/core/tos.js";
 
 describe("MockProviderHooks", async function () {
   it("onDeployed", async function () {

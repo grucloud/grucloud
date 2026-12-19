@@ -1,12 +1,11 @@
-const assert = require("assert");
-const { tryCatch, map, pipe, tap } = require("rubico");
-const { forEach, pluck } = require("rubico/x");
-const { createResources } = require("./MockStack");
-const prompts = require("prompts");
-const sinon = require("sinon");
+import assert from "node:assert";
+import { createResources } from "./MockStack.js";
+import prompts from "prompts";
+import sinon from "sinon";
 
-const { MockProvider } = require("../MockProvider");
-const { Cli } = require("@grucloud/core/cli/cliCommands");
+import { MockProvider } from "../MockProvider.js";
+import { Cli } from "@grucloud/core/cli/cliCommands.js";
+import { forEach, map, pipe, pluck, tap, tryCatch } from "riocuru";
 
 describe("MockProviderCli", async function () {
   before(async () => {});
@@ -15,7 +14,7 @@ describe("MockProviderCli", async function () {
 
     const cli = await Cli({
       createStack: ({ createProvider }) => ({
-        provider: pipe([
+        provider: pipe(
           () =>
             createProvider(MockProvider, {
               config: () => ({}),
@@ -28,8 +27,8 @@ describe("MockProviderCli", async function () {
             provider.unInit = sinon
               .stub()
               .returns(Promise.reject({ message: errorMessage }));
-          }),
-        ])(),
+          })
+        )(),
       }),
     });
 
@@ -63,7 +62,7 @@ describe("MockProviderCli", async function () {
     const errorMessage = "stub-error";
     const cli = await Cli({
       createStack: ({ createProvider }) => ({
-        provider: pipe([
+        provider: pipe(
           () =>
             createProvider(MockProvider, {
               config: () => ({}),
@@ -73,13 +72,13 @@ describe("MockProviderCli", async function () {
             provider.start = sinon
               .stub()
               .returns(Promise.reject({ message: errorMessage }));
-          }),
-        ])(),
+          })
+        )(),
       }),
     });
 
-    await pipe([
-      () => [
+    await pipe(
+      [
         { command: "list" },
         { command: "planQuery" },
         { command: "planApply" },
@@ -107,19 +106,16 @@ describe("MockProviderCli", async function () {
         assert(ex.error);
         assert(ex.error.start.error);
         //assert(ex.error.result.resultStart);
-      }),
-    ])();
+      })
+    );
   });
   it("delete with multiple ids", async function () {
     const cli = await Cli({
       createStack: ({ createProvider }) => ({
-        provider: pipe([
-          () =>
-            createProvider(MockProvider, {
-              config: () => ({}),
-              createResources,
-            }),
-        ])(),
+        provider: createProvider(MockProvider, {
+          config: () => ({}),
+          createResources,
+        }),
       }),
     });
     const result = await cli.list({
@@ -127,7 +123,7 @@ describe("MockProviderCli", async function () {
     });
     const { resources } = result.lives.results[0].results[0];
     assert(resources);
-    const ids = pluck("id")(resources);
+    const ids = pipe(resources, pluck("id"));
     const resultDestroy = await cli.planDestroy({
       commandOptions: { force: true, id: ids },
     });
@@ -136,13 +132,10 @@ describe("MockProviderCli", async function () {
   it("apply", async function () {
     const cli = await Cli({
       createStack: ({ createProvider }) => ({
-        provider: pipe([
-          () =>
-            createProvider(MockProvider, {
-              config: () => ({}),
-              createResources,
-            }),
-        ])(),
+        provider: createProvider(MockProvider, {
+          config: () => ({}),
+          createResources,
+        }),
       }),
     });
 
@@ -153,13 +146,10 @@ describe("MockProviderCli", async function () {
   it("abort deploy and destroy", async function () {
     const cli = await Cli({
       createStack: ({ createProvider }) => ({
-        provider: pipe([
-          () =>
-            createProvider(MockProvider, {
-              config: () => ({}),
-              createResources,
-            }),
-        ])(),
+        provider: createProvider(MockProvider, {
+          config: () => ({}),
+          createResources,
+        }),
       }),
     });
     {

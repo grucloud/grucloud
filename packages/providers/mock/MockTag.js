@@ -1,30 +1,25 @@
-const logger = require("@grucloud/core/logger")({ prefix: "CoreClient" });
-const { tos } = require("@grucloud/core/tos");
-const { hasTag } = require("@grucloud/core/TagName");
+import { and, callProp, get, or, pipe, some, tap } from "riocuru";
+import Logger from "@grucloud/core/logger.js";
+import { tos } from "@grucloud/core/tos.js";
+import { hasTag } from "@grucloud/core/TagName.js";
 
-exports.isOurMinion = ({ live, config }) => {
-  //logger.info(`isOurMinion ? ${tos({ ourTag, live })}`);
-  if (hasTag(live.name, config.tag)) {
-    logger.debug(`isOurMinion yes, same live name`);
-    return true;
-  }
-  if (hasTag(live.description, config.tag)) {
-    logger.debug(`isOurMinion yes, same description`);
-    return true;
-  }
+const logger = Logger({ prefix: "MockTag" });
 
-  const { tags } = live;
-  if (Array.isArray(tags?.items)) {
-    if (tags?.items.some((tag) => tag.includes(config.tag))) {
-      logger.debug(`isOurMinion yes, tags?.items`);
-      return true;
-    }
-  }
-  if (Array.isArray(tags)) {
-    if (tags.some((tag) => tag.includes(config.tag))) {
-      return true;
-    }
-  }
+const hasTagIn = ({ config }) =>
+  and(Array.isArray, some(callProp("includes", config.tag)));
 
-  logger.debug(`isOurMinion not our minion: ${tos({ live })}`);
-};
+export const isOurMinion = ({ live, config }) =>
+  pipe(
+    live,
+    or(
+      pipe(get("name"), (name) => hasTag(name, config.tag)),
+      pipe(get("description"), (description) =>
+        hasTag(description, config.tag)
+      ),
+      pipe(get("tags.items"), hasTagIn({ config })),
+      pipe(get("tags"), hasTagIn({ config }))
+    ),
+    tap((isOurs) => {
+      logger.debug(`isOurMinion ${isOurs}: ${tos({ live })}`);
+    })
+  );

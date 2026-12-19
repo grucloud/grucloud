@@ -117,7 +117,8 @@ const requireConfig = async ({ fileName, stage }) => {
   const configFileNameFull = path.resolve(process.cwd(), fileName);
   await checkFileExist({ fileName: configFileNameFull });
   const config = require(configFileNameFull);
-  return config;
+  // An ES module exports its config as default.
+  return config.default ?? config;
 };
 
 const requireResources = async ({ fileName }) => {

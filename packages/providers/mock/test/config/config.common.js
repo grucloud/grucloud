@@ -1,1 +1,1 @@
-exports.BASE_URL = "http://localhost:8089";
+export const BASE_URL = "http://localhost:8089";
