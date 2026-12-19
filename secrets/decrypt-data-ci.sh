@@ -8,6 +8,5 @@ openssl aes-256-cbc -md sha256 -d -out secrets/default.env -in secrets/default.e
 mkdir -p $HOME/.config/gcloud/
 cp secrets/default.env examples/multi/
 cp secrets/default.env examples/azure/
-cp secrets/default.env examples/scaleway/
 
 openssl aes-256-cbc -md sha256 -d -out $HOME/.config/gcloud/grucloud-test.json  -in secrets/grucloud-test.json.enc -pass pass:$KEY
