@@ -4,7 +4,6 @@
     "examples/**/*",
     "bausaurus/**/*",
     "!examples/aws/website-https/svelte-app",
-    "!packages/providers/openstack",
     "!packages/providers/mock"
   ],
   "npmClient": "pnpm",

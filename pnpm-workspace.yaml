@@ -23,7 +23,6 @@ packages:
   - "!examples/aws/S3/s3-object-lambda/sam-app-ResizeFunction*"
   - "!examples/aws/StepFunctions/lambda-sfn/sam-app-LambdaProxy*"
   - "!packages/providers/azure/az-spec-api-gen"
-  - "!packages/providers/openstack"
 minimumReleaseAgeExclude:
   - "@grucloud/mindmap@0.4.0"
   - riocuru@0.3.0
