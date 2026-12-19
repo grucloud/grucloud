@@ -1,7 +1,20 @@
-import rubico from "rubico";
-const { map, eq, tap, pipe, get, fork, and, filter, not, tryCatch } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { first, defaultsDeep, isEmpty, find, last } = rubicoX;
+import {
+  all,
+  and,
+  defaultsDeep,
+  eq,
+  filter,
+  find,
+  first,
+  get,
+  isEmpty,
+  last,
+  map,
+  not,
+  pipe,
+  tap,
+  tryCatch,
+} from "riocuru";
 import assert from "node:assert";
 import urljoin from "url-join";
 
@@ -13,7 +26,7 @@ import { retryCallOnError } from "@grucloud/core/Retry.js";
 import { getServerUrl, createAxiosMakerK8s } from "./K8sCommon.js";
 
 const toApiVersion = ({ group, versions }) =>
-  `${group}/${pipe([() => versions, last, get("name")])()}`;
+  `${group}/${pipe(() => versions, last, get("name"))()}`;
 
 export { toApiVersion };
 
@@ -23,7 +36,7 @@ export const K8sUtils = ({ config }) => {
   const axios = () => createAxiosMakerK8s({ config });
 
   const getPods = ({ namespace, labels }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(namespace);
         assert(labels);
@@ -42,11 +55,11 @@ export const K8sUtils = ({ config }) => {
       get("data.items"),
       tap((data) => {
         logger.debug(`#pods ${data.length}`);
-      }),
-    ])();
+      })
+    )();
   // is up if the first pod is in the Running phase
   const isUpByPod = ({ metadata }) =>
-    pipe([
+    pipe(
       tap(() => {
         logger.debug(`isUpByPod ${metadata.name}`);
         assert(metadata);
@@ -61,11 +74,11 @@ export const K8sUtils = ({ config }) => {
       find(get("state.running")),
       tap((isUp) => {
         logger.debug(`isUpByPod ${metadata.name}: ${isUp}`);
-      }),
-    ])();
+      })
+    )();
 
   const isUpByCrd = ({ metadata, spec }) =>
-    pipe([
+    pipe(
       tap(() => {
         logger.debug(`isUpByCrd ${spec.names.plural}`);
         assert(metadata);
@@ -74,22 +87,22 @@ export const K8sUtils = ({ config }) => {
       () => `/apis/${toApiVersion(spec)}/${spec.names.plural}`,
       (path) => urljoin(getServerUrl(kubeConfig()), path),
       tryCatch(
-        pipe([
+        pipe(
           (path) => axios().get(path),
           eq(get("statusText"), "OK"),
           tap((status) => {
             logger.error(`isUpByCrd ${spec.names.plural} status ${status}`);
-          }),
-        ]),
+          })
+        ),
         (error, path) =>
-          pipe([
+          pipe(
             tap(() => {
               logger.error(`isUpByCrd ${path}, ${error}`);
             }),
-            () => false,
-          ])()
-      ),
-    ])();
+            () => false
+          )()
+      )
+    )();
 
   return { isUpByPod, isUpByCrd };
 };

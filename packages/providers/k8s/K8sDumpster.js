@@ -1,7 +1,4 @@
-import rubico from "rubico";
-const { get, not } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, isEmpty } = rubicoX;
+import { defaultsDeep, get, isEmpty, not } from "riocuru";
 import K8sClient from "./K8sClient.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
 import {

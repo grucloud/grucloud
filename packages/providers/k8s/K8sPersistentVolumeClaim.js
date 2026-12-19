@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, get, tap, eq, or } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { find, first, isEmpty } = rubicoX;
+import { eq, find, first, get, isEmpty, or, pipe, tap } from "riocuru";
 
 import Logger from "@grucloud/core/logger.js";
 const logger = Logger({
@@ -14,12 +11,12 @@ import { isOurMinionObject } from "@grucloud/core/Common.js";
 // https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.20/#persistentvolumeclaim-v1-core
 
 export const isOurMinionPersistentVolumeClaim = ({ live, lives, config }) =>
-  or([
+  or(
     () => isOurMinionObject({ tags: live.metadata.annotations, config }),
-    pipe([
+    pipe(
       () => get("spec.volumeName")(live),
       (volumeName) =>
-        pipe([
+        pipe(
           lives.getByType({
             type: "PersistentVolume",
             providerName: config.providerName,
@@ -30,7 +27,7 @@ export const isOurMinionPersistentVolumeClaim = ({ live, lives, config }) =>
             logger.info(
               `isOurMinionPersistentVolumeClaim ${live.metadata.name}, volumeName: ${volumeName}: ${managedByUs}`
             );
-          }),
-        ])(),
-    ]),
-  ])();
+          })
+        )()
+    )
+  )();

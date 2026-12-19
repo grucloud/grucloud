@@ -1,22 +1,25 @@
 import assert from "node:assert";
 import urljoin from "url-join";
 
-import rubico from "rubico";
-const {
+import {
+  all,
+  append,
+  assign,
+  defaultsDeep,
+  eq,
+  get,
+  includes,
+  isEmpty,
+  isFunction,
   map,
+  not,
+  omit,
   pipe,
+  size,
+  switchCase,
   tap,
   tryCatch,
-  get,
-  switchCase,
-  eq,
-  omit,
-  assign,
-  fork,
-  not,
-} = rubico;
-import rubicoX from "rubico/x/index.js";
-const { size, defaultsDeep, isEmpty, includes, isFunction, append } = rubicoX;
+} from "riocuru";
 
 import { retryCall, retryCallOnError } from "@grucloud/core/Retry.js";
 import { tos } from "@grucloud/core/tos.js";
@@ -62,37 +65,37 @@ export default ({
   assert(providerName);
 
   const findNameShort = ({ live }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(live, `findName: no live`);
       }),
       () => live,
-      get("metadata.name"),
-    ])();
+      get("metadata.name")
+    )();
 
   const findName = () => (live) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(live, `findName: no live`);
       }),
       () => live,
       get("metadata"),
       ({ name, namespace }) =>
-        pipe([
+        pipe(
           tap(() => {
             assert(name);
           }),
           () => namespace,
-          switchCase([isEmpty, () => "", append("::")]),
-          append(name),
-        ])(),
+          switchCase(isEmpty, () => "", append("::")),
+          append(name)
+        )(),
       tap((params) => {
         assert(true);
-      }),
-    ])();
+      })
+    )();
 
   const findMeta = () => (live) =>
-    pipe([
+    pipe(
       tap(() => {
         if (!live) {
           assert(live, `findMeta: no live`);
@@ -102,19 +105,19 @@ export default ({
       get("metadata", {}),
       tap((metadata) => {
         assert(metadata);
-      }),
-    ])();
+      })
+    )();
 
   const findId = findName;
 
   const findNamespace = () => (live) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(live, `findNamespace: no live`);
       }),
       () => live,
-      get("metadata.namespace", ""),
-    ])();
+      get("metadata.namespace", "")
+    )();
 
   const findNamespaceFromTarget = ({ properties }) =>
     get("live.metadata.namespace", "")(properties({ dependencies: {} }));
@@ -124,7 +127,7 @@ export default ({
   const filterList =
     ({ type }) =>
     (data) =>
-      pipe([
+      pipe(
         get("items"),
         map(omit(["metadata.managedFields"])),
         tap((items) => {
@@ -133,11 +136,11 @@ export default ({
         (items) => assign({ type: () => type, items: () => items })(data),
         tap((result) => {
           //logger.debug(`filterList result ${tos(result)}`);
-        }),
-      ])(data);
+        })
+      )(data);
 
   const getList = tryCatch(
-    pipe([
+    pipe(
       tap((params) => {
         logger.debug(`getList k8s ${type}`);
       }),
@@ -147,7 +150,7 @@ export default ({
         retryCallOnError({
           name: `getList type: ${type}, path ${fullPath}`,
           fn: () => axios().get(fullPath),
-          isExpectedException: pipe([
+          isExpectedException: pipe(
             tap((ex) => {
               logger.info(`getList  type: ${type}, ex: ${ex}`);
             }),
@@ -156,16 +159,16 @@ export default ({
               logger.info(
                 `getList type: ${type} isExpectedException ${result}`
               );
-            }),
-          ]),
+            })
+          ),
           config,
         }),
       get("data", []),
       filterList({ type }),
       tap(({ items }) => {
         logger.info(`getList k8s ${type}, #items ${size(items)}`);
-      }),
-    ]),
+      })
+    ),
     (error) => {
       logError(`getList ${type}`, error);
       throw Error(axiosErrorToJSON(error));
@@ -174,7 +177,7 @@ export default ({
 
   const getByKey = ({ name, namespace, resolvePath }) =>
     tryCatch(
-      pipe([
+      pipe(
         tap(() => {
           logger.info(`getByKey ${JSON.stringify({ name, namespace })}`);
           //assert(name);
@@ -191,20 +194,20 @@ export default ({
         get("data"),
         tap((data) => {
           logger.debug(`getByKey result ${name}: ${tos(data.status)}`);
-        }),
-      ]),
-      switchCase([
+        })
+      ),
+      switchCase(
         eq(get("response.status"), 404),
         () => {},
         (error) => {
           logError("getByKey", error);
           throw axiosErrorToJSON(error);
-        },
-      ])
+        }
+      )
     )();
 
   const getByName = ({ name, dependencies, properties = ({}) => ({}) }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(isFunction(dependencies));
       }),
@@ -214,8 +217,8 @@ export default ({
           resolvePath: pathGet,
           name: get("metadata.name", name)(props),
           namespace: get("metadata.namespace")(props),
-        }),
-    ])();
+        })
+    )();
 
   const getById = ({ live }) =>
     getByKey({
@@ -224,12 +227,12 @@ export default ({
       namespace: get("namespace")(findMeta()(live)),
     });
 
-  const isUpById = pipe([getById, isInstanceUp]);
-  const isDownById = pipe([getById, isEmpty]);
+  const isUpById = pipe(getById, isInstanceUp);
+  const isDownById = pipe(getById, isEmpty);
 
   const create = ({ name, payload, dependencies }) =>
     tryCatch(
-      pipe([
+      pipe(
         tap(() => {
           logger.info(`create ${type}::${name}, payload: ${tos(payload)}`);
           assert(name);
@@ -251,7 +254,7 @@ export default ({
             fn: () => axios().post(fullPath, payload),
             config,
             shouldRetryOnException: ({ error }) =>
-              pipe([
+              pipe(
                 () => error,
                 get("response.status"),
                 //TODO 404 on Create ?
@@ -260,8 +263,8 @@ export default ({
                   logger.info(
                     `shouldRetryOnException create ${type}/${name}, status: ${error.status}, retry: ${retry}`
                   );
-                }),
-              ])(),
+                })
+              )(),
           }),
         tap((result) => {
           logger.info(`created ${type}/${name}, status: ${result.status}`);
@@ -276,8 +279,8 @@ export default ({
         ),
         tap((live) => {
           //logger.debug(`created ${type}/${name}, live: ${tos(live)}`);
-        }),
-      ]),
+        })
+      ),
       (error) => {
         logError(`create ${type}/${name}`, error);
         throw axiosErrorToJSON(error);
@@ -286,7 +289,7 @@ export default ({
 
   const update = ({ name, payload, dependencies, live, diff }) =>
     tryCatch(
-      pipe([
+      pipe(
         tap(() => {
           logger.info(`update ${type}/${name}, diff: ${tos(diff)}`);
           assert(name);
@@ -294,8 +297,8 @@ export default ({
           assert(live);
           assert(payload.metadata.name);
         }),
-        fork({
-          fullPath: pipe([
+        all({
+          fullPath: pipe(
             () =>
               pathUpdate({
                 name: payload.metadata.name,
@@ -306,9 +309,9 @@ export default ({
             tap((path) => {
               logger.info(`update ${type}/${name}, path: ${path}`);
             }),
-            (path) => urljoin(getServerUrl(kubeConfig()), path),
-          ]),
-          data: pipe([() => payload, defaultsDeep(omit(["status"])(live))]),
+            (path) => urljoin(getServerUrl(kubeConfig()), path)
+          ),
+          data: pipe(() => payload, defaultsDeep(omit(["status"])(live))),
         }),
         ({ fullPath, data }) =>
           retryCallOnError({
@@ -320,8 +323,8 @@ export default ({
           logger.info(`updated ${type}/${name}, status: ${result.status}`);
           logger.debug(`updated ${type}/${name} data: ${tos(result.data)}`);
         }),
-        get("data"),
-      ]),
+        get("data")
+      ),
       (error) => {
         logError(`update ${type}/${name}`, error);
         throw axiosErrorToJSON(error);
@@ -330,7 +333,7 @@ export default ({
 
   const destroy = ({ live }) =>
     tryCatch(
-      pipe([
+      pipe(
         tap(() => {
           assert(!isEmpty(live), `destroy invalid live`);
         }),
@@ -361,8 +364,8 @@ export default ({
             fn: () => isDownById({ live }),
             config: { retryDelay: 5e3, retryCount: 5 * 12e3 },
           })
-        ),
-      ]),
+        )
+      ),
       (error) => {
         logError(`delete ${type} ${tos({ live })}`, error);
         throw axiosErrorToJSON(error);
