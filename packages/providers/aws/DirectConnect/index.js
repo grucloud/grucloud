@@ -1,1 +1,1 @@
-module.exports = require("./DirectConnectSpec");
+export { default } from "./DirectConnectSpec.js";

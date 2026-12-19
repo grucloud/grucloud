@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap, get } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const { Tagger, ignoreErrorCodes } = require("./AuditManagerCommon");
+import { Tagger, ignoreErrorCodes } from "./AuditManagerCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -30,7 +32,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AuditManager.html
-exports.AuditManagerControl = () => ({
+export const AuditManagerControl = () => ({
   type: "Control",
   package: "auditmanager",
   client: "AuditManager",

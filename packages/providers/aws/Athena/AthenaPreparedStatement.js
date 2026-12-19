@@ -1,10 +1,12 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq } = require("rubico");
-const { defaultsDeep, when } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { ignoreErrorCodes } = require("./AthenaCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { ignoreErrorCodes } from "./AthenaCommon.js";
 const ignoreErrorMessages = ["was not found"];
 
 const pickId = pipe([
@@ -44,7 +46,7 @@ const findName =
     ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Athena.html
-exports.AthenaPreparedStatement = ({ compare }) => ({
+export const AthenaPreparedStatement = ({ compare }) => ({
   type: "PreparedStatement",
   package: "athena",
   client: "Athena",

@@ -1,25 +1,18 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  pick,
-  tryCatch,
-  flatMap,
-  map,
-  assign,
-} = require("rubico");
-const { defaultsDeep, isEmpty, filterOut } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, tryCatch, flatMap, map, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, isEmpty, filterOut } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { buildTags } = require("../AwsCommon");
-const {
+import { buildTags } from "../AwsCommon.js";
+import {
   Tagger,
   assignTags,
   dependenciesRuleGroup,
   filterLiveRuleGroup,
-} = require("./WAFV2Common");
+} from "./WAFV2Common.js";
 
 const findId = () =>
   pipe([
@@ -59,7 +52,7 @@ const decorate = ({ endpoint, config, live }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WAFV2.html
-exports.WAFV2RuleGroup = () => ({
+export const WAFV2RuleGroup = () => ({
   type: "RuleGroup",
   package: "wafv2",
   client: "WAFV2",

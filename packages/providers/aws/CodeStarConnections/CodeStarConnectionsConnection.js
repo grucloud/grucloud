@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, map, tap, get, pick, assign } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, map, tap, get, pick, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger } = require("./CodeStarConnectionsCommon");
+import { Tagger } from "./CodeStarConnectionsCommon.js";
 
 const pickId = pick(["ConnectionArn"]);
 
@@ -30,7 +32,7 @@ const buildArn = () =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeStarconnections.html
-exports.CodeStarConnectionsConnection = ({}) => ({
+export const CodeStarConnectionsConnection = ({}) => ({
   type: "Connection",
   package: "codestar-connections",
   client: "CodeStarConnections",

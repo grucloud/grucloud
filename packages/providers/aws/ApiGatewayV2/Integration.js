@@ -1,4 +1,5 @@
-const assert = require("assert");
+import assert from "node:assert";
+import rubico from "rubico";
 const {
   pipe,
   tap,
@@ -12,32 +13,26 @@ const {
   assign,
   map,
   omit,
-} = require("rubico");
-const {
-  defaultsDeep,
-  callProp,
-  when,
-  find,
-  last,
-  append,
-  includes,
-} = require("rubico/x");
+} = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, callProp, when, find, last, append, includes } = rubicoX;
 
-const logger = require("@grucloud/core/logger")({
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({
   prefix: "IntegrationV2",
 });
-const { throwIfNotAwsError, replaceAccountAndRegion } = require("../AwsCommon");
-const { tos } = require("@grucloud/core/tos");
-const { createEndpoint } = require("../AwsCommon");
-const { omitIfEmpty } = require("@grucloud/core/Common");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { throwIfNotAwsError, replaceAccountAndRegion } from "../AwsCommon.js";
+import { tos } from "@grucloud/core/tos.js";
+import { createEndpoint } from "../AwsCommon.js";
+import { omitIfEmpty } from "@grucloud/core/Common.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const {
+import {
   dependencyIdApi,
   ignoreErrorCodes,
   managedByOther,
-} = require("./ApiGatewayV2Common");
+} from "./ApiGatewayV2Common.js";
 
 const pickId = pick(["ApiId", "IntegrationId"]);
 
@@ -115,7 +110,7 @@ const lambdaRemovePermission = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html
-exports.ApiGatewayV2Integration = ({}) => ({
+export const ApiGatewayV2Integration = ({}) => ({
   type: "Integration",
   package: "apigatewayv2",
   client: "ApiGatewayV2",

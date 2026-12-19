@@ -1,22 +1,22 @@
-const assert = require("assert");
-const { pipe, map, tap } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, map, tap } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { compareAws } = require("../AwsCommon");
-const { createAwsService } = require("../AwsService");
+import { compareAws } from "../AwsCommon.js";
+import { createAwsService } from "../AwsService.js";
 
-const { SignerSigningJob } = require("./SignerSigningJob");
-const { SignerSigningProfile } = require("./SignerSigningProfile");
-const {
-  SignerSigningProfilePermission,
-} = require("./SignerSigningProfilePermission");
+import { SignerSigningJob } from "./SignerSigningJob.js";
+import { SignerSigningProfile } from "./SignerSigningProfile.js";
+import { SignerSigningProfilePermission } from "./SignerSigningProfilePermission.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Signer.html
 const GROUP = "Signer";
 const tagsKey = "tags";
 const compare = compareAws({ tagsKey, key: "key" });
 
-module.exports = pipe([
+export default pipe([
   () => [
     //
     SignerSigningJob({}),

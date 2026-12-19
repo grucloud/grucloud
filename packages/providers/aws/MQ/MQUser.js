@@ -1,12 +1,14 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, pick } = require("rubico");
-const { defaultsDeep, identity } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, eq, pick } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, identity } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
 const pickId = pipe([pick(["BrokerId", "Username"])]);
 
-exports.MQUser = ({}) => ({
+export const MQUser = ({}) => ({
   package: "mq",
   client: "Mq",
   //TODO find broker name from id

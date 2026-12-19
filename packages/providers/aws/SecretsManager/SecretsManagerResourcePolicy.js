@@ -1,10 +1,12 @@
-const assert = require("assert");
-const { pipe, tap, get, assign, eq, tryCatch, omit } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { compareAws } = require("../AwsCommon");
-const { assignPolicyAccountAndRegion } = require("../IAM/IAMCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, assign, eq, tryCatch, omit } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { compareAws } from "../AwsCommon.js";
+import { assignPolicyAccountAndRegion } from "../IAM/IAMCommon.js";
 
 const compare = compareAws({});
 
@@ -33,7 +35,7 @@ const parseResourcePolicy = assign({
 });
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecretsManager.html
-exports.SecretsManagerResourcePolicy = () => ({
+export const SecretsManagerResourcePolicy = () => ({
   type: "ResourcePolicy",
   package: "secrets-manager",
   client: "SecretsManager",

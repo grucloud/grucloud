@@ -1,10 +1,13 @@
-const assert = require("assert");
-const { switchCase, eq, get, pipe, and } = require("rubico");
-const { find } = require("rubico/x");
-const logger = require("@grucloud/core/logger")({ prefix: "AwsTagCheck" });
-const { tos } = require("@grucloud/core/tos");
+import assert from "node:assert";
+import rubico from "rubico";
+const { switchCase, eq, get, pipe, and } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { find } = rubicoX;
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "AwsTagCheck" });
+import { tos } from "@grucloud/core/tos.js";
 
-exports.CheckAwsTags = ({ config, tags, name }) => {
+export const CheckAwsTags = ({ config, tags, name }) => {
   const {
     nameKey,
     managedByKey,

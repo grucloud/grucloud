@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, not, map } = require("rubico");
-const { defaultsDeep, callProp } = require("rubico/x");
-const { getByNameCore, omitIfEmpty } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, assign, not, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, callProp } = rubicoX;
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
 
-const { buildTags } = require("../AwsCommon");
+import { buildTags } from "../AwsCommon.js";
 
-const { assignTags, Tagger } = require("./ElastiCacheCommon");
+import { assignTags, Tagger } from "./ElastiCacheCommon.js";
 
 const pickId = pipe([pick(["CacheParameterGroupName"])]);
 const buildArn = () => pipe([get("ARN")]);
@@ -34,7 +36,7 @@ const isDefaultParameterGroup = pipe([
 
 const managedByOther = () => pipe([isDefaultParameterGroup]);
 
-exports.ElastiCacheCacheParameterGroup = () => ({
+export const ElastiCacheCacheParameterGroup = () => ({
   type: "CacheParameterGroup",
   package: "elasticache",
   client: "ElastiCache",

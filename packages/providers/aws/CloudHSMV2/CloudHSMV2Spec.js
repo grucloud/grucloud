@@ -1,20 +1,22 @@
-const assert = require("assert");
-const { map, pipe, tap } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { compareAws } = require("../AwsCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { map, pipe, tap } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
+import { compareAws } from "../AwsCommon.js";
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudHSMV2.html
 
-const { CloudHSMV2Cluster } = require("./CloudHSMV2Cluster");
-const { CloudHSMV2Hsm } = require("./CloudHSMV2Hsm");
+import { CloudHSMV2Cluster } from "./CloudHSMV2Cluster.js";
+import { CloudHSMV2Hsm } from "./CloudHSMV2Hsm.js";
 
 const GROUP = "CloudHSMV2";
 
 const compare = compareAws({});
 
-module.exports = pipe([
+export default pipe([
   () => [CloudHSMV2Cluster({}), CloudHSMV2Hsm({})],
   map(
     pipe([

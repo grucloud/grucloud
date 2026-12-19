@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap, get, map, assign } = require("rubico");
-const { defaultsDeep, unless, isEmpty, callProp } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, map, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, unless, isEmpty, callProp } = rubicoX;
 
-const { Tagger } = require("./APIGatewayCommon");
-const { buildTagsObject, getByNameCore } = require("@grucloud/core/Common");
+import { Tagger } from "./APIGatewayCommon.js";
+import { buildTagsObject, getByNameCore } from "@grucloud/core/Common.js";
 
-const { replaceWithName } = require("@grucloud/core/Common");
+import { replaceWithName } from "@grucloud/core/Common.js";
 
 const buildArn =
   ({ config }) =>
@@ -15,7 +17,7 @@ const buildArn =
 const pickId = pipe([({ id }) => ({ usagePlanId: id })]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/APIGateway.html
-exports.UsagePlan = ({ compare }) => ({
+export const UsagePlan = ({ compare }) => ({
   type: "UsagePlan",
   package: "api-gateway",
   client: "APIGateway",

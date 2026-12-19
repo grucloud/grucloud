@@ -1,5 +1,7 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq } = require("rubico");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq } = rubico;
+import rubicoX from "rubico/x/index.js";
 const {
   defaultsDeep,
   identity,
@@ -9,11 +11,11 @@ const {
   isEmpty,
   keys,
   includes,
-} = require("rubico/x");
-const { buildTagsObject, getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+} = rubicoX;
+import { buildTagsObject, getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { Tagger, assignTags } = require("./AppConfigCommon");
+import { Tagger, assignTags } from "./AppConfigCommon.js";
 
 const managedByOther = () => pipe([get("Tags"), keys, includes("DeployedBy")]);
 
@@ -34,7 +36,7 @@ const decorate = ({ endpoint, config }) =>
     assignTags({ buildArn: buildArn({ config }), endpoint }),
   ]);
 
-exports.AppConfigDeployment = () => ({
+export const AppConfigDeployment = () => ({
   type: "Deployment",
   package: "appconfig",
   client: "AppConfig",

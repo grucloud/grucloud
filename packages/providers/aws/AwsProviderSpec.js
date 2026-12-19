@@ -1,3 +1,4 @@
+import rubico from "rubico";
 const {
   pipe,
   tap,
@@ -9,7 +10,8 @@ const {
   switchCase,
   assign,
   tryCatch,
-} = require("rubico");
+} = rubico;
+import rubicoX from "rubico/x/index.js";
 const {
   find,
   includes,
@@ -24,9 +26,13 @@ const {
   last,
   prepend,
   uniq,
-} = require("rubico/x");
+} = rubicoX;
 
-const assert = require("assert");
+import assert from "node:assert";
+import { createRequire } from "node:module";
+
+// The groups and their AWS SDK clients are loaded on demand.
+const require = createRequire(import.meta.url);
 const AwsServicesAvailability = require("./AwsServicesAvailability.json");
 
 const defaultExcludes = [
@@ -315,7 +321,7 @@ const GROUPS = [
   ["WorkSpacesWeb", "workspaces-web"],
   ["XRay", "xray"],
 ];
-exports.GROUPS = GROUPS;
+export { GROUPS };
 
 // TODO open an AWS ticket support
 const mapRegionService = {
@@ -402,7 +408,7 @@ const excludeResources = ({ config }) =>
     }),
   ]);
 
-exports.fnSpecs = (config) =>
+export const fnSpecs = (config) =>
   pipe([
     tap(() => {
       assert(config);
@@ -432,7 +438,12 @@ exports.fnSpecs = (config) =>
         }),
         uniq,
         callProp("sort", (a, b) => a.localeCompare(b)),
-        flatMap(pipe([(group) => require(`./${group}`), (fn) => fn()])),
+        flatMap(
+          pipe([
+            (group) => require(`./${group}/index.js`).default,
+            (fn) => fn(),
+          ])
+        ),
         tap((params) => {
           assert(true);
         }),

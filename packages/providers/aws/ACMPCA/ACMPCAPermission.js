@@ -1,10 +1,12 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, tryCatch, not } = require("rubico");
-const { defaultsDeep, unless, isEmpty, find } = require("rubico/x");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, tryCatch, not } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, unless, isEmpty, find } = rubicoX;
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { managedByOtherAccount } = require("./ACMPCACommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { managedByOtherAccount } from "./ACMPCACommon.js";
 
 const pickId = pipe([
   tap(({ CertificateAuthorityArn, Principal, SourceAccount }) => {
@@ -22,7 +24,7 @@ const decorate = ({ endpoint }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ACMPCA.html
-exports.ACMPCAPermission = ({ compare }) => ({
+export const ACMPCAPermission = ({ compare }) => ({
   type: "Permission",
   package: "acm-pca",
   client: "ACMPCA",

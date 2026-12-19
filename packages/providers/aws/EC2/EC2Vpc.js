@@ -1,4 +1,5 @@
-const assert = require("assert");
+import assert from "node:assert";
+import rubico from "rubico";
 const {
   get,
   map,
@@ -13,29 +14,23 @@ const {
   pick,
   omit,
   and,
-} = require("rubico");
-const {
-  isEmpty,
-  defaultsDeep,
-  size,
-  when,
-  prepend,
-  callProp,
-  first,
-  find,
-} = require("rubico/x");
-const logger = require("@grucloud/core/logger")({ prefix: "Vpc" });
-const { tos } = require("@grucloud/core/tos");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const {
+} = rubico;
+import rubicoX from "rubico/x/index.js";
+const { isEmpty, defaultsDeep, size, when, prepend, callProp, first, find } =
+  rubicoX;
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "Vpc" });
+import { tos } from "@grucloud/core/tos.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import {
   getByNameCore,
   cidrToSubnetMaskLength,
-} = require("@grucloud/core/Common");
-const { buildTags, findNameInTagsOrId, arnFromId } = require("../AwsCommon");
+} from "@grucloud/core/Common.js";
+import { buildTags, findNameInTagsOrId, arnFromId } from "../AwsCommon.js";
 
-const { tagResource, untagResource } = require("./EC2Common");
+import { tagResource, untagResource } from "./EC2Common.js";
 
-const { updateResourceObject } = require("@grucloud/core/updateResourceObject");
+import { updateResourceObject } from "@grucloud/core/updateResourceObject.js";
 
 const isDefault = () => pipe([get("IsDefault")]);
 const cannotBeDeleted = isDefault;
@@ -242,7 +237,7 @@ const updateVpcProperty = ({ path, propertyKey }) =>
     onUpdated: onUpdated({ path, propertyKey }),
   });
 
-exports.EC2Vpc = ({ compare }) => ({
+export const EC2Vpc = ({ compare }) => ({
   type: "Vpc",
   package: "ec2",
   client: "EC2",

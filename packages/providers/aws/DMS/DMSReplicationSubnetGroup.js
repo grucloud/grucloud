@@ -1,12 +1,14 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, assign, omit, map } = require("rubico");
-const { defaultsDeep, pluck } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, assign, omit, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, pluck } = rubicoX;
 
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { Tagger, listTagsForResource } = require("./DMSCommon");
+import { Tagger, listTagsForResource } from "./DMSCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -34,7 +36,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DMS.html
-exports.DMSReplicationSubnetGroup = ({ compare }) => ({
+export const DMSReplicationSubnetGroup = ({ compare }) => ({
   type: "ReplicationSubnetGroup",
   package: "database-migration-service",
   client: "DatabaseMigrationService",

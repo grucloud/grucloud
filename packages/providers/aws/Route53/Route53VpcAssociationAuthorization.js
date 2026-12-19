@@ -1,17 +1,12 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, fork, map } = require("rubico");
-const {
-  defaultsDeep,
-  find,
-  unless,
-  isEmpty,
-  when,
-  isObject,
-} = require("rubico/x");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, fork, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, find, unless, isEmpty, when, isObject } = rubicoX;
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html
-exports.Route53VpcAssociationAuthorization = ({ compare }) => ({
+export const Route53VpcAssociationAuthorization = ({ compare }) => ({
   type: "VpcAssociationAuthorization",
   package: "route-53",
   client: "Route53",

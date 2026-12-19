@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, map, tap, get, pick } = require("rubico");
-const { defaultsDeep, identity } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, map, tap, get, pick } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, identity } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./CodeStarNotificationsCommon");
+import { Tagger } from "./CodeStarNotificationsCommon.js";
 
 const pickId = pipe([
   tap(({ Arn }) => {
@@ -30,7 +32,7 @@ const decorate = ({ endpoint }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeStarNotifications.html
-exports.CodeStarNotificationsNotificationRule = ({}) => ({
+export const CodeStarNotificationsNotificationRule = ({}) => ({
   type: "NotificationRule",
   package: "codestar-notifications",
   client: "CodestarNotifications",

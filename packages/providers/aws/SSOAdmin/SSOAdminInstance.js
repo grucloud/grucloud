@@ -1,6 +1,8 @@
-const assert = require("assert");
-const { pipe, tap, get, eq } = require("rubico");
-const { defaultsDeep, when } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, eq } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when } = rubicoX;
 
 const defaultName = "default";
 
@@ -16,7 +18,7 @@ const decorate = ({ endpoint, index }) =>
 const cannotBeDeleted = () => () => true;
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSOAdmin.html
-exports.SSOAdminInstance = ({ compare }) => ({
+export const SSOAdminInstance = ({ compare }) => ({
   type: "Instance",
   package: "sso-admin",
   client: "SSOAdmin",

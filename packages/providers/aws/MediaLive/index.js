@@ -1,1 +1,1 @@
-module.exports = require("./MediaLiveSpec");
+export { default } from "./MediaLiveSpec.js";

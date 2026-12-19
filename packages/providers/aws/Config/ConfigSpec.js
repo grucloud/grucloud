@@ -1,42 +1,30 @@
-const assert = require("assert");
-const { tap, pipe, map } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { createAwsService } = require("../AwsService");
+import assert from "node:assert";
+import rubico from "rubico";
+const { tap, pipe, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
+import { createAwsService } from "../AwsService.js";
 
-const { compareAws } = require("../AwsCommon");
+import { compareAws } from "../AwsCommon.js";
 
 const GROUP = "Config";
 
 const tagsKey = "Tags";
 const compare = compareAws({ tagsKey, key: "Key" });
 //
-const {
-  ConfigAggregationAuthorization,
-} = require("./ConfigAggregationAuthorization");
+import { ConfigAggregationAuthorization } from "./ConfigAggregationAuthorization.js";
 
-const { ConfigConfigRule } = require("./ConfigConfigRule");
-const {
-  ConfigConfigurationAggregator,
-} = require("./ConfigConfigurationAggregator");
-const {
-  ConfigConfigurationRecorder,
-} = require("./ConfigConfigurationRecorder");
-const {
-  ConfigConfigurationRecorderStatus,
-} = require("./ConfigConfigurationRecorderStatus");
-const { ConfigConformancePack } = require("./ConfigConformancePack");
-const { ConfigDeliveryChannel } = require("./ConfigDeliveryChannel");
-const {
-  ConfigOrganizationConfigRule,
-} = require("./ConfigOrganizationConfigRule");
-const {
-  ConfigOrganizationConformancePack,
-} = require("./ConfigOrganizationConformancePack");
-const {
-  ConfigRemediationConfiguration,
-} = require("./ConfigRemediationConfiguration");
+import { ConfigConfigRule } from "./ConfigConfigRule.js";
+import { ConfigConfigurationAggregator } from "./ConfigConfigurationAggregator.js";
+import { ConfigConfigurationRecorder } from "./ConfigConfigurationRecorder.js";
+import { ConfigConfigurationRecorderStatus } from "./ConfigConfigurationRecorderStatus.js";
+import { ConfigConformancePack } from "./ConfigConformancePack.js";
+import { ConfigDeliveryChannel } from "./ConfigDeliveryChannel.js";
+import { ConfigOrganizationConfigRule } from "./ConfigOrganizationConfigRule.js";
+import { ConfigOrganizationConformancePack } from "./ConfigOrganizationConformancePack.js";
+import { ConfigRemediationConfiguration } from "./ConfigRemediationConfiguration.js";
 
-module.exports = pipe([
+export default pipe([
   () => [
     ConfigAggregationAuthorization({}),
     ConfigConfigRule({}),

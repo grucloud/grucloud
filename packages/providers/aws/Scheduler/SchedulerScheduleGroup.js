@@ -1,10 +1,12 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, assign } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { buildTags } = require("../AwsCommon");
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignClientToken } = require("./SchedulerCommon");
+import { Tagger, assignClientToken } from "./SchedulerCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -41,7 +43,7 @@ const decorate = ({ endpoint }) =>
 const cannotBeDeleted = () => pipe([eq(get("Name"), "default")]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ScheduleGroupr.html
-exports.SchedulerScheduleGroup = ({ compare }) => ({
+export const SchedulerScheduleGroup = ({ compare }) => ({
   type: "ScheduleGroup",
   package: "scheduler",
   client: "Scheduler",

@@ -1,17 +1,15 @@
-const assert = require("assert");
-const { map, pipe, tap, get, omit } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { map, pipe, tap, get, omit } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { compareAws } = require("../AwsCommon");
-const { createAwsService } = require("../AwsService");
+import { compareAws } from "../AwsCommon.js";
+import { createAwsService } from "../AwsService.js";
 
-const {
-  Inspector2DelegatedAdminAccount,
-} = require("./Inspector2DelegatedAdminAccount");
-const { Inspector2Enabler } = require("./Inspector2Enabler");
-const {
-  Inspector2OrganizationConfiguration,
-} = require("./Inspector2OrganizationConfiguration");
+import { Inspector2DelegatedAdminAccount } from "./Inspector2DelegatedAdminAccount.js";
+import { Inspector2Enabler } from "./Inspector2Enabler.js";
+import { Inspector2OrganizationConfiguration } from "./Inspector2OrganizationConfiguration.js";
 
 const GROUP = "Inspector2";
 
@@ -19,7 +17,7 @@ const tagsKey = "Tags";
 
 const compare = compareAws({ tagsKey });
 
-module.exports = pipe([
+export default pipe([
   () => [
     Inspector2DelegatedAdminAccount({ compare }),
     Inspector2Enabler({ compare }),

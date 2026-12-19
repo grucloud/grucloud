@@ -1,10 +1,12 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, map } = require("rubico");
-const { defaultsDeep, callProp, identity } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, assign, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, callProp, identity } = rubicoX;
 
-const { getByNameCore, omitIfEmpty } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { replaceAccountAndRegion } = require("../AwsCommon");
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { replaceAccountAndRegion } from "../AwsCommon.js";
 
 const pickId = pipe([
   tap((params) => {
@@ -24,7 +26,7 @@ const decorate = ({ endpoint, config }) =>
 const cannotBeDeleted = () => () => true;
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/LakeFormation.html
-exports.LakeFormationDataLakeSettings = () => ({
+export const LakeFormationDataLakeSettings = () => ({
   type: "DataLakeSettings",
   package: "lakeformation",
   client: "LakeFormation",

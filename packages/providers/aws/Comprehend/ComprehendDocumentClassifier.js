@@ -1,12 +1,14 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, map } = require("rubico");
-const { defaultsDeep, callProp, when, identity, last } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, assign, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, callProp, when, identity, last } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./ComprehendCommon");
+import { Tagger, assignTags } from "./ComprehendCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -37,7 +39,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Comprehend.html
-exports.ComprehendDocumentClassifier = () => ({
+export const ComprehendDocumentClassifier = () => ({
   type: "DocumentClassifier",
   package: "comprehend",
   client: "Comprehend",

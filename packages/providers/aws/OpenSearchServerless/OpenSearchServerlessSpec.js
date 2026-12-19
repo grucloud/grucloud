@@ -1,32 +1,24 @@
-const assert = require("assert");
-const { tap, pipe, map, get } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { tap, pipe, map, get } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { createAwsService } = require("../AwsService");
-const { compareAws } = require("../AwsCommon");
+import { createAwsService } from "../AwsService.js";
+import { compareAws } from "../AwsCommon.js";
 
 const GROUP = "OpenSearchServerless";
 
 const tagsKey = "tags";
 const compare = compareAws({ tagsKey, key: "key" });
 
-const {
-  OpenSearchServerlessAccessPolicy,
-} = require("./OpenSearchServerlessAccessPolicy");
-const {
-  OpenSearchServerlessCollection,
-} = require("./OpenSearchServerlessCollection");
-const {
-  OpenSearchServerlessSecurityConfig,
-} = require("./OpenSearchServerlessSecurityConfig");
-const {
-  OpenSearchServerlessSecurityPolicy,
-} = require("./OpenSearchServerlessSecurityPolicy");
-const {
-  OpenSearchServerlessVpcEndpoint,
-} = require("./OpenSearchServerlessVpcEndpoint");
+import { OpenSearchServerlessAccessPolicy } from "./OpenSearchServerlessAccessPolicy.js";
+import { OpenSearchServerlessCollection } from "./OpenSearchServerlessCollection.js";
+import { OpenSearchServerlessSecurityConfig } from "./OpenSearchServerlessSecurityConfig.js";
+import { OpenSearchServerlessSecurityPolicy } from "./OpenSearchServerlessSecurityPolicy.js";
+import { OpenSearchServerlessVpcEndpoint } from "./OpenSearchServerlessVpcEndpoint.js";
 
-module.exports = pipe([
+export default pipe([
   () => [
     OpenSearchServerlessAccessPolicy({ compare }),
     OpenSearchServerlessCollection({ compare }),

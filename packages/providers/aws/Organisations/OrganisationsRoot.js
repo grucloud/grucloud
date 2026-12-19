@@ -1,8 +1,9 @@
-const assert = require("assert");
-const { pipe, tap, get } = require("rubico");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get } = rubico;
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Organizations.html
-exports.OrganisationsRoot = ({}) => ({
+export const OrganisationsRoot = ({}) => ({
   type: "Root",
   package: "organizations",
   client: "Organizations",

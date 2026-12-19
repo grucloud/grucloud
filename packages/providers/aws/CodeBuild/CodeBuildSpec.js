@@ -1,12 +1,14 @@
-const assert = require("assert");
-const { tap, pipe, map, get } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { tap, pipe, map, get } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
-const { compareAws } = require("../AwsCommon");
-const { CodeBuildProject } = require("./CodeBuildProject");
-const { CodeBuildReportGroup } = require("./CodeBuildReportGroup");
+import { compareAws } from "../AwsCommon.js";
+import { CodeBuildProject } from "./CodeBuildProject.js";
+import { CodeBuildReportGroup } from "./CodeBuildReportGroup.js";
 
 const GROUP = "CodeBuild";
 
@@ -19,7 +21,7 @@ const compare = compareAws({
   getLiveTags: () => [],
 });
 
-module.exports = pipe([
+export default pipe([
   () => [
     //
     CodeBuildProject({ compare }),

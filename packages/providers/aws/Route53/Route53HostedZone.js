@@ -1,4 +1,5 @@
-const assert = require("assert");
+import assert from "node:assert";
+import rubico from "rubico";
 const {
   map,
   pipe,
@@ -14,7 +15,8 @@ const {
   and,
   pick,
   any,
-} = require("rubico");
+} = rubico;
+import rubicoX from "rubico/x/index.js";
 const {
   callProp,
   groupBy,
@@ -26,36 +28,35 @@ const {
   differenceWith,
   isDeepEqual,
   when,
-} = require("rubico/x");
+} = rubicoX;
 
-const { AwsClient } = require("../AwsClient");
-const util = require("node:util");
+import { AwsClient } from "../AwsClient.js";
+import util from "node:util";
 
-const logger = require("@grucloud/core/logger")({ prefix: "HostedZone" });
-const { retryCall } = require("@grucloud/core/Retry");
-const { tos } = require("@grucloud/core/tos");
-const {
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "HostedZone" });
+import { retryCall } from "@grucloud/core/Retry.js";
+import { tos } from "@grucloud/core/tos.js";
+import {
   getByNameCore,
   logError,
   axiosErrorToJSON,
-} = require("@grucloud/core/Common");
-const {
+} from "@grucloud/core/Common.js";
+import {
   buildTags,
   findNamespaceInTags,
   getNewCallerReference,
-} = require("../AwsCommon");
+} from "../AwsCommon.js";
 
-const { filterEmptyResourceRecords } = require("./Route53Utils");
-const {
+import { filterEmptyResourceRecords } from "./Route53Utils.js";
+import {
   createRoute53,
   tagResource,
   untagResource,
   hostedZoneIdToResourceId,
-} = require("./Route53Common");
-const {
-  createRoute53Domains,
-} = require("../Route53Domains/Route53DomainCommon");
-const { getField } = require("@grucloud/core/ProviderCommon");
+} from "./Route53Common.js";
+import { createRoute53Domains } from "../Route53Domains/Route53DomainCommon.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 // https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/DomainNameFormat.html
 // TODO make it generic
@@ -121,7 +122,7 @@ const canDeleteRecord = (zoneName) =>
 const findNsRecordByName = (name) =>
   find(and([eq(get("Name"), name), eq(get("Type"), "NS")]));
 
-exports.findNsRecordByName = findNsRecordByName;
+export { findNsRecordByName };
 
 const findDnsServers = (live) =>
   pipe([
@@ -134,7 +135,7 @@ const findDnsServers = (live) =>
     }),
   ])();
 
-exports.findDnsServers = findDnsServers;
+export { findDnsServers };
 
 const decorate =
   ({ endpoint, config }) =>
@@ -191,7 +192,7 @@ const decorate =
       }),
     ])();
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html
-exports.Route53HostedZone = ({ spec, config }) => {
+export const Route53HostedZone = ({ spec, config }) => {
   const route53 = createRoute53()(config);
   const route53Domains = createRoute53Domains()(config);
   const client = AwsClient({ spec, config })(route53);

@@ -1,8 +1,10 @@
-const assert = require("assert");
-const { pipe, tap, get, and, eq, pick, not, filter } = require("rubico");
-const { first, includes, when, isObject } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { retryCall } = require("@grucloud/core/Retry");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, and, eq, pick, not, filter } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { first, includes, when, isObject } = rubicoX;
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { retryCall } from "@grucloud/core/Retry.js";
 
 const isInstanceDown = pipe([
   get("Status.Code"),
@@ -34,7 +36,7 @@ const findName =
     ])();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-exports.EC2VpcPeeringConnectionAccepter = ({ compare }) => ({
+export const EC2VpcPeeringConnectionAccepter = ({ compare }) => ({
   type: "VpcPeeringConnectionAccepter",
   package: "ec2",
   client: "EC2",

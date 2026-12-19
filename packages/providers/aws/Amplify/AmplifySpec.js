@@ -1,23 +1,25 @@
-const assert = require("assert");
-const { map, pipe, tap } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { compareAws } = require("../AwsCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { map, pipe, tap } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
+import { compareAws } from "../AwsCommon.js";
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Amplify.html
 
-const { AmplifyApp } = require("./AmplifyApp");
-const { AmplifyBackendEnvironment } = require("./AmplifyBackendEnvironment");
-const { AmplifyBranch } = require("./AmplifyBranch");
-const { AmplifyDomainAssociation } = require("./AmplifyDomainAssociation");
-const { AmplifyWebhook } = require("./AmplifyWebhook");
+import { AmplifyApp } from "./AmplifyApp.js";
+import { AmplifyBackendEnvironment } from "./AmplifyBackendEnvironment.js";
+import { AmplifyBranch } from "./AmplifyBranch.js";
+import { AmplifyDomainAssociation } from "./AmplifyDomainAssociation.js";
+import { AmplifyWebhook } from "./AmplifyWebhook.js";
 
 const GROUP = "Amplify";
 const tagsKey = "tags";
 const compare = compareAws({ tagsKey, key: "key" });
 
-module.exports = pipe([
+export default pipe([
   () => [
     AmplifyApp({ compare }),
     AmplifyBackendEnvironment({}),

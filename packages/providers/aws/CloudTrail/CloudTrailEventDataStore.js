@@ -1,9 +1,11 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, assign } = require("rubico");
-const { defaultsDeep, first } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, eq, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, first } = rubicoX;
 
-const { buildTags } = require("../AwsCommon");
-const { Tagger } = require("./CloudTrailCommon");
+import { buildTags } from "../AwsCommon.js";
+import { Tagger } from "./CloudTrailCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -39,7 +41,7 @@ const decorate = ({ endpoint }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudTrail.html
-exports.CloudTrailEventDataStore = ({}) => ({
+export const CloudTrailEventDataStore = ({}) => ({
   type: "EventDataStore",
   package: "cloudtrail",
   client: "CloudTrail",

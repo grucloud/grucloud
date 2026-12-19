@@ -1,25 +1,19 @@
-const assert = require("assert");
-const { pipe, map } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { compareAws } = require("../AwsCommon");
-const { createAwsService } = require("../AwsService");
+import { compareAws } from "../AwsCommon.js";
+import { createAwsService } from "../AwsService.js";
 
-const {
-  WorkSpacesWebBrowserSettings,
-} = require("./WorkSpacesWebBrowserSettings");
-const {
-  WorkSpacesWebIdentityProvider,
-} = require("./WorkSpacesWebIdentityProvider");
-const {
-  WorkSpacesWebNetworkSettings,
-} = require("./WorkSpacesWebNetworkSettings");
-const { WorkSpacesWebPortal } = require("./WorkSpacesWebPortal");
-const { WorkSpacesWebTrustStore } = require("./WorkSpacesWebTrustStore");
-const {
-  WorkSpacesWebUserAccessLoggingSettings,
-} = require("./WorkSpacesWebUserAccessLoggingSettings");
-const { WorkSpacesWebUserSettings } = require("./WorkSpacesWebUserSettings");
+import { WorkSpacesWebBrowserSettings } from "./WorkSpacesWebBrowserSettings.js";
+import { WorkSpacesWebIdentityProvider } from "./WorkSpacesWebIdentityProvider.js";
+import { WorkSpacesWebNetworkSettings } from "./WorkSpacesWebNetworkSettings.js";
+import { WorkSpacesWebPortal } from "./WorkSpacesWebPortal.js";
+import { WorkSpacesWebTrustStore } from "./WorkSpacesWebTrustStore.js";
+import { WorkSpacesWebUserAccessLoggingSettings } from "./WorkSpacesWebUserAccessLoggingSettings.js";
+import { WorkSpacesWebUserSettings } from "./WorkSpacesWebUserSettings.js";
 
 //  https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SQS.html
 
@@ -28,7 +22,7 @@ const tagsKey = "tags";
 // NOTE:  tags is lowercase and Key uppercase
 const compare = compareAws({ tagsKey, key: "Key" });
 
-module.exports = pipe([
+export default pipe([
   () => [
     WorkSpacesWebBrowserSettings({}),
     WorkSpacesWebIdentityProvider({}),

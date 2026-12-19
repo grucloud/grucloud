@@ -1,1 +1,1 @@
-module.exports = require("./CostExplorerSpec");
+export { default } from "./CostExplorerSpec.js";

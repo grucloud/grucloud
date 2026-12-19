@@ -1,9 +1,10 @@
-const assert = require("assert");
-const { pipe, tap, assign, get } = require("rubico");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, assign, get } = rubico;
 
-const { createTagger } = require("../AwsTagger");
+import { createTagger } from "../AwsTagger.js";
 
-exports.Tagger = createTagger({
+export const Tagger = createTagger({
   methodTagResource: "tagResource",
   methodUnTagResource: "untagResource",
   ResourceArn: "resourceArn",
@@ -12,7 +13,7 @@ exports.Tagger = createTagger({
 });
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kafka.html#listTagsForResource-property
-exports.assignTags = ({ endpoint }) =>
+export const assignTags = ({ endpoint }) =>
   pipe([
     assign({
       Tags: pipe([

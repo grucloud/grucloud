@@ -1,9 +1,11 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, pick, assign } = require("rubico");
-const { defaultsDeep, identity, when } = require("rubico/x");
-const { omitIfEmpty } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, eq, pick, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, identity, when } = rubicoX;
+import { omitIfEmpty } from "@grucloud/core/Common.js";
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
 const ignoreErrorMessages = ["Configuration ARN does not exist"];
 
@@ -29,7 +31,7 @@ const decorate =
       omitIfEmpty(["KafkaVersions"]),
     ])();
 
-exports.MSKConfiguration = ({}) => ({
+export const MSKConfiguration = ({}) => ({
   type: "Configuration",
   package: "kafka",
   client: "Kafka",

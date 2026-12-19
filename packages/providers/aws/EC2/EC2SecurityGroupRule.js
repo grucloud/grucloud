@@ -1,4 +1,5 @@
-const assert = require("assert");
+import assert from "node:assert";
+import rubico from "rubico";
 const {
   get,
   pipe,
@@ -15,7 +16,8 @@ const {
   flatMap,
   omit,
   assign,
-} = require("rubico");
+} = rubico;
+import rubicoX from "rubico/x/index.js";
 const {
   callProp,
   size,
@@ -28,17 +30,18 @@ const {
   append,
   pluck,
   when,
-} = require("rubico/x");
-const util = require("node:util");
-const { omitIfEmpty } = require("@grucloud/core/Common");
+} = rubicoX;
+import util from "node:util";
+import { omitIfEmpty } from "@grucloud/core/Common.js";
 
-const { compareAws, throwIfNotAwsError, isAwsError } = require("../AwsCommon");
-const { hasDependency } = require("@grucloud/core/generatorUtils");
+import { compareAws, throwIfNotAwsError, isAwsError } from "../AwsCommon.js";
+import { hasDependency } from "@grucloud/core/generatorUtils.js";
 
-const logger = require("@grucloud/core/logger")({ prefix: "AwsSecGroupRule" });
-const { tos } = require("@grucloud/core/tos");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "AwsSecGroupRule" });
+import { tos } from "@grucloud/core/tos.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
 
 const omitPort = ({ port }) => when(eq(get(port), -1), omit([port]));
 
@@ -150,7 +153,7 @@ const addIcmpPorts = when(
   defaultsDeep({ ToPort: -1, FromPort: -1 })
 );
 
-exports.addIcmpPorts = addIcmpPorts;
+export { addIcmpPorts };
 
 const inferNameSecurityGroupRule =
   ({ kind }) =>
@@ -527,7 +530,7 @@ const SecurityGroupRuleBase = ({ config }) => {
   };
 };
 
-exports.EC2SecurityGroupRuleIngress = ({ spec, config }) => {
+export const EC2SecurityGroupRuleIngress = ({ spec, config }) => {
   const {
     getList,
     getByName,
@@ -582,7 +585,7 @@ exports.EC2SecurityGroupRuleIngress = ({ spec, config }) => {
   };
 };
 
-exports.EC2SecurityGroupRuleEgress = ({ spec, config }) => {
+export const EC2SecurityGroupRuleEgress = ({ spec, config }) => {
   const {
     getList,
     getByName,

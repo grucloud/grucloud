@@ -1,27 +1,11 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  pick,
-  eq,
-  assign,
-  map,
-  fork,
-  flatMap,
-  switchCase,
-  or,
-} = require("rubico");
-const {
-  defaultsDeep,
-  find,
-  when,
-  prepend,
-  identity,
-  isEmpty,
-} = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, assign, map, fork, flatMap, switchCase, or } =
+  rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, find, when, prepend, identity, isEmpty } = rubicoX;
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const dependencyIdPrincipal =
   ({ type }) =>
@@ -103,7 +87,7 @@ const cannotBeDeleted = ({ lives, config }) =>
   pipe([getPrincipalName({ lives, config }), isEmpty]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSOAdmin.html
-exports.SSOAdminAccountAssignment = ({ compare }) => ({
+export const SSOAdminAccountAssignment = ({ compare }) => ({
   type: "AccountAssignment",
   package: "sso-admin",
   client: "SSOAdmin",

@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, eq, map } = require("rubico");
-const { defaultsDeep, callProp } = require("rubico/x");
-const { buildTagsObject, omitIfEmpty } = require("@grucloud/core/Common");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { replaceWithName } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, assign, eq, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, callProp } = rubicoX;
+import { buildTagsObject, omitIfEmpty } from "@grucloud/core/Common.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { replaceWithName } from "@grucloud/core/Common.js";
 
-const { Tagger, assignTags } = require("./BackupCommon");
+import { Tagger, assignTags } from "./BackupCommon.js";
 
 const buildArn = () => get("ReportPlanArn");
 //TODO
@@ -34,7 +36,7 @@ const decorate = ({ endpoint, live }) =>
 
 const pickId = pipe([pick(["ReportPlanName"])]);
 
-exports.BackupReportPlan = ({}) => ({
+export const BackupReportPlan = ({}) => ({
   type: "ReportPlan",
   package: "backup",
   client: "Backup",

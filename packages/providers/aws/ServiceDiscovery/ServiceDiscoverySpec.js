@@ -1,29 +1,25 @@
-const assert = require("assert");
-const { map, pipe, tap } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { compareAws } = require("../AwsCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { map, pipe, tap } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
+import { compareAws } from "../AwsCommon.js";
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceDiscovery.html
 
-const {
-  ServiceDiscoveryHttpNamespace,
-} = require("./ServiceDiscoveryHttpNamespace");
-const { ServiceDiscoveryInstance } = require("./ServiceDiscoveryInstance");
-const {
-  ServiceDiscoveryPrivateDnsNamespace,
-} = require("./ServiceDiscoveryPrivateDnsNamespace");
-const {
-  ServiceDiscoveryPublicDnsNamespace,
-} = require("./ServiceDiscoveryPublicDnsNamespace");
-const { ServiceDiscoveryService } = require("./ServiceDiscoveryService");
+import { ServiceDiscoveryHttpNamespace } from "./ServiceDiscoveryHttpNamespace.js";
+import { ServiceDiscoveryInstance } from "./ServiceDiscoveryInstance.js";
+import { ServiceDiscoveryPrivateDnsNamespace } from "./ServiceDiscoveryPrivateDnsNamespace.js";
+import { ServiceDiscoveryPublicDnsNamespace } from "./ServiceDiscoveryPublicDnsNamespace.js";
+import { ServiceDiscoveryService } from "./ServiceDiscoveryService.js";
 
 const GROUP = "ServiceDiscovery";
 
 const compare = compareAws({});
 
-module.exports = pipe([
+export default pipe([
   () => [
     //
     ServiceDiscoveryHttpNamespace({ compare }),

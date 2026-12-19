@@ -1,12 +1,14 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep, isIn, when, identity } = require("rubico/x");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, isIn, when, identity } = rubicoX;
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./KeyspacesCommon");
+import { Tagger, assignTags } from "./KeyspacesCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -31,7 +33,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Keyspaces.html
-exports.KeyspacesTable = () => ({
+export const KeyspacesTable = () => ({
   type: "Table",
   package: "keyspaces",
   client: "Keyspaces",

@@ -1,8 +1,10 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
 const pickId = pipe([
   tap(({ ModelPackageGroupName }) => {
@@ -33,7 +35,7 @@ const filterPayload = pipe([
   }),
 ]);
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html
-exports.SageMakerModelPackageGroupPolicy = () => ({
+export const SageMakerModelPackageGroupPolicy = () => ({
   type: "ModelPackageGroupPolicy",
   package: "sagemaker",
   client: "SageMaker",

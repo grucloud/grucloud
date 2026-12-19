@@ -1,1 +1,1 @@
-module.exports = require("./AppConfigSpec");
+export { default } from "./AppConfigSpec.js";

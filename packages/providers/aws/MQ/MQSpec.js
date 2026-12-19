@@ -1,20 +1,22 @@
-const assert = require("assert");
-const { tap, pipe, map } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { tap, pipe, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
-const { compareAws } = require("../AwsCommon");
+import { compareAws } from "../AwsCommon.js";
 
 const GROUP = "MQ";
 const tagsKey = "Tags";
 const compare = compareAws({ tagsKey, key: "Key" });
 
-const { MQBroker } = require("./MQBroker");
-const { MQConfiguration } = require("./MQConfiguration");
+import { MQBroker } from "./MQBroker.js";
+import { MQConfiguration } from "./MQConfiguration.js";
 
 // TODO MQUser
-module.exports = pipe([
+export default pipe([
   () => [
     //
     MQBroker({ compare }),

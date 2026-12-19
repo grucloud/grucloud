@@ -1,6 +1,8 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, filter, not, map, eq } = require("rubico");
-const { defaultsDeep, keys, isEmpty, when } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, filter, not, map, eq } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, keys, isEmpty, when } = rubicoX;
 
 const pickId = pipe([
   pick(["SettingId"]),
@@ -31,7 +33,7 @@ const decorate = ({ endpoint }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSM.html
-exports.SSMServiceSetting = () => ({
+export const SSMServiceSetting = () => ({
   type: "ServiceSetting",
   package: "ssm",
   client: "SSM",

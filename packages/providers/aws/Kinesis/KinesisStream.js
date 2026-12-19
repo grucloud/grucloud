@@ -1,14 +1,16 @@
-const assert = require("assert");
-const { pipe, tap, get, omit, pick, eq, assign } = require("rubico");
-const { defaultsDeep, size, when } = require("rubico/x");
-const { buildTags, compareAws } = require("../AwsCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, omit, pick, eq, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, size, when } = rubicoX;
+import { buildTags, compareAws } from "../AwsCommon.js";
 
-const { tagResource, untagResource, assignTags } = require("./KinesisCommon");
+import { tagResource, untagResource, assignTags } from "./KinesisCommon.js";
 
 const pickId = pipe([pick(["StreamName"])]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kinesis.html
-exports.KinesisStream = ({}) => ({
+export const KinesisStream = ({}) => ({
   type: "Stream",
   package: "kinesis",
   client: "Kinesis",

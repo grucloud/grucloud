@@ -1,4 +1,5 @@
-const assert = require("assert");
+import assert from "node:assert";
+import rubico from "rubico";
 const {
   pipe,
   tryCatch,
@@ -13,7 +14,8 @@ const {
   any,
   or,
   assign,
-} = require("rubico");
+} = rubico;
+import rubicoX from "rubico/x/index.js";
 const {
   flatten,
   isFunction,
@@ -26,14 +28,15 @@ const {
   first,
   when,
   unless,
-} = require("rubico/x");
-const util = require("node:util");
+} = rubicoX;
+import util from "node:util";
 
-const logger = require("@grucloud/core/logger")({ prefix: "AwsClient" });
-const { deepReject } = require("@grucloud/core/utils/deepReject");
-const { deepSortKey } = require("@grucloud/core/utils/deepSortKey");
-const { retryCall } = require("@grucloud/core/Retry");
-const { assignTagsSort, createEndpoint } = require("./AwsCommon");
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "AwsClient" });
+import { deepReject } from "@grucloud/core/utils/deepReject.js";
+import { deepSortKey } from "@grucloud/core/utils/deepSortKey.js";
+import { retryCall } from "@grucloud/core/Retry.js";
+import { assignTagsSort, createEndpoint } from "./AwsCommon.js";
 
 const shouldRetryOnExceptionMessagesDefaults = [
   "Service Unavailable. Please try again later",
@@ -880,9 +883,9 @@ const AwsClient =
     };
   };
 
-exports.AwsClient = AwsClient;
+export { AwsClient };
 
-exports.createAwsResource = ({
+export const createAwsResource = ({
   spec,
   config,
   model,

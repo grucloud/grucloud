@@ -1,18 +1,13 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, or, not } = require("rubico");
-const {
-  defaultsDeep,
-  callProp,
-  unless,
-  append,
-  isEmpty,
-  identity,
-} = require("rubico/x");
-const { buildTagsObject, omitIfEmpty } = require("@grucloud/core/Common");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, eq, or, not } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, callProp, unless, append, isEmpty, identity } = rubicoX;
+import { buildTagsObject, omitIfEmpty } from "@grucloud/core/Common.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { Tagger } = require("./BatchCommon");
+import { Tagger } from "./BatchCommon.js";
 
 const buildArn = () => get("jobDefinitionArn");
 
@@ -41,7 +36,7 @@ const decorate = () =>
     ]),
   ]);
 
-exports.BatchJobDefinition = ({}) => ({
+export const BatchJobDefinition = ({}) => ({
   type: "JobDefinition",
   package: "batch",
   client: "Batch",

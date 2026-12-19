@@ -1,14 +1,16 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, map, omit, or, assign } = require("rubico");
-const { defaultsDeep, when, unless } = require("rubico/x");
-const { omitIfEmpty } = require("@grucloud/core/Common");
-const { buildTagsObject } = require("@grucloud/core/Common");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { retryCall } = require("@grucloud/core/Retry");
-const { replaceAccountAndRegion } = require("../AwsCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, eq, map, omit, or, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, unless } = rubicoX;
+import { omitIfEmpty } from "@grucloud/core/Common.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { retryCall } from "@grucloud/core/Retry.js";
+import { replaceAccountAndRegion } from "../AwsCommon.js";
 
-const { Tagger } = require("./BatchCommon");
+import { Tagger } from "./BatchCommon.js";
 
 const buildArn = () => get("computeEnvironmentArn");
 
@@ -21,7 +23,7 @@ const decorate = () =>
     ]),
   ]);
 
-exports.BatchComputeEnvironment = ({}) => ({
+export const BatchComputeEnvironment = ({}) => ({
   type: "ComputeEnvironment",
   package: "batch",
   client: "Batch",

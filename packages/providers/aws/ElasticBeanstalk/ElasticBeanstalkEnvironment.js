@@ -1,16 +1,18 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { createAwsResource } = require("../AwsClient");
-const {
+import { createAwsResource } from "../AwsClient.js";
+import {
   tagResource,
   untagResource,
   assignTags,
-} = require("./ElasticBeanstalkCommon");
-const { buildTags } = require("../AwsCommon");
+} from "./ElasticBeanstalkCommon.js";
+import { buildTags } from "../AwsCommon.js";
 
 const buildArn = () => pipe([get("EnvironmentArn")]);
 
@@ -61,7 +63,7 @@ const model = ({ config }) => ({
   },
 });
 
-exports.ElasticBeanstalkEnvironment = ({ spec, config }) =>
+export const ElasticBeanstalkEnvironment = ({ spec, config }) =>
   createAwsResource({
     model: model({ config }),
     spec,

@@ -1,9 +1,11 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep, identity } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, identity } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { ignoreErrorCodes } = require("./SecurityHubCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { ignoreErrorCodes } from "./SecurityHubCommon.js";
 
 const pickId = pipe([
   tap(({ ActionTargetArn }) => {
@@ -20,7 +22,7 @@ const decorate = ({ endpoint }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html
-exports.SecurityHubActionTarget = () => ({
+export const SecurityHubActionTarget = () => ({
   type: "ActionTarget",
   package: "securityhub",
   client: "SecurityHub",

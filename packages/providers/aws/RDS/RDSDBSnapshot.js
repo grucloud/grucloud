@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger } = require("./RDSCommon");
+import { Tagger } from "./RDSCommon.js";
 
 const managedByOther = () => pipe([eq(get("SnapshotType"), "automated")]);
 
@@ -39,7 +41,7 @@ const decorate = ({ endpoint }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html
-exports.RDSDBSnapshot = ({ compare }) => ({
+export const RDSDBSnapshot = ({ compare }) => ({
   type: "DBSnapshot",
   package: "rds",
   client: "RDS",

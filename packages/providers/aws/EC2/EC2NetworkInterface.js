@@ -1,9 +1,11 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, switchCase } = require("rubico");
-const { prepend, isEmpty } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, switchCase } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { prepend, isEmpty } = rubicoX;
 
-const { buildTags } = require("../AwsCommon");
-const { tagResource, untagResource } = require("./EC2Common");
+import { buildTags } from "../AwsCommon.js";
+import { tagResource, untagResource } from "./EC2Common.js";
 
 const findId = () => get("NetworkInterfaceId");
 const pickId = pick(["NetworkInterfaceId"]);
@@ -39,7 +41,7 @@ const findName =
     ])();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-exports.EC2NetworkInterface = ({ compare }) => ({
+export const EC2NetworkInterface = ({ compare }) => ({
   type: "NetworkInterface",
   package: "ec2",
   client: "EC2",

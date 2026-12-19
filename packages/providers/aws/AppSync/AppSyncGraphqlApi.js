@@ -1,26 +1,18 @@
-const assert = require("assert");
-const fs = require("fs").promises;
-const path = require("path");
-const {
-  map,
-  assign,
-  pipe,
-  tap,
-  get,
-  eq,
-  pick,
-  omit,
-  tryCatch,
-} = require("rubico");
-const { defaultsDeep, callProp, when } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTagsObject } = require("@grucloud/core/Common");
-const { replaceWithName } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { retryCall } = require("@grucloud/core/Retry");
+import assert from "node:assert";
+import fs from "node:fs/promises";
+import path from "node:path";
+import rubico from "rubico";
+const { map, assign, pipe, tap, get, eq, pick, omit, tryCatch } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, callProp, when } = rubicoX;
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import { replaceWithName } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { retryCall } from "@grucloud/core/Retry.js";
 
-const { replaceRegionAll } = require("../AwsCommon");
-const { Tagger, ignoreErrorCodes } = require("./AppSyncCommon");
+import { replaceRegionAll } from "../AwsCommon.js";
+import { Tagger, ignoreErrorCodes } from "./AppSyncCommon.js";
 
 const findName = () =>
   pipe([
@@ -168,7 +160,7 @@ const graphqlSchemaFilePath = ({ programOptions, commandOptions, resource }) =>
   path.resolve(programOptions.workingDirectory, `${resource.name}.graphql`);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppSync.html
-exports.AppSyncGraphqlApi = ({ compare }) => ({
+export const AppSyncGraphqlApi = ({ compare }) => ({
   type: "GraphqlApi",
   package: "appsync",
   client: "AppSync",

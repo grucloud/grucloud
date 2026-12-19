@@ -1,5 +1,5 @@
-const assert = require("assert");
-const { AwsProvider } = require("../../AwsProvider");
+import assert from "node:assert";
+import { AwsProvider } from "../../AwsProvider.js";
 
 describe("AwsDomain", async function () {
   let config;

@@ -1,7 +1,8 @@
-const { pipe, get } = require("rubico");
+import rubico from "rubico";
+const { pipe, get } = rubico;
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFront.html#tagResource-property
-exports.tagResource =
+export const tagResource =
   ({ buildArn }) =>
   ({ endpoint }) =>
   ({ live }) =>
@@ -11,7 +12,7 @@ exports.tagResource =
     ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFront.html#untagResource-property
-exports.untagResource =
+export const untagResource =
   ({ buildArn }) =>
   ({ endpoint }) =>
   ({ live }) =>

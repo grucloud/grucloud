@@ -1,21 +1,17 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign } = require("rubico");
-const {
-  defaultsDeep,
-  identity,
-  callProp,
-  last,
-  includes,
-} = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, identity, callProp, last, includes } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const {
+import {
   tagResourceIam,
   untagResourceIam,
   ignoreErrorCodes,
-} = require("./IAMCommon");
+} from "./IAMCommon.js";
 
 const toSAMLProviderArn = pipe([
   tap(({ Arn }) => {
@@ -61,7 +57,7 @@ const decorate = ({ endpoint, config, live }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html
-exports.IAMSAMLProvider = () => ({
+export const IAMSAMLProvider = () => ({
   type: "SAMLProvider",
   package: "iam",
   client: "IAM",

@@ -1,10 +1,12 @@
-const assert = require("assert");
-const { pipe, tap, get, assign, switchCase } = require("rubico");
-const { defaultsDeep, when, includes } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { replaceAccountAndRegion } = require("../AwsCommon");
-const { replaceWithName } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, assign, switchCase } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, includes } = rubicoX;
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { replaceAccountAndRegion } from "../AwsCommon.js";
+import { replaceWithName } from "@grucloud/core/Common.js";
 const pickId = pipe([
   tap(({ name }) => {
     assert(name);
@@ -19,7 +21,7 @@ const decorate = ({ endpoint, config }) =>
     }),
   ]);
 
-exports.ConfigConfigurationRecorder = ({}) => ({
+export const ConfigConfigurationRecorder = ({}) => ({
   type: "ConfigurationRecorder",
   package: "config-service",
   client: "ConfigService",

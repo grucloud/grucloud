@@ -1,51 +1,34 @@
-const assert = require("assert");
-const {
-  map,
-  tap,
-  pipe,
-  get,
-  pick,
-  assign,
-  switchCase,
-  eq,
-  and,
-} = require("rubico");
-const {
-  pluck,
-  unless,
-  isEmpty,
-  first,
-  when,
-  append,
-  identity,
-  find,
-  last,
-} = require("rubico/x");
-const {
+import assert from "node:assert";
+import rubico from "rubico";
+const { map, tap, pipe, get, pick, assign, switchCase, eq, and } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { pluck, unless, isEmpty, first, when, append, identity, find, last } =
+  rubicoX;
+import {
   createEndpoint,
   compareAws,
   replaceRegion,
   replaceRegionAll,
   replaceOwner,
-} = require("../AwsCommon");
+} from "../AwsCommon.js";
 
 const createEC2 = () => createEndpoint("ec2", "EC2");
-exports.createEC2 = createEC2;
+export { createEC2 };
 
 const getTargetTags = pipe([get("TagSpecifications"), first, get("Tags")]);
 
-exports.compareEC2 = compareAws({
+export const compareEC2 = compareAws({
   getTargetTags,
   omitTargetKey: "TagSpecifications",
 });
 
-exports.buildAvailabilityZone = pipe([
+export const buildAvailabilityZone = pipe([
   get("AvailabilityZone"),
   last,
   (az) => () => "`${config.region}" + az + "`",
 ]);
 
-exports.findDefaultWithVpcDependency = ({ resources, dependencies }) =>
+export const findDefaultWithVpcDependency = ({ resources, dependencies }) =>
   pipe([
     tap(() => {
       assert(resources);
@@ -61,7 +44,7 @@ exports.findDefaultWithVpcDependency = ({ resources, dependencies }) =>
     ),
   ])();
 
-exports.replacePeeringInfo = ({ resourceType, providerConfig }) =>
+export const replacePeeringInfo = ({ resourceType, providerConfig }) =>
   pipe([
     get(resourceType),
     assign({
@@ -70,12 +53,12 @@ exports.replacePeeringInfo = ({ resourceType, providerConfig }) =>
     }),
   ]);
 
-exports.assignIpamRegion = ({ providerConfig }) =>
+export const assignIpamRegion = ({ providerConfig }) =>
   assign({
     IpamRegion: pipe([get("IpamRegion"), replaceRegion({ providerConfig })]),
   });
 
-exports.getResourceNameFromTag =
+export const getResourceNameFromTag =
   () =>
   ({ Tags }) =>
     pipe([
@@ -91,19 +74,19 @@ exports.getResourceNameFromTag =
       get("Value"),
     ])();
 
-exports.findDependenciesVpc = ({ live }) => ({
+export const findDependenciesVpc = ({ live }) => ({
   type: "Vpc",
   group: "EC2",
   ids: [live.VpcId],
 });
 
-exports.findDependenciesSubnet = ({ live }) => ({
+export const findDependenciesSubnet = ({ live }) => ({
   type: "Subnet",
   group: "EC2",
   ids: pipe([() => live, get("Associations"), pluck("SubnetId")])(),
 });
 
-exports.imageDescriptionFromId =
+export const imageDescriptionFromId =
   ({ config }) =>
   ({ ImageId }) =>
     pipe([
@@ -122,7 +105,7 @@ exports.imageDescriptionFromId =
       }),
     ])();
 
-exports.fetchImageIdFromDescription = ({ config }) =>
+export const fetchImageIdFromDescription = ({ config }) =>
   pipe([
     tap((params) => {
       assert(config);
@@ -152,7 +135,7 @@ exports.fetchImageIdFromDescription = ({ config }) =>
     ),
   ]);
 
-exports.assignUserDataToBase64 = when(
+export const assignUserDataToBase64 = when(
   get("UserData"),
   assign({
     UserData: ({ UserData }) =>
@@ -160,7 +143,7 @@ exports.assignUserDataToBase64 = when(
   })
 );
 
-exports.appendCidrSuffix = ({
+export const appendCidrSuffix = ({
   DestinationCidrBlock,
   DestinationIpv6CidrBlock,
 }) =>
@@ -175,13 +158,13 @@ exports.appendCidrSuffix = ({
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#createTags-property
-exports.tagResource =
+export const tagResource =
   ({ endpoint }) =>
   ({ id }) =>
     pipe([(Tags) => ({ Resources: [id], Tags }), endpoint().createTags]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#deleteTags-property
-exports.untagResource =
+export const untagResource =
   ({ endpoint }) =>
   ({ id }) =>
     pipe([
@@ -190,7 +173,7 @@ exports.untagResource =
       endpoint().deleteTags,
     ]);
 
-exports.getLaunchTemplateIdFromTags = pipe([
+export const getLaunchTemplateIdFromTags = pipe([
   tap((live) => {
     assert(live);
   }),

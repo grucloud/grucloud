@@ -1,13 +1,14 @@
-const { pipe, tap } = require("rubico");
+import rubico from "rubico";
+const { pipe, tap } = rubico;
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ELBv2.html#addTags-property
-exports.tagResource =
+export const tagResource =
   ({ endpoint }) =>
   ({ id }) =>
     pipe([(Tags) => ({ ResourceArns: [id], Tags }), endpoint().addTags]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ELBv2.html#removeTags-property
-exports.untagResource =
+export const untagResource =
   ({ endpoint }) =>
   ({ id }) =>
     pipe([

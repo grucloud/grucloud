@@ -1,9 +1,11 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { buildTags } = require("../AwsCommon");
-const { Tagger } = require("./CodeDeployCommon");
+import { buildTags } from "../AwsCommon.js";
+import { Tagger } from "./CodeDeployCommon.js";
 
 const pickId = pick(["applicationName"]);
 
@@ -30,7 +32,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeDeploy.html
-exports.CodeDeployApplication = ({}) => ({
+export const CodeDeployApplication = ({}) => ({
   type: "Application",
   package: "codedeploy",
   client: "CodeDeploy",

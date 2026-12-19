@@ -1,9 +1,11 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, fork, set } = require("rubico");
-const { defaultsDeep, prepend, callProp, find, when } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, fork, set } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, prepend, callProp, find, when } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const cannotBeDeleted = () => () => true;
 
@@ -54,7 +56,7 @@ const decorate =
     ])();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html
-exports.ServiceCatalogProvisioningArtifact = () => ({
+export const ServiceCatalogProvisioningArtifact = () => ({
   type: "ProvisioningArtifact",
   package: "service-catalog",
   client: "ServiceCatalog",

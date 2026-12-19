@@ -1,8 +1,10 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, switchCase } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, switchCase } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
 const pickId = pipe([
   tap(({ ConfigurationRecorderName }) => {
@@ -37,7 +39,7 @@ const updateOrCreate =
       ]),
     ])();
 
-exports.ConfigConfigurationRecorderStatus = ({}) => ({
+export const ConfigConfigurationRecorderStatus = ({}) => ({
   type: "ConfigurationRecorderStatus",
   package: "config-service",
   client: "ConfigService",

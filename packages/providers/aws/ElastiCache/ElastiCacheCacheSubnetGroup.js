@@ -1,12 +1,14 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, pick, assign, map } = require("rubico");
-const { defaultsDeep, pluck } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, eq, pick, assign, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, pluck } = rubicoX;
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { buildTags } = require("../AwsCommon");
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./ElastiCacheCommon");
+import { Tagger, assignTags } from "./ElastiCacheCommon.js";
 
 const pickId = pipe([pick(["CacheSubnetGroupName"])]);
 const buildArn = () => pipe([get("ARN")]);
@@ -17,7 +19,7 @@ const managedByOther = () => pipe([eq(get("CacheSubnetGroupName"), "default")]);
 const decorate = ({ endpoint }) =>
   pipe([assignTags({ endpoint, buildArn: buildArn() })]);
 
-exports.ElastiCacheCacheSubnetGroup = () => ({
+export const ElastiCacheCacheSubnetGroup = () => ({
   type: "CacheSubnetGroup",
   package: "elasticache",
   client: "ElastiCache",

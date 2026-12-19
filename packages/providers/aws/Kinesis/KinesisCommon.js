@@ -1,8 +1,9 @@
-const assert = require("assert");
-const { pipe, tap, get, assign, pick, reduce } = require("rubico");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, assign, pick, reduce } = rubico;
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kinesis.html#addTagsToStream-property
-exports.tagResource =
+export const tagResource =
   ({ endpoint }) =>
   ({ live }) =>
     pipe([
@@ -14,7 +15,7 @@ exports.tagResource =
       endpoint().addTagsToStream,
     ]);
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kinesis.html#removeTagsFromStream-property
-exports.untagResource =
+export const untagResource =
   ({ endpoint }) =>
   ({ live }) =>
     pipe([
@@ -26,7 +27,7 @@ exports.untagResource =
     ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kinesis.html#listTagsForStream-property
-exports.assignTags = ({ endpoint }) =>
+export const assignTags = ({ endpoint }) =>
   pipe([
     assign({
       Tags: pipe([

@@ -1,13 +1,15 @@
-const assert = require("assert");
-const { pipe, tap, get } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
-const { findNameInTagsOrId } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
+import { findNameInTagsOrId } from "../AwsCommon.js";
 
-const { tagResource, untagResource } = require("./EC2Common");
+import { tagResource, untagResource } from "./EC2Common.js";
 
 const findId = () =>
   pipe([
@@ -25,7 +27,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-exports.EC2CoipPool = () => ({
+export const EC2CoipPool = () => ({
   type: "CoipPool",
   package: "ec2",
   client: "EC2",

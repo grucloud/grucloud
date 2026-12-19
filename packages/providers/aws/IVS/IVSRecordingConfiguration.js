@@ -1,10 +1,12 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { buildTagsObject } = require("@grucloud/core/Common");
-const { getByNameCore } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./IVSCommon");
+import { Tagger } from "./IVSCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -29,7 +31,7 @@ const decorate = ({ endpoint }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IVS.html
-exports.IVSRecordingConfiguration = ({ compare }) => ({
+export const IVSRecordingConfiguration = ({ compare }) => ({
   type: "RecordingConfiguration",
   package: "ivs",
   client: "Ivs",

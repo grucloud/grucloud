@@ -1,1 +1,1 @@
-module.exports = require("./StepFunctionsSpec");
+export { default } from "./StepFunctionsSpec.js";

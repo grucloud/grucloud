@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep, identity } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, identity } = rubicoX;
 
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { getByNameCore, omitIfEmpty } = require("@grucloud/core/Common");
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
 
-const { managedByEFS } = require("./BackupCommon");
+import { managedByEFS } from "./BackupCommon.js";
 
 const pickId = pick(["SelectionId", "BackupPlanId"]);
 
@@ -23,7 +25,7 @@ const decorate = () =>
 // EFS FileSystem
 const managedByOther = () => pipe([managedByEFS]);
 
-exports.BackupBackupSelection = ({}) => ({
+export const BackupBackupSelection = ({}) => ({
   type: "BackupSelection",
   package: "backup",
   client: "Backup",

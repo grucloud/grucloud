@@ -1,12 +1,14 @@
-const assert = require("assert");
-const { pipe, tap, get, assign, map, pick } = require("rubico");
-const { defaultsDeep, when, isIn } = require("rubico/x");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, assign, map, pick } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, isIn } = rubicoX;
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { getByNameCore, omitIfEmpty } = require("@grucloud/core/Common");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./AppStreamCommon");
+import { Tagger } from "./AppStreamCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -37,7 +39,7 @@ const decorate =
     ])();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html
-exports.AppStreamImageBuilder = () => ({
+export const AppStreamImageBuilder = () => ({
   type: "ImageBuilder",
   package: "appstream",
   client: "AppStream",

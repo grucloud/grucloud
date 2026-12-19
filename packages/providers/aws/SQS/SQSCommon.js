@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, map, filter, set, tryCatch } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { throwIfNotAwsError } = require("../AwsCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, map, filter, set, tryCatch } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
+import { throwIfNotAwsError } from "../AwsCommon.js";
 
-const { createTagger } = require("../AwsTagger");
+import { createTagger } from "../AwsTagger.js";
 
-exports.Tagger = createTagger({
+export const Tagger = createTagger({
   methodTagResource: "tagQueue",
   methodUnTagResource: "untagQueue",
   ResourceArn: "QueueUrl",
@@ -43,26 +45,26 @@ const pickId = ({ attributeName }) =>
     defaultsDeep({ AttributeNames: [attributeName] }),
   ]);
 
-exports.createSNSAttribute = ({ attributeName }) => ({
+export const createSNSAttribute = ({ attributeName }) => ({
   filterPayload: filterPayloadSNSAttribute({ attributeName }),
   method: "setQueueAttributes",
   pickCreated: ({ payload }) => pipe([() => payload]),
   isInstanceUp: () => true,
 });
 
-exports.updateSNSAttribute = ({ attributeName }) => ({
+export const updateSNSAttribute = ({ attributeName }) => ({
   filterParams: ({ payload, live }) =>
     pipe([() => payload, filterPayloadSNSAttribute({ attributeName })])(),
   method: "setQueueAttributes",
 });
 
-exports.getByIdSNSAttribute = ({ attributeName }) => ({
+export const getByIdSNSAttribute = ({ attributeName }) => ({
   pickId: pickId({ attributeName }),
   method: "getQueueAttributes",
   decorate,
 });
 
-exports.destroySNSAttribute = ({ attributeName }) => ({
+export const destroySNSAttribute = ({ attributeName }) => ({
   pickId: pipe([
     ({ QueueUrl }) => ({ QueueUrl, Attributes: { [attributeName]: "" } }),
   ]),
@@ -70,7 +72,7 @@ exports.destroySNSAttribute = ({ attributeName }) => ({
   isInstanceDown: () => true,
 });
 
-exports.getListSQSAttribute =
+export const getListSQSAttribute =
   ({ attributeName }) =>
   ({ client, endpoint, getById }) =>
   ({ lives, config }) =>
@@ -105,7 +107,7 @@ exports.getListSQSAttribute =
       ),
     ])();
 
-exports.getByNameSQSAttribute =
+export const getByNameSQSAttribute =
   ({ attributeName }) =>
   ({ endpoint, getById }) =>
     pipe([
@@ -122,7 +124,7 @@ exports.getByNameSQSAttribute =
       ),
     ]);
 
-exports.ignoreErrorCodes = [
+export const ignoreErrorCodes = [
   "AWS.SimpleQueueService.NonExistentQueue",
   "QueueDoesNotExist",
 ];

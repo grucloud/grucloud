@@ -1,7 +1,9 @@
-const assert = require("assert");
-const { pipe, tap, get, assign, pick, map, or, eq } = require("rubico");
-const { defaultsDeep, find } = require("rubico/x");
-const { getByNameCore, omitIfEmpty } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, assign, pick, map, or, eq } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, find } = rubicoX;
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
 
 const pickId = pipe([
   pick(["ReportName"]),
@@ -18,7 +20,7 @@ const decorate = ({ endpoint, config }) =>
     omitIfEmpty(["AdditionalArtifacts"]),
   ]);
 
-exports.CURReportDefinition = ({}) => ({
+export const CURReportDefinition = ({}) => ({
   type: "ReportDefinition",
   package: "cost-and-usage-report-service",
   client: "CostAndUsageReportService",

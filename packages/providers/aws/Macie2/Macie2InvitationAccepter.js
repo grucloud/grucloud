@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap, get, eq } = require("rubico");
-const { defaultsDeep, identity, unless, isEmpty, find } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, eq } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, identity, unless, isEmpty, find } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { ignoreErrorCodes } = require("./Macie2Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { ignoreErrorCodes } from "./Macie2Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const pickId = pipe([() => ({})]);
 
@@ -23,7 +25,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Macie2.html
-exports.Macie2InvitationAccepter = () => ({
+export const Macie2InvitationAccepter = () => ({
   type: "InvitationAccepter",
   package: "macie2",
   client: "Macie2",

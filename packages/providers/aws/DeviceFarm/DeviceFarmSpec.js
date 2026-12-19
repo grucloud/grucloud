@@ -1,18 +1,20 @@
-const assert = require("assert");
-const { tap, pipe, map, get } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { createAwsService } = require("../AwsService");
+import assert from "node:assert";
+import rubico from "rubico";
+const { tap, pipe, map, get } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
+import { createAwsService } from "../AwsService.js";
 
-const { compareAws } = require("../AwsCommon");
+import { compareAws } from "../AwsCommon.js";
 
 const GROUP = "DeviceFarm";
 
 const tagsKey = "Tags";
 const compare = compareAws({ tagsKey, key: "Key" });
 
-const { DeviceFarmProject } = require("./DeviceFarmProject");
+import { DeviceFarmProject } from "./DeviceFarmProject.js";
 
-module.exports = pipe([
+export default pipe([
   () => [
     //
     DeviceFarmProject({}),

@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, flatMap, tryCatch, map } = require("rubico");
-const { defaultsDeep, filterOut, isEmpty } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, flatMap, tryCatch, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, filterOut, isEmpty } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./WAFV2Common");
+import { Tagger, assignTags } from "./WAFV2Common.js";
 
 const buildArn = () =>
   pipe([
@@ -45,7 +47,7 @@ const decorate = ({ endpoint, config, live }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WAFV2.html
-exports.WAFV2IPSet = () => ({
+export const WAFV2IPSet = () => ({
   type: "IPSet",
   package: "wafv2",
   client: "WAFV2",

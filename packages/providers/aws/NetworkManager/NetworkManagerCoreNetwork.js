@@ -1,15 +1,18 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, assign, tryCatch } = require("rubico");
-const { defaultsDeep, includes, when } = require("rubico/x");
-const util = require("node:util");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, assign, tryCatch } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, includes, when } = rubicoX;
+import util from "node:util";
 
-const { retryCall } = require("@grucloud/core/Retry");
-const logger = require("@grucloud/core/logger")({ prefix: "CoreNetwork" });
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { retryCall } from "@grucloud/core/Retry.js";
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "CoreNetwork" });
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { buildTags, findNameInTagsOrId } = require("../AwsCommon");
-const { Tagger } = require("./NetworkManagerCommon");
+import { buildTags, findNameInTagsOrId } from "../AwsCommon.js";
+import { Tagger } from "./NetworkManagerCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -109,7 +112,7 @@ const updateCoreNetworkPolicy =
     ])();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html
-exports.NetworkManagerCoreNetwork = () => ({
+export const NetworkManagerCoreNetwork = () => ({
   type: "CoreNetwork",
   package: "networkmanager",
   client: "NetworkManager",

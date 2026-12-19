@@ -1,1 +1,1 @@
-module.exports = require("./ACMPCASpec");
+export { default } from "./ACMPCASpec.js";

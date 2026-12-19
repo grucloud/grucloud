@@ -1,7 +1,9 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, not, map, assign } = require("rubico");
-const { defaultsDeep, callProp } = require("rubico/x");
-const { omitIfEmpty } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, not, map, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, callProp } = rubicoX;
+import { omitIfEmpty } from "@grucloud/core/Common.js";
 
 const pickId = pipe([
   tap(({ ParameterGroupName }) => {
@@ -34,7 +36,7 @@ const decorate = ({ endpoint }) =>
     omitIfEmpty(["Parameters"]),
   ]);
 
-exports.DAXParameterGroup = ({ compare }) => ({
+export const DAXParameterGroup = ({ compare }) => ({
   type: "ParameterGroup",
   package: "dax",
   client: "DAX",

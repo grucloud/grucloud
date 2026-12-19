@@ -1,33 +1,25 @@
-const assert = require("assert");
-const { tap, pipe, map } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { tap, pipe, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
-const { compareAws } = require("../AwsCommon");
-const {
-  GlobalAcceleratorAccelerator,
-} = require("./GlobalAcceleratorAccelerator");
-const {
-  GlobalAcceleratorCustomRoutingAccelerator,
-} = require("./GlobalAcceleratorCustomRoutingAccelerator");
-const {
-  GlobalAcceleratorCustomRoutingEndpointGroup,
-} = require("./GlobalAcceleratorCustomRoutingEndpointGroup");
-const {
-  GlobalAcceleratorCustomRoutingListener,
-} = require("./GlobalAcceleratorCustomRoutingListener");
+import { compareAws } from "../AwsCommon.js";
+import { GlobalAcceleratorAccelerator } from "./GlobalAcceleratorAccelerator.js";
+import { GlobalAcceleratorCustomRoutingAccelerator } from "./GlobalAcceleratorCustomRoutingAccelerator.js";
+import { GlobalAcceleratorCustomRoutingEndpointGroup } from "./GlobalAcceleratorCustomRoutingEndpointGroup.js";
+import { GlobalAcceleratorCustomRoutingListener } from "./GlobalAcceleratorCustomRoutingListener.js";
 
-const {
-  GlobalAcceleratorEndpointGroup,
-} = require("./GlobalAcceleratorEndpointGroup");
-const { GlobalAcceleratorListener } = require("./GlobalAcceleratorListener");
+import { GlobalAcceleratorEndpointGroup } from "./GlobalAcceleratorEndpointGroup.js";
+import { GlobalAcceleratorListener } from "./GlobalAcceleratorListener.js";
 
 const GROUP = "GlobalAccelerator";
 const tagsKey = "Tags";
 const compare = compareAws({ tagsKey, key: "Key" });
 
-module.exports = pipe([
+export default pipe([
   () => [
     GlobalAcceleratorAccelerator({}),
     GlobalAcceleratorCustomRoutingAccelerator({}),

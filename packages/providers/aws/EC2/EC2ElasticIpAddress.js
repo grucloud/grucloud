@@ -1,11 +1,13 @@
-const { get, pipe, tap, pick, assign } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const assert = require("assert");
+import rubico from "rubico";
+const { get, pipe, tap, pick, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
+import assert from "node:assert";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { findNameInTagsOrId, buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { findNameInTagsOrId, buildTags } from "../AwsCommon.js";
 
-const { tagResource, untagResource } = require("./EC2Common");
+import { tagResource, untagResource } from "./EC2Common.js";
 
 const findId = () => get("AllocationId");
 const pickId = pick(["AllocationId"]);
@@ -28,7 +30,7 @@ const decorate = ({ endpoint, lives, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MyModule.html
-exports.EC2ElasticIpAddress = ({ compare }) => ({
+export const EC2ElasticIpAddress = ({ compare }) => ({
   type: "ElasticIpAddress",
   package: "ec2",
   client: "EC2",

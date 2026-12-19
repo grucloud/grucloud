@@ -1,6 +1,8 @@
-const assert = require("assert");
-const { pipe, tap, get } = require("rubico");
-const { defaultsDeep, isDeepEqual } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, isDeepEqual } = rubicoX;
 
 const cannotBeDeleted = () =>
   pipe([
@@ -13,7 +15,7 @@ const cannotBeDeleted = () =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Inspector2.html
-exports.Inspector2OrganizationConfiguration = ({}) => ({
+export const Inspector2OrganizationConfiguration = ({}) => ({
   type: "OrganizationConfiguration",
   package: "inspector2",
   client: "Inspector2",

@@ -1,12 +1,14 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./RolesAnywhereCommon");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { Tagger, assignTags } from "./RolesAnywhereCommon.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -32,7 +34,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RolesAnywhere.html
-exports.RolesAnywhereCrl = () => ({
+export const RolesAnywhereCrl = () => ({
   type: "CRL",
   package: "rolesanywhere",
   client: "RolesAnywhere",

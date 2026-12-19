@@ -1,34 +1,28 @@
-const assert = require("assert");
-const { tap, pipe, map } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { tap, pipe, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
-const { compare, tagsKey } = require("./ElastiCacheCommon");
+import { compare, tagsKey } from "./ElastiCacheCommon.js";
 
-const { ElastiCacheCacheCluster } = require("./ElastiCacheCacheCluster");
+import { ElastiCacheCacheCluster } from "./ElastiCacheCacheCluster.js";
 
-const {
-  ElastiCacheCacheParameterGroup,
-} = require("./ElastiCacheCacheParameterGroup");
-const {
-  ElastiCacheCacheSubnetGroup,
-} = require("./ElastiCacheCacheSubnetGroup");
+import { ElastiCacheCacheParameterGroup } from "./ElastiCacheCacheParameterGroup.js";
+import { ElastiCacheCacheSubnetGroup } from "./ElastiCacheCacheSubnetGroup.js";
 
-const { ElastiCacheUser } = require("./ElastiCacheUser");
-const { ElastiCacheUserGroup } = require("./ElastiCacheUserGroup");
+import { ElastiCacheUser } from "./ElastiCacheUser.js";
+import { ElastiCacheUserGroup } from "./ElastiCacheUserGroup.js";
 
-const {
-  ElastiCacheGlobalReplicationGroup,
-} = require("./ElastiCacheGlobalReplicationGroup");
+import { ElastiCacheGlobalReplicationGroup } from "./ElastiCacheGlobalReplicationGroup.js";
 
-const {
-  ElastiCacheReplicationGroup,
-} = require("./ElastiCacheReplicationGroup");
+import { ElastiCacheReplicationGroup } from "./ElastiCacheReplicationGroup.js";
 
 const GROUP = "ElastiCache";
 
-module.exports = pipe([
+export default pipe([
   () => [
     ElastiCacheCacheCluster({}),
     ElastiCacheCacheParameterGroup({}),

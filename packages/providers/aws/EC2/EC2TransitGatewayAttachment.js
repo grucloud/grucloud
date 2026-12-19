@@ -1,8 +1,10 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, filter, not, fork, switchCase } = require("rubico");
-const { prepend } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, eq, filter, not, fork, switchCase } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { prepend } = rubicoX;
 
-const { findNameInTagsOrId } = require("../AwsCommon");
+import { findNameInTagsOrId } from "../AwsCommon.js";
 
 const isInstanceDown = pipe([eq(get("State"), "deleted")]);
 
@@ -80,7 +82,7 @@ const findId = () =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-exports.EC2TransitGatewayAttachment = ({}) => ({
+export const EC2TransitGatewayAttachment = ({}) => ({
   type: "TransitGatewayAttachment",
   package: "ec2",
   client: "EC2",

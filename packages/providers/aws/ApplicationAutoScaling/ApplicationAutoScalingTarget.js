@@ -1,24 +1,16 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  eq,
-  flatMap,
-  pick,
-  switchCase,
-  map,
-  omit,
-} = require("rubico");
-const { defaultsDeep, callProp, last } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, eq, flatMap, pick, switchCase, map, omit } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, callProp, last } = rubicoX;
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const {
+import {
   ServiceList,
   Tagger,
   assignTags,
-} = require("./ApplicationAutoScalingCommon");
+} from "./ApplicationAutoScalingCommon.js";
 
 const pickId = pipe([
   pick(["ResourceId", "ScalableDimension", "ServiceNamespace"]),
@@ -78,7 +70,7 @@ const findDependencyId =
       ]),
     ]);
 
-exports.ApplicationAutoScalingTarget = ({}) => ({
+export const ApplicationAutoScalingTarget = ({}) => ({
   type: "Target",
   package: "application-auto-scaling",
   client: "ApplicationAutoScaling",

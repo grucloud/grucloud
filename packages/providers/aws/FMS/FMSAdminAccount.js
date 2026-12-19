@@ -1,10 +1,12 @@
-const assert = require("assert");
-const { pipe, tap, get } = require("rubico");
-const { defaultsDeep, identity } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, identity } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { ignoreErrorCodes } = require("./FMSCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { ignoreErrorCodes } from "./FMSCommon.js";
 
 const pickId = pipe([
   tap((params) => {
@@ -20,7 +22,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FMS.html
-exports.FMSAdminAccount = () => ({
+export const FMSAdminAccount = () => ({
   type: "AdminAccount",
   package: "fms",
   client: "FMS",

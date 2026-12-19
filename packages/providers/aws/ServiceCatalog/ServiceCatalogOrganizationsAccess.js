@@ -1,8 +1,10 @@
-const assert = require("assert");
-const { pipe, tap, eq, get, switchCase } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, eq, get, switchCase } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
 const pickId = pipe([
   tap((params) => {
@@ -23,7 +25,7 @@ const decorate = ({ endpoint, config }) =>
 const findName = () => pipe([() => "default"]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html
-exports.ServiceCatalogOrganizationsAccess = () => ({
+export const ServiceCatalogOrganizationsAccess = () => ({
   type: "OrganizationsAccess",
   package: "service-catalog",
   client: "ServiceCatalog",

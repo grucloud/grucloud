@@ -1,21 +1,23 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, omit } = require("rubico");
-const { defaultsDeep, when } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, assign, omit } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { buildTags } = require("../AwsCommon");
-const {
+import { buildTags } from "../AwsCommon.js";
+import {
   tagResource,
   untagResource,
   omitEncryptionConfiguration,
-} = require("./NetworkFirewallCommon");
+} from "./NetworkFirewallCommon.js";
 
 const pickId = pipe([pick(["RuleGroupArn"])]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkRuleGroup.html
-exports.FirewallRuleGroup = ({ compare }) => ({
+export const FirewallRuleGroup = ({ compare }) => ({
   type: "RuleGroup",
   package: "network-firewall",
   client: "NetworkFirewall",

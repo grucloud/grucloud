@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep, identity } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, identity } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger } = require("./TransferCommon");
+import { Tagger } from "./TransferCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -30,7 +32,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Transfer.html
-exports.TransferWorkflow = () => ({
+export const TransferWorkflow = () => ({
   type: "Workflow",
   package: "transfer",
   client: "Transfer",

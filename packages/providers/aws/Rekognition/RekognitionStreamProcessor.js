@@ -1,15 +1,17 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq } = require("rubico");
-const { defaultsDeep, when, identity } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, identity } = rubicoX;
 
-const {
+import {
   getByNameCore,
   omitIfEmpty,
   buildTagsObject,
-} = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+} from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { Tagger, assignTags } = require("./RekognitionCommon");
+import { Tagger, assignTags } from "./RekognitionCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -36,7 +38,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Rekognition.html
-exports.RekognitionStreamProcessor = () => ({
+export const RekognitionStreamProcessor = () => ({
   type: "StreamProcessor",
   package: "rekognition",
   client: "Rekognition",

@@ -1,34 +1,28 @@
-const assert = require("assert");
-const { pipe, map, tap } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, map, tap } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
-const { compareAws } = require("../AwsCommon");
+import { compareAws } from "../AwsCommon.js";
 
-const { AppConfigApplication } = require("./AppConfigApplication");
-const { AppConfigDeployment } = require("./AppConfigDeployment");
-const {
-  AppConfigDeploymentStrategy,
-} = require("./AppConfigDeploymentStrategy");
-const {
-  AppConfigConfigurationProfile,
-} = require("./AppConfigConfigurationProfile");
-const { AppConfigEnvironment } = require("./AppConfigEnvironment");
-const { AppConfigExtension } = require("./AppConfigExtension");
-const {
-  AppConfigExtensionAssociation,
-} = require("./AppConfigExtensionAssociation");
+import { AppConfigApplication } from "./AppConfigApplication.js";
+import { AppConfigDeployment } from "./AppConfigDeployment.js";
+import { AppConfigDeploymentStrategy } from "./AppConfigDeploymentStrategy.js";
+import { AppConfigConfigurationProfile } from "./AppConfigConfigurationProfile.js";
+import { AppConfigEnvironment } from "./AppConfigEnvironment.js";
+import { AppConfigExtension } from "./AppConfigExtension.js";
+import { AppConfigExtensionAssociation } from "./AppConfigExtensionAssociation.js";
 
-const {
-  AppConfigHostedConfigurationVersion,
-} = require("./AppConfigHostedConfigurationVersion");
+import { AppConfigHostedConfigurationVersion } from "./AppConfigHostedConfigurationVersion.js";
 
 const compareAppConfig = compareAws({});
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppConfig.html
 
-module.exports = pipe([
+export default pipe([
   () => [
     AppConfigApplication(),
     AppConfigConfigurationProfile(),

@@ -1,35 +1,31 @@
-const assert = require("assert");
-const { map, pipe, tap, get } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { map, pipe, tap, get } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { compareAws } = require("../AwsCommon");
+import { compareAws } from "../AwsCommon.js";
 
-const {
-  VpcLatticeAccessLogSubscription,
-} = require("./VpcLatticeAccessLogSubscription");
+import { VpcLatticeAccessLogSubscription } from "./VpcLatticeAccessLogSubscription.js";
 
-const { VpcLatticeAuthPolicy } = require("./VpcLatticeAuthPolicy");
-const { VpcLatticeListener } = require("./VpcLatticeListener");
-const { VpcLatticeResourcePolicy } = require("./VpcLatticeResourcePolicy");
-const { VpcLatticeRule } = require("./VpcLatticeRule");
-const { VpcLatticeService } = require("./VpcLatticeService");
-const { VpcLatticeServiceNetwork } = require("./VpcLatticeServiceNetwork");
-const {
-  VpcLatticeServiceNetworkServiceAssociation,
-} = require("./VpcLatticeServiceNetworkServiceAssociation");
-const {
-  VpcLatticeServiceNetworkVpcAssociation,
-} = require("./VpcLatticeServiceNetworkVpcAssociation");
-const { VpcLatticeTargetGroup } = require("./VpcLatticeTargetGroup");
+import { VpcLatticeAuthPolicy } from "./VpcLatticeAuthPolicy.js";
+import { VpcLatticeListener } from "./VpcLatticeListener.js";
+import { VpcLatticeResourcePolicy } from "./VpcLatticeResourcePolicy.js";
+import { VpcLatticeRule } from "./VpcLatticeRule.js";
+import { VpcLatticeService } from "./VpcLatticeService.js";
+import { VpcLatticeServiceNetwork } from "./VpcLatticeServiceNetwork.js";
+import { VpcLatticeServiceNetworkServiceAssociation } from "./VpcLatticeServiceNetworkServiceAssociation.js";
+import { VpcLatticeServiceNetworkVpcAssociation } from "./VpcLatticeServiceNetworkVpcAssociation.js";
+import { VpcLatticeTargetGroup } from "./VpcLatticeTargetGroup.js";
 
 const GROUP = "VpcLattice";
 
 const tagsKey = "tags";
 const compare = compareAws({ tagsKey, key: "key" });
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
-module.exports = pipe([
+export default pipe([
   () => [
     //
     VpcLatticeAccessLogSubscription({ compare }),

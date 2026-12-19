@@ -1,26 +1,24 @@
-const assert = require("assert");
-const { pipe, map } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
-const { AutoScalingAttachment } = require("./AutoScalingAttachment");
-const {
-  AutoScalingAutoScalingGroup,
-} = require("./AutoScalingAutoScalingGroup");
-const {
-  AutoScalingLaunchConfiguration,
-} = require("./AutoScalingLaunchConfiguration");
-const { AutoScalingNotification } = require("./AutoScalingNotification");
-const { AutoScalingPolicy } = require("./AutoScalingPolicy");
-const { AutoScalingScheduledAction } = require("./AutoScalingScheduledAction");
+import { AutoScalingAttachment } from "./AutoScalingAttachment.js";
+import { AutoScalingAutoScalingGroup } from "./AutoScalingAutoScalingGroup.js";
+import { AutoScalingLaunchConfiguration } from "./AutoScalingLaunchConfiguration.js";
+import { AutoScalingNotification } from "./AutoScalingNotification.js";
+import { AutoScalingPolicy } from "./AutoScalingPolicy.js";
+import { AutoScalingScheduledAction } from "./AutoScalingScheduledAction.js";
 //const { AutoScalingWarmPool } = require("./AutoScalingWarmPool");
 
 const GROUP = "AutoScaling";
 
-const { compare } = require("./AutoScalingCommon");
+import { compare } from "./AutoScalingCommon.js";
 
-module.exports = pipe([
+export default pipe([
   () => [
     AutoScalingAttachment({}),
     AutoScalingAutoScalingGroup({}),

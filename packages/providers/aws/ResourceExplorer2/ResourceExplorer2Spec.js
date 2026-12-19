@@ -1,21 +1,23 @@
-const assert = require("assert");
-const { map, pipe, tap } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { compareAws } = require("../AwsCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { map, pipe, tap } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
+import { compareAws } from "../AwsCommon.js";
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ResourceExplorer2.html
 
-const { ResourceExplorer2Index } = require("./ResourceExplorer2Index");
-const { ResourceExplorer2View } = require("./ResourceExplorer2View");
+import { ResourceExplorer2Index } from "./ResourceExplorer2Index.js";
+import { ResourceExplorer2View } from "./ResourceExplorer2View.js";
 
 const GROUP = "ResourceExplorer2";
 
 const tagsKey = "Tags";
 const compare = compareAws({ tagsKey, key: "Key" });
 
-module.exports = pipe([
+export default pipe([
   () => [
     //
     ResourceExplorer2Index({}),

@@ -1,15 +1,17 @@
-const assert = require("assert");
-const { pipe, tap, assign, omit, get, eq, or, tryCatch } = require("rubico");
-const { find, when, callProp, defaultsDeep } = require("rubico/x");
-const { createTagger } = require("../AwsTagger");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, assign, omit, get, eq, or, tryCatch } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { find, when, callProp, defaultsDeep } = rubicoX;
+import { createTagger } from "../AwsTagger.js";
 
 const isAuroraEngine = pipe([get("Engine"), callProp("startsWith", "aurora")]);
-exports.isAuroraEngine = isAuroraEngine;
+export { isAuroraEngine };
 
 const isNeptune = pipe([get("Engine"), callProp("startsWith", "neptune")]);
-exports.isNeptune = isNeptune;
+export { isNeptune };
 
-exports.assignManageMasterUserPassword = pipe([
+export const assignManageMasterUserPassword = pipe([
   tap((params) => {
     assert(true);
   }),
@@ -21,16 +23,16 @@ exports.assignManageMasterUserPassword = pipe([
     ])
   ),
 ]);
-exports.environmentVariables = [
+export const environmentVariables = [
   { path: "MasterUsername", suffix: "MASTER_USERNAME" },
   { path: "MasterUserPassword", suffix: "MASTER_USER_PASSWORD" },
 ];
 
-exports.omitAllocatedStorage = pipe([
+export const omitAllocatedStorage = pipe([
   when(or([isAuroraEngine, isNeptune]), omit(["AllocatedStorage"])),
 ]);
 
-exports.omitDBClusterParameterGroupDefault = pipe([
+export const omitDBClusterParameterGroupDefault = pipe([
   when(
     pipe([
       get("DBClusterParameterGroup", ""),
@@ -40,7 +42,7 @@ exports.omitDBClusterParameterGroupDefault = pipe([
   ),
 ]);
 
-exports.omitUsernamePassword = when(
+export const omitUsernamePassword = when(
   isNeptune,
   omit(["MasterUsername", "MasterUserPassword"])
 );
@@ -49,11 +51,11 @@ exports.omitUsernamePassword = when(
 // When MultiAZ = true, here is the error:
 // AutoMinorVersionUpgrade can only be specified for a Multi-AZ DB cluster. You can use CreateDBInstance to set AutoMinorVersionUpgrade for a DB instance in a different type of DB cluster.
 // For now, omit omitAutoMinorVersionUpgrade
-exports.omitAutoMinorVersionUpgrade = pipe([
+export const omitAutoMinorVersionUpgrade = pipe([
   when(() => true /*not(get("MultiAZ"))*/, omit(["AutoMinorVersionUpgrade"])),
 ]);
 
-exports.Tagger = createTagger({
+export const Tagger = createTagger({
   methodTagResource: "addTagsToResource",
   methodUnTagResource: "removeTagsFromResource",
   ResourceArn: "ResourceName",
@@ -61,7 +63,7 @@ exports.Tagger = createTagger({
   UnTagsKey: "TagKeys",
 });
 
-exports.assignTags = ({ buildArn, endpoint }) =>
+export const assignTags = ({ buildArn, endpoint }) =>
   pipe([
     assign({
       Tags: tryCatch(
@@ -76,12 +78,12 @@ exports.assignTags = ({ buildArn, endpoint }) =>
     }),
   ]);
 
-exports.renameTagList = pipe([
+export const renameTagList = pipe([
   assign({ Tags: get("TagList") }),
   omit(["TagList"]),
 ]);
 
-exports.findDependenciesSecret =
+export const findDependenciesSecret =
   ({ secretField, rdsUsernameField }) =>
   ({ lives, config }) =>
   (live) =>

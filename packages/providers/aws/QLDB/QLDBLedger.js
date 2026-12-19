@@ -1,12 +1,14 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, or } = require("rubico");
-const { defaultsDeep, when, isIn } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, or } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, isIn } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const { Tagger, assignTags } = require("./QLDBCommon");
+import { Tagger, assignTags } from "./QLDBCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -39,7 +41,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QLDB.html
-exports.QLDBLedger = () => ({
+export const QLDBLedger = () => ({
   type: "Ledger",
   package: "qldb",
   client: "QLDB",

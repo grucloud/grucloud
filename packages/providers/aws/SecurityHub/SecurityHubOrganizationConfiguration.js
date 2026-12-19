@@ -1,9 +1,11 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep, keys, isDeepEqual } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, keys, isDeepEqual } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { ignoreErrorCodes } = require("./SecurityHubCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { ignoreErrorCodes } from "./SecurityHubCommon.js";
 
 const configurationDefault = {
   AutoEnable: false,
@@ -27,7 +29,7 @@ const cannotBeDeleted = () =>
 const ignoreErrorMessages = ["is not an administrator for this organization"];
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html
-exports.SecurityHubOrganizationConfiguration = () => ({
+export const SecurityHubOrganizationConfiguration = () => ({
   type: "OrganizationConfiguration",
   package: "securityhub",
   client: "SecurityHub",

@@ -1,12 +1,14 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign } = require("rubico");
-const { defaultsDeep, when } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./ApplicationInsightsCommon");
+import { Tagger, assignTags } from "./ApplicationInsightsCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -52,7 +54,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApplicationInsights.html
-exports.ApplicationInsightsApplication = () => ({
+export const ApplicationInsightsApplication = () => ({
   type: "Application",
   package: "application-insights",
   client: "ApplicationInsights",

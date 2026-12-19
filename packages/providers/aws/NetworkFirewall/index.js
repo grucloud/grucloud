@@ -1,1 +1,1 @@
-module.exports = require("./NetworkFirewallSpec");
+export { default } from "./NetworkFirewallSpec.js";

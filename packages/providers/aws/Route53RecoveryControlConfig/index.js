@@ -1,1 +1,1 @@
-module.exports = require("./Route53RecoveryControlConfigSpec");
+export { default } from "./Route53RecoveryControlConfigSpec.js";

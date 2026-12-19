@@ -1,9 +1,11 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, map, eq, switchCase } = require("rubico");
-const { defaultsDeep, find, unless, isEmpty } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, map, eq, switchCase } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, find, unless, isEmpty } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const pickId = pipe([
   tap(({ profileName, revisionId, statementId }) => {
@@ -22,7 +24,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Signer.html
-exports.SignerSigningProfilePermission = () => ({
+export const SignerSigningProfilePermission = () => ({
   type: "SigningProfilePermission",
   package: "signer",
   client: "Signer",

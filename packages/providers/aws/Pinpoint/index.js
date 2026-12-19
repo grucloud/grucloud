@@ -1,1 +1,1 @@
-module.exports = require("./PinpointSpec");
+export { default } from "./PinpointSpec.js";

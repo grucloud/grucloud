@@ -1,21 +1,14 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  pick,
-  assign,
-  map,
-  flatMap,
-  switchCase,
-} = require("rubico");
-const { defaultsDeep, pluck, when, callProp, values } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, assign, map, flatMap, switchCase } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, pluck, when, callProp, values } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTagsObject } = require("@grucloud/core/Common");
-const { replaceWithName } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import { replaceWithName } from "@grucloud/core/Common.js";
 
-const { Tagger, assignTags } = require("./AppConfigCommon");
+import { Tagger, assignTags } from "./AppConfigCommon.js";
 
 const managedByOther = () =>
   pipe([get("ExtensionIdentifier"), callProp("startsWith", "AWS.")]);
@@ -66,7 +59,7 @@ const assignUri = ({ groupType, providerConfig, lives }) =>
     ]),
   });
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppConfig.html
-exports.AppConfigExtension = () => ({
+export const AppConfigExtension = () => ({
   type: "Extension",
   package: "appconfig",
   client: "AppConfig",

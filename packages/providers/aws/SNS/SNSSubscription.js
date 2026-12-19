@@ -1,27 +1,12 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  pick,
-  assign,
-  eq,
-  fork,
-  switchCase,
-  omit,
-} = require("rubico");
-const {
-  defaultsDeep,
-  callProp,
-  last,
-  when,
-  unless,
-  append,
-  includes,
-} = require("rubico/x");
-const { getByNameCore, omitIfEmpty } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, assign, eq, fork, switchCase, omit } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, callProp, last, when, unless, append, includes } =
+  rubicoX;
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const pickId = pipe([
   pick(["SubscriptionArn"]),
@@ -85,7 +70,7 @@ const dependencyIdSNS =
     ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SNS.html
-exports.SNSSubscription = () => ({
+export const SNSSubscription = () => ({
   type: "Subscription",
   package: "sns",
   client: "SNS",

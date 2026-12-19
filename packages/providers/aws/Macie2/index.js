@@ -1,1 +1,1 @@
-module.exports = require("./Macie2Spec");
+export { default } from "./Macie2Spec.js";

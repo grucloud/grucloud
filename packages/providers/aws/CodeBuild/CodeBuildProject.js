@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, map, tap, get, pick } = require("rubico");
-const { defaultsDeep, when } = require("rubico/x");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, map, tap, get, pick } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when } = rubicoX;
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeBuild.html
-exports.CodeBuildProject = ({}) => ({
+export const CodeBuildProject = ({}) => ({
   type: "Project",
   package: "codebuild",
   client: "CodeBuild",

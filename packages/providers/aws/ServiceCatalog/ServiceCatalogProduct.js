@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, omit, set, assign } = require("rubico");
-const { defaultsDeep, first, find, callProp, when } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, omit, set, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, first, find, callProp, when } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
-const { assignDiffTags } = require("./ServiceCatalogCommon");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
+import { assignDiffTags } from "./ServiceCatalogCommon.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 //
 const productIdToId = ({ ProductId, Id, ...other }) => ({
@@ -78,7 +80,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html
-exports.ServiceCatalogProduct = () => ({
+export const ServiceCatalogProduct = () => ({
   type: "Product",
   package: "service-catalog",
   client: "ServiceCatalog",

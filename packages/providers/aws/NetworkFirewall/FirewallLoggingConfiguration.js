@@ -1,8 +1,10 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, reduce, map, assign } = require("rubico");
-const { defaultsDeep, callProp, pluck } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, reduce, map, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, callProp, pluck } = rubicoX;
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const update =
   ({ endpoint }) =>
@@ -42,7 +44,7 @@ const update =
 const pickId = pipe([pick(["FirewallArn"])]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkLoggingConfiguration.html
-exports.FirewallLoggingConfiguration = ({ compare }) => ({
+export const FirewallLoggingConfiguration = ({ compare }) => ({
   type: "LoggingConfiguration",
   package: "network-firewall",
   client: "NetworkFirewall",

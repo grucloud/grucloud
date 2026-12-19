@@ -1,8 +1,10 @@
-const assert = require("assert");
-const { tap, map, pipe } = require("rubico");
-const { when, callProp } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { tap, map, pipe } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { when, callProp } = rubicoX;
 
-const { AwsProvider } = require("./AwsProvider");
+import { AwsProvider } from "./AwsProvider.js";
 
 const testList = ({ provider, client }) =>
   pipe([
@@ -67,7 +69,7 @@ const testGetByName = ({ client, provider, nameNotFound }) =>
     }),
   ])();
 
-exports.awsResourceTest = ({
+export const awsResourceTest = ({
   groupType,
   config = () => ({
     includeAllResources: true,

@@ -1,1 +1,1 @@
-module.exports = require("./EMRContainersSpec");
+export { default } from "./EMRContainersSpec.js";

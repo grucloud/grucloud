@@ -1,12 +1,14 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep, callProp } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, callProp } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { findNameInTagsOrId } = require("../AwsCommon");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { findNameInTagsOrId } from "../AwsCommon.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { Tagger, buildTagsEcs } = require("./ECSCommon");
+import { Tagger, buildTagsEcs } from "./ECSCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -48,7 +50,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ECS.html
-exports.ECSTask = () => ({
+export const ECSTask = () => ({
   type: "Task",
   package: "ecs",
   client: "ECS",

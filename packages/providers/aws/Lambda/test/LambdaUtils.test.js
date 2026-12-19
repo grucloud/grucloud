@@ -1,15 +1,16 @@
-const assert = require("assert");
-const AdmZip = require("adm-zip");
-const { pipe, tap, eq, get, tryCatch, not } = require("rubico");
-const path = require("path");
+import assert from "node:assert";
+import AdmZip from "adm-zip";
+import rubico from "rubico";
+const { pipe, tap, eq, get, tryCatch, not } = rubico;
+import path from "node:path";
 
-const { createZipBuffer, computeHash256 } = require("../LambdaCommon");
+import { createZipBuffer, computeHash256 } from "../LambdaCommon.js";
 describe("Lambda utils", async function () {
   before(async function () {});
   after(async () => {});
   it("zip", async function () {
     const zip = new AdmZip();
-    zip.addLocalFolder(path.resolve(__dirname, "zipfolder"));
+    zip.addLocalFolder(path.resolve(import.meta.dirname, "zipfolder"));
     const buffer = zip.toBuffer();
     const hash = computeHash256(buffer);
     //assert.equal(hash, "LvqSvA1Te7Mz/Y79IdvnX1HXPXRTLREdfXRlHThYVro=");
@@ -17,7 +18,7 @@ describe("Lambda utils", async function () {
   it("createZipBuffer", () =>
     pipe([
       () => ({
-        localPath: path.resolve(__dirname, "zipfolder"),
+        localPath: path.resolve(import.meta.dirname, "zipfolder"),
       }),
       createZipBuffer,
       computeHash256,

@@ -1,8 +1,10 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
 const pickId = pipe([
   tap(({ TemplateName }) => {
@@ -19,7 +21,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SESV2.html
-exports.SESV2EmailTemplate = () => ({
+export const SESV2EmailTemplate = () => ({
   type: "EmailTemplate",
   package: "sesv2",
   client: "SESv2",

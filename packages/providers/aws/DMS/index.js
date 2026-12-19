@@ -1,1 +1,1 @@
-module.exports = require("./DMSSpec");
+export { default } from "./DMSSpec.js";

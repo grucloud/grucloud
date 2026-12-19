@@ -1,16 +1,18 @@
-const assert = require("assert");
-const { map, pipe, tap, get, pick, assign } = require("rubico");
-const { defaultsDeep, when } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { map, pipe, tap, get, pick, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const {
+import {
   imageDescriptionFromId,
   fetchImageIdFromDescription,
-} = require("../EC2/EC2Common");
+} from "../EC2/EC2Common.js";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const pickId = pipe([
   tap(({ Engine, EngineVersion }) => {
@@ -52,7 +54,7 @@ const findName =
     `${Engine}::${EngineVersion}`;
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html
-exports.RDSDBEngineVersion = () => ({
+export const RDSDBEngineVersion = () => ({
   type: "DBEngineVersion",
   package: "rds",
   client: "RDS",

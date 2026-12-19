@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq } = require("rubico");
-const { defaultsDeep, identity } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, identity } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, managedByOtherAccount } = require("./ACMPCACommon");
+import { Tagger, managedByOtherAccount } from "./ACMPCACommon.js";
 
 const buildArn = () =>
   pipe([
@@ -57,7 +59,7 @@ const findNameFromLive = pipe([
 ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ACMPCA.html
-exports.ACMPCACertificateAuthority = ({ compare }) => ({
+export const ACMPCACertificateAuthority = ({ compare }) => ({
   type: "CertificateAuthority",
   package: "acm-pca",
   client: "ACMPCA",

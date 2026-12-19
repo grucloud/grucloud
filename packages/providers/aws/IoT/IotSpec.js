@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { map, pipe, tap, get, omit } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { map, pipe, tap, get, omit } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { compareAws } = require("../AwsCommon");
-const { createAwsService } = require("../AwsService");
+import { compareAws } from "../AwsCommon.js";
+import { createAwsService } from "../AwsService.js";
 
-const { IotAuthorizer } = require("./IotAuthorizer");
+import { IotAuthorizer } from "./IotAuthorizer.js";
 
 const GROUP = "IoT";
 
@@ -13,7 +15,7 @@ const tagsKey = "tags";
 
 const compare = compareAws({ tagsKey, key: "Key" });
 
-module.exports = pipe([
+export default pipe([
   () => [
     //
     IotAuthorizer({ compare }),

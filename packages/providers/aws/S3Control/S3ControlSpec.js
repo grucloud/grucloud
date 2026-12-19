@@ -1,29 +1,25 @@
-const assert = require("assert");
-const { tap, pipe, map, get } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { tap, pipe, map, get } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { compareAws } = require("../AwsCommon");
+import { compareAws } from "../AwsCommon.js";
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
 const GROUP = "S3Control";
 
 const tagsKey = "Tags";
 const compare = compareAws({ tagsKey, key: "Key" });
 
-const { S3ControlAccessPoint } = require("./S3ControlAccessPoint");
+import { S3ControlAccessPoint } from "./S3ControlAccessPoint.js";
 
-const {
-  S3ControlMultiRegionAccessPoint,
-} = require("./S3ControlMultiRegionAccessPoint");
-const {
-  S3ControlObjectLambdaAccessPoint,
-} = require("./S3ControlObjectLambdaAccessPoint");
-const {
-  S3ControlStorageLensConfiguration,
-} = require("./S3ControlStorageLensConfiguration");
+import { S3ControlMultiRegionAccessPoint } from "./S3ControlMultiRegionAccessPoint.js";
+import { S3ControlObjectLambdaAccessPoint } from "./S3ControlObjectLambdaAccessPoint.js";
+import { S3ControlStorageLensConfiguration } from "./S3ControlStorageLensConfiguration.js";
 
-module.exports = pipe([
+export default pipe([
   () => [
     //
     S3ControlAccessPoint({ compare }),

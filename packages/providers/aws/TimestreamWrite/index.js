@@ -1,1 +1,1 @@
-module.exports = require("./TimestreamWriteSpec");
+export { default } from "./TimestreamWriteSpec.js";

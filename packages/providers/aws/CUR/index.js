@@ -1,1 +1,1 @@
-module.exports = require("./CURSpec");
+export { default } from "./CURSpec.js";

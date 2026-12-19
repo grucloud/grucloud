@@ -1,9 +1,11 @@
-const assert = require("assert");
-const { SSM } = require("@aws-sdk/client-ssm");
-const fs = require("fs").promises;
-const path = require("path");
-const { pipe, tap, map } = require("rubico");
-const { pluck, callProp } = require("rubico/x");
+import assert from "node:assert";
+import { SSM } from "@aws-sdk/client-ssm";
+import fs from "node:fs/promises";
+import path from "node:path";
+import rubico from "rubico";
+const { pipe, tap, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { pluck, callProp } = rubicoX;
 
 const ssm = new SSM({});
 
@@ -63,9 +65,9 @@ const fetchServiceAvailabilityPerRegion = (region) =>
     callProp("sort", (a, b) => a.localeCompare(b)),
   ])();
 
-exports.fetchServiceAvailability = fetchServiceAvailability;
+export { fetchServiceAvailability };
 
-exports.saveFile =
+export const saveFile =
   ({ filename }) =>
   (content) =>
     pipe([
@@ -73,7 +75,7 @@ exports.saveFile =
         assert(content);
         assert(filename);
       }),
-      () => path.resolve(__dirname, filename),
+      () => path.resolve(import.meta.dirname, filename),
       (filenameResolved) =>
         fs.writeFile(filenameResolved, JSON.stringify(content, null, 4)),
     ])();

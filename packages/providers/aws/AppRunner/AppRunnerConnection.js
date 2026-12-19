@@ -1,9 +1,11 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, assign } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { buildTags } = require("../AwsCommon");
-const { Tagger, assignTags } = require("./AppRunnerCommon");
+import { buildTags } from "../AwsCommon.js";
+import { Tagger, assignTags } from "./AppRunnerCommon.js";
 
 const buildArn = () => get("ConnectionArn");
 const pickId = pipe([pick(["ConnectionArn"])]);
@@ -11,7 +13,7 @@ const pickId = pipe([pick(["ConnectionArn"])]);
 const decorate = ({ endpoint }) =>
   pipe([assignTags({ endpoint, buildArn: buildArn() })]);
 
-exports.AppRunnerConnection = ({ compare }) => ({
+export const AppRunnerConnection = ({ compare }) => ({
   type: "Connection",
   package: "apprunner",
   client: "AppRunner",

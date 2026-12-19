@@ -1,49 +1,33 @@
-const assert = require("assert");
-const { tap, pipe, map } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { tap, pipe, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { isOurMinion, compareAws } = require("../AwsCommon");
-const { createAwsService } = require("../AwsService");
+import { isOurMinion, compareAws } from "../AwsCommon.js";
+import { createAwsService } from "../AwsService.js";
 
-const { Route53ResolverConfig } = require("./Route53ResolverConfig");
-const {
-  Route53ResolverDnssecConfig,
-} = require("./Route53ResolverDnssecConfig");
+import { Route53ResolverConfig } from "./Route53ResolverConfig.js";
+import { Route53ResolverDnssecConfig } from "./Route53ResolverDnssecConfig.js";
 
-const { Route53ResolverEndpoint } = require("./Route53ResolverEndpoint");
-const {
-  Route53ResolverFirewallConfig,
-} = require("./Route53ResolverFirewallConfig");
-const {
-  Route53ResolverFirewallDomainList,
-} = require("./Route53ResolverFirewallDomainList");
+import { Route53ResolverEndpoint } from "./Route53ResolverEndpoint.js";
+import { Route53ResolverFirewallConfig } from "./Route53ResolverFirewallConfig.js";
+import { Route53ResolverFirewallDomainList } from "./Route53ResolverFirewallDomainList.js";
 
-const {
-  Route53ResolverFirewallRule,
-} = require("./Route53ResolverFirewallRule");
-const {
-  Route53ResolverFirewallRuleGroup,
-} = require("./Route53ResolverFirewallRuleGroup");
-const {
-  Route53ResolverFirewallRuleGroupAssociation,
-} = require("./Route53ResolverFirewallRuleGroupAssociation");
-const {
-  Route53ResolverQueryLogConfig,
-} = require("./Route53ResolverQueryLogConfig");
-const {
-  Route53ResolverQueryLogConfigAssociation,
-} = require("./Route53ResolverQueryLogConfigAssociation");
+import { Route53ResolverFirewallRule } from "./Route53ResolverFirewallRule.js";
+import { Route53ResolverFirewallRuleGroup } from "./Route53ResolverFirewallRuleGroup.js";
+import { Route53ResolverFirewallRuleGroupAssociation } from "./Route53ResolverFirewallRuleGroupAssociation.js";
+import { Route53ResolverQueryLogConfig } from "./Route53ResolverQueryLogConfig.js";
+import { Route53ResolverQueryLogConfigAssociation } from "./Route53ResolverQueryLogConfigAssociation.js";
 
-const { Route53ResolverRule } = require("./Route53ResolverRule");
-const {
-  Route53ResolverRuleAssociation,
-} = require("./Route53ResolverRuleAssociation");
+import { Route53ResolverRule } from "./Route53ResolverRule.js";
+import { Route53ResolverRuleAssociation } from "./Route53ResolverRuleAssociation.js";
 
 const GROUP = "Route53Resolver";
 
 const compareRoute53Resolver = compareAws({});
 
-module.exports = pipe([
+export default pipe([
   () => [
     Route53ResolverConfig({}),
     Route53ResolverDnssecConfig({}),

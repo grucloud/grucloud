@@ -1,28 +1,20 @@
-const assert = require("assert");
-const {
-  map,
-  pipe,
-  tap,
-  tryCatch,
-  get,
-  eq,
-  omit,
-  pick,
-  assign,
-  any,
-} = require("rubico");
-const { defaultsDeep, size, when, unless, isEmpty } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { map, pipe, tap, tryCatch, get, eq, omit, pick, assign, any } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, size, when, unless, isEmpty } = rubicoX;
 
-const logger = require("@grucloud/core/logger")({ prefix: "ECSCluster" });
-const { getField } = require("@grucloud/core/ProviderCommon");
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "ECSCluster" });
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { throwIfNotAwsError } = require("../AwsCommon");
-const {
+import { throwIfNotAwsError } from "../AwsCommon.js";
+import {
   Tagger,
   buildTagsEcs,
   destroyAutoScalingGroupById,
-} = require("./ECSCommon");
-const { omitIfEmpty } = require("@grucloud/core/Common");
+} from "./ECSCommon.js";
+import { omitIfEmpty } from "@grucloud/core/Common.js";
 
 const buildArn = () =>
   pipe([
@@ -92,7 +84,7 @@ const deregisterContainerInstance =
       throwIfNotAwsError("ClusterNotFoundException")
     )();
 
-exports.ECSCluster = ({ compare }) => ({
+export const ECSCluster = ({ compare }) => ({
   type: "Cluster",
   package: "ecs",
   client: "ECS",

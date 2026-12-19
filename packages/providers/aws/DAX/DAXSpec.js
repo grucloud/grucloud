@@ -1,21 +1,23 @@
-const assert = require("assert");
-const { map, pipe, tap } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { compareAws } = require("../AwsCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { map, pipe, tap } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
+import { compareAws } from "../AwsCommon.js";
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DAX.html
 
-const { DAXCluster } = require("./DAXCluster");
-const { DAXParameterGroup } = require("./DAXParameterGroup");
-const { DAXSubnetGroup } = require("./DAXSubnetGroup");
+import { DAXCluster } from "./DAXCluster.js";
+import { DAXParameterGroup } from "./DAXParameterGroup.js";
+import { DAXSubnetGroup } from "./DAXSubnetGroup.js";
 
 const GROUP = "DAX";
 
 const compare = compareAws({});
 
-module.exports = pipe([
+export default pipe([
   () => [
     //
     DAXCluster({ compare }),

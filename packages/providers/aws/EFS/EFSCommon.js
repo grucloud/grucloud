@@ -1,10 +1,12 @@
-const assert = require("assert");
-const { pipe, tap, get, eq } = require("rubico");
-const { find } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, eq } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { find } = rubicoX;
 
-const { createTagger } = require("../AwsTagger");
+import { createTagger } from "../AwsTagger.js";
 
-exports.Tagger = createTagger({
+export const Tagger = createTagger({
   methodTagResource: "tagResource",
   methodUnTagResource: "untagResource",
   ResourceArn: "ResourceId",
@@ -12,7 +14,7 @@ exports.Tagger = createTagger({
   UnTagsKey: "TagKeys",
 });
 
-exports.dependencyIdFileSystem =
+export const dependencyIdFileSystem =
   ({ lives, config }) =>
   (live) =>
     pipe([
@@ -25,4 +27,4 @@ exports.dependencyIdFileSystem =
       get("id"),
     ])();
 
-exports.ignoreErrorCodes = ["FileSystemNotFound"];
+export const ignoreErrorCodes = ["FileSystemNotFound"];

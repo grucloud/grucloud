@@ -1,13 +1,15 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, pick, omit } = require("rubico");
-const { defaultsDeep, when, isIn } = require("rubico/x");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, eq, pick, omit } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, isIn } = rubicoX;
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const {
+import {
   Tagger,
   buildTagsEcs,
   destroyAutoScalingGroupById,
-} = require("./ECSCommon");
+} from "./ECSCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -55,7 +57,7 @@ const deleteAutoScalingGroup = ({ lives, config }) =>
     ])
   );
 
-exports.ECSCapacityProvider = ({ compare }) => ({
+export const ECSCapacityProvider = ({ compare }) => ({
   type: "CapacityProvider",
   package: "ecs",
   client: "ECS",

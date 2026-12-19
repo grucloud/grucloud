@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep, pluck, first } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, pluck, first } = rubicoX;
 
-const { getByNameCore, omitIfEmpty } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./CodeArtifactCommon");
+import { Tagger, assignTags } from "./CodeArtifactCommon.js";
 
 const toDomain = ({ domainName, name, ...other }) => ({
   domain: domainName,
@@ -66,7 +68,7 @@ const associateExternalConnection =
     ])();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeArtifact.html
-exports.CodeArtifactRepository = () => ({
+export const CodeArtifactRepository = () => ({
   type: "Repository",
   package: "codeartifact",
   client: "Codeartifact",

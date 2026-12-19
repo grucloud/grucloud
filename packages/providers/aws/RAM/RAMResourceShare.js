@@ -1,21 +1,13 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  pick,
-  eq,
-  filter,
-  not,
-  assign,
-  map,
-} = require("rubico");
-const { defaultsDeep, first, pluck, when } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, filter, not, assign, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, first, pluck, when } = rubicoX;
 
-const { replaceWithName, omitIfEmpty } = require("@grucloud/core/Common");
+import { replaceWithName, omitIfEmpty } from "@grucloud/core/Common.js";
 
-const { buildTags } = require("../AwsCommon");
-const { Tagger, managedByOtherAccount } = require("./RAMCommon");
+import { buildTags } from "../AwsCommon.js";
+import { Tagger, managedByOtherAccount } from "./RAMCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -53,7 +45,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RAM.html
-exports.RAMResourceShare = ({}) => ({
+export const RAMResourceShare = ({}) => ({
   type: "ResourceShare",
   package: "ram",
   client: "RAM",

@@ -1,10 +1,12 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { buildTags } = require("../AwsCommon");
-const { tagResource, untagResource } = require("./EC2Common");
+import { buildTags } from "../AwsCommon.js";
+import { tagResource, untagResource } from "./EC2Common.js";
 
 const findId = () =>
   pipe([
@@ -22,7 +24,7 @@ const pickId = pipe([
 ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkPlacementGroup.html
-exports.EC2PlacementGroup = ({ compare }) => ({
+export const EC2PlacementGroup = ({ compare }) => ({
   type: "PlacementGroup",
   package: "ec2",
   client: "EC2",

@@ -1,1 +1,1 @@
-module.exports = require("./CloudWatchLogsSpec");
+export { default } from "./CloudWatchLogsSpec.js";

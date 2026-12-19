@@ -1,18 +1,8 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  pick,
-  eq,
-  assign,
-  map,
-  and,
-  or,
-  not,
-  filter,
-  fork,
-} = require("rubico");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, assign, map, and, or, not, filter, fork } =
+  rubico;
+import rubicoX from "rubico/x/index.js";
 const {
   defaultsDeep,
   isIn,
@@ -23,13 +13,13 @@ const {
   isEmpty,
   unless,
   identity,
-} = require("rubico/x");
+} = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./DeviceFarmCommon");
+import { Tagger, assignTags } from "./DeviceFarmCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -55,7 +45,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DeviceFarm.html
-exports.DeviceFarmProject = () => ({
+export const DeviceFarmProject = () => ({
   type: "Project",
   package: "device-farm",
   client: "DeviceFarm",

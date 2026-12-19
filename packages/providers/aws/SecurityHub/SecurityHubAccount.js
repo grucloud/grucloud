@@ -1,8 +1,10 @@
-const assert = require("assert");
-const { pipe, tap, get, tryCatch, switchCase } = require("rubico");
-const { defaultsDeep, when, isEmpty } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, tryCatch, switchCase } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, isEmpty } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
 const pickId = pipe([() => "default"]);
 
@@ -27,7 +29,7 @@ const isStandardsEnabled = ({ endpoint }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html
-exports.SecurityHubAccount = () => ({
+export const SecurityHubAccount = () => ({
   type: "Account",
   package: "securityhub",
   client: "SecurityHub",

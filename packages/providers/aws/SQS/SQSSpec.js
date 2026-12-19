@@ -1,14 +1,16 @@
-const assert = require("assert");
-const { pipe, map } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { compareAws } = require("../AwsCommon");
-const { createAwsService } = require("../AwsService");
+import { compareAws } from "../AwsCommon.js";
+import { createAwsService } from "../AwsService.js";
 
-const { SQSQueue } = require("./SQSQueue");
-const { SQSQueueRedriveAllowPolicy } = require("./SQSQueueRedriveAllowPolicy");
+import { SQSQueue } from "./SQSQueue.js";
+import { SQSQueueRedriveAllowPolicy } from "./SQSQueueRedriveAllowPolicy.js";
 
-const { SQSQueueRedrivePolicy } = require("./SQSQueueRedrivePolicy");
+import { SQSQueueRedrivePolicy } from "./SQSQueueRedrivePolicy.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SQS.html
 const GROUP = "SQS";
@@ -16,7 +18,7 @@ const tagsKey = "tags";
 
 const compareSQS = compareAws({ tagsKey, key: "Key" });
 
-module.exports = pipe([
+export default pipe([
   () => [
     SQSQueue({}),
     SQSQueueRedriveAllowPolicy({}),

@@ -1,8 +1,10 @@
-const assert = require("assert");
-const { pipe, tap, get, flatMap, map, fork, pick, eq } = require("rubico");
-const { defaultsDeep, find, first, unless, isEmpty } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, flatMap, map, fork, pick, eq } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, find, first, unless, isEmpty } = rubicoX;
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const pickId = pick(["RouteTableId", "GatewayId"]);
 
@@ -12,7 +14,7 @@ const findId = () =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-exports.EC2VpnGatewayRoutePropagation = ({ compare }) => ({
+export const EC2VpnGatewayRoutePropagation = ({ compare }) => ({
   type: "VpnGatewayRoutePropagation",
   package: "ec2",
   client: "EC2",

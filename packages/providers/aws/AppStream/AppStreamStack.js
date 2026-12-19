@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap, get, assign, pick } = require("rubico");
-const { defaultsDeep, first, pluck, when } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, assign, pick } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, first, pluck, when } = rubicoX;
 
-const { getByNameCore, omitIfEmpty } = require("@grucloud/core/Common");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const { Tagger, assignTags } = require("./AppStreamCommon");
+import { Tagger, assignTags } from "./AppStreamCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -63,7 +65,7 @@ const disassociateFleet = ({ endpoint }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html
-exports.AppStreamStack = () => ({
+export const AppStreamStack = () => ({
   type: "Stack",
   package: "appstream",
   client: "AppStream",

@@ -1,4 +1,5 @@
-const assert = require("assert");
+import assert from "node:assert";
+import rubico from "rubico";
 const {
   map,
   pipe,
@@ -14,28 +15,23 @@ const {
   gte,
   any,
   flatMap,
-} = require("rubico");
-const {
-  includes,
-  defaultsDeep,
-  size,
-  isEmpty,
-  last,
-  when,
-} = require("rubico/x");
-const logger = require("@grucloud/core/logger")({ prefix: "IamPolicy" });
-const { tos } = require("@grucloud/core/tos");
-const { buildTags, findNamespaceInTags, isOurMinion } = require("../AwsCommon");
-const { mapPoolSize, getByNameCore } = require("@grucloud/core/Common");
+} = rubico;
+import rubicoX from "rubico/x/index.js";
+const { includes, defaultsDeep, size, isEmpty, last, when } = rubicoX;
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "IamPolicy" });
+import { tos } from "@grucloud/core/tos.js";
+import { buildTags, findNamespaceInTags, isOurMinion } from "../AwsCommon.js";
+import { mapPoolSize, getByNameCore } from "@grucloud/core/Common.js";
 
-const { AwsClient } = require("../AwsClient");
-const {
+import { AwsClient } from "../AwsClient.js";
+import {
   createIAM,
   tagResourceIam,
   untagResourceIam,
   createFetchPolicyDocument,
   ignoreErrorCodes,
-} = require("./IAMCommon");
+} from "./IAMCommon.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#tagPolicy-property
 const tagResource = tagResourceIam({
@@ -55,7 +51,7 @@ const pickId = pipe([({ Arn }) => ({ PolicyArn: Arn })]);
 const findId = () => get("Arn");
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html
-exports.IAMPolicy = ({ spec, config }) => {
+export const IAMPolicy = ({ spec, config }) => {
   const iam = createIAM(config);
   const client = AwsClient({ spec, config })(iam);
   const fetchPolicyDocument = createFetchPolicyDocument({ iam });
@@ -371,7 +367,7 @@ exports.IAMPolicy = ({ spec, config }) => {
   };
 };
 
-exports.isOurMinionIamPolicy = (item) =>
+export const isOurMinionIamPolicy = (item) =>
   pipe([
     () => item,
     tap(({ live }) => {

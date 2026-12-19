@@ -1,18 +1,20 @@
-const assert = require("assert");
-const { map, pipe, tap } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { map, pipe, tap } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
-const { isOurMinion, compareAws } = require("../AwsCommon");
-const { StepFunctionsActivity } = require("./StepFunctionsActivity");
-const { StepFunctionsStateMachine } = require("./StepFunctionsStateMachine");
+import { isOurMinion, compareAws } from "../AwsCommon.js";
+import { StepFunctionsActivity } from "./StepFunctionsActivity.js";
+import { StepFunctionsStateMachine } from "./StepFunctionsStateMachine.js";
 
 const GROUP = "StepFunctions";
 const tagsKey = "tags";
 const compare = compareAws({ tagsKey, key: "key" });
 
-module.exports = pipe([
+export default pipe([
   () => [
     //
     StepFunctionsActivity({}),

@@ -1,13 +1,15 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, assign, switchCase } = require("rubico");
-const { defaultsDeep, when, identity } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, assign, switchCase } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, identity } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./DataSyncCommon");
-const { omitIfEmpty } = require("@grucloud/core/Common");
+import { Tagger, assignTags } from "./DataSyncCommon.js";
+import { omitIfEmpty } from "@grucloud/core/Common.js";
 
 const buildArn = () =>
   pipe([
@@ -80,7 +82,7 @@ const findDestination = ({
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DataSync.html
-exports.DataSyncTask = () => ({
+export const DataSyncTask = () => ({
   type: "Task",
   package: "datasync",
   client: "DataSync",

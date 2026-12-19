@@ -1,32 +1,26 @@
-const assert = require("assert");
-const { pipe, map, tap } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { createAwsService } = require("../AwsService");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, map, tap } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
+import { createAwsService } from "../AwsService.js";
 
-const { compareAws } = require("../AwsCommon");
+import { compareAws } from "../AwsCommon.js";
 
-const {
-  NetworkManagerGlobalNetwork,
-} = require("./NetworkManagerGlobalNetwork");
-const { NetworkManagerCoreNetwork } = require("./NetworkManagerCoreNetwork");
-const {
-  NetworkManagerTransitGatewayRegistration,
-} = require("./NetworkManagerTransitGatewayRegistration");
-const { NetworkManagerSite } = require("./NetworkManagerSite");
-const {
-  NetworkManagerSiteToSiteVpnAttachment,
-} = require("./NetworkManagerSiteToSiteVpnAttachment");
+import { NetworkManagerGlobalNetwork } from "./NetworkManagerGlobalNetwork.js";
+import { NetworkManagerCoreNetwork } from "./NetworkManagerCoreNetwork.js";
+import { NetworkManagerTransitGatewayRegistration } from "./NetworkManagerTransitGatewayRegistration.js";
+import { NetworkManagerSite } from "./NetworkManagerSite.js";
+import { NetworkManagerSiteToSiteVpnAttachment } from "./NetworkManagerSiteToSiteVpnAttachment.js";
 
-const { NetworkManagerDevice } = require("./NetworkManagerDevice");
-const { NetworkManagerLink } = require("./NetworkManagerLink");
-const {
-  NetworkManagerVpcAttachment,
-} = require("./NetworkManagerVpcAttachment");
+import { NetworkManagerDevice } from "./NetworkManagerDevice.js";
+import { NetworkManagerLink } from "./NetworkManagerLink.js";
+import { NetworkManagerVpcAttachment } from "./NetworkManagerVpcAttachment.js";
 
 const GROUP = "NetworkManager";
 const compareNetworkManager = compareAws({});
 
-module.exports = pipe([
+export default pipe([
   () => [
     NetworkManagerCoreNetwork({}),
     NetworkManagerDevice({}),

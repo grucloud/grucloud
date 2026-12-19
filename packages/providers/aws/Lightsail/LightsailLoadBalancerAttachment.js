@@ -1,6 +1,8 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, map, flatMap, eq } = require("rubico");
-const { defaultsDeep, find } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, map, flatMap, eq } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, find } = rubicoX;
 
 const findName = () =>
   pipe([
@@ -20,7 +22,7 @@ const pickId = pipe([
 ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html
-exports.LightsailLoadBalancerAttachment = ({ compare }) => ({
+export const LightsailLoadBalancerAttachment = ({ compare }) => ({
   type: "LoadBalancerAttachment",
   package: "lightsail",
   client: "Lightsail",

@@ -1,6 +1,8 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, switchCase } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, switchCase } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
 const findName = () => pipe([get("loadBalancerName")]);
 
@@ -30,7 +32,7 @@ const decorate = ({ endpoint, live }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html
-exports.LightsailLoadBalancerCertificateAttachment = ({ compare }) => ({
+export const LightsailLoadBalancerCertificateAttachment = ({ compare }) => ({
   type: "LoadBalancerCertificateAttachment",
   package: "lightsail",
   client: "Lightsail",

@@ -1,28 +1,13 @@
-const assert = require("assert");
-const {
-  pipe,
-  assign,
-  tap,
-  get,
-  pick,
-  omit,
-  switchCase,
-  not,
-  and,
-  lte,
-} = require("rubico");
-const {
-  defaultsDeep,
-  when,
-  isEmpty,
-  unless,
-  first,
-  size,
-} = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, assign, tap, get, pick, omit, switchCase, not, and, lte } =
+  rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, isEmpty, unless, first, size } = rubicoX;
 
-const { buildTags, replaceRegionAll } = require("../AwsCommon");
-const { Tagger } = require("./CloudTrailCommon");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { buildTags, replaceRegionAll } from "../AwsCommon.js";
+import { Tagger } from "./CloudTrailCommon.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const SELECTORS = ["EventSelectors", "AdvancedEventSelectors"];
 
@@ -71,7 +56,7 @@ const decorate =
     ])();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudTrail.html
-exports.CloudTrail = ({ compare }) => ({
+export const CloudTrail = ({ compare }) => ({
   type: "Trail",
   package: "cloudtrail",
   client: "CloudTrail",

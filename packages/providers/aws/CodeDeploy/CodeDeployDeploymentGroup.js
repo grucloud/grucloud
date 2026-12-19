@@ -1,13 +1,15 @@
-const assert = require("assert");
-const { pipe, map, tap, get, pick, assign, flatMap } = require("rubico");
-const { defaultsDeep, when, callProp } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { omitIfEmpty } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
-const { replaceWithName } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, map, tap, get, pick, assign, flatMap } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, callProp } = rubicoX;
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { omitIfEmpty } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
+import { replaceWithName } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./CodeDeployCommon");
+import { Tagger } from "./CodeDeployCommon.js";
 
 const pickId = pipe([
   tap(({ applicationName, deploymentGroupName }) => {
@@ -56,7 +58,7 @@ const assignTags = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeDeploy.html
-exports.CodeDeployDeploymentGroup = ({ compare }) => ({
+export const CodeDeployDeploymentGroup = ({ compare }) => ({
   type: "DeploymentGroup",
   package: "codedeploy",
   client: "CodeDeploy",

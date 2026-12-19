@@ -1,10 +1,12 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign } = require("rubico");
-const { defaultsDeep, identity } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, identity } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTagsObject } = require("@grucloud/core/Common");
-const { ignoreErrorCodes, Tagger } = require("./APIGatewayCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import { ignoreErrorCodes, Tagger } from "./APIGatewayCommon.js";
 
 const findName = () =>
   pipe([
@@ -59,7 +61,7 @@ const decorate = ({ config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/APIGateway.html
-exports.APIGatewayClientCertificate = ({}) => ({
+export const APIGatewayClientCertificate = ({}) => ({
   type: "ClientCertificate",
   package: "api-gateway",
   client: "APIGateway",

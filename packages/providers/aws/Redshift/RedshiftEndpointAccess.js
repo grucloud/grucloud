@@ -1,8 +1,10 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, map } = require("rubico");
-const { defaultsDeep, pluck, when, identity } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, pluck, when, identity } = rubicoX;
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const pickId = pipe([
   tap(({ EndpointName }) => {
@@ -23,7 +25,7 @@ const decorate = ({ endpoint }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Redshift.html
-exports.RedshiftEndpointAccess = () => ({
+export const RedshiftEndpointAccess = () => ({
   type: "EndpointAccess",
   package: "redshift",
   client: "Redshift",

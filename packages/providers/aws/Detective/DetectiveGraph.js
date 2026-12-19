@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq } = require("rubico");
-const { defaultsDeep, find, identity, unless, isEmpty } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, find, identity, unless, isEmpty } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const { Tagger, assignTags } = require("./DetectiveCommon");
+import { Tagger, assignTags } from "./DetectiveCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -33,7 +35,7 @@ const decorate = ({ endpoint, config }) =>
 const toGraphArn = ({ Arn, ...other }) => ({ GraphArn: Arn, ...other });
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Detective.html
-exports.DetectiveGraph = () => ({
+export const DetectiveGraph = () => ({
   type: "Graph",
   package: "detective",
   client: "Detective",

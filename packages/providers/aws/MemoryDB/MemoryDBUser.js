@@ -1,10 +1,12 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, omit, not } = require("rubico");
-const { defaultsDeep, when } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, eq, omit, not } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when } = rubicoX;
 
-const { buildTags } = require("../AwsCommon");
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./MemoryDBCommon");
+import { Tagger, assignTags } from "./MemoryDBCommon.js";
 
 const pickId = pipe([({ Name }) => ({ UserName: Name })]);
 
@@ -24,7 +26,7 @@ const decorate = ({ endpoint, config }) =>
     assignTags({ buildArn: buildArn(config), endpoint }),
   ]);
 
-exports.MemoryDBUser = ({ compare }) => ({
+export const MemoryDBUser = ({ compare }) => ({
   type: "User",
   package: "memorydb",
   client: "MemoryDB",

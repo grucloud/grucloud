@@ -1,13 +1,15 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, map, eq } = require("rubico");
-const { defaultsDeep, identity, when } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, assign, map, eq } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, identity, when } = rubicoX;
 
-const { replaceWithName } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import { replaceWithName } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./CostExplorerCommon");
+import { Tagger, assignTags } from "./CostExplorerCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -27,7 +29,7 @@ const pickId = pipe([
 const decorate = ({ endpoint }) => pipe([assignTags({ buildArn, endpoint })]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CostExplorer.html
-exports.CostExplorerAnomalySubscription = () => ({
+export const CostExplorerAnomalySubscription = () => ({
   type: "AnomalySubscription",
   package: "cost-explorer",
   client: "CostExplorer",

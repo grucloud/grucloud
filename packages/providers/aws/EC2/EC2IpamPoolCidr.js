@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq } = require("rubico");
-const { defaultsDeep, first, unless } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { retryCall } = require("@grucloud/core/Retry");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, first, unless } = rubicoX;
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { retryCall } from "@grucloud/core/Retry.js";
 
-const { findNameInTagsOrId, isAwsError } = require("../AwsCommon");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { findNameInTagsOrId, isAwsError } from "../AwsCommon.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const pickId = pipe([pick(["IpamPoolId", "Cidr"])]);
 
@@ -20,7 +22,7 @@ const findId = () =>
 const isDeprovisioned = eq(get("State"), "deprovisioned");
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-exports.EC2IpamPoolCidr = ({ compare }) => ({
+export const EC2IpamPoolCidr = ({ compare }) => ({
   type: "IpamPoolCidr",
   package: "ec2",
   client: "EC2",

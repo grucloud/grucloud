@@ -1,1 +1,1 @@
-module.exports = require("./DAXSpec");
+export { default } from "./DAXSpec.js";

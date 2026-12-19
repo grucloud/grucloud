@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap, get, not, omit } = require("rubico");
-const { defaultsDeep, isEmpty, when } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, not, omit } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, isEmpty, when } = rubicoX;
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { diffToPatch } = require("./APIGatewayCommon");
-const { differenceObject } = require("@grucloud/core/Common");
+import { diffToPatch } from "./APIGatewayCommon.js";
+import { differenceObject } from "@grucloud/core/Common.js";
 
 const findName = () => () => "default";
 const findId = findName;
@@ -28,7 +30,7 @@ const cannotBeDeleted = () =>
     isEmpty,
   ]);
 
-exports.Account = ({}) => ({
+export const Account = ({}) => ({
   type: "Account",
   package: "api-gateway",
   client: "APIGateway",

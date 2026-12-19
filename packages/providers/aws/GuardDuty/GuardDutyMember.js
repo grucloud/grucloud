@@ -1,11 +1,12 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, pick, assign } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, eq, pick, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { ignoreErrorCodes } = require("./GuardDutyCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
 const pickId = pipe([
   tap(({ AccountId, DetectorId }) => {
@@ -30,7 +31,7 @@ const ignoreErrorMessages = [
 ];
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html
-exports.GuardDutyMember = () => ({
+export const GuardDutyMember = () => ({
   type: "Member",
   package: "guardduty",
   client: "GuardDuty",
@@ -98,7 +99,6 @@ exports.GuardDutyMember = () => ({
         ]),
     },
   },
-  ignoreErrorCodes,
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html#getMembers-property
   getById: {
     method: "getMembers",

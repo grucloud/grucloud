@@ -1,1 +1,1 @@
-module.exports = require("./DetectiveSpec");
+export { default } from "./DetectiveSpec.js";

@@ -1,18 +1,8 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  pick,
-  eq,
-  assign,
-  map,
-  and,
-  or,
-  not,
-  filter,
-  fork,
-} = require("rubico");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, assign, map, and, or, not, filter, fork } =
+  rubico;
+import rubicoX from "rubico/x/index.js";
 const {
   defaultsDeep,
   first,
@@ -22,15 +12,15 @@ const {
   isEmpty,
   unless,
   identity,
-} = require("rubico/x");
+} = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTagsObject } = require("@grucloud/core/Common");
-const { replaceWithName } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import { replaceWithName } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./CognitoIdentityCommon");
-const { replaceAccountAndRegion } = require("../AwsCommon");
+import { Tagger } from "./CognitoIdentityCommon.js";
+import { replaceAccountAndRegion } from "../AwsCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -73,7 +63,7 @@ const decorate = ({ endpoint, config }) =>
   pipe([liveToTags, assignArn({ config })]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CognitoIdentity.html
-exports.CognitoIdentityIdentityPool = ({ compare }) => ({
+export const CognitoIdentityIdentityPool = ({ compare }) => ({
   type: "IdentityPool",
   package: "cognito-identity",
   client: "CognitoIdentity",

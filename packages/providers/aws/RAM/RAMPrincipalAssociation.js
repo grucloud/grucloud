@@ -1,15 +1,7 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  assign,
-  eq,
-  filter,
-  not,
-  switchCase,
-  omit,
-} = require("rubico");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, assign, eq, filter, not, switchCase, omit } = rubico;
+import rubicoX from "rubico/x/index.js";
 const {
   defaultsDeep,
   first,
@@ -20,10 +12,10 @@ const {
   keys,
   callProp,
   values,
-} = require("rubico/x");
-const { getField } = require("@grucloud/core/ProviderCommon");
+} = rubicoX;
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { assignValueFromConfig } = require("../AwsCommon");
+import { assignValueFromConfig } from "../AwsCommon.js";
 
 const findAssociatedEntity =
   ({ type, group }) =>
@@ -81,10 +73,10 @@ const PrincipalAssociationDependencies = {
   },
 };
 
-exports.PrincipalAssociationDependencies = PrincipalAssociationDependencies;
+export { PrincipalAssociationDependencies };
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RAM.html
-exports.RAMPrincipalAssociation = ({}) => ({
+export const RAMPrincipalAssociation = ({}) => ({
   type: "PrincipalAssociation",
   package: "ram",
   client: "RAM",

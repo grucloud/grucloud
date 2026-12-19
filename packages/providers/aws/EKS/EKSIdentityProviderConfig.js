@@ -1,13 +1,15 @@
-const assert = require("assert");
-const { pipe, tap, get, assign } = require("rubico");
-const { defaultsDeep, isIn } = require("rubico/x");
-const { v4: uuidv4 } = require("uuid");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, isIn } = rubicoX;
+import { v4 as uuidv4 } from "uuid";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTagsObject } = require("@grucloud/core/Common");
-const { replaceWithName } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import { replaceWithName } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./EKSCommon");
+import { Tagger } from "./EKSCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -46,7 +48,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EKS.html
-exports.EKSIdentityProviderConfig = () => ({
+export const EKSIdentityProviderConfig = () => ({
   type: "IdentityProviderConfig",
   package: "eks",
   client: "EKS",

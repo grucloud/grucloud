@@ -1,1 +1,1 @@
-module.exports = require("./AmpSpec");
+export { default } from "./AmpSpec.js";

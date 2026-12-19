@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, map, assign } = require("rubico");
-const { defaultsDeep, find, pluck, unless, isEmpty } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, map, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, find, pluck, unless, isEmpty } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { updateResourceObject } = require("@grucloud/core/updateResourceObject");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { updateResourceObject } from "@grucloud/core/updateResourceObject.js";
 
-const { getNewCallerReference } = require("../AwsCommon");
+import { getNewCallerReference } from "../AwsCommon.js";
 
 const pickId = pipe([
   tap(({ Id }) => {
@@ -72,7 +74,7 @@ const deleteCidr = ({ endpoint, live }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html
-exports.Route53CidrCollection = () => ({
+export const Route53CidrCollection = () => ({
   type: "CidrCollection",
   package: "route-53",
   client: "Route53",

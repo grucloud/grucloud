@@ -1,13 +1,15 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, tryCatch, or } = require("rubico");
-const { defaultsDeep, when, unless, isEmpty } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, assign, tryCatch, or } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, unless, isEmpty } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const {
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import {
   assignPolicyAccountAndRegion,
   sortStatements,
-} = require("../IAM/IAMCommon");
+} from "../IAM/IAMCommon.js";
 
 const toAccountId = ({ BucketAccountId, ...other }) => ({
   AccountId: BucketAccountId,
@@ -53,7 +55,7 @@ const deleteAccessPointPolicy = ({ endpoint }) =>
   pipe([pickId, endpoint().deleteAccessPointPolicy]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3Control.html
-exports.S3ControlAccessPoint = () => ({
+export const S3ControlAccessPoint = () => ({
   type: "AccessPoint",
   package: "s3-control",
   client: "S3Control",

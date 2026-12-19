@@ -1,12 +1,14 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq } = require("rubico");
-const { defaultsDeep, find, append } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, find, append } = rubicoX;
 
-const { getByNameCore, omitIfEmpty } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { findDependenciesGraphqlId } = require("./AppSyncCommon");
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { findDependenciesGraphqlId } from "./AppSyncCommon.js";
 
-const { Tagger } = require("./AppSyncCommon");
+import { Tagger } from "./AppSyncCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -41,7 +43,7 @@ const decorate = ({ endpoint, config, live }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppSync.html
-exports.AppSyncFunction = ({ compare }) => ({
+export const AppSyncFunction = ({ compare }) => ({
   type: "Function",
   package: "appsync",
   client: "AppSync",

@@ -1,15 +1,17 @@
-const assert = require("assert");
-const { map, pipe, tap } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { map, pipe, tap } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { createAwsService } = require("../AwsService");
-const { compareAws, isOurMinionObject } = require("../AwsCommon");
+import { createAwsService } from "../AwsService.js";
+import { compareAws, isOurMinionObject } from "../AwsCommon.js";
 
-const { AppSyncFunction } = require("./AppSyncFunction");
+import { AppSyncFunction } from "./AppSyncFunction.js";
 
-const { AppSyncGraphqlApi } = require("./AppSyncGraphqlApi");
-const { AppSyncDataSource } = require("./AppSyncDataSource");
-const { AppSyncResolver } = require("./AppSyncResolver");
+import { AppSyncGraphqlApi } from "./AppSyncGraphqlApi.js";
+import { AppSyncDataSource } from "./AppSyncDataSource.js";
+import { AppSyncResolver } from "./AppSyncResolver.js";
 
 const GROUP = "AppSync";
 const tagsKey = "tags";
@@ -19,7 +21,7 @@ const compare = compareAws({ tagsKey });
 const isOurMinion = ({ live, config }) =>
   isOurMinionObject({ tags: live.tags, config });
 
-module.exports = pipe([
+export default pipe([
   () => [
     createAwsService(AppSyncDataSource({ compare })),
     createAwsService(AppSyncFunction({})),

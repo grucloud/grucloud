@@ -1,13 +1,15 @@
-const assert = require("assert");
-const { pipe, tap, get, switchCase, eq } = require("rubico");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, switchCase, eq } = rubico;
 
-const logger = require("@grucloud/core/logger")({ prefix: "EKSCluster" });
-const { retryCall } = require("@grucloud/core/Retry");
-const { shellRun } = require("@grucloud/core/utils/shellRun");
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "EKSCluster" });
+import { retryCall } from "@grucloud/core/Retry.js";
+import { shellRun } from "@grucloud/core/utils/shellRun.js";
 
-const { createTagger } = require("../AwsTagger");
+import { createTagger } from "../AwsTagger.js";
 
-exports.Tagger = createTagger({
+export const Tagger = createTagger({
   methodTagResource: "tagResource",
   methodUnTagResource: "untagResource",
   ResourceArn: "resourceArn",
@@ -15,7 +17,7 @@ exports.Tagger = createTagger({
   UnTagsKey: "tagKeys",
 });
 
-exports.waitForUpdate =
+export const waitForUpdate =
   ({ endpoint }) =>
   (params) =>
     pipe([
@@ -57,7 +59,7 @@ exports.waitForUpdate =
         }),
     ])();
 
-exports.kubeConfigUpdate = ({ name, config }) =>
+export const kubeConfigUpdate = ({ name, config }) =>
   pipe([
     tap(() => {
       assert(name);
@@ -74,7 +76,7 @@ exports.kubeConfigUpdate = ({ name, config }) =>
     ),
   ])();
 
-exports.kubeConfigRemove =
+export const kubeConfigRemove =
   ({ endpoint }) =>
   ({ arn }) =>
     pipe([

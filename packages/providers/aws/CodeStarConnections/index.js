@@ -1,1 +1,1 @@
-module.exports = require("./CodeStarConnectionSpec");
+export { default } from "./CodeStarConnectionSpec.js";

@@ -1,19 +1,12 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  pick,
-  eq,
-  tryCatch,
-  map,
-  switchCase,
-} = require("rubico");
-const { defaultsDeep, find, isDeepEqual } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, tryCatch, map, switchCase } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, find, isDeepEqual } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { isAwsError } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { isAwsError } from "../AwsCommon.js";
 
 const pickId = pipe([
   tap(({ DistributionId }) => {
@@ -46,7 +39,7 @@ const isDisabled = pipe([
 const managedByOther = () => isDisabled;
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFront.html
-exports.CloudFrontMonitoringSubscription = () => ({
+export const CloudFrontMonitoringSubscription = () => ({
   type: "MonitoringSubscription",
   package: "cloudfront",
   client: "CloudFront",

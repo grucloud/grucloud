@@ -1,12 +1,14 @@
-const assert = require("assert");
-const { pipe, tap, get, map, assign } = require("rubico");
-const { defaultsDeep, pluck } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, map, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, pluck } = rubicoX;
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { buildTags } = require("../AwsCommon");
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./MemoryDBCommon");
+import { Tagger, assignTags } from "./MemoryDBCommon.js";
 
 const pickId = pipe([
   tap(({ Name }) => {
@@ -31,7 +33,7 @@ const decorate = ({ endpoint, config }) =>
     assignTags({ buildArn: buildArn(config), endpoint }),
   ]);
 
-exports.MemoryDBSubnetGroup = ({}) => ({
+export const MemoryDBSubnetGroup = ({}) => ({
   type: "SubnetGroup",
   package: "memorydb",
   client: "MemoryDB",

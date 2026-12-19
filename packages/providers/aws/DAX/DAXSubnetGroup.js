@@ -1,9 +1,11 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, assign, omit, map } = require("rubico");
-const { defaultsDeep, pluck } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, assign, omit, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, pluck } = rubicoX;
 
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
 
 const pickId = pipe([
   tap(({ SubnetGroupName }) => {
@@ -22,7 +24,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DAX.html
-exports.DAXSubnetGroup = ({ compare }) => ({
+export const DAXSubnetGroup = ({ compare }) => ({
   type: "SubnetGroup",
   package: "dax",
   client: "DAX",

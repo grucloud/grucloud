@@ -1,15 +1,10 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, fork, map, omit, tryCatch } = require("rubico");
-const {
-  defaultsDeep,
-  callProp,
-  keys,
-  unless,
-  isEmpty,
-  filterOut,
-} = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, fork, map, omit, tryCatch } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, callProp, keys, unless, isEmpty, filterOut } = rubicoX;
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const pickId = pipe([
   tap(({ Key, TableName }) => {
@@ -40,7 +35,7 @@ const filterPayload = ({ TableName, Key, Attributes }) =>
   ])();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DynamoDB.html
-exports.DynamoDBTableItem = () => ({
+export const DynamoDBTableItem = () => ({
   type: "TableItem",
   package: "dynamodb",
   client: "DynamoDB",

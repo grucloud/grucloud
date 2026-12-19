@@ -1,5 +1,7 @@
-const assert = require("assert");
-const { map, pipe, tap, get, any, assign, eq, omit } = require("rubico");
+import assert from "node:assert";
+import rubico from "rubico";
+const { map, pipe, tap, get, any, assign, eq, omit } = rubico;
+import rubicoX from "rubico/x/index.js";
 const {
   defaultsDeep,
   pluck,
@@ -11,16 +13,16 @@ const {
   groupBy,
   first,
   values,
-} = require("rubico/x");
+} = rubicoX;
 
-const { omitIfEmpty, replaceWithName } = require("@grucloud/core/Common");
-const {
+import { omitIfEmpty, replaceWithName } from "@grucloud/core/Common.js";
+import {
   replaceRegion,
   replaceAccountAndRegion,
   replaceEnv,
-} = require("../AwsCommon");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { Tagger, buildTagsEcs } = require("./ECSCommon");
+} from "../AwsCommon.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { Tagger, buildTagsEcs } from "./ECSCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -106,7 +108,7 @@ const findDependenciesInEnvironment =
       ),
     ])();
 
-exports.ECSTaskDefinition = ({ compare }) => ({
+export const ECSTaskDefinition = ({ compare }) => ({
   type: "TaskDefinition",
   package: "ecs",
   client: "ECS",

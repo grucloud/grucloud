@@ -1,12 +1,14 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, map, and, filter } = require("rubico");
-const { defaultsDeep, callProp, unless, isEmpty } = require("rubico/x");
-const { updateResourceArray } = require("@grucloud/core/updateResourceArray");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, assign, map, and, filter } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, callProp, unless, isEmpty } = rubicoX;
+import { updateResourceArray } from "@grucloud/core/updateResourceArray.js";
 
-const { getByNameCore, omitIfEmpty } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./RDSCommon");
+import { Tagger, assignTags } from "./RDSCommon.js";
 
 const isDefaultParameterGroup = pipe([
   get("OptionGroupName"),
@@ -81,7 +83,7 @@ const modifyOptionGroupRemove = ({ endpoint, live }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html
-exports.RDSOptionGroup = () => ({
+export const RDSOptionGroup = () => ({
   type: "OptionGroup",
   package: "rds",
   client: "RDS",

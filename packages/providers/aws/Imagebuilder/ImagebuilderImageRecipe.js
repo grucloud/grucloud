@@ -1,13 +1,15 @@
-const assert = require("assert");
-const { pipe, tap, get, assign, map, tryCatch, not, or } = require("rubico");
-const { defaultsDeep, pluck, isEmpty } = require("rubico/x");
-const { v4: uuidv4 } = require("uuid");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, assign, map, tryCatch, not, or } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, pluck, isEmpty } = rubicoX;
+import { v4 as uuidv4 } from "uuid";
 
-const { getByNameCore, omitIfEmpty } = require("@grucloud/core/Common");
-const { buildTagsObject } = require("@grucloud/core/Common");
-const { replaceWithName } = require("@grucloud/core/Common");
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import { replaceWithName } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./ImagebuilderCommon");
+import { Tagger } from "./ImagebuilderCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -59,7 +61,7 @@ const decorate =
     ])();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Imagebuilder.html
-exports.ImagebuilderImageRecipe = () => ({
+export const ImagebuilderImageRecipe = () => ({
   type: "ImageRecipe",
   package: "imagebuilder",
   client: "Imagebuilder",

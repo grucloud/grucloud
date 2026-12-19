@@ -1,12 +1,14 @@
-const assert = require("assert");
-const { map, pipe, tap, get, pick, assign, tryCatch } = require("rubico");
-const { defaultsDeep, when, pluck } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { map, pipe, tap, get, pick, assign, tryCatch } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, pluck } = rubicoX;
 
-const { buildTags } = require("../AwsCommon");
-const { replaceWithName } = require("@grucloud/core/Common");
+import { buildTags } from "../AwsCommon.js";
+import { replaceWithName } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./RDSCommon");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { Tagger } from "./RDSCommon.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 const pickId = pick(["DBProxyName"]);
 
 const buildArn = () =>
@@ -36,7 +38,7 @@ const decorate = ({ endpoint }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html
-exports.RDSDBProxy = () => ({
+export const RDSDBProxy = () => ({
   type: "DBProxy",
   package: "rds",
   client: "RDS",

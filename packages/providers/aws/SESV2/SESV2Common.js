@@ -1,7 +1,8 @@
-const { createTagger } = require("../AwsTagger");
-const { pipe, tap, assign, get, tryCatch } = require("rubico");
+import { createTagger } from "../AwsTagger.js";
+import rubico from "rubico";
+const { pipe, tap, assign, get, tryCatch } = rubico;
 
-exports.Tagger = createTagger({
+export const Tagger = createTagger({
   methodTagResource: "tagResource",
   methodUnTagResource: "untagResource",
   ResourceArn: "ResourceArn",
@@ -9,7 +10,7 @@ exports.Tagger = createTagger({
   UnTagsKey: "TagKeys",
 });
 
-exports.assignTags = ({ buildArn, endpoint }) =>
+export const assignTags = ({ buildArn, endpoint }) =>
   pipe([
     assign({
       Tags: tryCatch(

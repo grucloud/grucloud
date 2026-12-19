@@ -1,10 +1,11 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq } = require("rubico");
-const { defaultsDeep, isEmpty, unless, find } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, isEmpty, unless, find } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { ignoreErrorCodes } = require("./GuardDutyCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const ignoreErrorMessages = [
   "The request failed because a delegated administrator account has not been enabled",
@@ -28,7 +29,7 @@ const decorate = ({ endpoint }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html
-exports.GuardDutyOrganizationAdminAccount = () => ({
+export const GuardDutyOrganizationAdminAccount = () => ({
   type: "OrganizationAdminAccount",
   package: "guardduty",
   client: "GuardDuty",
@@ -74,7 +75,6 @@ exports.GuardDutyOrganizationAdminAccount = () => ({
       dependencyId: ({ lives, config }) => pipe([get("AdminAccountId")]),
     },
   },
-  ignoreErrorCodes,
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html#listOrganizationAdminAccounts-property
   getById: {
     method: "listOrganizationAdminAccounts",

@@ -1,4 +1,5 @@
-const assert = require("assert");
+import assert from "node:assert";
+import rubico from "rubico";
 const {
   pipe,
   tap,
@@ -14,21 +15,14 @@ const {
   any,
   or,
   omit,
-} = require("rubico");
-const Axios = require("axios");
-const {
-  pluck,
-  when,
-  callProp,
-  isEmpty,
-  isString,
-  isObject,
-  unless,
-} = require("rubico/x");
+} = rubico;
+import Axios from "axios";
+import rubicoX from "rubico/x/index.js";
+const { pluck, when, callProp, isEmpty, isString, isObject, unless } = rubicoX;
 
-const path = require("path");
-const Fs = require("fs");
-const fs = require("fs").promises;
+import path from "node:path";
+import Fs from "node:fs";
+import fs from "node:fs/promises";
 
 const ignoreResourceWithTags = [
   /*"aws:cloudformation", "aws-cdk"*/
@@ -36,15 +30,15 @@ const ignoreResourceWithTags = [
 
 const ignoredTags = [];
 
-const { removeOurTags, omitIfEmpty } = require("@grucloud/core/Common");
+import { removeOurTags, omitIfEmpty } from "@grucloud/core/Common.js";
 
-const {
+import {
   generatorMain,
   readModel,
   readMapping,
   createWritersSpec,
-} = require("@grucloud/core/generatorUtils");
-const { configTpl } = require("./configTpl");
+} from "@grucloud/core/generatorUtils.js";
+import { configTpl } from "./configTpl.js";
 
 const bucketFileNameFromLive = ({ live, commandOptions }) =>
   pipe([
@@ -318,7 +312,7 @@ const filterModel = ({ commandOptions }) =>
     }),
   ]);
 
-exports.generateCode = ({
+export const generateCode = ({
   providers,
   providerName,
   specs,

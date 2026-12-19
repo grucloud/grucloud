@@ -1,13 +1,16 @@
-const { get, map, switchCase, tryCatch, pipe, tap, assign } = require("rubico");
-const { isEmpty, defaultsDeep, last, unless, identity } = require("rubico/x");
+import rubico from "rubico";
+const { get, map, switchCase, tryCatch, pipe, tap, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { isEmpty, defaultsDeep, last, unless, identity } = rubicoX;
 
-const assert = require("assert");
-const logger = require("@grucloud/core/logger")({ prefix: "AwsImage" });
+import assert from "node:assert";
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "AwsImage" });
 
-const { findNameInTagsOrId, getByIdCore, buildTags } = require("../AwsCommon");
-const { createEC2, tagResource, untagResource } = require("./EC2Common");
+import { findNameInTagsOrId, getByIdCore, buildTags } from "../AwsCommon.js";
+import { createEC2, tagResource, untagResource } from "./EC2Common.js";
 
-exports.EC2Image = ({ spec, config }) => {
+export const EC2Image = ({ spec, config }) => {
   const ec2 = createEC2()(config);
 
   const findId = () => get("ImageId");

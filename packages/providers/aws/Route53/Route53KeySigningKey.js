@@ -1,16 +1,11 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq } = require("rubico");
-const {
-  defaultsDeep,
-  find,
-  append,
-  isEmpty,
-  unless,
-  isIn,
-} = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, find, append, isEmpty, unless, isIn } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const pickId = pipe([
   tap(({ HostedZoneId, Name }) => {
@@ -31,7 +26,7 @@ const decorate = ({ endpoint, config, live }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html
-exports.Route53KeySigningKey = () => ({
+export const Route53KeySigningKey = () => ({
   type: "KeySigningKey",
   package: "route-53",
   client: "Route53",

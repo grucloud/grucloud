@@ -1,21 +1,16 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, assign, map, fork } = require("rubico");
-const {
-  defaultsDeep,
-  pluck,
-  when,
-  identity,
-  unless,
-  isEmpty,
-  filterOut,
-} = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, assign, map, fork } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, pluck, when, identity, unless, isEmpty, filterOut } =
+  rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
-const { replaceWithName } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
+import { replaceWithName } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./TransferCommon");
+import { Tagger } from "./TransferCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -75,7 +70,7 @@ const onUpload = ({ providerConfig, lives }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Transfer.html
-exports.TransferServer = () => ({
+export const TransferServer = () => ({
   type: "Server",
   package: "transfer",
   client: "Transfer",

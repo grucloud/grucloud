@@ -1,18 +1,10 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  flatMap,
-  map,
-  pick,
-  eq,
-  filter,
-  not,
-} = require("rubico");
-const { defaultsDeep, find, first } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, flatMap, map, pick, eq, filter, not } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, find, first } = rubicoX;
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const pickId = pick(["VpnConnectionId", "DestinationCidrBlock"]);
 const ignoreErrorCodes = ["InvalidVpnConnectionID.NotFound"];
@@ -24,7 +16,7 @@ const findId = () =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-exports.EC2VpnConnectionRoute = ({ compare }) => ({
+export const EC2VpnConnectionRoute = ({ compare }) => ({
   type: "VpnConnectionRoute",
   package: "ec2",
   client: "EC2",

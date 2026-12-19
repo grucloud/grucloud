@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, omit } = require("rubico");
-const { defaultsDeep, pluck } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, assign, omit } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, pluck } = rubicoX;
 
-const { buildTags } = require("../AwsCommon");
-const { getByNameCore } = require("@grucloud/core/Common");
+import { buildTags } from "../AwsCommon.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { Tagger, listTagsForResource } = require("./DMSCommon");
+import { Tagger, listTagsForResource } from "./DMSCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -31,7 +33,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DMS.html
-exports.DMSCertificate = ({ compare }) => ({
+export const DMSCertificate = ({ compare }) => ({
   type: "Certificate",
   package: "database-migration-service",
   client: "DatabaseMigrationService",

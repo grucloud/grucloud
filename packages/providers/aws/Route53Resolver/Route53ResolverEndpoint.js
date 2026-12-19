@@ -1,31 +1,14 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  eq,
-  assign,
-  map,
-  and,
-  not,
-  filter,
-  fork,
-} = require("rubico");
-const {
-  defaultsDeep,
-  first,
-  pluck,
-  callProp,
-  when,
-  isEmpty,
-  unless,
-} = require("rubico/x");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { ipToInt32 } = require("@grucloud/core/ipUtils");
-const { replaceWithName } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, eq, assign, map, and, not, filter, fork } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, first, pluck, callProp, when, isEmpty, unless } = rubicoX;
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { ipToInt32 } from "@grucloud/core/ipUtils.js";
+import { replaceWithName } from "@grucloud/core/Common.js";
 
-const { buildTags, getNewCallerReference } = require("../AwsCommon");
-const { Tagger, assignTags } = require("./Route53ResolverCommon");
+import { buildTags, getNewCallerReference } from "../AwsCommon.js";
+import { Tagger, assignTags } from "./Route53ResolverCommon.js";
 
 const pickId = pipe([({ Id }) => ({ ResolverEndpointId: Id })]);
 
@@ -55,7 +38,7 @@ const buildArn = () =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html
-exports.Route53ResolverEndpoint = ({}) => ({
+export const Route53ResolverEndpoint = ({}) => ({
   type: "Endpoint",
   package: "route53resolver",
   client: "Route53Resolver",

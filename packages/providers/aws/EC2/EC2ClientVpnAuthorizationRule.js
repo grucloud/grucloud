@@ -1,11 +1,14 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, pick } = require("rubico");
-const { defaultsDeep, unless } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { omitIfEmpty } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, eq, pick } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, unless } = rubicoX;
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { omitIfEmpty } from "@grucloud/core/Common.js";
 
-const logger = require("@grucloud/core/logger")({
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({
   prefix: "ClientVpnAuthorizationRule",
 });
 
@@ -25,7 +28,7 @@ const decorate = () =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-exports.EC2ClientVpnAuthorizationRule = ({ compare }) => ({
+export const EC2ClientVpnAuthorizationRule = ({ compare }) => ({
   type: "ClientVpnAuthorizationRule",
   package: "ec2",
   client: "EC2",

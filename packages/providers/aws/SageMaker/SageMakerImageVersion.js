@@ -1,10 +1,12 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep, isIn, identity } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, isIn, identity } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { ignoreErrorCodes, arnToId } = require("./SageMakerCommon");
+import { ignoreErrorCodes, arnToId } from "./SageMakerCommon.js";
 
 const pickId = pipe([
   tap(({ ImageName, Alias, Version }) => {
@@ -21,7 +23,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html
-exports.SageMakerImageVersion = () => ({
+export const SageMakerImageVersion = () => ({
   type: "ImageVersion",
   package: "sagemaker",
   client: "SageMaker",

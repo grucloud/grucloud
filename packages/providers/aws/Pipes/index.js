@@ -1,1 +1,1 @@
-module.exports = require("./PipesSpec");
+export { default } from "./PipesSpec.js";

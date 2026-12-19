@@ -1,1 +1,1 @@
-module.exports = require("./FirehoseSpec");
+export { default } from "./FirehoseSpec.js";

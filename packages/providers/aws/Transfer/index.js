@@ -1,1 +1,1 @@
-module.exports = require("./TransferSpec");
+export { default } from "./TransferSpec.js";

@@ -1,9 +1,11 @@
-const assert = require("assert");
-const { pipe, tap, get, map, pick, fork, flatMap } = require("rubico");
-const { defaultsDeep, pluck } = require("rubico/x");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, map, pick, fork, flatMap } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, pluck } = rubicoX;
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
 const pickId = pipe([
   tap(({ StreamArn, TableName }) => {
@@ -23,7 +25,7 @@ const findId = () =>
       `table-kinesis-stream::${TableName}::${StreamArn}`,
   ]);
 
-exports.DynamoDBKinesisStreamingDestination = () => ({
+export const DynamoDBKinesisStreamingDestination = () => ({
   type: "KinesisStreamingDestination",
   package: "dynamodb",
   client: "DynamoDB",

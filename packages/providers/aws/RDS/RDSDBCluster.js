@@ -1,18 +1,13 @@
-const assert = require("assert");
-const { assign, map, pipe, tap, get, eq, pick, omit, or } = require("rubico");
-const {
-  defaultsDeep,
-  pluck,
-  when,
-  first,
-  unless,
-  isEmpty,
-} = require("rubico/x");
-const { omitIfEmpty } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags, createEndpoint } = require("../AwsCommon");
-const {
+import assert from "node:assert";
+import rubico from "rubico";
+const { assign, map, pipe, tap, get, eq, pick, omit, or } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, pluck, when, first, unless, isEmpty } = rubicoX;
+import { omitIfEmpty } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags, createEndpoint } from "../AwsCommon.js";
+import {
   Tagger,
   renameTagList,
   omitAllocatedStorage,
@@ -21,9 +16,9 @@ const {
   omitAutoMinorVersionUpgrade,
   environmentVariables,
   assignManageMasterUserPassword,
-} = require("./RDSCommon");
+} from "./RDSCommon.js";
 
-const { replaceWithName } = require("@grucloud/core/Common");
+import { replaceWithName } from "@grucloud/core/Common.js";
 
 const ignoreErrorCodes = ["DBClusterNotFoundFault"];
 
@@ -62,7 +57,7 @@ const pickId = pipe([
   }),
 ]);
 
-exports.RDSDBCluster = ({ compare }) => ({
+export const RDSDBCluster = ({ compare }) => ({
   type: "DBCluster",
   package: "rds",
   client: "RDS",

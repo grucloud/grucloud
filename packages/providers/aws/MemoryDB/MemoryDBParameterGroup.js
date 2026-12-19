@@ -1,5 +1,7 @@
-const assert = require("assert");
-const { pipe, tap, get, map, pick, assign, not } = require("rubico");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, map, pick, assign, not } = rubico;
+import rubicoX from "rubico/x/index.js";
 const {
   defaultsDeep,
   callProp,
@@ -8,10 +10,10 @@ const {
   unless,
   isEmpty,
   filterOut,
-} = require("rubico/x");
-const { buildTags } = require("../AwsCommon");
+} = rubicoX;
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./MemoryDBCommon");
+import { Tagger, assignTags } from "./MemoryDBCommon.js";
 
 const defaultParameters = {
   memorydb_redis6: [
@@ -397,7 +399,7 @@ const findName = () =>
     }),
   ]);
 
-exports.MemoryDBParameterGroup = ({}) => ({
+export const MemoryDBParameterGroup = ({}) => ({
   type: "ParameterGroup",
   package: "memorydb",
   client: "MemoryDB",

@@ -1,13 +1,15 @@
-const assert = require("assert");
-const { pipe, tap, get, assign, map, pick, eq, fork, omit } = require("rubico");
-const { defaultsDeep, when, pluck } = require("rubico/x");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, assign, map, pick, eq, fork, omit } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, pluck } = rubicoX;
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { getByNameCore, omitIfEmpty } = require("@grucloud/core/Common");
-const { buildTagsObject } = require("@grucloud/core/Common");
-const { retryCall } = require("@grucloud/core/Retry");
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import { retryCall } from "@grucloud/core/Retry.js";
 
-const { Tagger, assignTags } = require("./AppStreamCommon");
+import { Tagger, assignTags } from "./AppStreamCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -85,7 +87,7 @@ const disassociateApplicationFleet =
 const isInstanceUp = pipe([eq(get("State"), "RUNNING")]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html
-exports.AppStreamFleet = () => ({
+export const AppStreamFleet = () => ({
   type: "Fleet",
   package: "appstream",
   client: "AppStream",

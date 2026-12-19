@@ -1,9 +1,11 @@
-const assert = require("assert");
-const { pipe, tap, get, omit, pick, eq } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { buildTagsObject, getByNameCore } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, omit, pick, eq } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
+import { buildTagsObject, getByNameCore } from "@grucloud/core/Common.js";
 
-const { Tagger, assignTags } = require("./Route53RecoveryControlConfigCommon");
+import { Tagger, assignTags } from "./Route53RecoveryControlConfigCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -29,7 +31,7 @@ const decorate = ({ endpoint }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryControlConfig.html
-exports.Route53RecoveryControlConfigCluster = ({ spec, config }) => ({
+export const Route53RecoveryControlConfigCluster = ({ spec, config }) => ({
   type: "Cluster",
   package: "route53-recovery-control-config",
   client: "Route53RecoveryControlConfig",

@@ -1,24 +1,16 @@
-const assert = require("assert");
-const {
-  assign,
-  pipe,
-  tap,
-  get,
-  pick,
-  tryCatch,
-  set,
-  omit,
-  eq,
-  flatMap,
-} = require("rubico");
-const { defaultsDeep, last, callProp, when } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { assign, pipe, tap, get, pick, tryCatch, set, omit, eq, flatMap } =
+  rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, last, callProp, when } = rubicoX;
 
-const { buildTagsObject } = require("@grucloud/core/Common");
-const { findInStatement, sortStatements } = require("../IAM/IAMCommon");
-const { throwIfNotAwsError } = require("../AwsCommon");
-const { assignPolicyAccountAndRegion } = require("../IAM/IAMCommon");
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import { findInStatement, sortStatements } from "../IAM/IAMCommon.js";
+import { throwIfNotAwsError } from "../AwsCommon.js";
+import { assignPolicyAccountAndRegion } from "../IAM/IAMCommon.js";
 
-const { Tagger, ignoreErrorCodes } = require("./SQSCommon");
+import { Tagger, ignoreErrorCodes } from "./SQSCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -81,7 +73,7 @@ const decorate = ({ endpoint, live }) =>
     assignTags({ endpoint }),
   ]);
 
-exports.SQSQueue = () => ({
+export const SQSQueue = () => ({
   type: "Queue",
   package: "sqs",
   client: "SQS",

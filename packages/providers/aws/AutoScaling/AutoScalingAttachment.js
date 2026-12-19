@@ -1,10 +1,12 @@
-const assert = require("assert");
-const { tap, get, pipe, map, pick, switchCase, fork } = require("rubico");
-const { defaultsDeep, first, includes, callProp } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { tap, get, pipe, map, pick, switchCase, fork } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, first, includes, callProp } = rubicoX;
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { compare } = require("./AutoScalingCommon");
+import { compare } from "./AutoScalingCommon.js";
 
 const ignoreErrorMessages = ["not found"];
 
@@ -64,7 +66,7 @@ const filterPayload = pipe([
   }),
 ]);
 
-exports.AutoScalingAttachment = ({}) => ({
+export const AutoScalingAttachment = ({}) => ({
   type: "AutoScalingAttachment",
   package: "auto-scaling",
   client: "AutoScaling",

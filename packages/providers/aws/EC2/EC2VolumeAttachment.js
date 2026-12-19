@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, map, fork } = require("rubico");
-const { defaultsDeep, when, find } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, map, fork } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, find } = rubicoX;
 
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { compareAws } = require("../AwsCommon");
+import { compareAws } from "../AwsCommon.js";
 
 const findId = () =>
   pipe([({ VolumeId, InstanceId }) => `${VolumeId}::${InstanceId}`]);
@@ -52,7 +54,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-exports.EC2VolumeAttachment = () => ({
+export const EC2VolumeAttachment = () => ({
   type: "VolumeAttachment",
   package: "ec2",
   client: "EC2",

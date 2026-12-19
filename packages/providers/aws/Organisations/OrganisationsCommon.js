@@ -1,9 +1,10 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap } = rubico;
 
-const { createTagger } = require("../AwsTagger");
+import { createTagger } from "../AwsTagger.js";
 
-exports.Tagger = createTagger({
+export const Tagger = createTagger({
   methodTagResource: "tagResource",
   methodUnTagResource: "untagResource",
   ResourceArn: "ResourceId",
@@ -12,7 +13,7 @@ exports.Tagger = createTagger({
 });
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Organizations.html#tagResource-property
-exports.tagResource =
+export const tagResource =
   ({ buildArn }) =>
   ({ endpoint }) =>
   ({ live }) =>
@@ -31,7 +32,7 @@ exports.tagResource =
     ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Organizations.html#untagResource-property
-exports.untagResource =
+export const untagResource =
   ({ buildArn }) =>
   ({ endpoint }) =>
   ({ live }) =>

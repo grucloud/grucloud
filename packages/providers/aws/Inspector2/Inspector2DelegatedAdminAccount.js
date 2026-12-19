@@ -1,12 +1,14 @@
-const assert = require("assert");
-const { pipe, tap, pick, get } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, pick, get } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const pickId = pipe([pick(["delegatedAdminAccountId"])]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Inspector2.html
-exports.Inspector2DelegatedAdminAccount = () => ({
+export const Inspector2DelegatedAdminAccount = () => ({
   type: "DelegatedAdminAccount",
   package: "inspector2",
   client: "Inspector2",

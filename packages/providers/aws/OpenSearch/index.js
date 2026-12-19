@@ -1,1 +1,1 @@
-module.exports = require("./OpenSearchSpec");
+export { default } from "./OpenSearchSpec.js";

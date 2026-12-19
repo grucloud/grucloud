@@ -1,58 +1,48 @@
-const assert = require("assert");
-const { map, pipe, tap } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { compareAws } = require("../AwsCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { map, pipe, tap } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
+import { compareAws } from "../AwsCommon.js";
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html
 
-const { SageMakerApp } = require("./SageMakerApp");
-const { SageMakerAppImageConfig } = require("./SageMakerAppImageConfig");
-const { SageMakerCodeRepository } = require("./SageMakerCodeRepository");
-const { SageMakerDevice } = require("./SageMakerDevice");
-const { SageMakerDeviceFleet } = require("./SageMakerDeviceFleet");
-const {
-  SageMakerDataQualityJobDefinition,
-} = require("./SageMakerDataQualityJobDefinition");
-const { SageMakerDomain } = require("./SageMakerDomain");
-const { SageMakerEndpoint } = require("./SageMakerEndpoint");
-const { SageMakerEndpointConfig } = require("./SageMakerEndpointConfig");
-const { SageMakerFeatureGroup } = require("./SageMakerFeatureGroup");
-const { SageMakerFlowDefinition } = require("./SageMakerFlowDefinition");
-const { SageMakerHumanTaskUi } = require("./SageMakerHumanTaskUi");
-const { SageMakerImage } = require("./SageMakerImage");
-const { SageMakerImageVersion } = require("./SageMakerImageVersion");
-const { SageMakerModel } = require("./SageMakerModel");
-const { SageMakerModelPackageGroup } = require("./SageMakerModelPackageGroup");
-const {
-  SageMakerModelPackageGroupPolicy,
-} = require("./SageMakerModelPackageGroupPolicy");
-const {
-  SageMakerMonitoringSchedule,
-} = require("./SageMakerMonitoringSchedule");
-const { SageMakerNotebookInstance } = require("./SageMakerNotebookInstance");
-const {
-  SageMakerNotebookInstanceLifecycleConfig,
-} = require("./SageMakerNotebookInstanceLifecycleConfig");
-const { SageMakerProject } = require("./SageMakerProject");
-const {
-  SageMakerServiceCatalogPortfolio,
-} = require("./SageMakerServiceCatalogPortfolio");
+import { SageMakerApp } from "./SageMakerApp.js";
+import { SageMakerAppImageConfig } from "./SageMakerAppImageConfig.js";
+import { SageMakerCodeRepository } from "./SageMakerCodeRepository.js";
+import { SageMakerDevice } from "./SageMakerDevice.js";
+import { SageMakerDeviceFleet } from "./SageMakerDeviceFleet.js";
+import { SageMakerDataQualityJobDefinition } from "./SageMakerDataQualityJobDefinition.js";
+import { SageMakerDomain } from "./SageMakerDomain.js";
+import { SageMakerEndpoint } from "./SageMakerEndpoint.js";
+import { SageMakerEndpointConfig } from "./SageMakerEndpointConfig.js";
+import { SageMakerFeatureGroup } from "./SageMakerFeatureGroup.js";
+import { SageMakerFlowDefinition } from "./SageMakerFlowDefinition.js";
+import { SageMakerHumanTaskUi } from "./SageMakerHumanTaskUi.js";
+import { SageMakerImage } from "./SageMakerImage.js";
+import { SageMakerImageVersion } from "./SageMakerImageVersion.js";
+import { SageMakerModel } from "./SageMakerModel.js";
+import { SageMakerModelPackageGroup } from "./SageMakerModelPackageGroup.js";
+import { SageMakerModelPackageGroupPolicy } from "./SageMakerModelPackageGroupPolicy.js";
+import { SageMakerMonitoringSchedule } from "./SageMakerMonitoringSchedule.js";
+import { SageMakerNotebookInstance } from "./SageMakerNotebookInstance.js";
+import { SageMakerNotebookInstanceLifecycleConfig } from "./SageMakerNotebookInstanceLifecycleConfig.js";
+import { SageMakerProject } from "./SageMakerProject.js";
+import { SageMakerServiceCatalogPortfolio } from "./SageMakerServiceCatalogPortfolio.js";
 
-const { SageMakerSpace } = require("./SageMakerSpace");
-const {
-  SageMakerStudioLifecycleConfig,
-} = require("./SageMakerStudioLifecycleConfig");
-const { SageMakerUserProfile } = require("./SageMakerUserProfile");
-const { SageMakerWorkforce } = require("./SageMakerWorkforce");
-const { SageMakerWorkteam } = require("./SageMakerWorkteam");
+import { SageMakerSpace } from "./SageMakerSpace.js";
+import { SageMakerStudioLifecycleConfig } from "./SageMakerStudioLifecycleConfig.js";
+import { SageMakerUserProfile } from "./SageMakerUserProfile.js";
+import { SageMakerWorkforce } from "./SageMakerWorkforce.js";
+import { SageMakerWorkteam } from "./SageMakerWorkteam.js";
 
 const GROUP = "SageMaker";
 
 const compare = compareAws({});
 
-module.exports = pipe([
+export default pipe([
   () => [
     SageMakerApp({}),
     SageMakerAppImageConfig({}),

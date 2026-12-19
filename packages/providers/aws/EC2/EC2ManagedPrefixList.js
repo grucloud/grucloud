@@ -1,18 +1,11 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  pick,
-  eq,
-  assign,
-  fork,
-  switchCase,
-} = require("rubico");
-const { defaultsDeep, first, values } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, assign, fork, switchCase } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, first, values } = rubicoX;
 
-const { buildTags, replaceRegion } = require("../AwsCommon");
-const { tagResource, untagResource } = require("./EC2Common");
+import { buildTags, replaceRegion } from "../AwsCommon.js";
+import { tagResource, untagResource } from "./EC2Common.js";
 
 const findId = () => get("PrefixListId");
 const pickId = pick(["PrefixListId"]);
@@ -36,7 +29,7 @@ const decorate = ({ endpoint }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-exports.EC2ManagedPrefixList = ({ compare }) => ({
+export const EC2ManagedPrefixList = ({ compare }) => ({
   type: "ManagedPrefixList",
   package: "ec2",
   client: "EC2",

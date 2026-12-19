@@ -1,1 +1,1 @@
-module.exports = require("./Route53DomainSpec");
+export { default } from "./Route53DomainSpec.js";

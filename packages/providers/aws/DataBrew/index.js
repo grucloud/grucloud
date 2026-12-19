@@ -1,1 +1,1 @@
-module.exports = require("./DataBrewSpec");
+export { default } from "./DataBrewSpec.js";

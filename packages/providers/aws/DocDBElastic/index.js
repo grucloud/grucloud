@@ -1,1 +1,1 @@
-module.exports = require("./DocDBElasticSpec");
+export { default } from "./DocDBElasticSpec.js";

@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep, when } = require("rubico/x");
-const { updateResourceObject } = require("@grucloud/core/updateResourceObject");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when } = rubicoX;
+import { updateResourceObject } from "@grucloud/core/updateResourceObject.js";
 
-const { buildTags } = require("../AwsCommon");
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger } = require("./SESV2Common");
+import { Tagger } from "./SESV2Common.js";
 
 const buildArn =
   ({ config }) =>
@@ -59,7 +61,7 @@ const putEmailIdentityMailFromAttributes = ({ endpoint }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SESV2.html
-exports.SESV2EmailIdentity = ({ compare }) => ({
+export const SESV2EmailIdentity = ({ compare }) => ({
   type: "EmailIdentity",
   package: "sesv2",
   client: "SESv2",

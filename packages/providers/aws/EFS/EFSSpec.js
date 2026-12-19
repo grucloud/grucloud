@@ -1,20 +1,22 @@
-const assert = require("assert");
-const { pipe, map, tap } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { createAwsService } = require("../AwsService");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, map, tap } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
+import { createAwsService } from "../AwsService.js";
 
-const { compareAws } = require("../AwsCommon");
-const { EFSFileSystem } = require("./EFSFileSystem");
-const { EFSFileSystemPolicy } = require("./EFSFileSystemPolicy");
-const { EFSAccessPoint } = require("./EFSAccessPoint");
-const { EFSMountTarget } = require("./EFSMountTarget");
+import { compareAws } from "../AwsCommon.js";
+import { EFSFileSystem } from "./EFSFileSystem.js";
+import { EFSFileSystemPolicy } from "./EFSFileSystemPolicy.js";
+import { EFSAccessPoint } from "./EFSAccessPoint.js";
+import { EFSMountTarget } from "./EFSMountTarget.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EFS.html
 const GROUP = "EFS";
 
 const compare = compareAws({});
 
-module.exports = pipe([
+export default pipe([
   () => [
     EFSFileSystem({ compare }),
     EFSFileSystemPolicy({ compare }),

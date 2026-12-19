@@ -1,4 +1,5 @@
-const assert = require("assert");
+import assert from "node:assert";
+import rubico from "rubico";
 const {
   tap,
   get,
@@ -11,20 +12,22 @@ const {
   pick,
   fork,
   flatMap,
-} = require("rubico");
-const { defaultsDeep, find, last, callProp } = require("rubico/x");
-const { retryCall } = require("@grucloud/core/Retry");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { compareAws } = require("../AwsCommon");
-const logger = require("@grucloud/core/logger")({
+} = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, find, last, callProp } = rubicoX;
+import { retryCall } from "@grucloud/core/Retry.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { compareAws } from "../AwsCommon.js";
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({
   prefix: "RouteTableAssociationAssociation",
 });
 
-const {
+import {
   getResourceNameFromTag,
   findDefaultWithVpcDependency,
-} = require("./EC2Common");
+} from "./EC2Common.js";
 
 const extractRouteTableName = pipe([callProp("split", "::"), last]);
 
@@ -77,7 +80,7 @@ const findName =
     ])();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-exports.EC2RouteTableAssociation = ({ compare }) => ({
+export const EC2RouteTableAssociation = ({ compare }) => ({
   type: "RouteTableAssociation",
   package: "ec2",
   client: "EC2",

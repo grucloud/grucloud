@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq } = require("rubico");
-const { defaultsDeep, identity } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, identity } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const { Tagger, assignTags, setup } = require("./MediaConvertCommon");
+import { Tagger, assignTags, setup } from "./MediaConvertCommon.js";
 
 const cannotBeDeleted = () => pipe([eq(get("Name"), "Default")]);
 
@@ -37,7 +39,7 @@ const decorate = ({ endpoint, config, endpointConfig }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaConvert.html
-exports.MediaConvertQueue = () => ({
+export const MediaConvertQueue = () => ({
   type: "Queue",
   package: "mediaconvert",
   client: "MediaConvert",

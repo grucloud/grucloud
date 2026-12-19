@@ -1,16 +1,7 @@
-const assert = require("assert");
-const {
-  map,
-  pipe,
-  tap,
-  get,
-  eq,
-  not,
-  pick,
-  assign,
-  or,
-  omit,
-} = require("rubico");
+import assert from "node:assert";
+import rubico from "rubico";
+const { map, pipe, tap, get, eq, not, pick, assign, or, omit } = rubico;
+import rubicoX from "rubico/x/index.js";
 const {
   defaultsDeep,
   isEmpty,
@@ -20,21 +11,22 @@ const {
   callProp,
   unless,
   prepend,
-} = require("rubico/x");
+} = rubicoX;
 
-const logger = require("@grucloud/core/logger")({
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({
   prefix: "IamInstanceProfile",
 });
-const { retryCall } = require("@grucloud/core/Retry");
-const { tos } = require("@grucloud/core/tos");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags, removeRoleFromInstanceProfile } = require("../AwsCommon");
+import { retryCall } from "@grucloud/core/Retry.js";
+import { tos } from "@grucloud/core/tos.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags, removeRoleFromInstanceProfile } from "../AwsCommon.js";
 
-const {
+import {
   tagResourceIam,
   untagResourceIam,
   ignoreErrorCodes,
-} = require("./IAMCommon");
+} from "./IAMCommon.js";
 
 //https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#tagInstanceProfile-property
 const tagResource = tagResourceIam({
@@ -112,7 +104,7 @@ const decorate = ({ endpoint }) =>
     }),
   ]);
 
-exports.IAMInstanceProfile = ({ compare }) => ({
+export const IAMInstanceProfile = ({ compare }) => ({
   type: "InstanceProfile",
   package: "iam",
   client: "IAM",

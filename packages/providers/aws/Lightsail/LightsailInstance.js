@@ -1,10 +1,12 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, omit, assign } = require("rubico");
-const { defaultsDeep, when, pluck } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, omit, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, pluck } = rubicoX;
 
-const { buildTags } = require("../AwsCommon");
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, filterLiveDefault } = require("./LightsailCommon");
+import { Tagger, filterLiveDefault } from "./LightsailCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -35,7 +37,7 @@ const decorate = ({ endpoint }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html
-exports.LightsailInstance = ({ compare }) => ({
+export const LightsailInstance = ({ compare }) => ({
   type: "Instance",
   package: "lightsail",
   client: "Lightsail",

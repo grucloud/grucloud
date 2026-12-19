@@ -1,10 +1,12 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq } = require("rubico");
-const { defaultsDeep, isEmpty, unless, find } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, isEmpty, unless, find } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { ignoreErrorCodes } = require("./SecurityHubCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { ignoreErrorCodes } from "./SecurityHubCommon.js";
 
 const pickId = pipe([
   tap(({ AdminAccountId }) => {
@@ -22,7 +24,7 @@ const decorate = ({ endpoint }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html
-exports.SecurityHubOrganizationAdminAccount = () => ({
+export const SecurityHubOrganizationAdminAccount = () => ({
   type: "OrganizationAdminAccount",
   package: "securityhub",
   client: "SecurityHub",

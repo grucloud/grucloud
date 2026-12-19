@@ -1,11 +1,12 @@
-const { get, pipe, tap } = require("rubico");
+import rubico from "rubico";
+const { get, pipe, tap } = rubico;
 
-const { findNameInTagsOrId } = require("../AwsCommon");
-const { AwsClient } = require("../AwsClient");
-const { createEC2, tagResource, untagResource } = require("./EC2Common");
+import { findNameInTagsOrId } from "../AwsCommon.js";
+import { AwsClient } from "../AwsClient.js";
+import { createEC2, tagResource, untagResource } from "./EC2Common.js";
 
 // TODO
-exports.EC2NetworkAcl = ({ spec, config }) => {
+export const EC2NetworkAcl = ({ spec, config }) => {
   const ec2 = createEC2()(config);
   const client = AwsClient({ spec, config })(ec2);
 

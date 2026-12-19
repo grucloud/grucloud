@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, map, eq, assign } = require("rubico");
-const { defaultsDeep, pluck } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, map, eq, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, pluck } = rubicoX;
 
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger } = require("./RDSCommon");
+import { Tagger } from "./RDSCommon.js";
 
 const managedByOther = () => pipe([eq(get("DBSubnetGroupName"), "default")]);
 
@@ -43,7 +45,7 @@ const decorate = ({ endpoint }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html
-exports.RDSDBSubnetGroup = ({ compare }) => ({
+export const RDSDBSubnetGroup = ({ compare }) => ({
   type: "DBSubnetGroup",
   package: "rds",
   client: "RDS",

@@ -1,19 +1,19 @@
-const assert = require("assert");
-const { tap, pipe, map, get } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { tap, pipe, map, get } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { createAwsService } = require("../AwsService");
-const { compareAws } = require("../AwsCommon");
+import { createAwsService } from "../AwsService.js";
+import { compareAws } from "../AwsCommon.js";
 
 const GROUP = "AutoScalingPlans";
 
 const compare = compareAws({});
 
-const {
-  AutoScalingPlansScalingPlan,
-} = require("./AutoScalingPlansScalingPlan");
+import { AutoScalingPlansScalingPlan } from "./AutoScalingPlansScalingPlan.js";
 
-module.exports = pipe([
+export default pipe([
   () => [
     //
     AutoScalingPlansScalingPlan({}),

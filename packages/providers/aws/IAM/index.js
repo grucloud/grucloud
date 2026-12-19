@@ -1,1 +1,1 @@
-module.exports = require("./IAMSpec");
+export { default } from "./IAMSpec.js";

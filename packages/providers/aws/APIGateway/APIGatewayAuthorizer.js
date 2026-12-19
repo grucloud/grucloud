@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { map, pipe, tap, get, eq, assign } = require("rubico");
-const { defaultsDeep, when, find } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { map, pipe, tap, get, eq, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, find } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { ignoreErrorCodes } = require("./APIGatewayCommon");
-const { replaceAccountAndRegion } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { ignoreErrorCodes } from "./APIGatewayCommon.js";
+import { replaceAccountAndRegion } from "../AwsCommon.js";
 
 const findId = () =>
   pipe([
@@ -63,7 +65,7 @@ const decorate = ({ live, config }) =>
 const managedByOther = () => () => true;
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/APIGateway.html
-exports.APIGatewayAuthorizer = ({}) => ({
+export const APIGatewayAuthorizer = ({}) => ({
   type: "Authorizer",
   package: "api-gateway",
   client: "APIGateway",

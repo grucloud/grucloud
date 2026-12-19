@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, assign } = require("rubico");
-const { defaultsDeep, when } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, eq, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { ignoreErrorCodes } = require("./AuditManagerCommon");
+import { ignoreErrorCodes } from "./AuditManagerCommon.js";
 
 const pickId = pipe([() => ({})]);
 
@@ -40,7 +42,7 @@ const decorate = ({ endpoint, config }) =>
 const findName = () => pipe([() => "default"]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AuditManager.html
-exports.AuditManagerAccountRegistration = () => ({
+export const AuditManagerAccountRegistration = () => ({
   type: "AccountRegistration",
   package: "auditmanager",
   client: "AuditManager",

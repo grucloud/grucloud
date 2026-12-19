@@ -1,1 +1,1 @@
-module.exports = require("./AthenaSpec");
+export { default } from "./AthenaSpec.js";

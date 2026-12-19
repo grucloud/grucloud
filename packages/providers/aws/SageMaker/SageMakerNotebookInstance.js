@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, map } = require("rubico");
-const { defaultsDeep, when, isIn } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, isIn } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./SageMakerCommon");
+import { Tagger, assignTags } from "./SageMakerCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -31,7 +33,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html
-exports.SageMakerNotebookInstance = () => ({
+export const SageMakerNotebookInstance = () => ({
   type: "NotebookInstance",
   package: "sagemaker",
   client: "SageMaker",

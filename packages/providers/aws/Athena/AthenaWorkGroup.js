@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, assign } = require("rubico");
-const { defaultsDeep, when } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when } = rubicoX;
 
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger } = require("./AthenaCommon");
+import { Tagger } from "./AthenaCommon.js";
 
 const ignoreErrorMessages = ["not found"];
 
@@ -34,7 +36,7 @@ const decorate = ({ endpoint }) =>
 const cannotBeDeleted = () => pipe([eq(get("WorkGroup"), "primary")]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Athena.html
-exports.AthenaWorkGroup = ({ compare }) => ({
+export const AthenaWorkGroup = ({ compare }) => ({
   type: "WorkGroup",
   package: "athena",
   client: "Athena",

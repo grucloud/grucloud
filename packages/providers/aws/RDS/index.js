@@ -1,1 +1,1 @@
-module.exports = require("./RdsSpec");
+export { default } from "./RdsSpec.js";

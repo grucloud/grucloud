@@ -1,28 +1,14 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  pick,
-  assign,
-  switchCase,
-  eq,
-  omit,
-} = require("rubico");
-const {
-  defaultsDeep,
-  identity,
-  pluck,
-  isEmpty,
-  unless,
-  filterOut,
-  isIn,
-} = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, assign, switchCase, eq, omit } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, identity, pluck, isEmpty, unless, filterOut, isIn } =
+  rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const { Tagger, ignoreErrorMessages } = require("./GuardDutyCommon");
+import { Tagger, ignoreErrorMessages } from "./GuardDutyCommon.js";
 
 const defaultName = "detector";
 
@@ -83,7 +69,7 @@ const decorate = ({ endpoint, config, live }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html
-exports.GuardDutyDetector = () => ({
+export const GuardDutyDetector = () => ({
   type: "Detector",
   package: "guardduty",
   client: "GuardDuty",

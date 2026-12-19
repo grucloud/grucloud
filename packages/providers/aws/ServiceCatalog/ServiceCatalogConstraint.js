@@ -1,10 +1,12 @@
-const assert = require("assert");
-const { pipe, tap, get, fork, assign, omit } = require("rubico");
-const { defaultsDeep, when } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, fork, assign, omit } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { replaceAccountAndRegion } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { replaceAccountAndRegion } from "../AwsCommon.js";
 
 const pickId = pipe([
   tap(({ Id }) => {
@@ -22,7 +24,7 @@ const filterPayload = pipe([
 ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html
-exports.ServiceCatalogConstraint = () => ({
+export const ServiceCatalogConstraint = () => ({
   type: "Constraint",
   package: "service-catalog",
   client: "ServiceCatalog",

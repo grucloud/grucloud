@@ -1,8 +1,10 @@
-const assert = require("assert");
-const { tap, pipe, map, get } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { tap, pipe, map, get } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { compareAws } = require("../AwsCommon");
+import { compareAws } from "../AwsCommon.js";
 
 const GROUP = "Neptune";
 
@@ -11,7 +13,7 @@ const compare = compareAws({ tagsKey, key: "Key" });
 
 //const { ReportDefinition } = require("./CURReportDefinition");
 
-module.exports = pipe([
+export default pipe([
   () => [
     // {
     //   type: "ReportDefinition",

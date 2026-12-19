@@ -1,42 +1,28 @@
-const assert = require("assert");
-const fs = require("fs").promises;
-const path = require("path");
+import assert from "node:assert";
+import fs from "node:fs/promises";
+import path from "node:path";
 
-const {
-  map,
-  pipe,
-  not,
-  tap,
-  tryCatch,
-  switchCase,
-  fork,
-  get,
-  pick,
-} = require("rubico");
-const {
-  append,
-  defaultsDeep,
-  isEmpty,
-  callProp,
-  includes,
-  unless,
-} = require("rubico/x");
-const { getSignedUrl } = require("@aws-sdk/s3-request-presigner");
+import rubico from "rubico";
+const { map, pipe, not, tap, tryCatch, switchCase, fork, get, pick } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { append, defaultsDeep, isEmpty, callProp, includes, unless } = rubicoX;
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
-const { S3Client, GetObjectCommand } = require("@aws-sdk/client-s3");
+import { S3Client, GetObjectCommand } from "@aws-sdk/client-s3";
 
-const logger = require("@grucloud/core/logger")({ prefix: "S3Object" });
-const { compareAws } = require("../AwsCommon");
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "S3Object" });
+import { compareAws } from "../AwsCommon.js";
 
-const { retryCall } = require("@grucloud/core/Retry");
-const { findNamespaceInTags } = require("../AwsCommon");
+import { retryCall } from "@grucloud/core/Retry.js";
+import { findNamespaceInTags } from "../AwsCommon.js";
 
-const { AwsClient } = require("../AwsClient");
+import { AwsClient } from "../AwsClient.js";
 
-const { tos } = require("@grucloud/core/tos");
-const { md5FileBase64, md5FileHex } = require("@grucloud/core/utils/md5");
-const { convertError } = require("@grucloud/core/Common");
-const { createS3 } = require("./AwsS3Common");
+import { tos } from "@grucloud/core/tos.js";
+import { md5FileBase64, md5FileHex } from "@grucloud/core/utils/md5.js";
+import { convertError } from "@grucloud/core/Common.js";
+import { createS3 } from "./AwsS3Common.js";
 
 const tagsSerialize = pipe([
   map(({ Key, Value }) => `${Key}=${Value}`),
@@ -64,10 +50,10 @@ const buildTagsS3Object = ({
     unless(() => isEmpty(Tags), append(`&${tagsSerialize(Tags)}`)),
   ])();
 
-exports.buildTagsS3Object = buildTagsS3Object;
+export { buildTagsS3Object };
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html
-exports.AwsS3Object = ({ spec, config }) => {
+export const AwsS3Object = ({ spec, config }) => {
   const s3 = createS3()(config);
   const client = AwsClient({ spec, config })(s3);
   const clientConfig = { ...config, retryDelay: 2000, repeatCount: 5 };
@@ -320,7 +306,7 @@ exports.AwsS3Object = ({ spec, config }) => {
   };
 };
 
-exports.compareS3Object = pipe([
+export const compareS3Object = pipe([
   tap((params) => {
     assert(true);
   }),

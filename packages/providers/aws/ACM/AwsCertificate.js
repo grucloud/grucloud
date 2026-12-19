@@ -1,15 +1,7 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  assign,
-  pick,
-  switchCase,
-  omit,
-  eq,
-  and,
-} = require("rubico");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, assign, pick, switchCase, omit, eq, and } = rubico;
+import rubicoX from "rubico/x/index.js";
 const {
   first,
   defaultsDeep,
@@ -21,17 +13,17 @@ const {
   isEmpty,
   isString,
   identity,
-} = require("rubico/x");
-const fs = require("fs");
-const fsAsync = require("fs").promises;
+} = rubicoX;
+import fs from "node:fs";
+import fsAsync from "node:fs/promises";
 
-const crypto = require("crypto");
+import crypto from "node:crypto";
 
-const { retryCall } = require("@grucloud/core/Retry");
-const { getByNameCore } = require("@grucloud/core/Common");
+import { retryCall } from "@grucloud/core/Retry.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { buildTags } = require("../AwsCommon");
-const { tagResource, untagResource } = require("./ACMCommon");
+import { buildTags } from "../AwsCommon.js";
+import { tagResource, untagResource } from "./ACMCommon.js";
 
 //const buildArn = () => get("CertificateArn");
 
@@ -72,7 +64,7 @@ const getCommonNameFromCertificate = pipe([
   }),
 ]);
 
-exports.getCommonNameFromCertificate = getCommonNameFromCertificate;
+export { getCommonNameFromCertificate };
 
 const decorate = ({ endpoint }) =>
   pipe([
@@ -120,7 +112,7 @@ const importCertificate = ({ endpoint }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ACM.html
-exports.AwsCertificate = ({ compare }) => ({
+export const AwsCertificate = ({ compare }) => ({
   type: "Certificate",
   package: "acm",
   client: "ACM",

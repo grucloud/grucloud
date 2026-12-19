@@ -1,7 +1,9 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, filter, not, map, switchCase } = require("rubico");
-const { defaultsDeep, first, find, isEmpty, append } = require("rubico/x");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, eq, filter, not, map, switchCase } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, first, find, isEmpty, append } = rubicoX;
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const findDependencyFromEntity =
   ({ type, group, arnKey }) =>
@@ -123,7 +125,7 @@ const RamResourceDependencies = {
   },
 };
 
-exports.RamResourceDependencies = RamResourceDependencies;
+export { RamResourceDependencies };
 
 const findNameByDependency =
   ({ lives, config }) =>
@@ -165,7 +167,7 @@ const associatedEntityArn = ({ resourceDependencies }) =>
   ])();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RAM.html
-exports.RAMResourceAssociation = ({}) => ({
+export const RAMResourceAssociation = ({}) => ({
   type: "ResourceAssociation",
   package: "ram",
   client: "RAM",

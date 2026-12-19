@@ -1,1 +1,1 @@
-module.exports = require("./CertificateManagerSpec");
+export { default } from "./CertificateManagerSpec.js";

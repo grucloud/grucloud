@@ -1,36 +1,28 @@
-const assert = require("assert");
-const { map, pipe, tap } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { compareAws } = require("../AwsCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { map, pipe, tap } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
+import { compareAws } from "../AwsCommon.js";
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RedshiftServerless.html
 
-const {
-  RedshiftServerlessEndpointAccess,
-} = require("./RedshiftServerlessEndpointAccess");
-const {
-  RedshiftServerlessNamespace,
-} = require("./RedshiftServerlessNamespace");
-const { RedshiftServerlessSnapshot } = require("./RedshiftServerlessSnapshot");
-const {
-  RedshiftServerlessResourcePolicy,
-} = require("./RedshiftServerlessResourcePolicy");
+import { RedshiftServerlessEndpointAccess } from "./RedshiftServerlessEndpointAccess.js";
+import { RedshiftServerlessNamespace } from "./RedshiftServerlessNamespace.js";
+import { RedshiftServerlessSnapshot } from "./RedshiftServerlessSnapshot.js";
+import { RedshiftServerlessResourcePolicy } from "./RedshiftServerlessResourcePolicy.js";
 
-const {
-  RedshiftServerlessUsageLimit,
-} = require("./RedshiftServerlessUsageLimit");
-const {
-  RedshiftServerlessWorkgroup,
-} = require("./RedshiftServerlessWorkgroup");
+import { RedshiftServerlessUsageLimit } from "./RedshiftServerlessUsageLimit.js";
+import { RedshiftServerlessWorkgroup } from "./RedshiftServerlessWorkgroup.js";
 
 const GROUP = "RedshiftServerless";
 
 const tagsKey = "tags";
 const compare = compareAws({ tagsKey, key: "key" });
 
-module.exports = pipe([
+export default pipe([
   () => [
     RedshiftServerlessEndpointAccess({}),
     RedshiftServerlessNamespace({ compare }),

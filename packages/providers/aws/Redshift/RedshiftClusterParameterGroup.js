@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, not, map, assign } = require("rubico");
-const { defaultsDeep, callProp } = require("rubico/x");
-const { omitIfEmpty } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, not, map, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, callProp } = rubicoX;
+import { omitIfEmpty } from "@grucloud/core/Common.js";
 
-const { buildTags } = require("../AwsCommon");
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger } = require("./RedshiftCommon");
+import { Tagger } from "./RedshiftCommon.js";
 
 const pickId = pipe([
   tap(({ ParameterGroupName }) => {
@@ -45,7 +47,7 @@ const buildArn = ({ accountId, region }) =>
       }:redshift:${region}:${accountId()}:parametergroup:${ParameterGroupName}`,
   ]);
 
-exports.RedshiftClusterParameterGroup = ({ compare }) => ({
+export const RedshiftClusterParameterGroup = ({ compare }) => ({
   type: "ClusterParameterGroup",
   package: "redshift",
   client: "Redshift",

@@ -1,8 +1,10 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, or, not } = require("rubico");
-const { defaultsDeep, when } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, or, not } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when } = rubicoX;
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const ignoreCodeMessages = ["No such domain or user pool exists."];
 
@@ -22,7 +24,7 @@ const decorate = ({ endpoint }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CognitoIdentityServiceProvider.html
-exports.CognitoIdentityServiceProviderUserPoolDomain = () => ({
+export const CognitoIdentityServiceProviderUserPoolDomain = () => ({
   type: "UserPoolDomain",
   package: "cognito-identity-provider",
   client: "CognitoIdentityProvider",

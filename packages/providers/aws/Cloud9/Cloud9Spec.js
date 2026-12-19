@@ -1,22 +1,22 @@
-const assert = require("assert");
-const { tap, pipe, map } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { tap, pipe, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
-const { compareAws } = require("../AwsCommon");
+import { compareAws } from "../AwsCommon.js";
 
 const GROUP = "Cloud9";
 
 const tagsKey = "tags";
 const compare = compareAws({ tagsKey, key: "key" });
 
-const { Cloud9Environment } = require("./Cloud9Environment");
-const {
-  Cloud9EnvironmentMembership,
-} = require("./Cloud9EnvironmentMembership");
+import { Cloud9Environment } from "./Cloud9Environment.js";
+import { Cloud9EnvironmentMembership } from "./Cloud9EnvironmentMembership.js";
 
-module.exports = pipe([
+export default pipe([
   () => [
     //
     Cloud9Environment({ compare }),

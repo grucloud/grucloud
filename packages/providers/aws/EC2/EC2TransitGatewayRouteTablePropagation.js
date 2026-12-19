@@ -1,17 +1,19 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, switchCase } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, switchCase } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { isAwsError, compareAws } = require("../AwsCommon");
+import { isAwsError, compareAws } from "../AwsCommon.js";
 
-const {
+import {
   findDependenciesTgwAttachment,
   findNameRouteTableArm,
   inferNameRouteTableArm,
   transitGatewayAttachmentDependencies,
-} = require("./EC2TransitGatewayCommon");
+} from "./EC2TransitGatewayCommon.js";
 
 // https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-ec2-transitgatewayroutetablepropagation.html
 
@@ -34,7 +36,7 @@ const findId = () =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-exports.EC2TransitGatewayRouteTablePropagation = ({ compare }) => ({
+export const EC2TransitGatewayRouteTablePropagation = ({ compare }) => ({
   type: "TransitGatewayRouteTablePropagation",
   package: "ec2",
   client: "EC2",

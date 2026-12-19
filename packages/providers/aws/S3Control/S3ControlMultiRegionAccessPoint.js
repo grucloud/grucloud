@@ -1,10 +1,12 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, eq, map } = require("rubico");
-const { defaultsDeep, prepend, pluck } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, assign, eq, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, prepend, pluck } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { arnFromId, replaceAccountAndRegion } = require("../AwsCommon");
+import { arnFromId, replaceAccountAndRegion } from "../AwsCommon.js";
 
 const assignArn = ({ config }) =>
   pipe([
@@ -31,7 +33,7 @@ const filterPayload = pipe([
 ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3Control.html
-exports.S3ControlMultiRegionAccessPoint = () => ({
+export const S3ControlMultiRegionAccessPoint = () => ({
   type: "MultiRegionAccessPoint",
   package: "s3-control",
   client: "S3Control",

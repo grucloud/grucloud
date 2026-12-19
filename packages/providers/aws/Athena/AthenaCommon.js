@@ -1,12 +1,13 @@
-const assert = require("assert");
-const { pipe, tap, assign, get } = require("rubico");
-const { v4: uuidv4 } = require("uuid");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, assign, get } = rubico;
+import { v4 as uuidv4 } from "uuid";
 
-const { createTagger } = require("../AwsTagger");
+import { createTagger } from "../AwsTagger.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Athena.html
 
-exports.Tagger = createTagger({
+export const Tagger = createTagger({
   methodTagResource: "tagResource",
   methodUnTagResource: "untagResource",
   ResourceArn: "ResourceARN",
@@ -14,7 +15,7 @@ exports.Tagger = createTagger({
   UnTagsKey: "TagKeys",
 });
 
-exports.ignoreErrorCodes = [
+export const ignoreErrorCodes = [
   "ResourceNotFoundException",
   "InvalidRequestException",
 ];

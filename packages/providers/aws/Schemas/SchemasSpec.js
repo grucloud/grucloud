@@ -1,22 +1,24 @@
-const assert = require("assert");
-const { map, pipe, tap } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { compareAws } = require("../AwsCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { map, pipe, tap } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
+import { compareAws } from "../AwsCommon.js";
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Schemas.html
 
-const { SchemasDiscoverer } = require("./SchemasDiscoverer");
-const { SchemasRegistry } = require("./SchemasRegistry");
-const { SchemasRegistryPolicy } = require("./SchemasRegistryPolicy");
-const { SchemasSchema } = require("./SchemasSchema");
+import { SchemasDiscoverer } from "./SchemasDiscoverer.js";
+import { SchemasRegistry } from "./SchemasRegistry.js";
+import { SchemasRegistryPolicy } from "./SchemasRegistryPolicy.js";
+import { SchemasSchema } from "./SchemasSchema.js";
 
 const GROUP = "Schemas";
 
 const compare = compareAws({});
 
-module.exports = pipe([
+export default pipe([
   () => [
     SchemasDiscoverer({}),
     SchemasRegistry({}),

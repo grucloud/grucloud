@@ -1,1 +1,1 @@
-module.exports = require("./SNSSpec");
+export { default } from "./SNSSpec.js";

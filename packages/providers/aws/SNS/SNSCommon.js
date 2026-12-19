@@ -1,8 +1,9 @@
-const assert = require("assert");
-const { pipe, tap, get } = require("rubico");
-const { createTagger } = require("../AwsTagger");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get } = rubico;
+import { createTagger } from "../AwsTagger.js";
 
-exports.Tagger = createTagger({
+export const Tagger = createTagger({
   methodTagResource: "tagResource",
   methodUnTagResource: "untagResource",
   ResourceArn: "ResourceArn",
@@ -11,13 +12,13 @@ exports.Tagger = createTagger({
 });
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SNS.html#tagResource-property
-exports.tagResource =
+export const tagResource =
   ({ endpoint }) =>
   ({ live, id }) =>
     pipe([(Tags) => ({ ResourceArn: id, Tags }), endpoint().tagResource]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SNS.html#untagResource-property
-exports.untagResource =
+export const untagResource =
   ({ endpoint }) =>
   ({ live, id }) =>
     pipe([

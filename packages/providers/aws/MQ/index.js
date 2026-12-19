@@ -1,1 +1,1 @@
-module.exports = require("./MQSpec");
+export { default } from "./MQSpec.js";

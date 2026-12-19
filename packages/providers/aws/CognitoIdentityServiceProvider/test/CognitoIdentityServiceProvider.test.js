@@ -1,7 +1,8 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap } = rubico;
 
-const { awsResourceTest } = require("../../AwsResourceTester");
+import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("CognitoIdentityServiceProvider", async function () {
   it("IdentityProvider", () =>

@@ -1,21 +1,23 @@
-const assert = require("assert");
-const { map, pipe, tap } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { compareAws } = require("../AwsCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { map, pipe, tap } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
+import { compareAws } from "../AwsCommon.js";
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QLDB.html
 
-const { QLDBLedger } = require("./QLDBLedger");
-const { QLDBStream } = require("./QLDBStream");
+import { QLDBLedger } from "./QLDBLedger.js";
+import { QLDBStream } from "./QLDBStream.js";
 
 const GROUP = "QLDB";
 
 const tagsKey = "Tags";
 const compare = compareAws({ tagsKey, key: "Key" });
 
-module.exports = pipe([
+export default pipe([
   () => [
     //
     QLDBLedger({}),

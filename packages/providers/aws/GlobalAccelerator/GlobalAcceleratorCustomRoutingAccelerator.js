@@ -1,13 +1,15 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, or, assign } = require("rubico");
-const { defaultsDeep, callProp } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, or, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, callProp } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { retryCall } = require("@grucloud/core/Retry");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { retryCall } from "@grucloud/core/Retry.js";
 
-const { buildTags } = require("../AwsCommon");
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./GlobalAcceleratorCommon");
+import { Tagger, assignTags } from "./GlobalAcceleratorCommon.js";
 
 const pickId = pick(["AcceleratorArn"]);
 
@@ -44,7 +46,7 @@ const updateAcceleratorAttributes = ({ endpoint, live }) =>
     endpoint().updateCustomRoutingAcceleratorAttributes,
   ]);
 
-exports.GlobalAcceleratorCustomRoutingAccelerator = () => ({
+export const GlobalAcceleratorCustomRoutingAccelerator = () => ({
   type: "CustomRoutingAccelerator",
   package: "global-accelerator",
   client: "GlobalAccelerator",

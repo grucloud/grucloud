@@ -1,10 +1,12 @@
-const assert = require("assert");
-const { map, pipe, tap, get, filter, pick, not, eq } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { map, pipe, tap, get, filter, pick, not, eq } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { compareAws } = require("../AwsCommon");
+import { compareAws } from "../AwsCommon.js";
 
-exports.compare = compareAws({
+export const compare = compareAws({
   getLiveTags: pipe([
     get("Tags", []),
     filter(not(eq(get("Key"), "AmazonECSManaged"))),
@@ -12,7 +14,7 @@ exports.compare = compareAws({
   ]),
 });
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AutoScaling.html#createOrUpdateTags-property
-exports.tagResource =
+export const tagResource =
   ({ ResourceType, property }) =>
   ({ endpoint }) =>
   ({ live }) =>
@@ -36,7 +38,7 @@ exports.tagResource =
     ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AutoScaling.html#deleteTags-property
-exports.untagResource =
+export const untagResource =
   ({ ResourceType, property }) =>
   ({ endpoint }) =>
   ({ live }) =>

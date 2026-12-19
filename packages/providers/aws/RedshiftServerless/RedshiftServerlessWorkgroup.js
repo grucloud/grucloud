@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, map } = require("rubico");
-const { defaultsDeep, when } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when } = rubicoX;
 
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./RedshiftServerlessCommon");
+import { Tagger, assignTags } from "./RedshiftServerlessCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -31,7 +33,7 @@ const decorate = ({ endpoint }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RedshiftServerless.html
-exports.RedshiftServerlessWorkgroup = () => ({
+export const RedshiftServerlessWorkgroup = () => ({
   type: "Workgroup",
   package: "redshift-serverless",
   client: "RedshiftServerless",

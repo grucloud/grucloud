@@ -1,15 +1,17 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, omit, and, eq } = require("rubico");
-const { defaultsDeep, callProp, last, when, size, find } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
-const {
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, assign, omit, and, eq } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, callProp, last, when, size, find } = rubicoX;
+import { getByNameCore } from "@grucloud/core/Common.js";
+import {
   assignPolicyAccountAndRegion,
   sortStatements,
-} = require("../IAM/IAMCommon");
+} from "../IAM/IAMCommon.js";
 
-const { buildTags } = require("../AwsCommon");
-const { Tagger } = require("./SNSCommon");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { buildTags } from "../AwsCommon.js";
+import { Tagger } from "./SNSCommon.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 const pickId = pipe([get("Attributes"), pick(["TopicArn"])]);
 
 // TODO managedByOther "Attributes.Owner",
@@ -69,7 +71,7 @@ const decorate = ({ endpoint }) =>
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SNS.html
 
-exports.SNSTopic = ({ compare }) => ({
+export const SNSTopic = ({ compare }) => ({
   type: "Topic",
   package: "sns",
   client: "SNS",

@@ -1,10 +1,12 @@
-const assert = require("assert");
-const { assign, map, pipe, tap, get, eq, pick, omit, or } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
-const { Tagger } = require("./RDSCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { assign, map, pipe, tap, get, eq, pick, omit, or } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
+import { Tagger } from "./RDSCommon.js";
 
 const ignoreErrorCodes = ["GlobalClusterNotFoundFault"];
 
@@ -30,7 +32,7 @@ const pickId = pipe([
   }),
 ]);
 
-exports.RDSGlobalCluster = ({ compare }) => ({
+export const RDSGlobalCluster = ({ compare }) => ({
   type: "GlobalCluster",
   package: "rds",
   client: "RDS",

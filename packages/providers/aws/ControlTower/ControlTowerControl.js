@@ -1,10 +1,12 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, tryCatch } = require("rubico");
-const { defaultsDeep, unless, isEmpty, find } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, tryCatch } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, unless, isEmpty, find } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { replaceAccountAndRegion } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { replaceAccountAndRegion } from "../AwsCommon.js";
 
 // https://docs.aws.amazon.com/controltower/latest/userguide/controls.html
 
@@ -26,7 +28,7 @@ const decorate = ({ endpoint, live }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ControlTower.html
-exports.ControlTowerControl = () => ({
+export const ControlTowerControl = () => ({
   type: "Control",
   package: "controltower",
   client: "ControlTower",

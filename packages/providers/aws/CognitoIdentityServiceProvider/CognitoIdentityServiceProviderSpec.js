@@ -1,37 +1,25 @@
-const assert = require("assert");
-const { map, pipe, tap } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { createAwsService } = require("../AwsService");
+import assert from "node:assert";
+import rubico from "rubico";
+const { map, pipe, tap } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
+import { createAwsService } from "../AwsService.js";
 
-const { compareAws } = require("../AwsCommon");
+import { compareAws } from "../AwsCommon.js";
 
-const {
-  CognitoIdentityServiceProviderGroup,
-} = require("./CognitoIdentityServiceProviderGroup");
+import { CognitoIdentityServiceProviderGroup } from "./CognitoIdentityServiceProviderGroup.js";
 
-const {
-  CognitoIdentityServiceProviderUserPool,
-} = require("./CognitoIdentityServiceProviderUserPool");
+import { CognitoIdentityServiceProviderUserPool } from "./CognitoIdentityServiceProviderUserPool.js";
 
-const {
-  CognitoIdentityServiceProviderResourceServer,
-} = require("./CognitoIdentityServiceProviderResourceServer");
+import { CognitoIdentityServiceProviderResourceServer } from "./CognitoIdentityServiceProviderResourceServer.js";
 
-const {
-  CognitoIdentityServiceProviderRiskConfiguration,
-} = require("./CognitoIdentityServiceProviderRiskConfiguration");
+import { CognitoIdentityServiceProviderRiskConfiguration } from "./CognitoIdentityServiceProviderRiskConfiguration.js";
 
-const {
-  CognitoIdentityServiceProviderUserPoolClient,
-} = require("./CognitoIdentityServiceProviderUserPoolClient");
+import { CognitoIdentityServiceProviderUserPoolClient } from "./CognitoIdentityServiceProviderUserPoolClient.js";
 
-const {
-  CognitoIdentityServiceProviderUserPoolDomain,
-} = require("./CognitoIdentityServiceProviderUserPoolDomain");
+import { CognitoIdentityServiceProviderUserPoolDomain } from "./CognitoIdentityServiceProviderUserPoolDomain.js";
 
-const {
-  CognitoIdentityServiceProviderIdentityProvider,
-} = require("./CognitoIdentityServiceProviderIdentityProvider");
+import { CognitoIdentityServiceProviderIdentityProvider } from "./CognitoIdentityServiceProviderIdentityProvider.js";
 
 const GROUP = "CognitoIdentityServiceProvider";
 
@@ -39,7 +27,7 @@ const compareCognitoIdentityServiceProvider = compareAws({
   tagsKey: "Tags",
 });
 
-module.exports = pipe([
+export default pipe([
   () => [
     CognitoIdentityServiceProviderGroup(),
     CognitoIdentityServiceProviderIdentityProvider(),

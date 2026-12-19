@@ -1,4 +1,5 @@
-const assert = require("assert");
+import assert from "node:assert";
+import rubico from "rubico";
 const {
   map,
   get,
@@ -15,7 +16,8 @@ const {
   pick,
   any,
   fork,
-} = require("rubico");
+} = rubico;
+import rubicoX from "rubico/x/index.js";
 const {
   defaultsDeep,
   isEmpty,
@@ -29,31 +31,32 @@ const {
   forEach,
   find,
   size,
-} = require("rubico/x");
+} = rubicoX;
 
-const logger = require("@grucloud/core/logger")({ prefix: "AwsEc2" });
-const { tos } = require("@grucloud/core/tos");
-const { retryCall } = require("@grucloud/core/Retry");
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "AwsEc2" });
+import { tos } from "@grucloud/core/tos.js";
+import { retryCall } from "@grucloud/core/Retry.js";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const {
+import {
   omitIfEmpty,
   replaceWithName,
   differenceObject,
-} = require("@grucloud/core/Common");
+} from "@grucloud/core/Common.js";
 
-const {
+import {
   findNameInTags,
   buildTags,
   findValueInTags,
   findEksCluster,
   hasKeyInTags,
   compareAws,
-} = require("../AwsCommon");
+} from "../AwsCommon.js";
 
-const {
+import {
   tagResource,
   untagResource,
   fetchImageIdFromDescription,
@@ -61,7 +64,7 @@ const {
   assignUserDataToBase64,
   getLaunchTemplateIdFromTags,
   buildAvailabilityZone,
-} = require("./EC2Common");
+} from "./EC2Common.js";
 
 const AttributesNoRestart = ["DisableApiStop", "DisableApiTermination"];
 const AttributesNeedRestart = ["InstanceType", "UserData"];
@@ -161,7 +164,7 @@ const configDefault =
         ])(),
     ])();
 
-exports.configDefault = configDefault;
+export { configDefault };
 
 const pickId = pipe([
   tap(({ InstanceId }) => {
@@ -387,7 +390,7 @@ const isInOurCluster = ({ config, lives }) =>
     }),
   ]);
 
-exports.isOurMinionEC2Instance =
+export const isOurMinionEC2Instance =
   ({ lives, config }) =>
   (live) =>
     pipe([
@@ -525,7 +528,7 @@ const getLaunchTemplateVersionFromTags = pipe([
 ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-exports.EC2Instance = () => ({
+export const EC2Instance = () => ({
   type: "Instance",
   package: "ec2",
   client: "EC2",

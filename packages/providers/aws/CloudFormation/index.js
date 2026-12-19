@@ -1,1 +1,1 @@
-module.exports = require("./CloudFormationSpec");
+export { default } from "./CloudFormationSpec.js";

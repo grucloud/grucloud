@@ -1,10 +1,12 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep, append, identity } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, append, identity } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { ignoreErrorCodes } = require("./APIGatewayCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { ignoreErrorCodes } from "./APIGatewayCommon.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/APIGateway.html
 
@@ -30,7 +32,7 @@ const pickId = pipe([
   }),
 ]);
 
-exports.APIGatewayRequestValidator = ({ compare }) => ({
+export const APIGatewayRequestValidator = ({ compare }) => ({
   type: "RequestValidator",
   package: "api-gateway",
   client: "APIGateway",

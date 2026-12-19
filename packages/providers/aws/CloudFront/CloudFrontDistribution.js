@@ -1,4 +1,5 @@
-const assert = require("assert");
+import assert from "node:assert";
+import rubico from "rubico";
 const {
   pipe,
   tap,
@@ -14,7 +15,8 @@ const {
   flatMap,
   not,
   and,
-} = require("rubico");
+} = rubico;
+import rubicoX from "rubico/x/index.js";
 const {
   isString,
   filterOut,
@@ -31,29 +33,30 @@ const {
   includes,
   isIn,
   append,
-} = require("rubico/x");
-const {
+} = rubicoX;
+import {
   getByNameCore,
   buildGetId,
   replaceWithName,
   omitIfEmpty,
-} = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { retryCall } = require("@grucloud/core/Retry");
+} from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { retryCall } from "@grucloud/core/Retry.js";
 
-const {
+import {
   replaceRegion,
   getNewCallerReference,
   buildTags,
   createEndpoint,
   replaceAccountAndRegion,
-} = require("../AwsCommon");
+} from "../AwsCommon.js";
 
-const logger = require("@grucloud/core/logger")({
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({
   prefix: "CloudFrontDistribution",
 });
 
-const { tagResource, untagResource } = require("./CloudFrontCommon");
+import { tagResource, untagResource } from "./CloudFrontCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -317,7 +320,7 @@ const replaceDomainName = ({ lives, providerConfig }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFront.html
-exports.CloudFrontDistribution = ({ compare }) => ({
+export const CloudFrontDistribution = ({ compare }) => ({
   type: "Distribution",
   package: "cloudfront",
   client: "CloudFront",
@@ -804,7 +807,7 @@ exports.CloudFrontDistribution = ({ compare }) => ({
     tagResource: tagResource({ buildArn: buildArn(config) }),
     untagResource: untagResource({ buildArn: buildArn(config) }),
   }),
-  configDefault: (configDefault = ({
+  configDefault: ({
     name,
     properties: { Tags, ...otherProps },
     namespace,
@@ -852,7 +855,7 @@ exports.CloudFrontDistribution = ({ compare }) => ({
       }),
       setQuantity("Restrictions.GeoRestriction"),
       when(() => webAcl, assign({ WebACLId: () => getField(webAcl, "ARN") })),
-    ])()),
+    ])(),
   onDeployed: ({ resultCreate, lives, config }) =>
     pipe([
       tap(() => {

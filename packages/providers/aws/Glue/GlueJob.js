@@ -1,12 +1,14 @@
-const assert = require("assert");
-const { pipe, tap, get, omit, assign, pick, eq } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, omit, assign, pick, eq } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const { Tagger, assignTags } = require("./GlueCommon");
+import { Tagger, assignTags } from "./GlueCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -54,7 +56,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html
-exports.GlueJob = () => ({
+export const GlueJob = () => ({
   type: "Job",
   package: "glue",
   client: "Glue",

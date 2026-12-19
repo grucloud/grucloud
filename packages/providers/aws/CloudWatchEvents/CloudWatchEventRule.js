@@ -1,12 +1,14 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, map, omit, or } = require("rubico");
-const { defaultsDeep, append, when, unless } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, assign, map, omit, or } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, append, when, unless } = rubicoX;
 
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
-const { replaceAccountAndRegion } = require("../AwsCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
+import { replaceAccountAndRegion } from "../AwsCommon.js";
 
-const { Tagger } = require("./CloudWatchEventCommon");
+import { Tagger } from "./CloudWatchEventCommon.js";
 
 const cannotBeDeleted = () => or([get("ManagedBy")]);
 
@@ -80,7 +82,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchEvent.html
-exports.CloudWatchEventRule = ({ compare }) => ({
+export const CloudWatchEventRule = ({ compare }) => ({
   type: "Rule",
   package: "cloudwatch-events",
   client: "CloudWatchEvents",

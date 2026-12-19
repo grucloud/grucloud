@@ -1,8 +1,10 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign } = require("rubico");
-const { defaultsDeep, first, identity } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, first, identity } = rubicoX;
 
-const { Tagger } = require("./SSMCommon");
+import { Tagger } from "./SSMCommon.js";
 
 const buildArn = () => get("WindowId");
 
@@ -28,7 +30,7 @@ const decorate = ({ endpoint }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSM.html
-exports.SSMMaintenanceWindow = () => ({
+export const SSMMaintenanceWindow = () => ({
   type: "MaintenanceWindow",
   package: "ssm",
   client: "SSM",

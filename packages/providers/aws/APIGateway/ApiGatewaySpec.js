@@ -1,30 +1,30 @@
-const assert = require("assert");
-const { pipe, map } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { compareAws } = require("../AwsCommon");
+import { compareAws } from "../AwsCommon.js";
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
-const { Account } = require("./Account");
-const { ApiKey } = require("./ApiKey");
-const { APIGatewayAuthorizer } = require("./APIGatewayAuthorizer");
+import { Account } from "./Account.js";
+import { ApiKey } from "./ApiKey.js";
+import { APIGatewayAuthorizer } from "./APIGatewayAuthorizer.js";
 
-const {
-  APIGatewayClientCertificate,
-} = require("./APIGatewayClientCertificate");
-const { RestApi } = require("./RestApi");
-const { APIGatewayRestApiPolicy } = require("./APIGatewayRestApiPolicy");
-const { Stage } = require("./Stage");
-const { APIGatewayRequestValidator } = require("./APIGatewayRequestValidator");
-const { UsagePlan } = require("./UsagePlan");
-const { UsagePlanKey } = require("./UsagePlanKey");
+import { APIGatewayClientCertificate } from "./APIGatewayClientCertificate.js";
+import { RestApi } from "./RestApi.js";
+import { APIGatewayRestApiPolicy } from "./APIGatewayRestApiPolicy.js";
+import { Stage } from "./Stage.js";
+import { APIGatewayRequestValidator } from "./APIGatewayRequestValidator.js";
+import { UsagePlan } from "./UsagePlan.js";
+import { UsagePlanKey } from "./UsagePlanKey.js";
 
 const GROUP = "APIGateway";
 const tagsKey = "tags";
 const compare = compareAws({ tagsKey });
 
-module.exports = pipe([
+export default pipe([
   () => [
     Account({}),
     ApiKey({}),

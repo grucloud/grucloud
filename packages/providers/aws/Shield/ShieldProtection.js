@@ -1,12 +1,14 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, map } = require("rubico");
-const { defaultsDeep, when, identity, keys, first } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, assign, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, identity, keys, first } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, shieldDependencies } = require("./ShieldCommon");
+import { Tagger, shieldDependencies } from "./ShieldCommon.js";
 
 const buildShieldDependencies = pipe([
   () => shieldDependencies,
@@ -56,7 +58,7 @@ const decorate = ({ endpoint }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Shield.html
-exports.ShieldProtection = pipe([
+export const ShieldProtection = pipe([
   () => ({
     type: "Protection",
     package: "shield",

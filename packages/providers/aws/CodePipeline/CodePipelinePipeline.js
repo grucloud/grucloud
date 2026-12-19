@@ -1,21 +1,13 @@
-const assert = require("assert");
-const {
-  pipe,
-  map,
-  tap,
-  get,
-  pick,
-  assign,
-  flatMap,
-  filter,
-  eq,
-} = require("rubico");
-const { defaultsDeep, when } = require("rubico/x");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags, replaceAccountAndRegion } = require("../AwsCommon");
-const { replaceWithName } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, map, tap, get, pick, assign, flatMap, filter, eq } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when } = rubicoX;
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags, replaceAccountAndRegion } from "../AwsCommon.js";
+import { replaceWithName } from "@grucloud/core/Common.js";
 
-const { Tagger, assignTags } = require("./CodePipelineCommon");
+import { Tagger, assignTags } from "./CodePipelineCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -34,7 +26,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodePipeline.html
-exports.CodePipelinePipeline = ({}) => ({
+export const CodePipelinePipeline = ({}) => ({
   type: "Pipeline",
   package: "codepipeline",
   client: "CodePipeline",

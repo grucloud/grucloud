@@ -1,26 +1,18 @@
-const assert = require("assert");
-const {
-  map,
-  pipe,
-  tap,
-  tryCatch,
-  get,
-  assign,
-  fork,
-  pick,
-  omit,
-} = require("rubico");
-const { defaultsDeep, forEach, pluck } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { map, pipe, tap, tryCatch, get, assign, fork, pick, omit } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, forEach, pluck } = rubicoX;
 
-const { throwIfNotAwsError, buildTags } = require("../AwsCommon");
-const { getByNameCore, omitIfEmpty } = require("@grucloud/core/Common");
+import { throwIfNotAwsError, buildTags } from "../AwsCommon.js";
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
 
-const {
+import {
   tagResourceIam,
   untagResourceIam,
   ignoreErrorCodes,
   filterAttachedPolicies,
-} = require("./IAMCommon");
+} from "./IAMCommon.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#tagUser-property
 const tagResource = tagResourceIam({ field: "UserName", method: "tagUser" });
@@ -263,7 +255,7 @@ const removeUserFromGroup =
       }),
     ])();
 
-exports.IAMUser = ({}) => ({
+export const IAMUser = ({}) => ({
   type: "User",
   package: "iam",
   client: "IAM",

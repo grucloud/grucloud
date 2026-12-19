@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, not, assign, map } = require("rubico");
-const { defaultsDeep, callProp } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, not, assign, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, callProp } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./DocDBCommon");
+import { Tagger, assignTags } from "./DocDBCommon.js";
 
 const isDefaultParameterGroup = pipe([
   get("DBClusterParameterGroupName"),
@@ -47,7 +49,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DocDB.html
-exports.DocDBDBClusterParameterGroup = () => ({
+export const DocDBDBClusterParameterGroup = () => ({
   type: "DBClusterParameterGroup",
   package: "docdb",
   client: "DocDB",

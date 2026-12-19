@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, assign, pick, map } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, eq, assign, pick, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { Tagger, assignTags } = require("./AppRunnerCommon");
-const { buildTags } = require("../AwsCommon");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { Tagger, assignTags } from "./AppRunnerCommon.js";
+import { buildTags } from "../AwsCommon.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const buildArn = () => get("VpcConnectorArn");
 
@@ -14,7 +16,7 @@ const pickId = pipe([pick(["VpcConnectorArn"])]);
 const decorate = ({ endpoint }) =>
   pipe([assignTags({ endpoint, buildArn: buildArn() })]);
 
-exports.AppRunnerVpcConnector = () => ({
+export const AppRunnerVpcConnector = () => ({
   type: "VpcConnector",
   package: "apprunner",
   client: "AppRunner",

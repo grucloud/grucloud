@@ -1,8 +1,10 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, fork, or } = require("rubico");
-const { defaultsDeep, find } = require("rubico/x");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { getByNameCore } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, fork, or } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, find } = rubicoX;
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
 
 const cannotBeDeleted = ({ config, lives }) =>
   or([
@@ -29,7 +31,7 @@ const cannotBeDeleted = ({ config, lives }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html
-exports.Route53ResolverRuleAssociation = ({}) => ({
+export const Route53ResolverRuleAssociation = ({}) => ({
   type: "RuleAssociation",
   package: "route53resolver",
   client: "Route53Resolver",

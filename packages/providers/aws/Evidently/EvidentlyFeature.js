@@ -1,18 +1,8 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  pick,
-  eq,
-  assign,
-  map,
-  and,
-  or,
-  not,
-  filter,
-  fork,
-} = require("rubico");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, assign, map, and, or, not, filter, fork } =
+  rubico;
+import rubicoX from "rubico/x/index.js";
 const {
   defaultsDeep,
   first,
@@ -22,13 +12,13 @@ const {
   isEmpty,
   unless,
   identity,
-} = require("rubico/x");
+} = rubicoX;
 
-const { getByNameCore, omitIfEmpty } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./EvidentlyCommon");
+import { Tagger } from "./EvidentlyCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -53,7 +43,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Evidently.html
-exports.EvidentlyFeature = () => ({
+export const EvidentlyFeature = () => ({
   type: "Feature",
   package: "evidently",
   client: "Evidently",

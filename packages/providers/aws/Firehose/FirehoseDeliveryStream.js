@@ -1,17 +1,8 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  omit,
-  pick,
-  eq,
-  assign,
-  switchCase,
-  filter,
-  not,
-  map,
-} = require("rubico");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, omit, pick, eq, assign, switchCase, filter, not, map } =
+  rubico;
+import rubicoX from "rubico/x/index.js";
 const {
   defaultsDeep,
   pluck,
@@ -21,16 +12,16 @@ const {
   isEmpty,
   when,
   first,
-} = require("rubico/x");
-const {
+} = rubicoX;
+import {
   buildTags,
   compareAws,
   replaceAccountAndRegion,
-} = require("../AwsCommon");
-const { replaceWithName } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+} from "../AwsCommon.js";
+import { replaceWithName } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { Tagger, assignTags } = require("./FirehoseCommon");
+import { Tagger, assignTags } from "./FirehoseCommon.js";
 
 const pickId = pipe([pick(["DeliveryStreamName"])]);
 
@@ -91,7 +82,7 @@ const decorate =
     ])();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Firehose.html
-exports.FirehoseDeliveryStream = ({}) => ({
+export const FirehoseDeliveryStream = ({}) => ({
   type: "DeliveryStream",
   package: "firehose",
   client: "Firehose",

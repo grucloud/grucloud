@@ -1,4 +1,4 @@
-exports.configTpl = ({
+export const configTpl = ({
   content,
   projectName,
 }) => `module.exports = ({ stage }) => ({

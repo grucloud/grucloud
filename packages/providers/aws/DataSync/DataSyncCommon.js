@@ -1,10 +1,12 @@
-const assert = require("assert");
-const { pipe, tap, eq, get, tryCatch, assign } = require("rubico");
-const { callProp, find, first, when, isEmpty } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, eq, get, tryCatch, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { callProp, find, first, when, isEmpty } = rubicoX;
 
-const { createTagger } = require("../AwsTagger");
+import { createTagger } from "../AwsTagger.js";
 
-exports.Tagger = createTagger({
+export const Tagger = createTagger({
   methodTagResource: "tagResource",
   methodUnTagResource: "untagResource",
   ResourceArn: "ResourceArn",
@@ -12,7 +14,7 @@ exports.Tagger = createTagger({
   UnTagsKey: "Keys",
 });
 
-exports.assignTags = ({ buildArn, endpoint }) =>
+export const assignTags = ({ buildArn, endpoint }) =>
   pipe([
     assign({
       Tags: tryCatch(
@@ -38,7 +40,7 @@ const findS3FromLocationUri = ({ lives, config }) =>
     }),
   ]);
 
-exports.findS3FromLocationUri = findS3FromLocationUri;
+export { findS3FromLocationUri };
 
 const findEfsFromLocation = ({ lives, config }) =>
   pipe([
@@ -63,7 +65,7 @@ const findEfsFromLocation = ({ lives, config }) =>
       ])(),
   ]);
 
-exports.findEfsFromLocation = findEfsFromLocation;
+export { findEfsFromLocation };
 
 const findFsxFromLocation = ({ lives, config }) =>
   pipe([
@@ -91,4 +93,4 @@ const findFsxFromLocation = ({ lives, config }) =>
       ])(),
   ]);
 
-exports.findFsxFromLocation = findFsxFromLocation;
+export { findFsxFromLocation };

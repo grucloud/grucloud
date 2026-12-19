@@ -1,1 +1,1 @@
-module.exports = require("./CloudFrontSpec");
+export { default } from "./CloudFrontSpec.js";

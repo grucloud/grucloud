@@ -1,12 +1,14 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep, when, identity, last, callProp } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, identity, last, callProp } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./AppIntegrationsCommon");
+import { Tagger } from "./AppIntegrationsCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -33,7 +35,7 @@ const decorate = ({ endpoint, config }) =>
 const arnToId = pipe([callProp("split", `/`), last]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppIntegrations.html
-exports.AppIntegrationsDataIntegration = () => ({
+export const AppIntegrationsDataIntegration = () => ({
   type: "DataIntegration",
   package: "appintegrations",
   client: "AppIntegrations",

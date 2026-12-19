@@ -1,1 +1,1 @@
-module.exports = require("./MediaStoreSpec");
+export { default } from "./MediaStoreSpec.js";

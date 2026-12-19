@@ -1,8 +1,10 @@
-const assert = require("assert");
-const { pipe, tap, get, assign, eq, tryCatch, pick } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { assignPolicyAccountAndRegion } = require("../IAM/IAMCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, assign, eq, tryCatch, pick } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { assignPolicyAccountAndRegion } from "../IAM/IAMCommon.js";
 
 const pickId = pipe([pick(["domain"])]);
 
@@ -33,7 +35,7 @@ const decorate = ({ live }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeArtifact.html
-exports.CodeArtifactDomainPermissionsPolicy = () => ({
+export const CodeArtifactDomainPermissionsPolicy = () => ({
   type: "DomainPermissionsPolicy",
   package: "codeartifact",
   client: "Codeartifact",

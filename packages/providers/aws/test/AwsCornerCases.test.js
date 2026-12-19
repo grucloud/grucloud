@@ -1,7 +1,8 @@
-const assert = require("assert");
-const { AwsProvider } = require("../AwsProvider");
-const { get } = require("rubico");
-const { loadConfig } = require("@aws-sdk/node-config-provider");
+import assert from "node:assert";
+import { AwsProvider } from "../AwsProvider.js";
+import rubico from "rubico";
+const { get } = rubico;
+import { loadConfig } from "@aws-sdk/node-config-provider";
 
 describe("AwsProvider Corner case", async function () {
   //TODO

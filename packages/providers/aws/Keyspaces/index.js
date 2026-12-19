@@ -1,1 +1,1 @@
-module.exports = require("./KeyspacesSpec");
+export { default } from "./KeyspacesSpec.js";

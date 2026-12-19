@@ -1,13 +1,15 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, pick, assign, map, omit } = require("rubico");
-const { defaultsDeep, when, callProp } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, eq, pick, assign, map, omit } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, callProp } = rubicoX;
 
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
-const { assignPolicyAccountAndRegion } = require("../IAM/IAMCommon");
-const { replaceWithName } = require("@grucloud/core/Common");
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
+import { assignPolicyAccountAndRegion } from "../IAM/IAMCommon.js";
+import { replaceWithName } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./OpenSearchCommon");
+import { Tagger } from "./OpenSearchCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -62,7 +64,7 @@ const rejectEnvironmentVariable = () =>
   pipe([get("AdvancedSecurityOptions.MasterUserOptions.MasterUserARN")]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearch.html
-exports.OpenSearchDomain = ({ compare }) => ({
+export const OpenSearchDomain = ({ compare }) => ({
   type: "Domain",
   package: "opensearch",
   client: "OpenSearch",

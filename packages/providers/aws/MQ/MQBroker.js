@@ -1,15 +1,17 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, pick, map, assign } = require("rubico");
-const { defaultsDeep, identity, when } = require("rubico/x");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, eq, pick, map, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, identity, when } = rubicoX;
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { envVarName } = require("@grucloud/core/generatorUtils");
-const { deepOmit } = require("@grucloud/core/utils/deepOmit");
+import { envVarName } from "@grucloud/core/generatorUtils.js";
+import { deepOmit } from "@grucloud/core/utils/deepOmit.js";
 
-const { Tagger } = require("./MQCommon");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { Tagger } from "./MQCommon.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const buildArn = () => get("BrokerArn");
 
@@ -20,7 +22,7 @@ const pickId = pipe([
   pick(["BrokerId"]),
 ]);
 
-exports.MQBroker = ({ compare }) => ({
+export const MQBroker = ({ compare }) => ({
   type: "Broker",
   package: "mq",
   client: "Mq",

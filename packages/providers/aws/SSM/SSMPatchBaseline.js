@@ -1,29 +1,13 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  pick,
-  eq,
-  omit,
-  assign,
-  switchCase,
-  or,
-} = require("rubico");
-const {
-  defaultsDeep,
-  when,
-  callProp,
-  identity,
-  last,
-  unless,
-  first,
-  isEmpty,
-} = require("rubico/x");
-const { getByNameCore, omitIfEmpty } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, omit, assign, switchCase, or } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, callProp, identity, last, unless, first, isEmpty } =
+  rubicoX;
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger } = require("./SSMCommon");
+import { Tagger } from "./SSMCommon.js";
 
 const buildArn = () => get("BaselineId");
 
@@ -109,7 +93,7 @@ const registerDefaultPatchBaselineDefault = ({ endpoint }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSM.html
-exports.SSMPatchBaseline = () => ({
+export const SSMPatchBaseline = () => ({
   type: "PatchBaseline",
   package: "ssm",
   client: "SSM",

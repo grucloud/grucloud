@@ -1,12 +1,14 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, switchCase, assign, map, eq } = require("rubico");
-const { defaultsDeep, isIn, callProp, find } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, switchCase, assign, map, eq } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, isIn, callProp, find } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTagsObject } = require("@grucloud/core/Common");
-const { replaceWithName } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import { replaceWithName } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./InternetMonitorCommon");
+import { Tagger } from "./InternetMonitorCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -31,7 +33,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/InternetMonitor.html
-exports.InternetMonitorMonitor = () => ({
+export const InternetMonitorMonitor = () => ({
   type: "Monitor",
   package: "internetmonitor",
   client: "InternetMonitor",

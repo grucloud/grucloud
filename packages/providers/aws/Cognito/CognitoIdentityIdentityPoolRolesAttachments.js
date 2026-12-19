@@ -1,10 +1,12 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, map } = require("rubico");
-const { defaultsDeep, values } = require("rubico/x");
-const { replaceWithName } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, assign, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, values } = rubicoX;
+import { replaceWithName } from "@grucloud/core/Common.js";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const pickId = pipe([
   tap(({ IdentityPoolId }) => {
@@ -23,7 +25,7 @@ const decorate = ({ endpoint }) =>
 const cannotBeDeleted = () => () => true;
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CognitoIdentity.html
-exports.CognitoIdentityIdentityPoolRolesAttachments = ({ compare }) => ({
+export const CognitoIdentityIdentityPoolRolesAttachments = ({ compare }) => ({
   type: "IdentityPoolRolesAttachments",
   package: "cognito-identity",
   client: "CognitoIdentity",

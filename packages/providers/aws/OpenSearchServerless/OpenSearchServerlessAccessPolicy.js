@@ -1,6 +1,8 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign } = require("rubico");
-const { defaultsDeep, identity } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, identity } = rubicoX;
 
 const pickId = pipe([
   tap(({ name, type }) => {
@@ -26,7 +28,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearchServerless.html
-exports.OpenSearchServerlessAccessPolicy = () => ({
+export const OpenSearchServerlessAccessPolicy = () => ({
   type: "AccessPolicy",
   package: "opensearchserverless",
   client: "OpenSearchServerless",

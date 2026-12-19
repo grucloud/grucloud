@@ -1,15 +1,17 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, map, assign } = require("rubico");
-const { defaultsDeep, pluck } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, map, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, pluck } = rubicoX;
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { buildTags } = require("../AwsCommon");
-const {
+import { buildTags } from "../AwsCommon.js";
+import {
   tagResource,
   untagResource,
   omitEncryptionConfiguration,
-} = require("./NetworkFirewallCommon");
+} from "./NetworkFirewallCommon.js";
 
 const pickId = pipe([pick(["FirewallArn"])]);
 
@@ -28,7 +30,7 @@ const decorate =
     ])();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkFirewall.html
-exports.Firewall = ({ compare }) => ({
+export const Firewall = ({ compare }) => ({
   type: "Firewall",
   package: "network-firewall",
   client: "NetworkFirewall",

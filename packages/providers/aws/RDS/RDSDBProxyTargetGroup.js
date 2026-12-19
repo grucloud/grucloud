@@ -1,10 +1,12 @@
-const assert = require("assert");
-const { map, pipe, tap, get, pick, assign } = require("rubico");
-const { defaultsDeep, when, callProp } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { map, pipe, tap, get, pick, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, callProp } = rubicoX;
 
-const { buildTags } = require("../AwsCommon");
-const { Tagger } = require("./RDSCommon");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { buildTags } from "../AwsCommon.js";
+import { Tagger } from "./RDSCommon.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const pickId = pipe([
   tap(({ DBProxyName, TargetGroupName }) => {
@@ -38,7 +40,7 @@ const decorate = ({ endpoint }) =>
 const managedByOther = () => pipe([get("IsDefault")]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html
-exports.RDSDBProxyTargetGroup = () => ({
+export const RDSDBProxyTargetGroup = () => ({
   type: "DBProxyTargetGroup",
   package: "rds",
   client: "RDS",

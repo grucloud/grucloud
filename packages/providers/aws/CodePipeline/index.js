@@ -1,1 +1,1 @@
-module.exports = require("./CodePipelineSpec");
+export { default } from "./CodePipelineSpec.js";

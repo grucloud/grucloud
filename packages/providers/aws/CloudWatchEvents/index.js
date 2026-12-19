@@ -1,1 +1,1 @@
-module.exports = require("./CloudWatchEventSpec");
+export { default } from "./CloudWatchEventSpec.js";

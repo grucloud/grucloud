@@ -1,20 +1,11 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  pick,
-  fork,
-  map,
-  assign,
-  omit,
-  eq,
-  filter,
-} = require("rubico");
-const { defaultsDeep, when, find, callProp, first } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, fork, map, assign, omit, eq, filter } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, find, callProp, first } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { replacePolicy, dependenciesFromPolicies } = require("../IAM/IAMCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { replacePolicy, dependenciesFromPolicies } from "../IAM/IAMCommon.js";
 
 const managedByOther = () =>
   pipe([
@@ -123,7 +114,7 @@ const decorate = ({ endpoint, config, live }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lambda.html
-exports.LambdaPermission = () => ({
+export const LambdaPermission = () => ({
   type: "Permission",
   package: "lambda",
   client: "Lambda",

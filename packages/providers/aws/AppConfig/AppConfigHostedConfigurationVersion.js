@@ -1,5 +1,7 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, eq, switchCase } = require("rubico");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, assign, eq, switchCase } = rubico;
+import rubicoX from "rubico/x/index.js";
 const {
   defaultsDeep,
   identity,
@@ -9,12 +11,12 @@ const {
   append,
   when,
   isIn,
-} = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
+} = rubicoX;
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { Tagger } = require("./AppConfigCommon");
+import { Tagger } from "./AppConfigCommon.js";
 
 const managedByOther =
   ({ lives, config }) =>
@@ -106,7 +108,7 @@ const decorate = ({ config }) =>
     assignArn({ config }),
   ]);
 
-exports.AppConfigHostedConfigurationVersion = () => ({
+export const AppConfigHostedConfigurationVersion = () => ({
   type: "HostedConfigurationVersion",
   package: "appconfig",
   client: "AppConfig",

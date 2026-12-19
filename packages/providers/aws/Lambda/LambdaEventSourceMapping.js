@@ -1,4 +1,5 @@
-const assert = require("assert");
+import assert from "node:assert";
+import rubico from "rubico";
 const {
   pipe,
   tap,
@@ -11,21 +12,15 @@ const {
   filter,
   assign,
   map,
-} = require("rubico");
-const {
-  defaultsDeep,
-  prepend,
-  when,
-  find,
-  callProp,
-  pluck,
-} = require("rubico/x");
-const { replaceWithName } = require("@grucloud/core/Common");
+} = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, prepend, when, find, callProp, pluck } = rubicoX;
+import { replaceWithName } from "@grucloud/core/Common.js";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { omitIfEmpty } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { omitIfEmpty } from "@grucloud/core/Common.js";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const omitDestinationConfig = when(
   get("DestinationConfig.OnFailure"),
@@ -166,7 +161,7 @@ const decorate = ({ endpoint, config }) =>
     omitDestinationConfig,
   ]);
 
-exports.LambdaEventSourceMapping = ({ compare }) => ({
+export const LambdaEventSourceMapping = ({ compare }) => ({
   type: "EventSourceMapping",
   package: "lambda",
   client: "Lambda",

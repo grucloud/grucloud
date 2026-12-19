@@ -1,3 +1,3 @@
-const { createEndpoint } = require("../AwsCommon");
+import { createEndpoint } from "../AwsCommon.js";
 
-exports.createS3 = () => createEndpoint("s3", "S3");
+export const createS3 = () => createEndpoint("s3", "S3");

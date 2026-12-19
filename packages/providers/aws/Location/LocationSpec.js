@@ -1,16 +1,18 @@
-const assert = require("assert");
-const { pipe, map } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { compareAws } = require("../AwsCommon");
-const { createAwsService } = require("../AwsService");
+import { compareAws } from "../AwsCommon.js";
+import { createAwsService } from "../AwsService.js";
 
-const { LocationGeofenceCollection } = require("./LocationGeofenceCollection");
-const { LocationMap } = require("./LocationMap");
-const { LocationPlaceIndex } = require("./LocationPlaceIndex");
-const { LocationRouteCalculator } = require("./LocationRouteCalculator");
-const { LocationTracker } = require("./LocationTracker");
-const { LocationTrackerAssociation } = require("./LocationTrackerAssociation");
+import { LocationGeofenceCollection } from "./LocationGeofenceCollection.js";
+import { LocationMap } from "./LocationMap.js";
+import { LocationPlaceIndex } from "./LocationPlaceIndex.js";
+import { LocationRouteCalculator } from "./LocationRouteCalculator.js";
+import { LocationTracker } from "./LocationTracker.js";
+import { LocationTrackerAssociation } from "./LocationTrackerAssociation.js";
 
 //  https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Location.html
 
@@ -19,7 +21,7 @@ const tagsKey = "Tags";
 
 const compare = compareAws({ tagsKey, key: "Key" });
 
-module.exports = pipe([
+export default pipe([
   () => [
     //
     LocationGeofenceCollection({}),

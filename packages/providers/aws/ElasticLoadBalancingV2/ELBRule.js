@@ -1,31 +1,15 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  pick,
-  assign,
-  map,
-  or,
-  switchCase,
-  omit,
-} = require("rubico");
-const {
-  defaultsDeep,
-  first,
-  pluck,
-  when,
-  unless,
-  prepend,
-  append,
-} = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, assign, map, or, switchCase, omit } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, first, pluck, when, unless, prepend, append } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
-const { hasDependency } = require("@grucloud/core/generatorUtils");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
+import { hasDependency } from "@grucloud/core/generatorUtils.js";
 
-const { tagResource, untagResource } = require("./ELBCommon");
+import { tagResource, untagResource } from "./ELBCommon.js";
 
 const pickId = pipe([
   tap(({ RuleArn }) => {
@@ -171,7 +155,7 @@ const targetGroupProperties = ({ targetGroup }) =>
   )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElasticLoadBalancingV2.html
-exports.ElasticLoadBalancingV2Rule = ({ compare }) => ({
+export const ElasticLoadBalancingV2Rule = ({ compare }) => ({
   type: "Rule",
   package: "elastic-load-balancing-v2",
   client: "ElasticLoadBalancingV2",

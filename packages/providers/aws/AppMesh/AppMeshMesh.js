@@ -1,10 +1,12 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { buildTags } = require("../AwsCommon");
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./AppMeshCommon");
+import { Tagger, assignTags } from "./AppMeshCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -30,7 +32,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppMesh.html
-exports.AppMeshMesh = () => ({
+export const AppMeshMesh = () => ({
   type: "Mesh",
   package: "app-mesh",
   client: "AppMesh",

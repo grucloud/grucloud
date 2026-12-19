@@ -1,8 +1,10 @@
-const assert = require("assert");
-const { pipe, tap, pick } = require("rubico");
-const { defaultsDeep, identity, isDeepEqual } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, pick } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, identity, isDeepEqual } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
 const pickId = pipe([() => ({})]);
 
@@ -31,7 +33,7 @@ const isDisabled = pipe([
 const cannotBeDeleted = () => pipe([isDisabled]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMR.html
-exports.EMRBlockPublicAccessConfiguration = () => ({
+export const EMRBlockPublicAccessConfiguration = () => ({
   type: "BlockPublicAccessConfiguration",
   package: "emr",
   client: "EMR",

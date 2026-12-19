@@ -1,1 +1,1 @@
-module.exports = require("./SignerSpec");
+export { default } from "./SignerSpec.js";

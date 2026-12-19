@@ -1,22 +1,14 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  pick,
-  eq,
-  assign,
-  flatMap,
-  map,
-  tryCatch,
-} = require("rubico");
-const { defaultsDeep, unless } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, assign, flatMap, map, tryCatch } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, unless } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { buildTags } = require("../AwsCommon");
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger } = require("./OrganisationsCommon");
+import { Tagger } from "./OrganisationsCommon.js";
 
 const pickId = pipe([pick(["PolicyId"])]);
 
@@ -47,7 +39,7 @@ const decorate = ({ endpoint }) =>
     ),
   ]);
 
-exports.OrganisationsPolicy = ({}) => ({
+export const OrganisationsPolicy = ({}) => ({
   type: "Policy",
   package: "organizations",
   client: "Organizations",

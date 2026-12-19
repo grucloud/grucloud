@@ -1,1 +1,1 @@
-module.exports = require("./GrafanaSpec");
+export { default } from "./GrafanaSpec.js";

@@ -1,1 +1,1 @@
-module.exports = require("./EMRServerlessSpec");
+export { default } from "./EMRServerlessSpec.js";

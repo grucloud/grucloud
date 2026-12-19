@@ -1,1 +1,1 @@
-module.exports = require("./RedshiftSpec");
+export { default } from "./RedshiftSpec.js";

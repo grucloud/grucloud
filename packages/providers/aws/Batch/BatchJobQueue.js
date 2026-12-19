@@ -1,17 +1,19 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, assign, map } = require("rubico");
-const { defaultsDeep, when, pluck } = require("rubico/x");
-const { retryCall } = require("@grucloud/core/Retry");
-const { buildTagsObject } = require("@grucloud/core/Common");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { replaceWithName } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, eq, assign, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, pluck } = rubicoX;
+import { retryCall } from "@grucloud/core/Retry.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { replaceWithName } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./BatchCommon");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { Tagger } from "./BatchCommon.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const buildArn = () => get("jobQueueArn");
 
-exports.BatchJobQueue = ({}) => ({
+export const BatchJobQueue = ({}) => ({
   type: "JobQueue",
   package: "batch",
   client: "Batch",

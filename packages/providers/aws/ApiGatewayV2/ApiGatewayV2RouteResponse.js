@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep, append } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, append } = rubicoX;
 
-const { getByNameCore, omitIfEmpty } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { ignoreErrorCodes } = require("./ApiGatewayV2Common");
+import { ignoreErrorCodes } from "./ApiGatewayV2Common.js";
 
 const pickId = pipe([
   tap(({ ApiId, RouteId, RouteResponseId }) => {
@@ -27,7 +29,7 @@ const decorate = ({ endpoint, live }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html
-exports.ApiGatewayV2RouteResponse = ({}) => ({
+export const ApiGatewayV2RouteResponse = ({}) => ({
   type: "RouteResponse",
   package: "apigatewayv2",
   client: "ApiGatewayV2",

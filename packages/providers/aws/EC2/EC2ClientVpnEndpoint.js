@@ -1,28 +1,20 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  eq,
-  pick,
-  map,
-  set,
-  assign,
-  switchCase,
-} = require("rubico");
-const { defaultsDeep, when, find, identity } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { omitIfEmpty } = require("@grucloud/core/Common");
-const { replaceWithName } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, eq, pick, map, set, assign, switchCase } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, find, identity } = rubicoX;
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { omitIfEmpty } from "@grucloud/core/Common.js";
+import { replaceWithName } from "@grucloud/core/Common.js";
 
-const { buildTags, findNameInTagsOrId } = require("../AwsCommon");
-const { tagResource, untagResource } = require("./EC2Common");
+import { buildTags, findNameInTagsOrId } from "../AwsCommon.js";
+import { tagResource, untagResource } from "./EC2Common.js";
 
 const findId = () => pipe([get("ClientVpnEndpointId")]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-exports.EC2ClientVpnEndpoint = ({ compare }) => ({
+export const EC2ClientVpnEndpoint = ({ compare }) => ({
   type: "ClientVpnEndpoint",
   package: "ec2",
   client: "EC2",

@@ -1,7 +1,9 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
+import { getByNameCore } from "@grucloud/core/Common.js";
 
 const decorate = ({ endpoint, live }) =>
   pipe([
@@ -13,7 +15,7 @@ const decorate = ({ endpoint, live }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFront.html
-exports.CloudFrontOriginAccessControl = ({ compare }) => ({
+export const CloudFrontOriginAccessControl = ({ compare }) => ({
   type: "OriginAccessControl",
   package: "cloudfront",
   client: "CloudFront",

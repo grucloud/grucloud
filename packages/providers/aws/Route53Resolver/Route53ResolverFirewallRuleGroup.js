@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger } = require("./Route53ResolverCommon");
+import { Tagger } from "./Route53ResolverCommon.js";
 
 const pickId = pipe([
   tap(({ FirewallRuleGroupId }) => {
@@ -38,7 +40,7 @@ const decorate = ({ endpoint }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html
-exports.Route53ResolverFirewallRuleGroup = () => ({
+export const Route53ResolverFirewallRuleGroup = () => ({
   type: "FirewallRuleGroup",
   package: "route53resolver",
   client: "Route53Resolver",

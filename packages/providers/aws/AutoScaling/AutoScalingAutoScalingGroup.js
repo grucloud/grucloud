@@ -1,28 +1,13 @@
-const assert = require("assert");
-const {
-  map,
-  pipe,
-  tap,
-  get,
-  or,
-  pick,
-  assign,
-  not,
-  filter,
-} = require("rubico");
-const {
-  defaultsDeep,
-  isEmpty,
-  callProp,
-  unless,
-  prepend,
-  includes,
-} = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { map, pipe, tap, get, or, pick, assign, not, filter } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, isEmpty, callProp, unless, prepend, includes } = rubicoX;
 
-const { hasKeyInTags, buildTags, findValueInTags } = require("../AwsCommon");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { getByNameCore, omitIfEmpty } = require("@grucloud/core/Common");
-const { tagResource, untagResource, compare } = require("./AutoScalingCommon");
+import { hasKeyInTags, buildTags, findValueInTags } from "../AwsCommon.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
+import { tagResource, untagResource, compare } from "./AutoScalingCommon.js";
 
 const ResourceType = "auto-scaling-group";
 
@@ -86,7 +71,7 @@ const decorate = () =>
     omitIfEmpty(["TrafficSources"]),
   ]);
 
-exports.AutoScalingAutoScalingGroup = ({}) => ({
+export const AutoScalingAutoScalingGroup = ({}) => ({
   type: "AutoScalingGroup",
   package: "auto-scaling",
   client: "AutoScaling",

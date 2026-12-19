@@ -1,22 +1,13 @@
-const assert = require("assert");
-const {
-  map,
-  pipe,
-  tap,
-  get,
-  eq,
-  pick,
-  switchCase,
-  omit,
-  or,
-  assign,
-} = require("rubico");
-const { defaultsDeep, when, pluck, first, callProp } = require("rubico/x");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { getByNameCore, omitIfEmpty } = require("@grucloud/core/Common");
-const { buildTags, createEndpoint } = require("../AwsCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { map, pipe, tap, get, eq, pick, switchCase, omit, or, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, pluck, first, callProp } = rubicoX;
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
+import { buildTags, createEndpoint } from "../AwsCommon.js";
 
-const {
+import {
   Tagger,
   renameTagList,
   omitAllocatedStorage,
@@ -25,7 +16,7 @@ const {
   isAuroraEngine,
   omitUsernamePassword,
   omitDBClusterParameterGroupDefault,
-} = require("./RDSCommon");
+} from "./RDSCommon.js";
 
 const managedByOther = ({ lives, config }) =>
   pipe([
@@ -117,7 +108,7 @@ const decorate = ({ endpoint }) =>
     assignOptionGroup,
   ]);
 
-exports.RDSDBInstance = ({ compare }) => ({
+export const RDSDBInstance = ({ compare }) => ({
   type: "DBInstance",
   package: "rds",
   client: "RDS",

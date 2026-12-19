@@ -1,12 +1,14 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign } = require("rubico");
-const { defaultsDeep, unless, callProp } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, unless, callProp } = rubicoX;
 
-const { getByNameCore, omitIfEmpty } = require("@grucloud/core/Common");
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./GlueCommon");
-const { replaceAccountAndRegion } = require("../AwsCommon");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { Tagger } from "./GlueCommon.js";
+import { replaceAccountAndRegion } from "../AwsCommon.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -40,7 +42,7 @@ const filterPayload = ({ CatalogId, DatabaseName, Tags, ...other }) =>
   ])();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html
-exports.GlueTable = () => ({
+export const GlueTable = () => ({
   type: "Table",
   package: "glue",
   client: "Glue",

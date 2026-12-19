@@ -1,36 +1,19 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  pick,
-  eq,
-  assign,
-  map,
-  tryCatch,
-  set,
-  omit,
-} = require("rubico");
-const {
-  defaultsDeep,
-  when,
-  prepend,
-  callProp,
-  first,
-  isIn,
-  find,
-} = require("rubico/x");
-const path = require("path");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, assign, map, tryCatch, set, omit } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, prepend, callProp, first, isIn, find } = rubicoX;
+import path from "node:path";
 
-const AdmZip = require("adm-zip");
+import AdmZip from "adm-zip";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTagsObject } = require("@grucloud/core/Common");
-const { createZipBuffer } = require("../Lambda/LambdaCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import { createZipBuffer } from "../Lambda/LambdaCommon.js";
 
-const { Tagger } = require("./SyntheticsCommon");
-const { replaceAccountAndRegion } = require("../AwsCommon");
+import { Tagger } from "./SyntheticsCommon.js";
+import { replaceAccountAndRegion } from "../AwsCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -94,7 +77,7 @@ const decorate = ({ endpoint, lives, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Synthetics.html
-exports.SyntheticsCanary = () => ({
+export const SyntheticsCanary = () => ({
   type: "Canary",
   package: "synthetics",
   client: "Synthetics",

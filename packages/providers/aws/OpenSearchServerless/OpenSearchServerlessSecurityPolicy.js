@@ -1,19 +1,11 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  pick,
-  flatMap,
-  filter,
-  not,
-  tryCatch,
-  map,
-  assign,
-} = require("rubico");
-const { defaultsDeep, isEmpty } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, flatMap, filter, not, tryCatch, map, assign } =
+  rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, isEmpty } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
 const pickId = pipe([
   tap(({ name, type }) => {
@@ -43,7 +35,7 @@ const findName =
     pipe([() => `${type}::${name}`])();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearchServerless.html
-exports.OpenSearchServerlessSecurityPolicy = ({ compare }) => ({
+export const OpenSearchServerlessSecurityPolicy = ({ compare }) => ({
   type: "SecurityPolicy",
   package: "opensearchserverless",
   client: "OpenSearchServerless",

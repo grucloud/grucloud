@@ -1,17 +1,12 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, map, fork, flatMap } = require("rubico");
-const {
-  defaultsDeep,
-  prepend,
-  find,
-  unless,
-  isEmpty,
-  includes,
-  callProp,
-} = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, map, fork, flatMap } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, prepend, find, unless, isEmpty, includes, callProp } =
+  rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const pickId = pipe([
   tap(({ ProtectionId, HealthCheckArn }) => {
@@ -60,7 +55,7 @@ const findName =
     ])();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Shield.html
-exports.ShieldProtectionHealthCheckAssociation = () => ({
+export const ShieldProtectionHealthCheckAssociation = () => ({
   type: "ProtectionHealthCheckAssociation",
   package: "shield",
   client: "Shield",

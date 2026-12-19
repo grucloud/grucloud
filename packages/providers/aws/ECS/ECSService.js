@@ -1,18 +1,20 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, assign, omit, map } = require("rubico");
-const { defaultsDeep, when, last, first, callProp } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, eq, assign, omit, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, last, first, callProp } = rubicoX;
 
-const { omitIfEmpty } = require("@grucloud/core/Common");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { replaceWithName } = require("@grucloud/core/Common");
+import { omitIfEmpty } from "@grucloud/core/Common.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { replaceWithName } from "@grucloud/core/Common.js";
 
-const {
+import {
   Tagger,
   buildTagsEcs,
   dependencyTargetGroups,
   dependencyTaskDefinition,
-} = require("./ECSCommon");
+} from "./ECSCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -54,7 +56,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ECS.html
-exports.ECSService = ({ compare }) => ({
+export const ECSService = ({ compare }) => ({
   type: "Service",
   package: "ecs",
   client: "ECS",

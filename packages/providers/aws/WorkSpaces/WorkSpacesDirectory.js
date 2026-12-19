@@ -1,22 +1,14 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  pick,
-  eq,
-  assign,
-  map,
-  switchCase,
-  omit,
-} = require("rubico");
-const { defaultsDeep, when, unless, isEmpty } = require("rubico/x");
-const { buildTags } = require("../AwsCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, assign, map, switchCase, omit } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, unless, isEmpty } = rubicoX;
+import { buildTags } from "../AwsCommon.js";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { Tagger, assignTags } = require("./WorkSpacesCommon");
+import { Tagger, assignTags } from "./WorkSpacesCommon.js";
 
 const filterPayload = pipe([
   pick([
@@ -149,7 +141,7 @@ const modifyWorkspaceCreationProperties = ({ endpoint, live }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WorkSpaces.html
-exports.WorkSpacesDirectory = () => ({
+export const WorkSpacesDirectory = () => ({
   type: "Directory",
   package: "workspaces",
   client: "WorkSpaces",

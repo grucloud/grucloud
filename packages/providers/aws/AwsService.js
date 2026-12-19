@@ -1,10 +1,11 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap } = rubico;
 
-const { createAwsResource } = require("./AwsClient");
+import { createAwsResource } from "./AwsClient.js";
 
-exports.createAwsService = ({
-  package,
+export const createAwsService = ({
+  package: packageName,
   client,
   type,
   region,
@@ -57,7 +58,7 @@ exports.createAwsService = ({
           getContext,
           getEndpointConfig,
           model: {
-            package,
+            package: packageName,
             client,
             region,
             getById,

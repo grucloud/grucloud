@@ -1,19 +1,19 @@
-const assert = require("assert");
-const { map, pipe, tap } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { compareAws } = require("../AwsCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { map, pipe, tap } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
+import { compareAws } from "../AwsCommon.js";
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectConnect.html
 
-const { DirectConnectBGPPeer } = require("./DirectConnectBGPPeer");
-const { DirectConnectConnection } = require("./DirectConnectConnection");
-const {
-  DirectConnectConnectionAssociation,
-} = require("./DirectConnectConnectionAssociation");
+import { DirectConnectBGPPeer } from "./DirectConnectBGPPeer.js";
+import { DirectConnectConnection } from "./DirectConnectConnection.js";
+import { DirectConnectConnectionAssociation } from "./DirectConnectConnectionAssociation.js";
 //const { DirectConnectConnectionConfirmation } = require("./DirectConnectConnectionConfirmation");
-const { DirectConnectGateway } = require("./DirectConnectGateway");
+import { DirectConnectGateway } from "./DirectConnectGateway.js";
 //const { DirectConnectGatewayAssociation } = require("./DirectConnectGatewayAssociation");
 //const { DirectConnectGatewayAssociationProposal } = require("./DirectConnectGatewayAssociationProposal");
 //const { DirectConnectHostedConnection } = require("./DirectConnectHostedConnection");
@@ -23,20 +23,16 @@ const { DirectConnectGateway } = require("./DirectConnectGateway");
 //const { DirectConnectHostedPublicVirtualInterfaceAccepter } = require("./DirectConnectHostedPublicVirtualInterfaceAccepter");
 //const { DirectConnectHostedTransitVirtualInterface } = require("./DirectConnectHostedTransitVirtualInterface");
 //const { DirectConnectHostedTransitVirtualInterfaceAccepter } = require("./DirectConnectHostedTransitVirtualInterfaceAccepter");
-const { DirectConnectLag } = require("./DirectConnectLag");
-const {
-  DirectConnectMacSecKeyAssociation,
-} = require("./DirectConnectMacSecKeyAssociation");
+import { DirectConnectLag } from "./DirectConnectLag.js";
+import { DirectConnectMacSecKeyAssociation } from "./DirectConnectMacSecKeyAssociation.js";
 
-const {
-  DirectConnectVirtualInterface,
-} = require("./DirectConnectVirtualInterface");
+import { DirectConnectVirtualInterface } from "./DirectConnectVirtualInterface.js";
 
 const GROUP = "DirectConnect";
 const tagsKey = "tags";
 const compare = compareAws({ tagsKey, key: "key" });
 
-module.exports = pipe([
+export default pipe([
   () => [
     DirectConnectBGPPeer({ compare }),
     DirectConnectConnection({ compare }),

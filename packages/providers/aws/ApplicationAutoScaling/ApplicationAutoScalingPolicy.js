@@ -1,8 +1,10 @@
-const assert = require("assert");
-const { pipe, tap, get, flatMap, pick } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { ServiceList } = require("./ApplicationAutoScalingCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, flatMap, pick } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { ServiceList } from "./ApplicationAutoScalingCommon.js";
 
 const pickId = pipe([
   pick(["PolicyName", "ResourceId", "ScalableDimension", "ServiceNamespace"]),
@@ -14,7 +16,7 @@ const pickId = pipe([
   }),
 ]);
 
-exports.ApplicationAutoScalingPolicy = ({}) => ({
+export const ApplicationAutoScalingPolicy = ({}) => ({
   type: "Policy",
   package: "application-auto-scaling",
   client: "ApplicationAutoScaling",

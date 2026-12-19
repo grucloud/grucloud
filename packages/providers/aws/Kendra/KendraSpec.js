@@ -1,18 +1,18 @@
-const assert = require("assert");
-const { map, pipe, tap, get, omit } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { map, pipe, tap, get, omit } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { compareAws } = require("../AwsCommon");
-const { createAwsService } = require("../AwsService");
+import { compareAws } from "../AwsCommon.js";
+import { createAwsService } from "../AwsService.js";
 
-const { KendraDataSource } = require("./KendraDataSource");
-const { KendraExperience } = require("./KendraExperience");
-const { KendraFaq } = require("./KendraFaq");
-const {
-  KendraQuerySuggestionsBlockList,
-} = require("./KendraQuerySuggestionsBlockList");
-const { KendraIndex } = require("./KendraIndex");
-const { KendraThesaurus } = require("./KendraThesaurus");
+import { KendraDataSource } from "./KendraDataSource.js";
+import { KendraExperience } from "./KendraExperience.js";
+import { KendraFaq } from "./KendraFaq.js";
+import { KendraQuerySuggestionsBlockList } from "./KendraQuerySuggestionsBlockList.js";
+import { KendraIndex } from "./KendraIndex.js";
+import { KendraThesaurus } from "./KendraThesaurus.js";
 
 const GROUP = "Kendra";
 
@@ -20,7 +20,7 @@ const tagsKey = "Tags";
 
 const compare = compareAws({ tagsKey });
 
-module.exports = pipe([
+export default pipe([
   () => [
     KendraDataSource({ compare }),
     KendraExperience({ compare }),

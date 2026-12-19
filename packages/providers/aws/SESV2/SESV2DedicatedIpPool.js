@@ -1,10 +1,12 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { buildTags } = require("../AwsCommon");
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./SESV2Common");
+import { Tagger, assignTags } from "./SESV2Common.js";
 
 const buildArn = () =>
   pipe([
@@ -44,7 +46,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SESV2.html
-exports.SESV2DedicatedIpPool = ({ compare }) => ({
+export const SESV2DedicatedIpPool = ({ compare }) => ({
   type: "DedicatedIpPool",
   package: "sesv2",
   client: "SESv2",

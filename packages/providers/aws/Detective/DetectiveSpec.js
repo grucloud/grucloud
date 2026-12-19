@@ -1,29 +1,25 @@
-const assert = require("assert");
-const { map, pipe, tap } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { compareAws } = require("../AwsCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { map, pipe, tap } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
+import { compareAws } from "../AwsCommon.js";
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DAX.html
 
-const { DetectiveGraph } = require("./DetectiveGraph");
-const {
-  DetectiveInvitationAccepter,
-} = require("./DetectiveInvitationAccepter");
-const { DetectiveMember } = require("./DetectiveMember");
-const {
-  DetectiveOrganizationAdminAccount,
-} = require("./DetectiveOrganizationAdminAccount");
-const {
-  DetectiveOrganizationConfiguration,
-} = require("./DetectiveOrganizationConfiguration");
+import { DetectiveGraph } from "./DetectiveGraph.js";
+import { DetectiveInvitationAccepter } from "./DetectiveInvitationAccepter.js";
+import { DetectiveMember } from "./DetectiveMember.js";
+import { DetectiveOrganizationAdminAccount } from "./DetectiveOrganizationAdminAccount.js";
+import { DetectiveOrganizationConfiguration } from "./DetectiveOrganizationConfiguration.js";
 
 const GROUP = "Detective";
 
 const compare = compareAws({});
 
-module.exports = pipe([
+export default pipe([
   () => [
     //
     DetectiveGraph({ compare }),

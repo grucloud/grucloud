@@ -1,14 +1,16 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep, identity } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, identity } = rubicoX;
 
-const {
+import {
   getByNameCore,
   omitIfEmpty,
   buildTagsObject,
-} = require("@grucloud/core/Common");
+} from "@grucloud/core/Common.js";
 
-const { Tagger, assignTags, setup } = require("./MediaConvertCommon");
+import { Tagger, assignTags, setup } from "./MediaConvertCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -36,7 +38,7 @@ const decorate = ({ endpoint, endpointConfig, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaConvert.html
-exports.MediaConvertJobTemplate = () => ({
+export const MediaConvertJobTemplate = () => ({
   type: "JobTemplate",
   package: "mediaconvert",
   client: "MediaConvert",

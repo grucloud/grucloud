@@ -1,9 +1,11 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, fork, switchCase } = require("rubico");
-const { defaultsDeep, find, isEmpty, unless } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, fork, switchCase } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, find, isEmpty, unless } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const pickId = pipe([
   tap(({ PortfolioId, PrincipalARN }) => {
@@ -14,7 +16,7 @@ const pickId = pipe([
 ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html
-exports.ServiceCatalogPrincipalPortfolioAssociation = () => ({
+export const ServiceCatalogPrincipalPortfolioAssociation = () => ({
   type: "PrincipalPortfolioAssociation",
   package: "service-catalog",
   client: "ServiceCatalog",

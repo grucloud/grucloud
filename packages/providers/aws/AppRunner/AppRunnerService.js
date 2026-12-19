@@ -1,31 +1,15 @@
-const assert = require("assert");
-const {
-  eq,
-  pipe,
-  tap,
-  get,
-  pick,
-  omit,
-  assign,
-  filter,
-  switchCase,
-  map,
-} = require("rubico");
-const {
-  defaultsDeep,
-  when,
-  unless,
-  isEmpty,
-  callProp,
-  first,
-  find,
-  values,
-} = require("rubico/x");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags, replaceAccountAndRegion } = require("../AwsCommon");
-const { Tagger, assignTags } = require("./AppRunnerCommon");
-const { replaceWithName } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import rubico from "rubico";
+const { eq, pipe, tap, get, pick, omit, assign, filter, switchCase, map } =
+  rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, unless, isEmpty, callProp, first, find, values } =
+  rubicoX;
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags, replaceAccountAndRegion } from "../AwsCommon.js";
+import { Tagger, assignTags } from "./AppRunnerCommon.js";
+import { replaceWithName } from "@grucloud/core/Common.js";
 
 const EnvironmentResourcesType = [
   {
@@ -76,7 +60,7 @@ const replaceRuntimeEnvironment =
       ]),
     ])();
 
-exports.AppRunnerService = ({ compare }) => ({
+export const AppRunnerService = ({ compare }) => ({
   type: "Service",
   package: "apprunner",
   client: "AppRunner",

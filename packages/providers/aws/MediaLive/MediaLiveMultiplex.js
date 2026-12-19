@@ -1,12 +1,14 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, map, eq, assign } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, map, eq, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { getByNameCore, omitIfEmpty } = require("@grucloud/core/Common");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./MediaLiveCommon");
-const { replaceAccountAndRegion } = require("../AwsCommon");
+import { Tagger } from "./MediaLiveCommon.js";
+import { replaceAccountAndRegion } from "../AwsCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -44,7 +46,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaLive.html
-exports.MediaLiveMultiplex = () => ({
+export const MediaLiveMultiplex = () => ({
   type: "Multiplex",
   package: "medialive",
   client: "MediaLive",

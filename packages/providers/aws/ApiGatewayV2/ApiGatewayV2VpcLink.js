@@ -1,10 +1,12 @@
-const assert = require("assert");
-const { map, pipe, tap, eq, get, assign, pick } = require("rubico");
-const { defaultsDeep, when } = require("rubico/x");
-const { getByNameCore, buildTagsObject } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import rubico from "rubico";
+const { map, pipe, tap, eq, get, assign, pick } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when } = rubicoX;
+import { getByNameCore, buildTagsObject } from "@grucloud/core/Common.js";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { Tagger, ignoreErrorCodes } = require("./ApiGatewayV2Common");
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { Tagger, ignoreErrorCodes } from "./ApiGatewayV2Common.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html
 
@@ -15,7 +17,7 @@ const buildArn =
   ({ VpcLinkId }) =>
     `arn:${config.partition}:apigateway:${config.region}::/vpclinks/${VpcLinkId}`;
 
-exports.ApiGatewayV2VpcLink = ({ spec, config }) => ({
+export const ApiGatewayV2VpcLink = ({ spec, config }) => ({
   type: "VpcLink",
   package: "apigatewayv2",
   client: "ApiGatewayV2",

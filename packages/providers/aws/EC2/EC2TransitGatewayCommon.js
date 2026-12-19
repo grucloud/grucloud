@@ -1,8 +1,10 @@
-const assert = require("assert");
-const { pipe, tap, get, switchCase, fork, not, map } = require("rubico");
-const { prepend, append, find, isEmpty, unless } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, switchCase, fork, not, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { prepend, append, find, isEmpty, unless } = rubicoX;
 
-exports.findDependenciesTransitGateway = ({ live }) => ({
+export const findDependenciesTransitGateway = ({ live }) => ({
   type: "TransitGateway",
   group: "EC2",
   ids: [live.TransitGatewayId],
@@ -15,7 +17,7 @@ const TgwAttachmentDependencies = [
   "TransitGatewayAttachment",
 ];
 
-exports.findDependenciesTgwAttachment = ({ live, lives, config }) =>
+export const findDependenciesTgwAttachment = ({ live, lives, config }) =>
   pipe([
     () => TgwAttachmentDependencies,
     map((type) =>
@@ -34,7 +36,7 @@ exports.findDependenciesTgwAttachment = ({ live, lives, config }) =>
     find(not(isEmpty)),
   ])();
 
-exports.findNameRouteTableArm =
+export const findNameRouteTableArm =
   ({ prefix }) =>
   ({ lives, config }) =>
   (live) =>
@@ -125,7 +127,7 @@ exports.findNameRouteTableArm =
       }),
     ])();
 
-exports.inferNameRouteTableArm =
+export const inferNameRouteTableArm =
   ({ prefix }) =>
   ({
     dependenciesSpec: {
@@ -164,7 +166,7 @@ exports.inferNameRouteTableArm =
       append(`::${transitGatewayRouteTable}`),
     ])();
 
-exports.transitGatewayAttachmentDependencies = {
+export const transitGatewayAttachmentDependencies = {
   transitGatewayVpcAttachment: {
     type: "TransitGatewayVpcAttachment",
     group: "EC2",

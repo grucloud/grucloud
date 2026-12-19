@@ -1,12 +1,14 @@
-const assert = require("assert");
-const { pipe, tap, get, map, assign } = require("rubico");
-const { defaultsDeep, when, pluck, isIn } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, map, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, pluck, isIn } = rubicoX;
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { buildTags } = require("../AwsCommon");
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./MemoryDBCommon");
+import { Tagger, assignTags } from "./MemoryDBCommon.js";
 
 const pickId = pipe([
   tap(({ Name }) => {
@@ -45,7 +47,7 @@ const filterPayload = pipe([
   }),
 ]);
 
-exports.MemoryDBCluster = ({}) => ({
+export const MemoryDBCluster = ({}) => ({
   type: "Cluster",
   package: "memorydb",
   client: "MemoryDB",

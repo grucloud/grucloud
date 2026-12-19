@@ -1,9 +1,11 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, fork } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, fork } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const pickId = pipe([
   tap(({ StudioId, IdentityType, SessionPolicyArn }) => {
@@ -22,7 +24,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMR.html
-exports.EMRStudioSessionMapping = () => ({
+export const EMRStudioSessionMapping = () => ({
   type: "StudioSessionMapping",
   package: "emr",
   client: "EMR",

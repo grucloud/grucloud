@@ -1,1 +1,1 @@
-module.exports = require("./CodeStarSpec");
+export { default } from "./CodeStarSpec.js";

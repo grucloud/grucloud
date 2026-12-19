@@ -1,4 +1,5 @@
-const assert = require("assert");
+import assert from "node:assert";
+import rubico from "rubico";
 const {
   pipe,
   tap,
@@ -11,16 +12,17 @@ const {
   fork,
   eq,
   tryCatch,
-} = require("rubico");
-const { defaultsDeep, callProp, when, unless, isEmpty } = require("rubico/x");
-const { buildTagsObject, omitIfEmpty } = require("@grucloud/core/Common");
-const {
+} = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, callProp, when, unless, isEmpty } = rubicoX;
+import { buildTagsObject, omitIfEmpty } from "@grucloud/core/Common.js";
+import {
   ignoreErrorCodes,
   LogGroupNameManagedByOther,
   assignTags,
   Tagger,
-} = require("./CloudWatchLogsCommon");
-const { getField } = require("@grucloud/core/ProviderCommon");
+} from "./CloudWatchLogsCommon.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const findId = () => pipe([get("arn"), callProp("replace", ":*", "")]);
 
@@ -132,7 +134,7 @@ const decorate = ({ endpoint, config }) =>
     assignDataProtectionPolicy({ endpoint }),
   ]);
 
-exports.CloudWatchLogsLogGroup = ({ compare }) => ({
+export const CloudWatchLogsLogGroup = ({ compare }) => ({
   type: "LogGroup",
   package: "cloudwatch-logs",
   client: "CloudWatchLogs",

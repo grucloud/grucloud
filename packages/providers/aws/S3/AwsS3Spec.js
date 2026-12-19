@@ -1,37 +1,21 @@
-const assert = require("assert");
-const {
-  tap,
-  pipe,
-  assign,
-  map,
-  omit,
-  pick,
-  get,
-  or,
-  not,
-  filter,
-} = require("rubico");
-const {
-  when,
-  includes,
-  pluck,
-  callProp,
-  defaultsDeep,
-  isEmpty,
-  last,
-} = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { tap, pipe, assign, map, omit, pick, get, or, not, filter } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { when, includes, pluck, callProp, defaultsDeep, isEmpty, last } =
+  rubicoX;
 
-const { omitIfEmpty, replaceWithName } = require("@grucloud/core/Common");
+import { omitIfEmpty, replaceWithName } from "@grucloud/core/Common.js";
 
-const { AwsS3Bucket } = require("./AwsS3Bucket");
-const { AwsS3Object, compareS3Object } = require("./AwsS3Object");
-const {
+import { AwsS3Bucket } from "./AwsS3Bucket.js";
+import { AwsS3Object, compareS3Object } from "./AwsS3Object.js";
+import {
   compareAws,
   isOurMinion,
   replaceArnWithAccountAndRegion,
   replaceAccountAndRegion,
-} = require("../AwsCommon");
-const { assignPolicyAccountAndRegion } = require("../IAM/IAMCommon");
+} from "../AwsCommon.js";
+import { assignPolicyAccountAndRegion } from "../IAM/IAMCommon.js";
 
 const GROUP = "S3";
 
@@ -63,7 +47,7 @@ const ignoreBuckets = or([
 
 const ignoreObjects = or([callProp("startsWith", "AWSLogs")]);
 
-module.exports = pipe([
+export default pipe([
   () => [
     {
       type: "Bucket",

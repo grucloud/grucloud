@@ -1,14 +1,9 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, eq, or, switchCase } = require("rubico");
-const {
-  defaultsDeep,
-  callProp,
-  first,
-  when,
-  append,
-  prepend,
-} = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, assign, eq, or, switchCase } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, callProp, first, when, append, prepend } = rubicoX;
+import { getByNameCore } from "@grucloud/core/Common.js";
 
 const managedByOther = () =>
   pipe([eq(get("FunctionMetadata.Stage"), "DEVELOPMENT")]);
@@ -68,7 +63,7 @@ const findName = () =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFront.html
-exports.CloudFrontFunction = ({ compare }) => ({
+export const CloudFrontFunction = ({ compare }) => ({
   type: "Function",
   package: "cloudfront",
   client: "CloudFront",

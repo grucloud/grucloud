@@ -1,4 +1,5 @@
-const assert = require("assert");
+import assert from "node:assert";
+import rubico from "rubico";
 const {
   tap,
   get,
@@ -14,7 +15,8 @@ const {
   and,
   omit,
   or,
-} = require("rubico");
+} = rubico;
+import rubicoX from "rubico/x/index.js";
 const {
   isEmpty,
   defaultsDeep,
@@ -26,17 +28,18 @@ const {
   identity,
   when,
   unless,
-} = require("rubico/x");
+} = rubicoX;
 
-const logger = require("@grucloud/core/logger")({ prefix: "AwsRoute" });
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "AwsRoute" });
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { retryCall } = require("@grucloud/core/Retry");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { retryCall } from "@grucloud/core/Retry.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { compareAws } = require("../AwsCommon");
-const { tagResource, untagResource, appendCidrSuffix } = require("./EC2Common");
+import { compareAws } from "../AwsCommon.js";
+import { tagResource, untagResource, appendCidrSuffix } from "./EC2Common.js";
 
 const ignoreErrorCodes = [
   "InvalidRouteTableID.NotFound",
@@ -336,7 +339,7 @@ const createRouteVpcEndpoint =
     ])();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-exports.EC2Route = ({ compare }) => ({
+export const EC2Route = ({ compare }) => ({
   type: "Route",
   package: "ec2",
   client: "EC2",

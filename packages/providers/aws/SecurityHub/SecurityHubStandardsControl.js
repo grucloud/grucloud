@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap, get, assign, pick, eq } = require("rubico");
-const { defaultsDeep, first, find } = require("rubico/x");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, assign, pick, eq } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, first, find } = rubicoX;
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { replaceAccountAndRegion } = require("../AwsCommon");
-const { ignoreErrorCodes } = require("./SecurityHubCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { replaceAccountAndRegion } from "../AwsCommon.js";
+import { ignoreErrorCodes } from "./SecurityHubCommon.js";
 
 const pickId = pipe([
   tap(({ StandardsSubscriptionArn }) => {
@@ -30,7 +32,7 @@ const managedByOther = () =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html
-exports.SecurityHubStandardsControl = () => ({
+export const SecurityHubStandardsControl = () => ({
   type: "StandardsControl",
   package: "securityhub",
   client: "SecurityHub",

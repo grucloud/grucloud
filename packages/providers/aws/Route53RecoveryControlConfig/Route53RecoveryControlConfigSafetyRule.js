@@ -1,20 +1,12 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  map,
-  omit,
-  pick,
-  eq,
-  switchCase,
-  or,
-} = require("rubico");
-const { defaultsDeep, when, isEmpty } = require("rubico/x");
-const { buildTagsObject, getByNameCore } = require("@grucloud/core/Common");
-const { replaceWithName } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, map, omit, pick, eq, switchCase, or } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, isEmpty } = rubicoX;
+import { buildTagsObject, getByNameCore } from "@grucloud/core/Common.js";
+import { replaceWithName } from "@grucloud/core/Common.js";
 
-const { Tagger, assignTags } = require("./Route53RecoveryControlConfigCommon");
+import { Tagger, assignTags } from "./Route53RecoveryControlConfigCommon.js";
 
 const findId = () => (live) =>
   pipe([
@@ -72,7 +64,7 @@ const decorate = ({ endpoint }) =>
   pipe([assignTags({ endpoint, findId: findId() })]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryControlConfig.html
-exports.Route53RecoveryControlConfigSafetyRule = ({}) => ({
+export const Route53RecoveryControlConfigSafetyRule = ({}) => ({
   type: "SafetyRule",
   package: "route53-recovery-control-config",
   client: "Route53RecoveryControlConfig",

@@ -1,33 +1,31 @@
-const assert = require("assert");
-const { tap, pipe, map } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { tap, pipe, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
-const { compareAws } = require("../AwsCommon");
+import { compareAws } from "../AwsCommon.js";
 
 const GROUP = "Redshift";
 const tagsKey = "Tags";
 const compare = compareAws({ tagsKey, key: "Key" });
-const { RedshiftCluster } = require("./RedshiftCluster");
+import { RedshiftCluster } from "./RedshiftCluster.js";
 
-const {
-  RedshiftClusterParameterGroup,
-} = require("./RedshiftClusterParameterGroup");
+import { RedshiftClusterParameterGroup } from "./RedshiftClusterParameterGroup.js";
 
-const { RedshiftClusterSubnetGroup } = require("./RedshiftClusterSubnetGroup");
+import { RedshiftClusterSubnetGroup } from "./RedshiftClusterSubnetGroup.js";
 
-const { RedshiftEndpointAccess } = require("./RedshiftEndpointAccess");
-const {
-  RedshiftEndpointAuthorization,
-} = require("./RedshiftEndpointAuthorization");
-const { RedshiftEventSubscription } = require("./RedshiftEventSubscription");
-const { RedshiftPartner } = require("./RedshiftPartner");
-const { RedshiftScheduledAction } = require("./RedshiftScheduledAction");
-const { RedshiftUsageLimit } = require("./RedshiftUsageLimit");
+import { RedshiftEndpointAccess } from "./RedshiftEndpointAccess.js";
+import { RedshiftEndpointAuthorization } from "./RedshiftEndpointAuthorization.js";
+import { RedshiftEventSubscription } from "./RedshiftEventSubscription.js";
+import { RedshiftPartner } from "./RedshiftPartner.js";
+import { RedshiftScheduledAction } from "./RedshiftScheduledAction.js";
+import { RedshiftUsageLimit } from "./RedshiftUsageLimit.js";
 
 //
-module.exports = pipe([
+export default pipe([
   () => [
     RedshiftCluster({ compare }),
     RedshiftClusterParameterGroup({ compare }),

@@ -1,13 +1,15 @@
-const assert = require("assert");
-const { map, pipe, tap, get, eq, assign, pick, omit } = require("rubico");
-const { defaultsDeep, filterOut } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { map, pipe, tap, get, eq, assign, pick, omit } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, filterOut } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { assignPolicyAccountAndRegion } = require("../IAM/IAMCommon");
+import { assignPolicyAccountAndRegion } from "../IAM/IAMCommon.js";
 
-const {
+import {
   tagResource,
   untagResource,
   omitProperties,
@@ -24,7 +26,7 @@ const {
   putKeyPolicy,
   assignTags,
   ignoreErrorCodes,
-} = require("./KMSCommon");
+} from "./KMSCommon.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/KMS.html#createAlias-property
 const createAlias = ({ endpoint, name }) =>
@@ -34,7 +36,7 @@ const createAlias = ({ endpoint, name }) =>
     endpoint().createAlias,
   ]);
 
-exports.KmsKey = () => ({
+export const KmsKey = () => ({
   type: "Key",
   package: "kms",
   client: "KMS",

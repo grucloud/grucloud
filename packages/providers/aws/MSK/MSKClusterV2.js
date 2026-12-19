@@ -1,24 +1,15 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  eq,
-  pick,
-  assign,
-  map,
-  fork,
-  set,
-  omit,
-} = require("rubico");
-const { defaultsDeep, identity, flatten, pluck, when } = require("rubico/x");
-const { buildTagsObject } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, eq, pick, assign, map, fork, set, omit } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, identity, flatten, pluck, when } = rubicoX;
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { replaceWithName } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { replaceWithName } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./MSKCommon");
+import { Tagger } from "./MSKCommon.js";
 
 const buildArn = () => get("ClusterArn");
 
@@ -46,7 +37,7 @@ const decorate = () =>
     ),
   ]);
 
-exports.MSKClusterV2 = ({}) => ({
+export const MSKClusterV2 = ({}) => ({
   type: "ClusterV2",
   package: "kafka",
   client: "Kafka",

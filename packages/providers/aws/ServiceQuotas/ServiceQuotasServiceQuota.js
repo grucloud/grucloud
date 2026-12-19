@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, map, assign } = require("rubico");
-const { defaultsDeep, callProp, last } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, map, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, callProp, last } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger } = require("./ServiceQuotasCommon");
+import { Tagger } from "./ServiceQuotasCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -47,7 +49,7 @@ const filterPayload = pipe([
 ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceQuotas.html
-exports.ServiceQuotasServiceQuota = ({ compare }) => ({
+export const ServiceQuotasServiceQuota = ({ compare }) => ({
   type: "ServiceQuota",
   package: "service-quotas",
   client: "ServiceQuotas",

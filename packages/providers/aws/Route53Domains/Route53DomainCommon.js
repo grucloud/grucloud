@@ -1,4 +1,4 @@
-const { createEndpoint } = require("../AwsCommon");
+import { createEndpoint } from "../AwsCommon.js";
 
-exports.createRoute53Domains = () =>
+export const createRoute53Domains = () =>
   createEndpoint("route-53-domains", "Route53Domains", "us-east-1");

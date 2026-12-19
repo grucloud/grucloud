@@ -1,1 +1,1 @@
-module.exports = require("./SQSSpec");
+export { default } from "./SQSSpec.js";

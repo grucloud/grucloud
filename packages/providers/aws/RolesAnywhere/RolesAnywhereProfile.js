@@ -1,12 +1,14 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, assign, map, not } = require("rubico");
-const { defaultsDeep, when } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, assign, map, not } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags, replaceAccountAndRegion } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags, replaceAccountAndRegion } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./RolesAnywhereCommon");
+import { Tagger, assignTags } from "./RolesAnywhereCommon.js";
 
 const managedByOther = ({ config }) =>
   pipe([
@@ -52,7 +54,7 @@ const filterPayload = pipe([
 ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RolesAnywhere.html
-exports.RolesAnywhereProfile = () => ({
+export const RolesAnywhereProfile = () => ({
   type: "Profile",
   package: "rolesanywhere",
   client: "RolesAnywhere",

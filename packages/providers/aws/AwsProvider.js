@@ -1,41 +1,32 @@
-const assert = require("assert");
-const {
-  omit,
-  pipe,
-  get,
-  tap,
-  tryCatch,
-  filter,
-  not,
-  map,
-  fork,
-  assign,
-} = require("rubico");
-const { isFunction, size, defaultsDeep, when, isEmpty } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { omit, pipe, get, tap, tryCatch, filter, not, map, fork, assign } =
+  rubico;
+import rubicoX from "rubico/x/index.js";
+const { isFunction, size, defaultsDeep, when, isEmpty } = rubicoX;
 
-const { loadConfig } = require("@aws-sdk/node-config-provider");
-const path = require("path");
+import { loadConfig } from "@aws-sdk/node-config-provider";
+import path from "node:path";
 
-const { STS } = require("@aws-sdk/client-sts");
-const {
+import { STS } from "@aws-sdk/client-sts";
+import {
   AssumeRoleWithWebIdentityCommand,
   STSClient,
-} = require("@aws-sdk/client-sts");
+} from "@aws-sdk/client-sts";
 
-const logger = require("@grucloud/core/logger")({ prefix: "AwsProvider" });
-const CoreProvider = require("@grucloud/core/CoreProvider");
-const { assignTagsSort, createEndpointOption } = require("./AwsCommon");
-const { mergeConfig } = require("@grucloud/core/ProviderCommon");
-const { getWebIdentityToken } = require("@grucloud/core/getJwt");
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "AwsProvider" });
+import CoreProvider from "@grucloud/core/CoreProvider.js";
+import { assignTagsSort, createEndpointOption } from "./AwsCommon.js";
+import { mergeConfig } from "@grucloud/core/ProviderCommon.js";
+import { getWebIdentityToken } from "@grucloud/core/getJwt.js";
 
-const {
-  createProjectAws,
-} = require("@grucloud/core/cli/providers/createProjectAws");
+import { createProjectAws } from "@grucloud/core/cli/providers/createProjectAws.js";
 
-const { generateCode } = require("./Aws2gc");
-const { fnSpecs } = require("./AwsProviderSpec");
+import { generateCode } from "./Aws2gc.js";
+import { fnSpecs } from "./AwsProviderSpec.js";
 
-exports.AwsProvider = async ({
+export const AwsProvider = async ({
   name = "aws",
   stage = "dev",
   config,

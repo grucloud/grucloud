@@ -1,9 +1,11 @@
-const assert = require("assert");
-const { pipe, tap, get, map } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const findId = () => pipe([get("id")]);
 
@@ -24,7 +26,7 @@ const decorate = () =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/APIGateway.html
-exports.UsagePlanKey = ({}) => ({
+export const UsagePlanKey = ({}) => ({
   type: "UsagePlanKey",
   package: "api-gateway",
   client: "APIGateway",

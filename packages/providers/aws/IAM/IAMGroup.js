@@ -1,15 +1,17 @@
-const assert = require("assert");
-const { pipe, tap, get, assign, pick, omit, map, tryCatch } = require("rubico");
-const { defaultsDeep, pluck } = require("rubico/x");
-const { updateResourceArray } = require("@grucloud/core/updateResourceArray");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, assign, pick, omit, map, tryCatch } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, pluck } = rubicoX;
+import { updateResourceArray } from "@grucloud/core/updateResourceArray.js";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const {
+import { getByNameCore } from "@grucloud/core/Common.js";
+import {
   assignAttachedPolicies,
   sortPolicies,
   ignoreErrorCodes,
   filterAttachedPolicies,
-} = require("./IAMCommon");
+} from "./IAMCommon.js";
 
 const findName = () =>
   pipe([
@@ -90,7 +92,7 @@ const deleteGroupPolicy = ({ endpoint, live }) =>
     () => {}
   );
 
-exports.IAMGroup = ({}) => ({
+export const IAMGroup = ({}) => ({
   type: "Group",
   package: "iam",
   client: "IAM",

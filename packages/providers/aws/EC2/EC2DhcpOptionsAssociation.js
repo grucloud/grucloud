@@ -1,7 +1,9 @@
-const assert = require("assert");
-const { pipe, tap, get, map, pick, fork, filter, not, and } = require("rubico");
-const { defaultsDeep, first, pluck } = require("rubico/x");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, map, pick, fork, filter, not, and } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, first, pluck } = rubicoX;
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const findId = () =>
   pipe([
@@ -10,7 +12,7 @@ const findId = () =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-exports.EC2DhcpOptionsAssociation = ({ compare }) => ({
+export const EC2DhcpOptionsAssociation = ({ compare }) => ({
   type: "DhcpOptionsAssociation",
   package: "ec2",
   client: "EC2",

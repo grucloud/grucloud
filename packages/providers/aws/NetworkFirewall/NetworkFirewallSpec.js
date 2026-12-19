@@ -1,21 +1,21 @@
-const assert = require("assert");
-const { pipe, map, tap } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, map, tap } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { compareAws } = require("../AwsCommon");
-const { createAwsService } = require("../AwsService");
+import { compareAws } from "../AwsCommon.js";
+import { createAwsService } from "../AwsService.js";
 
-const { Firewall } = require("./Firewall");
-const { FirewallPolicy } = require("./FirewallPolicy");
-const { FirewallRuleGroup } = require("./FirewallRuleGroup");
-const {
-  FirewallLoggingConfiguration,
-} = require("./FirewallLoggingConfiguration");
+import { Firewall } from "./Firewall.js";
+import { FirewallPolicy } from "./FirewallPolicy.js";
+import { FirewallRuleGroup } from "./FirewallRuleGroup.js";
+import { FirewallLoggingConfiguration } from "./FirewallLoggingConfiguration.js";
 
 const GROUP = "NetworkFirewall";
 const compare = compareAws({});
 
-module.exports = pipe([
+export default pipe([
   () => [
     Firewall({ compare }),
     FirewallLoggingConfiguration({ compare }),

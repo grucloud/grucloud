@@ -1,4 +1,5 @@
-const assert = require("assert");
+import assert from "node:assert";
+import rubico from "rubico";
 const {
   map,
   pipe,
@@ -16,7 +17,8 @@ const {
   fork,
   reduce,
   and,
-} = require("rubico");
+} = rubico;
+import rubicoX from "rubico/x/index.js";
 const {
   includes,
   flatten,
@@ -35,30 +37,31 @@ const {
   size,
   isIn,
   unless,
-} = require("rubico/x");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { replaceWithName } = require("@grucloud/core/Common");
+} = rubicoX;
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { replaceWithName } from "@grucloud/core/Common.js";
 
-const logger = require("@grucloud/core/logger")({
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({
   prefix: "RestApi",
 });
 
-const {
+import {
   getByNameCore,
   buildTagsObject,
   omitIfEmpty,
-} = require("@grucloud/core/Common");
+} from "@grucloud/core/Common.js";
 
-const { flattenObject } = require("@grucloud/core/Common");
-const { replaceAccountAndRegion } = require("../AwsCommon");
+import { flattenObject } from "@grucloud/core/Common.js";
+import { replaceAccountAndRegion } from "../AwsCommon.js";
 
-const { throwIfNotAwsError } = require("../AwsCommon");
-const {
+import { throwIfNotAwsError } from "../AwsCommon.js";
+import {
   diffToPatch,
   ignoreErrorCodes,
   Tagger,
   filterPayloadRestApiPolicy,
-} = require("./APIGatewayCommon");
+} from "./APIGatewayCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -745,7 +748,7 @@ const createDeployment = ({ endpoint, live }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/APIGateway.html
-exports.RestApi = ({ compare }) => ({
+export const RestApi = ({ compare }) => ({
   type: "RestApi",
   package: "api-gateway",
   client: "APIGateway",

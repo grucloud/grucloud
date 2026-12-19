@@ -1,25 +1,27 @@
-const assert = require("assert");
-const { map, pipe, tap } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { compareAws } = require("../AwsCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { map, pipe, tap } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
+import { compareAws } from "../AwsCommon.js";
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
-const { SSMActivation } = require("./SSMActivation");
-const { SSMAssociation } = require("./SSMAssociation");
-const { SSMDocument } = require("./SSMDocument");
-const { SSMMaintenanceWindow } = require("./SSMMaintenanceWindow");
-const { SSMMaintenanceWindowTarget } = require("./SSMMaintenanceWindowTarget");
-const { SSMMaintenanceWindowTask } = require("./SSMMaintenanceWindowTask");
-const { SSMPatchBaseline } = require("./SSMPatchBaseline");
-const { SSMParameter } = require("./SSMParameter");
-const { SSMResourceDataSync } = require("./SSMResourceDataSync");
-const { SSMServiceSetting } = require("./SSMServiceSetting");
+import { SSMActivation } from "./SSMActivation.js";
+import { SSMAssociation } from "./SSMAssociation.js";
+import { SSMDocument } from "./SSMDocument.js";
+import { SSMMaintenanceWindow } from "./SSMMaintenanceWindow.js";
+import { SSMMaintenanceWindowTarget } from "./SSMMaintenanceWindowTarget.js";
+import { SSMMaintenanceWindowTask } from "./SSMMaintenanceWindowTask.js";
+import { SSMPatchBaseline } from "./SSMPatchBaseline.js";
+import { SSMParameter } from "./SSMParameter.js";
+import { SSMResourceDataSync } from "./SSMResourceDataSync.js";
+import { SSMServiceSetting } from "./SSMServiceSetting.js";
 
 const GROUP = "SSM";
 const compareSSM = compareAws({});
 
-module.exports = pipe([
+export default pipe([
   () => [
     SSMActivation({}),
     SSMAssociation({}),

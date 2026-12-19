@@ -1,1 +1,1 @@
-module.exports = require("./BudgetsSpec");
+export { default } from "./BudgetsSpec.js";

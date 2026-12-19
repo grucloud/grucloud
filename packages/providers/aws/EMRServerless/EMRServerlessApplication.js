@@ -1,13 +1,15 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, map, pick } = require("rubico");
-const { defaultsDeep, when, identity } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, eq, map, pick } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, identity } = rubicoX;
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./EMRServerlessCommon");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { Tagger } from "./EMRServerlessCommon.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
 const pickId = pipe([
   pick(["applicationId"]),
@@ -18,7 +20,7 @@ const pickId = pipe([
 
 const buildArn = () => pipe([get("arn")]);
 
-exports.EMRServerlessApplication = ({}) => ({
+export const EMRServerlessApplication = ({}) => ({
   type: "Application",
   package: "emr-serverless",
   client: "EMRServerless",

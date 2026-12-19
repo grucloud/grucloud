@@ -1,10 +1,12 @@
-const assert = require("assert");
-const { pipe, tap, get } = require("rubico");
-const { defaultsDeep, callProp, identity } = require("rubico/x");
-const { buildTagsObject } = require("@grucloud/core/Common");
-const { getByNameCore } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, callProp, identity } = rubicoX;
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { Tagger, assignTags } = require("./AppConfigCommon");
+import { Tagger, assignTags } from "./AppConfigCommon.js";
 
 const pickId = pipe([({ Id }) => ({ DeploymentStrategyId: Id })]);
 
@@ -31,7 +33,7 @@ const decorate = ({ endpoint, config }) =>
 const managedByOther = () =>
   pipe([get("Name"), callProp("startsWith", "AppConfig.")]);
 
-exports.AppConfigDeploymentStrategy = () => ({
+export const AppConfigDeploymentStrategy = () => ({
   type: "DeploymentStrategy",
   package: "appconfig",
   client: "AppConfig",

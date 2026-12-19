@@ -1,16 +1,18 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, map } = require("rubico");
-const { defaultsDeep, when } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when } = rubicoX;
 
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const {
+import {
   conformancePackdependencies,
   conformanceDecorate,
   conformanceCreate,
-} = require("./ConfigServiceCommon");
+} from "./ConfigServiceCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -33,7 +35,7 @@ const decorate = conformanceDecorate({
 });
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ConfigService.html
-exports.ConfigOrganizationConformancePack = () => ({
+export const ConfigOrganizationConformancePack = () => ({
   type: "OrganizationConformancePack",
   package: "config-service",
   client: "ConfigService",

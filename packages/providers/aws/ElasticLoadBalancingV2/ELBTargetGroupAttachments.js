@@ -1,9 +1,11 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, map, assign, omit, eq, or } = require("rubico");
-const { defaultsDeep, when, pluck, isEmpty, isIn } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, map, assign, omit, eq, or } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, pluck, isEmpty, isIn } = rubicoX;
 
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { replaceArnWithAccountAndRegion } = require("../AwsCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { replaceArnWithAccountAndRegion } from "../AwsCommon.js";
 
 const isInstanceDown = pipe([get("Targets"), isEmpty]);
 
@@ -51,7 +53,7 @@ const decorate = ({ endpoint, live }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ELBv2.html
-exports.ElasticLoadBalancingV2TargetGroupAttachments = () => ({
+export const ElasticLoadBalancingV2TargetGroupAttachments = () => ({
   type: "TargetGroupAttachments",
   package: "elastic-load-balancing-v2",
   client: "ElasticLoadBalancingV2",

@@ -1,14 +1,16 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign } = require("rubico");
-const { defaultsDeep, when } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const {
+import {
   conformancePackdependencies,
   conformanceDecorate,
   conformanceCreate,
-} = require("./ConfigServiceCommon");
+} from "./ConfigServiceCommon.js";
 
 const pickId = pipe([
   tap(({ ConformancePackName }) => {
@@ -22,7 +24,7 @@ const decorate = conformanceDecorate({
   ConformancePackStatusDetails: "ConformancePackStatusDetails",
 });
 
-exports.ConfigConformancePack = ({}) => ({
+export const ConfigConformancePack = ({}) => ({
   type: "ConformancePack",
   package: "config-service",
   client: "ConfigService",

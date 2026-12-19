@@ -1,18 +1,11 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  pick,
-  map,
-  flatMap,
-  tryCatch,
-  assign,
-} = require("rubico");
-const { defaultsDeep, filterOut, isEmpty } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, map, flatMap, tryCatch, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, filterOut, isEmpty } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { replaceAccountAndRegion } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { replaceAccountAndRegion } from "../AwsCommon.js";
 
 const pickId = pipe([
   tap(({ ResourceArn }) => {
@@ -29,7 +22,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WAFV2.html
-exports.WAFV2LoggingConfiguration = () => ({
+export const WAFV2LoggingConfiguration = () => ({
   type: "LoggingConfiguration",
   package: "wafv2",
   client: "WAFV2",

@@ -1,4 +1,5 @@
-const assert = require("assert");
+import assert from "node:assert";
+import rubico from "rubico";
 const {
   pipe,
   tap,
@@ -12,11 +13,12 @@ const {
   filter,
   eq,
   switchCase,
-} = require("rubico");
-const { defaultsDeep, callProp, when, pluck } = require("rubico/x");
-const { getByNameCore, omitIfEmpty } = require("@grucloud/core/Common");
-const { replaceWithName } = require("@grucloud/core/Common");
-const { retryCall } = require("@grucloud/core/Retry");
+} = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, callProp, when, pluck } = rubicoX;
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
+import { replaceWithName } from "@grucloud/core/Common.js";
+import { retryCall } from "@grucloud/core/Retry.js";
 
 const sortJson = pipe([
   callProp("sort", (a, b) =>
@@ -145,7 +147,7 @@ const deleteNotification = ({ endpoint, live }) =>
     ),
   ]);
 
-exports.BudgetsBudget = ({ compare }) => ({
+export const BudgetsBudget = ({ compare }) => ({
   type: "Budget",
   package: "budgets",
   client: "Budgets",

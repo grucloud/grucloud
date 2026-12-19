@@ -1,4 +1,5 @@
-const assert = require("assert");
+import assert from "node:assert";
+import rubico from "rubico";
 const {
   get,
   pipe,
@@ -13,7 +14,8 @@ const {
   fork,
   switchCase,
   assign,
-} = require("rubico");
+} = rubico;
+import rubicoX from "rubico/x/index.js";
 const {
   identity,
   find,
@@ -27,28 +29,29 @@ const {
   callProp,
   last,
   when,
-} = require("rubico/x");
-const { getField } = require("@grucloud/core/ProviderCommon");
+} = rubicoX;
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const logger = require("@grucloud/core/logger")({ prefix: "EC2SecurityGroup" });
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "EC2SecurityGroup" });
 
-const { hasKeyInTags, findEksCluster } = require("../AwsCommon");
+import { hasKeyInTags, findEksCluster } from "../AwsCommon.js";
 
-const { omitIfEmpty } = require("@grucloud/core/Common");
-const {
+import { omitIfEmpty } from "@grucloud/core/Common.js";
+import {
   buildTags,
   revokeSecurityGroupIngress,
   destroyNetworkInterfaces,
   arnFromId,
-} = require("../AwsCommon");
+} from "../AwsCommon.js";
 
-const { addIcmpPorts } = require("./EC2SecurityGroupRule");
+import { addIcmpPorts } from "./EC2SecurityGroupRule.js";
 
-const {
+import {
   tagResource,
   untagResource,
   findDefaultWithVpcDependency,
-} = require("./EC2Common");
+} from "./EC2Common.js";
 
 const findName =
   ({ lives, config }) =>
@@ -302,7 +305,7 @@ const filterPermissions = pipe([
 ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-exports.EC2SecurityGroup = ({ compare }) => ({
+export const EC2SecurityGroup = ({ compare }) => ({
   type: "SecurityGroup",
   package: "ec2",
   client: "EC2",

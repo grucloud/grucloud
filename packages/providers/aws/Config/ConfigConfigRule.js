@@ -1,9 +1,10 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, or } = require("rubico");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, or } = rubico;
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { Tagger, assignTags } = require("./ConfigServiceCommon");
+import { Tagger, assignTags } from "./ConfigServiceCommon.js";
 
 const managedByOther = () =>
   pipe([
@@ -36,7 +37,7 @@ const decorate = ({ endpoint, config }) =>
     assignTags({ buildArn: buildArn({ config }), endpoint }),
   ]);
 
-exports.ConfigConfigRule = ({}) => ({
+export const ConfigConfigRule = ({}) => ({
   type: "ConfigRule",
   package: "config-service",
   client: "ConfigService",

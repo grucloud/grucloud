@@ -1,4 +1,5 @@
-const assert = require("assert");
+import assert from "node:assert";
+import rubico from "rubico";
 const {
   map,
   pipe,
@@ -16,7 +17,8 @@ const {
   any,
   or,
   eq,
-} = require("rubico");
+} = rubico;
+import rubicoX from "rubico/x/index.js";
 const {
   callProp,
   identity,
@@ -31,16 +33,17 @@ const {
   append,
   when,
   filterOut,
-} = require("rubico/x");
-const querystring = require("querystring");
-const logger = require("@grucloud/core/logger")({ prefix: "IamRole" });
-const { buildTags, removeRoleFromInstanceProfile } = require("../AwsCommon");
-const { getByNameCore, omitIfEmpty } = require("@grucloud/core/Common");
-const { updateResourceObject } = require("@grucloud/core/updateResourceObject");
-const { updateResourceArray } = require("@grucloud/core/updateResourceArray");
+} = rubicoX;
+import querystring from "node:querystring";
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "IamRole" });
+import { buildTags, removeRoleFromInstanceProfile } from "../AwsCommon.js";
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
+import { updateResourceObject } from "@grucloud/core/updateResourceObject.js";
+import { updateResourceArray } from "@grucloud/core/updateResourceArray.js";
 
-const { AwsClient } = require("../AwsClient");
-const {
+import { AwsClient } from "../AwsClient.js";
+import {
   createIAM,
   tagResourceIam,
   untagResourceIam,
@@ -49,7 +52,7 @@ const {
   ignoreErrorCodes,
   sortStatements,
   dependenciesFromPolicies,
-} = require("./IAMCommon");
+} from "./IAMCommon.js";
 
 const findName = () =>
   pipe([
@@ -164,7 +167,7 @@ const findDependencyRole =
       ]),
   });
 
-exports.findDependenciesRole = () =>
+export const findDependenciesRole = () =>
   pipe([() => dependenciesFromPolicies, map(findDependencyRole())])();
 
 //TODO retry listAttachedRolePolicies NoSuchEntity
@@ -310,7 +313,7 @@ const removeAttachedPolicies = ({ endpoint, live }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html
-exports.IAMRole = ({ spec, config }) => {
+export const IAMRole = ({ spec, config }) => {
   const iam = createIAM(config);
   const client = AwsClient({ spec, config })(iam);
 

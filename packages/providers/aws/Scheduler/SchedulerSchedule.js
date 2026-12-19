@@ -1,13 +1,15 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, set, assign } = require("rubico");
-const { defaultsDeep, when } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, set, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when } = rubicoX;
 
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { buildTags, replaceAccountAndRegion } = require("../AwsCommon");
+import { buildTags, replaceAccountAndRegion } from "../AwsCommon.js";
 
-const { Tagger, assignClientToken } = require("./SchedulerCommon");
+import { Tagger, assignClientToken } from "./SchedulerCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -59,7 +61,7 @@ const decorate = ({ endpoint }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Scheduler.html
-exports.SchedulerSchedule = ({ compare }) => ({
+export const SchedulerSchedule = ({ compare }) => ({
   type: "Schedule",
   package: "scheduler",
   client: "Scheduler",

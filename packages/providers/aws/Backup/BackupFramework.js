@@ -1,10 +1,12 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, pick } = require("rubico");
-const { defaultsDeep, identity } = require("rubico/x");
-const { buildTagsObject } = require("@grucloud/core/Common");
-const { getByNameCore } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, eq, pick } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, identity } = rubicoX;
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { Tagger, assignTags } = require("./BackupCommon");
+import { Tagger, assignTags } from "./BackupCommon.js";
 
 const buildArn = () => get("FrameworkArn");
 //TODO
@@ -14,7 +16,7 @@ const decorate = ({ endpoint, live }) =>
 
 const pickId = pipe([pick(["FrameworkName"])]);
 
-exports.BackupFramework = ({}) => ({
+export const BackupFramework = ({}) => ({
   type: "Framework",
   package: "backup",
   client: "Backup",

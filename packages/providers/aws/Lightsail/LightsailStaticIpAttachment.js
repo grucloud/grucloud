@@ -1,15 +1,8 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  pick,
-  map,
-  not,
-  filter,
-  switchCase,
-} = require("rubico");
-const { defaultsDeep, isEmpty } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, map, not, filter, switchCase } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, isEmpty } = rubicoX;
 
 const findName = () =>
   pipe([
@@ -42,7 +35,7 @@ const decorate = ({ endpoint }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html
-exports.LightsailStaticIpAttachment = ({ compare }) => ({
+export const LightsailStaticIpAttachment = ({ compare }) => ({
   type: "StaticIpAttachment",
   package: "lightsail",
   client: "Lightsail",

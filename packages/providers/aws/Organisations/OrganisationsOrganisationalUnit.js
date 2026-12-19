@@ -1,12 +1,14 @@
-const assert = require("assert");
-const { pipe, tap, get, flatMap, map, assign } = require("rubico");
-const { defaultsDeep, when } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, flatMap, map, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { buildTags } = require("../AwsCommon");
-const { Tagger } = require("./OrganisationsCommon");
+import { buildTags } from "../AwsCommon.js";
+import { Tagger } from "./OrganisationsCommon.js";
 
 const pickId = pipe([
   tap(({ Id }) => {
@@ -50,7 +52,7 @@ const listOrganizationalUnitsForParent =
     ])();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Organizations.html
-exports.OrganisationsOrganisationalUnit = ({}) => ({
+export const OrganisationsOrganisationalUnit = ({}) => ({
   type: "OrganisationalUnit",
   package: "organizations",
   client: "Organizations",

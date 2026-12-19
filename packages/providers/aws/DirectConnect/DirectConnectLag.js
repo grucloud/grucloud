@@ -1,16 +1,18 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, eq, not, omit } = require("rubico");
-const { defaultsDeep, identity, pluck, isIn } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, assign, eq, not, omit } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, identity, pluck, isIn } = rubicoX;
 
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const {
+import {
   Tagger,
   inferRequestMACSec,
   deleteSecrets,
-} = require("./DirectConnectCommon");
+} from "./DirectConnectCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -44,7 +46,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectConnect.html
-exports.DirectConnectLag = ({ compare }) => ({
+export const DirectConnectLag = ({ compare }) => ({
   type: "Lag",
   package: "direct-connect",
   client: "DirectConnect",

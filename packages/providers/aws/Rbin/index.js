@@ -1,1 +1,1 @@
-module.exports = require("./RbinSpec");
+export { default } from "./RbinSpec.js";

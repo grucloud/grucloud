@@ -1,4 +1,5 @@
-const assert = require("assert");
+import assert from "node:assert";
+import rubico from "rubico";
 const {
   pipe,
   tap,
@@ -11,19 +12,12 @@ const {
   not,
   switchCase,
   tryCatch,
-} = require("rubico");
-const {
-  defaultsDeep,
-  values,
-  first,
-  isEmpty,
-  keys,
-  unless,
-  prepend,
-} = require("rubico/x");
+} = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, values, first, isEmpty, keys, unless, prepend } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 //TODO dependencyId use lives.getById
 
@@ -72,7 +66,7 @@ const WebAclDependencies = {
   },
 };
 
-exports.WebAclDependencies = WebAclDependencies;
+export { WebAclDependencies };
 
 const findId = () =>
   pipe([
@@ -81,7 +75,7 @@ const findId = () =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WAFV2.html
-exports.WAFV2WebACLAssociation = () => ({
+export const WAFV2WebACLAssociation = () => ({
   type: "WebACLAssociation",
   package: "wafv2",
   client: "WAFV2",

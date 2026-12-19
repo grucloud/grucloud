@@ -1,8 +1,10 @@
-const assert = require("assert");
-const { pipe, tap, assign, get } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, assign, get } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
 const pickId = pipe([() => ({})]);
 
@@ -35,7 +37,7 @@ const toPolicyHashCondition = pipe([
 const ignoreErrorCodes = ["EntityNotFoundException"];
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html
-exports.GlueResourcePolicy = () => ({
+export const GlueResourcePolicy = () => ({
   type: "ResourcePolicy",
   package: "glue",
   client: "Glue",

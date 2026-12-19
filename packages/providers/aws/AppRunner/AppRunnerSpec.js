@@ -1,25 +1,21 @@
-const assert = require("assert");
-const { pipe, map, tap } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, map, tap } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { compareAws } = require("../AwsCommon");
+import { compareAws } from "../AwsCommon.js";
 
-const { createAwsService } = require("../AwsService");
-const {
-  AppRunnerAutoScalingConfiguration,
-} = require("./AppRunnerAutoScalingConfiguration");
+import { createAwsService } from "../AwsService.js";
+import { AppRunnerAutoScalingConfiguration } from "./AppRunnerAutoScalingConfiguration.js";
 
-const { AppRunnerConnection } = require("./AppRunnerConnection");
-const { AppRunnerCustomDomain } = require("./AppRunnerCustomDomain");
+import { AppRunnerConnection } from "./AppRunnerConnection.js";
+import { AppRunnerCustomDomain } from "./AppRunnerCustomDomain.js";
 
-const {
-  AppRunnerObservabilityConfiguration,
-} = require("./AppRunnerObservabilityConfiguration");
-const { AppRunnerService } = require("./AppRunnerService");
-const { AppRunnerVpcConnector } = require("./AppRunnerVpcConnector");
-const {
-  AppRunnerVpcIngressConnection,
-} = require("./AppRunnerVpcIngressConnection");
+import { AppRunnerObservabilityConfiguration } from "./AppRunnerObservabilityConfiguration.js";
+import { AppRunnerService } from "./AppRunnerService.js";
+import { AppRunnerVpcConnector } from "./AppRunnerVpcConnector.js";
+import { AppRunnerVpcIngressConnection } from "./AppRunnerVpcIngressConnection.js";
 
 const GROUP = "AppRunner";
 
@@ -27,7 +23,7 @@ const compare = compareAws({});
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppRunner.html
 
-module.exports = pipe([
+export default pipe([
   () => [
     AppRunnerAutoScalingConfiguration({}),
     AppRunnerCustomDomain({}),

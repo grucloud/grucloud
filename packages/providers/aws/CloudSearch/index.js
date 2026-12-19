@@ -1,1 +1,1 @@
-module.exports = require("./CloudSearchSpec");
+export { default } from "./CloudSearchSpec.js";

@@ -1,14 +1,16 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, filter, assign, tryCatch } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, eq, filter, assign, tryCatch } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { assignPolicyAccountAndRegion } = require("../IAM/IAMCommon");
-const { createEndpoint } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { assignPolicyAccountAndRegion } from "../IAM/IAMCommon.js";
+import { createEndpoint } from "../AwsCommon.js";
 
-const { buildTags } = require("../AwsCommon");
+import { buildTags } from "../AwsCommon.js";
 
-const {
+import {
   tagResource,
   untagResource,
   omitProperties,
@@ -22,10 +24,10 @@ const {
   managedByOther,
   assignTags,
   ignoreErrorCodes,
-} = require("./KMSCommon");
+} from "./KMSCommon.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/KMS.html
-exports.KmsReplicaKey = () => ({
+export const KmsReplicaKey = () => ({
   type: "ReplicaKey",
   package: "kms",
   client: "KMS",

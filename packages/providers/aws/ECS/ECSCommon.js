@@ -1,16 +1,16 @@
-const assert = require("assert");
-const { pipe, tap, get } = require("rubico");
-const { pluck, unless, isEmpty, first, last, callProp } = require("rubico/x");
-const { buildTags } = require("../AwsCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { pluck, unless, isEmpty, first, last, callProp } = rubicoX;
+import { buildTags } from "../AwsCommon.js";
 
-const { createEndpoint } = require("../AwsCommon");
+import { createEndpoint } from "../AwsCommon.js";
 
-const { createTagger } = require("../AwsTagger");
-const {
-  AutoScalingAutoScalingGroup,
-} = require("../AutoScaling/AutoScalingAutoScalingGroup");
+import { createTagger } from "../AwsTagger.js";
+import { AutoScalingAutoScalingGroup } from "../AutoScaling/AutoScalingAutoScalingGroup.js";
 
-exports.Tagger = createTagger({
+export const Tagger = createTagger({
   methodTagResource: "tagResource",
   methodUnTagResource: "untagResource",
   ResourceArn: "resourceArn",
@@ -18,9 +18,9 @@ exports.Tagger = createTagger({
   UnTagsKey: "tagKeys",
 });
 
-exports.createECS = () => createEndpoint("ecs", "ECS");
+export const createECS = () => createEndpoint("ecs", "ECS");
 
-exports.buildTagsEcs = ({ name, config, namespace, tags }) =>
+export const buildTagsEcs = ({ name, config, namespace, tags }) =>
   buildTags({
     name,
     config,
@@ -30,7 +30,7 @@ exports.buildTagsEcs = ({ name, config, namespace, tags }) =>
     value: "value",
   });
 
-exports.dependencyTargetGroups = {
+export const dependencyTargetGroups = {
   type: "TargetGroup",
   group: "ElasticLoadBalancingV2",
   list: true,
@@ -38,7 +38,7 @@ exports.dependencyTargetGroups = {
     pipe([get("loadBalancers"), pluck("targetGroupArn")]),
 };
 
-exports.destroyAutoScalingGroupById = ({ lives, config }) =>
+export const destroyAutoScalingGroupById = ({ lives, config }) =>
   pipe([
     lives.getById({
       providerName: config.providerName,
@@ -58,7 +58,7 @@ exports.destroyAutoScalingGroupById = ({ lives, config }) =>
     ),
   ]);
 
-exports.dependencyTaskDefinition = {
+export const dependencyTaskDefinition = {
   type: "TaskDefinition",
   group: "ECS",
   dependencyId: ({ lives, config }) =>

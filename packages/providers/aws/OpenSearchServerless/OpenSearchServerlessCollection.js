@@ -1,13 +1,15 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, pick, map } = require("rubico");
-const { defaultsDeep, when } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, eq, pick, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when } = rubicoX;
 
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { buildTags } = require("../AwsCommon");
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger } = require("./OpenSearchServerlessCommon");
+import { Tagger } from "./OpenSearchServerlessCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -32,7 +34,7 @@ const decorate = ({ endpoint }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearchServerless.html
-exports.OpenSearchServerlessCollection = ({ compare }) => ({
+export const OpenSearchServerlessCollection = ({ compare }) => ({
   type: "Collection",
   package: "opensearchserverless",
   client: "OpenSearchServerless",

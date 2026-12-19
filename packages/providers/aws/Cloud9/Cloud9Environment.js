@@ -1,12 +1,14 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, assign, and } = require("rubico");
-const { defaultsDeep, when, identity, find } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, assign, and } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, identity, find } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger } = require("./Cloud9Common");
+import { Tagger } from "./Cloud9Common.js";
 
 const buildArn = () =>
   pipe([
@@ -54,7 +56,7 @@ const findEC2Instance =
       ),
     ])();
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Cloud9.html
-exports.Cloud9Environment = () => ({
+export const Cloud9Environment = () => ({
   type: "Environment",
   package: "cloud9",
   client: "Cloud9",

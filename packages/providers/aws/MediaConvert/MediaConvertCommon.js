@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap, assign, get, tryCatch } = require("rubico");
-const { first } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, assign, get, tryCatch } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { first } = rubicoX;
 
-const { createEndpoint } = require("../AwsCommon");
-const { createTagger } = require("../AwsTagger");
+import { createEndpoint } from "../AwsCommon.js";
+import { createTagger } from "../AwsTagger.js";
 
-exports.Tagger = createTagger({
+export const Tagger = createTagger({
   methodTagResource: "tagResource",
   methodUnTagResource: "untagResource",
   ResourceArn: "Arn",
@@ -13,7 +15,7 @@ exports.Tagger = createTagger({
   UnTagsKey: "TagKeys",
 });
 
-exports.setup = ({ config }) =>
+export const setup = ({ config }) =>
   pipe([
     () => config,
     createEndpoint("mediaconvert", "MediaConvert"),
@@ -33,7 +35,7 @@ exports.setup = ({ config }) =>
       ])(),
   ])();
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaConvert.html#listTagsForResource-property
-exports.assignTags = ({ buildArn, endpoint, endpointConfig }) =>
+export const assignTags = ({ buildArn, endpoint, endpointConfig }) =>
   pipe([
     tap((params) => {
       assert(endpointConfig);

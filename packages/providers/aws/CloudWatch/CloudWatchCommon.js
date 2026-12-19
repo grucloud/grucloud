@@ -1,9 +1,11 @@
-const assert = require("assert");
-const { pipe, tap, get, assign, tryCatch } = require("rubico");
-const { callProp, find } = require("rubico/x");
-const { createTagger } = require("../AwsTagger");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, assign, tryCatch } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { callProp, find } = rubicoX;
+import { createTagger } from "../AwsTagger.js";
 
-exports.Tagger = createTagger({
+export const Tagger = createTagger({
   methodTagResource: "tagResource",
   methodUnTagResource: "untagResource",
   ResourceArn: "ResourceARN",
@@ -11,7 +13,7 @@ exports.Tagger = createTagger({
   UnTagsKey: "TagKeys",
 });
 
-exports.assignTags = ({ buildArn, endpoint }) =>
+export const assignTags = ({ buildArn, endpoint }) =>
   pipe([
     assign({
       Tags: tryCatch(
@@ -25,7 +27,7 @@ exports.assignTags = ({ buildArn, endpoint }) =>
       ),
     }),
   ]);
-exports.dependenciesSnsAlarms = {
+export const dependenciesSnsAlarms = {
   snsTopicAlarmActions: {
     type: "Topic",
     group: "SNS",

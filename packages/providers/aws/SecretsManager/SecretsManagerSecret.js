@@ -1,4 +1,5 @@
-const assert = require("assert");
+import assert from "node:assert";
+import rubico from "rubico";
 const {
   pipe,
   tap,
@@ -11,14 +12,15 @@ const {
   omit,
   or,
   not,
-} = require("rubico");
-const { defaultsDeep, when, size, pluck, isObject } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { replaceWithName } = require("@grucloud/core/Common");
+} = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, size, pluck, isObject } = rubicoX;
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { replaceWithName } from "@grucloud/core/Common.js";
 
-const { buildTags, isAwsError } = require("../AwsCommon");
-const { Tagger } = require("./SecretsManagerCommon");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { buildTags, isAwsError } from "../AwsCommon.js";
+import { Tagger } from "./SecretsManagerCommon.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 const ignoreErrorMessages = [
   "You can't perform this operation on the secret because it was marked for deletion",
 ];
@@ -85,7 +87,7 @@ const assignGeneratePassword = (path) =>
     ),
   ]);
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecretsManager.html
-exports.SecretsManagerSecret = ({ compare }) => ({
+export const SecretsManagerSecret = ({ compare }) => ({
   type: "Secret",
   package: "secrets-manager",
   client: "SecretsManager",

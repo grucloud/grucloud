@@ -1,12 +1,14 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, map, assign, or, omit } = require("rubico");
-const { defaultsDeep, when, first, pluck, find } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, map, assign, or, omit } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, first, pluck, find } = rubicoX;
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { buildTags } = require("../AwsCommon");
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger } = require("./RedshiftCommon");
+import { Tagger } from "./RedshiftCommon.js";
 
 const pickId = pipe([pick(["ClusterIdentifier"])]);
 
@@ -47,7 +49,7 @@ const decorate = ({ endpoint, config }) =>
     }),
   ]);
 
-exports.RedshiftCluster = ({ compare }) => ({
+export const RedshiftCluster = ({ compare }) => ({
   type: "Cluster",
   package: "redshift",
   client: "Redshift",

@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, pick, omit } = require("rubico");
-const { defaultsDeep, identity, when } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, eq, pick, omit } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, identity, when } = rubicoX;
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { buildTags } = require("../AwsCommon");
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags, compare } = require("./ElastiCacheCommon");
+import { Tagger, assignTags, compare } from "./ElastiCacheCommon.js";
 
 const pickId = pipe([pick(["UserId"])]);
 const buildArn = () => pipe([get("ARN")]);
@@ -21,7 +23,7 @@ const decorate = ({ endpoint }) =>
     assignTags({ endpoint, buildArn: buildArn() }),
   ]);
 
-exports.ElastiCacheUser = () => ({
+export const ElastiCacheUser = () => ({
   type: "User",
   package: "elasticache",
   client: "ElastiCache",

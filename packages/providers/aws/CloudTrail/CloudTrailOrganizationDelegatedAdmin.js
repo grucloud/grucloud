@@ -1,10 +1,11 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq } = require("rubico");
-const { defaultsDeep, identity } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, identity } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { ignoreErrorCodes } = require("./CloudTrailCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const pickId = pipe([
   tap(({ adminAccountId }) => {
@@ -22,7 +23,7 @@ const decorate = ({ endpoint }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudTrail.html
-exports.CloudTrailOrganizationDelegatedAdmin = () => ({
+export const CloudTrailOrganizationDelegatedAdmin = () => ({
   type: "OrganizationDelegatedAdmin",
   package: "cloudtrail",
   client: "CloudTrail",
@@ -73,7 +74,6 @@ exports.CloudTrailOrganizationDelegatedAdmin = () => ({
         ]),
     },
   },
-  ignoreErrorCodes,
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudTrail.html#listOrganizationDelegatedAdmins-property
   getById: {
     //TODO

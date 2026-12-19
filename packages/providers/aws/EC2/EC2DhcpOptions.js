@@ -1,29 +1,13 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  pick,
-  eq,
-  and,
-  switchCase,
-  or,
-  not,
-  map,
-  assign,
-} = require("rubico");
-const {
-  defaultsDeep,
-  size,
-  isDeepEqual,
-  append,
-  find,
-  isEmpty,
-} = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, and, switchCase, or, not, map, assign } =
+  rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, size, isDeepEqual, append, find, isEmpty } = rubicoX;
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { buildTags, findNameInTagsOrId } = require("../AwsCommon");
-const { tagResource, untagResource } = require("./EC2Common");
+import { buildTags, findNameInTagsOrId } from "../AwsCommon.js";
+import { tagResource, untagResource } from "./EC2Common.js";
 
 const findId = () =>
   pipe([
@@ -72,7 +56,7 @@ const managedByOther = ({ config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkDhcpOptions.html
-exports.EC2DhcpOptions = ({ compare }) => ({
+export const EC2DhcpOptions = ({ compare }) => ({
   type: "DhcpOptions",
   package: "ec2",
   client: "EC2",

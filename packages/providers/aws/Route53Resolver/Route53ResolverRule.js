@@ -1,17 +1,7 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  eq,
-  not,
-  assign,
-  map,
-  pick,
-  omit,
-  fork,
-  and,
-} = require("rubico");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, eq, not, assign, map, pick, omit, fork, and } = rubico;
+import rubicoX from "rubico/x/index.js";
 const {
   pluck,
   defaultsDeep,
@@ -21,13 +11,13 @@ const {
   callProp,
   isDeepEqual,
   find,
-} = require("rubico/x");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { omitIfEmpty } = require("@grucloud/core/Common");
-const { ipToInt32 } = require("@grucloud/core/ipUtils");
+} = rubicoX;
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { omitIfEmpty } from "@grucloud/core/Common.js";
+import { ipToInt32 } from "@grucloud/core/ipUtils.js";
 
-const { buildTags, getNewCallerReference } = require("../AwsCommon");
-const { Tagger, assignTags } = require("./Route53ResolverCommon");
+import { buildTags, getNewCallerReference } from "../AwsCommon.js";
+import { Tagger, assignTags } from "./Route53ResolverCommon.js";
 
 const cannotBeDeleted = ({ config }) =>
   pipe([not(eq(get("OwnerId"), config.accountId()))]);
@@ -60,7 +50,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html
-exports.Route53ResolverRule = ({ spec, config }) => ({
+export const Route53ResolverRule = ({ spec, config }) => ({
   type: "Rule",
   package: "route53resolver",
   client: "Route53Resolver",

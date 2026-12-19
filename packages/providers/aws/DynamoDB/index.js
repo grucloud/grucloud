@@ -1,1 +1,1 @@
-module.exports = require("./DynamoDBSpec");
+export { default } from "./DynamoDBSpec.js";

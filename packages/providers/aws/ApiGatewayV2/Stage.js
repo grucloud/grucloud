@@ -1,17 +1,19 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq } = require("rubico");
-const { defaultsDeep, when, find, append } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { omitIfEmpty } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, find, append } = rubicoX;
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { omitIfEmpty } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const {
+import {
   Tagger,
   ignoreErrorCodes,
   dependencyIdApi,
   managedByOther,
-} = require("./ApiGatewayV2Common");
+} from "./ApiGatewayV2Common.js";
 
 const buildArn = ({ config }) =>
   pipe([
@@ -61,7 +63,7 @@ const decorate = ({ endpoint, config, live }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html
-exports.ApiGatewayV2Stage = () => ({
+export const ApiGatewayV2Stage = () => ({
   type: "Stage",
   package: "apigatewayv2",
   client: "ApiGatewayV2",

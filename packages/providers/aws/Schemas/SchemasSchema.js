@@ -1,12 +1,14 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, switchCase } = require("rubico");
-const { defaultsDeep, callProp } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, assign, switchCase } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, callProp } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTagsObject } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { Tagger, ignoreErrorCodes } = require("./SchemasCommon");
+import { Tagger, ignoreErrorCodes } from "./SchemasCommon.js";
 
 const cannotBeDeleted = () =>
   pipe([get("SchemaName", ""), callProp("startsWith", "aws")]);
@@ -41,7 +43,7 @@ const filterPayload = pipe([
 ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Schemas.html
-exports.SchemasSchema = () => ({
+export const SchemasSchema = () => ({
   type: "Schema",
   package: "schemas",
   client: "Schemas",

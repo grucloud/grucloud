@@ -1,9 +1,11 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
-const { Tagger, assignTags } = require("./AppRunnerCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
+import { Tagger, assignTags } from "./AppRunnerCommon.js";
 
 const cannotBeDeleted = () =>
   pipe([eq(get("AutoScalingConfigurationName"), "DefaultConfiguration")]);
@@ -34,7 +36,7 @@ const findName = () =>
     }),
   ]);
 
-exports.AppRunnerAutoScalingConfiguration = ({ compare }) => ({
+export const AppRunnerAutoScalingConfiguration = ({ compare }) => ({
   type: "AutoScalingConfiguration",
   package: "apprunner",
   client: "AppRunner",

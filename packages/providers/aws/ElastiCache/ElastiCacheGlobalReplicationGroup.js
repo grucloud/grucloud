@@ -1,16 +1,11 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, assign, and, not, omit } = require("rubico");
-const {
-  defaultsDeep,
-  find,
-  isEmpty,
-  unless,
-  callProp,
-  isIn,
-} = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, assign, and, not, omit } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, find, isEmpty, unless, callProp, isIn } = rubicoX;
 
-const { getByNameCore, omitIfEmpty } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const pickId = pipe([
   tap(({ GlobalReplicationGroupId }) => {
@@ -72,7 +67,7 @@ const decorate = ({ endpoint, config, lives }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElastiCache.html
-exports.ElastiCacheGlobalReplicationGroup = () => ({
+export const ElastiCacheGlobalReplicationGroup = () => ({
   type: "GlobalReplicationGroup",
   package: "elasticache",
   client: "ElastiCache",

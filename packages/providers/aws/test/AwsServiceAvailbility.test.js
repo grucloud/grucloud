@@ -1,10 +1,11 @@
-const assert = require("assert");
-const { tryCatch, pipe, tap } = require("rubico");
+import assert from "node:assert";
+import rubico from "rubico";
+const { tryCatch, pipe, tap } = rubico;
 
-const {
+import {
   fetchServiceAvailability,
   saveFile,
-} = require("../AwsServiceAvailability");
+} from "../AwsServiceAvailability.js";
 
 describe("AWS Service Availibility", async function () {
   it("ok", async function () {

@@ -1,1 +1,1 @@
-module.exports = require("./SESV2Spec");
+export { default } from "./SESV2Spec.js";

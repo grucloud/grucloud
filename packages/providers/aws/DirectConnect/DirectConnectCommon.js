@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { tap, pipe, gte, get, tryCatch, map } = require("rubico");
-const { defaultsDeep, size, when } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { tap, pipe, gte, get, tryCatch, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, size, when } = rubicoX;
 
-const { createEndpoint } = require("../AwsCommon");
-const { createTagger } = require("../AwsTagger");
+import { createEndpoint } from "../AwsCommon.js";
+import { createTagger } from "../AwsTagger.js";
 
-exports.Tagger = createTagger({
+export const Tagger = createTagger({
   methodTagResource: "tagResource",
   methodUnTagResource: "untagResource",
   ResourceArn: "resourceArn",
@@ -13,7 +15,7 @@ exports.Tagger = createTagger({
   UnTagsKey: "tagKeys",
 });
 
-exports.inferRequestMACSec = pipe([
+export const inferRequestMACSec = pipe([
   when(
     gte(pipe([get("macSecKeys"), size]), 1),
     defaultsDeep({ requestMACSec: true })
@@ -51,9 +53,9 @@ const deleteSecret =
         )(),
     ])();
 
-exports.deleteSecret = deleteSecret;
+export { deleteSecret };
 
-exports.deleteSecrets = ({ config }) =>
+export const deleteSecrets = ({ config }) =>
   tap(
     pipe([
       tap((params) => {

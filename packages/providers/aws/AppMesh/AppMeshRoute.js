@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, and, eq } = require("rubico");
-const { defaultsDeep, find } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, and, eq } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, find } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, omitPropertiesMesh, assignTags } = require("./AppMeshCommon");
+import { Tagger, omitPropertiesMesh, assignTags } from "./AppMeshCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -33,7 +35,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppMesh.html
-exports.AppMeshRoute = () => ({
+export const AppMeshRoute = () => ({
   type: "Route",
   package: "app-mesh",
   client: "AppMesh",

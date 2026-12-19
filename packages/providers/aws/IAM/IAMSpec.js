@@ -1,16 +1,8 @@
-const assert = require("assert");
-const {
-  pipe,
-  assign,
-  map,
-  tap,
-  get,
-  pick,
-  switchCase,
-  eq,
-  not,
-  filter,
-} = require("rubico");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, assign, map, tap, get, pick, switchCase, eq, not, filter } =
+  rubico;
+import rubicoX from "rubico/x/index.js";
 const {
   forEach,
   pluck,
@@ -23,42 +15,42 @@ const {
   defaultsDeep,
   includes,
   unless,
-} = require("rubico/x");
-const { omitIfEmpty } = require("@grucloud/core/Common");
-const { findLiveById } = require("@grucloud/core/generatorUtils");
+} = rubicoX;
+import { omitIfEmpty } from "@grucloud/core/Common.js";
+import { findLiveById } from "@grucloud/core/generatorUtils.js";
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
-const { IAMGroup } = require("./IAMGroup");
-const { IAMGroupPolicy } = require("./IAMGroupPolicy");
-const { IAMRole, findDependenciesRole } = require("./IAMRole");
-const { IAMInstanceProfile } = require("./IAMInstanceProfile");
-const { IAMOpenIDConnectProvider } = require("./IAMOpenIDConnectProvider");
-const { IAMPolicy, isOurMinionIamPolicy } = require("./IAMPolicy");
-const { IAMUser } = require("./IAMUser");
-const { IAMSAMLProvider } = require("./IAMSAMLProvider");
-const { IAMUserPolicy } = require("./IAMUserPolicy");
-const { IAMVirtualMFADevice } = require("./IAMVirtualMFADevice");
+import { IAMGroup } from "./IAMGroup.js";
+import { IAMGroupPolicy } from "./IAMGroupPolicy.js";
+import { IAMRole, findDependenciesRole } from "./IAMRole.js";
+import { IAMInstanceProfile } from "./IAMInstanceProfile.js";
+import { IAMOpenIDConnectProvider } from "./IAMOpenIDConnectProvider.js";
+import { IAMPolicy, isOurMinionIamPolicy } from "./IAMPolicy.js";
+import { IAMUser } from "./IAMUser.js";
+import { IAMSAMLProvider } from "./IAMSAMLProvider.js";
+import { IAMUserPolicy } from "./IAMUserPolicy.js";
+import { IAMVirtualMFADevice } from "./IAMVirtualMFADevice.js";
 
-const {
+import {
   buildDependenciesPolicy,
   assignPolicyDocumentAccountAndRegion,
   assignPolicyAccountAndRegion,
-} = require("./IAMCommon");
+} from "./IAMCommon.js";
 
-const {
+import {
   compareAws,
   isOurMinion,
   ignoreResourceCdk,
   replaceRegion,
   replaceAccountAndRegion,
-} = require("../AwsCommon");
+} from "../AwsCommon.js";
 
 const GROUP = "IAM";
 
 const compare = compareAws({});
 
-module.exports = pipe([
+export default pipe([
   () => [
     createAwsService(IAMGroup({ compare })),
     createAwsService(IAMGroupPolicy({ compare })),

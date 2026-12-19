@@ -1,29 +1,20 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  eq,
-  pick,
-  assign,
-  map,
-  omit,
-  not,
-  tryCatch,
-} = require("rubico");
-const { defaultsDeep, when, first, pluck, size } = require("rubico/x");
-const { getByNameCore, omitIfEmpty } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, eq, pick, assign, map, omit, not, tryCatch } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, first, pluck, size } = rubicoX;
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { buildTags } = require("../AwsCommon");
+import { buildTags } from "../AwsCommon.js";
 
-const {
+import {
   compare,
   Tagger,
   assignTags,
   cloudWatchLogGroupsDeps,
   firehoseDeliveryStreamsDeps,
-} = require("./ElastiCacheCommon");
+} from "./ElastiCacheCommon.js";
 
 const omitIfFalse = (prop) => when(eq(get(prop), false), omit([prop]));
 
@@ -89,7 +80,7 @@ const decorate =
         ])(),
     ])();
 
-exports.ElastiCacheReplicationGroup = () => ({
+export const ElastiCacheReplicationGroup = () => ({
   type: "ReplicationGroup",
   package: "elasticache",
   client: "ElastiCache",

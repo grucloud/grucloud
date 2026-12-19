@@ -1,29 +1,23 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  assign,
-  tryCatch,
-  omit,
-  pick,
-  fork,
-} = require("rubico");
-const { defaultsDeep, size, callProp, when } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, assign, tryCatch, omit, pick, fork } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, size, callProp, when } = rubicoX;
 
-const AdmZip = require("adm-zip");
-const path = require("path");
-const os = require("os");
+import AdmZip from "adm-zip";
+import path from "node:path";
+import os from "node:os";
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const logger = require("@grucloud/core/logger")({
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({
   prefix: "Layer",
 });
 
-const { compareAws, throwIfNotAwsError } = require("../AwsCommon");
-const { sortStatements } = require("../IAM/IAMCommon");
-const { fetchZip, createZipBuffer, computeHash256 } = require("./LambdaCommon");
+import { compareAws, throwIfNotAwsError } from "../AwsCommon.js";
+import { sortStatements } from "../IAM/IAMCommon.js";
+import { fetchZip, createZipBuffer, computeHash256 } from "./LambdaCommon.js";
 
 const createTempDir = () => os.tmpdir();
 
@@ -68,7 +62,7 @@ const decorate = ({ endpoint }) =>
 const managedByOther = ({ lives, config }) =>
   pipe([get("LayerName"), callProp("startsWith", "cwsyn")]);
 
-exports.LambdaLayer = () => ({
+export const LambdaLayer = () => ({
   type: "Layer",
   package: "lambda",
   client: "Lambda",

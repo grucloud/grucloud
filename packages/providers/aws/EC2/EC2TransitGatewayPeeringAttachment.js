@@ -1,28 +1,17 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  pick,
-  eq,
-  fork,
-  filter,
-  not,
-  assign,
-} = require("rubico");
-const { when, includes, isObject } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const logger = require("@grucloud/core/logger")({
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, fork, filter, not, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { when, includes, isObject } = rubicoX;
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({
   prefix: "TgwPeeringAttachment",
 });
 
-const { buildTags } = require("../AwsCommon");
-const {
-  tagResource,
-  untagResource,
-  replacePeeringInfo,
-} = require("./EC2Common");
+import { buildTags } from "../AwsCommon.js";
+import { tagResource, untagResource, replacePeeringInfo } from "./EC2Common.js";
 
 const isInstanceDown = pipe([eq(get("State"), "deleted")]);
 
@@ -82,7 +71,7 @@ const findNamePeeringAttachment =
     ])();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-exports.EC2TransitGatewayPeeringAttachment = ({ compare }) => ({
+export const EC2TransitGatewayPeeringAttachment = ({ compare }) => ({
   type: "TransitGatewayPeeringAttachment",
   package: "ec2",
   client: "EC2",

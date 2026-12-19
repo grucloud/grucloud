@@ -1,30 +1,13 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  pick,
-  assign,
-  or,
-  and,
-  eq,
-  omit,
-  any,
-} = require("rubico");
-const {
-  defaultsDeep,
-  first,
-  callProp,
-  when,
-  isEmpty,
-  unless,
-  keys,
-  find,
-} = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, assign, or, and, eq, omit, any } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, first, callProp, when, isEmpty, unless, keys, find } =
+  rubicoX;
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { ignoreErrorCodes } = require("./CloudWatchEventCommon");
+import { ignoreErrorCodes } from "./CloudWatchEventCommon.js";
 
 const ignoreArns = [
   "arn:aws:auditmanager",
@@ -248,7 +231,7 @@ const assignArnTarget = ({ dependencies, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchEvents.html
-exports.CloudWatchEventTarget = () => ({
+export const CloudWatchEventTarget = () => ({
   type: "Target",
   package: "cloudwatch-events",
   client: "CloudWatchEvents",

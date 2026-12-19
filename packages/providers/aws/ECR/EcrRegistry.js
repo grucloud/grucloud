@@ -1,4 +1,5 @@
-const assert = require("assert");
+import assert from "node:assert";
+import rubico from "rubico";
 const {
   switchCase,
   tryCatch,
@@ -11,21 +12,16 @@ const {
   eq,
   not,
   and,
-} = require("rubico");
-const {
-  defaultsDeep,
-  isEmpty,
-  when,
-  isDeepEqual,
-  size,
-  prepend,
-} = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { retryCall } = require("@grucloud/core/Retry");
-const { omitIfEmpty } = require("@grucloud/core/Common");
+} = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, isEmpty, when, isDeepEqual, size, prepend } = rubicoX;
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { retryCall } from "@grucloud/core/Retry.js";
+import { omitIfEmpty } from "@grucloud/core/Common.js";
 
-const logger = require("@grucloud/core/logger")({ prefix: "EcrRegistry" });
-const { throwIfNotAwsError } = require("../AwsCommon");
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "EcrRegistry" });
+import { throwIfNotAwsError } from "../AwsCommon.js";
 
 const managedByOther = () =>
   pipe([not(and([get("policyText"), get("replicationConfiguration")]))]);
@@ -193,7 +189,7 @@ const updateOrDeleteRegistryPolicy = ({ endpoint }) =>
     ]),
   ]);
 
-exports.ECRRegistry = ({ compare }) => ({
+export const ECRRegistry = ({ compare }) => ({
   type: "Registry",
   package: "ecr",
   client: "ECR",

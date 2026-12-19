@@ -1,12 +1,14 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, assign, map, or, filter } = require("rubico");
-const { defaultsDeep, isEmpty, unless } = require("rubico/x");
-const { updateResourceArray } = require("@grucloud/core/updateResourceArray");
-const { getByNameCore, omitIfEmpty } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, assign, map, or, filter } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, isEmpty, unless } = rubicoX;
+import { updateResourceArray } from "@grucloud/core/updateResourceArray.js";
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger } = require("./SSOAdminCommon");
+import { Tagger } from "./SSOAdminCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -127,7 +129,7 @@ const detachCustomerPolicy = ({ endpoint, live }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSOAdmin.html
-exports.SSOAdminPermissionSet = ({}) => ({
+export const SSOAdminPermissionSet = ({}) => ({
   package: "sso-admin",
   client: "SSOAdmin",
   type: "PermissionSet",

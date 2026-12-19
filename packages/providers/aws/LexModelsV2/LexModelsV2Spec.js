@@ -1,21 +1,23 @@
-const assert = require("assert");
-const { tap, pipe, map } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { tap, pipe, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { compareAws } = require("../AwsCommon");
-const { createAwsService } = require("../AwsService");
+import { compareAws } from "../AwsCommon.js";
+import { createAwsService } from "../AwsService.js";
 
 const GROUP = "LexModelsV2";
 
 const tagsKey = "tags";
 const compare = compareAws({ tagsKey, key: "key" });
 
-const { LexModelsV2Bot } = require("./LexModelsV2Bot");
-const { LexModelsV2BotAlias } = require("./LexModelsV2BotAlias");
-const { LexModelsV2BotLocale } = require("./LexModelsV2BotLocale");
-const { LexModelsV2Intent } = require("./LexModelsV2Intent");
+import { LexModelsV2Bot } from "./LexModelsV2Bot.js";
+import { LexModelsV2BotAlias } from "./LexModelsV2BotAlias.js";
+import { LexModelsV2BotLocale } from "./LexModelsV2BotLocale.js";
+import { LexModelsV2Intent } from "./LexModelsV2Intent.js";
 
-module.exports = pipe([
+export default pipe([
   () => [
     //
     LexModelsV2Bot({}),

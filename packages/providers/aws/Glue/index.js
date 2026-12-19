@@ -1,1 +1,1 @@
-module.exports = require("./GlueSpec");
+export { default } from "./GlueSpec.js";

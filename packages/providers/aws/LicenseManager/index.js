@@ -1,1 +1,1 @@
-module.exports = require("./LicenseManagerSpec");
+export { default } from "./LicenseManagerSpec.js";

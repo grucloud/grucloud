@@ -1,1 +1,1 @@
-module.exports = require("./Cloud9Spec");
+export { default } from "./Cloud9Spec.js";

@@ -1,13 +1,15 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, not, pick } = require("rubico");
-const { defaultsDeep, when, identity, isIn } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, eq, not, pick } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, identity, isIn } = rubicoX;
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { getByNameCore, omitIfEmpty } = require("@grucloud/core/Common");
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./EMRCommon");
-const { buildTags } = require("../AwsCommon");
+import { Tagger } from "./EMRCommon.js";
+import { buildTags } from "../AwsCommon.js";
 
 const isInstanceDown = pipe([
   get("Status.State"),
@@ -59,7 +61,7 @@ const decorate = ({ endpoint }) =>
     ]),
   ]);
 
-exports.EMRCluster = ({}) => ({
+export const EMRCluster = ({}) => ({
   type: "Cluster",
   package: "emr",
   client: "EMR",

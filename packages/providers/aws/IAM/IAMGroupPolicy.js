@@ -1,15 +1,17 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const {
+import {
   ignoreErrorCodes,
   buildDependenciesPolicy,
   assignPolicyAccountAndRegion,
-} = require("./IAMCommon");
+} from "./IAMCommon.js";
 
 const pickId = pipe([
   tap(({ PolicyName, GroupName }) => {
@@ -52,7 +54,7 @@ const findName =
     ])();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html
-exports.IAMGroupPolicy = () => ({
+export const IAMGroupPolicy = () => ({
   type: "GroupPolicy",
   package: "iam",
   client: "IAM",

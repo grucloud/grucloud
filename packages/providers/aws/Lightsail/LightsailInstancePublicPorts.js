@@ -1,6 +1,8 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
 const findName = () =>
   pipe([
@@ -27,7 +29,7 @@ const decorate = ({ endpoint, live }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html
-exports.LightsailInstancePublicPorts = ({ compare }) => ({
+export const LightsailInstancePublicPorts = ({ compare }) => ({
   type: "InstancePublicPorts",
   package: "lightsail",
   client: "Lightsail",

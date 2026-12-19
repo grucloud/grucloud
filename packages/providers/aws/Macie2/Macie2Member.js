@@ -1,17 +1,16 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, pick, assign } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, eq, pick, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { ignoreErrorCodes } = require("./Macie2Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { ignoreErrorCodes } from "./Macie2Common.js";
 
-const {
-  Tagger,
-  //assignTags,
-} = require("./Macie2Common");
+import { Tagger } from "./Macie2Common.js";
 
 const buildArn = () =>
   pipe([
@@ -38,7 +37,7 @@ const decorate = ({ endpoint, live }) =>
 const ignoreErrorMessages = [];
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Macie2.html
-exports.Macie2Member = () => ({
+export const Macie2Member = () => ({
   type: "Member",
   package: "macie2",
   client: "Macie2",

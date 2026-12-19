@@ -1,10 +1,12 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { buildTags, findNameInTagsOrId } = require("../AwsCommon");
-const { Tagger } = require("./NetworkManagerCommon");
+import { buildTags, findNameInTagsOrId } from "../AwsCommon.js";
+import { Tagger } from "./NetworkManagerCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -17,7 +19,7 @@ const buildArn = () =>
 const findId = () => pipe([get("GlobalNetworkId")]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html
-exports.NetworkManagerGlobalNetwork = () => ({
+export const NetworkManagerGlobalNetwork = () => ({
   type: "GlobalNetwork",
   package: "networkmanager",
   client: "NetworkManager",

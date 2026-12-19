@@ -1,31 +1,27 @@
-const assert = require("assert");
-const { pipe, tap, get, switchCase, assign, pick, eq, or } = require("rubico");
-const {
-  defaultsDeep,
-  isEmpty,
-  find,
-  prepend,
-  callProp,
-  identity,
-  last,
-} = require("rubico/x");
-const tls = require("tls");
-const { updateResourceArray } = require("@grucloud/core/updateResourceArray");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, switchCase, assign, pick, eq, or } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, isEmpty, find, prepend, callProp, identity, last } =
+  rubicoX;
+import tls from "node:tls";
+import { updateResourceArray } from "@grucloud/core/updateResourceArray.js";
 
-const { hasDependency } = require("@grucloud/core/generatorUtils");
+import { hasDependency } from "@grucloud/core/generatorUtils.js";
 
-const logger = require("@grucloud/core/logger")({
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({
   prefix: "IamOIDC",
 });
 
-const { buildTags } = require("../AwsCommon");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const {
+import { buildTags } from "../AwsCommon.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import {
   tagResourceIam,
   untagResourceIam,
   ignoreErrorCodes,
-} = require("./IAMCommon");
+} from "./IAMCommon.js";
 
 const formatThumbPrint = pipe([
   get("fingerprint"),
@@ -170,7 +166,7 @@ const removeClientID = ({ endpoint, live }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html
-exports.IAMOpenIDConnectProvider = ({ compare }) => ({
+export const IAMOpenIDConnectProvider = ({ compare }) => ({
   type: "OpenIDConnectProvider",
   package: "iam",
   client: "IAM",

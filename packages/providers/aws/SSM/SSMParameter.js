@@ -1,10 +1,12 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, omit, tryCatch } = require("rubico");
-const { defaultsDeep, when, callProp } = require("rubico/x");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, assign, omit, tryCatch } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, callProp } = rubicoX;
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { buildTags } = require("../AwsCommon");
-const { assignTags, Tagger } = require("./SSMCommon");
+import { buildTags } from "../AwsCommon.js";
+import { assignTags, Tagger } from "./SSMCommon.js";
 
 const pickId = pipe([pick(["Name"])]);
 
@@ -39,7 +41,7 @@ const decorate =
 
 const ignoreErrorCodes = ["ParameterNotFound"];
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSM.html
-exports.SSMParameter = () => ({
+export const SSMParameter = () => ({
   type: "Parameter",
   package: "ssm",
   client: "SSM",

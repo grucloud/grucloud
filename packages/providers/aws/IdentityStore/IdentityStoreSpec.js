@@ -1,23 +1,23 @@
-const assert = require("assert");
-const { tap, pipe, map, get } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { tap, pipe, map, get } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { compareAws } = require("../AwsCommon");
+import { compareAws } from "../AwsCommon.js";
 
 const GROUP = "IdentityStore";
 
 const tagsKey = "Tags";
 const compare = compareAws({ tagsKey, key: "Key" });
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
-const {
-  IdentityStoreGroupMembership,
-} = require("./IdentityStoreGroupMembership");
-const { IdentityStoreGroup } = require("./IdentityStoreGroup");
-const { IdentityStoreUser } = require("./IdentityStoreUser");
+import { IdentityStoreGroupMembership } from "./IdentityStoreGroupMembership.js";
+import { IdentityStoreGroup } from "./IdentityStoreGroup.js";
+import { IdentityStoreUser } from "./IdentityStoreUser.js";
 
-module.exports = pipe([
+export default pipe([
   () => [
     IdentityStoreGroupMembership({}),
     IdentityStoreUser({}),

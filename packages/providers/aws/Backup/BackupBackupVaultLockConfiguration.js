@@ -1,6 +1,8 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, map, filter, switchCase } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, map, filter, switchCase } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
 const pickId = pick(["BackupVaultName"]);
 
@@ -13,7 +15,7 @@ const decorate = () =>
     ]),
   ]);
 
-exports.BackupBackupVaultLockConfiguration = ({}) => ({
+export const BackupBackupVaultLockConfiguration = ({}) => ({
   type: "BackupVaultLockConfiguration",
   package: "backup",
   client: "Backup",

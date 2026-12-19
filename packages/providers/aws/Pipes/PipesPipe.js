@@ -1,14 +1,7 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  pick,
-  assign,
-  reduce,
-  switchCase,
-  map,
-} = require("rubico");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, assign, reduce, switchCase, map } = rubico;
+import rubicoX from "rubico/x/index.js";
 const {
   defaultsDeep,
   identity,
@@ -19,15 +12,15 @@ const {
   includes,
   when,
   append,
-} = require("rubico/x");
-const { camelCase } = require("change-case");
+} = rubicoX;
+import { camelCase } from "change-case";
 
-const { getByNameCore, omitIfEmpty } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./PipesCommon");
-const { replaceAccountAndRegion } = require("../AwsCommon");
+import { Tagger } from "./PipesCommon.js";
+import { replaceAccountAndRegion } from "../AwsCommon.js";
 
 const sourceDependencies = [
   { type: "Stream", group: "Kinesis", arnKey: "StreamARN" },
@@ -200,7 +193,7 @@ const payloadStringify = pipe([
 ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Pipes.html
-exports.PipesPipe = () => ({
+export const PipesPipe = () => ({
   type: "Pipe",
   package: "pipes",
   client: "Pipes",

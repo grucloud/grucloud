@@ -1,14 +1,16 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep, identity } = require("rubico/x");
-const { buildTagsObject } = require("@grucloud/core/Common");
-const { getByNameCore } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, identity } = rubicoX;
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./BatchCommon");
+import { Tagger } from "./BatchCommon.js";
 
 const buildArn = () => get("arn");
 
-exports.BatchSchedulingPolicy = ({}) => ({
+export const BatchSchedulingPolicy = ({}) => ({
   type: "SchedulingPolicy",
   package: "batch",
   client: "Batch",

@@ -1,12 +1,14 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, map, assign, or, omit } = require("rubico");
-const { defaultsDeep, when, pluck, callProp } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, map, assign, or, omit } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, pluck, callProp } = rubicoX;
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { buildTags } = require("../AwsCommon");
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./DAXCommon");
+import { Tagger, assignTags } from "./DAXCommon.js";
 
 const pickId = pipe([
   tap(({ ClusterName }) => {
@@ -52,7 +54,7 @@ const decorate = ({ endpoint, config }) =>
     assignTags({ buildArn: buildArn(config), endpoint }),
   ]);
 
-exports.DAXCluster = ({ compare }) => ({
+export const DAXCluster = ({ compare }) => ({
   type: "Cluster",
   package: "dax",
   client: "DAX",

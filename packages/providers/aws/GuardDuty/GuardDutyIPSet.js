@@ -1,17 +1,15 @@
-const assert = require("assert");
-const { pipe, tap, get, assign, pick } = require("rubico");
-const { defaultsDeep, append, identity } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, assign, pick } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, append, identity } = rubicoX;
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const {
-  //ignoreErrorCodes,
-  ignoreErrorMessages,
-  Tagger,
-} = require("./GuardDutyCommon");
+import { ignoreErrorMessages, Tagger } from "./GuardDutyCommon.js";
 
 const pickId = pipe([
   tap(({ DetectorId, IpSetId }) => {
@@ -54,7 +52,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html
-exports.GuardDutyIPSet = () => ({
+export const GuardDutyIPSet = () => ({
   type: "IPSet",
   package: "guardduty",
   client: "GuardDuty",

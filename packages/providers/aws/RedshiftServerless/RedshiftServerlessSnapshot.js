@@ -1,9 +1,11 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, assign } = require("rubico");
-const { defaultsDeep, when } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when } = rubicoX;
 
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { assignTags } = require("./RedshiftServerlessCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { assignTags } from "./RedshiftServerlessCommon.js";
 
 const pickId = pipe([
   tap(({ snapshotName }) => {
@@ -33,7 +35,7 @@ const decorate = ({ endpoint }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RedshiftServerless.html
-exports.RedshiftServerlessSnapshot = () => ({
+export const RedshiftServerlessSnapshot = () => ({
   type: "Snapshot",
   package: "redshift-serverless",
   client: "RedshiftServerless",

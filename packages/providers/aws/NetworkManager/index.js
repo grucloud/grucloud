@@ -1,1 +1,1 @@
-module.exports = require("./NetworkManagerSpec");
+export { default } from "./NetworkManagerSpec.js";

@@ -1,16 +1,18 @@
-const assert = require("assert");
-const { pipe, tap, tryCatch, get, pick, assign, omit } = require("rubico");
-const { defaultsDeep, when } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, tryCatch, get, pick, assign, omit } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when } = rubicoX;
 
-const { throwIfNotAwsError, buildTags } = require("../AwsCommon");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { ignoreResourceCdk } = require("../AwsCommon");
+import { throwIfNotAwsError, buildTags } from "../AwsCommon.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { ignoreResourceCdk } from "../AwsCommon.js";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { omitIfEmpty } = require("@grucloud/core/Common");
-const { assignPolicyAccountAndRegion } = require("../IAM/IAMCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { omitIfEmpty } from "@grucloud/core/Common.js";
+import { assignPolicyAccountAndRegion } from "../IAM/IAMCommon.js";
 
-const { Tagger } = require("./ECRCommon");
+import { Tagger } from "./ECRCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -123,7 +125,7 @@ const putLifecyclePolicy = ({ endpoint, payload }) =>
     ])
   );
 
-exports.ECRRepository = () => ({
+export const ECRRepository = () => ({
   type: "Repository",
   package: "ecr",
   client: "ECR",

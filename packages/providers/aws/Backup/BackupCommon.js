@@ -1,10 +1,12 @@
-const assert = require("assert");
-const { pipe, tap, assign, get } = require("rubico");
-const { callProp } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, assign, get } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { callProp } = rubicoX;
 
-const { createTagger } = require("../AwsTagger");
+import { createTagger } from "../AwsTagger.js";
 
-exports.Tagger = createTagger({
+export const Tagger = createTagger({
   methodTagResource: "tagResource",
   methodUnTagResource: "untagResource",
   ResourceArn: "ResourceArn",
@@ -12,13 +14,13 @@ exports.Tagger = createTagger({
   UnTagsKey: "TagKeyList",
 });
 
-exports.managedByEFS = pipe([
+export const managedByEFS = pipe([
   get("CreatorRequestId", "x"),
   callProp("startsWith", "aws/efs/automatic-backup"),
 ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Backup.html#tagResource-property
-exports.tagResource =
+export const tagResource =
   ({ buildArn }) =>
   ({ endpoint }) =>
   ({ live }) =>
@@ -30,7 +32,7 @@ exports.tagResource =
       endpoint().tagResource,
     ]);
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Backup.html#untagResource-property
-exports.untagResource =
+export const untagResource =
   ({ buildArn }) =>
   ({ endpoint }) =>
   ({ live }) =>
@@ -40,7 +42,7 @@ exports.untagResource =
     ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Backup.html#listTags-property
-exports.assignTags = ({ endpoint, buildArn }) =>
+export const assignTags = ({ endpoint, buildArn }) =>
   pipe([
     assign({
       Tags: pipe([

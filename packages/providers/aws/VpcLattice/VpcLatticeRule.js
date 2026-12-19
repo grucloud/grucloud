@@ -1,10 +1,12 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep, append } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, append } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
 const managedByOther = () => pipe([get("isDefault")]);
 
@@ -20,7 +22,7 @@ const toRuleIdentifier = pipe([
   }),
 ]);
 
-const { Tagger, assignTags } = require("./VpcLatticeCommon");
+import { Tagger, assignTags } from "./VpcLatticeCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -50,7 +52,7 @@ const decorate = ({ endpoint, config, live }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/VPCLattice.html
-exports.VpcLatticeRule = () => ({
+export const VpcLatticeRule = () => ({
   type: "Rule",
   package: "vpc-lattice",
   client: "VPCLattice",

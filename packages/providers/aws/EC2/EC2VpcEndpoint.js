@@ -1,17 +1,8 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  pick,
-  eq,
-  assign,
-  map,
-  or,
-  fork,
-  switchCase,
-  flatMap,
-} = require("rubico");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, assign, map, or, fork, switchCase, flatMap } =
+  rubico;
+import rubicoX from "rubico/x/index.js";
 const {
   defaultsDeep,
   first,
@@ -23,25 +14,21 @@ const {
   append,
   find,
   size,
-} = require("rubico/x");
+} = rubicoX;
 
-const { getByNameCore, differenceObject } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const {
-  buildTags,
-  findNameInTagsOrId,
-  replaceRegion,
-} = require("../AwsCommon");
-const {
+import { getByNameCore, differenceObject } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags, findNameInTagsOrId, replaceRegion } from "../AwsCommon.js";
+import {
   findInStatement,
   assignPolicyDocumentAccountAndRegion,
-} = require("../IAM/IAMCommon");
+} from "../IAM/IAMCommon.js";
 
-const {
+import {
   tagResource,
   untagResource,
   getResourceNameFromTag,
-} = require("./EC2Common");
+} from "./EC2Common.js";
 
 const pickId = pipe([
   tap(({ VpcEndpointId }) => {
@@ -141,7 +128,7 @@ const decorate = () =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-exports.EC2VpcEndpoint = ({ compare }) => ({
+export const EC2VpcEndpoint = ({ compare }) => ({
   type: "VpcEndpoint",
   package: "ec2",
   client: "EC2",

@@ -1,27 +1,12 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  pick,
-  flatMap,
-  eq,
-  map,
-  switchCase,
-  omit,
-} = require("rubico");
-const {
-  defaultsDeep,
-  first,
-  find,
-  unless,
-  isEmpty,
-  callProp,
-} = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, flatMap, eq, map, switchCase, omit } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, first, find, unless, isEmpty, callProp } = rubicoX;
 
-const { deleteSecret } = require("./DirectConnectCommon");
+import { deleteSecret } from "./DirectConnectCommon.js";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const pickId = pipe([
   tap(({ connectionId, secretARN }) => {
@@ -71,7 +56,7 @@ const isInstanceDisassociated = pipe([eq(get("state"), "disassociated")]);
 const cannotBeDeleted = () => isInstanceDisassociated;
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectConnect.html
-exports.DirectConnectMacSecKeyAssociation = ({ compare }) => ({
+export const DirectConnectMacSecKeyAssociation = ({ compare }) => ({
   type: "MacSecKeyAssociation",
   package: "direct-connect",
   client: "DirectConnect",

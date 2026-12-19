@@ -1,12 +1,14 @@
-const assert = require("assert");
-const { pipe, tap, get, eq } = require("rubico");
-const { defaultsDeep, first, find, unless, isEmpty } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, eq } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, first, find, unless, isEmpty } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { ignoreErrorCodes } = require("./AuditManagerCommon");
+import { ignoreErrorCodes } from "./AuditManagerCommon.js";
 
 const toAssessmentDelegationId = pipe([
   tap(({ id }) => {
@@ -30,7 +32,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AuditManager.html
-exports.AuditManagerAssessmentDelegation = () => ({
+export const AuditManagerAssessmentDelegation = () => ({
   type: "AssessmentDelegation",
   package: "auditmanager",
   client: "AuditManager",

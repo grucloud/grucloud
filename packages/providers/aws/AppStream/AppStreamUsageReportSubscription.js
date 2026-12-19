@@ -1,8 +1,10 @@
-const assert = require("assert");
-const { pipe, tap, get, assign } = require("rubico");
-const { first, identity } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { first, identity } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
 const pickId = pipe([
   tap((params) => {
@@ -20,7 +22,7 @@ const decorate = ({ endpoint, config }) =>
 const inferName = () => pipe([() => "default"]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html
-exports.AppStreamUsageReportSubscription = () => ({
+export const AppStreamUsageReportSubscription = () => ({
   type: "UsageReportSubscription",
   package: "appstream",
   client: "AppStream",

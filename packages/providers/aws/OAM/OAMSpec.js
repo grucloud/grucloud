@@ -1,19 +1,21 @@
-const assert = require("assert");
-const { tap, pipe, map, get } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { tap, pipe, map, get } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { createAwsService } = require("../AwsService");
-const { compareAws } = require("../AwsCommon");
+import { createAwsService } from "../AwsService.js";
+import { compareAws } from "../AwsCommon.js";
 
 const GROUP = "OAM";
 
 const compare = compareAws({});
 
-const { OAMLink } = require("./OAMLink");
-const { OAMSink } = require("./OAMSink");
-const { OAMSinkPolicy } = require("./OAMSinkPolicy");
+import { OAMLink } from "./OAMLink.js";
+import { OAMSink } from "./OAMSink.js";
+import { OAMSinkPolicy } from "./OAMSinkPolicy.js";
 
-module.exports = pipe([
+export default pipe([
   () => [
     //
     OAMLink({}),

@@ -1,3 +1,4 @@
-const { pipe, get } = require("rubico");
+import rubico from "rubico";
+const { pipe, get } = rubico;
 
-const { createTagger } = require("../AwsTagger");
+import { createTagger } from "../AwsTagger.js";

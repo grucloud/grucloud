@@ -1,15 +1,18 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, map, omit, switchCase } = require("rubico");
-const { defaultsDeep, pluck, when, find } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, map, omit, switchCase } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, pluck, when, find } = rubicoX;
 
-const logger = require("@grucloud/core/logger")({ prefix: "EKSNodeGroup" });
-const { tos } = require("@grucloud/core/tos");
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "EKSNodeGroup" });
+import { tos } from "@grucloud/core/tos.js";
 
-const { getByNameCore, omitIfEmpty } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const { Tagger, waitForUpdate } = require("./EKSCommon");
+import { Tagger, waitForUpdate } from "./EKSCommon.js";
 
 const omitLaunchTemplateProps = pipe([
   when(get("launchTemplate"), omit(["instanceTypes", "amiType", "diskSize"])),
@@ -41,7 +44,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EKS.html
-exports.EKSNodeGroup = ({ compare }) => ({
+export const EKSNodeGroup = ({ compare }) => ({
   type: "NodeGroup",
   package: "eks",
   client: "EKS",

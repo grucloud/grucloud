@@ -1,12 +1,14 @@
-const assert = require("assert");
-const { tap, pipe, assign, get } = require("rubico");
-const { prepend } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { tap, pipe, assign, get } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { prepend } = rubicoX;
 
-const { arnFromId } = require("../AwsCommon");
+import { arnFromId } from "../AwsCommon.js";
 
-const { createTagger } = require("../AwsTagger");
+import { createTagger } from "../AwsTagger.js";
 
-exports.Tagger = createTagger({
+export const Tagger = createTagger({
   methodTagResource: "tagResource",
   methodUnTagResource: "untagResource",
   ResourceArn: "ResourceArn",
@@ -15,7 +17,7 @@ exports.Tagger = createTagger({
 });
 
 // https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsnetworkmanager.html
-exports.assignArnAttachment = ({ config }) =>
+export const assignArnAttachment = ({ config }) =>
   assign({
     Arn: pipe([
       get("AttachmentId"),

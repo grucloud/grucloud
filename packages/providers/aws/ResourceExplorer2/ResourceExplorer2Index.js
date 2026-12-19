@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, not } = require("rubico");
-const { defaultsDeep, identity } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, not } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, identity } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const { Tagger, assignTags } = require("./ResourceExplorer2Common");
+import { Tagger, assignTags } from "./ResourceExplorer2Common.js";
 
 const buildArn = () =>
   pipe([
@@ -35,7 +37,7 @@ const findName = () => pipe([() => "default"]);
 const cannotBeDeleted = () => pipe([eq(get("State"), "DELETED")]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ResourceExplorer2.html
-exports.ResourceExplorer2Index = () => ({
+export const ResourceExplorer2Index = () => ({
   type: "Index",
   package: "resource-explorer-2",
   client: "ResourceExplorer2",

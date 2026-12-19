@@ -1,19 +1,11 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  pick,
-  switchCase,
-  flatMap,
-  map,
-  fork,
-  eq,
-} = require("rubico");
-const { defaultsDeep, filterOut, isEmpty, unless, find } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, switchCase, flatMap, map, fork, eq } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, filterOut, isEmpty, unless, find } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { resourceId } = require("./ServiceCatalogCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { resourceId } from "./ServiceCatalogCommon.js";
 
 const pickId = pipe([
   tap(({ BudgetName, ResourceId }) => {
@@ -54,7 +46,7 @@ const listBudgetsForResource = ({ endpoint, lives, config, type, group }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html
-exports.ServiceCatalogBudgetResourceAssociation = () => ({
+export const ServiceCatalogBudgetResourceAssociation = () => ({
   type: "BudgetResourceAssociation",
   package: "service-catalog",
   client: "ServiceCatalog",

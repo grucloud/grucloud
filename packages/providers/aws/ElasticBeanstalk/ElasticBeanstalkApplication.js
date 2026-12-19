@@ -1,19 +1,21 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, omit } = require("rubico");
-const { defaultsDeep, unless, when } = require("rubico/x");
-const { omitIfEmpty } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, omit } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, unless, when } = rubicoX;
+import { omitIfEmpty } from "@grucloud/core/Common.js";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { createAwsResource } = require("../AwsClient");
-const {
+import { createAwsResource } from "../AwsClient.js";
+import {
   tagResource,
   untagResource,
   assignTags,
-} = require("./ElasticBeanstalkCommon");
-const { buildTags } = require("../AwsCommon");
+} from "./ElasticBeanstalkCommon.js";
+import { buildTags } from "../AwsCommon.js";
 
 const pickId = pipe([
   pick(["ApplicationName"]),
@@ -83,7 +85,7 @@ const model = ({ config }) => ({
   },
 });
 
-exports.ElasticBeanstalkApplication = ({ spec, config }) =>
+export const ElasticBeanstalkApplication = ({ spec, config }) =>
   createAwsResource({
     model: model({ config }),
     spec,

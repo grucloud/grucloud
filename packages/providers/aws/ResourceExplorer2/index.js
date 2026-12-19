@@ -1,1 +1,1 @@
-module.exports = require("./ResourceExplorer2Spec");
+export { default } from "./ResourceExplorer2Spec.js";

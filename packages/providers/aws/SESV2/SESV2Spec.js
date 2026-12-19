@@ -1,26 +1,26 @@
-const assert = require("assert");
-const { tap, pipe, map, get } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { tap, pipe, map, get } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { compareAws } = require("../AwsCommon");
-const { createAwsService } = require("../AwsService");
+import { compareAws } from "../AwsCommon.js";
+import { createAwsService } from "../AwsService.js";
 
 const GROUP = "SESV2";
 
 const tagsKey = "Tags";
 const compare = compareAws({ tagsKey, key: "Key" });
 
-const { SESV2ConfigurationSet } = require("./SESV2ConfigurationSet");
-const {
-  SESV2ConfigurationSetEventDestination,
-} = require("./SESV2ConfigurationSetEventDestination");
-const { SESV2ContactList } = require("./SESV2ContactList");
-const { SESV2DedicatedIp } = require("./SESV2DedicatedIp");
-const { SESV2DedicatedIpPool } = require("./SESV2DedicatedIpPool");
-const { SESV2EmailIdentity } = require("./SESV2EmailIdentity");
-const { SESV2EmailTemplate } = require("./SESV2EmailTemplate");
+import { SESV2ConfigurationSet } from "./SESV2ConfigurationSet.js";
+import { SESV2ConfigurationSetEventDestination } from "./SESV2ConfigurationSetEventDestination.js";
+import { SESV2ContactList } from "./SESV2ContactList.js";
+import { SESV2DedicatedIp } from "./SESV2DedicatedIp.js";
+import { SESV2DedicatedIpPool } from "./SESV2DedicatedIpPool.js";
+import { SESV2EmailIdentity } from "./SESV2EmailIdentity.js";
+import { SESV2EmailTemplate } from "./SESV2EmailTemplate.js";
 
-module.exports = pipe([
+export default pipe([
   () => [
     SESV2ConfigurationSet({}),
     SESV2ConfigurationSetEventDestination({}),

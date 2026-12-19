@@ -1,12 +1,14 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, filter, assign, tryCatch } = require("rubico");
-const { defaultsDeep, identity, pluck, when } = require("rubico/x");
-const { replaceWithName } = require("@grucloud/core/Common");
-const { updateResourceObject } = require("@grucloud/core/updateResourceObject");
-const { getByNameCore } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, eq, filter, assign, tryCatch } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, identity, pluck, when } = rubicoX;
+import { replaceWithName } from "@grucloud/core/Common.js";
+import { updateResourceObject } from "@grucloud/core/updateResourceObject.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { buildTags } = require("../AwsCommon");
-const { Tagger } = require("./CloudTrailCommon");
+import { buildTags } from "../AwsCommon.js";
+import { Tagger } from "./CloudTrailCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -75,7 +77,7 @@ const deleteResourcePolicy = ({ endpoint, live }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudTrail.html
-exports.CloudTrailChannel = ({}) => ({
+export const CloudTrailChannel = ({}) => ({
   type: "Channel",
   package: "cloudtrail",
   client: "CloudTrail",

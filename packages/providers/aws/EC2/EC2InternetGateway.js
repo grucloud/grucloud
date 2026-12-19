@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, switchCase } = require("rubico");
-const { defaultsDeep, first, find } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, switchCase } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, first, find } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { buildTags, findNameInTagsOrId } = require("../AwsCommon");
-const { tagResource, untagResource } = require("./EC2Common");
+import { buildTags, findNameInTagsOrId } from "../AwsCommon.js";
+import { tagResource, untagResource } from "./EC2Common.js";
 
 const findVpcId = pipe([get("Attachments"), first, get("VpcId")]);
 
@@ -53,7 +55,7 @@ const decorate = () =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-exports.EC2InternetGateway = ({ compare }) => ({
+export const EC2InternetGateway = ({ compare }) => ({
   type: "InternetGateway",
   package: "ec2",
   client: "EC2",

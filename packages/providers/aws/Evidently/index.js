@@ -1,1 +1,1 @@
-module.exports = require("./EvidentlySpec");
+export { default } from "./EvidentlySpec.js";

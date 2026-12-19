@@ -1,16 +1,18 @@
-const assert = require("assert");
-const { pipe, tap, get, assign, map } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, assign, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
-const { replaceAccountAndRegion } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
+import { replaceAccountAndRegion } from "../AwsCommon.js";
 
-const {
+import {
   Tagger,
   assignTags,
   dependenciesSnsAlarms,
-} = require("./CloudWatchCommon");
+} from "./CloudWatchCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -29,7 +31,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatch.html
-exports.CloudWatchCompositeAlarm = () => ({
+export const CloudWatchCompositeAlarm = () => ({
   type: "CompositeAlarm",
   package: "cloudwatch",
   client: "CloudWatch",

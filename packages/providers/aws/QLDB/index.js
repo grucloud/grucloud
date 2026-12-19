@@ -1,1 +1,1 @@
-module.exports = require("./QLDBSpec");
+export { default } from "./QLDBSpec.js";

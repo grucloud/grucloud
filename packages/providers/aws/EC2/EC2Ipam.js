@@ -1,10 +1,12 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, not, map, assign } = require("rubico");
-const { defaultsDeep, isEmpty, find } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, not, map, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, isEmpty, find } = rubicoX;
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { buildTags, findNameInTags, replaceRegion } = require("../AwsCommon");
-const { tagResource, untagResource, assignIpamRegion } = require("./EC2Common");
+import { buildTags, findNameInTags, replaceRegion } from "../AwsCommon.js";
+import { tagResource, untagResource, assignIpamRegion } from "./EC2Common.js";
 
 const findId = () => pipe([get("IpamId")]);
 
@@ -26,7 +28,7 @@ const findName =
     ])();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-exports.EC2Ipam = ({ compare }) => ({
+export const EC2Ipam = ({ compare }) => ({
   type: "Ipam",
   package: "ec2",
   client: "EC2",

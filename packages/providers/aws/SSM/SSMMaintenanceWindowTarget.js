@@ -1,7 +1,9 @@
-const { getField } = require("@grucloud/core/ProviderCommon");
-const assert = require("assert");
-const { pipe, tap, get, pick, omit, switchCase, eq } = require("rubico");
-const { defaultsDeep, first, find, when, unless } = require("rubico/x");
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, omit, switchCase, eq } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, first, find, when, unless } = rubicoX;
 
 const pickId = pipe([
   pick(["WindowId", "WindowTargetId"]),
@@ -19,7 +21,7 @@ const decorate = ({ endpoint }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSM.html
-exports.SSMMaintenanceWindowTarget = () => ({
+export const SSMMaintenanceWindowTarget = () => ({
   type: "MaintenanceWindowTarget",
   package: "ssm",
   client: "SSM",

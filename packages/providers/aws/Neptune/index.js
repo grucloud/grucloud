@@ -1,1 +1,1 @@
-module.exports = require("./NeptuneSpec");
+export { default } from "./NeptuneSpec.js";

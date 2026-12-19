@@ -1,4 +1,5 @@
-const assert = require("assert");
+import assert from "node:assert";
+import rubico from "rubico";
 const {
   eq,
   map,
@@ -15,7 +16,8 @@ const {
   any,
   assign,
   omit,
-} = require("rubico");
+} = rubico;
+import rubicoX from "rubico/x/index.js";
 const {
   size,
   isEmpty,
@@ -25,22 +27,22 @@ const {
   when,
   isIn,
   filterOut,
-} = require("rubico/x");
+} = rubicoX;
 
-const logger = require("@grucloud/core/logger")({ prefix: "S3Bucket" });
-const { retryCall } = require("@grucloud/core/Retry");
-const { tos } = require("@grucloud/core/tos");
-const { mapPoolSize, omitIfEmpty } = require("@grucloud/core/Common");
-const { CheckAwsTags } = require("../AwsTagCheck");
-const {
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "S3Bucket" });
+import { retryCall } from "@grucloud/core/Retry.js";
+import { tos } from "@grucloud/core/tos.js";
+import { mapPoolSize, omitIfEmpty } from "@grucloud/core/Common.js";
+import { CheckAwsTags } from "../AwsTagCheck.js";
+import {
   throwIfNotAwsError,
   buildTags,
-  shouldRetryOnException,
   findNamespaceInTags,
   isAwsError,
-} = require("../AwsCommon");
+} from "../AwsCommon.js";
 
-const { createS3 } = require("./AwsS3Common");
+import { createS3 } from "./AwsS3Common.js";
 
 const rejectPrefixes = ["appstream", "aws-cloudtrail" /*"cf-template"*/];
 
@@ -138,7 +140,7 @@ const getPublicAccessBlock = ({ endpoint }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html
-exports.AwsS3Bucket = ({ spec, config }) => {
+export const AwsS3Bucket = ({ spec, config }) => {
   const s3 = createS3()(config);
 
   const clientConfig = { ...config, retryDelay: 2000, repeatCount: 5 };
@@ -450,7 +452,6 @@ exports.AwsS3Bucket = ({ spec, config }) => {
                   }),
                 }),
               ]),
-              shouldRetryOnException,
               config: { retryCount: 5, retryDelay: config.retryDelay },
             }),
         ]),
@@ -503,7 +504,6 @@ exports.AwsS3Bucket = ({ spec, config }) => {
             name: Bucket,
           }),
       ]),
-      shouldRetryOnException,
       config: { retryCount: 5, retryDelay: config.retryDelay },
     });
 
@@ -598,7 +598,6 @@ exports.AwsS3Bucket = ({ spec, config }) => {
         retryCall({
           name: `s3 createBucket: ${Bucket}`,
           fn: () => s3().createBucket(otherProperties),
-          shouldRetryOnException,
           config: { retryCount: 600 },
         }),
       tap(({ Location }) => {
@@ -639,7 +638,6 @@ exports.AwsS3Bucket = ({ spec, config }) => {
             await retryCall({
               name: `s3 getBucketAcl: ${Bucket}`,
               isExpectedResult: () => true,
-              shouldRetryOnException,
               fn: pipe([
                 () =>
                   s3().putBucketAcl({
@@ -785,7 +783,6 @@ exports.AwsS3Bucket = ({ spec, config }) => {
           })();
         },
         isExpectedResult: () => true,
-        shouldRetryOnException,
         config: { retryCount: 10, retryDelay: 2e3 },
       });
     } catch (error) {

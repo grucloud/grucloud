@@ -1,10 +1,12 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, set, assign, map, omit } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, set, assign, map, omit } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { replaceWithName } = require("@grucloud/core/Common");
-const { replaceAccountAndRegion } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { replaceWithName } from "@grucloud/core/Common.js";
+import { replaceAccountAndRegion } from "../AwsCommon.js";
 
 const pickId = pipe([
   tap(({ Name, AccountId }) => {
@@ -32,7 +34,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3Control.html
-exports.S3ControlObjectLambdaAccessPoint = () => ({
+export const S3ControlObjectLambdaAccessPoint = () => ({
   type: "ObjectLambdaAccessPoint",
   package: "s3-control",
   client: "S3Control",

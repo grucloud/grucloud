@@ -1,4 +1,5 @@
-const assert = require("assert");
+import assert from "node:assert";
+import rubico from "rubico";
 const {
   pipe,
   tap,
@@ -11,15 +12,16 @@ const {
   tryCatch,
   and,
   switchCase,
-} = require("rubico");
-const { defaultsDeep, isIn, when, find, unless } = require("rubico/x");
+} = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, isIn, when, find, unless } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
-const { replaceAccountAndRegion } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
+import { replaceAccountAndRegion } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./DocDBCommon");
+import { Tagger, assignTags } from "./DocDBCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -80,7 +82,7 @@ const decorate = ({ endpoint, config, lives }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DocDB.html
-exports.DocDBDBCluster = ({ compare }) => ({
+export const DocDBDBCluster = ({ compare }) => ({
   type: "DBCluster",
   package: "docdb",
   client: "DocDB",

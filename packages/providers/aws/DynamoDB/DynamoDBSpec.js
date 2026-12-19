@@ -1,20 +1,20 @@
-const assert = require("assert");
-const { map, pipe } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { isOurMinion, compareAws } = require("../AwsCommon");
-const { createAwsService } = require("../AwsService");
+import assert from "node:assert";
+import rubico from "rubico";
+const { map, pipe } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
+import { isOurMinion, compareAws } from "../AwsCommon.js";
+import { createAwsService } from "../AwsService.js";
 
-const { DynamoDBTable } = require("./DynamoDBTable");
-const { DynamoDBTableItem } = require("./DynamoDBTableItem");
-const {
-  DynamoDBKinesisStreamingDestination,
-} = require("./DynamoDBKinesisStreamingDestination");
+import { DynamoDBTable } from "./DynamoDBTable.js";
+import { DynamoDBTableItem } from "./DynamoDBTableItem.js";
+import { DynamoDBKinesisStreamingDestination } from "./DynamoDBKinesisStreamingDestination.js";
 
 const GROUP = "DynamoDB";
 
 const compare = compareAws({});
 
-module.exports = pipe([
+export default pipe([
   () => [
     //
     DynamoDBTable({}),

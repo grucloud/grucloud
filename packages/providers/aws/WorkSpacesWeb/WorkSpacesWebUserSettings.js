@@ -1,16 +1,18 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign } = require("rubico");
-const { defaultsDeep, identity } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, identity } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const {
+import {
   Tagger,
   assignTags,
   associate,
   disassociate,
-} = require("./WorkSpacesWebCommon");
+} from "./WorkSpacesWebCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -36,7 +38,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WorkSpacesWeb.html
-exports.WorkSpacesWebUserSettings = () => ({
+export const WorkSpacesWebUserSettings = () => ({
   type: "UserSettings",
   package: "workspaces-web",
   client: "WorkSpacesWeb",

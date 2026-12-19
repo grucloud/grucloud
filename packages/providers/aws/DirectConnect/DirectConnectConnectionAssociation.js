@@ -1,27 +1,11 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  pick,
-  fork,
-  eq,
-  flatMap,
-  omit,
-  map,
-  tryCatch,
-} = require("rubico");
-const {
-  defaultsDeep,
-  identity,
-  first,
-  unless,
-  isEmpty,
-  find,
-} = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, fork, eq, flatMap, omit, map, tryCatch } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, identity, first, unless, isEmpty, find } = rubicoX;
 
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { throwIfNotAwsError } = require("../AwsCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { throwIfNotAwsError } from "../AwsCommon.js";
 
 const pickId = pipe([
   tap(({ connectionId, lagId }) => {
@@ -40,7 +24,7 @@ const decorate = ({ endpoint }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectConnect.html
-exports.DirectConnectConnectionAssociation = ({ compare }) => ({
+export const DirectConnectConnectionAssociation = ({ compare }) => ({
   type: "ConnectionAssociation",
   package: "direct-connect",
   client: "DirectConnect",

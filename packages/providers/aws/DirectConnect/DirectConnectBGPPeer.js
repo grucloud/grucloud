@@ -1,5 +1,7 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, flatMap, eq, map, omit } = require("rubico");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, flatMap, eq, map, omit } = rubico;
+import rubicoX from "rubico/x/index.js";
 const {
   defaultsDeep,
   first,
@@ -9,9 +11,9 @@ const {
   prepend,
   callProp,
   filterOut,
-} = require("rubico/x");
+} = rubicoX;
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const pickId = pipe([
   tap(({ bgpPeerId, virtualInterfaceId }) => {
@@ -39,7 +41,7 @@ const findName = () =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectConnect.html
-exports.DirectConnectBGPPeer = ({ compare }) => ({
+export const DirectConnectBGPPeer = ({ compare }) => ({
   type: "BGPPeer",
   package: "direct-connect",
   client: "DirectConnect",

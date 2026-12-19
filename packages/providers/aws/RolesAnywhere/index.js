@@ -1,1 +1,1 @@
-module.exports = require("./RolesAnywhereSpec");
+export { default } from "./RolesAnywhereSpec.js";

@@ -1,9 +1,11 @@
-const { getField } = require("@grucloud/core/ProviderCommon");
-const assert = require("assert");
-const { pipe, tap, get, tryCatch } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, tryCatch } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const {
+import {
   createSNSAttribute,
   updateSNSAttribute,
   getByIdSNSAttribute,
@@ -11,9 +13,9 @@ const {
   destroySNSAttribute,
   getByNameSQSAttribute,
   ignoreErrorCodes,
-} = require("./SQSCommon");
+} from "./SQSCommon.js";
 
-exports.SQSQueueRedrivePolicy = () => ({
+export const SQSQueueRedrivePolicy = () => ({
   type: "QueueRedrivePolicy",
   package: "sqs",
   client: "SQS",

@@ -1,23 +1,17 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, map, filter, eq } = require("rubico");
-const {
-  defaultsDeep,
-  pluck,
-  when,
-  values,
-  find,
-  unless,
-  isEmpty,
-} = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, assign, map, filter, eq } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, pluck, when, values, find, unless, isEmpty } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTagsObject } = require("@grucloud/core/Common");
-const { replaceWithName } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import { replaceWithName } from "@grucloud/core/Common.js";
 
-const { replaceAccountAndRegion } = require("../AwsCommon");
+import { replaceAccountAndRegion } from "../AwsCommon.js";
 
-const { Tagger } = require("./FisCommon");
+import { Tagger } from "./FisCommon.js";
 
 const targetDependencies = {
   ec2EbsVolume: {
@@ -173,7 +167,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Fis.html
-exports.FisExperimentTemplate = () => ({
+export const FisExperimentTemplate = () => ({
   type: "ExperimentTemplate",
   package: "fis",
   client: "Fis",

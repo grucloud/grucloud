@@ -1,3 +1,4 @@
+import rubico from "rubico";
 const {
   map,
   pipe,
@@ -14,7 +15,8 @@ const {
   eq,
   omit,
   and,
-} = require("rubico");
+} = rubico;
+import rubicoX from "rubico/x/index.js";
 const {
   find,
   pluck,
@@ -24,9 +26,9 @@ const {
   differenceWith,
   isDeepEqual,
   flatten,
-} = require("rubico/x");
+} = rubicoX;
 
-exports.filterEmptyResourceRecords = switchCase([
+export const filterEmptyResourceRecords = switchCase([
   pipe([get("ResourceRecords"), isEmpty]),
   omit(["ResourceRecords"]),
   identity,

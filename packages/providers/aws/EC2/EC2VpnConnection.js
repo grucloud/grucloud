@@ -1,13 +1,16 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, pick, not, assign } = require("rubico");
-const { defaultsDeep, when, prepend } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, eq, pick, not, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, prepend } = rubicoX;
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { buildTags, findNameInTagsOrId, arnFromId } = require("../AwsCommon");
-const { tagResource, untagResource } = require("./EC2Common");
+import { buildTags, findNameInTagsOrId, arnFromId } from "../AwsCommon.js";
+import { tagResource, untagResource } from "./EC2Common.js";
 
-const logger = require("@grucloud/core/logger")({ prefix: "VpnConnection" });
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "VpnConnection" });
 
 const findId = () => pipe([get("VpnConnectionId")]);
 
@@ -23,7 +26,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-exports.EC2VpnConnection = ({ compare }) => ({
+export const EC2VpnConnection = ({ compare }) => ({
   type: "VpnConnection",
   package: "ec2",
   client: "EC2",

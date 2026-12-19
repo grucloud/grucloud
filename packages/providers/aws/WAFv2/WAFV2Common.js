@@ -1,13 +1,15 @@
-const assert = require("assert");
-const { pipe, tap, get, assign, pick, omit, map } = require("rubico");
-const { defaultsDeep, pluck, when } = require("rubico/x");
-const { omitIfEmpty } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
-const { replaceWithName } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, assign, pick, omit, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, pluck, when } = rubicoX;
+import { omitIfEmpty } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
+import { replaceWithName } from "@grucloud/core/Common.js";
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { createTagger } = require("../AwsTagger");
+import { createTagger } from "../AwsTagger.js";
 
 const filterDescription = omitIfEmpty(["Description"]);
 
@@ -21,7 +23,7 @@ const Tagger = createTagger({
   UnTagsKey: "TagKeys",
 });
 
-exports.Tagger = Tagger;
+export { Tagger };
 
 const buildArn = () =>
   pipe([
@@ -44,7 +46,7 @@ const assignTags = ({ findId, endpoint }) =>
     }),
   ]);
 
-exports.assignTags = assignTags;
+export { assignTags };
 
 const findId = () => pipe([get("ARN")]);
 
@@ -77,7 +79,7 @@ const dependenciesRuleGroup = {
   },
 };
 
-exports.dependenciesRuleGroup = dependenciesRuleGroup;
+export { dependenciesRuleGroup };
 
 const filterLiveRuleGroup = ({ providerConfig, lives }) =>
   pipe([
@@ -121,9 +123,9 @@ const filterLiveRuleGroup = ({ providerConfig, lives }) =>
     ),
   ]);
 
-exports.filterLiveRuleGroup = filterLiveRuleGroup;
+export { filterLiveRuleGroup };
 
-exports.createModelWebAcls = ({ compare, type, region, Scope }) => ({
+export const createModelWebAcls = ({ compare, type, region, Scope }) => ({
   type,
   package: "wafv2",
   client: "WAFV2",

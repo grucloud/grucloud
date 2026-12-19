@@ -1,10 +1,12 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, flatMap, assign, map } = require("rubico");
-const { defaultsDeep, pluck, when } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, flatMap, assign, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, pluck, when } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { replaceWithName } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { replaceWithName } from "@grucloud/core/Common.js";
 
 const pickId = pipe([
   tap(({ ContactId }) => {
@@ -22,7 +24,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSMContacts.html
-exports.SSMContactsPlan = () => ({
+export const SSMContactsPlan = () => ({
   type: "Plan",
   package: "ssm-contacts",
   client: "SSMContacts",

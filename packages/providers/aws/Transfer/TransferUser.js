@@ -1,15 +1,17 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, map } = require("rubico");
-const { defaultsDeep, when, identity, find, isIn } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, assign, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, identity, find, isIn } = rubicoX;
 
-const { replaceWithName, omitIfEmpty } = require("@grucloud/core/Common");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { updateResourceArray } = require("@grucloud/core/updateResourceArray");
+import { replaceWithName, omitIfEmpty } from "@grucloud/core/Common.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { updateResourceArray } from "@grucloud/core/updateResourceArray.js";
 
-const { buildTags } = require("../AwsCommon");
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger } = require("./TransferCommon");
+import { Tagger } from "./TransferCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -57,7 +59,7 @@ const deleteSshPublicKey = ({ endpoint, live }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Transfer.html
-exports.TransferUser = () => ({
+export const TransferUser = () => ({
   type: "User",
   package: "transfer",
   client: "Transfer",

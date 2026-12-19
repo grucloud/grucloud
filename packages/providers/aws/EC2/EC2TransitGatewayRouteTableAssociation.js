@@ -1,16 +1,18 @@
-const assert = require("assert");
-const { pipe, tap, get, filter, map, pick } = require("rubico");
-const { defaultsDeep, when } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, filter, map, pick } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when } = rubicoX;
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { isAwsError, compareAws } = require("../AwsCommon");
-const {
+import { isAwsError, compareAws } from "../AwsCommon.js";
+import {
   findDependenciesTgwAttachment,
   findNameRouteTableArm,
   inferNameRouteTableArm,
   transitGatewayAttachmentDependencies,
-} = require("./EC2TransitGatewayCommon");
+} from "./EC2TransitGatewayCommon.js";
 
 const pickId = pipe([
   tap(({ TransitGatewayRouteTableId, TransitGatewayAttachmentId }) => {
@@ -31,7 +33,7 @@ const findId = () =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-exports.EC2TransitGatewayRouteTableAssociation = ({ compare }) => ({
+export const EC2TransitGatewayRouteTableAssociation = ({ compare }) => ({
   type: "TransitGatewayRouteTableAssociation",
   package: "ec2",
   client: "EC2",

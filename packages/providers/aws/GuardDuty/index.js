@@ -1,1 +1,1 @@
-module.exports = require("./GuardDutySpec");
+export { default } from "./GuardDutySpec.js";

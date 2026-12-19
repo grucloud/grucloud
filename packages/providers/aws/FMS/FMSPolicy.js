@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap, get, map, pick, assign } = require("rubico");
-const { defaultsDeep, when } = require("rubico/x");
-const { replaceWithName } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, map, pick, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when } = rubicoX;
+import { replaceWithName } from "@grucloud/core/Common.js";
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { Tagger, assignTags, ignoreErrorCodes } = require("./FMSCommon");
+import { Tagger, assignTags, ignoreErrorCodes } from "./FMSCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -85,7 +87,7 @@ const replaceMap = ({ providerConfig, lives }) =>
     ),
   ]);
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FMS.html
-exports.FMSPolicy = () => ({
+export const FMSPolicy = () => ({
   type: "Policy",
   package: "fms",
   client: "FMS",

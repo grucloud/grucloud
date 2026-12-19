@@ -1,8 +1,10 @@
-const assert = require("assert");
-const { pipe, tap, get, filter, pick, map, omit } = require("rubico");
-const { defaultsDeep, pluck, when, callProp } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, filter, pick, map, omit } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, pluck, when, callProp } = rubicoX;
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const pickId = pipe([
   tap(({ SecretId }) => {
@@ -27,7 +29,7 @@ const managedByOther = () =>
   pipe([get("SecretId"), callProp("startsWith", "rds!")]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecretsManager.html
-exports.SecretsManagerSecretRotation = ({ compare }) => ({
+export const SecretsManagerSecretRotation = ({ compare }) => ({
   type: "SecretRotation",
   package: "secrets-manager",
   client: "SecretsManager",

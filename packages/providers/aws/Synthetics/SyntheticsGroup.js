@@ -1,14 +1,16 @@
-const assert = require("assert");
-const { pipe, tap, get, assign, map } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, assign, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTagsObject } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { updateResourceArray } = require("@grucloud/core/updateResourceArray");
+import { updateResourceArray } from "@grucloud/core/updateResourceArray.js";
 
-const { Tagger } = require("./SyntheticsCommon");
+import { Tagger } from "./SyntheticsCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -68,7 +70,7 @@ const canaryDisssociate = ({ endpoint, live }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Synthetics.html
-exports.SyntheticsGroup = () => ({
+export const SyntheticsGroup = () => ({
   type: "Group",
   package: "synthetics",
   client: "Synthetics",

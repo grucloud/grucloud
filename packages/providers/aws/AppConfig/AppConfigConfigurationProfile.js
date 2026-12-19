@@ -1,21 +1,16 @@
-const assert = require("assert");
-const { pipe, tap, get, assign, map, pick } = require("rubico");
-const {
-  defaultsDeep,
-  when,
-  append,
-  identity,
-  keys,
-  includes,
-} = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, assign, map, pick } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, append, identity, keys, includes } = rubicoX;
 
-const { omitIfEmpty } = require("@grucloud/core/Common");
-const { buildTagsObject } = require("@grucloud/core/Common");
-const { getByNameCore } = require("@grucloud/core/Common");
+import { omitIfEmpty } from "@grucloud/core/Common.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { Tagger, assignTags } = require("./AppConfigCommon");
+import { Tagger, assignTags } from "./AppConfigCommon.js";
 
 const managedByOther = () => pipe([get("Tags"), keys, includes("Owner")]);
 
@@ -49,7 +44,7 @@ const decorate = ({ endpoint, config }) =>
     assignTags({ buildArn: buildArn(config), endpoint }),
   ]);
 
-exports.AppConfigConfigurationProfile = () => ({
+export const AppConfigConfigurationProfile = () => ({
   type: "ConfigurationProfile",
   package: "appconfig",
   client: "AppConfig",

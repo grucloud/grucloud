@@ -1,1 +1,1 @@
-module.exports = require("./CodeGuruReviewerSpec");
+export { default } from "./CodeGuruReviewerSpec.js";

@@ -1,15 +1,9 @@
-const assert = require("assert");
-const { pipe, tap, get, map, pick, fork, filter } = require("rubico");
-const {
-  defaultsDeep,
-  first,
-  unless,
-  isEmpty,
-  pluck,
-  when,
-  append,
-} = require("rubico/x");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, map, pick, fork, filter } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, first, unless, isEmpty, pluck, when, append } = rubicoX;
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const pickId = pipe([pick(["AssociationId"])]);
 
@@ -23,7 +17,7 @@ const findId = () =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-exports.EC2ElasticIpAddressAssociation = ({ compare }) => ({
+export const EC2ElasticIpAddressAssociation = ({ compare }) => ({
   type: "ElasticIpAddressAssociation",
   package: "ec2",
   client: "EC2",

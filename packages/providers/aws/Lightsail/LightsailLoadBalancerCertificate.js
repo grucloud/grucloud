@@ -1,6 +1,8 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq } = require("rubico");
-const { defaultsDeep, find, unless, isEmpty } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, find, unless, isEmpty } = rubicoX;
 
 const findName = () => pipe([get("certificateName")]);
 
@@ -13,7 +15,7 @@ const pickId = pipe([
 ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html
-exports.LightsailLoadBalancerCertificate = ({ compare }) => ({
+export const LightsailLoadBalancerCertificate = ({ compare }) => ({
   type: "LoadBalancerCertificate",
   package: "lightsail",
   client: "Lightsail",

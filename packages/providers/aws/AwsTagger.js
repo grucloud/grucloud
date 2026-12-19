@@ -1,8 +1,10 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
-const { when } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { when } = rubicoX;
 
-exports.createTagger =
+export const createTagger =
   ({
     methodTagResource = "tagResource",
     methodUnTagResource = "untagResource",

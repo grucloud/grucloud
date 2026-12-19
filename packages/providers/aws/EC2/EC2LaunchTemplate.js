@@ -1,5 +1,7 @@
-const assert = require("assert");
-const { pipe, tap, get, omit, pick, assign, or, map } = require("rubico");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, omit, pick, assign, or, map } = rubico;
+import rubicoX from "rubico/x/index.js";
 const {
   defaultsDeep,
   isEmpty,
@@ -9,25 +11,25 @@ const {
   includes,
   when,
   callProp,
-} = require("rubico/x");
+} = rubicoX;
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const {
+import {
   buildTags,
   findValueInTags,
   findNamespaceInTagsOrEksCluster,
   DecodeUserData,
-} = require("../AwsCommon");
-const { AwsClient } = require("../AwsClient");
-const {
+} from "../AwsCommon.js";
+import { AwsClient } from "../AwsClient.js";
+import {
   createEC2,
   tagResource,
   untagResource,
   imageDescriptionFromId,
   fetchImageIdFromDescription,
   assignUserDataToBase64,
-} = require("./EC2Common");
+} from "./EC2Common.js";
 
 const findId = () => get("LaunchTemplateId");
 const pickId = pick(["LaunchTemplateId"]);
@@ -56,7 +58,7 @@ const ignoreErrorCodes = [
 ];
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-exports.EC2LaunchTemplate = ({ spec, config }) => {
+export const EC2LaunchTemplate = ({ spec, config }) => {
   const ec2 = createEC2()(config);
   const client = AwsClient({ spec, config })(ec2);
 

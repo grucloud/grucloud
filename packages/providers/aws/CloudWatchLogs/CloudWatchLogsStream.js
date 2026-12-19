@@ -1,19 +1,11 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  pick,
-  fork,
-  switchCase,
-  any,
-  map,
-  or,
-} = require("rubico");
-const { defaultsDeep, callProp, prepend, find } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, fork, switchCase, any, map, or } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, callProp, prepend, find } = rubicoX;
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { LogGroupNameManagedByOther } = require("./CloudWatchLogsCommon");
+import { LogGroupNameManagedByOther } from "./CloudWatchLogsCommon.js";
 
 const LogStreamNameManagedByOther = [
   "eni-",
@@ -54,7 +46,7 @@ const managedByOther = () =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchLogs.html
-exports.CloudWatchLogsStream = ({ compare }) => ({
+export const CloudWatchLogsStream = ({ compare }) => ({
   type: "LogStream",
   package: "cloudwatch-logs",
   client: "CloudWatchLogs",

@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, switchCase, assign } = require("rubico");
-const { defaultsDeep, prepend, includes, when } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, eq, switchCase, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, prepend, includes, when } = rubicoX;
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { buildTags, getNewCallerReference } = require("../AwsCommon");
-const { Tagger } = require("./Route53Common");
+import { buildTags, getNewCallerReference } from "../AwsCommon.js";
+import { Tagger } from "./Route53Common.js";
 
 const ResourceType = "healthcheck";
 
@@ -44,7 +46,7 @@ const decorate = ({ endpoint, config, getById }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html
-exports.Route53HealthCheck = ({ compare }) => ({
+export const Route53HealthCheck = ({ compare }) => ({
   type: "HealthCheck",
   package: "route-53",
   client: "Route53",

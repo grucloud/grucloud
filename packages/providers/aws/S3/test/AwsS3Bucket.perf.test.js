@@ -1,7 +1,8 @@
-const assert = require("assert");
-const { map, pipe } = require("rubico");
-const { AwsProvider } = require("../../AwsProvider");
-const { Cli } = require("@grucloud/core/cli/cliCommands");
+import assert from "node:assert";
+import rubico from "rubico";
+const { map, pipe } = rubico;
+import { AwsProvider } from "../../AwsProvider.js";
+import { Cli } from "@grucloud/core/cli/cliCommands.js";
 
 describe.skip("AwsS3BucketPerf", async function () {
   let config;

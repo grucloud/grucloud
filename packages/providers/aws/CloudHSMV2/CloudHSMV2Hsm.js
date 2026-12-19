@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, flatMap, map, assign } = require("rubico");
-const { defaultsDeep, find, isEmpty, first, unless } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, flatMap, map, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, find, isEmpty, first, unless } = rubicoX;
 
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { replaceAccountAndRegion } = require("../AwsCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { replaceAccountAndRegion } from "../AwsCommon.js";
 
-const { decorateCluster } = require("./CloudHSMV2Common");
+import { decorateCluster } from "./CloudHSMV2Common.js";
 
 const pickId = pipe([
   tap(({ HsmId, ClusterId }) => {
@@ -23,7 +25,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudHSMV2.html
-exports.CloudHSMV2Hsm = () => ({
+export const CloudHSMV2Hsm = () => ({
   type: "Hsm",
   package: "cloudhsm-v2",
   client: "CloudHSMV2",

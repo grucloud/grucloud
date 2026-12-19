@@ -1,5 +1,6 @@
-const assert = require("assert");
+import assert from "node:assert";
 
+import rubico from "rubico";
 const {
   map,
   pipe,
@@ -17,7 +18,8 @@ const {
   flatMap,
   any,
   or,
-} = require("rubico");
+} = rubico;
+import rubicoX from "rubico/x/index.js";
 const {
   find,
   defaultsDeep,
@@ -32,15 +34,16 @@ const {
   first,
   pluck,
   isIn,
-} = require("rubico/x");
-const { compareAws } = require("../AwsCommon");
+} = rubicoX;
+import { compareAws } from "../AwsCommon.js";
 
-const logger = require("@grucloud/core/logger")({ prefix: "Route53Record" });
-const { tos } = require("@grucloud/core/tos");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "Route53Record" });
+import { tos } from "@grucloud/core/tos.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { filterEmptyResourceRecords } = require("./Route53Utils");
-const { createRoute53, buildRecordName } = require("./Route53Common");
+import { filterEmptyResourceRecords } from "./Route53Utils.js";
+import { createRoute53, buildRecordName } from "./Route53Common.js";
 
 const omitFieldRecord = omit(["HostedZoneId", "namespace"]);
 
@@ -86,7 +89,7 @@ const getHostedZone = ({
   ])();
 
 const removeLastCharacter = callProp("slice", 0, -1);
-exports.removeLastCharacter = removeLastCharacter;
+export { removeLastCharacter };
 
 const Route53RecordDependencies = {
   appRunnerCustomDomain: {
@@ -394,10 +397,10 @@ const Route53RecordDependencies = {
   },
 };
 
-exports.Route53RecordDependencies = Route53RecordDependencies;
+export { Route53RecordDependencies };
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html
-exports.Route53Record = ({ spec, config }) => {
+export const Route53Record = ({ spec, config }) => {
   const { providerName } = config;
   const route53 = createRoute53()(config);
 
@@ -931,7 +934,7 @@ exports.Route53Record = ({ spec, config }) => {
     isOurMinion,
   };
 };
-exports.compareRoute53Record = pipe([
+export const compareRoute53Record = pipe([
   compareAws({ getTargetTags: () => [], getLiveTags: () => [] })({
     filterTarget: () => pipe([defaultsDeep({})]),
     //TODO remove

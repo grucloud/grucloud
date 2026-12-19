@@ -1,8 +1,9 @@
-const { pipe, tap } = require("rubico");
+import rubico from "rubico";
+const { pipe, tap } = rubico;
 
-const { createTagger } = require("../AwsTagger");
+import { createTagger } from "../AwsTagger.js";
 
-exports.Tagger = createTagger({
+export const Tagger = createTagger({
   methodTagResource: "tagResource",
   methodUnTagResource: "untagResource",
   ResourceArn: "resourceArn",

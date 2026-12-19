@@ -1,19 +1,14 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, or, eq } = require("rubico");
-const {
-  defaultsDeep,
-  first,
-  when,
-  isEmpty,
-  unless,
-  pluck,
-} = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, assign, or, eq } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, first, when, isEmpty, unless, pluck } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags, hasKeyInTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags, hasKeyInTags } from "../AwsCommon.js";
 
-const { tagResource, untagResource } = require("./ELBCommon");
+import { tagResource, untagResource } from "./ELBCommon.js";
 
 const pickId = pipe([
   tap(({ TargetGroupArn }) => {
@@ -69,7 +64,7 @@ const decorate = ({ endpoint }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElasticLoadBalancingV2.html
-exports.ElasticLoadBalancingV2TargetGroup = () => ({
+export const ElasticLoadBalancingV2TargetGroup = () => ({
   type: "TargetGroup",
   package: "elastic-load-balancing-v2",
   client: "ElasticLoadBalancingV2",

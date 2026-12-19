@@ -1,10 +1,12 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, map, not } = require("rubico");
-const { defaultsDeep, callProp } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, assign, map, not } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, callProp } = rubicoX;
 
-const { buildTags } = require("../AwsCommon");
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger } = require("./RDSCommon");
+import { Tagger } from "./RDSCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -51,7 +53,7 @@ const isDefaultParameterGroup = pipe([
 const managedByOther = () => pipe([isDefaultParameterGroup]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html
-exports.RDSDBClusterParameterGroup = ({ compare }) => ({
+export const RDSDBClusterParameterGroup = ({ compare }) => ({
   type: "DBClusterParameterGroup",
   package: "rds",
   client: "RDS",

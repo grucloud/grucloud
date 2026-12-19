@@ -1,8 +1,10 @@
-const assert = require("assert");
-const { pipe, tap, get, map, pick } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { getByNameCore, omitIfEmpty } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, map, pick } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const decorate = ({ endpoint, live }) =>
   pipe([
@@ -15,7 +17,7 @@ const decorate = ({ endpoint, live }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFront.html
-exports.CloudFrontKeyGroup = ({ compare }) => ({
+export const CloudFrontKeyGroup = ({ compare }) => ({
   type: "KeyGroup",
   package: "cloudfront",
   client: "CloudFront",

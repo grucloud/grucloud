@@ -1,1 +1,1 @@
-module.exports = require("./StorageGatewaySpec");
+export { default } from "./StorageGatewaySpec.js";

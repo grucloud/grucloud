@@ -1,10 +1,11 @@
-const assert = require("assert");
-const { pipe, tap, assign, get, tryCatch, map } = require("rubico");
-const { compareAws } = require("../AwsCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, assign, get, tryCatch, map } = rubico;
+import { compareAws } from "../AwsCommon.js";
 
-const { createTagger } = require("../AwsTagger");
+import { createTagger } from "../AwsTagger.js";
 
-exports.Tagger = createTagger({
+export const Tagger = createTagger({
   methodTagResource: "addTagsToResource",
   methodUnTagResource: "removeTagsFromResource",
   ResourceArn: "ResourceName",
@@ -13,12 +14,12 @@ exports.Tagger = createTagger({
 });
 
 const tagsKey = "Tags";
-exports.tagsKey = tagsKey;
+export { tagsKey };
 
-exports.compare = compareAws({ tagsKey, key: "Key" });
+export const compare = compareAws({ tagsKey, key: "Key" });
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElastiCache.html#addTagsToResource-property
-exports.tagResource =
+export const tagResource =
   ({ buildArn }) =>
   ({ endpoint }) =>
   ({ live }) =>
@@ -30,7 +31,7 @@ exports.tagResource =
       endpoint().addTagsToResource,
     ]);
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElastiCache.html#removeTagsFromResource-property
-exports.untagResource =
+export const untagResource =
   ({ buildArn }) =>
   ({ endpoint }) =>
   ({ live }) =>
@@ -40,7 +41,7 @@ exports.untagResource =
     ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElastiCache.html#listTagsForResource-property
-exports.assignTags = ({ endpoint, buildArn }) =>
+export const assignTags = ({ endpoint, buildArn }) =>
   pipe([
     assign({
       Tags: tryCatch(
@@ -55,7 +56,7 @@ exports.assignTags = ({ endpoint, buildArn }) =>
     }),
   ]);
 
-exports.cloudWatchLogGroupsDeps = {
+export const cloudWatchLogGroupsDeps = {
   cloudWatchLogGroups: {
     type: "LogGroup",
     group: "CloudWatchLogs",
@@ -78,7 +79,7 @@ exports.cloudWatchLogGroupsDeps = {
   },
 };
 
-exports.firehoseDeliveryStreamsDeps = {
+export const firehoseDeliveryStreamsDeps = {
   firehoseDeliveryStreams: {
     type: "DeliveryStream",
     group: "Firehose",

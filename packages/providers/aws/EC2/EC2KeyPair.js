@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const fs = require("fs").promises;
-const path = require("path");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
+import fs from "node:fs/promises";
+import path from "node:path";
 
-const { buildTags } = require("../AwsCommon");
-const { tagResource, untagResource } = require("./EC2Common");
+import { buildTags } from "../AwsCommon.js";
+import { tagResource, untagResource } from "./EC2Common.js";
 
 const pickId = pipe([
   tap(({ KeyName }) => {
@@ -40,7 +42,7 @@ const saveKeyToFile =
     ])();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-exports.EC2KeyPair = () => ({
+export const EC2KeyPair = () => ({
   type: "KeyPair",
   package: "ec2",
   client: "EC2",

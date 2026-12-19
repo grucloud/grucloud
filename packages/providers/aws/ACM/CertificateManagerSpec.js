@@ -1,18 +1,20 @@
-const assert = require("assert");
-const { pipe, tap, map } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
-const { compareAws } = require("../AwsCommon");
+import { compareAws } from "../AwsCommon.js";
 
-const { AwsCertificate } = require("./AwsCertificate");
+import { AwsCertificate } from "./AwsCertificate.js";
 
 const GROUP = "ACM";
 
 const compare = compareAws({});
 
-module.exports = pipe([
+export default pipe([
   () => [
     //
     AwsCertificate({ compare }),

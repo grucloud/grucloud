@@ -1,30 +1,15 @@
-const assert = require("assert");
-const {
-  map,
-  pipe,
-  tap,
-  get,
-  pick,
-  omit,
-  assign,
-  fork,
-  switchCase,
-} = require("rubico");
-const {
-  defaultsDeep,
-  values,
-  flatten,
-  when,
-  isEmpty,
-  append,
-  filterOut,
-} = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { map, pipe, tap, get, pick, omit, assign, fork, switchCase } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, values, flatten, when, isEmpty, append, filterOut } =
+  rubicoX;
 
-const { omitIfEmpty } = require("@grucloud/core/Common");
+import { omitIfEmpty } from "@grucloud/core/Common.js";
 
-const { getByNameCore, buildTagsObject } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { ignoreErrorCodes, Tagger } = require("./APIGatewayCommon");
+import { getByNameCore, buildTagsObject } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { ignoreErrorCodes, Tagger } from "./APIGatewayCommon.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/APIGateway.html
 
@@ -76,7 +61,7 @@ const createPatchOperations = pipe([
   flatten,
 ]);
 
-exports.Stage = ({ compare }) => ({
+export const Stage = ({ compare }) => ({
   type: "Stage",
   package: "api-gateway",
   client: "APIGateway",

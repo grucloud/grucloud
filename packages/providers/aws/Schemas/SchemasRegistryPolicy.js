@@ -1,15 +1,17 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const {
+import { getByNameCore } from "@grucloud/core/Common.js";
+import {
   assignPolicyAccountAndRegion,
   sortStatements,
-} = require("../IAM/IAMCommon");
-const { getField } = require("@grucloud/core/ProviderCommon");
+} from "../IAM/IAMCommon.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { ignoreErrorCodes } = require("./SchemasCommon");
+import { ignoreErrorCodes } from "./SchemasCommon.js";
 
 const pickId = pipe([
   tap(({ RegistryName }) => {
@@ -32,7 +34,7 @@ const filterPayload = pipe([
 ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Schemas.html
-exports.SchemasRegistryPolicy = () => ({
+export const SchemasRegistryPolicy = () => ({
   type: "RegistryPolicy",
   package: "schemas",
   client: "Schemas",

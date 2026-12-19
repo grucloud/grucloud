@@ -1,1 +1,1 @@
-module.exports = require("./KinesisAnalyticsV2Spec");
+export { default } from "./KinesisAnalyticsV2Spec.js";

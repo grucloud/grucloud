@@ -1,36 +1,19 @@
-const assert = require("assert");
-const {
-  map,
-  pipe,
-  tap,
-  get,
-  pick,
-  assign,
-  eq,
-  switchCase,
-  and,
-  or,
-} = require("rubico");
-const {
-  defaultsDeep,
-  when,
-  callProp,
-  isString,
-  uniq,
-  pluck,
-  find,
-  isIn,
-} = require("rubico/x");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { map, pipe, tap, get, pick, assign, eq, switchCase, and, or } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, callProp, isString, uniq, pluck, find, isIn } =
+  rubicoX;
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { buildTags, replaceEnv } = require("../AwsCommon");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { deepMap } = require("@grucloud/core/utils/deepMap");
+import { buildTags, replaceEnv } from "../AwsCommon.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { deepMap } from "@grucloud/core/utils/deepMap.js";
 
-const { flattenObject } = require("@grucloud/core/Common");
+import { flattenObject } from "@grucloud/core/Common.js";
 
-const { replaceWithName } = require("@grucloud/core/Common");
-const { Tagger, assignTags } = require("./StepFunctionsCommon");
+import { replaceWithName } from "@grucloud/core/Common.js";
+import { Tagger, assignTags } from "./StepFunctionsCommon.js";
 
 const pickId = pick(["stateMachineArn"]);
 
@@ -51,7 +34,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/StepFunctions.html
-exports.StepFunctionsStateMachine = () => ({
+export const StepFunctionsStateMachine = () => ({
   type: "StateMachine",
   package: "sfn",
   client: "SFN",

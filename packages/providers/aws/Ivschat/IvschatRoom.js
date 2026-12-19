@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, map, assign } = require("rubico");
-const { defaultsDeep, when, identity } = require("rubico/x");
-const { buildTagsObject } = require("@grucloud/core/Common");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, map, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, identity } = rubicoX;
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { Tagger } = require("./IvschatCommon");
+import { Tagger } from "./IvschatCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -33,7 +35,7 @@ const decorate = ({ endpoint }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Ivschat.html
-exports.IvschatRoom = ({ compare }) => ({
+export const IvschatRoom = ({ compare }) => ({
   type: "Room",
   package: "ivschat",
   client: "Ivschat",

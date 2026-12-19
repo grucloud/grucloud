@@ -1,26 +1,9 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  eq,
-  pick,
-  fork,
-  flatMap,
-  map,
-  and,
-  or,
-  not,
-} = require("rubico");
-const {
-  defaultsDeep,
-  find,
-  first,
-  identity,
-  when,
-  isObject,
-} = require("rubico/x");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, eq, pick, fork, flatMap, map, and, or, not } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, find, first, identity, when, isObject } = rubicoX;
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const pickId = pipe([pick(["HostedZoneId", "VPC"])]);
 
@@ -80,7 +63,7 @@ const findId = () =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html
-exports.Route53ZoneVpcAssociation = ({ compare }) => ({
+export const Route53ZoneVpcAssociation = ({ compare }) => ({
   type: "ZoneVpcAssociation",
   package: "route-53",
   client: "Route53",

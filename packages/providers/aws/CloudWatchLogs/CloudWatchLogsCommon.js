@@ -1,10 +1,11 @@
-const assert = require("assert");
-const { pipe, tap, assign, get } = require("rubico");
-const { omitIfEmpty } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, assign, get } = rubico;
+import { omitIfEmpty } from "@grucloud/core/Common.js";
 
-const { createTagger } = require("../AwsTagger");
+import { createTagger } from "../AwsTagger.js";
 
-exports.Tagger = createTagger({
+export const Tagger = createTagger({
   methodTagResource: "tagResource",
   methodUnTagResource: "untagResource",
   ResourceArn: "resourceArn",
@@ -12,7 +13,7 @@ exports.Tagger = createTagger({
   UnTagsKey: "tagKeys",
 });
 
-exports.assignTags = ({ endpoint, buildArn }) =>
+export const assignTags = ({ endpoint, buildArn }) =>
   pipe([
     assign({
       tags: pipe([
@@ -25,9 +26,9 @@ exports.assignTags = ({ endpoint, buildArn }) =>
     omitIfEmpty(["tags"]),
   ]);
 
-exports.ignoreErrorCodes = ["ResourceNotFoundException"];
+export const ignoreErrorCodes = ["ResourceNotFoundException"];
 
-exports.LogGroupNameManagedByOther = [
+export const LogGroupNameManagedByOther = [
   "airflow-",
   "/aws/internet-monitor/",
   "/aws/amazonmq/broker/",

@@ -1,10 +1,12 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, pick } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { buildTagsObject } = require("@grucloud/core/Common");
-const { getByNameCore } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, eq, pick } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./AccessAnalyzerCommon");
+import { Tagger } from "./AccessAnalyzerCommon.js";
 
 const buildArn = () => get("arn");
 
@@ -14,7 +16,7 @@ const decorate =
   () =>
   ({ name, ...other }) => ({ analyzerName: name, ...other });
 
-exports.AccessAnalyzerAnalyzer = ({ compare }) => ({
+export const AccessAnalyzerAnalyzer = ({ compare }) => ({
   type: "Analyzer",
   package: "accessanalyzer",
   client: "AccessAnalyzer",

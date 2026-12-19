@@ -1,14 +1,16 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, pick, assign, not, any, and } = require("rubico");
-const { defaultsDeep, identity, when } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, eq, pick, assign, not, any, and } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, identity, when } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
 const ignoreErrorMessages = ["Configuration ARN does not exist"];
 const ignoreErrorCodes = ["NotFoundException"];
 
-const { Tagger } = require("./MQCommon");
+import { Tagger } from "./MQCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -57,7 +59,7 @@ const decorate =
       ),
     ])();
 
-exports.MQConfiguration = ({}) => ({
+export const MQConfiguration = ({}) => ({
   type: "Configuration",
   package: "mq",
   client: "Mq",

@@ -1,14 +1,16 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
-const { callProp, when, append } = require("rubico/x");
-const { createEndpoint } = require("../AwsCommon");
-const { createTagger } = require("../AwsTagger");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { callProp, when, append } = rubicoX;
+import { createEndpoint } from "../AwsCommon.js";
+import { createTagger } from "../AwsTagger.js";
 
-exports.createRoute53 = () => createEndpoint("route-53", "Route53");
+export const createRoute53 = () => createEndpoint("route-53", "Route53");
 
-exports.hostedZoneIdToResourceId = callProp("replace", "/hostedzone/", "");
+export const hostedZoneIdToResourceId = callProp("replace", "/hostedzone/", "");
 
-exports.buildRecordName = ({ Name, Type, SetIdentifier }) =>
+export const buildRecordName = ({ Name, Type, SetIdentifier }) =>
   pipe([
     tap(() => {
       assert(Name);
@@ -19,7 +21,7 @@ exports.buildRecordName = ({ Name, Type, SetIdentifier }) =>
   ])();
 
 //TODO ResourceType
-exports.Tagger = createTagger({
+export const Tagger = createTagger({
   methodTagResource: "changeTagsForResource",
   methodUnTagResource: "changeTagsForResource",
   ResourceArn: "ResourceId",
@@ -28,7 +30,7 @@ exports.Tagger = createTagger({
 });
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#changeTagsForResource-property
-exports.tagResource =
+export const tagResource =
   ({ ResourceType }) =>
   ({ endpoint }) =>
   ({ id }) =>
@@ -38,7 +40,7 @@ exports.tagResource =
     ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#changeTagsForResource-property
-exports.untagResource =
+export const untagResource =
   ({ ResourceType }) =>
   ({ endpoint }) =>
   ({ id }) =>

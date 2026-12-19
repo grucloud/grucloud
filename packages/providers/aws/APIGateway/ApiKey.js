@@ -1,9 +1,11 @@
-const assert = require("assert");
-const { pipe, tap, get } = require("rubico");
-const { defaultsDeep, first } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, first } = rubicoX;
 
-const { buildTagsObject } = require("@grucloud/core/Common");
-const { ignoreErrorCodes, Tagger } = require("./APIGatewayCommon");
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import { ignoreErrorCodes, Tagger } from "./APIGatewayCommon.js";
 
 const findName = () => get("name");
 const findId = () => get("id");
@@ -21,7 +23,7 @@ const buildArn =
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/APIGateway.html
 
-exports.ApiKey = ({}) => ({
+export const ApiKey = ({}) => ({
   type: "ApiKey",
   package: "api-gateway",
   client: "APIGateway",

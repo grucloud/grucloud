@@ -1,9 +1,11 @@
-const assert = require("assert");
-const { pipe, tap, get, omit, pick, eq } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { replaceRegion } = require("../AwsCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, omit, pick, eq } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { replaceRegion } from "../AwsCommon.js";
 
 const findId = () => pipe([get("RoutingControlArn")]);
 
@@ -18,7 +20,7 @@ const decorate = ({ endpoint }) =>
   pipe([({ Name, ...other }) => ({ RoutingControlName: Name, ...other })]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryControlConfig.html
-exports.Route53RecoveryControlConfigRoutingControl = ({}) => ({
+export const Route53RecoveryControlConfigRoutingControl = ({}) => ({
   type: "RoutingControl",
   package: "route53-recovery-control-config",
   client: "Route53RecoveryControlConfig",

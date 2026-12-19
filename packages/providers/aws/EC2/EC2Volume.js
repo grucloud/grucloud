@@ -1,33 +1,24 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  pick,
-  omit,
-  eq,
-  or,
-  any,
-  switchCase,
-  assign,
-} = require("rubico");
-const { defaultsDeep, first, unless, prepend, isEmpty } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, omit, eq, or, any, switchCase, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, first, unless, prepend, isEmpty } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { findLiveById } = require("@grucloud/core/generatorUtils");
+import { findLiveById } from "@grucloud/core/generatorUtils.js";
 
-const {
+import {
   buildTags,
   hasKeyInTags,
   findNameInTagsOrId,
   findValueInTags,
-} = require("../AwsCommon");
-const {
+} from "../AwsCommon.js";
+import {
   tagResource,
   untagResource,
   buildAvailabilityZone,
-} = require("./EC2Common");
+} from "./EC2Common.js";
 
 const findId = () =>
   pipe([
@@ -203,7 +194,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-exports.EC2Volume = () => ({
+export const EC2Volume = () => ({
   type: "Volume",
   package: "ec2",
   client: "EC2",

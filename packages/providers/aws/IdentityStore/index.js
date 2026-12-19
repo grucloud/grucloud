@@ -1,1 +1,1 @@
-module.exports = require("./IdentityStoreSpec");
+export { default } from "./IdentityStoreSpec.js";

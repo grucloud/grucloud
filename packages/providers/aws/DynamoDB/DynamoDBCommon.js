@@ -1,8 +1,9 @@
-const { pipe, assign, tap, get } = require("rubico");
+import rubico from "rubico";
+const { pipe, assign, tap, get } = rubico;
 
-const { createTagger } = require("../AwsTagger");
+import { createTagger } from "../AwsTagger.js";
 
-exports.Tagger = createTagger({
+export const Tagger = createTagger({
   methodTagResource: "tagResource",
   methodUnTagResource: "untagResource",
   ResourceArn: "ResourceArn",
@@ -10,9 +11,9 @@ exports.Tagger = createTagger({
   UnTagsKey: "TagKeys",
 });
 
-exports.ignoreErrorCodes = ["ResourceNotFoundException"];
+export const ignoreErrorCodes = ["ResourceNotFoundException"];
 
-exports.assignTags = ({ endpoint, buildArn }) =>
+export const assignTags = ({ endpoint, buildArn }) =>
   pipe([
     assign({
       Tags: pipe([

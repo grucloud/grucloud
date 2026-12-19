@@ -1,12 +1,14 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, map } = require("rubico");
-const { defaultsDeep, when, identity, pluck } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, identity, pluck } = rubicoX;
 
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./AppflowCommon");
-const { omitIfEmpty } = require("@grucloud/core/Common");
+import { Tagger } from "./AppflowCommon.js";
+import { omitIfEmpty } from "@grucloud/core/Common.js";
 
 const buildArn = () =>
   pipe([
@@ -40,7 +42,7 @@ const decorate = ({ endpoint }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Appflow.html
-exports.AppflowFlow = () => ({
+export const AppflowFlow = () => ({
   type: "Flow",
   package: "appflow",
   client: "Appflow",

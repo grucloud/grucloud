@@ -1,12 +1,14 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, map, assign } = require("rubico");
-const { defaultsDeep, pluck } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, map, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, pluck } = rubicoX;
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { buildTags } = require("../AwsCommon");
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger } = require("./RedshiftCommon");
+import { Tagger } from "./RedshiftCommon.js";
 
 const pickId = pipe([
   tap(({ ClusterSubnetGroupName }) => {
@@ -27,7 +29,7 @@ const buildArn = ({ accountId, region }) =>
       }:redshift:${region}:${accountId()}:subnetgroup:${ClusterSubnetGroupName}`,
   ]);
 
-exports.RedshiftClusterSubnetGroup = ({ compare }) => ({
+export const RedshiftClusterSubnetGroup = ({ compare }) => ({
   type: "ClusterSubnetGroup",
   package: "redshift",
   client: "Redshift",

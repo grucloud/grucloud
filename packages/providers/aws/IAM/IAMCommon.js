@@ -1,4 +1,5 @@
-const assert = require("assert");
+import assert from "node:assert";
+import rubico from "rubico";
 const {
   map,
   pipe,
@@ -12,7 +13,8 @@ const {
   eq,
   flatMap,
   switchCase,
-} = require("rubico");
+} = rubico;
+import rubicoX from "rubico/x/index.js";
 const {
   isEmpty,
   isFunction,
@@ -26,20 +28,21 @@ const {
   find,
   callProp,
   includes,
-} = require("rubico/x");
-const querystring = require("querystring");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const {
+} = rubicoX;
+import querystring from "node:querystring";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import {
   createEndpoint,
   replaceDependency,
   replaceArnWithAccountAndRegion,
   sortObject,
-} = require("../AwsCommon");
-const { omitIfEmpty, replaceWithName } = require("@grucloud/core/Common");
+} from "../AwsCommon.js";
+import { omitIfEmpty, replaceWithName } from "@grucloud/core/Common.js";
 
-const logger = require("@grucloud/core/logger")({ prefix: "IamCommon" });
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "IamCommon" });
 
-exports.ignoreErrorCodes = ["NoSuchEntity", "NoSuchEntityException"];
+export const ignoreErrorCodes = ["NoSuchEntity", "NoSuchEntityException"];
 
 const dependenciesFromPolicies = {
   apiGatewayAuthorizers: {
@@ -133,10 +136,10 @@ const dependenciesFromPolicies = {
     group: "VpcLattice",
   },
 };
-exports.dependenciesFromPolicies = dependenciesFromPolicies;
+export { dependenciesFromPolicies };
 
 const replacePolicy = replaceDependency(dependenciesFromPolicies);
-exports.replacePolicy = replacePolicy;
+export { replacePolicy };
 
 const replaceResource = ({ key, providerConfig, lives }) =>
   pipe([
@@ -165,7 +168,7 @@ const assignPolicyResource = ({ providerConfig, lives }) =>
     replaceResource({ key: "NotResource", providerConfig, lives }),
   ]);
 
-exports.assignPolicyResource = assignPolicyResource;
+export { assignPolicyResource };
 
 const replacePrincipal = ({ providerConfig, lives, principalKind }) =>
   pipe([
@@ -389,9 +392,12 @@ const assignPolicyAccountAndRegion = ({ providerConfig, lives }) =>
     }),
   ]);
 
-exports.assignPolicyAccountAndRegion = assignPolicyAccountAndRegion;
+export { assignPolicyAccountAndRegion };
 
-exports.assignPolicyDocumentAccountAndRegion = ({ providerConfig, lives }) =>
+export const assignPolicyDocumentAccountAndRegion = ({
+  providerConfig,
+  lives,
+}) =>
   assign({
     PolicyDocument: pipe([
       tap((params) => {
@@ -441,11 +447,11 @@ const sortStatements = pipe([
   }),
 ]);
 
-exports.sortStatements = sortStatements;
+export { sortStatements };
 
-exports.createIAM = createEndpoint("iam", "IAM");
+export const createIAM = createEndpoint("iam", "IAM");
 
-exports.tagResourceIam =
+export const tagResourceIam =
   ({ propertyName, field, method }) =>
   ({ endpoint }) =>
   ({ live }) =>
@@ -463,7 +469,7 @@ exports.tagResourceIam =
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#untagUser-property
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#untagPolicy-property
-exports.untagResourceIam =
+export const untagResourceIam =
   ({ propertyName, field, method }) =>
   ({ endpoint }) =>
   ({ live }) =>
@@ -475,7 +481,7 @@ exports.untagResourceIam =
       endpoint()[method],
     ]);
 
-exports.createFetchPolicyDocument =
+export const createFetchPolicyDocument =
   ({ iam }) =>
   ({ Versions, PolicyArn }) =>
     pipe([
@@ -499,7 +505,7 @@ exports.createFetchPolicyDocument =
       }),
     ])();
 
-exports.assignAttachedPolicies = ({ policies = [] }) =>
+export const assignAttachedPolicies = ({ policies = [] }) =>
   assign({
     AttachedPolicies: pipe([
       () => policies,
@@ -571,13 +577,13 @@ const findInStatement =
       }),
     ])();
 
-exports.findInStatement = findInStatement;
+export { findInStatement };
 
-exports.sortPolicies = callProp("sort", (a, b) =>
+export const sortPolicies = callProp("sort", (a, b) =>
   a.PolicyArn.localeCompare(b.PolicyArn)
 );
 
-exports.filterAttachedPolicies = ({ lives }) =>
+export const filterAttachedPolicies = ({ lives }) =>
   pipe([
     assign({
       AttachedPolicies: pipe([
@@ -619,7 +625,7 @@ const buildDependencyPolicy =
       ]),
   });
 
-exports.buildDependenciesPolicy = ({ policyKey }) =>
+export const buildDependenciesPolicy = ({ policyKey }) =>
   pipe([
     () => dependenciesFromPolicies,
     map(buildDependencyPolicy({ policyKey })),

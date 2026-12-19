@@ -1,4 +1,6 @@
-const assert = require("assert");
+import assert from "node:assert";
+import { createRequire } from "node:module";
+import rubico from "rubico";
 const {
   assign,
   pipe,
@@ -16,7 +18,8 @@ const {
   map,
   filter,
   pick,
-} = require("rubico");
+} = rubico;
+import rubicoX from "rubico/x/index.js";
 const {
   defaultsDeep,
   callProp,
@@ -36,20 +39,21 @@ const {
   differenceWith,
   isObject,
   values,
-} = require("rubico/x");
-const { v4: uuidv4 } = require("uuid");
-const Diff = require("diff");
-const { fromIni } = require("@aws-sdk/credential-providers");
+} = rubicoX;
+import { v4 as uuidv4 } from "uuid";
+import * as Diff from "diff";
+import { fromIni } from "@aws-sdk/credential-providers";
 
-const logger = require("@grucloud/core/logger")({ prefix: "AwsCommon" });
-const { tos } = require("@grucloud/core/tos");
-const { retryCall } = require("@grucloud/core/Retry");
-const {
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "AwsCommon" });
+import { tos } from "@grucloud/core/tos.js";
+import { retryCall } from "@grucloud/core/Retry.js";
+import {
   configProviderDefault,
   compare,
   assignHasDiff,
   replaceWithName,
-} = require("@grucloud/core/Common");
+} from "@grucloud/core/Common.js";
 
 const dependenciesFromEnv = {
   apiGatewayRestApis: {
@@ -137,9 +141,9 @@ const replaceDependency =
       ]),
     ])();
 
-exports.replaceDependency = replaceDependency;
+export { replaceDependency };
 
-exports.replaceEnv = replaceDependency(dependenciesFromEnv);
+export const replaceEnv = replaceDependency(dependenciesFromEnv);
 
 const buildDependencyFromEnv =
   ({ pathEnvironment }) =>
@@ -169,7 +173,7 @@ const buildDependencyFromEnv =
       ]),
   });
 
-exports.buildDependenciesFromEnv = ({ pathEnvironment }) =>
+export const buildDependenciesFromEnv = ({ pathEnvironment }) =>
   pipe([
     () => dependenciesFromEnv,
     map(buildDependencyFromEnv({ pathEnvironment })),
@@ -184,9 +188,9 @@ const sortObject = pipe([
   Object.fromEntries,
 ]);
 
-exports.sortObject = sortObject;
+export { sortObject };
 
-exports.arnFromId = ({ config, service }) =>
+export const arnFromId = ({ config, service }) =>
   pipe([
     tap((id) => {
       assert(config.region);
@@ -208,7 +212,7 @@ const isAwsError = (code) =>
     eq(get("name"), code),
   ]);
 
-exports.isAwsError = isAwsError;
+export { isAwsError };
 
 const throwIfNotAwsError = (code) =>
   switchCase([
@@ -219,7 +223,7 @@ const throwIfNotAwsError = (code) =>
     },
   ]);
 
-exports.throwIfNotAwsError = throwIfNotAwsError;
+export { throwIfNotAwsError };
 
 const replaceValueFromConfig =
   ({ providerConfig }) =>
@@ -239,12 +243,12 @@ const replaceValueFromConfig =
       ]),
     ])();
 
-exports.assignValueFromConfig = ({ providerConfig, key }) =>
+export const assignValueFromConfig = ({ providerConfig, key }) =>
   assign({
     [key]: pipe([get(key), replaceValueFromConfig({ providerConfig })]),
   });
 
-exports.replaceRegionAll =
+export const replaceRegionAll =
   ({ providerConfig }) =>
   (region) =>
     pipe([
@@ -262,7 +266,7 @@ exports.replaceRegionAll =
       ]),
     ])();
 
-exports.replaceRegion = ({ providerConfig }) =>
+export const replaceRegion = ({ providerConfig }) =>
   pipe([
     tap((params) => {
       assert(providerConfig);
@@ -277,7 +281,7 @@ exports.replaceRegion = ({ providerConfig }) =>
     ),
   ]);
 
-exports.replaceOwner = ({ providerConfig }) =>
+export const replaceOwner = ({ providerConfig }) =>
   pipe([
     tap((params) => {
       assert(providerConfig.accountId());
@@ -286,7 +290,7 @@ exports.replaceOwner = ({ providerConfig }) =>
     (resource) => () => "`" + resource + "`",
   ]);
 
-exports.getNewCallerReference = () => `grucloud-${uuidv4()}`;
+export const getNewCallerReference = () => `grucloud-${uuidv4()}`;
 
 const extractKeys = ({ key }) =>
   switchCase([Array.isArray, pipe([pluck(key)]), keys]);
@@ -357,7 +361,7 @@ const compareAwsTags = ({ getTargetTags, getLiveTags, tagsKey, key }) =>
     }),
   ]);
 
-exports.compareAws =
+export const compareAws =
   ({
     getTargetTags,
     getLiveTags,
@@ -511,7 +515,7 @@ const createEndpointOption = (config) =>
     }),
   ]);
 
-exports.createEndpointOption = createEndpointOption;
+export { createEndpointOption };
 
 const createEndpointProxy =
   (regionForce) =>
@@ -538,6 +542,9 @@ const createEndpointProxy =
         new Proxy({}, proxyHandler({ endpointName: client.name, endpoint })),
     ])();
 
+// The AWS SDK client of a group is loaded on demand.
+const require = createRequire(import.meta.url);
+
 const createEndpoint = (packageName, entryPoint, regionForce) =>
   pipe([
     tap((params) => {
@@ -555,9 +562,9 @@ const createEndpoint = (packageName, entryPoint, regionForce) =>
     createEndpointProxy(regionForce),
   ])();
 
-exports.createEndpoint = createEndpoint;
+export { createEndpoint };
 
-exports.DecodeUserData = when(
+export const DecodeUserData = when(
   get("UserData"),
   assign({
     UserData: pipe([
@@ -583,7 +590,7 @@ const hasKeyValueInTags =
       }),
     ])();
 
-exports.hasKeyValueInTags = hasKeyValueInTags;
+export { hasKeyValueInTags };
 
 const hasKeyInTags =
   ({ key }) =>
@@ -604,7 +611,7 @@ const hasKeyInTags =
       }),
     ])();
 
-exports.hasKeyInTags = hasKeyInTags;
+export { hasKeyInTags };
 
 const findValueInTags = ({ key }) =>
   pipe([
@@ -617,7 +624,7 @@ const findValueInTags = ({ key }) =>
     get("Value"),
   ]);
 
-exports.findValueInTags = findValueInTags;
+export { findValueInTags };
 
 const findEksCluster =
   ({ lives, config, key = "aws:eks:cluster-name" }) =>
@@ -637,7 +644,7 @@ const findEksCluster =
       }),
     ])();
 
-exports.findEksCluster = findEksCluster;
+export { findEksCluster };
 
 const findNamespaceEksCluster =
   ({ config, key = "aws:eks:cluster-name" }) =>
@@ -658,7 +665,7 @@ const findNamespaceEksCluster =
       }),
     ])();
 
-exports.findNamespaceInTagsOrEksCluster =
+export const findNamespaceInTagsOrEksCluster =
   ({ config, key }) =>
   ({ live, lives }) =>
     pipe([
@@ -675,7 +682,7 @@ exports.findNamespaceInTagsOrEksCluster =
       ),
     ])();
 
-exports.isOurMinionObject = ({ tags, config }) => {
+export const isOurMinionObject = ({ tags, config }) => {
   const {
     stage,
     projectName,
@@ -726,7 +733,7 @@ const sortTags = () =>
     ])()
   );
 
-exports.sortTags = sortTags;
+export { sortTags };
 
 const assignTagsSort = pipe([
   switchCase([
@@ -752,9 +759,9 @@ const assignTagsSort = pipe([
   ),
 ]);
 
-exports.assignTagsSort = assignTagsSort;
+export { assignTagsSort };
 
-exports.buildTags = ({
+export const buildTags = ({
   name,
   config,
   namespace,
@@ -857,10 +864,10 @@ const isOurMinionFactory =
     ])();
   };
 
-exports.isOurMinionFactory = isOurMinionFactory;
-exports.isOurMinion = isOurMinionFactory({});
+export { isOurMinionFactory };
+export const isOurMinion = isOurMinionFactory({});
 
-exports.tagsExtractFromDescription = pipe([
+export const tagsExtractFromDescription = pipe([
   get("Description", ""),
   callProp("split", "tags:"),
   last,
@@ -870,7 +877,7 @@ exports.tagsExtractFromDescription = pipe([
   }),
 ]);
 
-exports.tagsRemoveFromDescription = pipe([
+export const tagsRemoveFromDescription = pipe([
   get("Description", ""),
   callProp("split", "tags:"),
   first,
@@ -893,7 +900,7 @@ const findNamespaceInTags =
       get("Value", ""),
     ])();
 
-exports.findNamespaceInTags = findNamespaceInTags;
+export { findNamespaceInTags };
 
 const findNamespaceInTagsObject =
   ({ config }) =>
@@ -911,7 +918,7 @@ const findNamespaceInTagsObject =
       }),
     ])();
 
-exports.findNamespaceInTagsObject = findNamespaceInTagsObject;
+export { findNamespaceInTagsObject };
 
 const findNameInKeyName = pipe([
   find(eq(get("Key"), configProviderDefault.nameKey)),
@@ -952,9 +959,9 @@ const findNameInTags =
       ]),
     ])();
 
-exports.findNameInTags = findNameInTags;
+export { findNameInTags };
 
-exports.findNameInTagsOrId =
+export const findNameInTagsOrId =
   ({ findId, tags }) =>
   ({ lives, config }) =>
   (live) =>
@@ -978,7 +985,7 @@ exports.findNameInTagsOrId =
       }),
     ])();
 
-exports.getByIdCore = ({ fieldIds, getList }) =>
+export const getByIdCore = ({ fieldIds, getList }) =>
   tryCatch(
     pipe([
       tap(({ id }) => {
@@ -998,7 +1005,7 @@ exports.getByIdCore = ({ fieldIds, getList }) =>
   );
 
 //move to EC2 Common
-exports.revokeSecurityGroupIngress =
+export const revokeSecurityGroupIngress =
   ({ endpoint }) =>
   (params) =>
     tryCatch(
@@ -1015,7 +1022,7 @@ exports.revokeSecurityGroupIngress =
       )
     )();
 
-exports.removeRoleFromInstanceProfile = ({ endpoint }) =>
+export const removeRoleFromInstanceProfile = ({ endpoint }) =>
   tryCatch(
     pipe([
       tap(({ RoleName, InstanceProfileName }) => {
@@ -1035,7 +1042,7 @@ exports.removeRoleFromInstanceProfile = ({ endpoint }) =>
     ])
   );
 
-exports.destroyNetworkInterfaces =
+export const destroyNetworkInterfaces =
   ({ endpoint }) =>
   ({ Name, Values }) =>
     pipe([
@@ -1114,7 +1121,7 @@ exports.destroyNetworkInterfaces =
       ),
     ])();
 
-exports.ignoreResourceCdk = () =>
+export const ignoreResourceCdk = () =>
   pipe([get("name"), callProp("startsWith", "cdk-")]);
 
 const replaceArnWithAccountAndRegion =
@@ -1217,7 +1224,7 @@ const replaceArnWithAccountAndRegion =
       }),
     ])();
 
-exports.replaceArnWithAccountAndRegion = replaceArnWithAccountAndRegion;
+export { replaceArnWithAccountAndRegion };
 
 const replaceAccountAndRegion =
   ({ providerConfig }) =>
@@ -1244,4 +1251,4 @@ const replaceAccountAndRegion =
       ]),
     ])();
 
-exports.replaceAccountAndRegion = replaceAccountAndRegion;
+export { replaceAccountAndRegion };

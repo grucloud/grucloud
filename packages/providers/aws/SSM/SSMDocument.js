@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, eq } = require("rubico");
-const { defaultsDeep, when, pluck } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, assign, eq } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, pluck } = rubicoX;
 
-const { replaceAccountAndRegion } = require("../AwsCommon");
-const { buildTags } = require("../AwsCommon");
-const { assignTags, Tagger } = require("./SSMCommon");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { replaceAccountAndRegion } from "../AwsCommon.js";
+import { buildTags } from "../AwsCommon.js";
+import { assignTags, Tagger } from "./SSMCommon.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const pickId = pipe([pick(["Name"])]);
 
@@ -43,7 +45,7 @@ const decorate =
       assignTags({ endpoint, ResourceType: "Document" }),
     ])();
 
-exports.SSMDocument = () => ({
+export const SSMDocument = () => ({
   package: "ssm",
   client: "SSM",
   type: "Document",

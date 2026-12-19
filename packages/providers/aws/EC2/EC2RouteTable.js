@@ -1,4 +1,5 @@
-const assert = require("assert");
+import assert from "node:assert";
+import rubico from "rubico";
 const {
   tap,
   get,
@@ -11,24 +12,26 @@ const {
   switchCase,
   pick,
   fork,
-} = require("rubico");
-const { defaultsDeep, first, callProp, last, prepend } = require("rubico/x");
-const { getField } = require("@grucloud/core/ProviderCommon");
+} = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, first, callProp, last, prepend } = rubicoX;
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const logger = require("@grucloud/core/logger")({ prefix: "EC2RouteTable" });
-const { tos } = require("@grucloud/core/tos");
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "EC2RouteTable" });
+import { tos } from "@grucloud/core/tos.js";
 
-const {
+import {
   buildTags,
   findNameInTagsOrId,
   throwIfNotAwsError,
-} = require("../AwsCommon");
-const {
+} from "../AwsCommon.js";
+import {
   tagResource,
   untagResource,
   getResourceNameFromTag,
   findDefaultWithVpcDependency,
-} = require("./EC2Common");
+} from "./EC2Common.js";
 
 const extractRouteTableName = pipe([callProp("split", "::"), last]);
 
@@ -101,7 +104,7 @@ const routesDelete = ({ endpoint }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-exports.EC2RouteTable = ({ compare }) => ({
+export const EC2RouteTable = ({ compare }) => ({
   type: "RouteTable",
   package: "ec2",
   client: "EC2",

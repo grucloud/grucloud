@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, tryCatch } = require("rubico");
-const { defaultsDeep, first, identity } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, tryCatch } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, first, identity } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { Tagger, assignTags } = require("./MediaStoreCommon");
-const { buildTags } = require("../AwsCommon");
+import { Tagger, assignTags } from "./MediaStoreCommon.js";
+import { buildTags } from "../AwsCommon.js";
 
 const toContainerName = pipe([
   tap(({ Name }) => {
@@ -42,7 +44,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaStore.html
-exports.MediaStoreContainer = () => ({
+export const MediaStoreContainer = () => ({
   type: "Container",
   package: "mediastore",
   client: "MediaStore",

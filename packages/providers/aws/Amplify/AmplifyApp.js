@@ -1,17 +1,19 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, not, omit, map } = require("rubico");
-const { defaultsDeep, when, callProp } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, assign, not, omit, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, callProp } = rubicoX;
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./AmplifyCommon");
-const {
+import { Tagger } from "./AmplifyCommon.js";
+import {
   replaceAccountAndRegion,
   buildDependenciesFromEnv,
   replaceEnv,
-} = require("../AwsCommon");
+} from "../AwsCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -40,7 +42,7 @@ const isGitRepo = pipe([
 ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Amplify.html
-exports.AmplifyApp = ({ compare }) => ({
+export const AmplifyApp = ({ compare }) => ({
   type: "App",
   package: "amplify",
   client: "Amplify",

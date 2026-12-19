@@ -1,10 +1,12 @@
-const assert = require("assert");
-const { pipe, tap, assign, get, map } = require("rubico");
-const { first, prepend, values } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, assign, get, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { first, prepend, values } = rubicoX;
 
-const { createTagger } = require("../AwsTagger");
+import { createTagger } from "../AwsTagger.js";
 
-exports.Tagger = createTagger({
+export const Tagger = createTagger({
   methodTagResource: "tagResource",
   methodUnTagResource: "untagResource",
   ResourceArn: "ResourceId",
@@ -37,7 +39,7 @@ const findVpcName =
       }),
     ])();
 
-exports.decorateCluster = ({ endpoint, config, lives }) =>
+export const decorateCluster = ({ endpoint, config, lives }) =>
   pipe([
     ({ SubnetMapping, ...other }) => ({
       ...other,

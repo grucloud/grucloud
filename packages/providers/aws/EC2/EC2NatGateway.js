@@ -1,15 +1,6 @@
-const {
-  get,
-  pipe,
-  map,
-  tap,
-  eq,
-  not,
-  pick,
-  tryCatch,
-  assign,
-  omit,
-} = require("rubico");
+import rubico from "rubico";
+const { get, pipe, map, tap, eq, not, pick, tryCatch, assign, omit } = rubico;
+import rubicoX from "rubico/x/index.js";
 const {
   defaultsDeep,
   pluck,
@@ -20,17 +11,18 @@ const {
   when,
   unless,
   isEmpty,
-} = require("rubico/x");
-const assert = require("assert");
+} = rubicoX;
+import assert from "node:assert";
 
-const { ipToInt32, ipDotFromInt32 } = require("@grucloud/core/ipUtils");
-const logger = require("@grucloud/core/logger")({ prefix: "AwsNatGateway" });
-const { tos } = require("@grucloud/core/tos");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { findNameInTagsOrId, buildTags } = require("../AwsCommon");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { ipToInt32, ipDotFromInt32 } from "@grucloud/core/ipUtils.js";
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "AwsNatGateway" });
+import { tos } from "@grucloud/core/tos.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { findNameInTagsOrId, buildTags } from "../AwsCommon.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { tagResource, untagResource, compareEC2 } = require("./EC2Common");
+import { tagResource, untagResource, compareEC2 } from "./EC2Common.js";
 
 const findId = () => get("NatGatewayId");
 const pickId = pick(["NatGatewayId"]);
@@ -152,7 +144,7 @@ const disassociateAddress = ({ endpoint }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MyModule.html
-exports.EC2NatGateway = () => ({
+export const EC2NatGateway = () => ({
   type: "NatGateway",
   package: "ec2",
   client: "EC2",

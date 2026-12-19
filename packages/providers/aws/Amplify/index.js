@@ -1,1 +1,1 @@
-module.exports = require("./AmplifySpec");
+export { default } from "./AmplifySpec.js";

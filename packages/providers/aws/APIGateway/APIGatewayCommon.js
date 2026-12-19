@@ -1,10 +1,12 @@
-const assert = require("assert");
-const { pipe, omit, tap, assign, fork, map, get } = require("rubico");
-const { callProp, values, flatten, isObject } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, omit, tap, assign, fork, map, get } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { callProp, values, flatten, isObject } = rubicoX;
 
-const { createTagger } = require("../AwsTagger");
+import { createTagger } from "../AwsTagger.js";
 
-exports.Tagger = createTagger({
+export const Tagger = createTagger({
   methodTagResource: "tagResource",
   methodUnTagResource: "untagResource",
   ResourceArn: "resourceArn",
@@ -12,9 +14,9 @@ exports.Tagger = createTagger({
   UnTagsKey: "tagKeys",
 });
 
-exports.ignoreErrorCodes = ["NotFoundException"];
+export const ignoreErrorCodes = ["NotFoundException"];
 
-exports.buildPayloadDescriptionTags = pipe([
+export const buildPayloadDescriptionTags = pipe([
   tap((params) => {
     assert(true);
   }),
@@ -28,7 +30,7 @@ exports.buildPayloadDescriptionTags = pipe([
   omit(["tags"]),
 ]);
 
-exports.diffToPatch = ({ diff }) =>
+export const diffToPatch = ({ diff }) =>
   pipe([
     () => diff,
     tap((params) => {
@@ -59,7 +61,7 @@ exports.diffToPatch = ({ diff }) =>
     flatten,
   ])();
 
-exports.filterPayloadRestApiPolicy = ({ policy, id }) =>
+export const filterPayloadRestApiPolicy = ({ policy, id }) =>
   pipe([
     tap((name) => {
       assert(id);

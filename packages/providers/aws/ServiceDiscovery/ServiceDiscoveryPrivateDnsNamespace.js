@@ -1,12 +1,14 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, assign, any } = require("rubico");
-const { defaultsDeep, first } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, assign, any } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, first } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./ServiceDiscoveryCommon");
+import { Tagger, assignTags } from "./ServiceDiscoveryCommon.js";
 
 const managedByOther = () =>
   pipe([get("Tags"), any(eq(get("Key"), "AmazonECSManaged"))]);
@@ -49,7 +51,7 @@ const decorate = ({ endpoint, lives, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceDiscovery.html
-exports.ServiceDiscoveryPrivateDnsNamespace = () => ({
+export const ServiceDiscoveryPrivateDnsNamespace = () => ({
   type: "PrivateDnsNamespace",
   package: "servicediscovery",
   client: "ServiceDiscovery",

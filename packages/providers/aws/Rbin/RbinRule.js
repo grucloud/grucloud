@@ -1,21 +1,13 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  eq,
-  pick,
-  flatMap,
-  map,
-  tryCatch,
-  assign,
-} = require("rubico");
-const { defaultsDeep, identity, filterOut, isEmpty } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, eq, pick, flatMap, map, tryCatch, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, identity, filterOut, isEmpty } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags, findNameInTagsOrId } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags, findNameInTagsOrId } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./RbinCommon");
+import { Tagger, assignTags } from "./RbinCommon.js";
 
 const assignArn = ({ config }) =>
   pipe([
@@ -61,7 +53,7 @@ const findId = () =>
     }),
   ]);
 
-exports.RbinRule = ({}) => ({
+export const RbinRule = ({}) => ({
   type: "Rule",
   package: "rbin",
   client: "Rbin",

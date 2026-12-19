@@ -1,12 +1,14 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, tryCatch } = require("rubico");
-const { defaultsDeep, identity, when } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, assign, tryCatch } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, identity, when } = rubicoX;
 
-const { getByNameCore, omitIfEmpty } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./MediaPackageCommon");
+import { Tagger } from "./MediaPackageCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -38,7 +40,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaPackage.html
-exports.MediaPackageOriginEndpoint = () => ({
+export const MediaPackageOriginEndpoint = () => ({
   type: "OriginEndpoint",
   package: "mediapackage",
   client: "MediaPackage",

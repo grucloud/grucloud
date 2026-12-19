@@ -1,7 +1,9 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, map, filter, assign } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { assignPolicyAccountAndRegion } = require("../IAM/IAMCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, map, filter, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
+import { assignPolicyAccountAndRegion } from "../IAM/IAMCommon.js";
 
 const pickId = pick(["BackupVaultName"]);
 
@@ -14,7 +16,7 @@ const filterPayload = pipe([
   assign({ Policy: pipe([get("Policy"), JSON.stringify]) }),
 ]);
 
-exports.BackupBackupVaultPolicy = ({}) => ({
+export const BackupBackupVaultPolicy = ({}) => ({
   type: "BackupVaultPolicy",
   package: "backup",
   client: "Backup",

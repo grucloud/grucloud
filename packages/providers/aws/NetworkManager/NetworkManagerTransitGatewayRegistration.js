@@ -1,10 +1,13 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, fork } = require("rubico");
-const { find } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, fork } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { find } = rubicoX;
 
-const logger = require("@grucloud/core/logger")({ prefix: "CoreNetwork" });
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "CoreNetwork" });
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const findId = () =>
   pipe([
@@ -13,7 +16,7 @@ const findId = () =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html
-exports.NetworkManagerTransitGatewayRegistration = () => ({
+export const NetworkManagerTransitGatewayRegistration = () => ({
   type: "TransitGatewayRegistration",
   package: "networkmanager",
   client: "NetworkManager",

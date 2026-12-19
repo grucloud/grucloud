@@ -1,26 +1,12 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  pick,
-  eq,
-  switchCase,
-  assign,
-  fork,
-} = require("rubico");
-const {
-  defaultsDeep,
-  identity,
-  unless,
-  isEmpty,
-  find,
-  includes,
-} = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, switchCase, assign, fork } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, identity, unless, isEmpty, find, includes } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const pickId = pipe([
   tap(({ FolderId, AwsAccountId, MemberId, MemberType }) => {
@@ -65,7 +51,7 @@ const decorate = ({ endpoint, config, live }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html
-exports.QuickSightFolderMembership = () => ({
+export const QuickSightFolderMembership = () => ({
   type: "FolderMembership",
   package: "quicksight",
   client: "QuickSight",

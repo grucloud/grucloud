@@ -1,16 +1,14 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, map, eq } = require("rubico");
-const { defaultsDeep, when, identity, find, callProp } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, map, eq } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, identity, find, callProp } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
 
-const {
-  Tagger,
-  findS3FromLocationUri,
-  assignTags,
-} = require("./DataSyncCommon");
+import { Tagger, findS3FromLocationUri, assignTags } from "./DataSyncCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -36,7 +34,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DataSync.html
-exports.DataSyncLocationS3 = () => ({
+export const DataSyncLocationS3 = () => ({
   type: "LocationS3",
   package: "datasync",
   client: "DataSync",

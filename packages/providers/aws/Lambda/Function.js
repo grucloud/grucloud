@@ -1,4 +1,5 @@
-const assert = require("assert");
+import assert from "node:assert";
+import rubico from "rubico";
 const {
   map,
   pipe,
@@ -16,7 +17,8 @@ const {
   filter,
   or,
   set,
-} = require("rubico");
+} = rubico;
+import rubicoX from "rubico/x/index.js";
 const {
   defaultsDeep,
   callProp,
@@ -27,29 +29,30 @@ const {
   append,
   isIn,
   includes,
-} = require("rubico/x");
-const path = require("path");
+} = rubicoX;
+import path from "node:path";
 
-const AdmZip = require("adm-zip");
+import AdmZip from "adm-zip";
 
-const { fetchZip, createZipBuffer, computeHash256 } = require("./LambdaCommon");
-const { retryCall } = require("@grucloud/core/Retry");
+import { fetchZip, createZipBuffer, computeHash256 } from "./LambdaCommon.js";
+import { retryCall } from "@grucloud/core/Retry.js";
 
-const logger = require("@grucloud/core/logger")({
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({
   prefix: "Function",
 });
 
-const { replaceWithName } = require("@grucloud/core/Common");
+import { replaceWithName } from "@grucloud/core/Common.js";
 
-const { buildTagsObject, omitIfEmpty } = require("@grucloud/core/Common");
-const {
+import { buildTagsObject, omitIfEmpty } from "@grucloud/core/Common.js";
+import {
   compareAws,
   replaceEnv,
   buildDependenciesFromEnv,
   replaceAccountAndRegion,
-} = require("../AwsCommon");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { Tagger } = require("./LambdaCommon");
+} from "../AwsCommon.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { Tagger } from "./LambdaCommon.js";
 
 const compareLambda = compareAws({});
 const findId = () => get("Configuration.FunctionArn");
@@ -77,7 +80,7 @@ const removeVersion = pipe([
   callProp("slice", 0, -1),
   callProp("join", ":"),
 ]);
-exports.removeVersion = removeVersion;
+export { removeVersion };
 
 const eventInvokeConfigDependencies = [
   { type: "Function", group: "Lambda", prefix: "lambdaFunction" },
@@ -109,7 +112,7 @@ const buildEventInvokeConfigDependencies = pipe([
   ),
 ]);
 
-exports.buildEventInvokeConfigDependencies = buildEventInvokeConfigDependencies;
+export { buildEventInvokeConfigDependencies };
 
 const managedByOther =
   ({ lives, config }) =>
@@ -281,7 +284,7 @@ const compareFunction = pipe([
   }),
 ]);
 
-exports.LambdaFunction = () => ({
+export const LambdaFunction = () => ({
   type: "Function",
   package: "lambda",
   client: "Lambda",
@@ -848,4 +851,4 @@ const filterFunctionUrlConfig = pipe([
   ]),
 ]);
 
-exports.filterFunctionUrlConfig = filterFunctionUrlConfig;
+export { filterFunctionUrlConfig };

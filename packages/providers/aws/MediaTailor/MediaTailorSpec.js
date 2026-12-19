@@ -1,20 +1,20 @@
-const assert = require("assert");
-const { tap, pipe, map, get } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { tap, pipe, map, get } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { compareAws } = require("../AwsCommon");
-const { createAwsService } = require("../AwsService");
+import { compareAws } from "../AwsCommon.js";
+import { createAwsService } from "../AwsService.js";
 
 const GROUP = "MediaTailor";
 
 const tagsKey = "Tags";
 const compare = compareAws({ tagsKey, key: "Key" });
 
-const {
-  MediaTailorPlaybackConfiguration,
-} = require("./MediaTailorPlaybackConfiguration");
+import { MediaTailorPlaybackConfiguration } from "./MediaTailorPlaybackConfiguration.js";
 
-module.exports = pipe([
+export default pipe([
   () => [
     //
     MediaTailorPlaybackConfiguration({}),

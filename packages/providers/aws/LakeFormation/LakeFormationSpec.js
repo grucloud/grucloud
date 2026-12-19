@@ -1,25 +1,23 @@
-const assert = require("assert");
-const { tap, pipe, map, get } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { tap, pipe, map, get } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { compareAws } = require("../AwsCommon");
-const { createAwsService } = require("../AwsService");
+import { compareAws } from "../AwsCommon.js";
+import { createAwsService } from "../AwsService.js";
 
 const GROUP = "LakeFormation";
 
 const tagsKey = "Tags";
 const compare = compareAws({ tagsKey, key: "Key" });
 
-const {
-  LakeFormationDataLakeSettings,
-} = require("./LakeFormationDataLakeSettings");
-const { LakeFormationLFTag } = require("./LakeFormationLFTag");
-const { LakeFormationResource } = require("./LakeFormationResource");
-const {
-  LakeFormationResourceLFTags,
-} = require("./LakeFormationResourceLFTags");
+import { LakeFormationDataLakeSettings } from "./LakeFormationDataLakeSettings.js";
+import { LakeFormationLFTag } from "./LakeFormationLFTag.js";
+import { LakeFormationResource } from "./LakeFormationResource.js";
+import { LakeFormationResourceLFTags } from "./LakeFormationResourceLFTags.js";
 
-module.exports = pipe([
+export default pipe([
   () => [
     LakeFormationDataLakeSettings({}),
     LakeFormationLFTag({}),

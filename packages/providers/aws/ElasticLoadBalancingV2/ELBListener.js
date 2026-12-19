@@ -1,22 +1,17 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, map, assign, or, omit } = require("rubico");
-const {
-  defaultsDeep,
-  first,
-  isEmpty,
-  unless,
-  pluck,
-  when,
-} = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, map, assign, or, omit } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, first, isEmpty, unless, pluck, when } = rubicoX;
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { omitIfEmpty } = require("@grucloud/core/Common");
-const { replaceWithName } = require("@grucloud/core/Common");
+import { omitIfEmpty } from "@grucloud/core/Common.js";
+import { replaceWithName } from "@grucloud/core/Common.js";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags, hasKeyInTags } = require("../AwsCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags, hasKeyInTags } from "../AwsCommon.js";
 
-const { tagResource, untagResource } = require("./ELBCommon");
+import { tagResource, untagResource } from "./ELBCommon.js";
 
 const pickId = pipe([
   tap(({ ListenerArn }) => {
@@ -72,7 +67,7 @@ const managedByOther = () =>
 const ignoreErrorCodes = ["ListenerNotFound", "ListenerNotFoundException"];
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElasticLoadBalancingV2.html
-exports.ElasticLoadBalancingV2Listener = ({ compare }) => ({
+export const ElasticLoadBalancingV2Listener = ({ compare }) => ({
   type: "Listener",
   package: "elastic-load-balancing-v2",
   client: "ElasticLoadBalancingV2",

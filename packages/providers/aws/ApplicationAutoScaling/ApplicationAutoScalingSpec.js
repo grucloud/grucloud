@@ -1,24 +1,22 @@
-const assert = require("assert");
-const { tap, pipe, map } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { tap, pipe, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
-const { compareAws } = require("../AwsCommon");
+import { compareAws } from "../AwsCommon.js";
 
-const {
-  ApplicationAutoScalingPolicy,
-} = require("./ApplicationAutoScalingPolicy");
+import { ApplicationAutoScalingPolicy } from "./ApplicationAutoScalingPolicy.js";
 
-const {
-  ApplicationAutoScalingTarget,
-} = require("./ApplicationAutoScalingTarget");
+import { ApplicationAutoScalingTarget } from "./ApplicationAutoScalingTarget.js";
 
 const GROUP = "ApplicationAutoScaling";
 const tagsKey = "Tags";
 const compare = compareAws({ tagsKey });
 
-module.exports = pipe([
+export default pipe([
   () => [
     //
     ApplicationAutoScalingPolicy({}),

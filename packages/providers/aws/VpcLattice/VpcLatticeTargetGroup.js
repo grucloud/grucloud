@@ -1,19 +1,13 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, map, switchCase } = require("rubico");
-const {
-  defaultsDeep,
-  isIn,
-  when,
-  pluck,
-  identity,
-  isEmpty,
-  unless,
-} = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, assign, map, switchCase } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, isIn, when, pluck, identity, isEmpty, unless } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTagsObject } = require("@grucloud/core/Common");
-const { replaceWithName } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import { replaceWithName } from "@grucloud/core/Common.js";
 
 const toTargetGroupIdentifier = pipe([
   tap(({ id }) => {
@@ -25,7 +19,7 @@ const toTargetGroupIdentifier = pipe([
   }),
 ]);
 
-const { Tagger, assignTags } = require("./VpcLatticeCommon");
+import { Tagger, assignTags } from "./VpcLatticeCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -55,7 +49,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/VPCLattice.html
-exports.VpcLatticeTargetGroup = () => ({
+export const VpcLatticeTargetGroup = () => ({
   type: "TargetGroup",
   package: "vpc-lattice",
   client: "VPCLattice",

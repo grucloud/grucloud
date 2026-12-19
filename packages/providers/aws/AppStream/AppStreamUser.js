@@ -1,4 +1,5 @@
-const assert = require("assert");
+import assert from "node:assert";
+import rubico from "rubico";
 const {
   pipe,
   tap,
@@ -11,11 +12,12 @@ const {
   filter,
   not,
   eq,
-} = require("rubico");
-const { defaultsDeep, when, isEmpty, find } = require("rubico/x");
-const { getField } = require("@grucloud/core/ProviderCommon");
+} = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, isEmpty, find } = rubicoX;
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
 const pickId = pipe([
   tap(({ UserName }) => {
@@ -38,7 +40,7 @@ const decorate =
     ])();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html
-exports.AppStreamUser = () => ({
+export const AppStreamUser = () => ({
   type: "User",
   package: "appstream",
   client: "AppStream",

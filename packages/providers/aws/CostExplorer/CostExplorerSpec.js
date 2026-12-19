@@ -1,25 +1,23 @@
-const assert = require("assert");
-const { map, pipe, tap } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { compareAws } = require("../AwsCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { map, pipe, tap } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
+import { compareAws } from "../AwsCommon.js";
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CostExplorer.html
 
-const { CostExplorerAnomalyMonitor } = require("./CostExplorerAnomalyMonitor");
-const {
-  CostExplorerAnomalySubscription,
-} = require("./CostExplorerAnomalySubscription");
-const {
-  CostExplorerCostAllocationTag,
-} = require("./CostExplorerCostAllocationTag");
-const { CostExplorerCostCategory } = require("./CostExplorerCostCategory");
+import { CostExplorerAnomalyMonitor } from "./CostExplorerAnomalyMonitor.js";
+import { CostExplorerAnomalySubscription } from "./CostExplorerAnomalySubscription.js";
+import { CostExplorerCostAllocationTag } from "./CostExplorerCostAllocationTag.js";
+import { CostExplorerCostCategory } from "./CostExplorerCostCategory.js";
 
 const GROUP = "CostExplorer";
 const compare = compareAws({});
 
-module.exports = pipe([
+export default pipe([
   () => [
     CostExplorerAnomalyMonitor({}),
     CostExplorerAnomalySubscription({}),

@@ -1,1 +1,1 @@
-module.exports = require("./RAMSpec");
+export { default } from "./RAMSpec.js";

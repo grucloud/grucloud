@@ -1,12 +1,14 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, switchCase } = require("rubico");
-const { defaultsDeep, identity, first, when } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, assign, switchCase } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, identity, first, when } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const { Tagger, ignoreErrorCodes } = require("./ApiGatewayV2Common");
-const { replaceAccountAndRegion } = require("../AwsCommon");
+import { Tagger, ignoreErrorCodes } from "./ApiGatewayV2Common.js";
+import { replaceAccountAndRegion } from "../AwsCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -93,7 +95,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html
-exports.ApiGatewayV2Api = () => ({
+export const ApiGatewayV2Api = () => ({
   type: "Api",
   package: "apigatewayv2",
   client: "ApiGatewayV2",

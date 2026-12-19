@@ -1,1 +1,1 @@
-module.exports = require("./DirectoryServiceSpec");
+export { default } from "./DirectoryServiceSpec.js";

@@ -1,23 +1,19 @@
-const assert = require("assert");
-const { tap, pipe, map, get, omit } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { tap, pipe, map, get, omit } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { compareAws } = require("../AwsCommon");
-const {
-  ElasticBeanstalkApplication,
-} = require("./ElasticBeanstalkApplication");
-const {
-  ElasticBeanstalkApplicationVersion,
-} = require("./ElasticBeanstalkApplicationVersion");
-const {
-  ElasticBeanstalkEnvironment,
-} = require("./ElasticBeanstalkEnvironment");
+import { compareAws } from "../AwsCommon.js";
+import { ElasticBeanstalkApplication } from "./ElasticBeanstalkApplication.js";
+import { ElasticBeanstalkApplicationVersion } from "./ElasticBeanstalkApplicationVersion.js";
+import { ElasticBeanstalkEnvironment } from "./ElasticBeanstalkEnvironment.js";
 
 const GROUP = "ElasticBeanstalk";
 const tagsKey = "Tags";
 const compare = compareAws({ tagsKey, key: "Key" });
 
-module.exports = pipe([
+export default pipe([
   () => [
     {
       type: "Application",

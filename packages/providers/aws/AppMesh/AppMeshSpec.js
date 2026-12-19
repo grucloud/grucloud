@@ -1,26 +1,28 @@
-const assert = require("assert");
-const { map, pipe, tap } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { compareAws } = require("../AwsCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { map, pipe, tap } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
+import { compareAws } from "../AwsCommon.js";
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppMesh.html
 
-const { AppMeshGatewayRoute } = require("./AppMeshGatewayRoute");
-const { AppMeshMesh } = require("./AppMeshMesh");
-const { AppMeshRoute } = require("./AppMeshRoute");
-const { AppMeshVirtualGateway } = require("./AppMeshVirtualGateway");
-const { AppMeshVirtualNode } = require("./AppMeshVirtualNode");
-const { AppMeshVirtualRouter } = require("./AppMeshVirtualRouter");
-const { AppMeshVirtualService } = require("./AppMeshVirtualService");
+import { AppMeshGatewayRoute } from "./AppMeshGatewayRoute.js";
+import { AppMeshMesh } from "./AppMeshMesh.js";
+import { AppMeshRoute } from "./AppMeshRoute.js";
+import { AppMeshVirtualGateway } from "./AppMeshVirtualGateway.js";
+import { AppMeshVirtualNode } from "./AppMeshVirtualNode.js";
+import { AppMeshVirtualRouter } from "./AppMeshVirtualRouter.js";
+import { AppMeshVirtualService } from "./AppMeshVirtualService.js";
 
 const GROUP = "AppMesh";
 const tagsKey = "tags";
 
 const compare = compareAws({ tagsKey, key: "key" });
 
-module.exports = pipe([
+export default pipe([
   () => [
     AppMeshGatewayRoute({}),
     AppMeshMesh({}),

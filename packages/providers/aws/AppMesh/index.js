@@ -1,1 +1,1 @@
-module.exports = require("./AppMeshSpec");
+export { default } from "./AppMeshSpec.js";

@@ -1,17 +1,15 @@
-const assert = require("assert");
-const { pipe, tap, get, assign, pick } = require("rubico");
-const { defaultsDeep, append, identity } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, assign, pick } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, append, identity } = rubicoX;
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const {
-  ignoreErrorCodes,
-  Tagger,
-  ignoreErrorMessages,
-} = require("./GuardDutyCommon");
+import { Tagger, ignoreErrorMessages } from "./GuardDutyCommon.js";
 
 const pickId = pipe([
   tap(({ DetectorId, ThreatIntelSetId }) => {
@@ -54,7 +52,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html
-exports.GuardDutyThreatIntelSet = () => ({
+export const GuardDutyThreatIntelSet = () => ({
   type: "ThreatIntelSet",
   package: "guardduty",
   client: "GuardDuty",
@@ -106,7 +104,6 @@ exports.GuardDutyThreatIntelSet = () => ({
       dependencyId: ({ lives, config }) => pipe([get("DetectorId")]),
     },
   },
-  ignoreErrorCodes,
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html#getThreatIntelSet-property
   getById: {
     method: "getThreatIntelSet",

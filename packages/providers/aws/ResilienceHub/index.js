@@ -1,1 +1,1 @@
-module.exports = require("./ResilienceHubSpec");
+export { default } from "./ResilienceHubSpec.js";

@@ -1,8 +1,10 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, map, fork } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, map, fork } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
 const pickId = pipe([
   tap(({ LFTags, Resource }) => {
@@ -30,7 +32,7 @@ const findName = () =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/LakeFormation.html
-exports.LakeFormationResourceLFTags = () => ({
+export const LakeFormationResourceLFTags = () => ({
   type: "ResourceLFTags",
   package: "lakeformation",
   client: "LakeFormation",

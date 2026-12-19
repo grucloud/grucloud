@@ -1,20 +1,16 @@
-const assert = require("assert");
-const { pipe, tap, get, or, eq, reduce, switchCase, omit } = require("rubico");
-const {
-  defaultsDeep,
-  first,
-  isEmpty,
-  callProp,
-  differenceWith,
-  isDeepEqual,
-} = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, or, eq, reduce, switchCase, omit } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, first, isEmpty, callProp, differenceWith, isDeepEqual } =
+  rubicoX;
 
 const resourceTypesAll = ["EC2", "ECR", "LAMBDA"];
 
 const cannotBeDeleted = () => pipe([eq(get("state.status"), "DISABLED")]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Inspector2.html
-exports.Inspector2Enabler = ({ compare }) => ({
+export const Inspector2Enabler = ({ compare }) => ({
   type: "Enabler",
   package: "inspector2",
   client: "Inspector2",

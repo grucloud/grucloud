@@ -1,5 +1,7 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, map } = require("rubico");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, map } = rubico;
+import rubicoX from "rubico/x/index.js";
 const {
   defaultsDeep,
   prepend,
@@ -9,10 +11,10 @@ const {
   flatten,
   when,
   isEmpty,
-} = require("rubico/x");
+} = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const pickId = pipe([
   tap(({ AutoScalingGroupName, TopicARN }) => {
@@ -60,7 +62,7 @@ const formatNotificationConfigurations = pipe([
 ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AutoScaling.html
-exports.AutoScalingNotification = () => ({
+export const AutoScalingNotification = () => ({
   type: "Notification",
   package: "auto-scaling",
   client: "AutoScaling",

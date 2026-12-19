@@ -1,12 +1,14 @@
-const assert = require("assert");
-const { pipe, tap, get, omit, pick, assign, map } = require("rubico");
-const { defaultsDeep, when } = require("rubico/x");
-const { buildTagsObject } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, omit, pick, assign, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when } = rubicoX;
+import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const { Tagger } = require("./Route53RecoveryReadinessCommon");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { Tagger } from "./Route53RecoveryReadinessCommon.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 const pickId = pipe([pick(["CellName"])]);
-const { replaceRegion } = require("../AwsCommon");
+import { replaceRegion } from "../AwsCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -17,7 +19,7 @@ const buildArn = () =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryReadiness.html
-exports.Route53RecoveryReadinessCell = ({}) => ({
+export const Route53RecoveryReadinessCell = ({}) => ({
   type: "Cell",
   package: "route53-recovery-readiness",
   client: "Route53RecoveryReadiness",

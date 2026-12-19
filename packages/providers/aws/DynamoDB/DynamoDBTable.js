@@ -1,12 +1,14 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, assign, omit, map } = require("rubico");
-const { defaultsDeep, when, find } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, assign, omit, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, find } = rubicoX;
 
-const { buildTags, replaceAccountAndRegion } = require("../AwsCommon");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { buildTags, replaceAccountAndRegion } from "../AwsCommon.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { Tagger, assignTags } = require("./DynamoDBCommon");
-const { omitIfEmpty } = require("@grucloud/core/Common");
+import { Tagger, assignTags } from "./DynamoDBCommon.js";
+import { omitIfEmpty } from "@grucloud/core/Common.js";
 
 const isInstanceUp = eq(get("TableStatus"), "ACTIVE");
 
@@ -42,7 +44,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DynamoDB.html
-exports.DynamoDBTable = () => ({
+export const DynamoDBTable = () => ({
   type: "Table",
   package: "dynamodb",
   client: "DynamoDB",

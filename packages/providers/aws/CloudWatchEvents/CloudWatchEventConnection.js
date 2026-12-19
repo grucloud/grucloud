@@ -1,12 +1,14 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, not, omit } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, not, omit } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
+import { getByNameCore } from "@grucloud/core/Common.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchEvents.html
 const pickId = pipe([pick(["Name"])]);
 
-exports.CloudWatchEventConnection = ({ compare }) => ({
+export const CloudWatchEventConnection = ({ compare }) => ({
   type: "Connection",
   package: "cloudwatch-events",
   client: "CloudWatchEvents",

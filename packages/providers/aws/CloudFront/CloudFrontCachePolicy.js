@@ -1,7 +1,9 @@
-const assert = require("assert");
-const { pipe, tap, get, eq } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, eq } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
+import { getByNameCore } from "@grucloud/core/Common.js";
 
 const decorate = ({ endpoint, live }) =>
   pipe([
@@ -15,7 +17,7 @@ const decorate = ({ endpoint, live }) =>
 const managedByOther = () => pipe([eq(get("Type"), "managed")]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFront.html
-exports.CloudFrontCachePolicy = ({ compare }) => ({
+export const CloudFrontCachePolicy = ({ compare }) => ({
   type: "CachePolicy",
   package: "cloudfront",
   client: "CloudFront",

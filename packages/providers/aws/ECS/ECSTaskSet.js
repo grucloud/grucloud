@@ -1,26 +1,20 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, assign, flatMap, map, pick } = require("rubico");
-const {
-  defaultsDeep,
-  when,
-  last,
-  find,
-  callProp,
-  pluck,
-  filterOut,
-  isEmpty,
-} = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, eq, assign, flatMap, map, pick } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, last, find, callProp, pluck, filterOut, isEmpty } =
+  rubicoX;
 
-const { getByNameCore, omitIfEmpty } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { replaceWithName } = require("@grucloud/core/Common");
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { replaceWithName } from "@grucloud/core/Common.js";
 
-const {
+import {
   Tagger,
   buildTagsEcs,
   dependencyTargetGroups,
   dependencyTaskDefinition,
-} = require("./ECSCommon");
+} from "./ECSCommon.js";
 
 const managedByOther = () => pipe([get("externalId"), isEmpty]);
 
@@ -63,7 +57,7 @@ const findName = () => (live) =>
   ])();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ECS.html
-exports.ECSTaskSet = ({ compare }) => ({
+export const ECSTaskSet = ({ compare }) => ({
   type: "TaskSet",
   package: "ecs",
   client: "ECS",

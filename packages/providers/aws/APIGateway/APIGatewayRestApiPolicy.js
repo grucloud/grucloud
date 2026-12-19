@@ -1,18 +1,20 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, not, and } = require("rubico");
-const { defaultsDeep, when, callProp, first, includes } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, assign, not, and } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, callProp, first, includes } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const {
+import { getByNameCore } from "@grucloud/core/Common.js";
+import {
   assignPolicyAccountAndRegion,
   sortStatements,
-} = require("../IAM/IAMCommon");
-const { getField } = require("@grucloud/core/ProviderCommon");
+} from "../IAM/IAMCommon.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const {
+import {
   ignoreErrorCodes,
   filterPayloadRestApiPolicy,
-} = require("./APIGatewayCommon");
+} from "./APIGatewayCommon.js";
 
 const assignPolicy = () =>
   pipe([
@@ -34,7 +36,7 @@ const assignPolicy = () =>
 const decorate = ({ endpoint, live }) => pipe([assignPolicy()]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/APIGateway.html
-exports.APIGatewayRestApiPolicy = () => ({
+export const APIGatewayRestApiPolicy = () => ({
   type: "RestApiPolicy",
   package: "api-gateway",
   client: "APIGateway",

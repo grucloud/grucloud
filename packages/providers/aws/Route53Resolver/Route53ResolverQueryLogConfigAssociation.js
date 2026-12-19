@@ -1,9 +1,11 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, fork } = require("rubico");
-const { defaultsDeep, isIn, callProp } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, fork } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, isIn, callProp } = rubicoX;
 
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
 
 const toResolverQueryLogConfigAssociationId = pipe([
   tap(({ Id }) => {
@@ -24,7 +26,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html
-exports.Route53ResolverQueryLogConfigAssociation = () => ({
+export const Route53ResolverQueryLogConfigAssociation = () => ({
   type: "QueryLogConfigAssociation",
   package: "route53resolver",
   client: "Route53Resolver",

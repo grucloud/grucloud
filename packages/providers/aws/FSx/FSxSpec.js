@@ -1,26 +1,26 @@
-const assert = require("assert");
-const { map, pipe, tap } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { compareAws } = require("../AwsCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { map, pipe, tap } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
+import { compareAws } from "../AwsCommon.js";
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FSx.html
 
-const { FSxBackup } = require("./FSxBackup");
-const { FSxFileCache } = require("./FSxFileCache");
-const {
-  FSxDataRepositoryAssociation,
-} = require("./FSxDataRepositoryAssociation");
-const { FSxFileSystem } = require("./FSxFileSystem");
-const { FSxSnapshot } = require("./FSxSnapshot");
-const { FSxStorageVirtualMachine } = require("./FSxStorageVirtualMachine");
-const { FSxVolume } = require("./FSxVolume");
+import { FSxBackup } from "./FSxBackup.js";
+import { FSxFileCache } from "./FSxFileCache.js";
+import { FSxDataRepositoryAssociation } from "./FSxDataRepositoryAssociation.js";
+import { FSxFileSystem } from "./FSxFileSystem.js";
+import { FSxSnapshot } from "./FSxSnapshot.js";
+import { FSxStorageVirtualMachine } from "./FSxStorageVirtualMachine.js";
+import { FSxVolume } from "./FSxVolume.js";
 
 const GROUP = "FSx";
 const compare = compareAws({});
 
-module.exports = pipe([
+export default pipe([
   () => [
     FSxBackup({}),
     FSxDataRepositoryAssociation({}),

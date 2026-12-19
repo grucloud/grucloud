@@ -1,7 +1,8 @@
-const assert = require("assert");
-const { pipe, tap, get } = require("rubico");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get } = rubico;
 
-const { getCommonNameFromCertificate } = require("../AwsCertificate");
+import { getCommonNameFromCertificate } from "../AwsCertificate.js";
 
 const certificatePem = `-----BEGIN CERTIFICATE-----
 MIICfzCCAegCCQDxxeXw914Y2DANBgkqhkiG9w0BAQsFADCBgzELMAkGA1UEBhMC

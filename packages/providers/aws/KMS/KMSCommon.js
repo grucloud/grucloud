@@ -1,38 +1,21 @@
-const assert = require("assert");
-const {
-  map,
-  pipe,
-  tap,
-  get,
-  assign,
-  tryCatch,
-  pick,
-  not,
-  eq,
-  and,
-  or,
-  fork,
-} = require("rubico");
-const {
-  defaultsDeep,
-  find,
-  isEmpty,
-  first,
-  callProp,
-  when,
-  isIn,
-} = require("rubico/x");
-const { retryCall } = require("@grucloud/core/Retry");
+import assert from "node:assert";
+import rubico from "rubico";
+const { map, pipe, tap, get, assign, tryCatch, pick, not, eq, and, or, fork } =
+  rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, find, isEmpty, first, callProp, when, isIn } = rubicoX;
+import { retryCall } from "@grucloud/core/Retry.js";
 
-const logger = require("@grucloud/core/logger")({
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({
   prefix: "KmsKey",
 });
 
-const { sortStatements } = require("../IAM/IAMCommon");
-const { configProviderDefault } = require("@grucloud/core/Common");
+import { sortStatements } from "../IAM/IAMCommon.js";
+import { configProviderDefault } from "@grucloud/core/Common.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/KMS.html#tagResource-property
-exports.tagResource =
+export const tagResource =
   ({ endpoint }) =>
   ({ id, live }) =>
     pipe([
@@ -45,7 +28,7 @@ exports.tagResource =
     ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/KMS.html#untagResource-property
-exports.untagResource =
+export const untagResource =
   ({ endpoint }) =>
   ({ live }) =>
     pipe([
@@ -56,7 +39,7 @@ exports.untagResource =
       endpoint().untagResource,
     ]);
 
-exports.ignoreErrorCodes = ["NotFoundException"];
+export const ignoreErrorCodes = ["NotFoundException"];
 
 const cannotBeDeleted = () =>
   or([
@@ -64,9 +47,9 @@ const cannotBeDeleted = () =>
     pipe([get("Alias", ""), callProp("startsWith", "alias/aws/")]),
     pipe([get("Description", ""), callProp("startsWith", "Default ")]),
   ]);
-exports.cannotBeDeleted = cannotBeDeleted;
+export { cannotBeDeleted };
 
-exports.managedByOther = () =>
+export const managedByOther = () =>
   pipe([
     or([
       //
@@ -82,22 +65,15 @@ const pickId = pipe([
   }),
 ]);
 
-exports.pickId = pickId;
+export { pickId };
 
-exports.findId = () =>
+export const findId = () =>
   pipe([
     get("Arn"),
     tap((Arn) => {
       assert(Arn);
     }),
   ]);
-
-exports.pickId = pipe([
-  pick(["KeyId"]),
-  tap(({ KeyId }) => {
-    assert(KeyId);
-  }),
-]);
 
 const findNameInTags = pipe([
   get("Tags"),
@@ -115,7 +91,7 @@ const findNames = [
   get("KeyId"),
 ];
 
-exports.findName = () => (live) =>
+export const findName = () => (live) =>
   pipe([() => findNames, map((fn) => fn(live)), find(not(isEmpty))])();
 
 const isInstanceUp = and([
@@ -123,19 +99,19 @@ const isInstanceUp = and([
   eq(get("Enabled"), true),
 ]);
 
-exports.isInstanceUp = isInstanceUp;
+export { isInstanceUp };
 
 const isInstanceDisabled = and([
   eq(get("KeyState"), "Disabled"),
   eq(get("Enabled"), false),
 ]);
-exports.isInstanceDisabled = isInstanceDisabled;
+export { isInstanceDisabled };
 //
 const isInstanceDown = pipe([
   get("KeyState"),
   isIn(["PendingDeletion", "PendingReplicaDeletion"]),
 ]);
-exports.isInstanceDown = isInstanceDown;
+export { isInstanceDown };
 
 const decorate = ({ endpoint }) =>
   pipe([
@@ -185,16 +161,16 @@ const putKeyPolicy = ({ endpoint, payload: { Policy } }) =>
     ])
   );
 
-exports.putKeyPolicy = putKeyPolicy;
+export { putKeyPolicy };
 
-exports.assignTags = assign({
+export const assignTags = assign({
   Tags: pipe([
     get("Tags", []),
     map(({ Key, Value }) => ({ TagKey: Key, TagValue: Value })),
   ]),
 });
 
-exports.update =
+export const update =
   ({ endpoint, getById, config }) =>
   ({ name, payload, diff, live }) =>
     pipe([
@@ -286,7 +262,7 @@ exports.update =
       }),
     ])();
 
-exports.omitProperties = [
+export const omitProperties = [
   "AWSAccountId",
   "KeyId",
   "Arn",
@@ -299,14 +275,14 @@ exports.omitProperties = [
   "Origin",
 ];
 
-exports.getById = {
+export const getById = {
   pickId,
   method: "describeKey",
   getField: "KeyMetadata",
   decorate,
 };
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/KMS.html#listKeys-property
-exports.getList = {
+export const getList = {
   method: "listKeys",
   getParam: "Keys",
   transformListPost: () =>
@@ -318,7 +294,7 @@ exports.getList = {
   decorate: ({ getById }) => pipe([getById]),
 };
 
-exports.destroy = {
+export const destroy = {
   postDestroy: ({ endpoint }) =>
     pipe([
       fork({

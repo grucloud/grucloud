@@ -1,1 +1,1 @@
-module.exports = require("./IotSpec");
+export { default } from "./IotSpec.js";

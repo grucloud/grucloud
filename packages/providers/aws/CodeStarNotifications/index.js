@@ -1,1 +1,1 @@
-module.exports = require("./CodeStarNotificationsSpec");
+export { default } from "./CodeStarNotificationsSpec.js";

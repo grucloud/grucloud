@@ -1,1 +1,1 @@
-module.exports = require("./BatchSpec");
+export { default } from "./BatchSpec.js";

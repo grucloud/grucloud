@@ -1,8 +1,10 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, map } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, assign, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getByNameCore } from "@grucloud/core/Common.js";
 
 const pickId = pipe([
   tap(({ NotebookInstanceLifecycleConfigName }) => {
@@ -41,7 +43,7 @@ const filterPayload = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html
-exports.SageMakerNotebookInstanceLifecycleConfig = () => ({
+export const SageMakerNotebookInstanceLifecycleConfig = () => ({
   type: "NotebookInstanceLifecycleConfig",
   package: "sagemaker",
   client: "SageMaker",

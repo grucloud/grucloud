@@ -1,17 +1,19 @@
-const assert = require("assert");
-const { map, pipe } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { compareAws } = require("../AwsCommon");
-const { createAwsService } = require("../AwsService");
+import assert from "node:assert";
+import rubico from "rubico";
+const { map, pipe } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
+import { compareAws } from "../AwsCommon.js";
+import { createAwsService } from "../AwsService.js";
 
-const { DocDBElasticCluster } = require("./DocDBElasticCluster");
+import { DocDBElasticCluster } from "./DocDBElasticCluster.js";
 
 const GROUP = "DocDBElastic";
 
 const tagsKey = "tags";
 const compare = compareAws({ tagsKey });
 
-module.exports = pipe([
+export default pipe([
   () => [
     //
     DocDBElasticCluster({}),

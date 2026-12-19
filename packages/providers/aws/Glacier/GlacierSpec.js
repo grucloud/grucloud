@@ -1,18 +1,20 @@
-const assert = require("assert");
-const { tap, pipe, map } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { tap, pipe, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
-const { compareAws } = require("../AwsCommon");
-const { GlacierVault } = require("./GlacierVault");
+import { compareAws } from "../AwsCommon.js";
+import { GlacierVault } from "./GlacierVault.js";
 //const { GlacierVaultLock } = require("./GlacierVaultLock");
 
 const GROUP = "Glacier";
 const tagsKey = "Tags";
 const compare = compareAws({ tagsKey, key: "Key" });
 
-module.exports = pipe([
+export default pipe([
   () => [
     //
     GlacierVault({}),

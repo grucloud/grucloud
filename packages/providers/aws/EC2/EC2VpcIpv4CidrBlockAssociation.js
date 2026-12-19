@@ -1,19 +1,10 @@
-const {
-  get,
-  pipe,
-  tap,
-  pick,
-  map,
-  filter,
-  not,
-  eq,
-  flatMap,
-  and,
-} = require("rubico");
-const { defaultsDeep, first, find } = require("rubico/x");
-const assert = require("assert");
+import rubico from "rubico";
+const { get, pipe, tap, pick, map, filter, not, eq, flatMap, and } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, first, find } = rubicoX;
+import assert from "node:assert";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const findId = () =>
   pipe([
@@ -42,7 +33,7 @@ const decorate = ({ endpoint, lives, config, live }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MyModule.html
-exports.EC2VpcIpv4CidrBlockAssociation = ({ compare }) => ({
+export const EC2VpcIpv4CidrBlockAssociation = ({ compare }) => ({
   type: "VpcIpv4CidrBlockAssociation",
   package: "ec2",
   client: "EC2",

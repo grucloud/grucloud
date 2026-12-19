@@ -1,9 +1,11 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign } = require("rubico");
-const { defaultsDeep, first, keys, when } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, first, keys, when } = rubicoX;
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const findId = () => pipe([get("filterName")]);
 
@@ -53,7 +55,7 @@ const SubscriptionFilterDependencies = {
 };
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchLogs.html
-exports.CloudWatchLogsSubscriptionFilter = ({ compare }) => ({
+export const CloudWatchLogsSubscriptionFilter = ({ compare }) => ({
   type: "SubscriptionFilter",
   package: "cloudwatch-logs",
   client: "CloudWatchLogs",

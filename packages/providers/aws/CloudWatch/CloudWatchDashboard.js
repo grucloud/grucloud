@@ -1,6 +1,8 @@
-const assert = require("assert");
-const { pipe, tap, get, omit, assign, pick } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, omit, assign, pick } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
 const decorate = ({ endpoint }) =>
   pipe([assign({ DashboardBody: pipe([get("DashboardBody"), JSON.parse]) })]);
@@ -10,7 +12,7 @@ const stringifyDashboardBody = assign({
 });
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatch.html
-exports.CloudWatchDashboard = ({}) => ({
+export const CloudWatchDashboard = ({}) => ({
   type: "Dashboard",
   package: "cloudwatch",
   client: "CloudWatch",

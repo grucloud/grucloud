@@ -1,10 +1,11 @@
-const { pipe, assign, map, pick } = require("rubico");
-const { isOurMinion } = require("../AwsCommon");
-const { AwsDomain } = require("./AwsDomain");
+import rubico from "rubico";
+const { pipe, assign, map, pick } = rubico;
+import { isOurMinion } from "../AwsCommon.js";
+import { AwsDomain } from "./AwsDomain.js";
 
 const GROUP = "Route53Domains";
 
-module.exports = () =>
+export default () =>
   map(assign({ group: () => GROUP }))([
     {
       type: "Domain",

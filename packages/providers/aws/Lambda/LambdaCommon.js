@@ -1,14 +1,16 @@
-const assert = require("assert");
-const { pipe, tap, eq, get, tryCatch, not } = require("rubico");
-const { callProp } = require("rubico/x");
-const fs = require("fs").promises;
-const AdmZip = require("adm-zip");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, eq, get, tryCatch, not } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { callProp } = rubicoX;
+import fs from "node:fs/promises";
+import AdmZip from "adm-zip";
 
-const crypto = require("crypto");
-const { createTagger } = require("../AwsTagger");
-const AxiosMaker = require("@grucloud/core/AxiosMaker");
+import crypto from "node:crypto";
+import { createTagger } from "../AwsTagger.js";
+import AxiosMaker from "@grucloud/core/AxiosMaker.js";
 
-exports.fetchZip = () => (Location) =>
+export const fetchZip = () => (Location) =>
   pipe([
     tap(() => {
       assert(Location);
@@ -28,7 +30,7 @@ const fileExist = (path) =>
     })
   )();
 
-exports.createZipBuffer = ({ localPath }) =>
+export const createZipBuffer = ({ localPath }) =>
   pipe([
     tap(() => {
       assert(localPath);
@@ -42,7 +44,7 @@ exports.createZipBuffer = ({ localPath }) =>
     },
   ])();
 
-exports.computeHash256 = (ZipFile) =>
+export const computeHash256 = (ZipFile) =>
   pipe([
     tap(() => {
       assert(ZipFile);
@@ -50,7 +52,7 @@ exports.computeHash256 = (ZipFile) =>
     () => crypto.createHash("sha256").update(ZipFile).digest("base64"),
   ])();
 
-exports.Tagger = createTagger({
+export const Tagger = createTagger({
   methodTagResource: "tagResource",
   methodUnTagResource: "untagResource",
   ResourceArn: "Resource",
@@ -59,7 +61,7 @@ exports.Tagger = createTagger({
 });
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lambda.html#tagResource-property
-exports.tagResource =
+export const tagResource =
   ({ lambda }) =>
   ({ id, live }) =>
     pipe([
@@ -71,7 +73,7 @@ exports.tagResource =
     ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lambda.html#untagResource-property
-exports.untagResource =
+export const untagResource =
   ({ lambda }) =>
   ({ id }) =>
     pipe([(TagKeys) => ({ Resource: id, TagKeys }), lambda().untagResource]);

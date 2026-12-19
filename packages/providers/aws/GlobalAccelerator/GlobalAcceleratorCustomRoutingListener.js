@@ -1,9 +1,11 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
 
 const pickId = pipe([
   pick(["ListenerArn"]),
@@ -12,7 +14,7 @@ const pickId = pipe([
   }),
 ]);
 
-exports.GlobalAcceleratorCustomRoutingListener = () => ({
+export const GlobalAcceleratorCustomRoutingListener = () => ({
   type: "CustomRoutingListener",
   package: "global-accelerator",
   client: "GlobalAccelerator",

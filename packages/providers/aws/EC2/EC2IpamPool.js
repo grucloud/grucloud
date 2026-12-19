@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, omit, assign, map, not } = require("rubico");
-const { defaultsDeep, find, when, isEmpty } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, omit, assign, map, not } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, find, when, isEmpty } = rubicoX;
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { buildTags, findNameInTags, replaceRegion } = require("../AwsCommon");
-const { tagResource, untagResource, assignIpamRegion } = require("./EC2Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { buildTags, findNameInTags, replaceRegion } from "../AwsCommon.js";
+import { tagResource, untagResource, assignIpamRegion } from "./EC2Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const assignLocale = ({ providerConfig }) =>
   when(
@@ -36,7 +38,7 @@ const findName =
 const findId = () => pipe([get("IpamPoolId")]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-exports.EC2IpamPool = ({ compare }) => ({
+export const EC2IpamPool = ({ compare }) => ({
   type: "IpamPool",
   package: "ec2",
   client: "EC2",

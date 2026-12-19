@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, filter, not, or, map } = require("rubico");
-const { defaultsDeep, isEmpty, first } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { retryCall } = require("@grucloud/core/Retry");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, filter, not, or, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, isEmpty, first } = rubicoX;
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { retryCall } from "@grucloud/core/Retry.js";
 
-const { buildTags, findNameInTagsOrId } = require("../AwsCommon");
-const { tagResource, untagResource } = require("./EC2Common");
+import { buildTags, findNameInTagsOrId } from "../AwsCommon.js";
+import { tagResource, untagResource } from "./EC2Common.js";
 
 const isInstanceDown = pipe([eq(get("State"), "deleted")]);
 
@@ -58,7 +60,7 @@ const findId = () =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-exports.EC2TransitGateway = ({ compare }) => ({
+export const EC2TransitGateway = ({ compare }) => ({
   type: "TransitGateway",
   package: "ec2",
   client: "EC2",

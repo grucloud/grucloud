@@ -1,4 +1,5 @@
-const assert = require("assert");
+import assert from "node:assert";
+import rubico from "rubico";
 const {
   get,
   switchCase,
@@ -14,7 +15,8 @@ const {
   assign,
   fork,
   and,
-} = require("rubico");
+} = rubico;
+import rubicoX from "rubico/x/index.js";
 const {
   callProp,
   defaultsDeep,
@@ -26,34 +28,35 @@ const {
   unless,
   isEmpty,
   find,
-} = require("rubico/x");
+} = rubicoX;
 
-const logger = require("@grucloud/core/logger")({ prefix: "EC2Subnet" });
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "EC2Subnet" });
 
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { tos } = require("@grucloud/core/tos");
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { tos } from "@grucloud/core/tos.js";
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const {
+import { getByNameCore } from "@grucloud/core/Common.js";
+import {
   cidrSubnetV6,
   cidrSubnetV4,
   cidrsToNewBits,
   cidrsToNetworkNumber,
-} = require("@grucloud/core/ipUtils");
+} from "@grucloud/core/ipUtils.js";
 
-const {
+import {
   findNameInTagsOrId,
   buildTags,
   destroyNetworkInterfaces,
   arnFromId,
-} = require("../AwsCommon");
+} from "../AwsCommon.js";
 
-const {
+import {
   tagResource,
   untagResource,
   getResourceNameFromTag,
   buildAvailabilityZone,
-} = require("./EC2Common");
+} from "./EC2Common.js";
 
 const SubnetAttributes = [
   "MapPublicIpOnLaunch",
@@ -116,8 +119,7 @@ const omitAssignIpv6AddressOnCreationIfIpv6Native = when(
   omit(["AssignIpv6AddressOnCreation"])
 );
 
-exports.omitAssignIpv6AddressOnCreationIfIpv6Native =
-  omitAssignIpv6AddressOnCreationIfIpv6Native;
+export { omitAssignIpv6AddressOnCreationIfIpv6Native };
 
 const getFirstIpv6CidrBlock = pipe([
   get("Ipv6CidrBlockAssociationSet"),
@@ -211,7 +213,7 @@ const modifySubnetAttribute = ({ endpoint, SubnetId }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkSubnet.html
-exports.EC2Subnet = ({ compare }) => ({
+export const EC2Subnet = ({ compare }) => ({
   type: "Subnet",
   package: "ec2",
   client: "EC2",

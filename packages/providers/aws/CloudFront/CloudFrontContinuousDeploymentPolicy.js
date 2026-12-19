@@ -1,8 +1,10 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, map, eq, set } = require("rubico");
-const { defaultsDeep, first, find, size } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, map, eq, set } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, first, find, size } = rubicoX;
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const decorate = ({ endpoint, live }) =>
   pipe([
@@ -33,7 +35,7 @@ const findName = ({ lives, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFront.html
-exports.CloudFrontContinuousDeploymentPolicy = ({ compare }) => ({
+export const CloudFrontContinuousDeploymentPolicy = ({ compare }) => ({
   type: "ContinuousDeploymentPolicy",
   package: "cloudfront",
   client: "CloudFront",

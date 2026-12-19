@@ -1,1 +1,1 @@
-module.exports = require("./WorkSpacesSpec");
+export { default } from "./WorkSpacesSpec.js";

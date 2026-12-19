@@ -1,9 +1,11 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, pick, map } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, eq, pick, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { getByNameCore } = require("@grucloud/core/Common");
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
 
 const pickId = pipe([
   tap(({ VpcEndpointId }) => {
@@ -29,7 +31,7 @@ const managedByOtherAccount = ({ config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearch.html
-exports.OpenSearchVpcEndpoint = ({ compare }) => ({
+export const OpenSearchVpcEndpoint = ({ compare }) => ({
   type: "VpcEndpoint",
   package: "opensearch",
   client: "OpenSearch",

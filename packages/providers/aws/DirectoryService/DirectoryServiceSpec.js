@@ -1,32 +1,30 @@
-const assert = require("assert");
-const { map, pipe, tap } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { compareAws } = require("../AwsCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { map, pipe, tap } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
+import { compareAws } from "../AwsCommon.js";
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectoryService.html
 
-const {
-  DirectoryServiceConditionalForwarder,
-} = require("./DirectoryServiceConditionalForwarder");
-const { DirectoryServiceDirectory } = require("./DirectoryServiceDirectory");
+import { DirectoryServiceConditionalForwarder } from "./DirectoryServiceConditionalForwarder.js";
+import { DirectoryServiceDirectory } from "./DirectoryServiceDirectory.js";
 // const {
 //   DirectoryServiceLogSubscription,
 // } = require("./DirectoryServiceLogSubscription");
-const { DirectoryServiceRegion } = require("./DirectoryServiceRegion");
-const {
-  DirectoryServiceSharedDirectory,
-} = require("./DirectoryServiceSharedDirectory");
+import { DirectoryServiceRegion } from "./DirectoryServiceRegion.js";
+import { DirectoryServiceSharedDirectory } from "./DirectoryServiceSharedDirectory.js";
 //const { DirectoryServiceSharedDirectoryAccepter } = require("./DirectoryServiceSharedDirectoryAccepter");
 
-const { DirectoryServiceTrust } = require("./DirectoryServiceTrust");
+import { DirectoryServiceTrust } from "./DirectoryServiceTrust.js";
 
 const GROUP = "DirectoryService";
 
 const compare = compareAws({});
 
-module.exports = pipe([
+export default pipe([
   () => [
     DirectoryServiceConditionalForwarder({}),
     DirectoryServiceDirectory({ compare }),

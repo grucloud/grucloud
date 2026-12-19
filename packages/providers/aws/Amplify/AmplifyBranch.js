@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, eq } = require("rubico");
-const { defaultsDeep, append, when } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, assign, eq } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, append, when } = rubicoX;
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTagsObject } = require("@grucloud/core/Common");
-const { Tagger } = require("./AmplifyCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import { Tagger } from "./AmplifyCommon.js";
 
 const pickId = pipe([
   tap(({ appId, branchName }) => {
@@ -34,7 +36,7 @@ const decorate = ({ endpoint, live }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Amplify.html
-exports.AmplifyBranch = () => ({
+export const AmplifyBranch = () => ({
   type: "Branch",
   package: "amplify",
   client: "Amplify",

@@ -1,4 +1,5 @@
-const assert = require("assert");
+import assert from "node:assert";
+import rubico from "rubico";
 const {
   tap,
   pipe,
@@ -12,7 +13,8 @@ const {
   filter,
   omit,
   not,
-} = require("rubico");
+} = rubico;
+import rubicoX from "rubico/x/index.js";
 const {
   append,
   prepend,
@@ -25,46 +27,42 @@ const {
   defaultsDeep,
   first,
   pluck,
-} = require("rubico/x");
+} = rubicoX;
 
-const { omitIfEmpty, replaceWithName } = require("@grucloud/core/Common");
-const { hasDependency } = require("@grucloud/core/generatorUtils");
-const { createAwsService } = require("../AwsService");
+import { omitIfEmpty, replaceWithName } from "@grucloud/core/Common.js";
+import { hasDependency } from "@grucloud/core/generatorUtils.js";
+import { createAwsService } from "../AwsService.js";
 
-const {
+import {
   isOurMinion,
   compareAws,
   replaceAccountAndRegion,
   replaceRegion,
-} = require("../AwsCommon");
+} from "../AwsCommon.js";
 
-const { Route53CidrCollection } = require("./Route53CidrCollection");
+import { Route53CidrCollection } from "./Route53CidrCollection.js";
 
-const {
+import {
   Route53HostedZone,
   findDnsServers,
   findNsRecordByName,
-} = require("./Route53HostedZone");
+} from "./Route53HostedZone.js";
 
-const { Route53DelegationSet } = require("./Route53DelegationSet");
-const { Route53DNSSEC } = require("./Route53DNSSEC");
-const { Route53HealthCheck } = require("./Route53HealthCheck");
-const { Route53KeySigningKey } = require("./Route53KeySigningKey");
-const { Route53QueryLog } = require("./Route53QueryLog");
+import { Route53DelegationSet } from "./Route53DelegationSet.js";
+import { Route53DNSSEC } from "./Route53DNSSEC.js";
+import { Route53HealthCheck } from "./Route53HealthCheck.js";
+import { Route53KeySigningKey } from "./Route53KeySigningKey.js";
+import { Route53QueryLog } from "./Route53QueryLog.js";
 
-const {
+import {
   Route53Record,
   compareRoute53Record,
   Route53RecordDependencies,
-} = require("./Route53Record");
-const { Route53TrafficPolicy } = require("./Route53TrafficPolicy");
-const {
-  Route53TrafficPolicyInstance,
-} = require("./Route53TrafficPolicyInstance");
-const {
-  Route53VpcAssociationAuthorization,
-} = require("./Route53VpcAssociationAuthorization");
-const { Route53ZoneVpcAssociation } = require("./Route53ZoneVpcAssociation");
+} from "./Route53Record.js";
+import { Route53TrafficPolicy } from "./Route53TrafficPolicy.js";
+import { Route53TrafficPolicyInstance } from "./Route53TrafficPolicyInstance.js";
+import { Route53VpcAssociationAuthorization } from "./Route53VpcAssociationAuthorization.js";
+import { Route53ZoneVpcAssociation } from "./Route53ZoneVpcAssociation.js";
 
 const GROUP = "Route53";
 
@@ -143,7 +141,7 @@ const assignResourceRecords = ({ lives, providerConfig }) =>
     ),
   ]);
 
-module.exports = pipe([
+export default pipe([
   () => [
     createAwsService(Route53CidrCollection({ compare })),
     //createAwsService(Route53CidrLocation({ compare })),

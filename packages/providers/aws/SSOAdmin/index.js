@@ -1,1 +1,1 @@
-module.exports = require("./SSOAdminSpec");
+export { default } from "./SSOAdminSpec.js";

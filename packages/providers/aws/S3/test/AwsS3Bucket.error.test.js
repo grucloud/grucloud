@@ -1,8 +1,9 @@
-const assert = require("assert");
-const { AwsProvider } = require("../../AwsProvider");
-const { Cli } = require("@grucloud/core/cli/cliCommands");
+import assert from "node:assert";
+import { AwsProvider } from "../../AwsProvider.js";
+import { Cli } from "@grucloud/core/cli/cliCommands.js";
 
-const chance = require("chance")();
+import Chance from "chance";
+const chance = Chance();
 
 const types = ["Bucket"];
 const bucketPrefix = `grucloud-${chance.guid().slice(0, 8)}`;

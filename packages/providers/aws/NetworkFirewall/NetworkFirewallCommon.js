@@ -1,10 +1,12 @@
-const assert = require("assert");
-const { tap, pipe, eq, get, omit } = require("rubico");
-const { when } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { tap, pipe, eq, get, omit } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { when } = rubicoX;
 
-const { createTagger } = require("../AwsTagger");
+import { createTagger } from "../AwsTagger.js";
 
-exports.Tagger = createTagger({
+export const Tagger = createTagger({
   methodTagResource: "tagResource",
   methodUnTagResource: "untagResource",
   ResourceArn: "ResourceArn",
@@ -13,7 +15,7 @@ exports.Tagger = createTagger({
 });
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkFirewall.html#tagResource-property
-exports.tagResource =
+export const tagResource =
   ({ endpoint }) =>
   ({ id }) =>
     pipe([
@@ -25,7 +27,7 @@ exports.tagResource =
     ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkFirewall.html#untagResource-property
-exports.untagResource =
+export const untagResource =
   ({ endpoint }) =>
   ({ id }) =>
     pipe([
@@ -34,7 +36,7 @@ exports.untagResource =
     ]);
 
 // put it in decorate
-exports.omitEncryptionConfiguration = when(
+export const omitEncryptionConfiguration = when(
   eq(get("EncryptionConfiguration.Type"), "AWS_OWNED_KMS_KEY"),
   omit(["EncryptionConfiguration"])
 );

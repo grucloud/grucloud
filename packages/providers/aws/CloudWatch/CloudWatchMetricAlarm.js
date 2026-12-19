@@ -1,34 +1,18 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  or,
-  get,
-  omit,
-  filter,
-  eq,
-  assign,
-  switchCase,
-  map,
-} = require("rubico");
-const {
-  defaultsDeep,
-  pluck,
-  callProp,
-  find,
-  unless,
-  isEmpty,
-  values,
-  when,
-} = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, or, get, omit, filter, eq, assign, switchCase, map } =
+  rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, pluck, callProp, find, unless, isEmpty, values, when } =
+  rubicoX;
 
-const { buildTags, replaceAccountAndRegion } = require("../AwsCommon");
-const {
+import { buildTags, replaceAccountAndRegion } from "../AwsCommon.js";
+import {
   Tagger,
   assignTags,
   dependenciesSnsAlarms,
-} = require("./CloudWatchCommon");
-const { replaceWithName, omitIfEmpty } = require("@grucloud/core/Common");
+} from "./CloudWatchCommon.js";
+import { replaceWithName, omitIfEmpty } from "@grucloud/core/Common.js";
 
 const buildArn = () => pipe([get("AlarmArn")]);
 
@@ -131,7 +115,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatch.html
-exports.CloudWatchMetricAlarm = ({ spec, config }) => ({
+export const CloudWatchMetricAlarm = ({ spec, config }) => ({
   type: "MetricAlarm",
   package: "cloudwatch",
   client: "CloudWatch",

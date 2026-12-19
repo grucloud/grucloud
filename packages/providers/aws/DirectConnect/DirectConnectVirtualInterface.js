@@ -1,22 +1,14 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  pick,
-  assign,
-  eq,
-  switchCase,
-  omit,
-  not,
-} = require("rubico");
-const { defaultsDeep, identity, when } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, assign, eq, switchCase, omit, not } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, identity, when } = rubicoX;
 
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { getByNameCore, omitIfEmpty } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger } = require("./DirectConnectCommon");
+import { Tagger } from "./DirectConnectCommon.js";
 
 const isInstanceDown = pipe([eq(get("virtualInterfaceState"), "deleted")]);
 
@@ -56,7 +48,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectConnect.html
-exports.DirectConnectVirtualInterface = ({ compare }) => ({
+export const DirectConnectVirtualInterface = ({ compare }) => ({
   type: "VirtualInterface",
   package: "direct-connect",
   client: "DirectConnect",

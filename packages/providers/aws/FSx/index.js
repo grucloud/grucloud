@@ -1,1 +1,1 @@
-module.exports = require("./FSxSpec");
+export { default } from "./FSxSpec.js";

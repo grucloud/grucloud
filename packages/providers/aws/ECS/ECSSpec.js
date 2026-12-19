@@ -1,16 +1,18 @@
-const assert = require("assert");
-const { map, pipe, get, pick } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { compareAws } = require("../AwsCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { map, pipe, get, pick } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
+import { compareAws } from "../AwsCommon.js";
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
-const { ECSCluster } = require("./ECSCluster");
-const { ECSCapacityProvider } = require("./ECSCapacityProvider");
-const { ECSService } = require("./ECSService");
-const { ECSTaskSet } = require("./ECSTaskSet");
-const { ECSTaskDefinition } = require("./ECSTaskDefinition");
-const { ECSTask } = require("./ECSTask");
+import { ECSCluster } from "./ECSCluster.js";
+import { ECSCapacityProvider } from "./ECSCapacityProvider.js";
+import { ECSService } from "./ECSService.js";
+import { ECSTaskSet } from "./ECSTaskSet.js";
+import { ECSTaskDefinition } from "./ECSTaskDefinition.js";
+import { ECSTask } from "./ECSTask.js";
 
 //const { ECSContainerInstance } = require("./ECSContainerInstance");
 
@@ -19,7 +21,7 @@ const tagsKey = "tags";
 
 const compare = compareAws({ tagsKey, key: "key" });
 
-module.exports = pipe([
+export default pipe([
   () => [
     ECSCapacityProvider({ compare }),
     ECSCluster({ compare }),

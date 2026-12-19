@@ -1,12 +1,14 @@
-const assert = require("assert");
-const { pipe, get, tap, filter, eq } = require("rubico");
-const { find } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, get, tap, filter, eq } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { find } = rubicoX;
 
-const { createEndpoint } = require("../AwsCommon");
+import { createEndpoint } from "../AwsCommon.js";
 
-const { createTagger } = require("../AwsTagger");
+import { createTagger } from "../AwsTagger.js";
 
-exports.Tagger = createTagger({
+export const Tagger = createTagger({
   methodTagResource: "tagResource",
   methodUnTagResource: "untagResource",
   ResourceArn: "resourceArn",
@@ -14,9 +16,9 @@ exports.Tagger = createTagger({
   UnTagsKey: "tagKeys",
 });
 
-exports.ignoreErrorCodes = ["NotFoundException"];
+export const ignoreErrorCodes = ["NotFoundException"];
 
-exports.findDependenciesGraphqlId =
+export const findDependenciesGraphqlId =
   ({ lives, config }) =>
   (live) =>
     pipe([
@@ -32,7 +34,7 @@ exports.findDependenciesGraphqlId =
       get("id"),
     ])();
 
-exports.findDependenciesGraphqlApi = ({ live, lives, config }) => ({
+export const findDependenciesGraphqlApi = ({ live, lives, config }) => ({
   type: "GraphqlApi",
   group: "AppSync",
   ids: [
@@ -52,7 +54,7 @@ exports.findDependenciesGraphqlApi = ({ live, lives, config }) => ({
 });
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppSync.html#tagResource-property
-exports.tagResource =
+export const tagResource =
   ({ appSync, property }) =>
   ({ live }) =>
     pipe([
@@ -64,7 +66,7 @@ exports.tagResource =
     ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppSync.html#untagResource-property
-exports.untagResource =
+export const untagResource =
   ({ appSync, property }) =>
   ({ live }) =>
     pipe([

@@ -1,16 +1,18 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign, tryCatch, fork } = require("rubico");
-const { defaultsDeep, when, callProp } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, assign, tryCatch, fork } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, callProp } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTagsObject } = require("@grucloud/core/Common");
-const { updateResourceObject } = require("@grucloud/core/updateResourceObject");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import { updateResourceObject } from "@grucloud/core/updateResourceObject.js";
 
-const {
+import {
   assignPolicyAccountAndRegion,
   sortStatements,
-} = require("../IAM/IAMCommon");
+} from "../IAM/IAMCommon.js";
 
 const pickId = pipe([
   tap(({ vaultName, accountId }) => {
@@ -104,7 +106,7 @@ const deleteVaultNotifications = ({ endpoint }) =>
   pipe([endpoint().deleteVaultNotifications]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glacier.html
-exports.GlacierVault = () => ({
+export const GlacierVault = () => ({
   type: "Vault",
   package: "glacier",
   client: "Glacier",

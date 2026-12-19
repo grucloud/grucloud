@@ -1,10 +1,12 @@
-const assert = require("assert");
-const { pipe, tap, get, omit, pick, map } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { buildTagsObject } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, omit, pick, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { Tagger } = require("./Route53RecoveryReadinessCommon");
+import { Tagger } from "./Route53RecoveryReadinessCommon.js";
 
 const pickId = pipe([
   pick(["RecoveryGroupName"]),
@@ -22,7 +24,7 @@ const buildArn = () =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryReadiness.html
-exports.Route53RecoveryReadinessRecoveryGroup = ({ spec, config }) => ({
+export const Route53RecoveryReadinessRecoveryGroup = ({ spec, config }) => ({
   type: "RecoveryGroup",
   package: "route53-recovery-readiness",
   client: "Route53RecoveryReadiness",

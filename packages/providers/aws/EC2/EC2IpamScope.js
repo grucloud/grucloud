@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, switchCase, map, not } = require("rubico");
-const { defaultsDeep, find, append, prepend, isEmpty } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, switchCase, map, not } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, find, append, prepend, isEmpty } = rubicoX;
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { buildTags, findNameInTags } = require("../AwsCommon");
-const { tagResource, untagResource, assignIpamRegion } = require("./EC2Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { buildTags, findNameInTags } from "../AwsCommon.js";
+import { tagResource, untagResource, assignIpamRegion } from "./EC2Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const findName =
   ({ lives, config }) =>
@@ -29,7 +31,7 @@ const findId = () => pipe([get("IpamScopeId")]);
 const managedByOther = () => get("IsDefault");
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-exports.EC2IpamScope = ({ compare }) => ({
+export const EC2IpamScope = ({ compare }) => ({
   type: "IpamScope",
   package: "ec2",
   client: "EC2",

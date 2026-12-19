@@ -1,1 +1,1 @@
-module.exports = require("./KmsSpec");
+export { default } from "./KmsSpec.js";

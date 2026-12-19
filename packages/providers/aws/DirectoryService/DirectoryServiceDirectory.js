@@ -1,4 +1,5 @@
-const assert = require("assert");
+import assert from "node:assert";
+import rubico from "rubico";
 const {
   pipe,
   tap,
@@ -12,24 +13,18 @@ const {
   switchCase,
   or,
   not,
-} = require("rubico");
-const {
-  defaultsDeep,
-  first,
-  identity,
-  pluck,
-  isEmpty,
-  when,
-} = require("rubico/x");
+} = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, first, identity, pluck, isEmpty, when } = rubicoX;
 
-const { getByNameCore, omitIfEmpty } = require("@grucloud/core/Common");
-const { updateResourceArray } = require("@grucloud/core/updateResourceArray");
-const { updateResourceObject } = require("@grucloud/core/updateResourceObject");
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
+import { updateResourceArray } from "@grucloud/core/updateResourceArray.js";
+import { updateResourceObject } from "@grucloud/core/updateResourceObject.js";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags, replaceAccountAndRegion } = require("../AwsCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags, replaceAccountAndRegion } from "../AwsCommon.js";
 
-const { Tagger } = require("./DirectoryServiceCommon");
+import { Tagger } from "./DirectoryServiceCommon.js";
 
 // const managedByOther = ({ config }) =>
 //   pipe([
@@ -128,7 +123,7 @@ const disableRadius = ({ endpoint, live }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectoryService.html
-exports.DirectoryServiceDirectory = ({ compare }) => ({
+export const DirectoryServiceDirectory = ({ compare }) => ({
   type: "Directory",
   package: "directory-service",
   client: "DirectoryService",

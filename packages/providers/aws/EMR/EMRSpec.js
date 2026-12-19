@@ -1,22 +1,22 @@
-const assert = require("assert");
-const { tap, pipe, map } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { createAwsService } = require("../AwsService");
+import assert from "node:assert";
+import rubico from "rubico";
+const { tap, pipe, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
+import { createAwsService } from "../AwsService.js";
 
-const { compareAws } = require("../AwsCommon");
+import { compareAws } from "../AwsCommon.js";
 
-const {
-  EMRBlockPublicAccessConfiguration,
-} = require("./EMRBlockPublicAccessConfiguration");
-const { EMRCluster } = require("./EMRCluster");
-const { EMRStudio } = require("./EMRStudio");
-const { EMRStudioSessionMapping } = require("./EMRStudioSessionMapping");
+import { EMRBlockPublicAccessConfiguration } from "./EMRBlockPublicAccessConfiguration.js";
+import { EMRCluster } from "./EMRCluster.js";
+import { EMRStudio } from "./EMRStudio.js";
+import { EMRStudioSessionMapping } from "./EMRStudioSessionMapping.js";
 
 const GROUP = "EMR";
 const tagsKey = "Tags";
 const compare = compareAws({ tagsKey, key: "Key" });
 
-module.exports = pipe([
+export default pipe([
   () => [
     //
     EMRBlockPublicAccessConfiguration({}),

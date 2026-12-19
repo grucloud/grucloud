@@ -1,9 +1,10 @@
-const assert = require("assert");
-const { pipe, tap, get } = require("rubico");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get } = rubico;
 
-const { createTagger } = require("../AwsTagger");
+import { createTagger } from "../AwsTagger.js";
 
-exports.Tagger = createTagger({
+export const Tagger = createTagger({
   methodTagResource: "tagResource",
   methodUnTagResource: "untagResource",
   ResourceArn: "SecretId",
@@ -12,13 +13,13 @@ exports.Tagger = createTagger({
 });
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecretsManager.html#tagResource-property
-exports.tagResource =
+export const tagResource =
   ({ endpoint }) =>
   ({ live, id }) =>
     pipe([(Tags) => ({ SecretId: id, Tags }), endpoint().tagResource]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecretsManager.html#untagResource-property
-exports.untagResource =
+export const untagResource =
   ({ endpoint }) =>
   ({ live, id }) =>
     pipe([(TagKeys) => ({ SecretId: id, TagKeys }), endpoint().untagResource]);

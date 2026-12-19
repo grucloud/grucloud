@@ -1,16 +1,18 @@
-const assert = require("assert");
-const { pipe, tap, get, pick } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { AwsClient } = require("../AwsClient");
-const { createRoute53Domains } = require("./Route53DomainCommon");
+import { AwsClient } from "../AwsClient.js";
+import { createRoute53Domains } from "./Route53DomainCommon.js";
 
 const findName = () => get("DomainName");
 const findId = findName;
 const pickId = pick(["DomainName"]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html
-exports.AwsDomain = ({ spec, config }) => {
+export const AwsDomain = ({ spec, config }) => {
   const route53Domains = createRoute53Domains()(config);
   const client = AwsClient({ spec, config })(route53Domains);
 

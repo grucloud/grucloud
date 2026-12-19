@@ -1,7 +1,9 @@
-const assert = require("assert");
-const { pipe, tap, eq, get } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, eq, get } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
+import { getByNameCore } from "@grucloud/core/Common.js";
 
 const pickId = pipe([
   tap((params) => {
@@ -12,7 +14,7 @@ const pickId = pipe([
 const cannotBeDeleted = () =>
   pipe([eq(get("isCrossAccountBackupEnabled"), "false")]);
 
-exports.BackupGlobalSettings = ({ spec, config }) => ({
+export const BackupGlobalSettings = ({ spec, config }) => ({
   type: "GlobalSettings",
   package: "backup",
   client: "Backup",

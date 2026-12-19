@@ -1,27 +1,20 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  pick,
-  map,
-  assign,
-  omit,
-  switchCase,
-} = require("rubico");
-const { defaultsDeep, isEmpty, callProp } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, map, assign, omit, switchCase } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, isEmpty, callProp } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { omitIfEmpty } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const {
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { omitIfEmpty } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import {
   imageDescriptionFromId,
   fetchImageIdFromDescription,
-} = require("../EC2/EC2Common");
+} from "../EC2/EC2Common.js";
 
-const { tagResource, untagResource, compare } = require("./AutoScalingCommon");
+import { tagResource, untagResource, compare } from "./AutoScalingCommon.js";
 
-const { DecodeUserData } = require("../AwsCommon");
+import { DecodeUserData } from "../AwsCommon.js";
 
 const ignoreErrorMessages = ["Launch configuration name not found"];
 const ResourceType = "launch-configuration";
@@ -60,7 +53,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AutoScaling.html
-exports.AutoScalingLaunchConfiguration = ({}) => ({
+export const AutoScalingLaunchConfiguration = ({}) => ({
   type: "LaunchConfiguration",
   package: "auto-scaling",
   client: "AutoScaling",

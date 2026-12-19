@@ -1,13 +1,15 @@
-const assert = require("assert");
-const { pipe, tap, get, assign, pick, eq, omit } = require("rubico");
-const { defaultsDeep, when } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, assign, pick, eq, omit } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when } = rubicoX;
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { replaceAccountAndRegion } = require("../AwsCommon");
+import { replaceAccountAndRegion } from "../AwsCommon.js";
 
-const { buildTags, findNameInTagsOrId } = require("../AwsCommon");
-const { Tagger } = require("./EFSCommon");
+import { buildTags, findNameInTagsOrId } from "../AwsCommon.js";
+import { Tagger } from "./EFSCommon.js";
 
 const pickId = pipe([pick(["FileSystemId"])]);
 
@@ -20,7 +22,7 @@ const buildArn = () =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EFS.html
-exports.EFSFileSystem = ({ compare }) => ({
+export const EFSFileSystem = ({ compare }) => ({
   type: "FileSystem",
   package: "efs",
   client: "EFS",

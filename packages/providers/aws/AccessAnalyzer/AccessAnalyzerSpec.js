@@ -1,18 +1,20 @@
-const assert = require("assert");
-const { tap, pipe, map, get } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { tap, pipe, map, get } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { createAwsService } = require("../AwsService");
-const { compareAws } = require("../AwsCommon");
+import { createAwsService } from "../AwsService.js";
+import { compareAws } from "../AwsCommon.js";
 
 const GROUP = "AccessAnalyzer";
 const tagsKey = "tags";
 const compare = compareAws({ tagsKey, key: "key" });
 
-const { AccessAnalyzerAnalyzer } = require("./AccessAnalyzerAnalyzer");
-const { AccessAnalyzerArchiveRule } = require("./AccessAnalyzerArchiveRule");
+import { AccessAnalyzerAnalyzer } from "./AccessAnalyzerAnalyzer.js";
+import { AccessAnalyzerArchiveRule } from "./AccessAnalyzerArchiveRule.js";
 
-module.exports = pipe([
+export default pipe([
   () => [
     //
     AccessAnalyzerAnalyzer({}),

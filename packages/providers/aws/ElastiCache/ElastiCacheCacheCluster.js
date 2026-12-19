@@ -1,17 +1,19 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, pick, assign, map, omit } = require("rubico");
-const { defaultsDeep, when, pluck } = require("rubico/x");
-const { getByNameCore, omitIfEmpty } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, eq, pick, assign, map, omit } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, pluck } = rubicoX;
+import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { buildTags } = require("../AwsCommon");
+import { buildTags } from "../AwsCommon.js";
 
-const {
+import {
   Tagger,
   assignTags,
   cloudWatchLogGroupsDeps,
   firehoseDeliveryStreamsDeps,
-} = require("./ElastiCacheCommon");
+} from "./ElastiCacheCommon.js";
 
 const pickId = pipe([pick(["CacheClusterId"])]);
 const buildArn = () => pipe([get("ARN")]);
@@ -24,7 +26,7 @@ const decorate = ({ endpoint }) =>
 
 const managedByOther = () => pipe([get("ReplicationGroupId")]);
 
-exports.ElastiCacheCacheCluster = () => ({
+export const ElastiCacheCacheCluster = () => ({
   type: "CacheCluster",
   package: "elasticache",
   client: "ElastiCache",

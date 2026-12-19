@@ -3,6 +3,7 @@
   "version": "13.2.5",
   "description": "The GruCloud AWS provider",
   "main": "AwsProvider.js",
+  "type": "module",
   "homepage": "https://github.com/grucloud/grucloud/tree/main/packages/providers/aws",
   "scripts": {
     "update-deps": "node scripts/AwsUpdateDeps.mjs",

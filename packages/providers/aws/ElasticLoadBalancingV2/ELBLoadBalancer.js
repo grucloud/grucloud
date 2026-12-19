@@ -1,21 +1,16 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, assign, map, or } = require("rubico");
-const {
-  defaultsDeep,
-  first,
-  isEmpty,
-  unless,
-  pluck,
-  callProp,
-  when,
-} = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, assign, map, or } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, first, isEmpty, unless, pluck, callProp, when } = rubicoX;
 
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags, hasKeyInTags } = require("../AwsCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags, hasKeyInTags } from "../AwsCommon.js";
 
-const { tagResource, untagResource } = require("./ELBCommon");
+import { tagResource, untagResource } from "./ELBCommon.js";
 
-const logger = require("@grucloud/core/logger")({
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({
   prefix: "LoadBalancer",
 });
 
@@ -73,7 +68,7 @@ const ignoreErrorCodes = [
 // });
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ELBv2.html
-exports.ElasticLoadBalancingV2LoadBalancer = () => ({
+export const ElasticLoadBalancingV2LoadBalancer = () => ({
   type: "LoadBalancer",
   package: "elastic-load-balancing-v2",
   client: "ElasticLoadBalancingV2",

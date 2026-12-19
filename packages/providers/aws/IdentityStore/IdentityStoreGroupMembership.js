@@ -1,9 +1,11 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, fork } = require("rubico");
-const { defaultsDeep, identity } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, fork } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, identity } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const pickId = pipe([
   tap(({ MembershipId, IdentityStoreId }) => {
@@ -21,7 +23,7 @@ const decorate = ({ endpoint }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IdentityStore.html
-exports.IdentityStoreGroupMembership = ({ compare }) => ({
+export const IdentityStoreGroupMembership = ({ compare }) => ({
   type: "GroupMembership",
   package: "identitystore",
   client: "Identitystore",

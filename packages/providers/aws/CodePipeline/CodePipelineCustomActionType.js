@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, assign, and } = require("rubico");
-const { defaultsDeep, find, isEmpty, unless } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, assign, and } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, find, isEmpty, unless } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./CodePipelineCommon");
+import { Tagger, assignTags } from "./CodePipelineCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -67,7 +69,7 @@ const findName =
     ])();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodePipeline.html
-exports.CodePipelineCustomActionType = () => ({
+export const CodePipelineCustomActionType = () => ({
   type: "CustomActionType",
   package: "codepipeline",
   client: "CodePipeline",

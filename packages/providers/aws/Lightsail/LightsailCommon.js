@@ -1,10 +1,11 @@
-const assert = require("assert");
-const { pipe, tap, assign, get } = require("rubico");
-const { replaceAccountAndRegion } = require("../AwsCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, assign, get } = rubico;
+import { replaceAccountAndRegion } from "../AwsCommon.js";
 
-const { createTagger } = require("../AwsTagger");
+import { createTagger } from "../AwsTagger.js";
 
-exports.Tagger = createTagger({
+export const Tagger = createTagger({
   methodTagResource: "tagResource",
   methodUnTagResource: "untagResource",
   ResourceArn: "resourceName",
@@ -12,7 +13,7 @@ exports.Tagger = createTagger({
   UnTagsKey: "tagKeys",
 });
 
-exports.filterLiveDefault = ({ lives, providerConfig }) =>
+export const filterLiveDefault = ({ lives, providerConfig }) =>
   pipe([
     assign({
       availabilityZone: pipe([

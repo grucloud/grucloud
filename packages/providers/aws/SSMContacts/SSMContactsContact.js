@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, assign } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { buildTags } = require("../AwsCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { buildTags } from "../AwsCommon.js";
 
-const { Tagger, assignTags } = require("./SSMContactsCommon");
+import { Tagger, assignTags } from "./SSMContactsCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -44,7 +46,7 @@ const decorate = ({ endpoint, config }) =>
 const filterPayload = pipe([assign({ Plan: () => ({}) })]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSMContacts.html
-exports.SSMContactsContact = () => ({
+export const SSMContactsContact = () => ({
   type: "Contact",
   package: "ssm-contacts",
   client: "SSMContacts",

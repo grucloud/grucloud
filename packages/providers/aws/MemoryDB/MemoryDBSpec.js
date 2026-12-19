@@ -1,21 +1,23 @@
-const assert = require("assert");
-const { tap, pipe, map } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { tap, pipe, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { compareAws } = require("../AwsCommon");
+import { compareAws } from "../AwsCommon.js";
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 const GROUP = "MemoryDB";
 const tagsKey = "Tags";
 const compare = compareAws({ tagsKey, key: "Key" });
 
-const { MemoryDBACL } = require("./MemoryDBACL");
-const { MemoryDBCluster } = require("./MemoryDBCluster");
-const { MemoryDBParameterGroup } = require("./MemoryDBParameterGroup");
-const { MemoryDBSubnetGroup } = require("./MemoryDBSubnetGroup");
-const { MemoryDBUser } = require("./MemoryDBUser");
+import { MemoryDBACL } from "./MemoryDBACL.js";
+import { MemoryDBCluster } from "./MemoryDBCluster.js";
+import { MemoryDBParameterGroup } from "./MemoryDBParameterGroup.js";
+import { MemoryDBSubnetGroup } from "./MemoryDBSubnetGroup.js";
+import { MemoryDBUser } from "./MemoryDBUser.js";
 
-module.exports = pipe([
+export default pipe([
   () => [
     MemoryDBACL({ compare }),
     MemoryDBCluster({ compare }),

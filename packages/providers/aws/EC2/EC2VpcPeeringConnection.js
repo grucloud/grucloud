@@ -1,30 +1,17 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  pick,
-  eq,
-  fork,
-  or,
-  not,
-  filter,
-  and,
-  assign,
-} = require("rubico");
-const { isEmpty, includes, when, isObject } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const logger = require("@grucloud/core/logger")({
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, fork, or, not, filter, and, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { isEmpty, includes, when, isObject } = rubicoX;
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({
   prefix: "VpcPeeringConnection",
 });
 
-const { buildTags } = require("../AwsCommon");
-const {
-  tagResource,
-  untagResource,
-  replacePeeringInfo,
-} = require("./EC2Common");
+import { buildTags } from "../AwsCommon.js";
+import { tagResource, untagResource, replacePeeringInfo } from "./EC2Common.js";
 
 const isInstanceDown = pipe([
   tap(({ Status }) => {
@@ -94,7 +81,7 @@ const findName =
     ])();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-exports.EC2VpcPeeringConnection = ({ compare }) => ({
+export const EC2VpcPeeringConnection = ({ compare }) => ({
   type: "VpcPeeringConnection",
   package: "ec2",
   client: "EC2",

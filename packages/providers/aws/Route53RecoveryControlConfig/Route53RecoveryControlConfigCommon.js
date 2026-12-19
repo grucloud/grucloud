@@ -1,9 +1,10 @@
-const assert = require("assert");
-const { pipe, tap, get, assign } = require("rubico");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, assign } = rubico;
 
-const { createTagger } = require("../AwsTagger");
+import { createTagger } from "../AwsTagger.js";
 
-exports.Tagger = createTagger({
+export const Tagger = createTagger({
   methodTagResource: "tagResource",
   methodUnTagResource: "untagResource",
   ResourceArn: "ResourceArn",
@@ -12,7 +13,7 @@ exports.Tagger = createTagger({
 });
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryControlConfig.html#tagResource-property
-exports.tagResource =
+export const tagResource =
   ({ findId }) =>
   ({ endpoint }) =>
   ({ live }) =>
@@ -25,7 +26,7 @@ exports.tagResource =
     ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryControlConfig.html#untagResource-property
-exports.untagResource =
+export const untagResource =
   ({ findId }) =>
   ({ endpoint }) =>
   ({ live }) =>
@@ -37,7 +38,7 @@ exports.untagResource =
       endpoint().untagResource,
     ]);
 
-exports.assignTags = ({ findId, endpoint }) =>
+export const assignTags = ({ findId, endpoint }) =>
   pipe([
     assign({
       Tags: pipe([

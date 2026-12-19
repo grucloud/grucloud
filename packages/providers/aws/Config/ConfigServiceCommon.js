@@ -1,14 +1,16 @@
-const assert = require("assert");
+import assert from "node:assert";
 
-const { pipe, tap, get, fork, assign, tryCatch } = require("rubico");
-const { defaultsDeep, when, first, isIn } = require("rubico/x");
-const Json2yaml = require("@grucloud/core/cli/json2yaml");
+import rubico from "rubico";
+const { pipe, tap, get, fork, assign, tryCatch } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, first, isIn } = rubicoX;
+import * as Json2yaml from "@grucloud/core/cli/json2yaml.js";
 
-const { deepMap } = require("@grucloud/core/utils/deepMap");
+import { deepMap } from "@grucloud/core/utils/deepMap.js";
 
-const { createTagger } = require("../AwsTagger");
+import { createTagger } from "../AwsTagger.js";
 
-exports.Tagger = createTagger({
+export const Tagger = createTagger({
   methodTagResource: "tagResource",
   methodUnTagResource: "untagResource",
   ResourceArn: "ResourceArn",
@@ -17,7 +19,7 @@ exports.Tagger = createTagger({
 });
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppConfig.html#listTagsForResource-property
-exports.assignTags = ({ buildArn, endpoint }) =>
+export const assignTags = ({ buildArn, endpoint }) =>
   pipe([
     assign({
       Tags: tryCatch(
@@ -31,7 +33,7 @@ exports.assignTags = ({ buildArn, endpoint }) =>
       ),
     }),
   ]);
-exports.conformancePackdependencies = {
+export const conformancePackdependencies = {
   stack: {
     type: "Stack",
     group: "CloudFormation",
@@ -50,7 +52,7 @@ exports.conformancePackdependencies = {
   },
 };
 
-exports.conformanceDecorate =
+export const conformanceDecorate =
   ({ describeConformancePackStatus, ConformancePackStatusDetails }) =>
   ({ endpoint, parent, lives, config }) =>
   (live) =>
@@ -114,7 +116,7 @@ const filterPayload = pipe([
   }),
 ]);
 
-exports.conformanceCreate = ({ putConformancePack }) => ({
+export const conformanceCreate = ({ putConformancePack }) => ({
   filterPayload,
   method: putConformancePack,
   pickCreated: ({ payload }) => pipe([() => payload]),

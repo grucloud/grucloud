@@ -1,23 +1,23 @@
-const assert = require("assert");
-const { tap, pipe, map } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { tap, pipe, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const { compareAws } = require("../AwsCommon");
+import { compareAws } from "../AwsCommon.js";
 
 const GROUP = "SSOAdmin";
 
 const tagsKey = "Tags";
 const compare = compareAws({ tagsKey, key: "Key" });
 
-const { SSOAdminAccountAssignment } = require("./SSOAdminAccountAssignment");
-const { SSOAdminInstance } = require("./SSOAdminInstance");
-const {
-  SSOAdminInstanceAccessControlAttribute,
-} = require("./SSOAdminInstanceAccessControlAttribute");
-const { SSOAdminPermissionSet } = require("./SSOAdminPermissionSet");
-const { createAwsService } = require("../AwsService");
+import { SSOAdminAccountAssignment } from "./SSOAdminAccountAssignment.js";
+import { SSOAdminInstance } from "./SSOAdminInstance.js";
+import { SSOAdminInstanceAccessControlAttribute } from "./SSOAdminInstanceAccessControlAttribute.js";
+import { SSOAdminPermissionSet } from "./SSOAdminPermissionSet.js";
+import { createAwsService } from "../AwsService.js";
 
-module.exports = pipe([
+export default pipe([
   () => [
     SSOAdminAccountAssignment({}),
     SSOAdminInstance({}),

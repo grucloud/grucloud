@@ -1,33 +1,29 @@
-const assert = require("assert");
-const { map, pipe, tap } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { compareAws } = require("../AwsCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { map, pipe, tap } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
+import { compareAws } from "../AwsCommon.js";
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html
 
-const { GuardDutyDetector } = require("./GuardDutyDetector");
-const { GuardDutyFilter } = require("./GuardDutyFilter");
+import { GuardDutyDetector } from "./GuardDutyDetector.js";
+import { GuardDutyFilter } from "./GuardDutyFilter.js";
 //const { GuardDutyInviteAccepter } = require("./GuardDutyInviteAccepter");
-const { GuardDutyIPSet } = require("./GuardDutyIPSet");
-const { GuardDutyMember } = require("./GuardDutyMember");
-const {
-  GuardDutyOrganizationAdminAccount,
-} = require("./GuardDutyOrganizationAdminAccount");
-const {
-  GuardDutyOrganizationConfiguration,
-} = require("./GuardDutyOrganizationConfiguration");
-const {
-  GuardDutyPublishingDestination,
-} = require("./GuardDutyPublishingDestination");
-const { GuardDutyThreatIntelSet } = require("./GuardDutyThreatIntelSet");
+import { GuardDutyIPSet } from "./GuardDutyIPSet.js";
+import { GuardDutyMember } from "./GuardDutyMember.js";
+import { GuardDutyOrganizationAdminAccount } from "./GuardDutyOrganizationAdminAccount.js";
+import { GuardDutyOrganizationConfiguration } from "./GuardDutyOrganizationConfiguration.js";
+import { GuardDutyPublishingDestination } from "./GuardDutyPublishingDestination.js";
+import { GuardDutyThreatIntelSet } from "./GuardDutyThreatIntelSet.js";
 
 const GROUP = "GuardDuty";
 
 const compare = compareAws({});
 
-module.exports = pipe([
+export default pipe([
   () => [
     GuardDutyDetector({ compare }),
     GuardDutyFilter({ compare }),

@@ -1,1 +1,1 @@
-module.exports = require("./FisSpec");
+export { default } from "./FisSpec.js";

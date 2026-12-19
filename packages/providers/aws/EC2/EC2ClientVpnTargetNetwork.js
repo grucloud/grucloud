@@ -1,17 +1,20 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, pick, fork } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, eq, pick, fork } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const logger = require("@grucloud/core/logger")({
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({
   prefix: "ClientVpnEndpoint",
 });
 
 const findId = () => pipe([get("AssociationId")]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-exports.EC2ClientVpnTargetNetwork = ({ compare }) => ({
+export const EC2ClientVpnTargetNetwork = ({ compare }) => ({
   type: "ClientVpnTargetNetwork",
   package: "ec2",
   client: "EC2",

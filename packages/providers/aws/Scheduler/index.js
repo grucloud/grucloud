@@ -1,1 +1,1 @@
-module.exports = require("./SchedulerSpec");
+export { default } from "./SchedulerSpec.js";

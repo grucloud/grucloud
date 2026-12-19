@@ -1,6 +1,8 @@
-const assert = require("assert");
-const { pipe, tap, get, assign } = require("rubico");
-const { defaultsDeep, pluck } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, pluck } = rubicoX;
 
 const decorate = ({ endpoint }) =>
   pipe([
@@ -14,7 +16,7 @@ const decorate = ({ endpoint }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Organizations.html
-exports.OrganisationsOrganisation = ({}) => ({
+export const OrganisationsOrganisation = ({}) => ({
   type: "Organisation",
   package: "organizations",
   client: "Organizations",

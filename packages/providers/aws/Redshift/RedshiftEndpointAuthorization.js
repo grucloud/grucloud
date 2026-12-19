@@ -1,9 +1,11 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, fork, map, eq } = require("rubico");
-const { defaultsDeep, when, identity } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, fork, map, eq } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, identity } = rubicoX;
+import { getByNameCore } from "@grucloud/core/Common.js";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const pickId = pipe([
   tap(({ ClusterIdentifier, Account }) => {
@@ -26,7 +28,7 @@ const decorate = ({ endpoint }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Redshift.html
-exports.RedshiftEndpointAuthorization = () => ({
+export const RedshiftEndpointAuthorization = () => ({
   type: "EndpointAuthorization",
   package: "redshift",
   client: "Redshift",

@@ -1,7 +1,9 @@
-const assert = require("assert");
-const { pipe, tap, get, tryCatch, pick, map, filter, not } = require("rubico");
-const { isEmpty, defaultsDeep } = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, tryCatch, pick, map, filter, not } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { isEmpty, defaultsDeep } = rubicoX;
+import { getByNameCore } from "@grucloud/core/Common.js";
 
 // TODO all sub account has the same contact information, the admin account receive an exception when invoking getContactInformation/
 // // 'User: arn:aws:iam::12345677:root is not authorized to perform: account:GetContactInformation
@@ -21,7 +23,7 @@ const pickId = pipe([
 const cannotBeDeleted = () => () => true;
 const managedByOther = () => () => true;
 
-exports.AccountContactInformation = () => ({
+export const AccountContactInformation = () => ({
   type: "ContactInformation",
   package: "account",
   client: "Account",

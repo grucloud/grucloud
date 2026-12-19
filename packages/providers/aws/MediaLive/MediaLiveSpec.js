@@ -1,25 +1,25 @@
-const assert = require("assert");
-const { map, pipe, tap } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { compareAws } = require("../AwsCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { map, pipe, tap } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
+import { compareAws } from "../AwsCommon.js";
 
-const { createAwsService } = require("../AwsService");
+import { createAwsService } from "../AwsService.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaLive.html
 
-const { MediaLiveChannel } = require("./MediaLiveChannel");
-const { MediaLiveInput } = require("./MediaLiveInput");
-const {
-  MediaLiveInputSecurityGroup,
-} = require("./MediaLiveInputSecurityGroup");
-const { MediaLiveMultiplex } = require("./MediaLiveMultiplex");
-const { MediaLiveMultiplexProgram } = require("./MediaLiveMultiplexProgram");
+import { MediaLiveChannel } from "./MediaLiveChannel.js";
+import { MediaLiveInput } from "./MediaLiveInput.js";
+import { MediaLiveInputSecurityGroup } from "./MediaLiveInputSecurityGroup.js";
+import { MediaLiveMultiplex } from "./MediaLiveMultiplex.js";
+import { MediaLiveMultiplexProgram } from "./MediaLiveMultiplexProgram.js";
 
 const GROUP = "MediaLive";
 
 const compare = compareAws({});
 
-module.exports = pipe([
+export default pipe([
   () => [
     MediaLiveChannel({}),
     MediaLiveInput({}),

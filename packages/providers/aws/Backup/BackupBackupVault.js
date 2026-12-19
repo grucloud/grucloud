@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, map, pick, or } = require("rubico");
-const { defaultsDeep, when, identity, callProp } = require("rubico/x");
-const { buildTagsObject } = require("@grucloud/core/Common");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, eq, map, pick, or } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, identity, callProp } = rubicoX;
+import { buildTagsObject } from "@grucloud/core/Common.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { Tagger, assignTags, managedByEFS } = require("./BackupCommon");
+import { Tagger, assignTags, managedByEFS } from "./BackupCommon.js";
 
 const buildArn = () => get("BackupVaultArn");
 
@@ -20,7 +22,7 @@ const managedByOther = () =>
     managedByEFS,
   ]);
 
-exports.BackupBackupVault = ({ spec, config }) => ({
+export const BackupBackupVault = ({ spec, config }) => ({
   type: "BackupVault",
   package: "backup",
   client: "Backup",

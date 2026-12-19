@@ -1,15 +1,7 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  get,
-  switchCase,
-  map,
-  not,
-  eq,
-  omit,
-  assign,
-} = require("rubico");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, switchCase, map, not, eq, omit, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
 const {
   defaultsDeep,
   first,
@@ -20,19 +12,19 @@ const {
   values,
   keys,
   callProp,
-} = require("rubico/x");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
+} = rubicoX;
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const { replaceWithName } = require("@grucloud/core/Common");
+import { replaceWithName } from "@grucloud/core/Common.js";
 
-const {
+import {
   buildTags,
   findNameInTagsOrId,
   replaceAccountAndRegion,
-} = require("../AwsCommon");
+} from "../AwsCommon.js";
 
-const { tagResource, untagResource } = require("./EC2Common");
+import { tagResource, untagResource } from "./EC2Common.js";
 
 const FlowLogsDependencies = {
   vpc: {
@@ -100,7 +92,7 @@ const makeDependenciesFlow = pipe([
   ),
 ]);
 
-exports.FlowLogsDependencies = FlowLogsDependencies;
+export { FlowLogsDependencies };
 
 const findId = () => pipe([get("FlowLogId")]);
 
@@ -140,7 +132,7 @@ const findNameInDependencies =
     ])();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
-exports.EC2FlowLogs = ({ compare }) => ({
+export const EC2FlowLogs = ({ compare }) => ({
   type: "FlowLogs",
   package: "ec2",
   client: "EC2",

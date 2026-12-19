@@ -1,1 +1,1 @@
-module.exports = require("./ControlTowerSpec");
+export { default } from "./ControlTowerSpec.js";

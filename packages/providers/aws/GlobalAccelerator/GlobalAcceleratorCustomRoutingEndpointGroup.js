@@ -1,10 +1,12 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, map, assign, switchCase } = require("rubico");
-const { defaultsDeep, append, pluck, callProp, identity } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, map, assign, switchCase } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, append, pluck, callProp, identity } = rubicoX;
 
-const { replaceWithName } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { getByNameCore } = require("@grucloud/core/Common");
+import { replaceWithName } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
 
 const pickId = pipe([
   pick(["EndpointGroupArn"]),
@@ -24,7 +26,7 @@ const decorate = () =>
     }),
   ]);
 
-exports.GlobalAcceleratorCustomRoutingEndpointGroup = () => ({
+export const GlobalAcceleratorCustomRoutingEndpointGroup = () => ({
   type: "CustomRoutingEndpointGroup",
   package: "global-accelerator",
   client: "GlobalAccelerator",

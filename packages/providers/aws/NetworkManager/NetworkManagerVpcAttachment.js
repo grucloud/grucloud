@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { pipe, tap, get, pick, eq, fork, map, filter } = require("rubico");
-const { defaultsDeep, find, when, isObject, isIn } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, pick, eq, fork, map, filter } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, find, when, isObject, isIn } = rubicoX;
 
-const { getByNameCore } = require("@grucloud/core/Common");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { buildTags } = require("../AwsCommon");
-const { Tagger, assignArnAttachment } = require("./NetworkManagerCommon");
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { buildTags } from "../AwsCommon.js";
+import { Tagger, assignArnAttachment } from "./NetworkManagerCommon.js";
 
 const findId = () =>
   pipe([
@@ -39,7 +41,7 @@ const decorate = ({ endpoint, config }) =>
   ]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html
-exports.NetworkManagerVpcAttachment = () => ({
+export const NetworkManagerVpcAttachment = () => ({
   type: "VpcAttachment",
   package: "networkmanager",
   client: "NetworkManager",

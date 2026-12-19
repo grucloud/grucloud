@@ -1,15 +1,17 @@
-const assert = require("assert");
-const { pipe, tap, get, set, eq, pick, assign } = require("rubico");
-const { defaultsDeep, when, find } = require("rubico/x");
-const { omitIfEmpty } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, set, eq, pick, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, when, find } = rubicoX;
+import { omitIfEmpty } from "@grucloud/core/Common.js";
 
-const { replaceRegion } = require("../AwsCommon");
+import { replaceRegion } from "../AwsCommon.js";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { getByNameCore } = require("@grucloud/core/Common");
-const { Tagger, ignoreErrorCodes } = require("./AppSyncCommon");
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { getByNameCore } from "@grucloud/core/Common.js";
+import { Tagger, ignoreErrorCodes } from "./AppSyncCommon.js";
 
-const { findDependenciesGraphqlId } = require("./AppSyncCommon");
+import { findDependenciesGraphqlId } from "./AppSyncCommon.js";
 
 const buildArn = () =>
   pipe([
@@ -63,7 +65,7 @@ const decorate = ({ endpoint, config, live }) =>
     JSON.parse,
   ]);
 
-exports.AppSyncDataSource = ({ compare }) => ({
+export const AppSyncDataSource = ({ compare }) => ({
   type: "DataSource",
   package: "appsync",
   client: "AppSync",

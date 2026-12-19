@@ -1,1 +1,1 @@
-module.exports = require("./XRaySpec");
+export { default } from "./XRaySpec.js";

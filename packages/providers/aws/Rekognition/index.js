@@ -1,1 +1,1 @@
-module.exports = require("./RekognitionSpec");
+export { default } from "./RekognitionSpec.js";

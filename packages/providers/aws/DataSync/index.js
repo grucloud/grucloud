@@ -1,1 +1,1 @@
-module.exports = require("./DataSyncSpec");
+export { default } from "./DataSyncSpec.js";
