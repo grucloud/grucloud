@@ -1,8 +1,19 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, map, get, switchCase, eq } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { append, prepend, callProp, isEmpty, values, isObject, find } = rubicoX;
+import {
+  append,
+  callProp,
+  eq,
+  find,
+  get,
+  isEmpty,
+  isObject,
+  map,
+  pipe,
+  prepend,
+  switchCase,
+  tap,
+  values,
+} from "riocuru";
 import path from "node:path";
 import fse from "fs-extra";
 import prettier from "prettier";
@@ -12,27 +23,27 @@ import { createSpecsOveride, findByGroupAndType } from "../AzureSpec.js";
 const buildDocResourceFilename =
   ({ directoryDoc }) =>
   ({ group, type }) =>
-    pipe([
+    pipe(
       () => path.resolve(directoryDoc, group, `${type}.md`),
       tap((filename) => {
         //console.log(`Writing markdown: ${filename}`);
-      }),
-    ])();
+      })
+    )();
 
 const createHeader = ({ type }) =>
-  pipe([
+  pipe(
     () => `---
 id: ${type}
 title: ${type}
 ---
-`,
-  ])();
+`
+  )();
 
 const createSummary = ({ type, group }) =>
-  pipe([() => `Provides a **${type}** from the **${group}** group\n`])();
+  pipe(() => `Provides a **${type}** from the **${group}** group\n`)();
 
 const buildProperties = ({ example }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(example);
     }),
@@ -49,46 +60,45 @@ const buildProperties = ({ example }) =>
         }
       }
     },
-    switchCase([
+    switchCase(
       isEmpty,
       () => "",
-      pipe([JSON.stringify, prepend("properties: () => ("), append("),\n")]),
-    ]),
-  ])();
+      pipe(JSON.stringify, prepend("properties: () => ("), append("),\n"))
+    )
+  )();
 
 //TODO search for deps in example
 const buildDependencies = ({ example, dependencies }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(dependencies);
     }),
     () => dependencies,
     map.entries(([dependencyName, { type, group, list }]) => [
       dependencyName,
-      pipe([
+      pipe(
         tap(() => {
           assert(type);
           assert(group);
         }),
-        switchCase([
+        switchCase(
           () => list,
           () => `${dependencyName}: ["my${type}"]`,
-          () => `${dependencyName}: "my${type}"`,
-        ]),
-        ,
-      ])(),
+          () => `${dependencyName}: "my${type}"`
+        )
+      )(),
     ]),
     values,
     callProp("join", ","),
-    switchCase([
+    switchCase(
       isEmpty,
       () => "",
-      pipe([prepend("dependencies:({}) => ({"), append("})\n")]),
-    ]),
-  ])();
+      pipe(prepend("dependencies:({}) => ({"), append("})\n"))
+    )
+  )();
 
 const prettierMakeResource = ({ group, type, example, dependencies }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(true);
     }),
@@ -102,11 +112,11 @@ const prettierMakeResource = ({ group, type, example, dependencies }) =>
     tap((params) => {
       assert(true);
     }),
-    (content) => prettier.format(content, { parser: "babel" }),
-  ])();
+    (content) => prettier.format(content, { parser: "babel" })
+  )();
 
 const createExampleSection = ({ type, group, name, example, dependencies }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(name);
       assert(example);
@@ -119,11 +129,11 @@ ${prettierMakeResource({
   example,
   dependencies,
 })}
-\`\`\`\n`),
-  ])();
+\`\`\`\n`)
+  )();
 
 const createExamplesSection = ({ methods, type, group, dependencies }) =>
-  pipe([
+  pipe(
     () => methods,
     get("put"),
     get("x-ms-examples", {}),
@@ -136,11 +146,11 @@ const createExamplesSection = ({ methods, type, group, dependencies }) =>
     ]),
     values,
     callProp("join", "\n"),
-    prepend("## Examples\n"),
-  ])();
+    prepend("## Examples\n")
+  )();
 
 const createSchemaSection = ({ methods }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(methods);
     }),
@@ -156,32 +166,32 @@ const createSchemaSection = ({ methods }) =>
 ${content}
 \`\`\`
 `,
-    prepend("## Swagger Schema\n"),
-  ])();
+    prepend("## Swagger Schema\n")
+  )();
 
 const createDependenciesSection = ({ dependencies }) =>
-  pipe([
+  pipe(
     () => dependencies,
     map(({ group, type }) => `- [${type}](../${group}/${type}.md)`),
     values,
     callProp("join", "\n"),
     prepend("## Dependencies\n"),
-    append("\n"),
-  ])();
+    append("\n")
+  )();
 
 const createMisc = ({ dir, apiVersion }) =>
-  pipe([
+  pipe(
     () => "## Misc\n",
     append(`The resource version is \`${apiVersion}\`.\n\n`),
     append(
       `The Swagger schema used to generate this documentation can be found [here](https://github.com/Azure/azure-rest-api-specs/tree/main/specification/${dir}).\n`
-    ),
-  ])();
+    )
+  )();
 
 const createDocContent =
   () =>
   ({ type, group, apiVersion, methods, dependencies, dir }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(type);
         // TODO
@@ -196,13 +206,13 @@ const createDocContent =
       append(createMisc({ dir, apiVersion })),
       tap((params) => {
         assert(true);
-      }),
-    ])();
+      })
+    )();
 
 const writeDocResource =
   ({ directoryDoc }) =>
   (resource) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(resource);
         assert(directoryDoc);
@@ -214,16 +224,16 @@ const writeDocResource =
           buildDocResourceFilename({ directoryDoc })(resource),
           content
         )
-      ),
-    ])();
+      )
+    )();
 
 export const writeDoc = ({ directoryDoc }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(directoryDoc);
     }),
     map((specGen) =>
-      pipe([
+      pipe(
         () => ({}),
         createSpecsOveride,
         findByGroupAndType(specGen),
@@ -233,11 +243,11 @@ export const writeDoc = ({ directoryDoc }) =>
         (specOveride) => ({ ...specGen, ...specOveride }),
         tap((params) => {
           assert(true);
-        }),
-      ])()
+        })
+      )()
     ),
     tap((params) => {
       assert(true);
     }),
-    map(writeDocResource({ directoryDoc })),
-  ]);
+    map(writeDocResource({ directoryDoc }))
+  );

@@ -1,6 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get } = rubico;
+import { get, pipe, tap } from "riocuru";
 import path from "node:path";
 import { AzureProvider } from "../AzureProvider.js";
 import { Cli } from "@grucloud/core/cli/cliCommands.js";
@@ -33,14 +32,10 @@ describe("AzProvider", async function () {
       createStack: () => ({ provider }),
       config,
     });
-    pipe([
-      cli.info,
-      get("results[0]"),
-      (info) => {
-        assert(info.subscriptionId);
-        assert(info.tenantId);
-        assert(info.appId);
-      },
-    ])();
+    pipe(cli.info, get("results[0]"), (info) => {
+      assert(info.subscriptionId);
+      assert(info.tenantId);
+      assert(info.appId);
+    })();
   });
 });

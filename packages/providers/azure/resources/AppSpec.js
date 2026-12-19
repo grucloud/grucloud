@@ -1,37 +1,34 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, eq, get, tap, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, find } = rubicoX;
+import { defaultsDeep, eq, find, get, map, pipe, tap } from "riocuru";
 import { compare } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { findDependenciesResourceGroup, buildTags } from "../AzureCommon.js";
 
 export const fnSpecs = ({ config }) =>
-  pipe([
+  pipe(
     () => [
       {
         // https://docs.microsoft.com/en-us/rest/api/app/
         type: "ManagedEnvironment",
-        isInstanceDown: pipe([
+        isInstanceDown: pipe(
           tap((params) => {
             assert(true);
           }),
-          eq(get("properties.provisioningState"), "ScheduledForDelete"),
-        ]),
+          eq(get("properties.provisioningState"), "ScheduledForDelete")
+        ),
         findDependencies: ({ live, lives }) => [
           findDependenciesResourceGroup({ live, lives, config }),
           {
             type: "Workspace",
             group: "OperationalInsights",
             ids: [
-              pipe([
+              pipe(
                 () => live,
                 get(
                   "properties.appLogsConfiguration.logAnalyticsConfiguration.customerId"
                 ),
                 (customerId) =>
-                  pipe([
+                  pipe(
                     tap((params) => {
                       assert(customerId);
                     }),
@@ -41,14 +38,14 @@ export const fnSpecs = ({ config }) =>
                       group: "OperationalInsights",
                     }),
                     find(eq(get("live.properties.customerId"), customerId)),
-                    get("id"),
-                  ])(),
-              ])(),
+                    get("id")
+                  )()
+              )(),
             ],
           },
         ],
         configDefault: ({ properties, dependencies: { workspace } }) =>
-          pipe([
+          pipe(
             tap(() => {
               assert(workspace);
             }),
@@ -70,9 +67,9 @@ export const fnSpecs = ({ config }) =>
             }),
             tap((params) => {
               assert(true);
-            }),
-          ])(),
+            })
+          )(),
       },
     ],
-    map(defaultsDeep({ group: "App" })),
-  ])();
+    map(defaultsDeep({ group: "App" }))
+  )();

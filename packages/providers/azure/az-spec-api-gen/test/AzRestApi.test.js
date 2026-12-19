@@ -1,8 +1,7 @@
 import assert from "node:assert";
 import path from "node:path";
 
-import rubico from "rubico";
-const { pipe, tap, get, eq, tryCatch } = rubico;
+import { eq, get, pipe, tap, tryCatch } from "riocuru";
 
 import { SpecGroupDirs } from "../../AzureSpecDirs.js";
 
@@ -15,7 +14,7 @@ describe("AzureRestApi", function () {
   before(async function () {});
 
   it.skip("processSwagger compute", async function () {
-    await pipe([
+    await pipe(
       () => ({
         name: "compute.json",
       }),
@@ -31,12 +30,12 @@ describe("AzureRestApi", function () {
       }),
       tap((params) => {
         assert(true);
-      }),
-    ])();
+      })
+    )();
   });
 
   it.skip("processSwagger webapp", async function () {
-    await pipe([
+    await pipe(
       () => ({
         name: "WebApps.json",
       }),
@@ -52,13 +51,13 @@ describe("AzureRestApi", function () {
       }),
       tap((params) => {
         assert(true);
-      }),
-    ])();
+      })
+    )();
   });
   it.only("processSwaggerFiles", async function () {
-    await pipe([
+    await pipe(
       tryCatch(
-        pipe([
+        pipe(
           () => ({
             directorySpec: path.resolve(process.cwd(), specDir),
             directoryDoc: path.resolve(
@@ -73,8 +72,8 @@ describe("AzureRestApi", function () {
             ),
             filterDirs: SpecGroupDirs,
           }),
-          processSwaggerFiles,
-        ]),
+          processSwaggerFiles
+        ),
         (error) => {
           //assert(false, `error generating ${group}`);
           throw error;
@@ -82,7 +81,7 @@ describe("AzureRestApi", function () {
       ),
       tap((params) => {
         assert(true);
-      }),
-    ])();
+      })
+    )();
   });
 });

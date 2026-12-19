@@ -8,6 +8,12 @@ importers:
 
   .:
     devDependencies:
+      eslint-scope:
+        specifier: 7.2.2
+        version: 7.2.2
+      espree:
+        specifier: 9.6.1
+        version: 9.6.1
       jscpd:
         specifier: 3.5.4
         version: 3.5.4
@@ -12650,9 +12656,9 @@ importers:
       pluralize:
         specifier: 8.0.0
         version: 8.0.0
-      rubico:
-        specifier: 1.9.7
-        version: 1.9.7
+      riocuru:
+        specifier: 0.3.0
+        version: 0.3.0
     devDependencies:
       dotenv:
         specifier: 16.0.3

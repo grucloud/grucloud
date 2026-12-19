@@ -1,8 +1,7 @@
 import assert from "node:assert";
 import Axios from "axios";
 import Path from "node:path";
-import rubico from "rubico";
-const { pipe, tap, get, switchCase, or } = rubico;
+import { get, or, pipe, switchCase, tap } from "riocuru";
 import { getWebIdentityToken } from "@grucloud/core/getJwt.js";
 
 const AZ_AUTHORIZATION_URL = "https://login.microsoftonline.com/";
@@ -10,7 +9,7 @@ const AZ_AUTHORIZATION_URL = "https://login.microsoftonline.com/";
 const AzAuthorizeServicePrincipal =
   ({ resource = "https://management.azure.com/", scope }) =>
   ({ tenantId, appId, password }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(tenantId, "missing tenantId");
         assert(appId, "missing appId");
@@ -32,13 +31,13 @@ const AzAuthorizeServicePrincipal =
       get("data.access_token"),
       tap((bearerToken) => {
         assert(bearerToken);
-      }),
-    ])();
+      })
+    )();
 
 const AzAuthorizeFederated =
   ({ resource }) =>
   ({ tenantId, appId }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(tenantId, "missing tenantId");
         assert(appId, "missing appId");
@@ -65,13 +64,13 @@ const AzAuthorizeFederated =
       get("data.access_token"),
       tap((access_token) => {
         assert(access_token);
-      }),
-    ])();
+      })
+    )();
 
-export const AzAuthorize = pipe([
-  switchCase([
-    pipe([() => process.env.AZURE_USE_OAUTH]),
+export const AzAuthorize = pipe(
+  switchCase(
+    pipe(() => process.env.AZURE_USE_OAUTH),
     AzAuthorizeFederated,
-    AzAuthorizeServicePrincipal,
-  ]),
-]);
+    AzAuthorizeServicePrincipal
+  )
+);

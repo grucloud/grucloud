@@ -1,6 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, tryCatch } = rubico;
+import { get, pipe, tap, tryCatch } from "riocuru";
 
 import { pathCreate } from "../AzClient.js";
 

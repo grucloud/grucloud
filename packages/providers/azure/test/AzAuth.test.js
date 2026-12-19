@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, tryCatch } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { callProp } = rubicoX;
+import { callProp, get, pipe, tap, tryCatch } from "riocuru";
 
 import Axios from "axios";
 import { AzAuthorize } from "../AzAuthorize.js";
@@ -27,7 +24,7 @@ describe("AzAuth", function () {
   it(
     "get objectId",
     tryCatch(
-      pipe([
+      pipe(
         () => ({
           tenantId: AZURE_TENANT_ID,
           appId: AZURE_CLIENT_ID,
@@ -55,8 +52,8 @@ describe("AzAuth", function () {
         get("data.id"),
         tap((id) => {
           assert(id);
-        }),
-      ]),
+        })
+      ),
       (error) => {
         assert(false);
       }

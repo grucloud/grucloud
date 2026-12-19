@@ -1,23 +1,27 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const {
-  filter,
-  eq,
-  map,
-  pipe,
-  get,
-  tap,
-  fork,
-  tryCatch,
+import {
+  all,
   assign,
-  any,
-  switchCase,
+  callProp,
+  eq,
+  filter,
+  get,
+  includes,
+  isEmpty,
+  map,
   not,
   or,
-} = rubico;
-import rubicoX from "rubico/x/index.js";
-const { size, when, uniq, pluck, callProp, isEmpty, values, includes } =
-  rubicoX;
+  pipe,
+  pluck,
+  size,
+  some,
+  switchCase,
+  tap,
+  tryCatch,
+  uniq,
+  values,
+  when,
+} from "riocuru";
 import pluralize from "pluralize";
 
 import path from "node:path";
@@ -53,27 +57,27 @@ const ResourceInclusionList = [
 ];
 
 const filterByResourceGroup = ({ commandOptions }) =>
-  pipe([
+  pipe(
     when(
       () => commandOptions.resourceGroup,
       (live) =>
-        pipe([
+        pipe(
           () => commandOptions.resourceGroup,
-          any((rg) =>
-            pipe([
+          some((rg) =>
+            pipe(
               () => live.id,
               callProp("toUpperCase"),
-              includes(`RESOURCEGROUPS/${rg.toUpperCase()}`),
-            ])()
-          ),
-        ])()
-    ),
-  ]);
+              includes(`RESOURCEGROUPS/${rg.toUpperCase()}`)
+            )()
+          )
+        )()
+    )
+  );
 
 const getListHof = ({ getList, spec }) =>
   tryCatch(
     (liveParam) =>
-      pipe([
+      pipe(
         tap((param) => {
           //logger.debug(`getList ${spec.groupType}`);
         }),
@@ -87,17 +91,17 @@ const getListHof = ({ getList, spec }) =>
         (items) => ({ items, total: size(items) }),
         tap(({ total, items }) => {
           //logger.debug(`getList ${spec.groupType} total: ${total}`);
-        }),
-      ])(),
+        })
+      )(),
     (error) =>
-      pipe([
+      pipe(
         tap((params) => {
           logger.error(`getList #${spec.groupType}, ${error}`);
         }),
         () => {
           throw error;
-        },
-      ])()
+        }
+      )()
   );
 
 export const AzureProvider = ({
@@ -122,15 +126,15 @@ export const AzureProvider = ({
   });
 
   const authorizeByResource = (params) => (resource) =>
-    pipe([
+    pipe(
       () => params,
       AzAuthorize({ resource }),
       tap((bearerToken) => {
         bearerTokenMap[resource] = bearerToken;
-      }),
-    ])();
+      })
+    )();
 
-  const listTypes = pipe([
+  const listTypes = pipe(
     () =>
       `/subscriptions/${process.env.AZURE_SUBSCRIPTION_ID}/resources?api-version=2021-04-01`,
     axios.get,
@@ -140,11 +144,11 @@ export const AzureProvider = ({
     tap((livesTypes) => {
       logger.info(`livesTypes: ${livesTypes}`);
       _livesTypes = livesTypes;
-    }),
-  ]);
+    })
+  );
 
   const fetchObjectId = () =>
-    pipe([
+    pipe(
       () => ({
         baseURL: AZURE_GRAPH_BASE_URL,
         bearerToken: () => bearerTokenMap[AZURE_GRAPH_BASE_URL],
@@ -158,10 +162,10 @@ export const AzureProvider = ({
       tap((id) => {
         assert(id, "fetchObjectId");
       }),
-      (id) => (_objectId = id),
-    ])();
+      (id) => (_objectId = id)
+    )();
 
-  const start = pipe([
+  const start = pipe(
     tap(() => {
       checkEnv(mandatoryEnvs);
       logger.info(`start AZURE_LOCATION: '${process.env.AZURE_LOCATION}'`);
@@ -176,15 +180,15 @@ export const AzureProvider = ({
       })
     ),
     tap(fetchObjectId),
-    listTypes,
-  ]);
+    listTypes
+  );
   const configProviderDefault = {
-    bearerToken: pipe([
+    bearerToken: pipe(
       (audience) => bearerTokenMap[audience],
       tap((params) => {
         assert(true);
-      }),
-    ]),
+      })
+    ),
     retryCount: 15 * 12,
     retryDelay: 10e3,
     subscriptionId: process.env.AZURE_SUBSCRIPTION_ID,
@@ -205,80 +209,77 @@ export const AzureProvider = ({
   });
 
   const configRead = ({ programOptions }) =>
-    pipe([
+    pipe(
       tryCatch(
-        pipe([
+        pipe(
           () => path.resolve(programOptions.workingDirectory, "config.js"),
           require,
-          (fnConfig) => fnConfig(),
-        ]),
+          (fnConfig) => fnConfig()
+        ),
         (error) => {
           return undefined;
         }
-      ),
-    ])();
+      )
+    )();
 
   const init = ({ programOptions }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(programOptions.workingDirectory);
       }),
-      fork({
-        config: pipe([() => ({ programOptions }), configRead]),
+      all({
+        config: pipe(() => ({ programOptions }), configRead),
         dirs: () => ({
           destination: path.resolve(programOptions.workingDirectory),
         }),
       }),
       assign({ projectName: get("config.projectName", "my-az-project") }),
       createProjectAzure({}),
-      writeConfigToFile,
-    ])();
+      writeConfigToFile
+    )();
 
   const isGroupTypeIncluded = ({ group, type }) =>
-    pipe([
+    pipe(
       tap((livesTypes) => {
         assert(group);
         assert(type);
         assert(livesTypes);
       }),
-      any(
+      some(
         callProp(
           "match",
           new RegExp(`^Microsoft.${group}/${pluralize.plural(type)}$`, "ig")
         )
-      ),
-    ]);
+      )
+    );
 
-  const filterClient = pipe([
+  const filterClient = pipe(
     tap((params) => {
       assert(true);
     }),
-    switchCase([
-      or([
+    switchCase(
+      or(
         () => isEmpty(_livesTypes),
-        pipe([
-          get("spec.type"),
-          (type) => pipe([() => ResourceInclusionList, includes(type)])(),
-        ]),
-      ]),
+        pipe(get("spec.type"), (type) =>
+          pipe(() => ResourceInclusionList, includes(type))()
+        )
+      ),
       () => true,
-      pipe([
-        get("spec"),
-        ({ group, type, dependencies }) =>
-          pipe([
-            () => dependencies,
-            filter(get("parent")),
-            filter(not(eq(get("type"), "ResourceGroup"))),
-            values,
-            (deps) => [...deps, { group, type }],
-            any((dep) => pipe([() => _livesTypes, isGroupTypeIncluded(dep)])()),
-          ])(),
-      ]),
-    ]),
+      pipe(get("spec"), ({ group, type, dependencies }) =>
+        pipe(
+          () => dependencies,
+          filter(get("parent")),
+          filter(not(eq(get("type"), "ResourceGroup"))),
+          values,
+          (deps) => [...deps, { group, type }],
+          some((dep) => pipe(() => _livesTypes, isGroupTypeIncluded(dep))())
+        )()
+      )
+    ),
     tap((params) => {
       assert(true);
-    }),
-  ]);
+    })
+  );
 
   return {
     ...CoreProvider({

@@ -1,8 +1,21 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, assign, tryCatch, get, tap, map, pick, omit, eq } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, pluck, callProp, when, isEmpty, find } = rubicoX;
+import {
+  assign,
+  callProp,
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  isEmpty,
+  map,
+  omit,
+  pick,
+  pipe,
+  pluck,
+  tap,
+  tryCatch,
+  when,
+} from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildGetId } from "@grucloud/core/Common.js";
@@ -19,10 +32,10 @@ const group = "KeyVault";
 const decorateKey =
   ({ config }) =>
   (resource) =>
-    pipe([
+    pipe(
       () => resource,
       tryCatch(
-        pipe([
+        pipe(
           get(`properties.keyUri`),
           tap((baseURL) => {
             assert(baseURL);
@@ -33,24 +46,24 @@ const decorateKey =
           }),
           createAxiosAzure,
           callProp("get", "?api-version=7.2"),
-          get("data.key"),
-        ]),
+          get("data.key")
+        ),
         (error) =>
-          pipe([
+          pipe(
             tap((params) => {
               assert(error);
             }),
-            () => ({ error: error.message }),
-          ])()
+            () => ({ error: error.message })
+          )()
       ),
-      (properties) => pipe([() => resource, defaultsDeep({ properties })])(),
-    ])();
+      (properties) => pipe(() => resource, defaultsDeep({ properties }))()
+    )();
 
 const assignVersions = ({ uri, config }) =>
   assign({
-    versions: pipe([
+    versions: pipe(
       tryCatch(
-        pipe([
+        pipe(
           get(`properties.${uri}`),
           tap((baseURL) => {
             assert(baseURL);
@@ -64,23 +77,23 @@ const assignVersions = ({ uri, config }) =>
           get("data.value"),
           tap((params) => {
             assert(true);
-          }),
-        ]),
+          })
+        ),
         (error) =>
-          pipe([
+          pipe(
             tap((params) => {
               assert(error);
             }),
-            () => ({ error: error.message }),
-          ])()
-      ),
-    ]),
+            () => ({ error: error.message })
+          )()
+      )
+    ),
   });
 
 const assignIam = ({ axios, uri, config }) =>
   assign({
     iam: ({ id, properties }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(id);
         }),
@@ -89,72 +102,72 @@ const assignIam = ({ axios, uri, config }) =>
           "get",
           `${id}/providers/Microsoft.Authorization/roleAssignments?api-version=2015-07-01`
         ),
-        get("data.value"),
-      ])(),
+        get("data.value")
+      )(),
   });
 
 const findResourceByPrincipalId =
   ({ lives }) =>
   ({ objectId }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(objectId);
       }),
       () => lives,
-      find(eq(get("live.identity.principalId"), objectId())),
-    ])();
+      find(eq(get("live.identity.principalId"), objectId()))
+    )();
 
 const assignObjectId =
   ({ lives, providerConfig }) =>
   (policy) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(policy);
       }),
       () => policy,
       findResourceByPrincipalId({ lives }),
       (resource) =>
-        pipe([
+        pipe(
           () => policy,
           when(
             () => !isEmpty(resource),
             assign({
-              objectId: pipe([
+              objectId: pipe(
                 () => resource,
                 buildGetId({
                   id: resource.id,
                   path: "live.identity.principalId",
                   providerConfig,
                 }),
-                (result) => () => result,
-              ]),
+                (result) => () => result
+              ),
             })
-          ),
-        ])(),
-    ])();
+          )
+        )()
+    )();
 
 export const fnSpecs = ({ config }) =>
-  pipe([
+  pipe(
     () => [
       {
         type: "Key",
         decorate: () =>
-          pipe([
+          pipe(
             decorateKey({ config }),
             assignVersions({ uri: "keyUri", config }),
             tap((params) => {
               assert(true);
-            }),
-          ]),
-        onCreateExpectedException: pipe([
+            })
+          ),
+        onCreateExpectedException: pipe(
           tap((error) => {
             assert(true);
           }),
           eq(
             get("response.data.error.code"),
             "KeyCreationParametersDidNotMatchExistingKey"
-          ),
-        ]),
+          )
+        ),
       },
       {
         type: "Secret",
@@ -171,7 +184,7 @@ export const fnSpecs = ({ config }) =>
           "properties.contentType",
           "properties.attributes.enabled",
         ],
-        decorate: () => pipe([assignVersions({ uri: "secretUri", config })]),
+        decorate: () => pipe(assignVersions({ uri: "secretUri", config })),
       },
       {
         type: "Vault",
@@ -190,21 +203,21 @@ export const fnSpecs = ({ config }) =>
           },
         },
         decorate: ({ axios }) =>
-          pipe([assignIam({ axios, uri: "vaultUri", config })]),
+          pipe(assignIam({ axios, uri: "vaultUri", config })),
         findDependencies: ({ live, lives }) => [
           findDependenciesResourceGroup({ live, lives, config }),
           {
             type: "Subnet",
             group: "Network",
-            ids: pipe([
+            ids: pipe(
               () => live,
               get("properties.networkAcls.virtualNetworkRules"),
-              pluck("id"),
-            ])(),
+              pluck("id")
+            )(),
           },
         ],
         configDefault: ({ properties, dependencies, config, spec }) =>
-          pipe([
+          pipe(
             tap(() => {
               assert(true);
             }),
@@ -214,27 +227,27 @@ export const fnSpecs = ({ config }) =>
               defaultsDeep({
                 properties: {
                   networkAcls: {
-                    virtualNetworkRules: pipe([
+                    virtualNetworkRules: pipe(
                       () => dependencies,
                       get("subnets", []),
                       map((subnet) =>
-                        pipe([
+                        pipe(
                           () => getField(subnet, "id"),
                           callProp("toLowerCase"),
                           (id) => ({
                             id,
-                          }),
-                        ])()
-                      ),
-                    ])(),
+                          })
+                        )()
+                      )
+                    )(),
                   },
                 },
               })
             ),
             defaultsDeep(
               configDefaultGeneric({ properties, dependencies, config, spec })
-            ),
-          ])(),
+            )
+          )(),
         //TODO remove
         omitProperties: [
           "id",
@@ -255,7 +268,7 @@ export const fnSpecs = ({ config }) =>
           lives,
           providerConfig,
         }) =>
-          pipe([
+          pipe(
             tap((params) => {
               assert(pickPropertiesCreate);
               assert(omitProperties);
@@ -264,31 +277,31 @@ export const fnSpecs = ({ config }) =>
             pick(["name", ...pickPropertiesCreate]),
             omit(omitProperties),
             assign({
-              properties: pipe([
+              properties: pipe(
                 get("properties"),
                 assign({
                   tenantId: () => () => "`" + "${config.tenantId}" + "`",
-                  accessPolicies: pipe([
+                  accessPolicies: pipe(
                     get("accessPolicies"),
                     map(
-                      pipe([
+                      pipe(
                         assignObjectId({ lives, providerConfig }),
                         when(
                           eq(get("tenantId"), config.tenantId),
                           assign({
-                            tenantId: pipe([
-                              () => () => "`" + "${config.tenantId}" + "`",
-                            ]),
+                            tenantId: pipe(
+                              () => () => "`" + "${config.tenantId}" + "`"
+                            ),
                           })
-                        ),
-                      ])
-                    ),
-                  ]),
-                }),
-              ]),
-            }),
-          ]),
+                        )
+                      )
+                    )
+                  ),
+                })
+              ),
+            })
+          ),
       },
     ],
-    map(defaultsDeep({ group })),
-  ])();
+    map(defaultsDeep({ group }))
+  )();

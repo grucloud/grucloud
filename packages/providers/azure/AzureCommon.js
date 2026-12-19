@@ -1,36 +1,32 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const {
-  pipe,
-  tap,
-  get,
-  map,
-  eq,
-  switchCase,
-  reduce,
-  filter,
-  set,
-  assign,
+import {
   and,
-  not,
-  flatMap,
-  or,
-} = rubico;
-import rubicoX from "rubico/x/index.js";
-const {
-  isFunction,
-  find,
+  assign,
   callProp,
-  keys,
-  unless,
-  isEmpty,
   defaultsDeep,
-  when,
-  last,
-  values,
-  includes,
+  eq,
+  filter,
+  find,
+  flatMap,
+  get,
   identity,
-} = rubicoX;
+  includes,
+  isEmpty,
+  isFunction,
+  keys,
+  last,
+  map,
+  not,
+  or,
+  pipe,
+  reduce,
+  set,
+  switchCase,
+  tap,
+  unless,
+  values,
+  when,
+} from "riocuru";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildGetId } from "@grucloud/core/Common.js";
 
@@ -43,7 +39,7 @@ export const AZURE_KEYVAULT_AUDIENCE = "https://vault.azure.net";
 export const AZURE_STORAGE_AUDIENCE = "https://storage.azure.com/";
 
 export const createAxiosAzure = ({ baseURL, bearerToken }) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(baseURL);
       assert(isFunction(bearerToken));
@@ -54,20 +50,20 @@ export const createAxiosAzure = ({ baseURL, bearerToken }) =>
         onHeaders: () => ({
           Authorization: `Bearer ${bearerToken()}`,
         }),
-      }),
-  ])();
+      })
+  )();
 
-export const shortName = pipe([
+export const shortName = pipe(
   callProp("split", "::"),
-  last,
+  last
   //TODO
   //callProp("toLowerCase"),
-]);
+);
 
 export const isSubstituable = callProp("startsWith", "{");
 
 export const replaceSubscription = ({ providerConfig }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(true);
     }),
@@ -80,13 +76,13 @@ export const replaceSubscription = ({ providerConfig }) =>
     tap((params) => {
       assert(true);
     }),
-    (resource) => () => "`" + resource + "`",
-  ]);
+    (resource) => () => "`" + resource + "`"
+  );
 
 const findResourceById =
   ({ groupType, lives, withSuffix }) =>
   (idToMatch) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(lives);
         assert(groupType);
@@ -94,25 +90,22 @@ const findResourceById =
       }),
       () => lives,
       find(
-        and([
+        and(
           eq(get("groupType"), groupType),
-          pipe([
-            get("id"),
-            callProp("toUpperCase"),
-            (id) =>
-              pipe([
-                () => idToMatch,
-                callProp("toUpperCase"),
-                switchCase([
-                  () => withSuffix,
-                  callProp("startsWith", id),
-                  eq(identity, id),
-                ]),
-              ])(),
-          ]),
-        ])
-      ),
-    ])();
+          pipe(get("id"), callProp("toUpperCase"), (id) =>
+            pipe(
+              () => idToMatch,
+              callProp("toUpperCase"),
+              switchCase(
+                () => withSuffix,
+                callProp("startsWith", id),
+                eq(identity, id)
+              )
+            )()
+          )
+        )
+      )
+    )();
 
 export const assignDependenciesId = ({
   group,
@@ -122,7 +115,7 @@ export const assignDependenciesId = ({
   providerConfig,
   withSuffix = false,
 }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(group);
       assert(type);
@@ -130,7 +123,7 @@ export const assignDependenciesId = ({
       assert(providerConfig);
     }),
     assign({
-      [propertyName]: pipe([
+      [propertyName]: pipe(
         get(propertyName),
         tap((id) => {
           if (!id) {
@@ -138,7 +131,7 @@ export const assignDependenciesId = ({
           }
         }),
         (id) =>
-          pipe([
+          pipe(
             () => id,
             findResourceById({
               groupType: `${group}::${type}`,
@@ -154,11 +147,11 @@ export const assignDependenciesId = ({
               }
             }),
             buildGetId({ id, providerConfig }),
-            (result) => () => result,
-          ])(),
-      ]),
-    }),
-  ]);
+            (result) => () => result
+          )()
+      ),
+    })
+  );
 
 const buildTags = ({ managedByKey, managedByValue, stageTagKey, stage }) => ({
   [managedByKey]: managedByValue,
@@ -170,7 +163,7 @@ export const findDependenciesResourceGroup = ({ live, lives, config }) => ({
   type: "ResourceGroup",
   group: "Resources",
   ids: [
-    pipe([
+    pipe(
       () => live,
       get("id"),
       callProp("split", "/"),
@@ -179,53 +172,50 @@ export const findDependenciesResourceGroup = ({ live, lives, config }) => ({
       callProp("replace", "resourcegroups", "resourceGroups"),
       tap((params) => {
         assert(true);
-      }),
-    ])(),
+      })
+    )(),
   ],
 });
 
 export const findDependenciesUserAssignedIdentity = ({ live, lives, config }) =>
-  pipe([
+  pipe(
     () => live,
     get("identity.userAssignedIdentities", []),
     keys,
-    switchCase([
+    switchCase(
       isEmpty,
       () => undefined,
-      pipe([
-        (ids) => ({
-          type: "UserAssignedIdentity",
-          group: "ManagedIdentity",
-          ids,
-        }),
-      ]),
-    ]),
-  ])();
+      pipe((ids) => ({
+        type: "UserAssignedIdentity",
+        group: "ManagedIdentity",
+        ids,
+      }))
+    )
+  )();
 
-const isInstanceUp = switchCase([
+const isInstanceUp = switchCase(
   get("properties.provisioningState"),
   eq(get("properties.provisioningState"), "Succeeded"),
   // for DBforPostgreSQL::Server,
   get("properties.state"),
-  pipe([
-    get("properties.state"),
-    (state) => pipe([() => ["Ready", "Running"], includes(state)])(),
-  ]),
+  pipe(get("properties.state"), (state) =>
+    pipe(() => ["Ready", "Running"], includes(state))()
+  ),
   // Network::VirtualNetworkGatewayConnectionSharedKey
-  not(isEmpty), // Last resort
-]);
+  not(isEmpty) // Last resort
+);
 
 export { isInstanceUp };
 
-const isInstanceDown = or([
+const isInstanceDown = or(
   isEmpty,
-  eq(get("properties.provisioningState"), "ScheduledForDelete"),
-]);
+  eq(get("properties.provisioningState"), "ScheduledForDelete")
+);
 
 export { isInstanceDown };
 
 const configDefaultDependenciesId = ({ dependencies, spec }) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(spec);
       assert(dependencies);
@@ -235,41 +225,41 @@ const configDefaultDependenciesId = ({ dependencies, spec }) =>
     filter(get("pathId")),
     map.entries(([varName, { list, pathId }]) => [
       varName,
-      pipe([
+      pipe(
         tap((params) => {
           assert(pathId);
         }),
         () => ({}),
         when(
           () => dependencies[varName],
-          pipe([
+          pipe(
             tap((params) => {
               assert(true);
             }),
-            switchCase([
+            switchCase(
               () => list,
-              pipe([
+              pipe(
                 tap((params) => {
                   assert(true);
-                }),
-              ]),
-              pipe([set(pathId, getField(dependencies[varName], "id"))]),
-            ]),
-          ])
-        ),
-      ])(),
+                })
+              ),
+              pipe(set(pathId, getField(dependencies[varName], "id")))
+            )
+          )
+        )
+      )(),
     ]),
     values,
-    reduce((acc, value) => pipe([() => acc, defaultsDeep(value)])(), {}),
+    reduce((acc, value) => pipe(() => acc, defaultsDeep(value))(), {}),
     tap((params) => {
       assert(true);
-    }),
-  ])();
+    })
+  )();
 
 export { configDefaultDependenciesId };
 
 const configDefaultGeneric = ({ properties, dependencies, config, spec }) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(config.location);
       assert(spec);
@@ -285,7 +275,7 @@ const configDefaultGeneric = ({ properties, dependencies, config, spec }) =>
         identity: {
           //TODO could be 'SystemAssigned, UserAssigned',
           type: "UserAssigned",
-          userAssignedIdentities: pipe([
+          userAssignedIdentities: pipe(
             () => dependencies.managedIdentities,
             tap((params) => {
               assert(true);
@@ -300,8 +290,8 @@ const configDefaultGeneric = ({ properties, dependencies, config, spec }) =>
             ),
             tap((params) => {
               assert(true);
-            }),
-          ])(),
+            })
+          )(),
         },
       })
     ),
@@ -313,7 +303,7 @@ const configDefaultGeneric = ({ properties, dependencies, config, spec }) =>
     ),
     tap((params) => {
       assert(true);
-    }),
-  ])();
+    })
+  )();
 
 export { configDefaultGeneric };

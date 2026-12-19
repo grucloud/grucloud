@@ -1,11 +1,18 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, eq, get, tap, pick, map, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when } = rubicoX;
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  get,
+  map,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
 export const fnSpecs = ({ config }) =>
-  pipe([
+  pipe(
     () => [
       {
         type: "WebAppHostNameBinding",
@@ -16,20 +23,17 @@ export const fnSpecs = ({ config }) =>
         type: "AppServicePlan",
         omitPropertiesDiff: ["properties.reserved"],
         filterLive: ({ pickPropertiesCreate }) =>
-          pipe([
+          pipe(
             assign({
               //reserved is not returned correctly so set it manually for linux.
-              properties: pipe([
+              properties: pipe(
                 get("properties"),
-                when(
-                  eq(get("kind"), "linux"),
-                  assign({ reserved: () => true })
-                ),
-              ]),
+                when(eq(get("kind"), "linux"), assign({ reserved: () => true }))
+              ),
             }),
-            pick(["name", ...pickPropertiesCreate]),
-          ]),
+            pick(["name", ...pickPropertiesCreate])
+          ),
       },
     ],
-    map(defaultsDeep({ group: "Web" })),
-  ])();
+    map(defaultsDeep({ group: "Web" }))
+  )();

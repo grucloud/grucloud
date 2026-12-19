@@ -20,7 +20,7 @@
     "deep-object-diff": "1.1.9",
     "mime-types": "2.1.35",
     "pluralize": "8.0.0",
-    "rubico": "1.9.7"
+    "riocuru": "0.3.0"
   },
   "devDependencies": {
     "dotenv": "16.0.3",

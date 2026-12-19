@@ -1,31 +1,27 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const {
-  pipe,
-  eq,
-  get,
-  tap,
-  pick,
-  map,
-  assign,
-  omit,
-  any,
+import {
+  all,
   and,
-  switchCase,
-  fork,
-} = rubico;
-import rubicoX from "rubico/x/index.js";
-const {
-  defaultsDeep,
-  pluck,
-  isEmpty,
-  unless,
+  assign,
   callProp,
-  findIndex,
+  defaultsDeep,
+  eq,
   find,
+  findIndex,
   first,
+  get,
+  isEmpty,
   isString,
-} = rubicoX;
+  map,
+  omit,
+  pick,
+  pipe,
+  pluck,
+  some,
+  switchCase,
+  tap,
+  unless,
+} from "riocuru";
 
 import {
   omitIfEmpty,
@@ -46,14 +42,14 @@ const group = "Network";
 
 const assignApplicationGatewayDependencyId = ({ config }) =>
   assign({
-    id: pipe([
+    id: pipe(
       get("id"),
       tap((id) => {
         assert(id);
       }),
       callProp("replace", config.subscriptionId, "${config.subscriptionId}"),
-      (id) => () => "`" + id + "`",
-    ]),
+      (id) => () => "`" + id + "`"
+    ),
   });
 
 const applicationGatewayOmitIfEmpty = omitIfEmpty([
@@ -75,60 +71,60 @@ const applicationGatewayOmitIfEmpty = omitIfEmpty([
 
 const findEC2VpnConnectionByIp = ({ gatewayIpAddress }) =>
   find(
-    and([
+    and(
       eq(get("groupType"), "EC2::VpnConnection"),
-      pipe([
+      pipe(
         get("live.Options.TunnelOptions"),
-        any(eq(pipe([get("OutsideIpAddress")]), gatewayIpAddress)),
-      ]),
-    ])
+        some(eq(pipe(get("OutsideIpAddress")), gatewayIpAddress))
+      )
+    )
   );
 
 const findVpnConnectionIndex = ({ gatewayIpAddress }) =>
-  pipe([
+  pipe(
     get("Options.TunnelOptions"),
-    findIndex(eq(pipe([get("OutsideIpAddress")]), gatewayIpAddress)),
+    findIndex(eq(pipe(get("OutsideIpAddress")), gatewayIpAddress)),
     tap((index) => {
       assert(index >= 0);
-    }),
-  ]);
+    })
+  );
 
 const findGcpVpnTunnelByIp = ({ gatewayIpAddress }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(gatewayIpAddress);
     }),
     find(
-      and([
+      and(
         eq(get("groupType"), "compute::Address"),
-        eq(get("live.address"), gatewayIpAddress),
-      ])
-    ),
-  ]);
+        eq(get("live.address"), gatewayIpAddress)
+      )
+    )
+  );
 
 const findEC2VpcConnection = ({ value }) =>
-  pipe([
+  pipe(
     tap((params) => {
       //assert(value);
     }),
     find(
-      and([
+      and(
         eq(get("groupType"), "EC2::VpnConnection"),
-        pipe([
+        pipe(
           get("live.Options.TunnelOptions"),
-          any(eq(get("PreSharedKey"), value)),
-        ]),
-      ])
+          some(eq(get("PreSharedKey"), value))
+        )
+      )
     ),
     tap((params) => {
       assert(true);
-    }),
-  ]);
+    })
+  );
 
 export const fnSpecs = ({ config }) => {
   const { location } = config;
 
-  return pipe([
+  return pipe(
     () => [
       {
         type: "ApplicationGateway",
@@ -169,25 +165,25 @@ export const fnSpecs = ({ config }) => {
           {
             type: "PublicIPAddress",
             group: "Network",
-            ids: pipe([
+            ids: pipe(
               () => live,
               get("properties.frontendIPConfigurations"),
               pluck("properties"),
               pluck("publicIPAddress"),
-              pluck("id"),
-            ])(),
+              pluck("id")
+            )(),
           },
           {
             type: "Subnet",
             group: "Network",
-            ids: pipe([
+            ids: pipe(
               () => live,
               get("properties.gatewayIPConfigurations"),
               pluck("properties.subnet.id"),
               tap((params) => {
                 assert(true);
-              }),
-            ])(),
+              })
+            )(),
           },
         ],
         propertiesDefaultArray: [
@@ -197,185 +193,185 @@ export const fnSpecs = ({ config }) => {
           ],
         ],
         filterLive: ({ lives, providerConfig }) =>
-          pipe([
+          pipe(
             pick(["name", "sku", "tags", "properties"]),
             assign({
-              properties: pipe([
+              properties: pipe(
                 get("properties"),
                 omit(["provisioningState", "resourceGuid", "operationalState"]),
                 applicationGatewayOmitIfEmpty,
                 assign({
-                  gatewayIPConfigurations: pipe([
+                  gatewayIPConfigurations: pipe(
                     get("gatewayIPConfigurations"),
                     map(
-                      pipe([
+                      pipe(
                         pick(["name", "properties"]),
                         assign({
-                          properties: pipe([
+                          properties: pipe(
                             get("properties"),
                             pick(["subnet"]),
                             assign({
-                              subnet: pipe([
+                              subnet: pipe(
                                 get("subnet"),
                                 assign({
-                                  id: pipe([
+                                  id: pipe(
                                     get("id"),
                                     replaceWithName({
                                       groupType: "Network::Subnet",
                                       providerConfig,
                                       lives,
                                       path: "id",
-                                    }),
-                                  ]),
-                                }),
-                              ]),
-                            }),
-                          ]),
-                        }),
-                      ])
-                    ),
-                  ]),
-                  frontendIPConfigurations: pipe([
+                                    })
+                                  ),
+                                })
+                              ),
+                            })
+                          ),
+                        })
+                      )
+                    )
+                  ),
+                  frontendIPConfigurations: pipe(
                     get("frontendIPConfigurations"),
                     map(
-                      pipe([
+                      pipe(
                         pick(["name", "properties"]),
                         assign({
-                          properties: pipe([
+                          properties: pipe(
                             get("properties"),
                             pick(["publicIPAddress"]),
                             assign({
-                              publicIPAddress: pipe([
+                              publicIPAddress: pipe(
                                 get("publicIPAddress"),
                                 assignDependenciesId({
                                   group: "Network",
                                   type: "PublicIPAddress",
                                   providerConfig,
                                   lives,
-                                }),
-                              ]),
-                            }),
-                          ]),
-                        }),
-                      ])
-                    ),
-                  ]),
-                  frontendPorts: pipe([
+                                })
+                              ),
+                            })
+                          ),
+                        })
+                      )
+                    )
+                  ),
+                  frontendPorts: pipe(
                     get("frontendPorts"),
                     map(
-                      pipe([
+                      pipe(
                         pick(["name", "properties"]),
                         assign({
-                          properties: pipe([get("properties"), pick(["port"])]),
-                        }),
-                      ])
-                    ),
-                  ]),
-                  backendAddressPools: pipe([
+                          properties: pipe(get("properties"), pick(["port"])),
+                        })
+                      )
+                    )
+                  ),
+                  backendAddressPools: pipe(
                     get("backendAddressPools"),
                     map(
-                      pipe([
+                      pipe(
                         pick(["name", "properties"]),
                         assign({
-                          properties: pipe([
+                          properties: pipe(
                             get("properties"),
                             omit([
                               "provisioningState",
                               "backendAddresses",
                               "backendIPConfigurations",
                               "requestRoutingRules",
-                            ]),
-                          ]),
-                        }),
-                      ])
-                    ),
-                  ]),
-                  backendHttpSettingsCollection: pipe([
+                            ])
+                          ),
+                        })
+                      )
+                    )
+                  ),
+                  backendHttpSettingsCollection: pipe(
                     get("backendHttpSettingsCollection"),
                     map(
-                      pipe([
+                      pipe(
                         pick(["name", "properties"]),
                         assign({
-                          properties: pipe([
+                          properties: pipe(
                             get("properties"),
-                            omit(["provisioningState", "requestRoutingRules"]),
-                          ]),
-                        }),
-                      ])
-                    ),
-                  ]),
-                  httpListeners: pipe([
+                            omit(["provisioningState", "requestRoutingRules"])
+                          ),
+                        })
+                      )
+                    )
+                  ),
+                  httpListeners: pipe(
                     get("httpListeners"),
                     map(
-                      pipe([
+                      pipe(
                         pick(["name", "properties"]),
                         assign({
-                          properties: pipe([
+                          properties: pipe(
                             get("properties"),
                             omit(["provisioningState", "requestRoutingRules"]),
                             assign({
-                              frontendIPConfiguration: pipe([
+                              frontendIPConfiguration: pipe(
                                 get("frontendIPConfiguration"),
                                 assignApplicationGatewayDependencyId({
                                   config,
-                                }),
-                              ]),
+                                })
+                              ),
                             }),
                             assign({
-                              frontendPort: pipe([
+                              frontendPort: pipe(
                                 get("frontendPort"),
                                 assignApplicationGatewayDependencyId({
                                   config,
-                                }),
-                              ]),
-                            }),
-                          ]),
-                        }),
-                      ])
-                    ),
-                  ]),
-                  requestRoutingRules: pipe([
+                                })
+                              ),
+                            })
+                          ),
+                        })
+                      )
+                    )
+                  ),
+                  requestRoutingRules: pipe(
                     get("requestRoutingRules"),
                     map(
-                      pipe([
+                      pipe(
                         pick(["name", "properties"]),
                         assign({
-                          properties: pipe([
+                          properties: pipe(
                             get("properties"),
                             omit(["provisioningState"]),
                             assign({
-                              httpListener: pipe([
+                              httpListener: pipe(
                                 get("httpListener"),
                                 assignApplicationGatewayDependencyId({
                                   config,
-                                }),
-                              ]),
+                                })
+                              ),
                             }),
                             assign({
-                              backendAddressPool: pipe([
+                              backendAddressPool: pipe(
                                 get("backendAddressPool"),
                                 assignApplicationGatewayDependencyId({
                                   config,
-                                }),
-                              ]),
+                                })
+                              ),
                             }),
                             assign({
-                              backendHttpSettings: pipe([
+                              backendHttpSettings: pipe(
                                 get("backendHttpSettings"),
                                 assignApplicationGatewayDependencyId({
                                   config,
-                                }),
-                              ]),
-                            }),
-                          ]),
-                        }),
-                      ])
-                    ),
-                  ]),
-                }),
-              ]),
-            }),
-          ]),
+                                })
+                              ),
+                            })
+                          ),
+                        })
+                      )
+                    )
+                  ),
+                })
+              ),
+            })
+          ),
       },
       {
         type: "BastionHost",
@@ -399,7 +395,7 @@ export const fnSpecs = ({ config }) => {
       {
         type: "Route",
         configDefault: ({ properties, dependencies, config, spec }) =>
-          pipe([() => properties])(),
+          pipe(() => properties)(),
       },
       {
         type: "LoadBalancer",
@@ -443,84 +439,84 @@ export const fnSpecs = ({ config }) => {
           ],
         ],
         filterLive: ({ lives, providerConfig }) =>
-          pipe([
+          pipe(
             tap((params) => {
               assert(providerConfig);
             }),
             pick(["name", "location", "sku", "tags", "properties"]),
             assign({
-              properties: pipe([
+              properties: pipe(
                 get("properties"),
                 omit(["provisioningState", "resourceGuid", "inboundNatRules"]),
                 assign({
-                  frontendIPConfigurations: pipe([
+                  frontendIPConfigurations: pipe(
                     get("frontendIPConfigurations"),
                     map(
-                      pipe([
+                      pipe(
                         pick(["name", "properties"]),
                         assign({
-                          properties: pipe([
+                          properties: pipe(
                             get("properties"),
                             pick(["publicIPAddress"]),
                             assign({
-                              publicIPAddress: pipe([
+                              publicIPAddress: pipe(
                                 get("publicIPAddress"),
                                 assignDependenciesId({
                                   group: "Network",
                                   type: "PublicIPAddress",
                                   providerConfig,
                                   lives,
-                                }),
-                              ]),
-                            }),
-                          ]),
-                        }),
-                      ])
-                    ),
-                  ]),
-                  backendAddressPools: pipe([
+                                })
+                              ),
+                            })
+                          ),
+                        })
+                      )
+                    )
+                  ),
+                  backendAddressPools: pipe(
                     get("backendAddressPools"),
-                    map(pipe([pick(["name"])])),
-                  ]),
-                  loadBalancingRules: pipe([
+                    map(pipe(pick(["name"])))
+                  ),
+                  loadBalancingRules: pipe(
                     get("loadBalancingRules"),
                     map(
-                      pipe([
+                      pipe(
                         pick(["name", "properties"]),
                         assign({
-                          properties: pipe([
+                          properties: pipe(
                             get("properties"),
                             omit(["provisioningState", "backendAddressPool"]),
                             assign({
-                              backendAddressPools: pipe([
+                              backendAddressPools: pipe(
                                 get("backendAddressPools"),
                                 map(
                                   assign({
-                                    id: pipe([
+                                    id: pipe(
                                       get("id"),
                                       replaceWithName({
                                         groupType: "Network::LoadBalancer",
                                         providerConfig,
                                         lives,
                                         path: "id",
-                                      }),
-                                    ]),
+                                      })
+                                    ),
                                   })
-                                ),
-                              ]),
-                            }),
-                          ]),
-                        }),
-                      ])
-                    ),
-                  ]),
-                  probes: pipe([
+                                )
+                              ),
+                            })
+                          ),
+                        })
+                      )
+                    )
+                  ),
+                  probes: pipe(
                     get("probes"),
                     map(
-                      pipe([
+                      pipe(
                         pick(["name", "properties"]),
                         assign({
-                          properties: pipe([
+                          properties: pipe(
                             get("properties"),
                             pick([
                               "protocol",
@@ -528,19 +524,19 @@ export const fnSpecs = ({ config }) => {
                               "requestPath",
                               "intervalInSeconds",
                               "numberOfProbes",
-                            ]),
-                          ]),
-                        }),
-                      ])
-                    ),
-                  ]),
-                  outboundRules: pipe([
+                            ])
+                          ),
+                        })
+                      )
+                    )
+                  ),
+                  outboundRules: pipe(
                     get("outboundRules", []),
                     map(
-                      pipe([
+                      pipe(
                         pick(["name", "properties"]),
                         assign({
-                          properties: pipe([
+                          properties: pipe(
                             get("properties"),
                             pick([
                               "allocatedOutboundPorts",
@@ -551,53 +547,53 @@ export const fnSpecs = ({ config }) => {
                               "frontendIPConfigurations",
                             ]),
                             assign({
-                              backendAddressPool: pipe([
+                              backendAddressPool: pipe(
                                 get("backendAddressPool"),
                                 assignDependenciesId({
                                   group: "Network",
                                   type: "LoadBalancerBackendAddressPool",
                                   providerConfig,
                                   lives,
-                                }),
-                              ]),
-                            }),
-                          ]),
-                        }),
-                      ])
-                    ),
-                  ]),
-                  inboundNatPools: pipe([
+                                })
+                              ),
+                            })
+                          ),
+                        })
+                      )
+                    )
+                  ),
+                  inboundNatPools: pipe(
                     get("inboundNatPools"),
                     map(
-                      pipe([
+                      pipe(
                         tap((params) => {
                           assert(true);
                         }),
                         pick(["name", "properties"]),
                         assign({
-                          properties: pipe([
+                          properties: pipe(
                             get("properties"),
                             omit(["provisioningState"]),
                             assign({
-                              frontendIPConfiguration: pipe([
+                              frontendIPConfiguration: pipe(
                                 get("frontendIPConfiguration"),
                                 assign({
-                                  id: pipe([
+                                  id: pipe(
                                     get("id"),
-                                    replaceSubscription({ providerConfig }),
-                                  ]),
-                                }),
-                              ]),
-                            }),
-                          ]),
-                        }),
-                      ])
-                    ),
-                  ]),
-                }),
-              ]),
-            }),
-          ]),
+                                    replaceSubscription({ providerConfig })
+                                  ),
+                                })
+                              ),
+                            })
+                          ),
+                        })
+                      )
+                    )
+                  ),
+                })
+              ),
+            })
+          ),
       },
       {
         // https://docs.microsoft.com/en-us/rest/api/virtualnetwork/virtual-networks
@@ -659,37 +655,37 @@ export const fnSpecs = ({ config }) => {
         },
         omitPropertiesExtra: ["properties.securityRules[].type"],
         filterLive: () =>
-          pipe([
+          pipe(
             pick(["name", "tags", "properties"]),
             assign({
-              properties: pipe([
+              properties: pipe(
                 get("properties"),
                 pick(["securityRules"]),
                 assign({
-                  securityRules: pipe([
+                  securityRules: pipe(
                     get("securityRules"),
                     map(
-                      pipe([
+                      pipe(
                         pick(["name", "properties"]),
                         assign({
-                          properties: pipe([
+                          properties: pipe(
                             get("properties"),
-                            omit(["provisioningState"]),
+                            omit(["provisioningState"])
                             // omitIfEmpty([
                             //   "destinationAddressPrefixes",
                             //   "destinationPortRanges",
                             //   "sourceAddressPrefixes",
                             //   "sourcePortRanges",
                             // ]),
-                          ]),
-                        }),
-                      ])
-                    ),
-                  ]),
-                }),
-              ]),
-            }),
-          ]),
+                          ),
+                        })
+                      )
+                    )
+                  ),
+                })
+              ),
+            })
+          ),
       },
       {
         // https://docs.microsoft.com/en-us/rest/api/virtualnetwork/public-ip-addresses
@@ -855,7 +851,7 @@ export const fnSpecs = ({ config }) => {
         //TODO use filterLive in compare
         compare: compare({
           filterAll: () =>
-            pipe([
+            pipe(
               tap((params) => {
                 assert(true);
               }),
@@ -869,46 +865,46 @@ export const fnSpecs = ({ config }) => {
               omitIfEmpty(["properties.delegations"]),
               pick(["properties"]),
               assign({
-                properties: pipe([
+                properties: pipe(
                   get("properties"),
                   unless(
-                    pipe([get("serviceEndpoints"), isEmpty]),
+                    pipe(get("serviceEndpoints"), isEmpty),
                     assign({
-                      serviceEndpoints: pipe([
+                      serviceEndpoints: pipe(
                         get("serviceEndpoints"),
-                        map(omit(["provisioningState"])),
-                      ]),
+                        map(omit(["provisioningState"]))
+                      ),
                     })
                   ),
-                  omitIfEmpty(["serviceEndpoints"]),
-                ]),
+                  omitIfEmpty(["serviceEndpoints"])
+                ),
               }),
               tap((params) => {
                 assert(true);
-              }),
-            ]),
+              })
+            ),
         }),
         filterLive: ({ pickPropertiesCreate }) =>
-          pipe([
+          pipe(
             tap((params) => {
               assert(pickPropertiesCreate);
             }),
             pick(["name", ...pickPropertiesCreate]),
             assign({
-              properties: pipe([
+              properties: pipe(
                 get("properties"),
                 assign({
-                  serviceEndpoints: pipe([
+                  serviceEndpoints: pipe(
                     get("serviceEndpoints"),
-                    map(omit(["provisioningState"])),
-                  ]),
+                    map(omit(["provisioningState"]))
+                  ),
                 }),
-                omitIfEmpty(["serviceEndpoints"]),
-              ]),
-            }),
-          ]),
+                omitIfEmpty(["serviceEndpoints"])
+              ),
+            })
+          ),
         configDefault: ({ properties, dependencies, config, spec }) =>
-          pipe([
+          pipe(
             () => properties,
             defaultsDeep({
               properties: {},
@@ -920,8 +916,8 @@ export const fnSpecs = ({ config }) => {
                 config,
                 spec,
               })
-            ),
-          ])(),
+            )
+          )(),
       },
       // {
       //   group: "Network",
@@ -950,26 +946,26 @@ export const fnSpecs = ({ config }) => {
       {
         type: "VirtualNetworkGateway",
         filterLiveExtra: () =>
-          pipe([
+          pipe(
             tap((params) => {
               assert(true);
             }),
             //OmitIfEmpty
-            omit(["properties.bgpSettings.bgpPeeringAddresses"]),
-          ]),
+            omit(["properties.bgpSettings.bgpPeeringAddresses"])
+          ),
         // Refresh the ip addresses which should now contain the ip address property
         create: {
           postCreate: ({ dependencies: { publicIpAddresses = [] } }) =>
-            pipe([
+            pipe(
               tap((params) => {
                 assert(true);
               }),
               () => publicIpAddresses,
-              map(callProp("getLive")),
-            ]),
+              map(callProp("getLive"))
+            ),
         },
         configDefault: ({ properties, dependencies, config, spec }) =>
-          pipe([
+          pipe(
             () => properties,
             defaultsDeep(
               configDefaultGeneric({
@@ -978,8 +974,8 @@ export const fnSpecs = ({ config }) => {
                 config,
                 spec,
               })
-            ),
-          ])(),
+            )
+          )(),
       },
       {
         type: "VirtualNetworkGatewayConnection",
@@ -1029,7 +1025,7 @@ export const fnSpecs = ({ config }) => {
             dependencyId:
               ({ lives, config }) =>
               ({ properties }) =>
-                pipe([
+                pipe(
                   tap((params) => {
                     assert(properties.gatewayIpAddress);
                   }),
@@ -1039,15 +1035,15 @@ export const fnSpecs = ({ config }) => {
                     group: "EC2",
                   }),
                   find(
-                    pipe([
+                    pipe(
                       get("live.Options.TunnelOptions"),
-                      any(
+                      some(
                         eq(get("OutsideIpAddress"), properties.gatewayIpAddress)
-                      ),
-                    ])
+                      )
+                    )
                   ),
-                  get("id"),
-                ])(),
+                  get("id")
+                )(),
           },
           gatewayIpAddressGoogle: {
             providerType: "google",
@@ -1056,7 +1052,7 @@ export const fnSpecs = ({ config }) => {
             dependencyId:
               ({ lives, config }) =>
               ({ properties }) =>
-                pipe([
+                pipe(
                   tap((params) => {
                     assert(properties.gatewayIpAddress);
                   }),
@@ -1066,24 +1062,24 @@ export const fnSpecs = ({ config }) => {
                     group: "compute",
                   }),
                   find(eq(get("live.address"), properties.gatewayIpAddress)),
-                  get("id"),
-                ])(),
+                  get("id")
+                )(),
           },
         },
         filterLiveExtra: ({ lives, providerConfig }) =>
-          pipe([
+          pipe(
             assign({
-              properties: pipe([
+              properties: pipe(
                 get("properties"),
-                pipe([
+                pipe(
                   tap(({ gatewayIpAddress }) => {
                     assert(gatewayIpAddress);
                   }),
                   assign({
                     gatewayIpAddress: ({ gatewayIpAddress }) =>
-                      pipe([
+                      pipe(
                         () => lives,
-                        fork({
+                        all({
                           ec2VpnConnection: findEC2VpnConnectionByIp({
                             gatewayIpAddress,
                           }),
@@ -1091,54 +1087,52 @@ export const fnSpecs = ({ config }) => {
                             gatewayIpAddress,
                           }),
                         }),
-                        switchCase([
+                        switchCase(
                           get("ec2VpnConnection"),
                           ({ ec2VpnConnection: { id, live } }) =>
-                            pipe([
+                            pipe(
                               () => live,
                               findVpnConnectionIndex({ gatewayIpAddress }),
                               (index) =>
-                                pipe([
+                                pipe(
                                   () => id,
                                   replaceWithName({
                                     groupType: "EC2::VpnConnection",
                                     path: `live.Options.TunnelOptions[${index}].OutsideIpAddress`,
                                     providerConfig,
                                     lives,
-                                  }),
-                                ])(),
-                            ])(),
+                                  })
+                                )()
+                            )(),
                           get("googleVpnTunnel"),
                           ({ googleVpnTunnel: { id, live } }) =>
-                            pipe([
+                            pipe(
                               () => id,
                               replaceWithName({
                                 groupType: "compute::Address",
                                 path: `live.address`,
                                 providerConfig,
                                 lives,
-                              }),
-                            ])(),
-                          () => gatewayIpAddress,
-                        ]),
-                      ])(),
-                  }),
-                ]),
-              ]),
-            }),
-          ]),
+                              })
+                            )(),
+                          () => gatewayIpAddress
+                        )
+                      )(),
+                  })
+                )
+              ),
+            })
+          ),
       },
       {
         type: "VirtualNetworkGatewayConnectionSharedKey",
-        configDefault: ({ properties }) => pipe([() => properties])(),
+        configDefault: ({ properties }) => pipe(() => properties)(),
         onResponseList: ({ path }) =>
-          pipe([
-            ({ value }) => [
-              {
-                id: pipe([() => path, callProp("split", "?"), first])(),
-                value,
-              },
-            ],
+          pipe(({ value }) => [
+            {
+              id: pipe(() => path, callProp("split", "?"), first)(),
+              value,
+            },
           ]),
         environmentVariables: [
           {
@@ -1147,30 +1141,30 @@ export const fnSpecs = ({ config }) => {
             rejectEnvironmentVariable:
               ({ lives }) =>
               ({ value }) =>
-                pipe([
+                pipe(
                   tap((params) => {
                     assert(lives);
                   }),
                   () => lives,
-                  findEC2VpcConnection({ value }),
-                ])(),
+                  findEC2VpcConnection({ value })
+                )(),
           },
         ],
         filterLiveExtra: ({ lives, providerConfig }) =>
-          pipe([
+          pipe(
             assign({
               value: ({ value }) =>
-                pipe([
+                pipe(
                   tap((params) => {
                     // assert(isString(value));
                   }),
                   () => lives,
                   findEC2VpcConnection({ value }),
-                  switchCase([
+                  switchCase(
                     isEmpty,
                     () => value,
                     ({ id, live }) =>
-                      pipe([
+                      pipe(
                         () => live,
                         get("Options.TunnelOptions"),
                         findIndex(eq(get("PreSharedKey"), value)),
@@ -1178,23 +1172,23 @@ export const fnSpecs = ({ config }) => {
                           assert(index >= 0);
                         }),
                         (index) =>
-                          pipe([
+                          pipe(
                             () => id,
                             replaceWithName({
                               groupType: "EC2::VpnConnection",
                               path: `live.Options.TunnelOptions[${index}].PreSharedKey`,
                               providerConfig,
                               lives,
-                            }),
-                          ])(),
-                      ])(),
-                  ]),
+                            })
+                          )()
+                      )()
+                  ),
                   tap((params) => {
                     assert(true);
-                  }),
-                ])(),
-            }),
-          ]),
+                  })
+                )(),
+            })
+          ),
         dependencies: {
           resourceGroup: {
             type: "ResourceGroup",
@@ -1216,7 +1210,7 @@ export const fnSpecs = ({ config }) => {
             dependencyId:
               ({ lives, config }) =>
               ({ value }) =>
-                pipe([
+                pipe(
                   tap((params) => {
                     //assert(value);
                   }),
@@ -1226,17 +1220,17 @@ export const fnSpecs = ({ config }) => {
                     group: "EC2",
                   }),
                   find(
-                    pipe([
+                    pipe(
                       get("live.Options.TunnelOptions"),
-                      any(eq(get("PreSharedKey"), value)),
-                    ])
+                      some(eq(get("PreSharedKey"), value))
+                    )
                   ),
-                  get("id"),
-                ])(),
+                  get("id")
+                )(),
           },
         },
       },
     ],
-    map(defaultsDeep({ group })),
-  ])();
+    map(defaultsDeep({ group }))
+  )();
 };

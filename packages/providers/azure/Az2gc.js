@@ -1,8 +1,19 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, eq, and, map, fork, filter, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { find, callProp, when, includes } = rubicoX;
+import {
+  all,
+  and,
+  assign,
+  callProp,
+  eq,
+  filter,
+  find,
+  get,
+  includes,
+  map,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 import path from "node:path";
 
 import {
@@ -22,21 +33,21 @@ import {
 } from "./resources/StorageUtils.js";
 
 const downloadBlobs = ({ lives, commandOptions, programOptions }) =>
-  pipe([
+  pipe(
     () => lives,
     filter(eq(get("groupType"), "Storage::Blob")),
     map(({ name }) =>
-      pipe([
+      pipe(
         () => name,
         getStorageAccountName,
         (storageAccountName) =>
-          pipe([
+          pipe(
             () => lives,
             find(
-              and([
+              and(
                 eq(get("groupType"), "Storage::StorageAccount"),
-                eq(get("name"), storageAccountName),
-              ])
+                eq(get("name"), storageAccountName)
+              )
             ),
             get("live"),
             createContainerClient({
@@ -52,18 +63,18 @@ const downloadBlobs = ({ lives, commandOptions, programOptions }) =>
                   "assets",
                   getBlobName(name)
                 ),
-              }),
-          ])(),
-      ])()
-    ),
-  ])();
+              })
+          )()
+      )()
+    )
+  )();
 
 const downloadAssets = ({ specs, commandOptions, programOptions }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(specs);
     }),
-    fork({
+    all({
       lives: readModel({
         writersSpec: createWritersSpec(specs),
         commandOptions,
@@ -74,11 +85,11 @@ const downloadAssets = ({ specs, commandOptions, programOptions }) =>
       assert(true);
     }),
     ({ lives }) =>
-      pipe([() => downloadBlobs({ lives, commandOptions, programOptions })])(),
-  ])();
+      pipe(() => downloadBlobs({ lives, commandOptions, programOptions }))()
+  )();
 
 const replaceLocation = (providerConfig) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(providerConfig);
     }),
@@ -86,29 +97,29 @@ const replaceLocation = (providerConfig) =>
       get("location"),
       assign({
         location: ({ location }) =>
-          pipe([
+          pipe(
             () => location,
             // "UK West" => "ukwest"
             callProp("toLowerCase"),
             callProp("replaceAll", " ", ""),
             when(
               includes(providerConfig.location),
-              pipe([
+              pipe(
                 callProp(
                   "replaceAll",
                   providerConfig.location,
                   "config.location"
                 ),
-                (resource) => () => resource,
-              ])
-            ),
-          ])(),
+                (resource) => () => resource
+              )
+            )
+          )(),
       })
-    ),
-  ]);
+    )
+  );
 
 const azFilterModel = ({ providerConfig }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(true);
     }),
@@ -116,11 +127,11 @@ const azFilterModel = ({ providerConfig }) =>
     tap((params) => {
       assert(true);
     }),
-    map(assign({ live: pipe([get("live"), replaceLocation(providerConfig)]) })),
+    map(assign({ live: pipe(get("live"), replaceLocation(providerConfig)) })),
     tap((params) => {
       assert(true);
-    }),
-  ]);
+    })
+  );
 
 export const generateCode = ({
   specs,
@@ -130,7 +141,7 @@ export const generateCode = ({
   commandOptions,
   programOptions,
 }) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(specs);
       assert(providerName);
@@ -156,5 +167,5 @@ export const generateCode = ({
       }),
     tap((params) => {
       assert(true);
-    }),
-  ])();
+    })
+  )();

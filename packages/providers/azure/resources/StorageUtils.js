@@ -3,75 +3,82 @@ import fsSync from "node:fs";
 
 import fs from "node:fs/promises";
 import path from "node:path";
-import rubico from "rubico";
-const { pipe, get, tap, map, pick, tryCatch, fork } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { callProp, last } = rubicoX;
+import {
+  all,
+  callProp,
+  get,
+  last,
+  map,
+  pick,
+  pipe,
+  tap,
+  tryCatch,
+} from "riocuru";
 import {
   BlobServiceClient,
   ContainerClient,
   StorageSharedKeyCredential,
 } from "@azure/storage-blob";
 
-const getStorageAccountName = pipe([
+const getStorageAccountName = pipe(
   callProp("split", "::"),
   callProp("slice", 0, 2),
-  callProp("join", "::"),
-]);
+  callProp("join", "::")
+);
 export { getStorageAccountName };
 
 const getContainerName = (fullName) =>
-  pipe([
+  pipe(
     () => fullName,
     callProp("split", "::"),
     (arr) => arr[2],
     tap((containerName) => {
       assert(containerName);
-    }),
-  ])();
+    })
+  )();
 
 export { getContainerName };
 
-const getBlobName = pipe([callProp("split", "::"), last]);
+const getBlobName = pipe(callProp("split", "::"), last);
 export { getBlobName };
 
-const storageAccountNameFromId = pipe([
+const storageAccountNameFromId = pipe(
   get("id"),
   callProp("split", "/"),
   (ids) => `${ids[4]}::${ids[8]}`,
   tap((params) => {
     assert(true);
-  }),
-]);
+  })
+);
 
 export const getSharedAccessKeys =
   ({ axios }) =>
   (account) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(account);
         assert(axios);
       }),
       tryCatch(
-        pipe([
+        pipe(
           () => axios.post(`${account.id}/listKeys?api-version=2021-04-01`),
           get("data.keys"),
           tap((keys) => {
             assert(keys);
-          }),
-        ]),
+          })
+        ),
         (error) =>
-          pipe([
+          pipe(
             tap((params) => {
               assert(true);
             }),
-            () => error,
-          ])()
-      ),
-    ])();
+            () => error
+          )()
+      )
+    )();
 
 const createBlobServiceClient = ({ name, sharedAccessKeys }) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(name);
       assert(sharedAccessKeys);
@@ -81,13 +88,13 @@ const createBlobServiceClient = ({ name, sharedAccessKeys }) =>
       new BlobServiceClient(
         `https://${name}.blob.core.windows.net`,
         sharedKeyCredential
-      ),
-  ])();
+      )
+  )();
 
 const createContainerClient =
   ({ containerName }) =>
   ({ name, sharedAccessKeys }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(containerName);
         assert(name);
@@ -98,13 +105,13 @@ const createContainerClient =
         new ContainerClient(
           `https://${name}.blob.core.windows.net/${containerName}`,
           sharedKeyCredential
-        ),
-    ])();
+        )
+    )();
 
 export { createContainerClient };
 
 export const getBlobServiceProperties = ({ live, name }) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(live);
       assert(live.name);
@@ -123,11 +130,11 @@ export const getBlobServiceProperties = ({ live, name }) =>
       storageAccountName: name,
       id: live.id,
       properties,
-    }),
-  ])();
+    })
+  )();
 
 const getStorageAccountByName = ({ lives, config }) =>
-  pipe([
+  pipe(
     tap((name) => {
       assert(name);
     }),
@@ -139,13 +146,13 @@ const getStorageAccountByName = ({ lives, config }) =>
     tap((storageAccount) => {
       assert(storageAccount);
     }),
-    get("live"),
-  ]);
+    get("live")
+  );
 
 export const getBlobsByContainer =
   ({ config, lives }) =>
   ({ live, name }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(live);
         assert(config);
@@ -170,11 +177,11 @@ export const getBlobsByContainer =
       },
       tap((params) => {
         assert(true);
-      }),
-    ])();
+      })
+    )();
 
 const getContainerClient = ({ name, config, lives }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(name);
       assert(config);
@@ -185,15 +192,15 @@ const getContainerClient = ({ name, config, lives }) =>
     getStorageAccountByName({ lives, config }),
     createContainerClient({
       containerName: getContainerName(name),
-    }),
-  ]);
+    })
+  );
 
 export { getContainerClient };
 
 const setBlobServiceProperties =
   ({ payload }) =>
   ({ live }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(live);
         assert(payload);
@@ -201,14 +208,14 @@ const setBlobServiceProperties =
       }),
       () => live,
       createBlobServiceClient,
-      callProp("setProperties", payload.properties),
-    ])();
+      callProp("setProperties", payload.properties)
+    )();
 export { setBlobServiceProperties };
 
 export const upsertBlob =
   ({ config }) =>
   ({ name, payload, lives, programOptions }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(name);
         assert(payload);
@@ -217,17 +224,17 @@ export const upsertBlob =
         assert(lives);
         assert(programOptions);
       }),
-      fork({
+      all({
         containerClient: getContainerClient({
           name,
           config,
           lives,
         }),
         blobName: () => getBlobName(name),
-        buffer: pipe([
+        buffer: pipe(
           () => path.resolve(programOptions.workingDirectory, payload.source),
-          fs.readFile,
-        ]),
+          fs.readFile
+        ),
         blobHTTPHeaders: () => ({
           /*blobCacheControl: "blobCacheControl",
       blobContentDisposition: "blobContentDisposition",
@@ -241,8 +248,8 @@ export const upsertBlob =
         containerClient.uploadBlockBlob(blobName, buffer, buffer.length, {
           blobHTTPHeaders,
           //metadata: {},
-        }),
-    ])();
+        })
+    )();
 
 export const readStreamToLocalFileWithLogs = async ({ readStream, fileName }) =>
   new Promise((resolve, reject) => {
@@ -276,7 +283,7 @@ export const readStreamToLocalFileWithLogs = async ({ readStream, fileName }) =>
 export const upsert =
   ({ config }) =>
   ({ name, payload, lives }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(name);
         assert(payload);
@@ -291,5 +298,5 @@ export const upsert =
       tap((storageAccount) => {
         assert(storageAccount);
       }),
-      setBlobServiceProperties({ payload }),
-    ])();
+      setBlobServiceProperties({ payload })
+    )();
