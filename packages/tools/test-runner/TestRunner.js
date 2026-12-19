@@ -1,18 +1,11 @@
-const assert = require("assert");
-const {
-  map,
-  pipe,
-  tap,
-  eq,
-  get,
-  tryCatch,
-  switchCase,
-  filter,
-} = require("rubico");
-const { find, isEmpty, unless, size, isIn } = require("rubico/x");
-const { spawn } = require("child_process");
+import assert from "node:assert";
+import rubico from "rubico";
+const { map, pipe, tap, eq, get, tryCatch, switchCase, filter } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { find, isEmpty, unless, size, isIn } = rubicoX;
+import { spawn } from "node:child_process";
 
-const { createSpinnies } = require("./SpinniesUtils");
+import { createSpinnies } from "./SpinniesUtils.js";
 
 const environments = [
   //
@@ -35,7 +28,7 @@ const environments = [
   { awsAccount: "e2e-papa" },
 ];
 
-exports.environments = environments;
+export { environments };
 
 const executeCommand = ({ command, environment }) =>
   pipe([
@@ -231,4 +224,4 @@ const testRunner =
       }),
     ])();
 
-exports.testRunner = testRunner;
+export { testRunner };

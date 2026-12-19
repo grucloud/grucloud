@@ -1,9 +1,10 @@
-const assert = require("assert");
-const { MockServer } = require("../MockServer");
-const Axios = require("axios");
-const { map, pipe, tap, tryCatch } = require("rubico");
+import assert from "node:assert";
+import { MockServer } from "../MockServer.js";
+import Axios from "axios";
+import rubico from "rubico";
+const { map, pipe, tap, tryCatch } = rubico;
 
-const { portDefault } = require("../MockServer");
+import { portDefault } from "../MockServer.js";
 assert(portDefault);
 
 describe("MockServer", function () {

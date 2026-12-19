@@ -1,4 +1,5 @@
-const assert = require("assert");
+import assert from "node:assert";
+import rubico from "rubico";
 const {
   eq,
   map,
@@ -11,22 +12,15 @@ const {
   flatMap,
   any,
   and,
-} = require("rubico");
-const {
-  filterOut,
-  isIn,
-  callProp,
-  isEmpty,
-  find,
-  keys,
-  includes,
-} = require("rubico/x");
+} = rubico;
+import rubicoX from "rubico/x/index.js";
+const { filterOut, isIn, callProp, isEmpty, find, keys, includes } = rubicoX;
 
-const constants = require("fs");
-const { readdir } = require("fs").promises;
+import constants from "node:fs";
+import { readdir } from "node:fs/promises";
 
-const path = require("path");
-const fs = require("fs").promises;
+import path from "node:path";
+import fs from "node:fs/promises";
 
 const IncludeListExpensive = [
   //"EMR", //TODO
@@ -389,7 +383,7 @@ const walkDirectoryUnit =
       filterOut(isEmpty),
     ])();
 
-exports.walkDirectory =
+export const walkDirectory =
   ({ excludeDirs = [] }) =>
   (directory) =>
     pipe([

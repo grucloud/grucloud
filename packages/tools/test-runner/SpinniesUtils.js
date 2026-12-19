@@ -1,6 +1,7 @@
-const assert = require("assert");
-const { pipe, tap, assign } = require("rubico");
-const Spinnies = require("spinnies");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, assign } = rubico;
+import Spinnies from "spinnies";
 
 const onDoneDefault = ({ uri, displayText, spinnies, spinnerMap }) => {
   assert(uri);
@@ -110,7 +111,7 @@ const onStateChange =
     }
   };
 
-exports.createSpinnies = pipe([
+export const createSpinnies = pipe([
   () => ({
     spinnies: new Spinnies({
       spinner: {

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-const { GcAwsNuke } = require("./GcAwsNuke");
+import { GcAwsNuke } from "./GcAwsNuke.js";
 GcAwsNuke({ argv: process.argv })
   .then((result) => {
     if (result.error) {

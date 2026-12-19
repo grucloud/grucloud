@@ -1,8 +1,10 @@
-const assert = require("assert");
-const { pipe, tap, tryCatch, map } = require("rubico");
-const { callProp, isDeepEqual } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, tryCatch, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { callProp, isDeepEqual } = rubicoX;
 
-const { createProgram } = require("../GcAwsNukeProgram");
+import { createProgram } from "../GcAwsNukeProgram.js";
 
 describe("GcAwsNukeProgram", () => {
   it("region simple", () =>

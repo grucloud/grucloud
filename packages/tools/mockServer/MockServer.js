@@ -1,17 +1,20 @@
-const assert = require("assert");
-const Koa = require("koa");
-const Router = require("@koa/router");
-const shortid = require("shortid");
-const chance = require("chance")();
-const Promise = require("bluebird");
-const { koaBody } = require("koa-body");
-const logger = require("./logger")({ prefix: "MockServer" });
-const { map } = require("rubico");
+import assert from "node:assert";
+import Koa from "koa";
+import Router from "@koa/router";
+import shortid from "shortid";
+import Chance from "chance";
+const chance = Chance();
+import Promise from "bluebird";
+import { koaBody } from "koa-body";
+import Logger from "./logger.js";
+const logger = Logger({ prefix: "MockServer" });
+import rubico from "rubico";
+const { map } = rubico;
 const portDefault = 7089;
 
-exports.portDefault = portDefault;
+export { portDefault };
 
-exports.MockServer = (config) => {
+export const MockServer = (config) => {
   const koa = new Koa();
   const { routes } = config;
   const port = config.port || portDefault;

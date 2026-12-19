@@ -1,5 +1,5 @@
 {
-  "file": "../../tools/mockServer/setup",
+  "file": "../../tools/mockServer/setup.js",
   "watch-files": ["**/*.js"],
   "extension": ["js"],
   "exclude": "node_modules",

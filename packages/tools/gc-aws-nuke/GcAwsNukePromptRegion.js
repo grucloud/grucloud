@@ -1,11 +1,11 @@
-const assert = require("assert");
-const { pipe, tap, tryCatch, map, assign, get, switchCase } = require("rubico");
-const { callProp, when, includes, defaultsDeep, pluck } = require("rubico/x");
-const prompts = require("prompts");
-const { EOL } = require("os");
-const {
-  awsExecCommand,
-} = require("@grucloud/core/cli/providers/createProjectAws");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, tryCatch, map, assign, get, switchCase } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { callProp, when, includes, defaultsDeep, pluck } = rubicoX;
+import prompts from "prompts";
+import { EOL } from "node:os";
+import { awsExecCommand } from "@grucloud/core/cli/providers/createProjectAws.js";
 
 const getCurrentRegion = pipe([
   tryCatch(
@@ -80,7 +80,7 @@ const selectRegions = ({ regionsAvailable, currentRegion }) =>
     get("regions"),
   ])();
 
-exports.promptRegion = pipe([
+export const promptRegion = pipe([
   defaultsDeep({ profile: "default" }),
   assign({
     currentRegion: getCurrentRegion,

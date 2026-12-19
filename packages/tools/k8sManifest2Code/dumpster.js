@@ -1,7 +1,10 @@
-const path = require("path");
-const { readdir } = require("fs").promises;
-const { pipe, map, filter, switchCase, tap } = require("rubico");
-const { includes, identity, callProp, isEmpty } = require("rubico/x");
+import assert from "node:assert";
+import path from "node:path";
+import { readdir } from "node:fs/promises";
+import rubico from "rubico";
+const { pipe, map, filter, switchCase, tap } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { includes, identity, callProp, isEmpty } = rubicoX;
 
 const exludesFiles = [".DS_Store"];
 //TODO include pattern
@@ -35,7 +38,7 @@ const getFilesWalk = ({ dir, dirResolved, includePattern }) =>
     map((file) => file.replace(`${dirResolved}/`, "")),
   ])();
 
-exports.getFiles = ({ dir, includePattern }) =>
+export const getFiles = ({ dir, includePattern }) =>
   pipe([
     () => path.resolve(dir),
     (dirResolved) => getFilesWalk({ dir, dirResolved, includePattern }),

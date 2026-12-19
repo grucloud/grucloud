@@ -1,32 +1,16 @@
-const assert = require("assert");
-const path = require("path");
-const {
-  pipe,
-  tap,
-  get,
-  map,
-  omit,
-  switchCase,
-  tryCatch,
-  not,
-  filter,
-} = require("rubico");
-const {
-  first,
-  forEach,
-  callProp,
-  isEmpty,
-  pluck,
-  groupBy,
-  values,
-} = require("rubico/x");
-const Axios = require("axios");
-const yaml = require("js-yaml");
-const prettier = require("prettier");
-const { camelCase } = require("change-case");
-const fs = require("fs").promises;
-const { getFiles } = require("./dumpster");
-const URL = require("url").URL;
+import assert from "node:assert";
+import path from "node:path";
+import rubico from "rubico";
+const { pipe, tap, get, map, omit, switchCase, tryCatch, not, filter } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { first, forEach, callProp, isEmpty, pluck, groupBy, values } = rubicoX;
+import Axios from "axios";
+import yaml from "js-yaml";
+import prettier from "prettier";
+import { camelCase } from "change-case";
+import fs from "node:fs/promises";
+import { getFiles } from "./dumpster.js";
+import { URL } from "node:url";
 
 //const manifestUrl =
 // "https://raw.githubusercontent.com/kubernetes-sigs/aws-alb-ingress-controller/v1.1.8/docs/examples/rbac-role.yaml";
@@ -120,7 +104,7 @@ const displayManifests = pipe([
   }),
 ]);
 
-exports.main = (options) =>
+export const main = (options) =>
   tryCatch(
     pipe([
       tap(() => {

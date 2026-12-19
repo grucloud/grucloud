@@ -1,9 +1,10 @@
-const assert = require("assert");
-const path = require("path");
+import assert from "node:assert";
+import path from "node:path";
 
-const { testRunner, environments } = require("../TestRunner");
+import { testRunner, environments } from "../TestRunner.js";
 
-const { map, pipe, tap, get, assign } = require("rubico");
+import rubico from "rubico";
+const { map, pipe, tap, get, assign } = rubico;
 
 const defaultDirectory = "../../../examples/aws/APIGateway";
 

@@ -1,7 +1,8 @@
-const { pipe, tap } = require("rubico");
+import rubico from "rubico";
+const { pipe, tap } = rubico;
 
-const assert = require("assert");
-const { GcAwsNuke } = require("../GcAwsNuke");
+import assert from "node:assert";
+import { GcAwsNuke } from "../GcAwsNuke.js";
 
 describe("GcAwsNuke", () => {
   it("list groups", async () =>

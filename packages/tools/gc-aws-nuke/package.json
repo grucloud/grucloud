@@ -5,6 +5,7 @@
   "public": true,
   "homepage": "https://www.grucloud.com",
   "main": "gc-aws-nuke.js",
+  "type": "module",
   "bin": {
     "gc-aws-nuke": "./gc-aws-nuke.js"
   },

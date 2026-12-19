@@ -1,8 +1,9 @@
 #!/usr/bin/env node
-const { last } = require("rubico/x");
-const path = require("path");
-const { Command } = require("commander");
-const { main } = require("./k8s-manifest2code");
+import rubicoX from "rubico/x/index.js";
+const { last } = rubicoX;
+import path from "node:path";
+import { Command } from "commander";
+import { main } from "./k8s-manifest2code.js";
 
 const defautFullYamlFile = `${last(process.cwd().split(path.sep))}.yaml`;
 

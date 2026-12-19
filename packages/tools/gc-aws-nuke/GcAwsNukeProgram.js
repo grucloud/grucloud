@@ -1,9 +1,10 @@
 #!/usr/bin/env node
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
-const { Command } = require("commander");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap } = rubico;
+import { Command } from "commander";
 
-exports.createProgram = ({ version = "1.0.test", argv, commands }) => {
+export const createProgram = ({ version = "1.0.test", argv, commands }) => {
   assert(argv);
 
   const program = new Command();

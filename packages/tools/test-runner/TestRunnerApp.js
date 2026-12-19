@@ -1,11 +1,12 @@
 #!/usr/bin/env node
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
-const path = require("path");
-const { Command } = require("commander");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap } = rubico;
+import path from "node:path";
+import { Command } from "commander";
 
-const { walkDirectory } = require("./WalkDirectory");
-const { testRunner, environments } = require("./TestRunner");
+import { walkDirectory } from "./WalkDirectory.js";
+import { testRunner, environments } from "./TestRunner.js";
 
 const createProgram = ({ version }) => {
   const program = new Command();

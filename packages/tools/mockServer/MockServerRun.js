@@ -1,6 +1,8 @@
-const { MockServer } = require("./MockServer");
-const logger = require("./logger")({ prefix: "MockServer" });
-const config = require("./config")();
+import { MockServer } from "./MockServer.js";
+import Logger from "./logger.js";
+const logger = Logger({ prefix: "MockServer" });
+import Config from "./config.js";
+const config = Config();
 
 const mockServer = MockServer(config);
 mockServer

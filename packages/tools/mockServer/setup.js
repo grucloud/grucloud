@@ -1,6 +1,7 @@
-const Axios = require("axios");
-const { MockServer } = require("./MockServer");
-const config = require("./config")();
+import Axios from "axios";
+import { MockServer } from "./MockServer.js";
+import Config from "./config.js";
+const config = Config();
 
 const mockServer = MockServer(config);
 

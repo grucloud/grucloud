@@ -1,18 +1,23 @@
-const assert = require("assert");
-const { pipe, tap, tryCatch, map, assign, get, set } = require("rubico");
-const { callProp, when, isEmpty } = require("rubico/x");
-const { Cli } = require("@grucloud/core/cli/cliCommands");
-const { AwsProvider } = require("@grucloud/provider-aws");
-const {
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, tryCatch, map, assign, get, set } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { callProp, when, isEmpty } = rubicoX;
+import { Cli } from "@grucloud/core/cli/cliCommands.js";
+import { AwsProvider } from "@grucloud/provider-aws";
+import {
   isAwsPresent,
   isAuthenticated,
-} = require("@grucloud/core/cli/providers/createProjectAws");
+} from "@grucloud/core/cli/providers/createProjectAws.js";
 
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
 const pkg = require("./package.json");
 
-const { createProgram } = require("./GcAwsNukeProgram");
-const { promptRegion } = require("./GcAwsNukePromptRegion");
-const { getContactInformation } = require("./GcAwsNukeContactInformation");
+import { createProgram } from "./GcAwsNukeProgram.js";
+import { promptRegion } from "./GcAwsNukePromptRegion.js";
+import { getContactInformation } from "./GcAwsNukeContactInformation.js";
 
 const createStack = ({
   regions,
@@ -96,7 +101,7 @@ const commands = {
     ])(),
 };
 
-exports.GcAwsNuke = ({ argv }) =>
+export const GcAwsNuke = ({ argv }) =>
   pipe([
     tryCatch(
       pipe([

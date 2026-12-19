@@ -1,5 +1,5 @@
-const { createLogger, format, transports } = require("winston");
-const fs = require("fs");
+import { createLogger, format, transports } from "winston";
+import fs from "node:fs";
 
 const transportFiles = [
   {
@@ -25,6 +25,6 @@ const logger = createLogger({
   ],
 });
 
-module.exports = ({ prefix = "" }) => {
+export default ({ prefix = "" }) => {
   return logger;
 };

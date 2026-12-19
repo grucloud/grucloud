@@ -3,6 +3,7 @@
   "version": "12.14.1",
   "description": "Generate Grucloud Code from kubernetes YAML manifest",
   "main": "k8s-manifest2code.js",
+  "type": "module",
   "bin": {
     "k8s-manifest2code": "./index.js"
   },
