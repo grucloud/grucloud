@@ -20,7 +20,7 @@
     "commander": "10.0.1",
     "js-yaml": "4.1.0",
     "prettier": "2.8.8",
-    "riocuru": "0.3.0",
+    "riocuru": "0.6.0",
     "winston": "3.8.2"
   },
   "keywords": [

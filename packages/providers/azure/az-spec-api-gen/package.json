@@ -16,7 +16,7 @@
     "deep-object-diff": "1.1.9",
     "pluralize": "8.0.0",
     "prettier": "2.8.8",
-    "riocuru": "0.3.0"
+    "riocuru": "0.6.0"
   },
   "devDependencies": {
     "@azure/avocado": "0.8.4",
