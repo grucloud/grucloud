@@ -1,30 +1,33 @@
-const assert = require("assert");
-const fs = require("fs").promises;
-const querystring = require("querystring");
+import assert from "node:assert";
+import fs from "node:fs/promises";
+import querystring from "node:querystring";
 
-const { pipe, tap, eq, map, get, filter, tryCatch, not } = require("rubico");
-const { callProp, find, isEmpty, when } = require("rubico/x");
-const {
+import rubico from "rubico";
+const { pipe, tap, eq, map, get, filter, tryCatch, not } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { callProp, find, isEmpty, when } = rubicoX;
+import {
   logError,
   axiosErrorToJSON,
   mapPoolSize,
   convertError,
-} = require("@grucloud/core/Common");
-const { md5FileBase64 } = require("@grucloud/core/utils/md5");
+} from "@grucloud/core/Common.js";
+import { md5FileBase64 } from "@grucloud/core/utils/md5.js";
 
-const { retryCallOnError } = require("@grucloud/core/Retry");
+import { retryCallOnError } from "@grucloud/core/Retry.js";
 
-const { createAxiosMakerGoogle } = require("../../GoogleCommon");
-const GoogleClient = require("../../GoogleClient");
+import { createAxiosMakerGoogle } from "../../GoogleCommon.js";
+import GoogleClient from "../../GoogleClient.js";
 
-const {
+import {
   GCP_STORAGE_BASE_URL,
   GCP_STORAGE_UPLOAD_URL,
-} = require("./GcpStorageCommon");
-const { isDownByIdCore } = require("@grucloud/core/Common");
-const { buildLabel } = require("../../GoogleCommon");
-const logger = require("@grucloud/core/logger")({ prefix: "GcpObject" });
-const { tos } = require("@grucloud/core/tos");
+} from "./GcpStorageCommon.js";
+import { isDownByIdCore } from "@grucloud/core/Common.js";
+import { buildLabel } from "../../GoogleCommon.js";
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "GcpObject" });
+import { tos } from "@grucloud/core/tos.js";
 
 const findName = () => pipe([({ bucket, name }) => `${bucket}::${name}`]);
 const findId = () => get("id");
@@ -39,7 +42,7 @@ const objectPath = ({ bucket, name }) =>
     () => `/${bucket}/o/${querystring.escape(name)}`,
   ])();
 
-exports.GcpObject = ({ spec, config: configProvider }) => {
+export const GcpObject = ({ spec, config: configProvider }) => {
   assert(spec);
   assert(configProvider);
 
@@ -269,7 +272,7 @@ exports.GcpObject = ({ spec, config: configProvider }) => {
   };
 };
 
-exports.isGcpObjectOurMinion = ({ resource, config }) => {
+export const isGcpObjectOurMinion = ({ resource, config }) => {
   const { managedByKey, managedByValue } = config;
   assert(managedByKey);
   if (!resource) {

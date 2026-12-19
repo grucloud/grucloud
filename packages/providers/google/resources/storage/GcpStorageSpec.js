@@ -1,18 +1,20 @@
-const { tap, pipe, assign, map, get, pick, fork } = require("rubico");
-const { callProp } = require("rubico/x");
-const path = require("path");
-const assert = require("assert");
-const { md5FileBase64 } = require("@grucloud/core/utils/md5");
+import rubico from "rubico";
+const { tap, pipe, assign, map, get, pick, fork } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { callProp } = rubicoX;
+import path from "node:path";
+import assert from "node:assert";
+import { md5FileBase64 } from "@grucloud/core/utils/md5.js";
 
-const GoogleTag = require("../../GoogleTag");
-const { compareGoogle } = require("../../GoogleCommon");
+import * as GoogleTag from "../../GoogleTag.js";
+import { compareGoogle } from "../../GoogleCommon.js";
 
-const { GcpBucket } = require("./GcpBucket");
-const { GcpObject, isGcpObjectOurMinion } = require("./GcpObject");
+import { GcpBucket } from "./GcpBucket.js";
+import { GcpObject, isGcpObjectOurMinion } from "./GcpObject.js";
 
 const GROUP = "storage";
 
-module.exports = () =>
+export default () =>
   map(assign({ group: () => GROUP }))([
     {
       type: "Bucket",

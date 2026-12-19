@@ -1,1 +1,1 @@
-module.exports = require("./GcpIamSpec");
+export { default } from "./GcpIamSpec.js";

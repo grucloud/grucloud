@@ -1,11 +1,11 @@
-const assert = require("assert");
-const { GoogleProvider } = require("../GoogleProvider");
-const { Cli } = require("@grucloud/core/cli/cliCommands");
+import assert from "node:assert";
+import { GoogleProvider } from "../GoogleProvider.js";
+import { Cli } from "@grucloud/core/cli/cliCommands.js";
 
-const {
+import {
   testPlanDeploy,
   testPlanDestroy,
-} = require("@grucloud/core/E2ETestUtils");
+} from "@grucloud/core/E2ETestUtils.js";
 
 describe.skip("GcpServiceAccount", async function () {
   const types = ["ServiceAccount"];

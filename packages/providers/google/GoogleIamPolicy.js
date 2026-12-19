@@ -1,12 +1,15 @@
-const assert = require("assert");
+import assert from "node:assert";
 
-const { map, pipe, get, tap, filter, switchCase } = require("rubico");
-const { isEmpty, find, uniq, isDeepEqual } = require("rubico/x");
-const AxiosMaker = require("@grucloud/core/AxiosMaker");
+import rubico from "rubico";
+const { map, pipe, get, tap, filter, switchCase } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { isEmpty, find, uniq, isDeepEqual } = rubicoX;
+import AxiosMaker from "@grucloud/core/AxiosMaker.js";
 
-const logger = require("@grucloud/core/logger")({ prefix: "GoogleIamPolicy" });
-const { tos } = require("@grucloud/core/tos");
-const { ServiceAccountEmail } = require("./GoogleCommon");
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "GoogleIamPolicy" });
+import { tos } from "@grucloud/core/tos.js";
+import { ServiceAccountEmail } from "./GoogleCommon.js";
 
 const rolesDefault = [
   "iam.serviceAccountAdmin",
@@ -88,7 +91,7 @@ const MemberServiceAccount = ({ serviceAccountName, projectId }) =>
     projectId,
   })}`;
 
-exports.iamPolicyAdd = async ({
+export const iamPolicyAdd = async ({
   accessToken,
   projectId,
   serviceAccountName,
@@ -135,7 +138,7 @@ exports.iamPolicyAdd = async ({
   ])();
 };
 
-exports.iamPolicyRemove = async ({
+export const iamPolicyRemove = async ({
   accessToken,
   projectId,
   serviceAccountName,

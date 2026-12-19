@@ -1,4 +1,5 @@
-const assert = require("assert");
+import assert from "node:assert";
+import rubico from "rubico";
 const {
   tap,
   map,
@@ -12,26 +13,29 @@ const {
   fork,
   or,
   switchCase,
-} = require("rubico");
-const { defaultsDeep, isEmpty, find } = require("rubico/x");
-const { differenceWith, isEqual } = require("lodash/fp");
-const { GCP_DNS_BASE_URL } = require("./GcpDnsCommon");
-const { createAxiosMakerGoogle } = require("../../GoogleCommon");
+} = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, isEmpty, find } = rubicoX;
+import fp from "lodash/fp.js";
+const { differenceWith, isEqual } = fp;
+import { GCP_DNS_BASE_URL } from "./GcpDnsCommon.js";
+import { createAxiosMakerGoogle } from "../../GoogleCommon.js";
 
-const {
+import {
   logError,
   axiosErrorToJSON,
   getByNameCore,
   isDownByIdCore,
-} = require("@grucloud/core/Common");
-const { retryCallOnError } = require("@grucloud/core/Retry");
+} from "@grucloud/core/Common.js";
+import { retryCallOnError } from "@grucloud/core/Retry.js";
 
-const logger = require("@grucloud/core/logger")({
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({
   prefix: "GcpDnsManagedZone",
 });
-const { tos } = require("@grucloud/core/tos");
+import { tos } from "@grucloud/core/tos.js";
 
-exports.compareDnsManagedZone = async ({ target, live }) =>
+export const compareDnsManagedZone = async ({ target, live }) =>
   pipe([
     tap(() => {
       logger.debug(`compareDnsManagedZone ${tos({ target, live })}`);
@@ -85,7 +89,7 @@ const filterNonDeletableRecords = ({ targetRecordSet, liveRecordSet }) =>
   ])();
 
 // https://cloud.google.com/dns/docs/reference/v1/managedZones
-exports.GcpDnsManagedZone = ({ spec, config }) => {
+export const GcpDnsManagedZone = ({ spec, config }) => {
   const { projectId, managedByDescription } = config;
 
   const configDefault = ({ name, properties }) =>

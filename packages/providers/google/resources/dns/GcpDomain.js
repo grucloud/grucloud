@@ -1,21 +1,24 @@
-const assert = require("assert");
-const { tap, map, pipe, get, flatten, tryCatch } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const { GCP_DOMAIN_BASE_URL } = require("./GcpDnsCommon");
-const { createAxiosMakerGoogle } = require("../../GoogleCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { tap, map, pipe, get, flatten, tryCatch } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
+import { GCP_DOMAIN_BASE_URL } from "./GcpDnsCommon.js";
+import { createAxiosMakerGoogle } from "../../GoogleCommon.js";
 
-const {
+import {
   logError,
   axiosErrorToJSON,
   getByNameCore,
   isDownByIdCore,
-} = require("@grucloud/core/Common");
-const { retryCallOnError } = require("@grucloud/core/Retry");
+} from "@grucloud/core/Common.js";
+import { retryCallOnError } from "@grucloud/core/Retry.js";
 
-const logger = require("@grucloud/core/logger")({ prefix: "GcpDomain" });
-const { tos } = require("@grucloud/core/tos");
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "GcpDomain" });
+import { tos } from "@grucloud/core/tos.js";
 
-exports.compareDomain = async ({ target, live }) =>
+export const compareDomain = async ({ target, live }) =>
   pipe([
     tap(() => {
       logger.debug(`compareDomain ${tos({ target, live })}`);
@@ -28,7 +31,7 @@ exports.compareDomain = async ({ target, live }) =>
 
 // https://cloud.google.com/domains/docs/
 
-exports.GcpDomain = ({ spec, config }) => {
+export const GcpDomain = ({ spec, config }) => {
   const { projectId, managedByDescription } = config;
 
   const configDefault = ({ name, properties }) =>

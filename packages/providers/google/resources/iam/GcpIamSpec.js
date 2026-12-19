@@ -1,4 +1,5 @@
-const assert = require("assert");
+import assert from "node:assert";
+import rubico from "rubico";
 const {
   pipe,
   assign,
@@ -12,30 +13,24 @@ const {
   all,
   and,
   switchCase,
-} = require("rubico");
-const {
-  prepend,
-  find,
-  isEmpty,
-  callProp,
-  identity,
-  first,
-} = require("rubico/x");
-const { camelCase } = require("change-case");
-const { compareGoogle } = require("../../GoogleCommon");
-const { hasDependency } = require("@grucloud/core/generatorUtils");
+} = rubico;
+import rubicoX from "rubico/x/index.js";
+const { prepend, find, isEmpty, callProp, identity, first } = rubicoX;
+import { camelCase } from "change-case";
+import { compareGoogle } from "../../GoogleCommon.js";
+import { hasDependency } from "@grucloud/core/generatorUtils.js";
 
-const {
+import {
   GcpServiceAccount,
   isOurMinionServiceAccount,
-} = require("./GcpServiceAccount");
+} from "./GcpServiceAccount.js";
 
-const { GcpIamPolicy, compareIamPolicy } = require("./GcpIamPolicy");
-const { GcpIamBinding, isOurMinionIamBinding } = require("./GcpIamBinding");
+import { GcpIamPolicy, compareIamPolicy } from "./GcpIamPolicy.js";
+import { GcpIamBinding, isOurMinionIamBinding } from "./GcpIamBinding.js";
 
 const GROUP = "iam";
 
-module.exports = () =>
+export default () =>
   map(
     assign({
       group: () => GROUP,

@@ -1,12 +1,13 @@
-const assert = require("assert");
-const { GoogleProvider } = require("../../GoogleProvider");
-const chance = require("chance")();
-const { Cli } = require("@grucloud/core/cli/cliCommands");
+import assert from "node:assert";
+import { GoogleProvider } from "../../GoogleProvider.js";
+import Chance from "chance";
+const chance = Chance();
+import { Cli } from "@grucloud/core/cli/cliCommands.js";
 
-const {
+import {
   testPlanDeploy,
   testPlanDestroy,
-} = require("@grucloud/core/E2ETestUtils");
+} from "@grucloud/core/E2ETestUtils.js";
 
 describe.skip("GcpIamBinding", async function () {
   let cli;

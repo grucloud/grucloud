@@ -1,5 +1,7 @@
-const assert = require("assert");
-const { pipe, tap, filter, or, switchCase, not, map, gte } = require("rubico");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, filter, or, switchCase, not, map, gte } = rubico;
+import rubicoX from "rubico/x/index.js";
 const {
   isEmpty,
   flatten,
@@ -10,7 +12,7 @@ const {
   keys,
   size,
   callProp,
-} = require("rubico/x");
+} = rubicoX;
 
 const buildParentPath = (key) =>
   pipe([
@@ -55,4 +57,4 @@ const getResourcesDeep =
       (results) => [...accumulator, ...results],
     ])();
 
-exports.getResourcesDeep = getResourcesDeep;
+export { getResourcesDeep };

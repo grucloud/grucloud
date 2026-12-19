@@ -1,14 +1,17 @@
-const assert = require("assert");
-const { pipe, tap, map, get, eq, assign, not, or } = require("rubico");
-const { defaultsDeep, first, callProp } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, map, get, eq, assign, not, or } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, first, callProp } = rubicoX;
 
-const logger = require("@grucloud/core/logger")({
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({
   prefix: "GcpServiceAccount",
 });
-const { tos } = require("@grucloud/core/tos");
-const GoogleClient = require("../../GoogleClient");
-const { createAxiosMakerGoogle } = require("../../GoogleCommon");
-const { retryCallOnError } = require("@grucloud/core/Retry");
+import { tos } from "@grucloud/core/tos.js";
+import GoogleClient from "../../GoogleClient.js";
+import { createAxiosMakerGoogle } from "../../GoogleCommon.js";
+import { retryCallOnError } from "@grucloud/core/Retry.js";
 
 const findName = () => pipe([get("email"), callProp("split", "@"), first]);
 
@@ -41,10 +44,10 @@ const managedByGoogle =
       callProp("endsWith", "-compute@developer.gserviceaccount.com"),
     ])();
 
-exports.isOurMinionServiceAccount = isOurMinionServiceAccount;
+export { isOurMinionServiceAccount };
 // https://cloud.google.com/iam/docs/reference/rest/v1/projects.serviceAccounts
 // https://cloud.google.com/iam/docs/creating-managing-service-accounts#creating
-exports.GcpServiceAccount = ({ spec, config }) => {
+export const GcpServiceAccount = ({ spec, config }) => {
   assert(spec);
   assert(config);
   const { projectId, managedByDescription } = config;

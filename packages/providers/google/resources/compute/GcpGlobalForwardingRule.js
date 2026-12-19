@@ -1,12 +1,14 @@
-const assert = require("assert");
-const { get, pipe, eq, map, tap } = require("rubico");
-const { defaultsDeep, find } = require("rubico/x");
-const GoogleClient = require("../../GoogleClient");
-const { GCP_COMPUTE_BASE_URL } = require("./GcpComputeCommon");
-const { getField } = require("@grucloud/core/ProviderCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { get, pipe, eq, map, tap } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, find } = rubicoX;
+import GoogleClient from "../../GoogleClient.js";
+import { GCP_COMPUTE_BASE_URL } from "./GcpComputeCommon.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
 
 // https://cloud.google.com/compute/docs/reference/rest/v1/globalForwardingRules
-exports.GcpGlobalForwardingRule = ({ spec, config }) => {
+export const GcpGlobalForwardingRule = ({ spec, config }) => {
   assert(spec);
   assert(config);
 

@@ -1,5 +1,7 @@
-const assert = require("assert");
-const { pipe, tap, map, get, filter, tryCatch } = require("rubico");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, map, get, filter, tryCatch } = rubico;
+import rubicoX from "rubico/x/index.js";
 const {
   find,
   first,
@@ -9,20 +11,21 @@ const {
   differenceWith,
   isDeepEqual,
   flatten,
-} = require("rubico/x");
-const { retryCallOnError } = require("@grucloud/core/Retry");
+} = rubicoX;
+import { retryCallOnError } from "@grucloud/core/Retry.js";
 
-const logger = require("@grucloud/core/logger")({ prefix: "GcpIamPolicy" });
-const { tos } = require("@grucloud/core/tos");
-const {
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "GcpIamPolicy" });
+import { tos } from "@grucloud/core/tos.js";
+import {
   axiosErrorToJSON,
   logError,
   omitIfEmpty,
-} = require("@grucloud/core/Common");
-const { createAxiosMakerGoogle } = require("../../GoogleCommon");
+} from "@grucloud/core/Common.js";
+import { createAxiosMakerGoogle } from "../../GoogleCommon.js";
 
 // https://cloud.google.com/iam/docs/granting-changing-revoking-access#iam-modify-policy-role-rests
-exports.GcpIamPolicy = ({ spec, config }) => {
+export const GcpIamPolicy = ({ spec, config }) => {
   assert(spec);
   assert(config);
   const { projectId } = config;
@@ -125,7 +128,7 @@ exports.GcpIamPolicy = ({ spec, config }) => {
   };
 };
 
-exports.compareIamPolicy = pipe([
+export const compareIamPolicy = pipe([
   ({ target, live }) => ({
     liveDiff: {
       added: {

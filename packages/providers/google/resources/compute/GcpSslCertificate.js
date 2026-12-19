@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { get } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
-const GoogleClient = require("../../GoogleClient");
-const { GCP_COMPUTE_BASE_URL } = require("./GcpComputeCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { get } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
+import GoogleClient from "../../GoogleClient.js";
+import { GCP_COMPUTE_BASE_URL } from "./GcpComputeCommon.js";
 
 // https://cloud.google.com/compute/docs/reference/rest/v1/sslCertificates
-exports.GcpSslCertificate = ({ spec, config }) => {
+export const GcpSslCertificate = ({ spec, config }) => {
   assert(spec);
   assert(config);
 

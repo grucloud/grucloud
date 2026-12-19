@@ -1,4 +1,5 @@
-const assert = require("assert");
+import assert from "node:assert";
+import rubico from "rubico";
 const {
   get,
   pipe,
@@ -14,27 +15,21 @@ const {
   or,
   reduce,
   set,
-} = require("rubico");
-const {
-  first,
-  find,
-  callProp,
-  last,
-  values,
-  isEmpty,
-  defaultsDeep,
-  when,
-} = require("rubico/x");
-const util = require("node:util");
+} = rubico;
+import rubicoX from "rubico/x/index.js";
+const { first, find, callProp, last, values, isEmpty, defaultsDeep, when } =
+  rubicoX;
+import util from "node:util";
 
-const { getField } = require("@grucloud/core/ProviderCommon");
-const CoreClient = require("@grucloud/core/CoreClient");
-const { findIdsByPath } = require("@grucloud/core/Common");
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import CoreClient from "@grucloud/core/CoreClient.js";
+import { findIdsByPath } from "@grucloud/core/Common.js";
 
-const { tos } = require("@grucloud/core/tos");
+import { tos } from "@grucloud/core/tos.js";
 
-const logger = require("@grucloud/core/logger")({ prefix: "GoogleClient" });
-const { createAxiosMakerGoogle } = require("./GoogleCommon");
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "GoogleClient" });
+import { createAxiosMakerGoogle } from "./GoogleCommon.js";
 
 const onResponseListDefault = () => get("items", []);
 
@@ -404,7 +399,7 @@ const configDefaultGeneric = ({ properties, dependencies, config, spec }) =>
     }),
   ])();
 
-module.exports = GoogleClient = ({
+export default ({
   spec,
   config,
   baseURL,

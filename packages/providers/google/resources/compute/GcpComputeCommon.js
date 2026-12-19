@@ -1,9 +1,11 @@
-exports.GCP_COMPUTE_BASE_URL = "https://www.googleapis.com/compute/v1";
+export const GCP_COMPUTE_BASE_URL = "https://www.googleapis.com/compute/v1";
 
-const { eq, get, pipe, tap } = require("rubico");
-const { find } = require("rubico/x");
+import rubico from "rubico";
+const { eq, get, pipe, tap } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { find } = rubicoX;
 
-exports.findDependenciesNetwork = ({ live, lives, providerName }) => ({
+export const findDependenciesNetwork = ({ live, lives, providerName }) => ({
   type: "Network",
   group: "compute",
   ids: pipe([

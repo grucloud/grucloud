@@ -1,36 +1,29 @@
-const assert = require("assert");
-const path = require("path");
-const os = require("os");
-const fs = require("fs").promises;
-const {
-  map,
-  pipe,
-  pick,
-  get,
-  tap,
-  filter,
-  switchCase,
-  omit,
-  reduce,
-} = require("rubico");
-const { defaultsDeep, isEmpty, when } = require("rubico/x");
+import assert from "node:assert";
+import path from "node:path";
+import os from "node:os";
+import fs from "node:fs/promises";
+import rubico from "rubico";
+const { map, pipe, pick, get, tap, filter, switchCase, omit, reduce } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, isEmpty, when } = rubicoX;
 
-const CoreProvider = require("@grucloud/core/CoreProvider");
-const AxiosMaker = require("@grucloud/core/AxiosMaker");
+import CoreProvider from "@grucloud/core/CoreProvider.js";
+import AxiosMaker from "@grucloud/core/AxiosMaker.js";
 
-const logger = require("@grucloud/core/logger")({ prefix: "GoogleProvider" });
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "GoogleProvider" });
 
-const { init, unInit } = require("./GoogleInit");
-const { runGCloudCommand } = require("./GoogleCommon");
-const { authorize } = require("./GoogleAuthorize");
+import { init, unInit } from "./GoogleInit.js";
+import { runGCloudCommand } from "./GoogleCommon.js";
+import { authorize } from "./GoogleAuthorize.js";
 
-const { generateCode } = require("./Gcp2gc");
+import { generateCode } from "./Gcp2gc.js";
 
 const computeDefault = {
   region: "europe-west4",
   zone: "europe-west4-a",
 };
-const { fnSpecs } = require("./GoogleSpec");
+import { fnSpecs } from "./GoogleSpec.js";
 
 const ServiceAccountName = "grucloud";
 
@@ -63,7 +56,7 @@ const info = ({
   };
 };
 
-exports.GoogleProvider = ({
+export const GoogleProvider = ({
   name = "google",
   config,
   configs = [],

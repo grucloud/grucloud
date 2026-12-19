@@ -1,11 +1,13 @@
-const assert = require("assert");
-const { get, pipe, eq, map, tap } = require("rubico");
-const { defaultsDeep } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { get, pipe, eq, map, tap } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep } = rubicoX;
 
-const GoogleClient = require("../../GoogleClient");
+import GoogleClient from "../../GoogleClient.js";
 
 // https://cloud.google.com/run/docs/reference/rest/v1/namespaces.services
-exports.GcpRunService = ({ spec, config }) => {
+export const GcpRunService = ({ spec, config }) => {
   assert(spec);
   assert(config);
   assert(config.stage);

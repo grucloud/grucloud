@@ -1,1 +1,1 @@
-module.exports = require("./GcpStorageSpec");
+export { default } from "./GcpStorageSpec.js";

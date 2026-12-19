@@ -1,4 +1,5 @@
-const assert = require("assert");
+import assert from "node:assert";
+import rubico from "rubico";
 const {
   flatMap,
   pipe,
@@ -13,23 +14,27 @@ const {
   fork,
   omit,
   switchCase,
-} = require("rubico");
-const { callProp, find, identity, values, last, append } = require("rubico/x");
+} = rubico;
+import rubicoX from "rubico/x/index.js";
+const { callProp, find, identity, values, last, append, isEmpty } = rubicoX;
 
-const { compare, omitIfEmpty } = require("@grucloud/core/Common");
+import { compare, omitIfEmpty } from "@grucloud/core/Common.js";
 
-const { deepPick } = require("@grucloud/core/utils/deepPick");
-const { deepDefaults } = require("@grucloud/core/utils/deepDefault");
-const { deepOmit } = require("@grucloud/core/utils/deepOmit");
+import { deepPick } from "@grucloud/core/utils/deepPick.js";
+import { deepDefaults } from "@grucloud/core/utils/deepDefault.js";
+import { deepOmit } from "@grucloud/core/utils/deepOmit.js";
 
-const GoogleClient = require("./GoogleClient");
+import GoogleClient from "./GoogleClient.js";
 
-const GcpCompute = require("./resources/compute");
-const GcpIam = require("./resources/iam");
-const GcpStorage = require("./resources/storage");
-const GcpDns = require("./resources/dns");
-const GcpRun = require("./resources/run");
+import GcpCompute from "./resources/compute/index.js";
+import GcpIam from "./resources/iam/index.js";
+import GcpStorage from "./resources/storage/index.js";
+import GcpDns from "./resources/dns/index.js";
+import GcpRun from "./resources/run/index.js";
 
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
 const Schema = require("./schema/GoogleSchema.json");
 
 const createSpecsOveride = (config) =>
@@ -205,7 +210,7 @@ const mergeSpec = ({ specsGen, specsOveride }) =>
     ),
   ])();
 
-exports.fnSpecs = (config) =>
+export const fnSpecs = (config) =>
   pipe([
     assign({
       specsOveride: () => createSpecsOveride(config),

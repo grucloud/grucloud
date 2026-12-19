@@ -1,12 +1,15 @@
-const assert = require("assert");
-const { GoogleProvider } = require("../../GoogleProvider");
-const { pipe, tap, map, get, filter } = require("rubico");
-const { find, isDeepEqual } = require("rubico/x");
-const chance = require("chance")();
-const {
+import assert from "node:assert";
+import { GoogleProvider } from "../../GoogleProvider.js";
+import rubico from "rubico";
+const { pipe, tap, map, get, filter } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { find, isDeepEqual } = rubicoX;
+import Chance from "chance";
+const chance = Chance();
+import {
   testPlanDeploy,
   testPlanDestroy,
-} = require("@grucloud/core/E2ETestUtils");
+} from "@grucloud/core/E2ETestUtils.js";
 
 describe.skip("GcpIamPolicy", async function () {
   let config;

@@ -1,16 +1,18 @@
-const assert = require("assert");
-const { pipe, or, get, not, and, tap, reduce } = require("rubico");
-const {
-  includes,
-  callProp,
-  append,
-  unless,
-  isEmpty,
-  defaultsDeep,
-  find,
-} = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, or, get, not, and, tap, reduce, flatMap, filter, eq } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { includes, callProp, append, unless, isEmpty, defaultsDeep, find } =
+  rubicoX;
 
-exports.isKeyExcluded = ({ key }) =>
+export const isSwaggerObject = pipe([
+  tap((params) => {
+    assert(true);
+  }),
+  or([get("properties"), get("allOf"), get("additionalProperties")]),
+]);
+
+export const isKeyExcluded = ({ key }) =>
   pipe([
     tap(() => {
       assert(key);
@@ -19,7 +21,7 @@ exports.isKeyExcluded = ({ key }) =>
     includes(key),
   ]);
 
-exports.getAllProperties = ({ allOf = [], properties = {} }) =>
+export const getAllProperties = ({ allOf = [], properties = {} }) =>
   pipe([
     () => allOf,
     tap((params) => {
@@ -29,7 +31,7 @@ exports.getAllProperties = ({ allOf = [], properties = {} }) =>
     defaultsDeep(properties),
   ])();
 
-exports.buildParentPath = (key) =>
+export const buildParentPath = (key) =>
   pipe([
     unless(() => isEmpty(key), append(key)),
     tap((params) => {
@@ -37,7 +39,7 @@ exports.buildParentPath = (key) =>
     }),
   ]);
 
-exports.isPreviousProperties = ({ parentPath, key }) =>
+export const isPreviousProperties = ({ parentPath, key }) =>
   pipe([
     tap((params) => {
       //console.log("isPreviousProperties", key, parentPath);
@@ -57,7 +59,7 @@ const isSecret = (key) =>
     //get("x-ms-secret"),
   ]);
 
-exports.findTypesByDiscriminator =
+export const findTypesByDiscriminator =
   ({ swagger }) =>
   (typedef) =>
     pipe([
@@ -78,7 +80,7 @@ exports.findTypesByDiscriminator =
       ),
     ])();
 
-exports.isOmit = ({ key, obj }) =>
+export const isOmit = ({ key, obj }) =>
   pipe([
     tap((params) => {
       assert(key);

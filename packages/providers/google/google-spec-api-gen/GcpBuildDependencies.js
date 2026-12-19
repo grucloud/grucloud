@@ -1,26 +1,10 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  filter,
-  map,
-  eq,
-  fork,
-  and,
-  get,
-  not,
-  switchCase,
-} = require("rubico");
-const {
-  isEmpty,
-  flatten,
-  values,
-  callProp,
-  isObject,
-  includes,
-} = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, filter, map, eq, fork, and, get, not, switchCase } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { isEmpty, flatten, values, callProp, isObject, includes } = rubicoX;
 
-const { getAllProperties, buildParentPath } = require("./GcpApiSpecCommon");
+import { getAllProperties, buildParentPath } from "./GcpApiSpecCommon.js";
 
 const buildDependenciesObject = ({ key, inventory, parentPath, accumulator }) =>
   pipe([
@@ -35,7 +19,7 @@ const buildDependenciesObject = ({ key, inventory, parentPath, accumulator }) =>
     }),
   ]);
 
-exports.buildDependenciesObject = buildDependenciesObject;
+export { buildDependenciesObject };
 
 const buildDependenciesArray = ({ key, inventory, parentPath, accumulator }) =>
   pipe([

@@ -1,4 +1,5 @@
-const assert = require("assert");
+import assert from "node:assert";
+import rubico from "rubico";
 const {
   pipe,
   assign,
@@ -13,7 +14,8 @@ const {
   any,
   switchCase,
   fork,
-} = require("rubico");
+} = rubico;
+import rubicoX from "rubico/x/index.js";
 const {
   callProp,
   find,
@@ -24,24 +26,24 @@ const {
   pluck,
   flatten,
   first,
-} = require("rubico/x");
-const { omitIfEmpty, replaceWithName } = require("@grucloud/core/Common");
-const GoogleTag = require("../../GoogleTag");
-const { compareGoogle } = require("../../GoogleCommon");
+} = rubicoX;
+import { omitIfEmpty, replaceWithName } from "@grucloud/core/Common.js";
+import * as GoogleTag from "../../GoogleTag.js";
+import { compareGoogle } from "../../GoogleCommon.js";
 
-const { GCP_COMPUTE_BASE_URL } = require("./GcpComputeCommon");
+import { GCP_COMPUTE_BASE_URL } from "./GcpComputeCommon.js";
 
-const { GcpNetwork } = require("./GcpNetwork");
-const { GcpSubNetwork } = require("./GcpSubNetwork");
-const { GcpFirewall } = require("./GcpFirewall");
-const { GoogleVmInstance, compareVmInstance } = require("./GcpVmInstance");
-const { GcpAddress } = require("./GcpAddress");
-const { GcpSslCertificate } = require("./GcpSslCertificate");
-const { GcpBackendBucket } = require("./GcpBackendBucket");
-const { GcpHttpsTargetProxy } = require("./GcpHttpsTargetProxy");
-const { GcpUrlMap } = require("./GcpUrlMap");
-const { GcpGlobalForwardingRule } = require("./GcpGlobalForwardingRule");
-const { GcpDisk } = require("./GcpDisk");
+import { GcpNetwork } from "./GcpNetwork.js";
+import { GcpSubNetwork } from "./GcpSubNetwork.js";
+import { GcpFirewall } from "./GcpFirewall.js";
+import { GoogleVmInstance, compareVmInstance } from "./GcpVmInstance.js";
+import { GcpAddress } from "./GcpAddress.js";
+import { GcpSslCertificate } from "./GcpSslCertificate.js";
+import { GcpBackendBucket } from "./GcpBackendBucket.js";
+import { GcpHttpsTargetProxy } from "./GcpHttpsTargetProxy.js";
+import { GcpUrlMap } from "./GcpUrlMap.js";
+import { GcpGlobalForwardingRule } from "./GcpGlobalForwardingRule.js";
+import { GcpDisk } from "./GcpDisk.js";
 
 const GROUP = "compute";
 
@@ -90,7 +92,7 @@ const findAzureVirtualNetworkGateway = ({ peerIp }) =>
     ])
   );
 
-module.exports = pipe([
+export default pipe([
   () => [
     {
       type: "Address",

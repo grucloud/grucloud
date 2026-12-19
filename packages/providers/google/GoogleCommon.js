@@ -1,12 +1,16 @@
-const assert = require("assert");
-const { pipe, tap, get, tryCatch, omit, switchCase } = require("rubico");
-const urljoin = require("url-join");
-const { omitIfEmpty, compare } = require("@grucloud/core/Common");
-const AxiosMaker = require("@grucloud/core/AxiosMaker");
-const logger = require("@grucloud/core/logger")({ prefix: "GoogleCommon" });
-const shell = require("shelljs");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, get, tryCatch, omit, switchCase } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { isEmpty } = rubicoX;
+import urljoin from "url-join";
+import { omitIfEmpty, compare } from "@grucloud/core/Common.js";
+import AxiosMaker from "@grucloud/core/AxiosMaker.js";
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "GoogleCommon" });
+import shell from "shelljs";
 
-exports.buildLabel = ({
+export const buildLabel = ({
   managedByKey,
   stageTagKey,
   managedByValue,
@@ -16,7 +20,7 @@ exports.buildLabel = ({
   [stageTagKey]: stage,
 });
 
-exports.createAxiosMakerGoogle = ({
+export const createAxiosMakerGoogle = ({
   baseURL = "",
   url = "",
   config,
@@ -41,7 +45,7 @@ exports.createAxiosMakerGoogle = ({
       }),
   ])();
 
-exports.compareGoogle = ({ filterAll, filterTarget, filterLive } = {}) =>
+export const compareGoogle = ({ filterAll, filterTarget, filterLive } = {}) =>
   pipe([
     compare({
       filterAll,
@@ -113,7 +117,7 @@ const runGCloudCommand = tryCatch(
   }
 );
 
-exports.runGCloudCommand = runGCloudCommand;
+export { runGCloudCommand };
 
 const getDefaultAccessToken = pipe([
   () => ({
@@ -145,7 +149,7 @@ const getDefaultAccessToken = pipe([
   ]),
 ]);
 
-exports.getDefaultAccessToken = getDefaultAccessToken;
+export { getDefaultAccessToken };
 
-exports.ServiceAccountEmail = ({ serviceAccountName, projectId }) =>
+export const ServiceAccountEmail = ({ serviceAccountName, projectId }) =>
   `${serviceAccountName}@${projectId}.iam.gserviceaccount.com`;

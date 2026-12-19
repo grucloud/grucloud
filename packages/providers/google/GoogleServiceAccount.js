@@ -1,14 +1,17 @@
-const assert = require("assert");
-const fs = require("fs").promises;
+import assert from "node:assert";
+import fs from "node:fs/promises";
 
-const { pipe, get, tap, switchCase } = require("rubico");
-const { find } = require("rubico/x");
-const logger = require("@grucloud/core/logger")({
+import rubico from "rubico";
+const { pipe, get, tap, switchCase } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { find } = rubicoX;
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({
   prefix: "GoogleServiceAccount",
 });
 
-const AxiosMaker = require("@grucloud/core/AxiosMaker");
-const { ServiceAccountEmail } = require("./GoogleCommon");
+import AxiosMaker from "@grucloud/core/AxiosMaker.js";
+import { ServiceAccountEmail } from "./GoogleCommon.js";
 
 const createAxiosServiceAccount = ({ accessToken, projectId }) =>
   AxiosMaker({
@@ -18,7 +21,7 @@ const createAxiosServiceAccount = ({ accessToken, projectId }) =>
     }),
   });
 
-exports.serviceAccountCreate = async ({
+export const serviceAccountCreate = async ({
   accessToken,
   projectId,
   serviceAccountName,
@@ -65,7 +68,7 @@ exports.serviceAccountCreate = async ({
   ])();
 };
 
-exports.serviceAccountDelete = async ({
+export const serviceAccountDelete = async ({
   accessToken,
   projectId,
   serviceAccountName,
@@ -123,7 +126,7 @@ const createAxiosServiceAccountKey = ({
     }),
   });
 
-exports.serviceAccountKeyCreate = async ({
+export const serviceAccountKeyCreate = async ({
   accessToken,
   projectId,
   serviceAccountName,
@@ -174,7 +177,7 @@ exports.serviceAccountKeyCreate = async ({
   ])();
 };
 
-exports.serviceAccountKeyDelete = async ({
+export const serviceAccountKeyDelete = async ({
   accessToken,
   projectId,
   serviceAccountName,

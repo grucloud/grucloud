@@ -1,20 +1,11 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  filter,
-  map,
-  eq,
-  or,
-  get,
-  flatMap,
-  not,
-  fork,
-  switchCase,
-} = require("rubico");
-const { isEmpty, flatten, values } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, filter, map, eq, or, get, flatMap, not, fork, switchCase } =
+  rubico;
+import rubicoX from "rubico/x/index.js";
+const { isEmpty, flatten, values } = rubicoX;
 
-const {
+import {
   isPreviousProperties,
   isOmit,
   isSwaggerObject,
@@ -22,7 +13,7 @@ const {
   findTypesByDiscriminator,
   getAllProperties,
   isKeyExcluded,
-} = require("./GcpApiSpecCommon");
+} from "./GcpApiSpecCommon.js";
 
 const buildOmitPropertiesObject = ({ key, swagger, parentPath, accumulator }) =>
   pipe([
@@ -40,7 +31,7 @@ const buildOmitPropertiesObject = ({ key, swagger, parentPath, accumulator }) =>
     }),
   ]);
 
-exports.buildOmitPropertiesObject = buildOmitPropertiesObject;
+export { buildOmitPropertiesObject };
 
 const buildOmitPropertiesArray = ({ key, swagger, parentPath, accumulator }) =>
   pipe([
@@ -161,4 +152,4 @@ const buildOmitProperties =
       }),
     ])();
 
-exports.buildOmitProperties = buildOmitProperties;
+export { buildOmitProperties };

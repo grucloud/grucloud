@@ -1,6 +1,8 @@
-const assert = require("assert");
-const { pipe, tap, map, get, switchCase, assign, reduce } = require("rubico");
-const { isObject, identity } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, map, get, switchCase, assign, reduce } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { isObject, identity } = rubicoX;
 
 const dereference = ({ schemas }) =>
   pipe([
@@ -37,7 +39,7 @@ const dereference = ({ schemas }) =>
     ]),
   ]);
 
-exports.discoveryDereference = ({ schemas }) =>
+export const discoveryDereference = ({ schemas }) =>
   pipe([
     map(
       assign({

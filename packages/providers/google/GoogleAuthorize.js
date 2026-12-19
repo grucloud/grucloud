@@ -1,10 +1,12 @@
-const assert = require("assert");
-const Axios = require("axios");
-const { pipe, tap, get, switchCase, or } = require("rubico");
-const { getWebIdentityToken } = require("@grucloud/core/getJwt");
-const { GeneralSign, importPKCS8 } = require("jose");
+import assert from "node:assert";
+import Axios from "axios";
+import rubico from "rubico";
+const { pipe, tap, get, switchCase, or } = rubico;
+import { getWebIdentityToken } from "@grucloud/core/getJwt.js";
+import { GeneralSign, importPKCS8 } from "jose";
 
-const logger = require("@grucloud/core/logger")({ prefix: "GoogleAutorize" });
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "GoogleAutorize" });
 
 const GOOGLE_TOKEN_URL = "https://www.googleapis.com/oauth2/v4/token";
 const SCOPE = "https://www.googleapis.com/auth/cloud-platform";
@@ -109,7 +111,7 @@ const GoogleAuthorizeWorkloadIdentity = ({
     }),
   ])();
 
-exports.authorize = pipe([
+export const authorize = pipe([
   switchCase([
     pipe([
       tap((params) => {

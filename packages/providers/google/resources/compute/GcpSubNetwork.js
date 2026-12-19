@@ -1,18 +1,21 @@
-const assert = require("assert");
-const { eq, get, pipe, tap, map } = require("rubico");
-const { defaultsDeep, pluck, find } = require("rubico/x");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const GoogleClient = require("../../GoogleClient");
-const {
+import assert from "node:assert";
+import rubico from "rubico";
+const { eq, get, pipe, tap, map } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, pluck, find } = rubicoX;
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import GoogleClient from "../../GoogleClient.js";
+import {
   GCP_COMPUTE_BASE_URL,
   findDependenciesNetwork,
-} = require("./GcpComputeCommon");
+} from "./GcpComputeCommon.js";
 
-const logger = require("@grucloud/core/logger")({ prefix: "GcpSubNetwork" });
-const { tos } = require("@grucloud/core/tos");
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "GcpSubNetwork" });
+import { tos } from "@grucloud/core/tos.js";
 
 // https://cloud.google.com/compute/docs/reference/rest/v1/subnetworks
-exports.GcpSubNetwork = ({ spec, config }) => {
+export const GcpSubNetwork = ({ spec, config }) => {
   assert(spec);
   assert(config);
   const { providerName } = config;

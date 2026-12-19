@@ -1,13 +1,20 @@
-const assert = require("assert");
+import assert from "node:assert";
 
-const { pipe, get, tap, filter, switchCase, eq } = require("rubico");
-const { isEmpty, find } = require("rubico/x");
+import rubico from "rubico";
+const { pipe, get, tap, filter, switchCase, eq } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { isEmpty, find } = rubicoX;
 
-const AxiosMaker = require("@grucloud/core/AxiosMaker");
+import AxiosMaker from "@grucloud/core/AxiosMaker.js";
 
-const logger = require("@grucloud/core/logger")({ prefix: "GoogleProject" });
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "GoogleProject" });
 
-exports.createProject = async ({ accessToken, projectName, projectId }) => {
+export const createProject = async ({
+  accessToken,
+  projectName,
+  projectId,
+}) => {
   console.log(`Creating project ${projectName}, projectId: ${projectId}`);
 
   assert(projectName);

@@ -1,1 +1,1 @@
-module.exports = require("./GcpComputeSpec");
+export { default } from "./GcpComputeSpec.js";

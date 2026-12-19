@@ -1,19 +1,21 @@
-const { pipe, assign, map } = require("rubico");
-const assert = require("assert");
+import rubico from "rubico";
+const { pipe, assign, map } = rubico;
+import assert from "node:assert";
 
-const GoogleTag = require("../../GoogleTag");
-const logger = require("@grucloud/core/logger")({ prefix: "GcpDnsSpec" });
+import * as GoogleTag from "../../GoogleTag.js";
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "GcpDnsSpec" });
 
 const GROUP = "dns";
 
-const {
+import {
   GcpDnsManagedZone,
   compareDnsManagedZone,
-} = require("./GcpDnsManagedZone");
+} from "./GcpDnsManagedZone.js";
 
 //const { GcpDomain, compareDomain } = require("./GcpDomain");
 
-module.exports = () =>
+export default () =>
   map(assign({ group: () => GROUP }))([
     {
       type: "ManagedZone",

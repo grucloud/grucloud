@@ -1,26 +1,18 @@
-const assert = require("assert");
-const {
-  pipe,
-  tap,
-  map,
-  get,
-  eq,
-  any,
-  filter,
-  tryCatch,
-  not,
-  assign,
-} = require("rubico");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, map, get, eq, any, filter, tryCatch, not, assign } = rubico;
 
-const { find, defaultsDeep, isDeepEqual, uniq, callProp } = require("rubico/x");
+import rubicoX from "rubico/x/index.js";
+const { find, defaultsDeep, isDeepEqual, uniq, callProp, when } = rubicoX;
 
-const { retryCallOnError } = require("@grucloud/core/Retry");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { isDownByIdCore } = require("@grucloud/core/Common");
-const logger = require("@grucloud/core/logger")({ prefix: "GcpIamBinding" });
-const { tos } = require("@grucloud/core/tos");
-const { axiosErrorToJSON, logError } = require("@grucloud/core/Common");
-const { createAxiosMakerGoogle } = require("../../GoogleCommon");
+import { retryCallOnError } from "@grucloud/core/Retry.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { isDownByIdCore } from "@grucloud/core/Common.js";
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "GcpIamBinding" });
+import { tos } from "@grucloud/core/tos.js";
+import { axiosErrorToJSON, logError } from "@grucloud/core/Common.js";
+import { createAxiosMakerGoogle } from "../../GoogleCommon.js";
 
 const findName = () => get("role");
 const findId = findName;
@@ -43,10 +35,10 @@ const isOurMinionIamBinding =
 const cannotBeDeleted = ({ resources }) =>
   not(isOurMinionIamBinding({ resources }));
 
-exports.isOurMinionIamBinding = isOurMinionIamBinding;
+export { isOurMinionIamBinding };
 
 // https://cloud.google.com/iam/docs/granting-changing-revoking-access#iam-modify-policy-role-rests
-exports.GcpIamBinding = ({ spec, config }) => {
+export const GcpIamBinding = ({ spec, config }) => {
   const { projectId } = config;
 
   const axios = createAxiosMakerGoogle({

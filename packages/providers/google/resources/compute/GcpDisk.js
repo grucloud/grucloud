@@ -1,13 +1,15 @@
-const assert = require("assert");
-const { get, eq, pipe, tap, any, assign } = require("rubico");
-const { defaultsDeep, find, when } = require("rubico/x");
+import assert from "node:assert";
+import rubico from "rubico";
+const { get, eq, pipe, tap, any, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, find, when } = rubicoX;
 
-const GoogleClient = require("../../GoogleClient");
-const { GCP_COMPUTE_BASE_URL } = require("./GcpComputeCommon");
-const { buildLabel } = require("../../GoogleCommon");
+import GoogleClient from "../../GoogleClient.js";
+import { GCP_COMPUTE_BASE_URL } from "./GcpComputeCommon.js";
+import { buildLabel } from "../../GoogleCommon.js";
 
 // https://cloud.google.com/compute/docs/reference/rest/v1/disks
-exports.GcpDisk = ({ spec, config }) => {
+export const GcpDisk = ({ spec, config }) => {
   assert(spec);
   assert(config);
   assert(config.stage);

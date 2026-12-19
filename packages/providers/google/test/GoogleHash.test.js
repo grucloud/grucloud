@@ -1,7 +1,9 @@
-const assert = require("assert");
-const crypto = require("crypto");
-const { pipe, tap, map, assign, get } = require("rubico");
-const { size, callProp } = require("rubico/x");
+import assert from "node:assert";
+import crypto from "node:crypto";
+import rubico from "rubico";
+const { pipe, tap, map, assign, get } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { size, callProp } = rubicoX;
 
 const sharedSecret1 = "tMlAgmatqxI9ET5qe8J7bhsXIkcKCNON";
 const sharedSecretHash = "ACaaRZTpDxP1teAWT2n3BtLjlyRy";

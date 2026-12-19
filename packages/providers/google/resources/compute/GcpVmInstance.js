@@ -1,6 +1,7 @@
-const assert = require("assert");
-const path = require("path");
+import assert from "node:assert";
+import path from "node:path";
 
+import rubico from "rubico";
 const {
   get,
   eq,
@@ -14,36 +15,30 @@ const {
   or,
   filter,
   not,
-} = require("rubico");
-const {
-  defaultsDeep,
-  pluck,
-  find,
-  includes,
-  size,
-  isEmpty,
-  flatten,
-  keys,
-} = require("rubico/x");
+} = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, pluck, find, includes, size, isEmpty, flatten, keys } =
+  rubicoX;
 
-const logger = require("@grucloud/core/logger")({ prefix: "GcpVmInstance" });
-const { tos } = require("@grucloud/core/tos");
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "GcpVmInstance" });
+import { tos } from "@grucloud/core/tos.js";
 
-const GoogleClient = require("../../GoogleClient");
-const {
+import GoogleClient from "../../GoogleClient.js";
+import {
   compareGoogle,
   buildLabel,
   createAxiosMakerGoogle,
-} = require("../../GoogleCommon");
-const { toTagName } = require("@grucloud/core/TagName");
-const { getField } = require("@grucloud/core/ProviderCommon");
-const { axiosErrorToJSON } = require("@grucloud/core/Common");
-const { GCP_COMPUTE_BASE_URL } = require("./GcpComputeCommon");
-const { retryCall } = require("@grucloud/core/Retry");
+} from "../../GoogleCommon.js";
+import { toTagName } from "@grucloud/core/TagName.js";
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { axiosErrorToJSON } from "@grucloud/core/Common.js";
+import { GCP_COMPUTE_BASE_URL } from "./GcpComputeCommon.js";
+import { retryCall } from "@grucloud/core/Retry.js";
 
 // https://cloud.google.com/compute/docs/reference/rest/v1
 
-exports.GoogleVmInstance = ({ spec, config: configProvider }) => {
+export const GoogleVmInstance = ({ spec, config: configProvider }) => {
   assert(spec);
   assert(configProvider);
   assert(configProvider.stage);
@@ -417,7 +412,7 @@ const VM_INSTANCE_ATTRIBUTES_REFRESH = [
   "tags",
 ];
 
-exports.compareVmInstance = pipe([
+export const compareVmInstance = pipe([
   tap(({ config }) => {
     assert(config);
   }),

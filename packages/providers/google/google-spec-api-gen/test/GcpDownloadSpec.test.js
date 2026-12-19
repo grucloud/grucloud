@@ -1,8 +1,9 @@
-const assert = require("assert");
+import assert from "node:assert";
 
-const { pipe, tryCatch, tap } = require("rubico");
+import rubico from "rubico";
+const { pipe, tryCatch, tap } = rubico;
 
-const { downloadDiscovery } = require("../GcpDownloadSpec");
+import { downloadDiscovery } from "../GcpDownloadSpec.js";
 
 describe("GcpDownloadSpec", async function () {
   before(async function () {});

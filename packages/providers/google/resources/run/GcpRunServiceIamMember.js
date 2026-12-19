@@ -1,25 +1,19 @@
-const assert = require("assert");
-const {
-  get,
-  pipe,
-  assign,
-  filter,
-  not,
-  map,
-  tap,
-  tryCatch,
-} = require("rubico");
-const { defaultsDeep, isEmpty, callProp } = require("rubico/x");
-const { retryCallOnError } = require("@grucloud/core/Retry");
+import assert from "node:assert";
+import rubico from "rubico";
+const { get, pipe, assign, filter, not, map, tap, tryCatch } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, isEmpty, callProp } = rubicoX;
+import { retryCallOnError } from "@grucloud/core/Retry.js";
 
-const logger = require("@grucloud/core/logger")({
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({
   prefix: "GcpRunServiceIamMember",
 });
 
-const { createAxiosMakerGoogle } = require("../../GoogleCommon");
+import { createAxiosMakerGoogle } from "../../GoogleCommon.js";
 
 // https://cloud.google.com/run/docs/reference/rest/v1/projects.locations.services
-exports.GcpRunServiceIamMember = ({ spec, config }) => {
+export const GcpRunServiceIamMember = ({ spec, config }) => {
   assert(spec);
   assert(config);
   assert(config.stage);

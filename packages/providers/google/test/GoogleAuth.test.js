@@ -1,5 +1,5 @@
-const assert = require("assert");
-const { authorize } = require("../GoogleAuthorize");
+import assert from "node:assert";
+import { authorize } from "../GoogleAuthorize.js";
 
 describe("GoogleAuth", function () {
   before(async function () {});

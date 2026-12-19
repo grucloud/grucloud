@@ -1,5 +1,5 @@
-const assert = require("assert");
-const { GoogleProvider } = require("../GoogleProvider");
+import assert from "node:assert";
+import { GoogleProvider } from "../GoogleProvider.js";
 
 describe("GoogleError", async function () {
   let config;

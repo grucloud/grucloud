@@ -1,13 +1,16 @@
-const assert = require("assert");
+import assert from "node:assert";
 
-const { map, pipe, get, tap, filter, switchCase, not } = require("rubico");
-const { pluck, isEmpty } = require("rubico/x");
+import rubico from "rubico";
+const { map, pipe, get, tap, filter, switchCase, not } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { pluck, isEmpty } = rubicoX;
 
-const AxiosMaker = require("@grucloud/core/AxiosMaker");
+import AxiosMaker from "@grucloud/core/AxiosMaker.js";
 
-const logger = require("@grucloud/core/logger")({ prefix: "GoogleProvider" });
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "GoogleProvider" });
 
-const { retryCallOnError } = require("@grucloud/core/Retry");
+import { retryCallOnError } from "@grucloud/core/Retry.js";
 
 const createAxiosGeneric = ({ accessToken }) =>
   AxiosMaker({
@@ -24,7 +27,7 @@ const createAxiosService = ({ accessToken, projectId }) =>
     }),
   });
 
-exports.serviceEnable = async ({
+export const serviceEnable = async ({
   accessToken,
   projectId,
   region,
@@ -102,7 +105,11 @@ exports.serviceEnable = async ({
   ])();
 };
 
-exports.serviceDisable = async ({ accessToken, projectId, servicesApiMap }) => {
+export const serviceDisable = async ({
+  accessToken,
+  projectId,
+  servicesApiMap,
+}) => {
   const axios = createAxiosService({ accessToken, projectId });
   const servicesApis = Object.keys(servicesApiMap);
 

@@ -1,12 +1,15 @@
-const assert = require("assert");
-const { pipe, tap, map, eq, get, switchCase, assign } = require("rubico");
-const { defaultsDeep, identity, when } = require("rubico/x");
-const GoogleClient = require("../../GoogleClient");
-const { buildLabel } = require("../../GoogleCommon");
-const logger = require("@grucloud/core/logger")({ prefix: "GcpBucket" });
-const { tos } = require("@grucloud/core/tos");
-const { retryCallOnError } = require("@grucloud/core/Retry");
-const { mapPoolSize } = require("@grucloud/core/Common");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap, map, eq, get, switchCase, assign } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { defaultsDeep, identity, when } = rubicoX;
+import GoogleClient from "../../GoogleClient.js";
+import { buildLabel } from "../../GoogleCommon.js";
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "GcpBucket" });
+import { tos } from "@grucloud/core/tos.js";
+import { retryCallOnError } from "@grucloud/core/Retry.js";
+import { mapPoolSize } from "@grucloud/core/Common.js";
 
 const findTargetId = () => get("id");
 
@@ -15,7 +18,7 @@ const isExpectedException404 = eq(get("response.status"), 404);
 // https://cloud.google.com/storage/docs/json_api/v1/buckets
 // https://cloud.google.com/storage/docs/json_api/v1/buckets/insert
 
-exports.GcpBucket = ({ spec, config: configProvider }) => {
+export const GcpBucket = ({ spec, config: configProvider }) => {
   assert(spec);
   assert(configProvider);
   const { projectId, region } = configProvider;

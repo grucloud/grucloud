@@ -1,14 +1,15 @@
-const assert = require("assert");
-const { pipe, assign, map, tap, omit, set, get } = require("rubico");
-const { omitIfEmpty } = require("@grucloud/core/Common");
-const { compareGoogle } = require("../../GoogleCommon");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, assign, map, tap, omit, set, get } = rubico;
+import { omitIfEmpty } from "@grucloud/core/Common.js";
+import { compareGoogle } from "../../GoogleCommon.js";
 
-const { GcpRunService } = require("./GcpRunService");
-const { GcpRunServiceIamMember } = require("./GcpRunServiceIamMember");
+import { GcpRunService } from "./GcpRunService.js";
+import { GcpRunServiceIamMember } from "./GcpRunServiceIamMember.js";
 
 const GROUP = "run";
 
-module.exports = () =>
+export default () =>
   map(assign({ group: () => GROUP }))([
     {
       type: "Service",

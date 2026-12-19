@@ -1,5 +1,6 @@
-const assert = require("assert");
-const Axios = require("axios");
+import assert from "node:assert";
+import Axios from "axios";
+import rubico from "rubico";
 const {
   pipe,
   tap,
@@ -16,7 +17,8 @@ const {
   and,
   not,
   fork,
-} = require("rubico");
+} = rubico;
+import rubicoX from "rubico/x/index.js";
 const {
   last,
   pluck,
@@ -30,18 +32,18 @@ const {
   values,
   unless,
   defaultsDeep,
-} = require("rubico/x");
-const { pascalCase } = require("change-case");
-const pluralize = require("pluralize");
-const fs = require("fs").promises;
-const path = require("path");
+} = rubicoX;
+import { pascalCase } from "change-case";
+import pluralize from "pluralize";
+import fs from "node:fs/promises";
+import path from "node:path";
 
-const { ApisIncludes, ResourcesExcludes } = require("./GcpApiIncludes");
-const { buildDependenciesObject } = require("./GcpBuildDependencies");
-const { getResourcesDeep } = require("./GcpGetResourcesDeep");
-const { buildOmitPropertiesObject } = require("./GcpBuildOmitProperties");
+import { ApisIncludes, ResourcesExcludes } from "./GcpApiIncludes.js";
+import { buildDependenciesObject } from "./GcpBuildDependencies.js";
+import { getResourcesDeep } from "./GcpGetResourcesDeep.js";
+import { buildOmitPropertiesObject } from "./GcpBuildOmitProperties.js";
 
-const { discoveryDereference } = require("./GcpDiscoveryDereference");
+import { discoveryDereference } from "./GcpDiscoveryDereference.js";
 const DiscoveryUrl =
   "https://discovery.googleapis.com/discovery/v1/apis?parameters";
 
@@ -383,4 +385,4 @@ const downloadDiscovery = () =>
     tap(saveToFile({})),
   ])();
 
-exports.downloadDiscovery = downloadDiscovery;
+export { downloadDiscovery };

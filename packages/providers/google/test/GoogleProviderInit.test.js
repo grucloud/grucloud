@@ -1,8 +1,9 @@
-const assert = require("assert");
-const { GoogleProvider } = require("../GoogleProvider");
-const { createProviderMaker } = require("@grucloud/core/cli/infra");
-const { Cli } = require("@grucloud/core/cli/cliCommands");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import { GoogleProvider } from "../GoogleProvider.js";
+import { createProviderMaker } from "@grucloud/core/cli/infra.js";
+import { Cli } from "@grucloud/core/cli/cliCommands.js";
+import rubico from "rubico";
+const { pipe, tap } = rubico;
 
 const promptsInject = ["grucloud-test", "us-central1", "us-central1-a"];
 

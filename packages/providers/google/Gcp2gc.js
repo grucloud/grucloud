@@ -1,11 +1,12 @@
-const assert = require("assert");
-const { pipe, tap } = require("rubico");
+import assert from "node:assert";
+import rubico from "rubico";
+const { pipe, tap } = rubico;
 
-const { generatorMain, filterModel } = require("@grucloud/core/generatorUtils");
+import { generatorMain, filterModel } from "@grucloud/core/generatorUtils.js";
 
-const { configTpl } = require("./configTpl");
+import { configTpl } from "./configTpl.js";
 
-exports.generateCode = ({
+export const generateCode = ({
   specs,
   providers,
   providerName,

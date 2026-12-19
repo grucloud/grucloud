@@ -1,10 +1,12 @@
-const assert = require("assert");
-const { switchCase } = require("rubico");
-const logger = require("@grucloud/core/logger")({ prefix: "GoogleTag" });
-const { tos } = require("@grucloud/core/tos");
-const { hasTag } = require("@grucloud/core/TagName");
+import assert from "node:assert";
+import rubico from "rubico";
+const { switchCase } = rubico;
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "GoogleTag" });
+import { tos } from "@grucloud/core/tos.js";
+import { hasTag } from "@grucloud/core/TagName.js";
 
-exports.isOurMinion = ({ live, config }) => {
+export const isOurMinion = ({ live, config }) => {
   //logger.info(`isOurMinion ? ${tos({ config, resource })}`);
   const { managedByKey, managedByValue, managedByDescription } = config;
   assert(managedByKey);

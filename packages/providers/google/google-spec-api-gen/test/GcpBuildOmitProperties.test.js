@@ -1,9 +1,10 @@
-const assert = require("assert");
+import assert from "node:assert";
 
-const { pipe, tryCatch, tap, get } = require("rubico");
+import rubico from "rubico";
+const { pipe, tryCatch, tap, get } = rubico;
 
-const { buildOmitPropertiesObject } = require("../GcpBuildOmitProperties");
-const { SubnetworkSchema } = require("./fixture/fixture");
+import { buildOmitPropertiesObject } from "../GcpBuildOmitProperties.js";
+import { SubnetworkSchema } from "./fixture/fixture.js";
 
 describe("GcpBuildOmitProperties", async function () {
   it(

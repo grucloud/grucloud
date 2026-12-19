@@ -1,12 +1,15 @@
-const assert = require("assert");
+import assert from "node:assert";
 
-const { pipe, get, tap, filter, switchCase } = require("rubico");
-const { isEmpty, first } = require("rubico/x");
+import rubico from "rubico";
+const { pipe, get, tap, filter, switchCase } = rubico;
+import rubicoX from "rubico/x/index.js";
+const { isEmpty, first } = rubicoX;
 
-const AxiosMaker = require("@grucloud/core/AxiosMaker");
+import AxiosMaker from "@grucloud/core/AxiosMaker.js";
 
-const logger = require("@grucloud/core/logger")({ prefix: "GoogleProvider" });
-const { tos } = require("@grucloud/core/tos");
+import Logger from "@grucloud/core/logger.js";
+const logger = Logger({ prefix: "GoogleProvider" });
+import { tos } from "@grucloud/core/tos.js";
 
 const createAxiosBilling = ({ accessToken, projectId }) =>
   AxiosMaker({
@@ -16,7 +19,7 @@ const createAxiosBilling = ({ accessToken, projectId }) =>
     }),
   });
 
-exports.billingEnable = async ({ accessToken, projectId }) => {
+export const billingEnable = async ({ accessToken, projectId }) => {
   const axiosBilling = createAxiosBilling({ accessToken });
   console.log(`Setup billing`);
 
@@ -72,7 +75,7 @@ exports.billingEnable = async ({ accessToken, projectId }) => {
   ])();
 };
 
-exports.billingDisable = async ({ accessToken, projectId }) => {
+export const billingDisable = async ({ accessToken, projectId }) => {
   const axiosBilling = createAxiosBilling({ accessToken });
   console.log(`Disable billing`);
 
