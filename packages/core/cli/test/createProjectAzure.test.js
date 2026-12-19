@@ -1,12 +1,12 @@
-const assert = require("assert");
 const { pipe, tap, tryCatch } = require("rubico");
 const { consentPermission } = require("../providers/createProjectAzure");
 
-assert(process.env.AZURE_SUBSCRIPTION_ID);
-
 describe("createProjectAzure", function () {
   before(async function () {
-    if (process.env.CONTINUOUS_INTEGRATION) {
+    if (
+      process.env.CONTINUOUS_INTEGRATION ||
+      !process.env.AZURE_SUBSCRIPTION_ID?.trim()
+    ) {
       this.skip();
     }
   });
