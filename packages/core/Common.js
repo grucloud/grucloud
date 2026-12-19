@@ -144,7 +144,6 @@ const differenceObject =
                       )
                     ),
                     switchCase(
-                      // TODO rubico breaking change
                       eq(exclude[key], target[key]),
                       () => acc,
                       () => ({ ...acc, [key]: target[key] })
@@ -561,8 +560,7 @@ const buildGetId =
       append("', name:"),
       append(replaceName({ providerConfig })(name)),
       unless(
-        // TODO rubico breaking change
-        eq(() => path, "id"),
+        eq(path, "id"),
         pipe(append(", path:'"), append(path), append("'"))
       ),
       unless(

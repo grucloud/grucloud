@@ -331,11 +331,7 @@ export const ResourceMaker = ({
       () => spec.dependencies,
       map.entries(([key, value]) => [
         key,
-        // TODO rubico eq
-        when(
-          eq(() => key, depKey),
-          () => value
-        )(),
+        when(eq(key, depKey), () => value)(),
       ]),
       filterOut(isEmpty),
       values,
