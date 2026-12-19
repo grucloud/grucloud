@@ -620,7 +620,6 @@ const buildPrefix = switchCase(
 
 const transformName = ({ providerConfig, resource }) =>
   pipe(
-    // eslint-disable-next-line riocuru/no-eager-computed-pipe -- transformResourceName returns a stage
     providerConfig.transformResourceName({ resource }),
     switchCase(
       pipe(includes(providerConfig.region)),
