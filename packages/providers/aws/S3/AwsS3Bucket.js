@@ -138,16 +138,23 @@ const getPublicAccessBlock = ({ endpoint }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html
-export const AwsS3Bucket = ({ spec, config }) => {
-  const s3 = createS3()(config);
+const s3BucketS3 = ({ config }) => createS3()(config);
 
-  const clientConfig = { ...config, retryDelay: 2000, repeatCount: 5 };
+const s3BucketClientConfig = ({ config }) => ({
+  ...config,
+  retryDelay: 2000,
+  repeatCount: 5,
+});
 
-  const findName = () => get("Name");
-  const findId = findName;
-  const findNamespace = findNamespaceInTags;
+const s3BucketFindName = () => get("Name");
 
-  const getAccelerateConfiguration = ({}) =>
+const s3BucketFindId = s3BucketFindName;
+
+const s3BucketFindNamespace = findNamespaceInTags;
+
+const s3BucketGetAccelerateConfiguration =
+  ({ s3 }) =>
+  ({}) =>
     tryCatch(
       pipe(
         s3().getBucketAccelerateConfiguration,
@@ -155,8 +162,11 @@ export const AwsS3Bucket = ({ spec, config }) => {
       ),
       (error) => Promise.reject(error)
     );
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#getBucketAcl-property
-  const getACL = ({}) =>
+
+// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#getBucketAcl-property
+const s3BucketGetACL =
+  ({ s3 }) =>
+  ({}) =>
     tryCatch(
       pipe(
         s3().getBucketAcl,
@@ -188,14 +198,20 @@ export const AwsS3Bucket = ({ spec, config }) => {
       ),
       (error) => Promise.reject(error)
     );
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#getBucketCors-property
-  const getCORSConfiguration = ({}) =>
+
+// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#getBucketCors-property
+const s3BucketGetCORSConfiguration =
+  ({ s3 }) =>
+  ({}) =>
     tryCatch(
       pipe(s3().getBucketCors),
       throwIfNotAwsError("NoSuchCORSConfiguration")
     );
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#getBucketEncryption-property
-  const getServerSideEncryptionConfiguration = ({}) =>
+
+// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#getBucketEncryption-property
+const s3BucketGetServerSideEncryptionConfiguration =
+  ({ s3 }) =>
+  ({}) =>
     tryCatch(
       pipe(
         s3().getBucketEncryption,
@@ -216,8 +232,11 @@ export const AwsS3Bucket = ({ spec, config }) => {
       ),
       throwIfNotAwsError("ServerSideEncryptionConfigurationNotFoundError")
     );
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#getBucketLifecycleConfiguration-property
-  const getLifecycleConfiguration = ({}) =>
+
+// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#getBucketLifecycleConfiguration-property
+const s3BucketGetLifecycleConfiguration =
+  ({ s3 }) =>
+  ({}) =>
     tryCatch(
       pipe(
         s3().getBucketLifecycleConfiguration,
@@ -225,13 +244,19 @@ export const AwsS3Bucket = ({ spec, config }) => {
       ),
       throwIfNotAwsError("NoSuchLifecycleConfiguration")
     );
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#getBucketLocation-property
-  const getLocationConstraint = ({}) =>
+
+// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#getBucketLocation-property
+const s3BucketGetLocationConstraint =
+  ({ s3 }) =>
+  ({}) =>
     tryCatch(pipe(s3().getBucketLocation, get("LocationConstraint")), (error) =>
       Promise.reject(error)
     );
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#getBucketLogging-property
-  const getBucketLoggingStatus = ({}) =>
+
+// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#getBucketLogging-property
+const s3BucketGetBucketLoggingStatus =
+  ({ s3 }) =>
+  ({}) =>
     tryCatch(
       pipe(
         s3().getBucketLogging,
@@ -241,8 +266,11 @@ export const AwsS3Bucket = ({ spec, config }) => {
       ),
       (error) => Promise.reject(error)
     );
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#getBucketNotificationConfiguration-property
-  const getNotificationConfiguration = ({}) =>
+
+// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#getBucketNotificationConfiguration-property
+const s3BucketGetNotificationConfiguration =
+  ({ s3 }) =>
+  ({}) =>
     tryCatch(
       pipe(
         s3().getBucketNotificationConfiguration,
@@ -250,8 +278,11 @@ export const AwsS3Bucket = ({ spec, config }) => {
       ),
       (error) => Promise.reject(error)
     );
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#getBucketPolicy-property
-  const getPolicy = ({}) =>
+
+// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#getBucketPolicy-property
+const s3BucketGetPolicy =
+  ({ s3 }) =>
+  ({}) =>
     tryCatch(
       pipe(
         s3().getBucketPolicy,
@@ -260,20 +291,29 @@ export const AwsS3Bucket = ({ spec, config }) => {
       ),
       throwIfNotAwsError("NoSuchBucketPolicy")
     );
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#getBucketPolicyStatus-property
-  const getPolicyStatus = ({}) =>
+
+// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#getBucketPolicyStatus-property
+const s3BucketGetPolicyStatus =
+  ({ s3 }) =>
+  ({}) =>
     tryCatch(
       pipe(s3().getBucketPolicyStatus, get("PolicyStatus")),
       throwIfNotAwsError("NoSuchBucketPolicy")
     );
-  //https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#getBucketReplication-property
-  const getReplicationConfiguration = ({}) =>
+
+//https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#getBucketReplication-property
+const s3BucketGetReplicationConfiguration =
+  ({ s3 }) =>
+  ({}) =>
     tryCatch(
       pipe(s3().getBucketReplication, get("ReplicationConfiguration")),
       throwIfNotAwsError("ReplicationConfigurationNotFoundError")
     );
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#getBucketRequestPayment-property
-  const getRequestPaymentConfiguration = ({}) =>
+
+// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#getBucketRequestPayment-property
+const s3BucketGetRequestPaymentConfiguration =
+  ({ s3 }) =>
+  ({}) =>
     tryCatch(
       pipe(
         s3().getBucketRequestPayment,
@@ -281,8 +321,11 @@ export const AwsS3Bucket = ({ spec, config }) => {
       ),
       (err) => Promise.reject(err)
     );
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#getBucketVersioning-property
-  const getVersioningConfiguration = ({ name }) =>
+
+// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#getBucketVersioning-property
+const s3BucketGetVersioningConfiguration =
+  ({ s3 }) =>
+  ({ name }) =>
     tryCatch(
       pipe(
         tap((input) => {
@@ -294,8 +337,11 @@ export const AwsS3Bucket = ({ spec, config }) => {
       ),
       (err) => Promise.reject(err)
     );
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#getBucketWebsite-property
-  const getWebsiteConfiguration = ({}) =>
+
+// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#getBucketWebsite-property
+const s3BucketGetWebsiteConfiguration =
+  ({ s3 }) =>
+  ({}) =>
     tryCatch(
       pipe(
         s3().getBucketWebsite,
@@ -304,8 +350,10 @@ export const AwsS3Bucket = ({ spec, config }) => {
       throwIfNotAwsError("NoSuchWebsiteConfiguration")
     );
 
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#getBucketTagging-property
-  const getBucketTagging = (params) =>
+// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#getBucketTagging-property
+const s3BucketGetBucketTagging =
+  ({ s3 }) =>
+  (params) =>
     tryCatch(
       pipe(
         tap((x) => {
@@ -339,9 +387,11 @@ export const AwsS3Bucket = ({ spec, config }) => {
       throwIfNotAwsError("NoSuchTagSet")
     );
 
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#listBuckets-property
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#listObjects-property
-  const getList = ({ deep = true }) =>
+// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#listBuckets-property
+// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#listObjects-property
+const s3BucketGetList =
+  ({ s3, getBucketTagging, getByName }) =>
+  ({ deep = true }) =>
     pipe(
       tap(() => {
         logger.info(`getList s3Bucket deep:${deep}`);
@@ -380,8 +430,29 @@ export const AwsS3Bucket = ({ spec, config }) => {
       filter(pipe(get("error"), isEmpty))
     )();
 
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#getBucketPolicy-property
-  const getByName = ({ name, deep = true, getTags = true }) =>
+// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#getBucketPolicy-property
+const s3BucketGetByName =
+  ({
+    isUpById,
+    getBucketTagging,
+    getAccelerateConfiguration,
+    getACL,
+    getCORSConfiguration,
+    getServerSideEncryptionConfiguration,
+    getLocationConstraint,
+    getBucketLoggingStatus,
+    getNotificationConfiguration,
+    getPolicy,
+    s3,
+    getPolicyStatus,
+    getReplicationConfiguration,
+    getRequestPaymentConfiguration,
+    getVersioningConfiguration,
+    getLifecycleConfiguration,
+    getWebsiteConfiguration,
+    config,
+  }) =>
+  ({ name, deep = true, getTags = true }) =>
     pipe(
       tap(() => {
         logger.info(`getByName ${name}, deep: ${deep}`);
@@ -447,7 +518,9 @@ export const AwsS3Bucket = ({ spec, config }) => {
       )
     )();
 
-  const isUpById = ({ Bucket }) =>
+const s3BucketIsUpById =
+  ({ s3 }) =>
+  ({ Bucket }) =>
     tryCatch(
       pipe(
         tap(() => {
@@ -463,15 +536,19 @@ export const AwsS3Bucket = ({ spec, config }) => {
           isAwsError("NotFound")
         ),
         false,
-        (error) => {
-          logger.error(`headBucket ${Bucket}`);
-          logger.error(error);
-          return Promise.reject(error);
-        }
+        pipe(
+          tap((error) => {
+            logger.error(`headBucket ${Bucket}`);
+            logger.error(error);
+          }),
+          (error) => Promise.reject(error)
+        )
       )
     )();
 
-  const putTags = ({ Bucket, paramsTag }) =>
+const s3BucketPutTags =
+  ({ config, s3 }) =>
+  ({ Bucket, paramsTag }) =>
     retryCall({
       name: `tag ${Bucket}`,
       fn: pipe(
@@ -492,8 +569,10 @@ export const AwsS3Bucket = ({ spec, config }) => {
       config: { retryCount: 5, retryDelay: config.retryDelay },
     });
 
-  //TODO
-  const updateProperties = ({
+//TODO
+const s3BucketUpdateProperties =
+  ({ s3 }) =>
+  ({
     Bucket,
     Policy,
     NotificationConfiguration,
@@ -532,301 +611,303 @@ export const AwsS3Bucket = ({ spec, config }) => {
       })
     );
 
-  const rejectNoAcl = ({ message }) =>
-    pipe(
-      tap(() => {
-        logger.error(message);
-      }),
-      () => Promise.reject(Error(message))
-    )();
+const s3BucketRejectNoAcl = ({ message }) =>
+  pipe(
+    tap(() => {
+      logger.error(message);
+    }),
+    () => Promise.reject(Error(message))
+  )();
 
-  const createWithPayload =
-    ({ Bucket, managementTags }) =>
-    ({
-      AccelerateConfiguration,
-      ACL,
-      AccessControlPolicy,
-      GrantFullControl,
-      GrantRead,
-      GrantReadACP,
-      GrantWrite,
-      GrantWriteACP,
-      AnalyticsConfiguration,
-      CORSConfiguration,
-      ServerSideEncryptionConfiguration,
-      LifecycleConfiguration,
-      BucketLoggingStatus,
-      NotificationConfiguration,
-      Policy,
-      ReplicationConfiguration,
-      RequestPaymentConfiguration,
-      Tags = [],
-      VersioningConfiguration,
-      WebsiteConfiguration,
-      PublicAccessBlockConfiguration = {
-        BlockPublicAcls: true,
-        BlockPublicPolicy: true,
-        IgnorePublicAcls: true,
-        RestrictPublicBuckets: true,
-      },
-      ...otherProperties
-    }) =>
-      pipe(
-        () =>
-          retryCall({
-            name: `s3 createBucket: ${Bucket}`,
-            fn: () => s3().createBucket(otherProperties),
-            config: { retryCount: 600 },
-          }),
-        tap(({ Location }) => {
-          logger.info(`create bucket result ${tos(Location)}`);
+const s3BucketCreateWithPayload =
+  ({ s3, isUpById, putTags, rejectNoAcl, destroy }) =>
+  ({ Bucket, managementTags }) =>
+  ({
+    AccelerateConfiguration,
+    ACL,
+    AccessControlPolicy,
+    GrantFullControl,
+    GrantRead,
+    GrantReadACP,
+    GrantWrite,
+    GrantWriteACP,
+    AnalyticsConfiguration,
+    CORSConfiguration,
+    ServerSideEncryptionConfiguration,
+    LifecycleConfiguration,
+    BucketLoggingStatus,
+    NotificationConfiguration,
+    Policy,
+    ReplicationConfiguration,
+    RequestPaymentConfiguration,
+    Tags = [],
+    VersioningConfiguration,
+    WebsiteConfiguration,
+    PublicAccessBlockConfiguration = {
+      BlockPublicAcls: true,
+      BlockPublicPolicy: true,
+      IgnorePublicAcls: true,
+      RestrictPublicBuckets: true,
+    },
+    ...otherProperties
+  }) =>
+    pipe(
+      () =>
+        retryCall({
+          name: `s3 createBucket: ${Bucket}`,
+          fn: () => s3().createBucket(otherProperties),
+          config: { retryCount: 600 },
         }),
-        tap(() =>
-          retryCall({
-            name: `s3 isUpById: ${Bucket}`,
-            fn: () => isUpById({ Bucket }),
-            config: { repeatCount: 6, retryCount: 10, retryDelay: 1e3 },
-          })
-        ),
-        tap(
-          tryCatch(
-            pipe(
-              () =>
-                putTags({
+      tap(({ Location }) => {
+        logger.info(`create bucket result ${tos(Location)}`);
+      }),
+      tap(() =>
+        retryCall({
+          name: `s3 isUpById: ${Bucket}`,
+          fn: () => isUpById({ Bucket }),
+          config: { repeatCount: 6, retryCount: 10, retryDelay: 1e3 },
+        })
+      ),
+      tap(
+        tryCatch(
+          pipe(
+            () =>
+              putTags({
+                Bucket,
+                paramsTag: {
                   Bucket,
-                  paramsTag: {
-                    Bucket,
-                    Tagging: {
-                      TagSet: unionWith((left, right) =>
-                        isDeepEqual(left)(right)
-                      )([Tags, managementTags]),
-                    },
+                  Tagging: {
+                    TagSet: unionWith((left, right) =>
+                      isDeepEqual(left)(right)
+                    )([Tags, managementTags]),
                   },
-                }),
-              () =>
-                retryCall({
-                  name: `s3 put: ${Bucket}`,
-                  fn: pipe(
-                    // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#putBucketAccelerateConfiguration-property
-                    tap.if(
-                      () => AccelerateConfiguration,
-                      () =>
-                        s3().putBucketAccelerateConfiguration({
-                          Bucket,
-                          AccelerateConfiguration,
-                        })
-                    ),
-                    // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#putBucketAcl-property
-                    tap.if(
-                      pipe(
-                        () => [
-                          ACL,
-                          AccessControlPolicy,
-                          GrantFullControl,
-                          GrantRead,
-                          GrantReadACP,
-                          GrantWrite,
-                          GrantWriteACP,
-                        ],
-                        some(Boolean)
-                      ),
-                      () =>
-                        retryCall({
-                          name: `s3 getBucketAcl: ${Bucket}`,
-                          isExpectedResult: () => true,
-                          fn: pipe(
-                            () =>
-                              s3().putBucketAcl({
-                                Bucket,
-                                ACL,
-                                AccessControlPolicy,
-                                GrantFullControl,
-                                GrantRead,
-                                GrantReadACP,
-                                GrantWrite,
-                                GrantWriteACP,
-                              }),
-                            () => s3().getBucketAcl({ Bucket }),
-                            get("Grants"),
-                            tap((Grants) => {
-                              logger.debug(
-                                `getBucketAcl ${Bucket}, ACL: ${ACL}, ${tos({
-                                  Grants,
-                                })}`
-                              );
-                            }),
-                            switchCase(
-                              eq(() => ACL, "log-delivery-write"),
-                              unless(eq(size, 3), () =>
-                                rejectNoAcl({
-                                  message: `no ACL yet for ${Bucket}`,
-                                })
-                              ),
-                              eq(() => ACL, "public-read"),
-                              // TODO retry on this error
-                              unless(eq(size, 2), (Grants) =>
-                                rejectNoAcl({
-                                  message: `no ACL yet for ${Bucket}, ${tos({
-                                    Grants,
-                                  })}`,
-                                })
-                              ),
-                              true
-                            )
-                          ),
-                        })
-                    ),
-                    // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#putBucketVersioning-property
-                    // Must be before replication configuration:
-                    // "Versioning must be 'Enabled' on the bucket to apply a replication configuration"
-                    tap.if(
-                      () => VersioningConfiguration,
-                      () =>
-                        s3().putBucketVersioning({
-                          Bucket,
-                          VersioningConfiguration,
-                        })
-                    ),
-                    // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#putBucketCors-property
-                    tap.if(
-                      () => CORSConfiguration,
-                      () => s3().putBucketCors({ Bucket, CORSConfiguration })
-                    ),
-                    // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#putBucketEncryption-property
-                    tap.if(
-                      () => ServerSideEncryptionConfiguration,
-                      () =>
-                        s3().putBucketEncryption({
-                          Bucket,
-                          ServerSideEncryptionConfiguration,
-                        })
-                    ),
-                    // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#putBucketLifecycleConfiguration-property
-                    tap.if(
-                      () => LifecycleConfiguration,
-                      () =>
-                        s3().putBucketLifecycleConfiguration({
-                          Bucket,
-                          LifecycleConfiguration,
-                        })
-                    ),
-                    // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#putBucketLogging-property
-                    tap.if(
-                      () => BucketLoggingStatus,
-                      () =>
-                        s3().putBucketLogging({ Bucket, BucketLoggingStatus })
-                    ),
-                    //  https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#putBucketNotificationConfiguration-property
-                    tap.if(
-                      () => NotificationConfiguration,
-                      () =>
-                        retryCall({
-                          name: `putBucketNotificationConfiguration ${Bucket}`,
-                          fn: pipe(
-                            () => ({
-                              Bucket,
-                              NotificationConfiguration,
-                            }),
-                            s3().putBucketNotificationConfiguration
-                          ),
-                          shouldRetryOnException: ({ error, name }) =>
-                            pipe(
-                              () => [
-                                "Unable to validate the following destination configurations",
-                              ],
-                              some(isIn(error.message))
-                            )(),
-                          config: { retryCount: 12, retryDelay: 5e3 },
-                        })
-                    ),
-                    // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#putBucketPolicy-property
-                    tap.if(
-                      () => Policy,
-                      () =>
-                        retryCall({
-                          name: `putBucketPolicy ${Bucket}`,
-                          fn: pipe(
-                            () => ({
-                              Bucket,
-                              Policy: JSON.stringify(Policy),
-                            }),
-                            s3().putBucketPolicy
-                          ),
-                          shouldRetryOnException: ({ error, name }) =>
-                            pipe(
-                              () => ["Invalid principal in policy"],
-                              some(isIn(error.message))
-                            )(),
-                          config: { retryCount: 5, retryDelay: 2e3 },
-                        })
-                    ),
-                    // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#putBucketReplication-property
-                    // Retry: "Destination bucket must have versioning enabled"
-                    tap.if(
-                      () => ReplicationConfiguration,
-                      () =>
-                        s3().putBucketReplication({
-                          Bucket,
-                          ReplicationConfiguration,
-                        })
-                    ),
-                    // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#putBucketRequestPayment-property
-                    tap.if(
-                      () => RequestPaymentConfiguration,
-                      () =>
-                        s3().putBucketRequestPayment({
-                          Bucket,
-                          RequestPaymentConfiguration,
-                        })
-                    ),
-                    // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#putBucketWebsite-property
-                    tap.if(
-                      () => WebsiteConfiguration,
-                      pipe(
-                        tap(() => {
-                          logger.debug(
-                            `putBucketWebsite ${Bucket}: ${tos(
-                              WebsiteConfiguration
-                            )}`
-                          );
-                        }),
-                        () =>
-                          s3().putBucketWebsite({
-                            Bucket,
-                            WebsiteConfiguration,
-                          })
-                      )
+                },
+              }),
+            () =>
+              retryCall({
+                name: `s3 put: ${Bucket}`,
+                fn: pipe(
+                  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#putBucketAccelerateConfiguration-property
+                  tap.if(
+                    () => AccelerateConfiguration,
+                    () =>
+                      s3().putBucketAccelerateConfiguration({
+                        Bucket,
+                        AccelerateConfiguration,
+                      })
+                  ),
+                  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#putBucketAcl-property
+                  tap.if(
+                    pipe(
+                      () => [
+                        ACL,
+                        AccessControlPolicy,
+                        GrantFullControl,
+                        GrantRead,
+                        GrantReadACP,
+                        GrantWrite,
+                        GrantWriteACP,
+                      ],
+                      some(Boolean)
                     ),
                     () =>
-                      putPublicAccessBlockConfiguration({
-                        endpoint: s3,
-                        Bucket,
-                        PublicAccessBlockConfiguration,
-                      })()
+                      retryCall({
+                        name: `s3 getBucketAcl: ${Bucket}`,
+                        isExpectedResult: () => true,
+                        fn: pipe(
+                          () =>
+                            s3().putBucketAcl({
+                              Bucket,
+                              ACL,
+                              AccessControlPolicy,
+                              GrantFullControl,
+                              GrantRead,
+                              GrantReadACP,
+                              GrantWrite,
+                              GrantWriteACP,
+                            }),
+                          () => s3().getBucketAcl({ Bucket }),
+                          get("Grants"),
+                          tap((Grants) => {
+                            logger.debug(
+                              `getBucketAcl ${Bucket}, ACL: ${ACL}, ${tos({
+                                Grants,
+                              })}`
+                            );
+                          }),
+                          switchCase(
+                            eq(() => ACL, "log-delivery-write"),
+                            unless(eq(size, 3), () =>
+                              rejectNoAcl({
+                                message: `no ACL yet for ${Bucket}`,
+                              })
+                            ),
+                            eq(() => ACL, "public-read"),
+                            // TODO retry on this error
+                            unless(eq(size, 2), (Grants) =>
+                              rejectNoAcl({
+                                message: `no ACL yet for ${Bucket}, ${tos({
+                                  Grants,
+                                })}`,
+                              })
+                            ),
+                            true
+                          )
+                        ),
+                      })
                   ),
-                  isExpectedResult: () => true,
-                  config: { retryCount: 10, retryDelay: 2e3 },
-                })
-            ),
-            (error) =>
-              pipe(
-                tap(() => {
-                  logger.error("s3 bucket put error");
-                  logger.error(error);
-                }),
-                () => destroy({ live: { Name: Bucket } }),
-                () => Promise.reject(error)
-              )()
-          )
-        ),
-        tap(() => {
-          logger.info(`created final ${Bucket}`);
-        }),
-        pick(["Location"])
-      )();
+                  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#putBucketVersioning-property
+                  // Must be before replication configuration:
+                  // "Versioning must be 'Enabled' on the bucket to apply a replication configuration"
+                  tap.if(
+                    () => VersioningConfiguration,
+                    () =>
+                      s3().putBucketVersioning({
+                        Bucket,
+                        VersioningConfiguration,
+                      })
+                  ),
+                  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#putBucketCors-property
+                  tap.if(
+                    () => CORSConfiguration,
+                    () => s3().putBucketCors({ Bucket, CORSConfiguration })
+                  ),
+                  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#putBucketEncryption-property
+                  tap.if(
+                    () => ServerSideEncryptionConfiguration,
+                    () =>
+                      s3().putBucketEncryption({
+                        Bucket,
+                        ServerSideEncryptionConfiguration,
+                      })
+                  ),
+                  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#putBucketLifecycleConfiguration-property
+                  tap.if(
+                    () => LifecycleConfiguration,
+                    () =>
+                      s3().putBucketLifecycleConfiguration({
+                        Bucket,
+                        LifecycleConfiguration,
+                      })
+                  ),
+                  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#putBucketLogging-property
+                  tap.if(
+                    () => BucketLoggingStatus,
+                    () => s3().putBucketLogging({ Bucket, BucketLoggingStatus })
+                  ),
+                  //  https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#putBucketNotificationConfiguration-property
+                  tap.if(
+                    () => NotificationConfiguration,
+                    () =>
+                      retryCall({
+                        name: `putBucketNotificationConfiguration ${Bucket}`,
+                        fn: pipe(
+                          () => ({
+                            Bucket,
+                            NotificationConfiguration,
+                          }),
+                          s3().putBucketNotificationConfiguration
+                        ),
+                        shouldRetryOnException: ({ error, name }) =>
+                          pipe(
+                            () => [
+                              "Unable to validate the following destination configurations",
+                            ],
+                            some(isIn(error.message))
+                          )(),
+                        config: { retryCount: 12, retryDelay: 5e3 },
+                      })
+                  ),
+                  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#putBucketPolicy-property
+                  tap.if(
+                    () => Policy,
+                    () =>
+                      retryCall({
+                        name: `putBucketPolicy ${Bucket}`,
+                        fn: pipe(
+                          () => ({
+                            Bucket,
+                            Policy: JSON.stringify(Policy),
+                          }),
+                          s3().putBucketPolicy
+                        ),
+                        shouldRetryOnException: ({ error, name }) =>
+                          pipe(
+                            () => ["Invalid principal in policy"],
+                            some(isIn(error.message))
+                          )(),
+                        config: { retryCount: 5, retryDelay: 2e3 },
+                      })
+                  ),
+                  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#putBucketReplication-property
+                  // Retry: "Destination bucket must have versioning enabled"
+                  tap.if(
+                    () => ReplicationConfiguration,
+                    () =>
+                      s3().putBucketReplication({
+                        Bucket,
+                        ReplicationConfiguration,
+                      })
+                  ),
+                  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#putBucketRequestPayment-property
+                  tap.if(
+                    () => RequestPaymentConfiguration,
+                    () =>
+                      s3().putBucketRequestPayment({
+                        Bucket,
+                        RequestPaymentConfiguration,
+                      })
+                  ),
+                  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#putBucketWebsite-property
+                  tap.if(
+                    () => WebsiteConfiguration,
+                    pipe(
+                      tap(() => {
+                        logger.debug(
+                          `putBucketWebsite ${Bucket}: ${tos(
+                            WebsiteConfiguration
+                          )}`
+                        );
+                      }),
+                      () =>
+                        s3().putBucketWebsite({
+                          Bucket,
+                          WebsiteConfiguration,
+                        })
+                    )
+                  ),
+                  () =>
+                    putPublicAccessBlockConfiguration({
+                      endpoint: s3,
+                      Bucket,
+                      PublicAccessBlockConfiguration,
+                    })()
+                ),
+                isExpectedResult: () => true,
+                config: { retryCount: 10, retryDelay: 2e3 },
+              })
+          ),
+          (error) =>
+            pipe(
+              tap(() => {
+                logger.error("s3 bucket put error");
+                logger.error(error);
+              }),
+              () => destroy({ live: { Name: Bucket } }),
+              () => Promise.reject(error)
+            )()
+        )
+      ),
+      tap(() => {
+        logger.info(`created final ${Bucket}`);
+      }),
+      pick(["Location"])
+    )();
 
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#createBucket-property
-  const create = ({ name: Bucket, namespace, payload }) =>
+// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#createBucket-property
+const s3BucketCreate =
+  ({ config, createWithPayload }) =>
+  ({ name: Bucket, namespace, payload }) =>
     pipe(
       tap(() => {
         assert(Bucket);
@@ -837,8 +918,11 @@ export const AwsS3Bucket = ({ spec, config }) => {
       (managementTags) =>
         pipe(payload, createWithPayload({ Bucket, managementTags }))
     )();
-  //TODO
-  const update = ({ name, payload, diff, live }) =>
+
+//TODO
+const s3BucketUpdate =
+  ({ updateProperties }) =>
+  ({ name, payload, diff, live }) =>
     pipe(
       tap(() => {
         logger.info(`update s3: ${name}`);
@@ -855,7 +939,9 @@ export const AwsS3Bucket = ({ spec, config }) => {
       })
     )();
 
-  const deleteObjectsAll = ({ Bucket }) =>
+const s3BucketDeleteObjectsAll =
+  ({ s3 }) =>
+  ({ Bucket }) =>
     pipe(
       () => ({ Bucket }),
       s3().listObjectsV2,
@@ -879,10 +965,12 @@ export const AwsS3Bucket = ({ spec, config }) => {
         )
       ),
       get("IsTruncated"),
-      when(Boolean, () => deleteObjectsAll({ Bucket }))
+      when(Boolean, () => s3BucketDeleteObjectsAll({ s3 })({ Bucket }))
     )();
 
-  const deleteObjectVersionsAll = ({ Bucket }) =>
+const s3BucketDeleteObjectVersionsAll =
+  ({ s3 }) =>
+  ({ Bucket }) =>
     pipe(
       () => ({ Bucket }),
       s3().listObjectVersions,
@@ -921,11 +1009,13 @@ export const AwsS3Bucket = ({ spec, config }) => {
       tap((IsTruncated) => {
         logger.debug(`listObjectVersions IsTruncated: ${IsTruncated}`);
       }),
-      when(Boolean, () => deleteObjectVersionsAll({ Bucket }))
+      when(Boolean, () => s3BucketDeleteObjectVersionsAll({ s3 })({ Bucket }))
     )();
 
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#deleteBucket-property
-  const destroy = ({ live: { Name: Bucket } }) =>
+// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#deleteBucket-property
+const s3BucketDestroy =
+  ({ deleteObjectsAll, deleteObjectVersionsAll, s3 }) =>
+  ({ live: { Name: Bucket } }) =>
     pipe(
       tap(() => {
         assert(Bucket, `destroy invalid s3`);
@@ -963,21 +1053,83 @@ export const AwsS3Bucket = ({ spec, config }) => {
       })
     )();
 
-  const configDefault = ({ name, properties, config }) =>
-    pipe(properties, defaultsDeep({ Bucket: name }));
+const s3BucketConfigDefault = ({ name, properties, config }) =>
+  pipe(properties, defaultsDeep({ Bucket: name }));
 
-  return {
-    spec,
-    config: clientConfig,
-    managedByOther,
-    findNamespace,
-    findId,
-    getByName,
-    findName,
-    create,
-    update,
-    destroy,
-    getList,
-    configDefault,
-  };
-};
+export const AwsS3Bucket = ({ spec, config }) =>
+  pipe(
+    {
+      spec,
+      config,
+      findName: s3BucketFindName,
+      findId: s3BucketFindId,
+      findNamespace: s3BucketFindNamespace,
+      rejectNoAcl: s3BucketRejectNoAcl,
+      configDefault: s3BucketConfigDefault,
+    },
+    assign({
+      s3: s3BucketS3,
+      clientConfig: s3BucketClientConfig,
+    }),
+    assign({
+      getAccelerateConfiguration: s3BucketGetAccelerateConfiguration,
+      getACL: s3BucketGetACL,
+      getCORSConfiguration: s3BucketGetCORSConfiguration,
+      getServerSideEncryptionConfiguration:
+        s3BucketGetServerSideEncryptionConfiguration,
+      getLifecycleConfiguration: s3BucketGetLifecycleConfiguration,
+      getLocationConstraint: s3BucketGetLocationConstraint,
+      getBucketLoggingStatus: s3BucketGetBucketLoggingStatus,
+      getNotificationConfiguration: s3BucketGetNotificationConfiguration,
+      getPolicy: s3BucketGetPolicy,
+      getPolicyStatus: s3BucketGetPolicyStatus,
+      getReplicationConfiguration: s3BucketGetReplicationConfiguration,
+      getRequestPaymentConfiguration: s3BucketGetRequestPaymentConfiguration,
+      getVersioningConfiguration: s3BucketGetVersioningConfiguration,
+      getWebsiteConfiguration: s3BucketGetWebsiteConfiguration,
+      getBucketTagging: s3BucketGetBucketTagging,
+      isUpById: s3BucketIsUpById,
+      putTags: s3BucketPutTags,
+      updateProperties: s3BucketUpdateProperties,
+      deleteObjectsAll: s3BucketDeleteObjectsAll,
+      deleteObjectVersionsAll: s3BucketDeleteObjectVersionsAll,
+    }),
+    assign({
+      getByName: s3BucketGetByName,
+      update: s3BucketUpdate,
+      destroy: s3BucketDestroy,
+    }),
+    assign({
+      getList: s3BucketGetList,
+      createWithPayload: s3BucketCreateWithPayload,
+    }),
+    assign({
+      create: s3BucketCreate,
+    }),
+    ({
+      spec,
+      clientConfig,
+      findNamespace,
+      findId,
+      getByName,
+      findName,
+      create,
+      update,
+      destroy,
+      getList,
+      configDefault,
+    }) => ({
+      spec,
+      config: clientConfig,
+      managedByOther,
+      findNamespace,
+      findId,
+      getByName,
+      findName,
+      create,
+      update,
+      destroy,
+      getList,
+      configDefault,
+    })
+  );
