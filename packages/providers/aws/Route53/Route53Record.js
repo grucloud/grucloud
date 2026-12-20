@@ -365,64 +365,61 @@ const Route53RecordDependencies = {
 
 export { Route53RecordDependencies };
 
-// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html
-export const Route53Record = ({ spec, config }) => {
-  const { providerName } = config;
-  const route53 = createRoute53()(config);
+const route53RecordProviderName = get("config.providerName");
 
-  const findNameInDependencies =
-    ({ lives, config }) =>
-    (live) =>
-      pipe(
-        () => Route53RecordDependencies,
-        values,
+const route53RecordRoute53 = ({ config }) => createRoute53()(config);
 
-        //TODO
-        map(({ type, typeDisplay, group, dependencyId }) =>
-          pipe(
-            () => live,
-            dependencyId({ lives, config }),
-            (id) => ({ type, group, id, typeDisplay })
-          )()
-        ),
+const route53RecordFindNameInDependencies =
+  ({ lives, config }) =>
+  (live) =>
+    pipe(
+      () => Route53RecordDependencies,
+      values,
 
-        find(pipe(get("id"), not(isEmpty))),
-        unless(
-          isEmpty,
-          pipe(
-            tap(({ id }) => {
-              assert(id);
-            }),
-            switchCase(
-              pipe(
-                get("type"),
-                isIn(["VpcEndpoint", "VerifiedAccessEndpoint"])
-              ),
-              ({ group, type }) =>
-                `record::${group}::${type}::${live.Type}::${live.Name}`,
-              pipe(
-                ({ group, type, typeDisplay = "", id }) =>
-                  `record::${group}::${type}${typeDisplay}::${live.Type}::${id.name}`,
-                when(
-                  () => live.SetIdentifier,
-                  append(`::${live.SetIdentifier}`)
-                )
-              )
+      //TODO
+      map(({ type, typeDisplay, group, dependencyId }) =>
+        pipe(
+          () => live,
+          dependencyId({ lives, config }),
+          (id) => ({ type, group, id, typeDisplay })
+        )()
+      ),
+
+      find(pipe(get("id"), not(isEmpty))),
+      unless(
+        isEmpty,
+        pipe(
+          tap(({ id }) => {
+            assert(id);
+          }),
+          switchCase(
+            pipe(get("type"), isIn(["VpcEndpoint", "VerifiedAccessEndpoint"])),
+            ({ group, type }) =>
+              `record::${group}::${type}::${live.Type}::${live.Name}`,
+            pipe(
+              ({ group, type, typeDisplay = "", id }) =>
+                `record::${group}::${type}${typeDisplay}::${live.Type}::${id.name}`,
+              when(() => live.SetIdentifier, append(`::${live.SetIdentifier}`))
             )
           )
         )
-      )();
+      )
+    )();
 
-  const findName = ({ lives, config }) =>
+const route53RecordFindName =
+  ({ findNameInDependencies }) =>
+  ({ lives, config }) =>
     findFirstName([
       findNameInDependencies({ lives, config }),
       findId({ lives, config }),
     ]);
 
-  const findNamespace = () => get("namespace", "");
+const route53RecordFindNamespace = () => get("namespace", "");
 
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#listHostedZones-property
-  const getList = ({ lives }) =>
+// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#listHostedZones-property
+const route53RecordGetList =
+  ({ providerName }) =>
+  ({ lives }) =>
     pipe(
       tap(() => {
         logger.info(`getList record`);
@@ -438,13 +435,9 @@ export const Route53Record = ({ spec, config }) => {
       )
     )();
 
-  const getByName = ({
-    name,
-    properties,
-    dependencies,
-    lives,
-    resolvedDependencies = {},
-  }) =>
+const route53RecordGetByName =
+  ({ configDefault, config }) =>
+  ({ name, properties, dependencies, lives, resolvedDependencies = {} }) =>
     pipe(
       tap(() => {
         logger.info(`getByName ${name}`);
@@ -479,11 +472,9 @@ export const Route53Record = ({ spec, config }) => {
         )()
     )();
 
-  const create = ({
-    name,
-    payload = {},
-    resolvedDependencies: { hostedZone },
-  }) =>
+const route53RecordCreate =
+  ({ route53 }) =>
+  ({ name, payload = {}, resolvedDependencies: { hostedZone } }) =>
     pipe(
       tap(() => {
         assert(name);
@@ -514,8 +505,10 @@ export const Route53Record = ({ spec, config }) => {
       })
     )();
 
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#deleteHostedZone-property
-  const destroy = ({ name, live, lives }) =>
+// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#deleteHostedZone-property
+const route53RecordDestroy =
+  ({ route53 }) =>
+  ({ name, live, lives }) =>
     pipe(
       tap(() => {
         logger.info(`destroy Route53Record ${name}, ${tos({ live })}`);
@@ -566,13 +559,9 @@ export const Route53Record = ({ spec, config }) => {
       })
     )();
 
-  const update = ({
-    name,
-    payload,
-    live,
-    diff,
-    resolvedDependencies: { hostedZone },
-  }) =>
+const route53RecordUpdate =
+  ({ route53 }) =>
+  ({ name, payload, live, diff, resolvedDependencies: { hostedZone } }) =>
     pipe(
       tap(() => {
         logger.debug(
@@ -610,176 +599,199 @@ export const Route53Record = ({ spec, config }) => {
       )
     )();
 
-  const appRunnerCustomDomainRecord = ({ appRunnerCustomDomain }) =>
-    pipe(
-      () => appRunnerCustomDomain,
-      unless(
-        isEmpty,
-        pipe(() => ({
-          Name: getField(
-            appRunnerCustomDomain,
-            "CertificateValidationRecords[0].Name"
-          ),
-          ResourceRecords: [
-            {
-              Value: getField(
-                appRunnerCustomDomain,
-                "CertificateValidationRecords[0].Value"
-              ),
-            },
-          ],
-          TTL: 300,
-          Type: "CNAME",
-        }))
-      )
-    )();
-
-  const appRunnerCustomDomain2Record = ({ appRunnerCustomDomain2 }) =>
-    pipe(
-      () => appRunnerCustomDomain2,
-      unless(
-        isEmpty,
-        pipe(() => ({
-          Name: getField(
-            appRunnerCustomDomain2,
-            "CertificateValidationRecords[1].Name"
-          ),
-          ResourceRecords: [
-            {
-              Value: getField(
-                appRunnerCustomDomain2,
-                "CertificateValidationRecords[1].Value"
-              ),
-            },
-          ],
-          TTL: 300,
-          Type: "CNAME",
-        }))
-      )
-    )();
-
-  const certificateRecord = ({ certificate }) =>
-    pipe(
-      () => certificate,
-      unless(
-        isEmpty,
-        pipe(() => ({
-          Name: getField(
-            certificate,
-            "DomainValidationOptions[0].ResourceRecord.Name"
-          ),
-          ResourceRecords: [
-            {
-              Value: getField(
-                certificate,
-                "DomainValidationOptions[0].ResourceRecord.Value"
-              ),
-            },
-          ],
-          TTL: 300,
-          Type: "CNAME",
-        }))
-      )
-    )();
-
-  const loadBalancerRecord = ({ loadBalancer, hostedZone }) =>
-    pipe(
-      () => loadBalancer,
-      unless(isEmpty, () => ({
-        Name: hostedZone.config.Name,
-        Type: "A",
-        AliasTarget: {
-          HostedZoneId: getField(loadBalancer, "CanonicalHostedZoneId"),
-          DNSName: `dualstack.${getField(loadBalancer, "DNSName")}.`,
-          EvaluateTargetHealth: true,
-        },
-      }))
-    )();
-
-  const apiGatewayV2Record = ({ apiGatewayV2DomainName, hostedZone }) =>
-    pipe(
-      () => apiGatewayV2DomainName,
-      unless(isEmpty, () => ({
-        Name: hostedZone.config.Name,
-        Type: "A",
-        AliasTarget: {
-          HostedZoneId: getField(
-            apiGatewayV2DomainName,
-            "DomainNameConfigurations[0].HostedZoneId"
-          ),
-          DNSName: `${getField(
-            apiGatewayV2DomainName,
-            "DomainNameConfigurations[0].ApiGatewayDomainName"
-          )}.`,
-          EvaluateTargetHealth: false,
-        },
-      }))
-    )();
-
-  const distributionRecord = ({ distribution, hostedZone }) =>
-    pipe(
-      () => distribution,
-      unless(isEmpty, () => ({
-        Name: hostedZone.config.Name,
-        Type: "A",
-        AliasTarget: {
-          HostedZoneId: "Z2FDTNDATAQYW2",
-          DNSName: `${getField(distribution, "DomainName")}.`,
-          EvaluateTargetHealth: false,
-        },
-      }))
-    )();
-
-  const transferServerRecord = ({ transferServer, hostedZone, config }) =>
-    pipe(
-      () => transferServer,
-      unless(isEmpty, () => ({
-        Name: pipe(
-          () => transferServer,
-          get("live.Tags", []),
-          find(eq(get("Key"), "transfer:customHostname")),
-          get("Value"),
-          unless(isEmpty, append("."))
-        )(),
-        Type: "CNAME",
-        TTL: 300,
+const route53RecordAppRunnerCustomDomainRecord = ({ appRunnerCustomDomain }) =>
+  pipe(
+    () => appRunnerCustomDomain,
+    unless(
+      isEmpty,
+      pipe(() => ({
+        Name: getField(
+          appRunnerCustomDomain,
+          "CertificateValidationRecords[0].Name"
+        ),
         ResourceRecords: [
           {
-            Value: `${getField(transferServer, "ServerId")}.server.transfer.${
-              config.region
-            }.amazonaws.com`,
+            Value: getField(
+              appRunnerCustomDomain,
+              "CertificateValidationRecords[0].Value"
+            ),
           },
         ],
+        TTL: 300,
+        Type: "CNAME",
       }))
-    )();
-  const userPoolDomainRecord = ({ userPoolDomain, hostedZone }) =>
-    pipe(
-      () => userPoolDomain,
-      unless(isEmpty, () => ({
-        Name: `${getField(userPoolDomain, "Domain")}.`,
-        Type: "A",
-        AliasTarget: {
-          HostedZoneId: "Z2FDTNDATAQYW2",
-          DNSName: `${getField(userPoolDomain, "CloudFrontDistribution")}.`,
-          EvaluateTargetHealth: false,
-        },
-      }))
-    )();
+    )
+  )();
 
-  const vpcEndpointRecord = ({ vpcEndpoint, hostedZone }) =>
-    pipe(
-      () => vpcEndpoint,
-      unless(isEmpty, () => ({
-        Type: "A",
-        AliasTarget: {
-          DNSName: `${getField(vpcEndpoint, "DnsEntries[0].DnsName")}.`,
-          HostedZoneId: getField(vpcEndpoint, "DnsEntries[0].HostedZoneId"),
-          EvaluateTargetHealth: false,
-        },
+const route53RecordAppRunnerCustomDomain2Record = ({
+  appRunnerCustomDomain2,
+}) =>
+  pipe(
+    () => appRunnerCustomDomain2,
+    unless(
+      isEmpty,
+      pipe(() => ({
+        Name: getField(
+          appRunnerCustomDomain2,
+          "CertificateValidationRecords[1].Name"
+        ),
+        ResourceRecords: [
+          {
+            Value: getField(
+              appRunnerCustomDomain2,
+              "CertificateValidationRecords[1].Value"
+            ),
+          },
+        ],
+        TTL: 300,
+        Type: "CNAME",
       }))
-    )();
+    )
+  )();
 
-  const configDefault = ({
+const route53RecordCertificateRecord = ({ certificate }) =>
+  pipe(
+    () => certificate,
+    unless(
+      isEmpty,
+      pipe(() => ({
+        Name: getField(
+          certificate,
+          "DomainValidationOptions[0].ResourceRecord.Name"
+        ),
+        ResourceRecords: [
+          {
+            Value: getField(
+              certificate,
+              "DomainValidationOptions[0].ResourceRecord.Value"
+            ),
+          },
+        ],
+        TTL: 300,
+        Type: "CNAME",
+      }))
+    )
+  )();
+
+const route53RecordLoadBalancerRecord = ({ loadBalancer, hostedZone }) =>
+  pipe(
+    () => loadBalancer,
+    unless(isEmpty, () => ({
+      Name: hostedZone.config.Name,
+      Type: "A",
+      AliasTarget: {
+        HostedZoneId: getField(loadBalancer, "CanonicalHostedZoneId"),
+        DNSName: `dualstack.${getField(loadBalancer, "DNSName")}.`,
+        EvaluateTargetHealth: true,
+      },
+    }))
+  )();
+
+const route53RecordApiGatewayV2Record = ({
+  apiGatewayV2DomainName,
+  hostedZone,
+}) =>
+  pipe(
+    () => apiGatewayV2DomainName,
+    unless(isEmpty, () => ({
+      Name: hostedZone.config.Name,
+      Type: "A",
+      AliasTarget: {
+        HostedZoneId: getField(
+          apiGatewayV2DomainName,
+          "DomainNameConfigurations[0].HostedZoneId"
+        ),
+        DNSName: `${getField(
+          apiGatewayV2DomainName,
+          "DomainNameConfigurations[0].ApiGatewayDomainName"
+        )}.`,
+        EvaluateTargetHealth: false,
+      },
+    }))
+  )();
+
+const route53RecordDistributionRecord = ({ distribution, hostedZone }) =>
+  pipe(
+    () => distribution,
+    unless(isEmpty, () => ({
+      Name: hostedZone.config.Name,
+      Type: "A",
+      AliasTarget: {
+        HostedZoneId: "Z2FDTNDATAQYW2",
+        DNSName: `${getField(distribution, "DomainName")}.`,
+        EvaluateTargetHealth: false,
+      },
+    }))
+  )();
+
+const route53RecordTransferServerRecord = ({
+  transferServer,
+  hostedZone,
+  config,
+}) =>
+  pipe(
+    () => transferServer,
+    unless(isEmpty, () => ({
+      Name: pipe(
+        () => transferServer,
+        get("live.Tags", []),
+        find(eq(get("Key"), "transfer:customHostname")),
+        get("Value"),
+        unless(isEmpty, append("."))
+      )(),
+      Type: "CNAME",
+      TTL: 300,
+      ResourceRecords: [
+        {
+          Value: `${getField(transferServer, "ServerId")}.server.transfer.${
+            config.region
+          }.amazonaws.com`,
+        },
+      ],
+    }))
+  )();
+
+const route53RecordUserPoolDomainRecord = ({ userPoolDomain, hostedZone }) =>
+  pipe(
+    () => userPoolDomain,
+    unless(isEmpty, () => ({
+      Name: `${getField(userPoolDomain, "Domain")}.`,
+      Type: "A",
+      AliasTarget: {
+        HostedZoneId: "Z2FDTNDATAQYW2",
+        DNSName: `${getField(userPoolDomain, "CloudFrontDistribution")}.`,
+        EvaluateTargetHealth: false,
+      },
+    }))
+  )();
+
+const route53RecordVpcEndpointRecord = ({ vpcEndpoint, hostedZone }) =>
+  pipe(
+    () => vpcEndpoint,
+    unless(isEmpty, () => ({
+      Type: "A",
+      AliasTarget: {
+        DNSName: `${getField(vpcEndpoint, "DnsEntries[0].DnsName")}.`,
+        HostedZoneId: getField(vpcEndpoint, "DnsEntries[0].HostedZoneId"),
+        EvaluateTargetHealth: false,
+      },
+    }))
+  )();
+
+const route53RecordConfigDefault =
+  ({
+    appRunnerCustomDomainRecord,
+    appRunnerCustomDomain2Record,
+    certificateRecord,
+    loadBalancerRecord,
+    apiGatewayV2Record,
+    distributionRecord,
+    transferServerRecord,
+    config,
+    userPoolDomainRecord,
+    vpcEndpointRecord,
+  }) =>
+  ({
     name,
     properties = {},
     dependencies: {
@@ -816,51 +828,96 @@ export const Route53Record = ({ spec, config }) => {
       defaultsDeep({ Name: name })
     )();
 
-  const cannotBeDeleted = () =>
+const route53RecordCannotBeDeleted = () =>
+  pipe(
+    get("Type"),
+    tap((Type) => {
+      assert(Type);
+    }),
+    (Type) => pipe(() => ["SOA", "NS"], includes(Type))()
+  );
+
+const route53RecordIsOurMinion =
+  ({ lives, config }) =>
+  (live) =>
     pipe(
-      get("Type"),
-      tap((Type) => {
-        assert(Type);
+      () => live,
+      tap((HostedZoneId) => {
+        assert(HostedZoneId);
       }),
-      (Type) => pipe(() => ["SOA", "NS"], includes(Type))()
-    );
+      get("HostedZoneId"),
+      lives.getById({
+        type: "HostedZone",
+        group: "Route53",
+        providerName: config.providerName,
+      }),
+      tap.if(isEmpty, () => {
+        logger.error(`missing hostedZone ${live.HostedZoneId} in cache`);
+      }),
+      get("managedByUs")
+    )();
 
-  const isOurMinion =
-    ({ lives, config }) =>
-    (live) =>
-      pipe(
-        () => live,
-        tap((HostedZoneId) => {
-          assert(HostedZoneId);
-        }),
-        get("HostedZoneId"),
-        lives.getById({
-          type: "HostedZone",
-          group: "Route53",
-          providerName: config.providerName,
-        }),
-        tap.if(isEmpty, () => {
-          logger.error(`missing hostedZone ${live.HostedZoneId} in cache`);
-        }),
-        get("managedByUs")
-      )();
-
-  return {
-    spec,
-    findNamespace,
-    findId,
-    getByName,
-    findName,
-    create,
-    update,
-    destroy,
-    getList,
-    configDefault,
-    managedByOther,
-    cannotBeDeleted,
-    isOurMinion,
-  };
-};
+// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html
+export const Route53Record = ({ spec, config }) =>
+  pipe(
+    {
+      spec,
+      config,
+      findNameInDependencies: route53RecordFindNameInDependencies,
+      findNamespace: route53RecordFindNamespace,
+      appRunnerCustomDomainRecord: route53RecordAppRunnerCustomDomainRecord,
+      appRunnerCustomDomain2Record: route53RecordAppRunnerCustomDomain2Record,
+      certificateRecord: route53RecordCertificateRecord,
+      loadBalancerRecord: route53RecordLoadBalancerRecord,
+      apiGatewayV2Record: route53RecordApiGatewayV2Record,
+      distributionRecord: route53RecordDistributionRecord,
+      transferServerRecord: route53RecordTransferServerRecord,
+      userPoolDomainRecord: route53RecordUserPoolDomainRecord,
+      vpcEndpointRecord: route53RecordVpcEndpointRecord,
+      cannotBeDeleted: route53RecordCannotBeDeleted,
+      isOurMinion: route53RecordIsOurMinion,
+    },
+    assign({
+      providerName: route53RecordProviderName,
+      route53: route53RecordRoute53,
+      findName: route53RecordFindName,
+      configDefault: route53RecordConfigDefault,
+    }),
+    assign({
+      getList: route53RecordGetList,
+      getByName: route53RecordGetByName,
+      create: route53RecordCreate,
+      destroy: route53RecordDestroy,
+      update: route53RecordUpdate,
+    }),
+    ({
+      spec,
+      findNamespace,
+      getByName,
+      findName,
+      create,
+      update,
+      destroy,
+      getList,
+      configDefault,
+      cannotBeDeleted,
+      isOurMinion,
+    }) => ({
+      spec,
+      findNamespace,
+      findId,
+      getByName,
+      findName,
+      create,
+      update,
+      destroy,
+      getList,
+      configDefault,
+      managedByOther,
+      cannotBeDeleted,
+      isOurMinion,
+    })
+  );
 export const compareRoute53Record = pipe(
   compareAws({ getTargetTags: () => [], getLiveTags: () => [] })({
     filterTarget: () => identity,
