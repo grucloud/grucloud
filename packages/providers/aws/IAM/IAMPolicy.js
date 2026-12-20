@@ -54,37 +54,42 @@ const pickId = pipe(({ Arn }) => ({ PolicyArn: Arn }));
 const findId = () => get("Arn");
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html
-export const IAMPolicy = ({ spec, config }) => {
-  const iam = createIAM(config);
-  const client = AwsClient({ spec, config })(iam);
-  const fetchPolicyDocument = createFetchPolicyDocument({ iam });
+const iamPolicyIam = pipe(get("config"), createIAM);
 
-  const findName = () => (live) =>
+const iamPolicyClient = ({ spec, config, iam }) =>
+  AwsClient({ spec, config })(iam);
+
+const iamPolicyFetchPolicyDocument = ({ iam }) =>
+  createFetchPolicyDocument({ iam });
+
+const iamPolicyFindName = () => (live) =>
+  pipe(
+    () => live,
+    get("name"),
+    when(isEmpty, () => live.PolicyName),
+    tap((name) => {
+      assert(name, `no name in ${JSON.stringify(live)}`);
+    })
+  )();
+
+const iamPolicyFindNamespace =
+  ({ config }) =>
+  (live) =>
     pipe(
+      tap((params) => {
+        assert(live);
+      }),
       () => live,
-      get("name"),
-      when(isEmpty, () => live.PolicyName),
-      tap((name) => {
-        assert(name, `no name in ${JSON.stringify(live)}`);
+      get("namespace"),
+      when(isEmpty, () => findNamespaceInTags({ config })({ live })),
+      tap((namespace) => {
+        logger.debug(`findNamespace ${namespace}`);
       })
     )();
 
-  const findNamespace =
-    ({ config }) =>
-    (live) =>
-      pipe(
-        tap((params) => {
-          assert(live);
-        }),
-        () => live,
-        get("namespace"),
-        when(isEmpty, () => findNamespaceInTags({ config })({ live })),
-        tap((namespace) => {
-          logger.debug(`findNamespace ${namespace}`);
-        })
-      )();
-
-  const addTargets = ({ resources = [], policies } = {}) =>
+const iamPolicyAddTargets =
+  ({ fetchPolicyVersion, config, fetchPolicyDocument }) =>
+  ({ resources = [], policies } = {}) =>
     pipe(
       tap(() => {
         logger.info(
@@ -117,13 +122,16 @@ export const IAMPolicy = ({ spec, config }) => {
       })
     )();
 
-  const fetchPolicyVersion = pipe(
+const iamPolicyFetchPolicyVersion = ({ iam }) =>
+  pipe(
     ({ Arn }) => iam().listPolicyVersions({ PolicyArn: Arn }),
     get("Versions")
   );
 
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#listPolicies-property
-  const getList = ({ params, resources } = {}) =>
+// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#listPolicies-property
+const iamPolicyGetList =
+  ({ getById, iam, addTargets }) =>
+  ({ params, resources } = {}) =>
     pipe(
       tap(() => {
         logger.debug(`getList iam policy`);
@@ -156,9 +164,16 @@ export const IAMPolicy = ({ spec, config }) => {
       (policies) => addTargets({ policies, resources })
     )();
 
-  const getByName = getByNameCore({ getList, findName });
+const iamPolicyGetByName = ({ getList, findName }) =>
+  getByNameCore({ getList, findName });
 
-  const getById = client.getById({
+const iamPolicyGetById = ({
+  client,
+  fetchPolicyVersion,
+  fetchPolicyDocument,
+  iam,
+}) =>
+  client.getById({
     pickId,
     method: "getPolicy",
     getField: "Policy",
@@ -182,20 +197,28 @@ export const IAMPolicy = ({ spec, config }) => {
       ),
   });
 
-  const filterPayload = assign({
-    PolicyDocument: pipe(get("PolicyDocument"), JSON.stringify),
-  });
+const iamPolicyFilterPayload = assign({
+  PolicyDocument: pipe(get("PolicyDocument"), JSON.stringify),
+});
 
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#createPolicy-property
-  const create = client.create({
+// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#createPolicy-property
+const iamPolicyCreate = ({ client, filterPayload, getById }) =>
+  client.create({
     method: "createPolicy",
     filterPayload,
     pickCreated: () => get("Policy"),
     getById,
   });
 
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#createPolicyVersion-property
-  const update = client.update({
+// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#createPolicyVersion-property
+const iamPolicyUpdate = ({
+  client,
+  getById,
+  config,
+  deletePolicyVersion,
+  filterPayload,
+}) =>
+  client.update({
     preUpdate:
       ({ endpoint }) =>
       ({ Arn, Versions }) =>
@@ -221,54 +244,56 @@ export const IAMPolicy = ({ spec, config }) => {
     config,
   });
 
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#deletePolicy-property
-  const detatchPolicy =
-    ({ endpoint }) =>
-    ({ Arn: PolicyArn }) =>
-      pipe(
-        tap(() => {
-          assert(PolicyArn);
-        }),
-        () => ({
-          PolicyArn,
-        }),
-        endpoint().listEntitiesForPolicy,
+// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#deletePolicy-property
+const iamPolicyDetatchPolicy =
+  ({ endpoint }) =>
+  ({ Arn: PolicyArn }) =>
+    pipe(
+      tap(() => {
+        assert(PolicyArn);
+      }),
+      () => ({
+        PolicyArn,
+      }),
+      endpoint().listEntitiesForPolicy,
 
-        all({
-          PolicyUsers: pipe(
-            get("PolicyUsers"),
+      all({
+        PolicyUsers: pipe(
+          get("PolicyUsers"),
 
-            map(({ UserName }) =>
-              endpoint().detachUserPolicy({
-                PolicyArn,
-                UserName,
-              })
-            )
-          ),
-          PolicyGroups: pipe(
-            get("PolicyGroups"),
+          map(({ UserName }) =>
+            endpoint().detachUserPolicy({
+              PolicyArn,
+              UserName,
+            })
+          )
+        ),
+        PolicyGroups: pipe(
+          get("PolicyGroups"),
 
-            map(({ GroupName }) =>
-              endpoint().detachGroupPolicy({
-                PolicyArn,
-                GroupName,
-              })
-            )
-          ),
-          PolicyRoles: pipe(
-            get("PolicyRoles"),
+          map(({ GroupName }) =>
+            endpoint().detachGroupPolicy({
+              PolicyArn,
+              GroupName,
+            })
+          )
+        ),
+        PolicyRoles: pipe(
+          get("PolicyRoles"),
 
-            map(({ RoleName }) =>
-              endpoint().detachRolePolicy({
-                PolicyArn,
-                RoleName,
-              })
-            )
-          ),
-        })
-      )();
+          map(({ RoleName }) =>
+            endpoint().detachRolePolicy({
+              PolicyArn,
+              RoleName,
+            })
+          )
+        ),
+      })
+    )();
 
-  const deletePolicyVersion = ({ PolicyArn }) =>
+const iamPolicyDeletePolicyVersion =
+  ({ iam }) =>
+  ({ PolicyArn }) =>
     tryCatch(
       pipe(
         tap(({ VersionId }) => {
@@ -286,19 +311,26 @@ export const IAMPolicy = ({ spec, config }) => {
       )
     );
 
-  const detatchPolicyVersions =
-    ({ endpoint }) =>
-    ({ Arn: PolicyArn, Versions = [] }) =>
-      pipe(
-        tap(() => {
-          assert(PolicyArn);
-        }),
-        () => Versions,
-        filterOut(get("IsDefaultVersion")),
-        map(deletePolicyVersion({ endpoint, PolicyArn }))
-      )();
+const iamPolicyDetatchPolicyVersions =
+  ({ deletePolicyVersion }) =>
+  ({ endpoint }) =>
+  ({ Arn: PolicyArn, Versions = [] }) =>
+    pipe(
+      tap(() => {
+        assert(PolicyArn);
+      }),
+      () => Versions,
+      filterOut(get("IsDefaultVersion")),
+      map(deletePolicyVersion({ endpoint, PolicyArn }))
+    )();
 
-  const destroy = client.destroy({
+const iamPolicyDestroy = ({
+  client,
+  getById,
+  detatchPolicy,
+  detatchPolicyVersions,
+}) =>
+  client.destroy({
     preDestroy: ({ endpoint }) =>
       pipe(
         tap(detatchPolicy({ endpoint })),
@@ -310,51 +342,99 @@ export const IAMPolicy = ({ spec, config }) => {
     ignoreErrorCodes,
   });
 
-  const configDefault = ({
-    name,
-    namespace,
-    properties: { Tags, ...otherProps },
-    dependencies: {},
-    config,
-  }) =>
-    pipe(
-      () => otherProps,
-      defaultsDeep({
-        PolicyName: name,
-        Tags: buildTags({ name, namespace, config, UserTags: Tags }),
-      })
-    )();
+const iamPolicyConfigDefault = ({
+  name,
+  namespace,
+  properties: { Tags, ...otherProps },
+  dependencies: {},
+  config,
+}) =>
+  pipe(
+    () => otherProps,
+    defaultsDeep({
+      PolicyName: name,
+      Tags: buildTags({ name, namespace, config, UserTags: Tags }),
+    })
+  )();
 
-  const cannotBeDeleted = () =>
-    pipe(
-      get("name"),
+const iamPolicyCannotBeDeleted = () =>
+  pipe(
+    get("name"),
 
-      (name) =>
-        pipe(
-          () => ["Amazon", "AWS"],
-          some((prefix) => includes(prefix)(name))
-        )()
-    );
+    (name) =>
+      pipe(
+        () => ["Amazon", "AWS"],
+        some((prefix) => includes(prefix)(name))
+      )()
+  );
 
-  return {
-    spec,
-    findId,
-    findNamespace,
-    getByName,
-    getById,
-    findName,
-    create,
-    update,
-    destroy,
-    getList,
-    //findDependencies,
-    configDefault,
-    managedByOther: cannotBeDeleted,
-    cannotBeDeleted: cannotBeDeleted,
-    tagResource: tagResource({ endpoint: iam }),
-    untagResource: untagResource({ endpoint: iam }),
-  };
-};
+export const IAMPolicy = ({ spec, config }) =>
+  pipe(
+    {
+      spec,
+      config,
+      findName: iamPolicyFindName,
+      findNamespace: iamPolicyFindNamespace,
+      filterPayload: iamPolicyFilterPayload,
+      detatchPolicy: iamPolicyDetatchPolicy,
+      configDefault: iamPolicyConfigDefault,
+      cannotBeDeleted: iamPolicyCannotBeDeleted,
+    },
+    assign({
+      iam: iamPolicyIam,
+    }),
+    assign({
+      client: iamPolicyClient,
+      fetchPolicyDocument: iamPolicyFetchPolicyDocument,
+      fetchPolicyVersion: iamPolicyFetchPolicyVersion,
+      deletePolicyVersion: iamPolicyDeletePolicyVersion,
+    }),
+    assign({
+      addTargets: iamPolicyAddTargets,
+      getById: iamPolicyGetById,
+      detatchPolicyVersions: iamPolicyDetatchPolicyVersions,
+    }),
+    assign({
+      getList: iamPolicyGetList,
+      create: iamPolicyCreate,
+      update: iamPolicyUpdate,
+      destroy: iamPolicyDestroy,
+    }),
+    assign({
+      getByName: iamPolicyGetByName,
+    }),
+    ({
+      spec,
+      findNamespace,
+      getByName,
+      getById,
+      findName,
+      create,
+      update,
+      destroy,
+      getList,
+      configDefault,
+      cannotBeDeleted,
+      iam,
+    }) => ({
+      spec,
+      findId,
+      findNamespace,
+      getByName,
+      getById,
+      findName,
+      create,
+      update,
+      destroy,
+      getList,
+      //findDependencies,
+      configDefault,
+      managedByOther: cannotBeDeleted,
+      cannotBeDeleted: cannotBeDeleted,
+      tagResource: tagResource({ endpoint: iam }),
+      untagResource: untagResource({ endpoint: iam }),
+    })
+  );
 
 export const isOurMinionIamPolicy = (item) =>
   pipe(
