@@ -47,7 +47,7 @@ export const serviceAccountCreate = ({
     }),
     () => axios.get("/"),
     get("data.accounts"),
-    find((account) => account.email === serviceAccountEmail),
+    find(eq(get("email"), serviceAccountEmail)),
     tap((xx) => {
       logger.debug("serviceAccountCreate");
     }),
@@ -94,7 +94,7 @@ export const serviceAccountDelete = ({
     }),
     () => axios.get("/"),
     get("data.accounts"),
-    find((account) => account.email === serviceAccountEmail),
+    find(eq(get("email"), serviceAccountEmail)),
     tap((xx) => {
       logger.debug("serviceAccountDelete");
     }),

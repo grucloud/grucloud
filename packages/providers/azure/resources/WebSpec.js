@@ -7,6 +7,7 @@ import {
   map,
   pick,
   pipe,
+  set,
   tap,
   when,
 } from "riocuru";
@@ -28,7 +29,7 @@ export const fnSpecs = ({ config }) =>
               //reserved is not returned correctly so set it manually for linux.
               properties: pipe(
                 get("properties"),
-                when(eq(get("kind"), "linux"), assign({ reserved: () => true }))
+                when(eq(get("kind"), "linux"), set("reserved", true))
               ),
             }),
             pick(["name", ...pickPropertiesCreate])

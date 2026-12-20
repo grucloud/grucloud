@@ -10,6 +10,7 @@ import {
   pick,
   pipe,
   pluck,
+  set,
   tap,
   unless,
 } from "riocuru";
@@ -60,7 +61,7 @@ const putCidr = ({ endpoint, live }) =>
     tap((params) => {
       assert(params);
     }),
-    assign({ Action: () => "PUT" }),
+    set("Action", "PUT"),
     (Change) => ({ Id: live.Id, Changes: [Change] }),
     endpoint().changeCidrCollection
   );
@@ -70,7 +71,7 @@ const updateCidr = ({ endpoint, live }) =>
     tap((params) => {
       assert(params);
     })
-    // assign({ Action: () => "PUT" }),
+    // set("Action", "PUT"),
     // (Change) => ({ Id: live.Id, Changes: [Change] }),
     // endpoint().changeCidrCollection,
   );
@@ -78,7 +79,7 @@ const updateCidr = ({ endpoint, live }) =>
 //
 const deleteCidr = ({ endpoint, live }) =>
   pipe(
-    assign({ Action: () => "DELETE_IF_EXISTS" }),
+    set("Action", "DELETE_IF_EXISTS"),
     (Change) => ({ Id: live.Id, Changes: [Change] }),
     endpoint().changeCidrCollection
   );
@@ -139,7 +140,7 @@ export const Route53CidrCollection = () => ({
           }),
           () => payload,
           get("Locations"),
-          map(assign({ Action: () => "PUT" })),
+          map(set("Action", "PUT")),
           (Changes) => ({ Id: live.Id, Changes }),
           endpoint().changeCidrCollection
         )(),
@@ -167,7 +168,7 @@ export const Route53CidrCollection = () => ({
           }),
           () => live,
           get("Locations"),
-          map(assign({ Action: () => "DELETE_IF_EXISTS" })),
+          map(set("Action", "DELETE_IF_EXISTS")),
           unless(
             isEmpty,
             pipe(

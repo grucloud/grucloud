@@ -201,7 +201,7 @@ const replaceCondition = ({ conditionCriteria, providerConfig, lives }) =>
               lives,
               withSuffix: true,
             }),
-            (params) => (isFunction(params) ? params() : params)
+            when(isFunction, (params) => params())
           )(),
           // value
           pipe(

@@ -1,13 +1,17 @@
 import assert from "node:assert";
 import {
+  all,
   assign,
   callProp,
   defaultsDeep,
+  eq,
   get,
+  identity,
   includes,
   map,
   pipe,
   pluck,
+  set,
   switchCase,
   tap,
   tryCatch,
@@ -69,12 +73,14 @@ const selectRegions = ({ regionsAvailable, currentRegion }) =>
       assert(regionsAvailable);
     }),
     () => regionsAvailable,
-    map((RegionName) => ({
-      title: RegionName,
-      description: RegionName,
-      value: RegionName,
-      selected: RegionName === currentRegion ? true : false,
-    })),
+    map(
+      all({
+        title: identity,
+        description: identity,
+        value: identity,
+        selected: eq(identity, currentRegion),
+      })
+    ),
     (choices) => ({
       type: "autocompleteMultiselect",
       name: "regions",
@@ -100,7 +106,7 @@ export const promptRegion = pipe(
         moreRegions: confirmMoreRegion,
       })
     ),
-    pipe(assign({ moreRegions: () => true }))
+    pipe(set("moreRegions", true))
   ),
   switchCase(
     get("moreRegions"),

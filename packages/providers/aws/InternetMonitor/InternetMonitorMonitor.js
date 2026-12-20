@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  all,
   assign,
   callProp,
   defaultsDeep,
@@ -189,8 +190,7 @@ export const InternetMonitorMonitor = () => ({
     preDestroy: ({ endpoint }) =>
       tap(
         pipe(
-          pick(["MonitorName"]),
-          assign({ Status: () => "INACTIVE" }),
+          all({ MonitorName: get("MonitorName"), Status: "INACTIVE" }),
           endpoint().updateMonitor
         )
       ),

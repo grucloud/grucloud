@@ -53,8 +53,7 @@ const decorate = ({ endpoint, config }) =>
       )
     ),
     ({ AvailabilityZoneRelocationStatus, ...other }) => ({
-      AvailabilityZoneRelocation:
-        AvailabilityZoneRelocationStatus == "enabled" ? true : false,
+      AvailabilityZoneRelocation: AvailabilityZoneRelocationStatus == "enabled",
       ...other,
     })
   );

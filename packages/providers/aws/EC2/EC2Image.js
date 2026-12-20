@@ -7,7 +7,6 @@ import {
   last,
   map,
   pipe,
-  switchCase,
   tap,
   tryCatch,
   unless,
@@ -55,12 +54,9 @@ export const EC2Image = ({ spec, config }) => {
       ec2().describeImages,
       get("Images"),
 
-      callProp("sort", (a, b) =>
-        switchCase(
-          () => new Date(a.CreationDate) > new Date(b.CreationDate),
-          1,
-          -1
-        )()
+      callProp(
+        "sort",
+        (a, b) => new Date(a.CreationDate) - new Date(b.CreationDate)
       ),
       last,
       unless(isEmpty, assign({ Tags: () => buildTags({ name, config }) }))

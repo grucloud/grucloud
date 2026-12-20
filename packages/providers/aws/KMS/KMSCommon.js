@@ -299,8 +299,9 @@ export const getList = {
   getParam: "Keys",
   transformListPost: () =>
     pipe(
-      callProp("sort", (a, b) =>
-        new Date(b.CreationDate) > new Date(a.CreationDate) ? 1 : -1
+      callProp(
+        "sort",
+        (a, b) => new Date(b.CreationDate) - new Date(a.CreationDate)
       )
     ),
   decorate: get("getById"),

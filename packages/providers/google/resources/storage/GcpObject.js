@@ -3,13 +3,16 @@ import fs from "node:fs/promises";
 import querystring from "node:querystring";
 
 import {
+  and,
   callProp,
   eq,
   filter,
   filterOut,
   find,
+  first,
   get,
   isEmpty,
+  last,
   map,
   not,
   pipe,
@@ -296,8 +299,7 @@ export const isGcpObjectOurMinion = ({ resource, config }) =>
         get("metadata", {}),
         Object.entries,
         some(
-          ([key, value]) =>
-            key === config.managedByKey && value === config.managedByValue
+          and(eq(first, config.managedByKey), eq(last, config.managedByValue))
         ),
         tap((isMinion) => {
           logger.debug(`isOurMinion: ${isMinion}`);

@@ -47,9 +47,7 @@ const decorate = ({ endpoint, config }) =>
       assign({
         TargetIps: pipe(
           get("TargetIps"),
-          callProp("sort", (a, b) =>
-            ipToInt32(a.Ip) > ipToInt32(b.Ip) ? 1 : -1
-          )
+          callProp("sort", (a, b) => ipToInt32(a.Ip) - ipToInt32(b.Ip))
         ),
       })
     ),

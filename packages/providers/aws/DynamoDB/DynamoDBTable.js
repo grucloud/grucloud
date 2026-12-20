@@ -1,6 +1,5 @@
 import assert from "node:assert";
 import {
-  assign,
   defaultsDeep,
   eq,
   find,
@@ -9,6 +8,7 @@ import {
   omit,
   pick,
   pipe,
+  set,
   tap,
   when,
 } from "riocuru";
@@ -45,7 +45,7 @@ const decorate = ({ endpoint, config }) =>
     when(
       eq(get("BillingModeSummary.BillingMode"), "PAY_PER_REQUEST"),
       pipe(
-        assign({ BillingMode: () => "PAY_PER_REQUEST" }),
+        set("BillingMode", "PAY_PER_REQUEST"),
         omit(["ProvisionedThroughput", "BillingModeSummary"])
       )
     ),

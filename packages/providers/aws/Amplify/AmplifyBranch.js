@@ -7,6 +7,7 @@ import {
   get,
   pick,
   pipe,
+  set,
   tap,
   when,
 } from "riocuru";
@@ -39,7 +40,7 @@ const decorate = ({ endpoint, live }) =>
       assert(live.appId);
     }),
     defaultsDeep({ appId: live.appId }),
-    when(eq(get("stage"), "NONE"), assign({ stage: () => "DEVELOPMENT" }))
+    when(eq(get("stage"), "NONE"), set("stage", "DEVELOPMENT"))
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Amplify.html

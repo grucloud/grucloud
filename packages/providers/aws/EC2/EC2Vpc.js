@@ -18,6 +18,7 @@ import {
   pick,
   pipe,
   prepend,
+  set,
   size,
   switchCase,
   tap,
@@ -336,7 +337,7 @@ export const EC2Vpc = ({ compare }) => ({
           first,
           eq(get("Ipv6Pool"), "Amazon")
         ),
-        assign({ AmazonProvidedIpv6CidrBlock: () => true })
+        set("AmazonProvidedIpv6CidrBlock", true)
       )
     ),
   getById: {

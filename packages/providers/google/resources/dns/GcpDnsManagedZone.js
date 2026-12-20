@@ -62,7 +62,7 @@ export const compareDnsManagedZone = ({ target, live }) =>
         not(pipe(get("additions"), isEmpty)),
         not(pipe(get("deletions"), isEmpty))
       ),
-      needUpdateManagedZone: () => target.dnsName !== live.dnsName,
+      needUpdateManagedZone: not(eq(target.dnsName, live.dnsName)),
     }),
     assign({
       needUpdate: or(get("needUpdateRecordSet"), get("needUpdateManagedZone")),
@@ -77,12 +77,7 @@ const filterNonDeletableRecords = ({ targetRecordSet, liveRecordSet }) =>
     () =>
       pipe(
         ["SOA", "NS"],
-        filterOut((type) =>
-          pipe(
-            targetRecordSet,
-            find((targetRecord) => targetRecord.type === type)
-          )
-        )
+        filterOut((type) => pipe(targetRecordSet, find(eq(get("type"), type))))
       ),
     tap((types) => {
       logger.debug(`filterNonDeletableRecords: types: ${types}`);
@@ -224,11 +219,7 @@ export const GcpDnsManagedZone = ({ spec, config }) => {
             deletions: pipe(
               rrsets,
               filter(({ type }) =>
-                pipe(
-                  payload,
-                  get("recordSet"),
-                  find((record) => record.type === type)
-                )
+                pipe(payload, get("recordSet"), find(eq(get("type"), type)))
               )
             ),
           }),

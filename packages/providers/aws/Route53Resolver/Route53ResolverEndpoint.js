@@ -36,7 +36,7 @@ const decorate = ({ endpoint }) =>
         endpoint().listResolverEndpointIpAddresses,
         get("IpAddresses", []),
         filter(get("Ip")),
-        callProp("sort", (a, b) => (ipToInt32(a.Ip) > ipToInt32(b.Ip) ? 1 : -1))
+        callProp("sort", (a, b) => ipToInt32(a.Ip) - ipToInt32(b.Ip))
       ),
     }),
     assignTags({ endpoint })

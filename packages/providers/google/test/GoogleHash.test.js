@@ -26,7 +26,7 @@ describe("GoogleHash", function () {
       () => ({ sharedSecret: sharedSecret1 }),
       displayAllHashes,
 
-      callProp("sort", (a, b) => (a.length > b.length ? 1 : -1)),
+      callProp("sort", (a, b) => a.length - b.length),
       map(pipe(JSON.stringify, console.log))
     )();
   });

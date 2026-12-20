@@ -28,6 +28,7 @@ import {
   pluck,
   prepend,
   reduce,
+  set,
   size,
   switchCase,
   tap,
@@ -791,12 +792,7 @@ const addDependencyFromBody = ({ resources, type, group, method, swagger }) =>
             )
           )()
         ),
-        map(
-          when(
-            pipe(get("pathId"), includes("[]")),
-            assign({ list: () => true })
-          )
-        ),
+        map(when(pipe(get("pathId"), includes("[]")), set("list", true))),
         filterOut(and(eq(get("type"), type), eq(get("group"), group))),
         filterOut(isEmpty),
 
