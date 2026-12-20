@@ -177,7 +177,7 @@ export const CloudTrail = ({ compare }) => ({
     }),
   update:
     ({ endpoint }) =>
-    async ({ pickId, payload, diff, live }) =>
+    ({ pickId, payload, diff, live }) =>
       pipe(
         tap((params) => {
           assert(endpoint);

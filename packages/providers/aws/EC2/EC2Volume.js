@@ -25,6 +25,7 @@ import { findLiveById } from "@grucloud/core/generatorUtils.js";
 
 import {
   buildTags,
+  findFirstName,
   findNameInTagsOrId,
   findValueInTags,
   hasKeyInTags,
@@ -109,16 +110,17 @@ const findNameEC2 = ({ lives, config }) =>
     undefined
   );
 
-const findName = (params) => (live) => {
-  const fns = [findNameKubernetes, findNameEC2, findNameInTagsOrId({ findId })];
-  for (const fn of fns) {
-    const name = fn(params)(live);
-    if (!isEmpty(name)) {
-      return name;
-    }
-  }
-  assert(false, "should have a name");
-};
+const findName = (params) =>
+  pipe(
+    findFirstName([
+      findNameKubernetes(params),
+      findNameEC2(params),
+      findNameInTagsOrId({ findId })(params),
+    ]),
+    tap((name) => {
+      assert(name, "should have a name");
+    })
+  );
 
 const setupEbsVolume = ({
   deviceMounted = "/dev/xvdf",

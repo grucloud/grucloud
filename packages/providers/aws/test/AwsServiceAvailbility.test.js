@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { pipe, tap, tryCatch } from "riocuru";
+import { pipe } from "riocuru";
 
 import {
   fetchServiceAvailability,
@@ -7,15 +7,9 @@ import {
 } from "../AwsServiceAvailability.js";
 
 describe("AWS Service Availibility", function () {
-  it("ok", async function () {
-    await tryCatch(
-      pipe(
-        fetchServiceAvailability,
-        saveFile({ filename: "AwsServicesAvailability.json" })
-      ),
-      (error) => {
-        throw error;
-      }
-    )();
-  });
+  it("ok", () =>
+    pipe(
+      fetchServiceAvailability,
+      saveFile({ filename: "AwsServicesAvailability.json" })
+    )());
 });

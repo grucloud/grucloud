@@ -1,4 +1,5 @@
 import assert from "node:assert";
+import { pipe, tap } from "riocuru";
 import { AwsProvider } from "../../AwsProvider.js";
 
 describe("AwsDomain", function () {
@@ -9,20 +10,22 @@ describe("AwsDomain", function () {
   const types = ["Domain"];
   const domainName = "grucloud.org";
 
-  const createProvider = async ({ config }) => {
-    const provider = await AwsProvider({
-      config: () => ({}),
-    });
-
-    domain = provider.Route53Domains.useDomain({
-      name: domainName,
-    });
-
-    await provider.start();
-
-    return provider;
-  };
-  before(async function () {
-    provider = await createProvider({ config });
-  });
+  const createProvider = () =>
+    pipe(
+      () =>
+        AwsProvider({
+          config: () => ({}),
+        }),
+      tap((provider) => {
+        domain = provider.Route53Domains.useDomain({
+          name: domainName,
+        });
+      }),
+      tap((provider) => provider.start())
+    )();
+  before(() =>
+    pipe(createProvider, (created) => {
+      provider = created;
+    })()
+  );
 });

@@ -22,9 +22,9 @@ export const fetchZip = () => (Location) =>
 const fileExist = (path) =>
   tryCatch(
     pipe(() => fs.stat(path)),
-    tap.if(eq(get("code"), "ENOENT"), (error) => {
-      throw Error(`The directory '${path}' does not exist`);
-    })
+    tap.if(eq(get("code"), "ENOENT"), (error) =>
+      Promise.reject(Error(`The directory '${path}' does not exist`))
+    )
   )();
 
 export const createZipBuffer = ({ localPath }) =>

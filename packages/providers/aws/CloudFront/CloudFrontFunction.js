@@ -147,7 +147,7 @@ export const CloudFrontFunction = ({ compare }) => ({
   },
   update:
     ({ endpoint, getById }) =>
-    async ({ payload, live, diff }) =>
+    ({ payload, live, diff }) =>
       pipe(
         tap((params) => {
           assert(live.ETag);

@@ -81,10 +81,8 @@ export const BackupBackupVault = ({ spec, config }) => ({
   },
   update:
     ({ endpoint }) =>
-    async ({ pickId, payload, diff, live }) =>
-      pipe(() => {
-        throw Error("No AWS API to update a BackupVault");
-      })(),
+    ({ pickId, payload, diff, live }) =>
+      pipe(() => Promise.reject(Error("No AWS API to update a BackupVault")))(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Backup.html#deleteBackupVault-property
   destroy: {
     method: "deleteBackupVault",

@@ -95,9 +95,7 @@ const createApiKeys =
             defaultsDeep({ apiId }),
             endpoint().createApiKey
           ),
-          (error) => {
-            throw error;
-          }
+          (error) => Promise.reject(error)
         )
       )
     )();
@@ -161,7 +159,7 @@ const writeGraphqlSchema =
           ),
           (error) => {
             console.error("Error writing graphql schema", error);
-            throw error;
+            return Promise.reject(error);
           }
         )()
     )();
@@ -393,7 +391,7 @@ export const AppSyncGraphqlApi = ({ compare }) => ({
                   `Problem reading or parsing ${schemaFileFull}, error:`,
                   error
                 );
-                throw error;
+                return Promise.reject(error);
               }
             )()
         ),

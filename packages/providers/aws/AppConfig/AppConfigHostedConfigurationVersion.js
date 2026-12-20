@@ -202,7 +202,7 @@ export const AppConfigHostedConfigurationVersion = () => ({
     )(),
   update:
     ({ endpoint }) =>
-    async ({ pickId, payload, diff, live }) =>
+    ({ pickId, payload, diff, live }) =>
       pipe(
         tap((params) => {
           assert(endpoint);

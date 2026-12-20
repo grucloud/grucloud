@@ -311,7 +311,7 @@ export const SSOAdminPermissionSet = ({}) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSOAdmin.html#updatePermissionSet-property
   update:
     ({ endpoint, getById }) =>
-    async ({ payload, live, diff }) =>
+    ({ payload, live, diff }) =>
       pipe(
         tap((params) => {
           assert(true);

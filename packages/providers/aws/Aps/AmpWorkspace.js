@@ -200,7 +200,7 @@ export const AmpWorkspace = () => ({
   // Update
   update:
     ({ endpoint, getById }) =>
-    async ({ payload, live, diff }) =>
+    ({ payload, live, diff }) =>
       pipe(
         () => ({ payload, live, diff, endpoint }),
         updateResourceObject({

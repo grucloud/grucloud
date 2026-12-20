@@ -27,7 +27,11 @@ const logger = Logger({
 import { retryCall } from "@grucloud/core/Retry.js";
 import { tos } from "@grucloud/core/tos.js";
 import { getByNameCore } from "@grucloud/core/Common.js";
-import { buildTags, removeRoleFromInstanceProfile } from "../AwsCommon.js";
+import {
+  buildTags,
+  findFirstName,
+  removeRoleFromInstanceProfile,
+} from "../AwsCommon.js";
 
 import {
   tagResourceIam,
@@ -68,15 +72,8 @@ const findNameEks =
       unless(isEmpty, prepend("instance-profile-"))
     )();
 
-const findName = (params) => (live) => {
-  const fns = [findNameEks(params), get("InstanceProfileName")];
-  for (const fn of fns) {
-    const name = fn(live);
-    if (!isEmpty(name)) {
-      return name;
-    }
-  }
-};
+const findName = (params) =>
+  findFirstName([findNameEks(params), get("InstanceProfileName")]);
 
 const managedByOther =
   ({ lives }) =>

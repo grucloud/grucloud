@@ -21,10 +21,11 @@ import {
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
 import {
-  buildTags,
-  findValueInTags,
-  findNamespaceInTagsOrEksCluster,
   DecodeUserData,
+  buildTags,
+  findFirstName,
+  findNamespaceInTagsOrEksCluster,
+  findValueInTags,
 } from "../AwsCommon.js";
 import { AwsClient } from "../AwsClient.js";
 import {
@@ -47,16 +48,13 @@ const findNameEks = pipe(
   unless(isEmpty, prepend("lt-"))
 );
 
-const findName = (params) => (live) => {
-  const fns = [findNameEks, get("LaunchTemplateName")];
-  for (const fn of fns) {
-    const name = fn(live);
-    if (!isEmpty(name)) {
-      return name;
-    }
-  }
-  assert(false, "should have a name");
-};
+const findName = (params) =>
+  pipe(
+    findFirstName([findNameEks, get("LaunchTemplateName")]),
+    tap((name) => {
+      assert(name, "should have a name");
+    })
+  );
 const ignoreErrorCodes = [
   "InvalidLaunchTemplateId.NotFound",
   "InvalidLaunchTemplateName.NotFoundException",
@@ -228,25 +226,15 @@ export const EC2LaunchTemplate = ({ spec, config }) => {
           )()
       )();
 
-  const configDefault = async ({
+  const configDefault = ({
     name,
     namespace,
     properties: { Tags, ...otherProps },
     dependencies,
   }) =>
     pipe(
-      () => ({}),
-      defaultsDeep({
-        LaunchTemplateName: name,
-        TagSpecifications: [
-          {
-            ResourceType: "launch-template",
-            Tags: buildTags({ config, namespace, name, UserTags: Tags }),
-          },
-        ],
-      }),
-      defaultsDeep({
-        LaunchTemplateData: await configDefaultLaunchTemplateData({
+      () =>
+        configDefaultLaunchTemplateData({
           config,
           ec2,
         })({
@@ -255,12 +243,25 @@ export const EC2LaunchTemplate = ({ spec, config }) => {
           properties: otherProps.LaunchTemplateData,
           dependencies,
         }),
-      }),
-      defaultsDeep(otherProps),
-      omit(["LaunchTemplateData.Image"]),
-      tap((params) => {
-        assert(true);
-      })
+      (LaunchTemplateData) =>
+        pipe(
+          {},
+          defaultsDeep({
+            LaunchTemplateName: name,
+            TagSpecifications: [
+              {
+                ResourceType: "launch-template",
+                Tags: buildTags({ config, namespace, name, UserTags: Tags }),
+              },
+            ],
+          }),
+          defaultsDeep({ LaunchTemplateData }),
+          defaultsDeep(otherProps),
+          omit(["LaunchTemplateData.Image"]),
+          tap((params) => {
+            assert(true);
+          })
+        )
     )();
 
   return {

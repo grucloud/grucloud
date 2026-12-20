@@ -284,7 +284,7 @@ export const DirectoryServiceDirectory = ({ compare }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectoryService.html#updateDirectory-property
   update:
     ({ endpoint, getById }) =>
-    async ({ payload, live, diff }) =>
+    ({ payload, live, diff }) =>
       pipe(
         () => ({ payload, live, diff }),
         updateResourceArray({

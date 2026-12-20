@@ -156,7 +156,7 @@ export const S3ControlAccessPoint = () => ({
   },
   update:
     ({ endpoint, getById }) =>
-    async ({ payload, live, diff }) =>
+    ({ payload, live, diff }) =>
       pipe(
         () => diff,
         // Policy Added/Updated

@@ -230,7 +230,7 @@ export const RedshiftCluster = ({ compare }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Redshift.html#modifyCluster-property
   update:
     ({ endpoint }) =>
-    async ({ pickId, payload, diff, live }) =>
+    ({ pickId, payload, diff, live }) =>
       pipe(
         tap((params) => {
           assert(endpoint);

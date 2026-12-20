@@ -119,7 +119,7 @@ export const GuardDutyOrganizationAdminAccount = () => ({
   // TODO
   update:
     ({ endpoint, getById }) =>
-    async ({ payload, live, diff }) =>
+    ({ payload, live, diff }) =>
       pipe(() => diff)(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html#disableOrganizationAdminAccount-property
   destroy: {

@@ -139,7 +139,7 @@ export const SyntheticsGroup = () => ({
   },
   update:
     ({ endpoint, getById }) =>
-    async ({ payload, live, diff }) =>
+    ({ payload, live, diff }) =>
       pipe(
         () => ({ payload, live, diff }),
         updateResourceArray({

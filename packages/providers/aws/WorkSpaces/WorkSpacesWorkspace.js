@@ -154,7 +154,7 @@ export const WorkSpacesWorkspace = () => ({
             (message) => {
               const error = Error(message);
               error.message = message;
-              throw error;
+              return Promise.reject(error);
             }
           )
         )(),

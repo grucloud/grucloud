@@ -390,7 +390,10 @@ const decorate = ({ endpoint, config }) =>
           // Remove undefined
           map(pipe(JSON.stringify, JSON.parse)),
           (parameters) =>
-            differenceWith(isDeepEqual, parameters)(defaultParameters[Family])
+            differenceWith(
+              (left, right) => isDeepEqual(left)(right),
+              parameters
+            )(defaultParameters[Family])
         )(),
     })
   );

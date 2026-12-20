@@ -140,7 +140,7 @@ export const Route53DNSSEC = () => ({
   },
   update:
     ({ endpoint, getById }) =>
-    async ({ payload, live, diff }) =>
+    ({ payload, live, diff }) =>
       pipe(
         () => payload,
         switchCase(

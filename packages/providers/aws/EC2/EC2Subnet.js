@@ -203,9 +203,9 @@ const modifySubnetAttribute = ({ endpoint, SubnetId }) =>
     tap((params) => {
       assert(true);
     }),
-    tap.if(some(get("error")), (results) => {
-      throw Error(`modifySubnetAttribute error: ${tos(results)}`);
-    })
+    tap.if(some(get("error")), (results) =>
+      Promise.reject(Error(`modifySubnetAttribute error: ${tos(results)}`))
+    )
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkSubnet.html
@@ -363,7 +363,7 @@ export const EC2Subnet = ({ compare }) => ({
   },
   update:
     ({ endpoint, getById }) =>
-    async ({ name, payload, live, diff }) =>
+    ({ name, payload, live, diff }) =>
       pipe(
         tap(() => {
           logger.info(`update subnet: ${name}`);

@@ -136,7 +136,7 @@ export const SSMIncidentsReplicationSet = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSMIncidents.html#updateReplicationSet-property
   update:
     ({ endpoint, getById }) =>
-    async ({ payload, live, diff }) =>
+    ({ payload, live, diff }) =>
       pipe(
         () => diff
         // TODO deal with addRegionAction and deleteRegionAction

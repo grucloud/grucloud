@@ -34,7 +34,7 @@ import { getByNameCore } from "@grucloud/core/Common.js";
 import { retryCall } from "@grucloud/core/Retry.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
-import { compareAws } from "../AwsCommon.js";
+import { compareAws, findFirstName } from "../AwsCommon.js";
 import { tagResource, untagResource, appendCidrSuffix } from "./EC2Common.js";
 
 const ignoreErrorCodes = [
@@ -165,16 +165,13 @@ const findId =
       })
     )();
 
-const findName = (params) => (live) => {
-  const fns = [findId(params)];
-  for (const fn of fns) {
-    const name = fn(live);
-    if (!isEmpty(name)) {
-      return name;
-    }
-  }
-  assert(false, "should have a name");
-};
+const findName = (params) =>
+  pipe(
+    findFirstName([findId(params)]),
+    tap((name) => {
+      assert(name, "should have a name");
+    })
+  );
 
 const isDefault = () =>
   pipe(

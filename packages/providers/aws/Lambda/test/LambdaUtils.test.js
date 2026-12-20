@@ -5,8 +5,8 @@ import path from "node:path";
 
 import { createZipBuffer, computeHash256 } from "../LambdaCommon.js";
 describe("Lambda utils", function () {
-  before(async function () {});
-  it("zip", async function () {
+  before(function () {});
+  it("zip", function () {
     const zip = new AdmZip();
     zip.addLocalFolder(path.resolve(import.meta.dirname, "zipfolder"));
     const buffer = zip.toBuffer();

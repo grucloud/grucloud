@@ -246,7 +246,7 @@ export const EKSNodeGroup = ({ compare }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EKS.html#updateNodeGroup-property
   update:
     ({ endpoint, getById }) =>
-    async ({ name, payload, live, diff }) =>
+    ({ name, payload, live, diff }) =>
       pipe(
         tap(() => {
           logger.info(`updateNodegroupConfig: ${name}`);

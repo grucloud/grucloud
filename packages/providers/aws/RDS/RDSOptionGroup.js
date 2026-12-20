@@ -162,7 +162,7 @@ export const RDSOptionGroup = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html#modifyOptionGroup-property
   update:
     ({ endpoint, getById }) =>
-    async ({ payload, live, diff }) =>
+    ({ payload, live, diff }) =>
       pipe(
         () => ({ payload, live, diff }),
         updateResourceArray({

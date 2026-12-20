@@ -112,7 +112,7 @@ export const Macie2OrganizationAdminAccount = () => ({
   // TODO
   update:
     ({ endpoint, getById }) =>
-    async ({ payload, live, diff }) =>
+    ({ payload, live, diff }) =>
       pipe(() => diff)(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Macie2.html#disableOrganizationAdminAccount-property
   destroy: {

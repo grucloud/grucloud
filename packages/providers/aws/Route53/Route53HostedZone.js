@@ -354,8 +354,8 @@ export const Route53HostedZone = ({ spec, config }) => {
                           logger.error(
                             `Cannot updateDomainNameservers: ${Message}`
                           );
-                          throw Error(
-                            `Cannot updateDomainNameservers: ${Message}`
+                          return Promise.reject(
+                            Error(`Cannot updateDomainNameservers: ${Message}`)
                           );
                         })
                       )()
@@ -371,7 +371,7 @@ export const Route53HostedZone = ({ spec, config }) => {
             ),
             (error) => {
               logger.error(`updateDomainNameservers ${tos({ error })}`);
-              throw error;
+              return Promise.reject(error);
             }
           )
         )
@@ -483,7 +483,7 @@ export const Route53HostedZone = ({ spec, config }) => {
           (error) => {
             logError(`update`, error);
             //TODO axios here ?
-            throw axiosErrorToJSON(error);
+            return Promise.reject(axiosErrorToJSON(error));
           }
         )
       ),

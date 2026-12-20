@@ -158,7 +158,7 @@ export const GlobalAcceleratorCustomRoutingAccelerator = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GlobalAccelerator.html#updateCustomRoutingAcceleratorAttributes-property
   update:
     ({ endpoint }) =>
-    async ({ pickId, payload, diff, live }) =>
+    ({ pickId, payload, diff, live }) =>
       pipe(
         () => diff,
         get("liveDiff.updated"),

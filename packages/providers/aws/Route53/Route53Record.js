@@ -31,7 +31,7 @@ import {
   values,
   when,
 } from "riocuru";
-import { compareAws } from "../AwsCommon.js";
+import { compareAws, findFirstName } from "../AwsCommon.js";
 
 import Logger from "@grucloud/core/logger.js";
 const logger = Logger({ prefix: "Route53Record" });
@@ -69,12 +69,11 @@ const getHostedZone = ({
     get("hostedZone"),
     switchCase(
       isEmpty,
-      () => {
-        throw {
+      () =>
+        Promise.reject({
           code: 422,
           message: `resource record '${name}' is missing the hostedZone dependency'`,
-        };
-      },
+        }),
       pipe(
         (hostedZone) => hostedZone.getLive({ lives, resolvedDependencies }),
         tap((live) => {
@@ -425,14 +424,13 @@ export const Route53Record = ({ spec, config }) => {
   const findName =
     ({ lives, config }) =>
     (live) =>
-      pipe(() => {
-        for (const fn of [findNameInDependencies, findId]) {
-          const name = fn({ lives, config })(live);
-          if (!isEmpty(name)) {
-            return name;
-          }
-        }
-      })();
+      pipe(
+        live,
+        findFirstName([
+          findNameInDependencies({ lives, config }),
+          findId({ lives, config }),
+        ])
+      );
 
   const findNamespace = () => get("namespace", "");
 
@@ -579,9 +577,7 @@ export const Route53Record = ({ spec, config }) => {
               switchCase(
                 pipe(get("message"), includes("but it was not found")),
                 undefined,
-                () => {
-                  throw error;
-                }
+                () => Promise.reject(error)
               )
             )()
         ),

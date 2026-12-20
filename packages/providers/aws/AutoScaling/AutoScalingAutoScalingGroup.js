@@ -17,7 +17,12 @@ import {
   unless,
 } from "riocuru";
 
-import { hasKeyInTags, buildTags, findValueInTags } from "../AwsCommon.js";
+import {
+  buildTags,
+  findFirstName,
+  findValueInTags,
+  hasKeyInTags,
+} from "../AwsCommon.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
 import { tagResource, untagResource, compare } from "./AutoScalingCommon.js";
@@ -49,17 +54,13 @@ const findNameEks = () =>
     unless(isEmpty, prepend("asg-"))
   );
 
-const findName = (params) => (live) => {
-  assert(params.lives);
-
-  const fns = [findNameEks(params), get("AutoScalingGroupName")];
-  for (const fn of fns) {
-    const name = fn(live);
-    if (!isEmpty(name)) {
-      return name;
-    }
-  }
-};
+const findName = (params) =>
+  pipe(
+    tap(() => {
+      assert(params.lives);
+    }),
+    findFirstName([findNameEks(params), get("AutoScalingGroupName")])
+  );
 
 const managedByOther = () =>
   or(

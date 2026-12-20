@@ -241,9 +241,7 @@ export const SecretsManagerSecret = ({ compare }) => ({
             () => ({ SecretId: payload.Name, Tags: payload.Tags }),
             endpoint().tagResource
           ),
-          (error) => {
-            throw error;
-          }
+          (error) => Promise.reject(error)
         )
       )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecretsManager.html#putSecretValue-property

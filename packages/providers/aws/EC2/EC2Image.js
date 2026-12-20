@@ -90,7 +90,7 @@ export const EC2Image = ({ spec, config }) => {
 
   const getById = getByIdCore({ fieldIds: "ImageIds", getList });
 
-  const configDefault = async ({ name, properties, dependencies }) =>
+  const configDefault = ({ name, properties, dependencies }) =>
     defaultsDeep({})(properties);
 
   return {

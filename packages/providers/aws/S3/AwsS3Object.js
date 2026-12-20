@@ -80,18 +80,21 @@ export const AwsS3Object = ({ spec, config }) => {
 
   const findNamespace = findNamespaceInTags;
 
-  const getBucket = ({ name, dependencies }) => {
-    assert(name);
-    assert(dependencies, "missing dependencies");
-    const { bucket } = dependencies();
-    if (!bucket) {
-      throw {
-        code: 422,
-        message: `s3 object '${name}' is missing the bucket dependency'`,
-      };
-    }
-    return bucket;
-  };
+  const getBucket = ({ name, dependencies }) =>
+    pipe(
+      tap(() => {
+        assert(name);
+        assert(dependencies, "missing dependencies");
+      }),
+      () => dependencies(),
+      get("bucket"),
+      unless(Boolean, () =>
+        Promise.reject({
+          code: 422,
+          message: `s3 object '${name}' is missing the bucket dependency'`,
+        })
+      )
+    )();
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#listObjects-property
   const getList = ({ resources = [] } = {}) =>

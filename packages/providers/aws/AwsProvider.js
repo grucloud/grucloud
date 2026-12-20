@@ -38,7 +38,65 @@ import { createProjectAws } from "@grucloud/core/cli/providers/createProjectAws.
 import { generateCode } from "./Aws2gc.js";
 import { fnSpecs } from "./AwsProviderSpec.js";
 
-export const AwsProvider = async ({
+const getRegionFromCredentialFiles = (config) =>
+  pipe(
+    tap((params) => {
+      assert(config);
+      //logger.debug(`getRegionFromCredentialFiles ${name}`);
+    }),
+    () => config,
+    get("credentials.profile", "default"),
+    (profile) =>
+      pipe(
+        () =>
+          loadConfig(
+            {
+              configFileSelector: get("region"),
+            },
+            { profile }
+          ),
+        (awsConfig) => awsConfig({}),
+        tap((region) => {
+          //assert(region);
+        })
+      )(),
+    tap((region) => {
+      //logger.debug(`getRegionFromCredentialFiles ${name} region: ${region}`);
+    })
+  )();
+
+const getRegion = (config) =>
+  pipe(
+    tap((params) => {
+      assert(config);
+    }),
+    () => config,
+    getRegionFromCredentialFiles,
+    (regionFromCredentialFiles) =>
+      pipe(
+        () => ({}),
+        defaultsDeep({ region: config.region }),
+        defaultsDeep({ region: regionFromCredentialFiles }),
+        when(
+          () => process.env.AWS_REGION,
+          defaultsDeep({ region: process.env.AWS_REGION })
+        ),
+        defaultsDeep(config),
+        get("region"),
+        tap((region) => {
+          //assert(region);
+          logger.info(
+            `using region '${region}', regionFromCredential: ${regionFromCredentialFiles}, AWS_REGION:${process.env.AWS_REGION}`
+          );
+        })
+      )(),
+    tap((params) => {
+      assert(true);
+    })
+  )();
+
+const createAwsProvider = ({
+  region,
   name = "aws",
   stage = "dev",
   config,
@@ -67,75 +125,8 @@ export const AwsProvider = async ({
           logger.debug(`fetchAccountId ${name}, accountId: ${accountId}`);
         })
       ),
-      (error) => {
-        throw error;
-      }
+      (error) => Promise.reject(error)
     )();
-
-  const getRegionFromCredentialFiles = (config) =>
-    pipe(
-      tap((params) => {
-        assert(config);
-        //logger.debug(`getRegionFromCredentialFiles ${name}`);
-      }),
-      () => config,
-      get("credentials.profile", "default"),
-      (profile) =>
-        pipe(
-          () =>
-            loadConfig(
-              {
-                configFileSelector: get("region"),
-              },
-              { profile }
-            ),
-          (awsConfig) => awsConfig({}),
-          tap((region) => {
-            //assert(region);
-          })
-        )(),
-      tap((region) => {
-        //logger.debug(`getRegionFromCredentialFiles ${name} region: ${region}`);
-      })
-    )();
-
-  const getRegion = (config) =>
-    pipe(
-      tap((params) => {
-        assert(config);
-      }),
-      () => config,
-      getRegionFromCredentialFiles,
-      (regionFromCredentialFiles) =>
-        pipe(
-          () => ({}),
-          defaultsDeep({ region: config.region }),
-          defaultsDeep({ region: regionFromCredentialFiles }),
-          when(
-            () => process.env.AWS_REGION,
-            defaultsDeep({ region: process.env.AWS_REGION })
-          ),
-          defaultsDeep(config),
-          get("region"),
-          tap((region) => {
-            //assert(region);
-            logger.info(
-              `using region '${region}', regionFromCredential: ${regionFromCredentialFiles}, AWS_REGION:${process.env.AWS_REGION}`
-            );
-          })
-        )(),
-      tap((params) => {
-        assert(true);
-      })
-    )();
-
-  //let region;
-  let region = await getRegion(
-    mergeConfig({
-      config,
-      configs,
-    })
-  );
 
   const makeConfig = pipe(
     tap((params) => {
@@ -208,14 +199,16 @@ export const AwsProvider = async ({
         })
       )
     ),
-    tap(async (params) => {
-      const merged = makeConfig();
-      accountId = await fetchAccountId(
-        defaultsDeep(merged)({
-          credentials: { clientConfig: { region: "us-east-1" } },
-        })
-      );
-    }),
+    tap(() =>
+      pipe(
+        { credentials: { clientConfig: { region: "us-east-1" } } },
+        defaultsDeep(makeConfig()),
+        fetchAccountId,
+        (id) => {
+          accountId = id;
+        }
+      )
+    ),
     information
   );
 
@@ -257,9 +250,7 @@ export const AwsProvider = async ({
           tap((params) => {
             logger.error(`getList #${spec.groupType}, ${error}`);
           }),
-          () => {
-            throw error;
-          }
+          () => Promise.reject(error)
         )()
     );
 
@@ -295,3 +286,19 @@ export const AwsProvider = async ({
     mapGloblalNameToResource,
   });
 };
+
+// Resolves the region first: from the config, the credential files or AWS_REGION.
+export const AwsProvider = (options) =>
+  pipe(
+    tap(() => {
+      assert(
+        options.config ? isFunction(options.config) : true,
+        "config must be a function"
+      );
+    }),
+    () =>
+      getRegion(
+        mergeConfig({ config: options.config, configs: options.configs ?? [] })
+      ),
+    (region) => createAwsProvider({ ...options, region })
+  )();

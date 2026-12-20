@@ -117,7 +117,7 @@ export const LightsailInstance = ({ compare }) => ({
     pipe(({ name }) => ({ instanceName: name }), getById({})),
   update:
     ({ endpoint, getById }) =>
-    async ({ payload, live, diff }) =>
+    ({ payload, live, diff }) =>
       pipe(
         () => diff,
         tap.if(

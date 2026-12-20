@@ -72,10 +72,10 @@ export const BackupBackupSelection = ({}) => ({
     )(),
   update:
     ({ endpoint }) =>
-    async ({ pickId, payload, diff, live }) =>
-      pipe(() => {
-        throw Error("No AWS API to update a BackupSelection");
-      })(),
+    ({ pickId, payload, diff, live }) =>
+      pipe(() =>
+        Promise.reject(Error("No AWS API to update a BackupSelection"))
+      )(),
   ignoreErrorCodes: [
     "ResourceNotFoundException",
     "InvalidParameterValueException",

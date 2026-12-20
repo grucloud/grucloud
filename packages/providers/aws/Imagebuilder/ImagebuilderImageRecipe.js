@@ -170,7 +170,7 @@ export const ImagebuilderImageRecipe = () => ({
   },
   update:
     ({ endpoint, getById }) =>
-    async ({ payload, live, diff }) =>
+    ({ payload, live, diff }) =>
       pipe(
         () => diff,
         tap.if(

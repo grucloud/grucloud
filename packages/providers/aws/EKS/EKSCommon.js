@@ -36,13 +36,9 @@ export const waitForUpdate =
             get("update"),
             switchCase(
               eq(get("status"), "Failed"),
-              () => {
-                throw Error(`fail to update the cluster`);
-              },
+              () => Promise.reject(Error(`fail to update the cluster`)),
               eq(get("status"), "Cancelled"),
-              () => {
-                throw Error(`cluster update cancelled`);
-              },
+              () => Promise.reject(Error(`cluster update cancelled`)),
               eq(get("status"), "InProgress"),
               () => {
                 logger.debug(`cluster InProgress`);

@@ -99,9 +99,7 @@ const routesDelete = ({ endpoint }) =>
             )()
         )
       ),
-      tap.if(some(get("error")), (result) => {
-        throw result;
-      })
+      tap.if(some(get("error")), (result) => Promise.reject(result))
     )()
   );
 

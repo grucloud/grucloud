@@ -28,6 +28,7 @@ import {
   pick,
   pipe,
   pluck,
+  reduce,
   some,
   switchCase,
   tap,
@@ -211,9 +212,7 @@ const isAwsError = (code) =>
 export { isAwsError };
 
 const throwIfNotAwsError = (code) =>
-  switchCase(isAwsError(code), undefined, (error) => {
-    throw error;
-  });
+  switchCase(isAwsError(code), undefined, (error) => Promise.reject(error));
 
 export { throwIfNotAwsError };
 
@@ -346,7 +345,10 @@ const compareAwsTags = ({ getTargetTags, getLiveTags, tagsKey, key }) =>
     }),
     assign({
       removedKeys: ({ targetKeys, liveKeys }) =>
-        pipe(() => targetKeys, differenceWith(isDeepEqual, liveKeys))(),
+        pipe(
+          () => targetKeys,
+          differenceWith((left, right) => isDeepEqual(left)(right), liveKeys)
+        )(),
     }),
     tap((params) => {
       assert(true);
@@ -393,9 +395,7 @@ const proxyHandler = ({ endpointName, endpoint }) => ({
   get: (target, name, receiver) => {
     //assert(endpointName);
     assert(endpoint);
-    if (!isFunction(endpoint[name])) {
-      assert(isFunction(endpoint[name]), `${name} is not a function`);
-    }
+    assert(isFunction(endpoint[name]), `${name} is not a function`);
     return (...args) =>
       retryCall({
         name: `${endpointName}.${name}`,
@@ -922,14 +922,27 @@ const findNameInKeyCloudFormation = pipe(
 );
 
 //TODO params for key and value
+// Calls the finders in order with the value: the first non-empty name wins, undefined when none.
+export const findFirstName = (finders) => (value) =>
+  pipe(
+    finders,
+    reduce(
+      (name, finder) =>
+        pipe(
+          name,
+          when(isEmpty, () => finder(value))
+        ),
+      null
+    ),
+    when(isEmpty, () => undefined)
+  );
+
 const findNameInTags =
   ({ tags = "Tags" } = {}) =>
   (live) =>
     pipe(
       tap(() => {
-        if (!live) {
-          assert(live);
-        }
+        assert(live);
       }),
       () => live,
       get(tags, []),
@@ -938,14 +951,7 @@ const findNameInTags =
       }),
       switchCase(
         Array.isArray,
-        (tags) => {
-          for (const fn of [findNameInKeyName, findNameInKeyCloudFormation]) {
-            const name = fn(tags);
-            if (!isEmpty(name)) {
-              return name;
-            }
-          }
-        },
+        findFirstName([findNameInKeyName, findNameInKeyCloudFormation]),
         pipe(get(configProviderDefault.nameKey))
       )
     )();
@@ -959,12 +965,8 @@ export const findNameInTagsOrId =
     pipe(
       tap(() => {
         //TODO move assert up
-        if (!config) {
-          assert(config);
-        }
-        if (!live) {
-          assert(live);
-        }
+        assert(config);
+        assert(live);
       }),
       () => live,
       findNameInTags({ tags }),
@@ -973,9 +975,7 @@ export const findNameInTagsOrId =
         pipe(() => live, findId({ lives, config }))
       ),
       tap((name) => {
-        if (!name) {
-          assert(name, `cannot find name or id for ${tos(live)}`);
-        }
+        assert(name, `cannot find name or id for ${tos(live)}`);
       })
     )();
 
@@ -1010,9 +1010,7 @@ export const revokeSecurityGroupIngress =
             "InvalidPermission.NotFound",
             "InvalidGroup.NotFound",
           ]),
-        (error) => {
-          throw Error(error.message);
-        }
+        (error) => Promise.reject(Error(error.message))
       )
     )();
 
@@ -1031,7 +1029,7 @@ export const removeRoleFromInstanceProfile = ({ endpoint }) =>
       undefined,
       (error) => {
         logger.error(`iam role removeRoleFromInstanceProfile ${tos(error)}`);
-        throw Error(error.message);
+        return Promise.reject(Error(error.message));
       }
     )
   );

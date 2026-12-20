@@ -30,7 +30,12 @@ import {
 import util from "node:util";
 import { omitIfEmpty } from "@grucloud/core/Common.js";
 
-import { compareAws, throwIfNotAwsError, isAwsError } from "../AwsCommon.js";
+import {
+  compareAws,
+  findFirstName,
+  isAwsError,
+  throwIfNotAwsError,
+} from "../AwsCommon.js";
 import { hasDependency } from "@grucloud/core/generatorUtils.js";
 
 import Logger from "@grucloud/core/logger.js";
@@ -96,20 +101,18 @@ const groupNameFromId = ({ GroupId, lives, config }) =>
       group: "EC2",
     }),
     get("name"),
-    tap((name) => {
-      if (!name) {
-        logger.debug("Current SecurityGroups:");
-        logger.debug(
-          util.inspect(
-            lives.getByType({
-              providerName: config.providerName,
-              type: "SecurityGroup",
-              group: "EC2",
-            })()
-          )
-        );
-        assert(name, `cannot find ${GroupId}`);
-      }
+    tap.if(not(Boolean), (name) => {
+      logger.debug("Current SecurityGroups:");
+      logger.debug(
+        util.inspect(
+          lives.getByType({
+            providerName: config.providerName,
+            type: "SecurityGroup",
+            group: "EC2",
+          })()
+        )
+      );
+      assert(name, `cannot find ${GroupId}`);
     })
   )();
 
@@ -181,14 +184,11 @@ const findName =
         assert(lives);
       }),
       //TODO
-      () => {
-        for (const fn of [/*findNameInTags({ findId })*/ ruleDefaultToName]) {
-          const name = fn({ lives, kind, config })(live);
-          if (!isEmpty(name)) {
-            return name;
-          }
-        }
-      },
+      () => live,
+      findFirstName([
+        /*findNameInTags({ findId })({ lives, kind, config }),*/
+        ruleDefaultToName({ lives, kind, config }),
+      ]),
       tap((name) => {
         assert(true);
       })
@@ -436,13 +436,15 @@ const SecurityGroupRuleBase = ({ config }) => {
           }),
           () => payload,
           authorizeSecurityGroup(),
-          tap.if(not(get("Return")), (result) => {
-            throw Error(
-              `cannot create security group rule ${name}, ${util.inspect(
-                result
-              )}`
-            );
-          }),
+          tap.if(not(get("Return")), (result) =>
+            Promise.reject(
+              Error(
+                `cannot create security group rule ${name}, ${util.inspect(
+                  result
+                )}`
+              )
+            )
+          ),
           tap(() =>
             dependencies().securityGroup.getLive({
               lives,
@@ -483,7 +485,7 @@ const SecurityGroupRuleBase = ({ config }) => {
             () => error,
             switchCase(isAwsError("InvalidGroup.NotFound"), undefined, () => {
               logger.error(`destroy sg rule error ${tos({ error, params })}`);
-              throw Error(error.message);
+              return Promise.reject(Error(error.message));
             })
           )()
         ),

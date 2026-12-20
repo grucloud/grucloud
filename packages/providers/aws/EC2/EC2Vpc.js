@@ -424,7 +424,7 @@ export const EC2Vpc = ({ compare }) => ({
   },
   update:
     ({ endpoint }) =>
-    async ({ diff, payload, live }) =>
+    ({ diff, payload, live }) =>
       pipe(
         tap((params) => {
           assert(live.VpcId);

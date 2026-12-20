@@ -64,7 +64,7 @@ export const LightsailCertificate = () => ({
     pipe(({ name }) => ({ certificateName: name }), getById({})),
   update:
     ({ endpoint, getById }) =>
-    async ({ payload, live, diff }) =>
+    ({ payload, live, diff }) =>
       pipe(
         tap((params) => {
           assert(false, "cannot update certificate");

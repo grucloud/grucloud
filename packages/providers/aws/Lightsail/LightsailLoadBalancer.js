@@ -73,7 +73,7 @@ export const LightsailLoadBalancer = () => ({
     }),
   update:
     ({ endpoint, getById }) =>
-    async ({ payload, live, diff }) =>
+    ({ payload, live, diff }) =>
       pipe(
         tap((params) => {
           assert(payload.loadBalancerName);

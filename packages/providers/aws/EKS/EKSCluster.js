@@ -223,7 +223,7 @@ export const EKSCluster = ({ compare }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EKS.html#updateCluster-property
   update:
     ({ endpoint, getById }) =>
-    async ({ name, payload, live, diff }) =>
+    ({ name, payload, live, diff }) =>
       pipe(
         tap(() => {
           logger.info(`updateClusterConfig: ${name}`);

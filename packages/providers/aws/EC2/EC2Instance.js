@@ -44,12 +44,13 @@ import {
 } from "@grucloud/core/Common.js";
 
 import {
-  findNameInTags,
   buildTags,
-  findValueInTags,
-  findEksCluster,
-  hasKeyInTags,
   compareAws,
+  findEksCluster,
+  findFirstName,
+  findNameInTags,
+  findValueInTags,
+  hasKeyInTags,
 } from "../AwsCommon.js";
 
 import {
@@ -205,18 +206,14 @@ const findEksName = (live) =>
 
 const findId = () => get("InstanceId");
 
-const findName = (params) => (live) => {
-  assert(live);
-  assert(params.lives);
-
-  const fns = [findNameInTags(), findEksName, findId(params)];
-  for (const fn of fns) {
-    const name = fn(live);
-    if (!isEmpty(name)) {
-      return name;
-    }
-  }
-};
+const findName = (params) =>
+  pipe(
+    tap((live) => {
+      assert(live);
+      assert(params.lives);
+    }),
+    findFirstName([findNameInTags(), findEksName, findId(params)])
+  );
 
 const getStateName = get("State.Name");
 const isInstanceUp = eq(getStateName, StateRunning);
@@ -793,7 +790,7 @@ export const EC2Instance = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#updateInstance-property
   update:
     ({ endpoint, getById, create, destroy }) =>
-    async ({
+    ({
       name,
       payload,
       live: { InstanceId },
@@ -844,11 +841,12 @@ export const EC2Instance = () => ({
             }),
             updateAttributes({ endpoint })
           ),
-          () => {
-            throw Error(
-              `Either updateNeedDestroy or updateNeedRestart or updateNoRestart is required`
-            );
-          }
+          () =>
+            Promise.reject(
+              Error(
+                `Either updateNeedDestroy or updateNeedRestart or updateNoRestart is required`
+              )
+            )
         ),
         tap(() => {
           logger.info(`ec2 updated ${name}`);

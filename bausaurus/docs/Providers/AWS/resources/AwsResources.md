@@ -238,8 +238,6 @@ List of 810 resources in 166 services for provider aws:
 [App](./Pinpoint/App.md), [EmailChannel](./Pinpoint/EmailChannel.md), [EventStream](./Pinpoint/EventStream.md)
 * Pipes: 
 [Pipe](./Pipes/Pipe.md)
-* QLDB: 
-[Ledger](./QLDB/Ledger.md), [Stream](./QLDB/Stream.md)
 * QuickSight: 
 [AccountSubscription](./QuickSight/AccountSubscription.md), [Analysis](./QuickSight/Analysis.md), [Dashboard](./QuickSight/Dashboard.md), [DataSet](./QuickSight/DataSet.md), [DataSource](./QuickSight/DataSource.md), [Folder](./QuickSight/Folder.md), [FolderMembership](./QuickSight/FolderMembership.md), [IAMPolicyAssignment](./QuickSight/IAMPolicyAssignment.md), [Ingestion](./QuickSight/Ingestion.md), [Group](./QuickSight/Group.md), [GroupMembership](./QuickSight/GroupMembership.md), [RefreshSchedule](./QuickSight/RefreshSchedule.md), [Template](./QuickSight/Template.md), [TemplateAlias](./QuickSight/TemplateAlias.md), [Theme](./QuickSight/Theme.md), [User](./QuickSight/User.md), [VPCConnection](./QuickSight/VPCConnection.md)
 * RAM: 

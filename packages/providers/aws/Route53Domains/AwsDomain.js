@@ -29,7 +29,7 @@ export const AwsDomain = ({ spec, config }) => {
 
   const getByName = pipe(({ name }) => ({ DomainName: name }), getById({}));
 
-  const configDefault = async ({ name, properties }) =>
+  const configDefault = ({ name, properties }) =>
     defaultsDeep({
       DomainName: name,
     })(properties);

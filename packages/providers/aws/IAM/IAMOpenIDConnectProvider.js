@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  and,
   assign,
   callProp,
   defaultsDeep,
@@ -8,7 +9,8 @@ import {
   get,
   identity,
   isEmpty,
-  last,
+  isObject,
+  not,
   or,
   pick,
   pipe,
@@ -43,23 +45,29 @@ const formatThumbPrint = pipe(
   callProp("toLowerCase")
 );
 
-const getLastCertificate = (certificate) => {
-  let list = new Set();
-  let certs = [];
-  do {
-    list.add(certificate);
-    certs.push(certificate);
-    logger.debug(`issuer: ${JSON.stringify(certificate.issuer)}`);
-    logger.debug(`subject: ${JSON.stringify(certificate.subject)}`);
-    logger.debug(`fingerprint: ${formatThumbPrint(certificate)}`);
-    certificate = certificate.issuerCertificate;
-  } while (
-    certificate &&
-    typeof certificate === "object" &&
-    !list.has(certificate)
+// Walks up the issuers until one is missing or already seen: the chain may loop on the root.
+const findLastCertificate = ({ certificate, seen }) =>
+  pipe(
+    certificate,
+    tap(() => {
+      seen.add(certificate);
+      logger.debug(`issuer: ${JSON.stringify(certificate.issuer)}`);
+      logger.debug(`subject: ${JSON.stringify(certificate.subject)}`);
+      logger.debug(`fingerprint: ${formatThumbPrint(certificate)}`);
+    }),
+    get("issuerCertificate"),
+    switchCase(
+      and(
+        isObject,
+        not((issuer) => seen.has(issuer))
+      ),
+      (issuer) => findLastCertificate({ certificate: issuer, seen }),
+      () => certificate
+    )
   );
-  return last(certs);
-};
+
+const getLastCertificate = (certificate) =>
+  findLastCertificate({ certificate, seen: new Set() });
 // https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_create_oidc_verify-thumbprint.html
 const fetchThumbprint = ({ Url }) =>
   pipe(
@@ -267,7 +275,7 @@ export const IAMOpenIDConnectProvider = ({ compare }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#removeClientIDFromOpenIDConnectProvider-property
   update:
     ({ endpoint, getById }) =>
-    async ({ payload, live, diff }) =>
+    ({ payload, live, diff }) =>
       pipe(
         () => ({ payload, live, diff }),
         updateResourceArray({

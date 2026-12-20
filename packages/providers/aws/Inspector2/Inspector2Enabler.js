@@ -81,14 +81,17 @@ export const Inspector2Enabler = ({ compare }) => ({
   getList: ({ endpoint, getById }) => pipe(getById({}), (result) => [result]),
   update:
     ({ endpoint, getById }) =>
-    async ({ payload, live, diff }) =>
+    ({ payload, live, diff }) =>
       pipe(
         () => diff,
         tap.if(
           or(get("liveDiff.deleted.resourceTypes")),
           pipe(
             () => payload.resourceTypes,
-            differenceWith(isDeepEqual, resourceTypesAll),
+            differenceWith(
+              (left, right) => isDeepEqual(left)(right),
+              resourceTypesAll
+            ),
             (resourceTypes) => ({
               accountIds: payload.accountIds,
               resourceTypes,

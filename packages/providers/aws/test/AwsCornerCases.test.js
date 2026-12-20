@@ -1,6 +1,6 @@
 import assert from "node:assert";
 import { AwsProvider } from "../AwsProvider.js";
-import { get } from "riocuru";
+import { get, pipe, tap, tryCatch } from "riocuru";
 import { loadConfig } from "@aws-sdk/node-config-provider";
 
 describe("AwsProvider Corner case", function () {
@@ -21,19 +21,23 @@ describe("AwsProvider Corner case", function () {
   //     assert.equal(error.code, 400);
   //   }
   // });
-  it("loadConfig", async function () {
-    try {
-      const awsConfig = loadConfig(
-        {
-          configFileSelector: get("region"),
-        },
-        { profile: "default" }
-      );
-      assert(awsConfig);
-      const result = await awsConfig({});
-      //assert(result);
-    } catch (error) {
-      assert(false);
-    }
-  });
+  it("loadConfig", () =>
+    tryCatch(
+      pipe(
+        () =>
+          loadConfig(
+            {
+              configFileSelector: get("region"),
+            },
+            { profile: "default" }
+          ),
+        tap((awsConfig) => {
+          assert(awsConfig);
+        }),
+        (awsConfig) => awsConfig({})
+      ),
+      () => {
+        assert(false);
+      }
+    )());
 });

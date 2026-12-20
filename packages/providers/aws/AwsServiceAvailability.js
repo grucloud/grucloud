@@ -2,25 +2,37 @@ import assert from "node:assert";
 import { SSM } from "@aws-sdk/client-ssm";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { callProp, map, pipe, pluck, tap } from "riocuru";
+import { callProp, identity, map, pipe, pluck, switchCase, tap } from "riocuru";
 
 const ssm = new SSM({});
 
+// Lists every page, following NextToken.
+const listPages = ({ client, method, property, payload, NextToken, data }) =>
+  pipe(
+    () => client[method]({ NextToken, ...payload }),
+    (result) =>
+      pipe(
+        [...data, ...result[property]],
+        switchCase(
+          () => result.NextToken,
+          (data) =>
+            listPages({
+              client,
+              method,
+              property,
+              payload,
+              NextToken: result.NextToken,
+              data,
+            }),
+          identity
+        )
+      )
+  )();
+
 const listApi =
   ({ client, method, property }) =>
-  async (payload) => {
-    let NextToken;
-    let data = [];
-    do {
-      const result = await client[method]({
-        NextToken,
-        ...payload,
-      });
-      NextToken = result.NextToken;
-      data = [...data, ...result[property]];
-    } while (NextToken);
-    return data;
-  };
+  (payload) =>
+    listPages({ client, method, property, payload, data: [] });
 
 // https://aws.amazon.com/blogs/aws/new-query-for-aws-regions-endpoints-and-more-using-aws-systems-manager-parameter-store/
 const fetchServiceAvailability = () =>

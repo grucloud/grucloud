@@ -158,7 +158,6 @@ const IncludeList = [
   //"Organisation",
   //  "Pinpoint"
   "Pipes",
-  "QLDB",
   // "QuickSight",
   //"RAM",
   // "RDS", $$

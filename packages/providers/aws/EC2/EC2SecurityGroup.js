@@ -457,7 +457,7 @@ export const EC2SecurityGroup = ({ compare }) => ({
   },
   update:
     ({ endpoint }) =>
-    async ({ diff }) =>
+    ({ diff }) =>
       pipe(
         () => diff,
         all({

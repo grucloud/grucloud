@@ -188,7 +188,6 @@ Organisations
 OSIS
 Pinpoint
 Pipes
-QLDB
 QuickSight
 RAM
 Rbin

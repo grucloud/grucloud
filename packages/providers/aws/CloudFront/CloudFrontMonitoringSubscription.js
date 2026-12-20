@@ -144,7 +144,7 @@ export const CloudFrontMonitoringSubscription = () => ({
   },
   update:
     ({ endpoint, getById, create, destroy }) =>
-    async ({ payload, live, diff }) =>
+    ({ payload, live, diff }) =>
       pipe(
         () => payload,
         switchCase(

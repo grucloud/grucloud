@@ -89,7 +89,7 @@ export const GlobalAcceleratorListener = () => ({
   //TODO
   update:
     ({ endpoint }) =>
-    async ({ pickId, payload, diff, live }) =>
+    ({ pickId, payload, diff, live }) =>
       pipe(
         tap((params) => {
           assert(endpoint);

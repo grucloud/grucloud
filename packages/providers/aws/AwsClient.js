@@ -93,6 +93,34 @@ const myDeepReject = deepReject(
   ([key, value]) => value == undefined || value == null || key.startsWith("__")
 );
 
+// Lists every page: calls list with the NextToken and Marker of the previous page until there are none,
+// and concatenates the items found at getParam, or the results themselves.
+const listAllPages = ({ list, getParam, NextToken, Marker, data = [] }) =>
+  pipe(
+    () => list({ NextToken, Marker }),
+    (results) =>
+      pipe(
+        results,
+        switchCase(() => getParam, get(getParam), identity),
+        switchCase(
+          Boolean,
+          unless(Array.isArray, (item) => [item]),
+          () => []
+        ),
+        (items) => [...data, ...items],
+        (data) =>
+          pipe(
+            results,
+            switchCase(
+              or(get("NextToken"), get("Marker")),
+              ({ NextToken, Marker }) =>
+                listAllPages({ list, getParam, NextToken, Marker, data }),
+              () => data
+            )
+          )
+      )
+  )();
+
 const AwsClient =
   ({ spec, config, getContext = () => ({}), getEndpointConfig = () => ({}) }) =>
   (endpoint) => {
@@ -178,7 +206,7 @@ const AwsClient =
                       error
                     )}, ignoreErrorMessages: ${ignoreErrorMessages}, ignoreErrorCodes: ${ignoreErrorCodes}`
                   );
-                  throw error;
+                  return Promise.reject(error);
                 }
               )
             )
@@ -233,31 +261,14 @@ const AwsClient =
               //     )}`
               //   );
               // }),
-              async (params) => {
-                let NextToken;
-                let Marker;
-                let data = [];
-                do {
-                  const results = await endpoint(
-                    getEndpointConfig(getEndpointConfig(getContext()))
-                  )[method]({
-                    ...params,
-                    NextToken,
-                    Marker,
-                  });
-                  NextToken = results.NextToken;
-                  Marker = results.Marker;
-                  const newData = getParam ? get(getParam)(results) : results;
-                  if (newData) {
-                    if (Array.isArray(newData)) {
-                      data = [...data, ...newData];
-                    } else {
-                      data = [...data, newData];
-                    }
-                  }
-                } while (NextToken || Marker);
-                return data;
-              },
+              (params) =>
+                listAllPages({
+                  getParam,
+                  list: (tokens) =>
+                    endpoint(
+                      getEndpointConfig(getEndpointConfig(getContext()))
+                    )[method]({ ...params, ...tokens }),
+                }),
               tap((params) => {
                 assert(true);
               }),
@@ -310,9 +321,7 @@ const AwsClient =
                   }),
                   () => []
                 ),
-                (error) => {
-                  throw error;
-                }
+                (error) => Promise.reject(error)
               )
             )
           )
@@ -543,7 +552,7 @@ const AwsClient =
                         (live) => {
                           const ex = new Error(getErrorMessage(live));
                           ex.live = live;
-                          throw ex;
+                          return Promise.reject(ex);
                         },
                         false
                       )
@@ -699,9 +708,7 @@ const AwsClient =
                     `error updating ${type}, ${name}, ${JSON.stringify(params)}`
                   );
                 }),
-                () => {
-                  throw error;
-                }
+                () => Promise.reject(error)
               )()
           ),
           postUpdate({ endpoint, name, live, payload, diff, programOptions }),
@@ -810,7 +817,7 @@ const AwsClient =
                                 `error destroying resource ${name}`
                               );
                               error.live = live;
-                              throw error;
+                              return Promise.reject(error);
                             }),
                             or(isEmpty, isInstanceDown)
                           ),
@@ -857,7 +864,7 @@ const AwsClient =
                   pipe(() => undefined),
                   () => {
                     logger.error(error.stack);
-                    throw error;
+                    return Promise.reject(error);
                   }
                 )
               )()

@@ -119,11 +119,7 @@ const downloadAsset = ({ url, assetPath }) =>
               })
             ),
             (error) =>
-              pipe(
-                tap((params) => {
-                  throw Error(error.message);
-                })
-              )()
+              pipe(tap((params) => Promise.reject(Error(error.message))))()
           )()
       )
     )
@@ -357,6 +353,6 @@ export const generateCode = ({
     ),
     (error) => {
       console.error(error);
-      throw error;
+      return Promise.reject(error);
     }
   )();

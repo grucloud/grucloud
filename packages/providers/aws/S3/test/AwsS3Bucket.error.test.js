@@ -10,7 +10,7 @@ const bucketPrefix = `grucloud-${chance.guid().slice(0, 8)}`;
 
 describe.skip("AwsS3BucketErrors", function () {
   let config;
-  before(async function () {});
+  before(function () {});
 
   // it("s3Bucket acl error", async function () {
   //   const provider = await AwsProvider({

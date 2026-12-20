@@ -65,9 +65,7 @@ export const IAMPolicy = ({ spec, config }) => {
       get("name"),
       when(isEmpty, () => live.PolicyName),
       tap((name) => {
-        if (!name) {
-          assert(name, `no name in ${JSON.stringify(live)}`);
-        }
+        assert(name, `no name in ${JSON.stringify(live)}`);
       })
     )();
 

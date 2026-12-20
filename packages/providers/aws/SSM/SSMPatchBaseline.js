@@ -164,7 +164,7 @@ export const SSMPatchBaseline = () => ({
   },
   update:
     ({ endpoint, getById }) =>
-    async ({ payload, live, diff }) =>
+    ({ payload, live, diff }) =>
       pipe(
         () => diff,
         tap((params) => {

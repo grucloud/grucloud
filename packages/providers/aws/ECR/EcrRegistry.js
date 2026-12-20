@@ -219,7 +219,7 @@ export const ECRRegistry = ({ compare }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ECR.html#updateRegistry-property
   update:
     ({ endpoint, getById }) =>
-    async ({ payload, live, diff, compare }) =>
+    ({ payload, live, diff, compare }) =>
       pipe(
         tap((params) => {
           assert(endpoint);
