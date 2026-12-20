@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { defaultsDeep, eq, find, get, map, pipe, pluck } from "riocuru";
+import { defaultsDeep, eq, get, pipe, tap } from "riocuru";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import GoogleClient from "../../GoogleClient.js";
 import {
@@ -11,49 +11,57 @@ import Logger from "@grucloud/core/logger.js";
 const logger = Logger({ prefix: "GcpSubNetwork" });
 import { tos } from "@grucloud/core/tos.js";
 
+const isDefault = () => eq(get("name"), "default");
+
+const findDependencies =
+  ({ config }) =>
+  ({ live, lives }) =>
+    [
+      findDependenciesNetwork({
+        live,
+        lives,
+        providerName: config.providerName,
+      }),
+    ];
+
+const configDefault = ({ config }) =>
+  pipe(
+    tap(({ name, properties, dependencies }) => {
+      logger.debug(`configDefault ${tos({ properties, dependencies })}`);
+      assert(
+        dependencies.network,
+        `SubNetwork '${name}' is missing the 'network' dependency`
+      );
+    }),
+    ({ name, properties, dependencies: { network } }) =>
+      pipe(
+        properties,
+        defaultsDeep({
+          name,
+          description: config.managedByDescription,
+          network: getField(network, "selfLink"),
+        })
+      ),
+    tap((config) => logger.debug(`configDefault ${tos({ config })}`))
+  );
+
 // https://cloud.google.com/compute/docs/reference/rest/v1/subnetworks
-export const GcpSubNetwork = ({ spec, config }) => {
-  assert(spec);
-  assert(config);
-  const { providerName } = config;
-
-  const isDefault = () => eq(get("name"), "default");
-  const cannotBeDeleted = isDefault;
-  const managedByOther = isDefault;
-
-  const { projectId, region, managedByDescription } = config;
-  assert(region);
-
-  const findDependencies = ({ live, lives }) => [
-    findDependenciesNetwork({ live, lives, providerName }),
-  ];
-
-  const configDefault = ({ name, properties, dependencies }) => {
-    logger.debug(`configDefault ${tos({ properties, dependencies })}`);
-    const { network } = dependencies;
-    assert(network, `SubNetwork '${name}' is missing the 'network' dependency`);
-
-    const config = pipe(
-      properties,
-      defaultsDeep({
-        name,
-        description: managedByDescription,
-        network: getField(network, "selfLink"),
-      })
-    );
-    logger.debug(`configDefault ${tos({ config })}`);
-    return config;
-  };
-
-  return GoogleClient({
-    spec,
-    baseURL: GCP_COMPUTE_BASE_URL,
-    url: `/projects/${projectId}/regions/${region}/subnetworks`,
-    config,
-    configDefault,
-    isDefault,
-    cannotBeDeleted,
-    managedByOther,
-    findDependencies,
-  });
-};
+export const GcpSubNetwork = pipe(
+  tap(({ spec, config }) => {
+    assert(spec);
+    assert(config);
+    assert(config.region);
+  }),
+  ({ spec, config }) =>
+    GoogleClient({
+      spec,
+      baseURL: GCP_COMPUTE_BASE_URL,
+      url: `/projects/${config.projectId}/regions/${config.region}/subnetworks`,
+      config,
+      configDefault: configDefault({ config }),
+      isDefault,
+      cannotBeDeleted: isDefault,
+      managedByOther: isDefault,
+      findDependencies: findDependencies({ config }),
+    })
+);

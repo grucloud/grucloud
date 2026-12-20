@@ -1,59 +1,61 @@
 import assert from "node:assert";
-import { defaultsDeep, eq, find, get, map, pipe } from "riocuru";
+import { defaultsDeep, eq, find, get, pipe, tap } from "riocuru";
 import GoogleClient from "../../GoogleClient.js";
 import { GCP_COMPUTE_BASE_URL } from "./GcpComputeCommon.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
-// https://cloud.google.com/compute/docs/reference/rest/v1/globalForwardingRules
-export const GcpGlobalForwardingRule = ({ spec, config }) => {
-  assert(spec);
-  assert(config);
-
-  const { projectId, managedByDescription, providerName } = config;
-
-  const configDefault = ({ name, properties, dependencies }) => {
-    const { httpsTargetProxy } = dependencies;
-    return pipe(
+const configDefault =
+  ({ config }) =>
+  ({ name, properties, dependencies: { httpsTargetProxy } }) =>
+    pipe(
       properties,
       defaultsDeep({
         name,
-        description: managedByDescription,
+        description: config.managedByDescription,
         target: getField(httpsTargetProxy, "selfLink"),
         portRange: "443",
       })
     );
-  };
 
-  const isInstanceUp = get("IPAddress");
+const findDependencies =
+  ({ config }) =>
+  ({ live, lives }) =>
+    [
+      {
+        type: "HttpsTargetProxy",
+        group: "compute",
+        ids: pipe(
+          () => live,
+          get("target"),
+          (target) => [
+            pipe(
+              lives.getByType({
+                type: "HttpsTargetProxy",
+                group: "compute",
+                providerName: config.providerName,
+              }),
+              find(eq(get("live.selfLink"), target)),
+              get("id")
+            )(),
+          ]
+        )(),
+      },
+    ];
 
-  const findDependencies = ({ live, lives }) => [
-    {
-      type: "HttpsTargetProxy",
-      group: "compute",
-      ids: pipe(
-        () => live,
-        get("target"),
-        (target) => [
-          pipe(
-            lives.getByType({
-              type: "HttpsTargetProxy",
-              group: "compute",
-              providerName,
-            }),
-            find(eq(get("live.selfLink"), target)),
-            get("id")
-          )(),
-        ]
-      )(),
-    },
-  ];
-  return GoogleClient({
-    spec,
-    baseURL: GCP_COMPUTE_BASE_URL,
-    url: `/projects/${projectId}/global/forwardingRules`,
-    config,
-    configDefault,
-    isInstanceUp,
-    findDependencies,
-  });
-};
+// https://cloud.google.com/compute/docs/reference/rest/v1/globalForwardingRules
+export const GcpGlobalForwardingRule = pipe(
+  tap(({ spec, config }) => {
+    assert(spec);
+    assert(config);
+  }),
+  ({ spec, config }) =>
+    GoogleClient({
+      spec,
+      baseURL: GCP_COMPUTE_BASE_URL,
+      url: `/projects/${config.projectId}/global/forwardingRules`,
+      config,
+      configDefault: configDefault({ config }),
+      isInstanceUp: get("IPAddress"),
+      findDependencies: findDependencies({ config }),
+    })
+);

@@ -15,22 +15,16 @@ import GoogleClient from "../../GoogleClient.js";
 import { GCP_COMPUTE_BASE_URL } from "./GcpComputeCommon.js";
 import { buildLabel } from "../../GoogleCommon.js";
 
-// https://cloud.google.com/compute/docs/reference/rest/v1/disks
-export const GcpDisk = ({ spec, config }) => {
-  assert(spec);
-  assert(config);
-  assert(config.stage);
-  const { projectId, zone } = config;
-  assert(zone);
-
-  const configDefault = ({ name, properties }) =>
+const configDefault =
+  ({ config }) =>
+  ({ name, properties }) =>
     pipe(
       () => properties,
       when(
         get("type"),
         assign({
           type: ({ type }) =>
-            `projects/${projectId}/zones/${zone}/diskTypes/${type}`,
+            `projects/${config.projectId}/zones/${config.zone}/diskTypes/${type}`,
         })
       ),
       defaultsDeep({
@@ -39,38 +33,45 @@ export const GcpDisk = ({ spec, config }) => {
       })
     )();
 
-  const isInstanceUp = eq(get("status"), "READY");
-
-  const managedByOther =
-    ({ lives, config }) =>
-    (live) =>
-      pipe(
-        tap(() => {
-          assert(lives);
-          assert(live);
-        }),
-        lives.getByType({
-          type: "Instance",
-          group: "compute",
-          providerName: config.providerName,
-        }),
-        some(
-          pipe(
-            get("live.disks"),
-            find(eq(get("source"), live.selfLink)),
-            get("boot")
-          )
+const managedByOther =
+  ({ lives, config }) =>
+  (live) =>
+    pipe(
+      tap(() => {
+        assert(lives);
+        assert(live);
+      }),
+      lives.getByType({
+        type: "Instance",
+        group: "compute",
+        providerName: config.providerName,
+      }),
+      some(
+        pipe(
+          get("live.disks"),
+          find(eq(get("source"), live.selfLink)),
+          get("boot")
         )
-      )();
+      )
+    )();
 
-  return GoogleClient({
-    spec,
-    baseURL: GCP_COMPUTE_BASE_URL,
-    url: `/projects/${projectId}/zones/${zone}/disks`,
-    config,
-    isInstanceUp,
-    configDefault,
-    managedByOther,
-    cannotBeDeleted: managedByOther,
-  });
-};
+// https://cloud.google.com/compute/docs/reference/rest/v1/disks
+export const GcpDisk = pipe(
+  tap(({ spec, config }) => {
+    assert(spec);
+    assert(config);
+    assert(config.stage);
+    assert(config.zone);
+  }),
+  ({ spec, config }) =>
+    GoogleClient({
+      spec,
+      baseURL: GCP_COMPUTE_BASE_URL,
+      url: `/projects/${config.projectId}/zones/${config.zone}/disks`,
+      config,
+      isInstanceUp: eq(get("status"), "READY"),
+      configDefault: configDefault({ config }),
+      managedByOther,
+      cannotBeDeleted: managedByOther,
+    })
+);

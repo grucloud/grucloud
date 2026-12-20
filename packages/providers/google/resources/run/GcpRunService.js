@@ -1,33 +1,28 @@
 import assert from "node:assert";
-import { eq, get, map, pipe } from "riocuru";
+import { get, pipe, tap } from "riocuru";
 
 import GoogleClient from "../../GoogleClient.js";
 
+const findName = () => get("metadata.name");
+
 // https://cloud.google.com/run/docs/reference/rest/v1/namespaces.services
-export const GcpRunService = ({ spec, config }) => {
-  assert(spec);
-  assert(config);
-  assert(config.stage);
-  const { projectId, region } = config;
-
-  const findName = () => get("metadata.name");
-  const findId = findName;
-  const findTargetId = () => get("metadata.name");
-
-  const configDefault = get("properties", {});
-
-  const isInstanceUp = get("status.url");
-
-  return GoogleClient({
-    spec,
-    baseURL: `https://${region}-run.googleapis.com`,
-    url: `apis/serving.knative.dev/v1/namespaces/${projectId}/services`,
-    verbUpdate: "PUT",
-    findTargetId,
-    config,
-    findName,
-    findId,
-    isInstanceUp,
-    configDefault,
-  });
-};
+export const GcpRunService = pipe(
+  tap(({ spec, config }) => {
+    assert(spec);
+    assert(config);
+    assert(config.stage);
+  }),
+  ({ spec, config }) =>
+    GoogleClient({
+      spec,
+      baseURL: `https://${config.region}-run.googleapis.com`,
+      url: `apis/serving.knative.dev/v1/namespaces/${config.projectId}/services`,
+      verbUpdate: "PUT",
+      findTargetId: findName,
+      config,
+      findName,
+      findId: findName,
+      isInstanceUp: get("status.url"),
+      configDefault: get("properties", {}),
+    })
+);
