@@ -378,61 +378,65 @@ export const compareAws =
     );
 
 const proxyHandler = ({ endpointName, endpoint }) => ({
-  get: (target, name, receiver) => {
-    //assert(endpointName);
-    assert(endpoint);
-    assert(isFunction(endpoint[name]), `${name} is not a function`);
-    return (...args) =>
-      retryCall({
-        name: `${endpointName}.${name}`,
-        //name: `${endpointName}.${name} ${JSON.stringify(args)}`,
-        fn: pipe(
-          () => endpoint[name](...args),
+  get: (target, name, receiver) =>
+    pipe(
+      tap(() => {
+        //assert(endpointName);
+        assert(endpoint);
+        assert(isFunction(endpoint[name]), `${name} is not a function`);
+      }),
+      () =>
+        (...args) =>
+          retryCall({
+            name: `${endpointName}.${name}`,
+            //name: `${endpointName}.${name} ${JSON.stringify(args)}`,
+            fn: pipe(
+              () => endpoint[name](...args),
 
-          omit(["$metadata"])
-        ),
-        isExpectedResult: () => true,
-        config: { retryDelay: 30e3 },
-        shouldRetryOnException: ({ error, name }) =>
-          pipe(
-            or(
-              pipe(
-                //TODO common with Retry.js
-                () => [
-                  "ECONNRESET",
-                  "ERR_HTTP2_STREAM_CANCEL",
-                  "ENETDOWN",
-                  "EPROTO",
-                  "ENOTFOUND",
-                  "EHOSTUNREACH",
-                  "ERR_SOCKET_CONNECTION_TIMEOUT",
-                ],
-                includes(error.code)
-              ),
-              pipe(
-                () => [
-                  "Throttling",
-                  "ThrottlingException",
-                  "UnknownEndpoint",
-                  "TooManyRequestsException",
-                  "OperationAborted",
-                  "TimeoutError",
-                  "ServiceUnavailable",
-                  "RequestLimitExceeded",
-                  "SyntaxError", // SDK v3 JSON.parse exception
-                  "InvalidSignatureException",
-                ],
-                includes(error.name)
-              )
+              omit(["$metadata"])
             ),
-            tap.if(identity, () => {
-              logger.info(
-                `shouldRetryOnException: ${name}: retrying, name: ${error.name}`
-              );
-            })
-          )(),
-      });
-  },
+            isExpectedResult: () => true,
+            config: { retryDelay: 30e3 },
+            shouldRetryOnException: ({ error, name }) =>
+              pipe(
+                or(
+                  pipe(
+                    //TODO common with Retry.js
+                    () => [
+                      "ECONNRESET",
+                      "ERR_HTTP2_STREAM_CANCEL",
+                      "ENETDOWN",
+                      "EPROTO",
+                      "ENOTFOUND",
+                      "EHOSTUNREACH",
+                      "ERR_SOCKET_CONNECTION_TIMEOUT",
+                    ],
+                    includes(error.code)
+                  ),
+                  pipe(
+                    () => [
+                      "Throttling",
+                      "ThrottlingException",
+                      "UnknownEndpoint",
+                      "TooManyRequestsException",
+                      "OperationAborted",
+                      "TimeoutError",
+                      "ServiceUnavailable",
+                      "RequestLimitExceeded",
+                      "SyntaxError", // SDK v3 JSON.parse exception
+                      "InvalidSignatureException",
+                    ],
+                    includes(error.name)
+                  )
+                ),
+                tap.if(identity, () => {
+                  logger.info(
+                    `shouldRetryOnException: ${name}: retrying, name: ${error.name}`
+                  );
+                })
+              )(),
+          })
+    )(),
 });
 
 const createEndpointOption = (config) =>
@@ -630,17 +634,19 @@ export const findNamespaceInTagsOrEksCluster =
       )
     )();
 
-export const isOurMinionObject = ({ tags, config }) => {
-  const {
+export const isOurMinionObject = ({
+  tags,
+  config: {
     stage,
     projectName,
     stageTagKey,
     projectNameKey,
     providerName,
     createdByProviderKey,
-  } = config;
+  },
+}) =>
   //assert(tags);
-  return pipe(
+  pipe(
     () => tags,
     tap(() => {
       assert(stage);
@@ -653,7 +659,6 @@ export const isOurMinionObject = ({ tags, config }) => {
       eq(get(createdByProviderKey), providerName)
     )
   )();
-};
 
 const localeCompare = ({ key, a, b }) => a[key].localeCompare(b[key]);
 
@@ -702,13 +707,7 @@ export { assignTagsSort };
 
 export const buildTags = ({
   name,
-  config,
-  namespace,
-  UserTags = [],
-  key = "Key",
-  value = "Value",
-}) => {
-  const {
+  config: {
     nameKey,
     managedByKey,
     managedByValue,
@@ -719,16 +718,21 @@ export const buildTags = ({
     providerName,
     projectName,
     namespaceKey,
-  } = config;
-
-  // assert(name);
-  assert(nameKey);
-  assert(providerName);
-  assert(stage);
-  assert(projectName);
-  assert(projectNameKey);
-
-  return pipe(
+  },
+  namespace,
+  UserTags = [],
+  key = "Key",
+  value = "Value",
+}) =>
+  pipe(
+    tap(() => {
+      // assert(name);
+      assert(nameKey);
+      assert(providerName);
+      assert(stage);
+      assert(projectName);
+      assert(projectNameKey);
+    }),
     () => [
       ...UserTags,
       {
@@ -767,20 +771,21 @@ export const buildTags = ({
     ),
     sortTags()
   )();
-};
 
 const isOurMinionFactory =
   ({ key = "Key", value = "Value", tags = "Tags" } = {}) =>
-  ({ live, config }) => {
-    const {
+  ({
+    live,
+    config: {
       createdByProviderKey,
       providerName,
       projectNameKey,
       stageTagKey,
       stage,
       projectName,
-    } = config;
-    return pipe(
+    },
+  }) =>
+    pipe(
       tap(() => {
         assert(createdByProviderKey);
         assert(live);
@@ -793,7 +798,6 @@ const isOurMinionFactory =
         find(and(eq(get(key), stageTagKey), eq(get(value), stage)))
       )
     )();
-  };
 
 export { isOurMinionFactory };
 export const isOurMinion = isOurMinionFactory({});
@@ -954,10 +958,12 @@ export const removeRoleFromInstanceProfile = ({ endpoint }) =>
       //TODO use throwIfNotAwsError
       isAwsError("NoSuchEntityException"),
       undefined,
-      (error) => {
-        logger.error(`iam role removeRoleFromInstanceProfile ${tos(error)}`);
-        return Promise.reject(Error(error.message));
-      }
+      pipe(
+        tap((error) => {
+          logger.error(`iam role removeRoleFromInstanceProfile ${tos(error)}`);
+        }),
+        (error) => Promise.reject(Error(error.message))
+      )
     )
   );
 

@@ -248,371 +248,332 @@ const isDefault =
 
 const managedByOther = isDefault;
 
-const SecurityGroupRuleBase = ({ config }) => {
-  const securityFromConfig = ({ securityGroupFrom }) =>
-    pipe(
-      when(
-        () => securityGroupFrom,
+const securityFromConfig = ({ securityGroupFrom }) =>
+  pipe(
+    when(
+      () => securityGroupFrom,
+      defaultsDeep({
+        IpPermissions: pipe(
+          () => securityGroupFrom,
+          map((sg) => ({
+            UserIdGroupPairs: [{ GroupId: getField(sg, "GroupId") }],
+          }))
+        )(),
+      })
+    )
+  );
+
+const configDefault = ({
+  name,
+  namespace,
+  properties: { Tags, ...IpPermission },
+  dependencies: { securityGroup, securityGroupFrom, prefixLists },
+  config,
+}) =>
+  pipe(
+    tap(() => {
+      assert(securityGroup, "missing securityGroup dependency");
+    }),
+    () => IpPermission,
+    addIcmpPorts,
+    when(
+      () => prefixLists,
+      assign({
+        PrefixListIds: pipe(
+          () => prefixLists,
+          map((pl) => ({ PrefixListId: getField(pl, "PrefixListId") }))
+        ),
+      })
+    ),
+    (IpPermissionWithPrefix) =>
+      pipe(
+        () => ({}),
+        securityFromConfig({ securityGroupFrom }),
         defaultsDeep({
-          IpPermissions: pipe(
-            () => securityGroupFrom,
-            map((sg) => ({
-              UserIdGroupPairs: [{ GroupId: getField(sg, "GroupId") }],
-            }))
-          )(),
-        })
-      )
-    );
-
-  const configDefault = ({
-    name,
-    namespace,
-    properties: { Tags, ...IpPermission },
-    dependencies: { securityGroup, securityGroupFrom, prefixLists },
-    config,
-  }) =>
-    pipe(
-      tap(() => {
-        assert(securityGroup, "missing securityGroup dependency");
-      }),
-      () => IpPermission,
-      addIcmpPorts,
-      when(
-        () => prefixLists,
-        assign({
-          PrefixListIds: pipe(
-            () => prefixLists,
-            map((pl) => ({ PrefixListId: getField(pl, "PrefixListId") }))
-          ),
-        })
-      ),
-      (IpPermissionWithPrefix) =>
-        pipe(
-          () => ({}),
-          securityFromConfig({ securityGroupFrom }),
-          defaultsDeep({
-            GroupId: getField(securityGroup, "GroupId"),
-            IpPermissions: [IpPermissionWithPrefix],
-            TagSpecifications: [
-              {
-                ResourceType: "security-group-rule",
-                Tags: buildTags({ config, namespace, UserTags: Tags }),
-              },
-            ],
-          })
-        )()
-    )();
-
-  const findNamespace =
-    ({ lives, config }) =>
-    (live) =>
-      pipe(
-        () => live,
-        get("GroupId"),
-        lives.getById({
-          type: "SecurityGroup",
-          group: "EC2",
-          providerName: config.providerName,
-        }),
-        get("namespace")
-      )();
-
-  const securityGroupToRules = ({ IsEgress }) =>
-    pipe(
-      flatMap(({ GroupId, GroupName, IpPermissions, IpPermissionsEgress }) =>
-        pipe(
-          switchCase(
-            () => IsEgress,
-            () => IpPermissionsEgress,
-            () => IpPermissions
-          ),
-          map(
-            pipe(
-              omitIfEmpty([
-                "UserIdGroupPairs",
-                "PrefixListIds",
-                "IpRanges",
-                "Ipv6Ranges",
-              ]),
-              (IpPermission) => ({ GroupId, GroupName, ...IpPermission })
-            )
-          )
-        )()
-      )
-    );
-
-  //TODO add common describeSecurityGroupRules
-  const getList =
-    ({ IsEgress = false }) =>
-    ({ resources = [], lives, config } = {}) =>
-      pipe(
-        lives.getByType({
-          type: "SecurityGroup",
-          group: "EC2",
-          providerName: config.providerName,
-        }),
-        pluck("live"),
-        securityGroupToRules({ IsEgress }),
-        tap((rules) => {
-          assert(rules);
-        })
-      )();
-
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeSecurityGroupRules-property
-  const getByName =
-    ({ endpoint, kind, IsEgress = false }) =>
-    ({ name, lives, resolvedDependencies, config, ...otherProp }) =>
-      pipe(
-        tap(() => {
-          logger.info(`getByName sgr ${kind} ${name}`);
-          assert(endpoint);
-          assert(config);
-          assert(otherProp);
-          assert(lives);
-          assert(resolvedDependencies);
-          assert(resolvedDependencies.securityGroup.live.GroupId);
-        }),
-        () => ({
-          MaxResults: 1e3,
-          Filters: [
+          GroupId: getField(securityGroup, "GroupId"),
+          IpPermissions: [IpPermissionWithPrefix],
+          TagSpecifications: [
             {
-              Name: "group-id",
-              Values: [resolvedDependencies.securityGroup.live.GroupId],
+              ResourceType: "security-group-rule",
+              Tags: buildTags({ config, namespace, UserTags: Tags }),
             },
           ],
-        }),
-
-        endpoint().describeSecurityGroups,
-        get("SecurityGroups"),
-        tap((SecurityGroups) => {
-          logger.debug(`getByName ${name} ${tos({ SecurityGroups })}`);
-        }),
-        securityGroupToRules({ IsEgress }),
-
-        //map(ruleDefaultToName({ kind, lives, config })),
-
-        tap(
-          pipe(
-            map(ruleDefaultToName({ kind, lives, config })),
-            tap((names) => {
-              logger.debug(`getByName all names ${name}`);
-              logger.debug(names.join("\n"));
-            })
-          )
-        ),
-        find(eq(ruleDefaultToName({ kind, lives, config }), name)())
-      )();
-
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#authorizeSecurityGroupIngress-property
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#authorizeSecurityGroupEgress-property
-  const create =
-    ({ kind, authorizeSecurityGroup }) =>
-    ({ payload, name, namespace, dependencies, resolvedDependencies, lives }) =>
-      tryCatch(
-        pipe(
-          tap(() => {
-            logger.info(
-              `create sg rule ${JSON.stringify({ kind, name, namespace })}`
-            );
-            logger.debug(`create sg rule: ${tos(payload)}`);
-          }),
-          () => payload,
-          authorizeSecurityGroup(),
-          tap.if(not(get("Return")), (result) =>
-            Promise.reject(
-              Error(
-                `cannot create security group rule ${name}, ${util.inspect(
-                  result
-                )}`
-              )
-            )
-          ),
-          tap(() =>
-            dependencies().securityGroup.getLive({
-              lives,
-              resolvedDependencies,
-            })
-          ),
-          tap((result) => {
-            logger.info(`created sg rule ${kind}, ${name} ${tos({ result })}`);
-          })
-        ),
-        throwIfNotAwsError("InvalidPermission.Duplicate")
-      )();
-
-  const destroy =
-    ({ kind, revokeSecurityGroup }) =>
-    ({ name, live, lives, resource }) =>
-      pipe(
-        tap(() => {
-          assert(live);
-          assert(live);
-          assert(lives);
-          logger.info(`destroy sg rule ${kind} ${name}`);
-        }),
-        () => live,
-        ({ GroupId, GroupName, ...IpPermission }) => ({
-          GroupId,
-          ...(IpPermission && {
-            IpPermissions: [IpPermission],
-          }),
-        }),
-        tap((params) => {
-          logger.debug(
-            `rule: ${kind} ${name}: ${JSON.stringify(params, null, 4)}`
-          );
-        }),
-        tryCatch(revokeSecurityGroup(), (error, params) =>
-          pipe(
-            () => error,
-            switchCase(isAwsError("InvalidGroup.NotFound"), undefined, () => {
-              logger.error(`destroy sg rule error ${tos({ error, params })}`);
-              return Promise.reject(Error(error.message));
-            })
-          )()
-        ),
-        tap(() => {
-          logger.debug(`destroyed sg rule ${JSON.stringify({ kind, name })}`);
         })
-      )();
+      )()
+  )();
 
-  const update =
-    ({ kind, authorizeSecurityGroup, revokeSecurityGroup }) =>
-    ({ payload, name, namespace, diff, live, lives }) =>
+const findNamespace =
+  ({ lives, config }) =>
+  (live) =>
+    pipe(
+      () => live,
+      get("GroupId"),
+      lives.getById({
+        type: "SecurityGroup",
+        group: "EC2",
+        providerName: config.providerName,
+      }),
+      get("namespace")
+    )();
+
+const securityGroupToRules = ({ IsEgress }) =>
+  pipe(
+    flatMap(({ GroupId, GroupName, IpPermissions, IpPermissionsEgress }) =>
+      pipe(
+        switchCase(
+          () => IsEgress,
+          () => IpPermissionsEgress,
+          () => IpPermissions
+        ),
+        map(
+          pipe(
+            omitIfEmpty([
+              "UserIdGroupPairs",
+              "PrefixListIds",
+              "IpRanges",
+              "Ipv6Ranges",
+            ]),
+            (IpPermission) => ({ GroupId, GroupName, ...IpPermission })
+          )
+        )
+      )()
+    )
+  );
+
+//TODO add common describeSecurityGroupRules
+const getList =
+  ({ IsEgress = false }) =>
+  ({ resources = [], lives, config } = {}) =>
+    pipe(
+      lives.getByType({
+        type: "SecurityGroup",
+        group: "EC2",
+        providerName: config.providerName,
+      }),
+      pluck("live"),
+      securityGroupToRules({ IsEgress }),
+      tap((rules) => {
+        assert(rules);
+      })
+    )();
+
+// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeSecurityGroupRules-property
+const getByName =
+  ({ endpoint, kind, IsEgress = false }) =>
+  ({ name, lives, resolvedDependencies, config, ...otherProp }) =>
+    pipe(
+      tap(() => {
+        logger.info(`getByName sgr ${kind} ${name}`);
+        assert(endpoint);
+        assert(config);
+        assert(otherProp);
+        assert(lives);
+        assert(resolvedDependencies);
+        assert(resolvedDependencies.securityGroup.live.GroupId);
+      }),
+      () => ({
+        MaxResults: 1e3,
+        Filters: [
+          {
+            Name: "group-id",
+            Values: [resolvedDependencies.securityGroup.live.GroupId],
+          },
+        ],
+      }),
+
+      endpoint().describeSecurityGroups,
+      get("SecurityGroups"),
+      tap((SecurityGroups) => {
+        logger.debug(`getByName ${name} ${tos({ SecurityGroups })}`);
+      }),
+      securityGroupToRules({ IsEgress }),
+
+      //map(ruleDefaultToName({ kind, lives, config })),
+
+      tap(
+        pipe(
+          map(ruleDefaultToName({ kind, lives, config })),
+          tap((names) => {
+            logger.debug(`getByName all names ${name}`);
+            logger.debug(names.join("\n"));
+          })
+        )
+      ),
+      find(eq(ruleDefaultToName({ kind, lives, config }), name)())
+    )();
+
+// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#authorizeSecurityGroupIngress-property
+// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#authorizeSecurityGroupEgress-property
+const create =
+  ({ kind, authorizeSecurityGroup }) =>
+  ({ payload, name, namespace, dependencies, resolvedDependencies, lives }) =>
+    tryCatch(
       pipe(
         tap(() => {
           logger.info(
-            `update sg rule ${JSON.stringify({ kind, name, namespace })}`
+            `create sg rule ${JSON.stringify({ kind, name, namespace })}`
           );
+          logger.debug(`create sg rule: ${tos(payload)}`);
         }),
-        () => ({ name, payload, namespace, live, lives }),
-        tap(destroy({ kind, revokeSecurityGroup })),
-        tap(create({ kind, authorizeSecurityGroup }))
-      )();
-
-  return {
-    findNamespace,
-    configDefault,
-    getList,
-    getByName,
-    create,
-    update,
-    destroy,
-    isDefault,
-    managedByOther,
-  };
-};
-
-export const EC2SecurityGroupRuleIngress = ({ spec, config }) => {
-  const {
-    getList,
-    getByName,
-    configDefault,
-    create,
-    update,
-    destroy,
-    findNamespace,
-    managedByOther,
-    isDefault,
-  } = SecurityGroupRuleBase({
-    config,
-  });
-  return {
-    type: "SecurityGroupRuleIngress",
-    package: "ec2",
-    client: "EC2",
-    findId: () =>
-      pipe(
-        ({ GroupId, ...IpPermission }) =>
-          `ingress::${GroupId}::${JSON.stringify(IpPermission)}`
+        () => payload,
+        authorizeSecurityGroup(),
+        tap.if(not(get("Return")), (result) =>
+          Promise.reject(
+            Error(
+              `cannot create security group rule ${name}, ${util.inspect(
+                result
+              )}`
+            )
+          )
+        ),
+        tap(() =>
+          dependencies().securityGroup.getLive({
+            lives,
+            resolvedDependencies,
+          })
+        ),
+        tap((result) => {
+          logger.info(`created sg rule ${kind}, ${name} ${tos({ result })}`);
+        })
       ),
-    findName: findName({ kind: "ingress" }),
-    findNamespace,
-    omitProperties: [],
-    compare: compareSecurityGroupRule,
-    filterLive: securityGroupRulePickProperties,
-    dependencies: securityGroupRuleDependencies,
-    inferName: inferNameSecurityGroupRule({ kind: "ingress" }),
-    getByName: ({ endpoint, config }) =>
-      getByName({ endpoint, kind: "ingress", IsEgress: false, config }),
-    getList: ({ endpoint }) => getList({ kind: "ingress", IsEgress: false }),
-    create: ({ endpoint }) =>
-      create({
-        kind: "ingress",
-        authorizeSecurityGroup: () => endpoint().authorizeSecurityGroupIngress,
-      }),
-    update: ({ endpoint }) =>
-      update({
-        kind: "ingress",
-        authorizeSecurityGroup: () => endpoint().authorizeSecurityGroupIngress,
-        revokeSecurityGroup: () => endpoint().revokeSecurityGroupIngress,
-      }),
-    destroy: ({ endpoint }) =>
-      destroy({
-        kind: "ingress",
-        revokeSecurityGroup: () => endpoint().revokeSecurityGroupIngress,
-      }),
-    configDefault,
-    managedByOther: managedByOther({ IsEgress: false }),
-    isDefault: isDefault({ IsEgress: false }),
-  };
-};
+      throwIfNotAwsError("InvalidPermission.Duplicate")
+    )();
 
-export const EC2SecurityGroupRuleEgress = ({ spec, config }) => {
-  const {
-    getList,
-    getByName,
-    configDefault,
-    create,
-    update,
-    destroy,
-    findNamespace,
-    isDefault,
-    managedByOther,
-  } = SecurityGroupRuleBase({
-    config,
-  });
-
-  return {
-    type: "SecurityGroupRuleEgress",
-    package: "ec2",
-    client: "EC2",
-    findNamespace,
-    findId: () =>
-      pipe(
-        ({ GroupId, ...IpPermission }) =>
-          `egress::${GroupId}::${JSON.stringify(IpPermission)}`
+const destroy =
+  ({ kind, revokeSecurityGroup }) =>
+  ({ name, live, lives, resource }) =>
+    pipe(
+      tap(() => {
+        assert(live);
+        assert(live);
+        assert(lives);
+        logger.info(`destroy sg rule ${kind} ${name}`);
+      }),
+      () => live,
+      ({ GroupId, GroupName, ...IpPermission }) => ({
+        GroupId,
+        ...(IpPermission && {
+          IpPermissions: [IpPermission],
+        }),
+      }),
+      tap((params) => {
+        logger.debug(
+          `rule: ${kind} ${name}: ${JSON.stringify(params, null, 4)}`
+        );
+      }),
+      tryCatch(revokeSecurityGroup(), (error, params) =>
+        pipe(
+          () => error,
+          switchCase(
+            isAwsError("InvalidGroup.NotFound"),
+            undefined,
+            pipe(
+              tap(() => {
+                logger.error(`destroy sg rule error ${tos({ error, params })}`);
+              }),
+              () => Promise.reject(Error(error.message))
+            )
+          )
+        )()
       ),
-    omitProperties: [],
-    findName: findName({ kind: "egress" }),
-    compare: compareSecurityGroupRule,
-    filterLive: securityGroupRulePickProperties,
-    dependencies: securityGroupRuleDependencies,
-    inferName: inferNameSecurityGroupRule({ kind: "egress" }),
-    getByName: ({ endpoint, config }) =>
-      getByName({ endpoint, kind: "egress", IsEgress: true, config }),
-    getList: ({ endpoint }) => getList({ kind: "egress", IsEgress: true }),
-    create: ({ endpoint }) =>
-      create({
-        kind: "egress",
-        authorizeSecurityGroup: () => endpoint().authorizeSecurityGroupEgress,
+      tap(() => {
+        logger.debug(`destroyed sg rule ${JSON.stringify({ kind, name })}`);
+      })
+    )();
+
+const update =
+  ({ kind, authorizeSecurityGroup, revokeSecurityGroup }) =>
+  ({ payload, name, namespace, diff, live, lives }) =>
+    pipe(
+      tap(() => {
+        logger.info(
+          `update sg rule ${JSON.stringify({ kind, name, namespace })}`
+        );
       }),
-    update: ({ endpoint }) =>
-      update({
-        kind: "egress",
-        authorizeSecurityGroup: () => endpoint().authorizeSecurityGroupEgress,
-        revokeSecurityGroup: () => endpoint().revokeSecurityGroupEgress,
-      }),
-    destroy: ({ endpoint }) =>
-      destroy({
-        kind: "egress",
-        revokeSecurityGroup: () => endpoint().revokeSecurityGroupEgress,
-      }),
-    configDefault,
-    managedByOther: managedByOther({ IsEgress: true }),
-    isDefault: isDefault({ IsEgress: true }),
-  };
-};
+      () => ({ name, payload, namespace, live, lives }),
+      tap(destroy({ kind, revokeSecurityGroup })),
+      tap(create({ kind, authorizeSecurityGroup }))
+    )();
+
+export const EC2SecurityGroupRuleIngress = ({ spec, config }) => ({
+  type: "SecurityGroupRuleIngress",
+  package: "ec2",
+  client: "EC2",
+  findId: () =>
+    pipe(
+      ({ GroupId, ...IpPermission }) =>
+        `ingress::${GroupId}::${JSON.stringify(IpPermission)}`
+    ),
+  findName: findName({ kind: "ingress" }),
+  findNamespace,
+  omitProperties: [],
+  compare: compareSecurityGroupRule,
+  filterLive: securityGroupRulePickProperties,
+  dependencies: securityGroupRuleDependencies,
+  inferName: inferNameSecurityGroupRule({ kind: "ingress" }),
+  getByName: ({ endpoint, config }) =>
+    getByName({ endpoint, kind: "ingress", IsEgress: false, config }),
+  getList: ({ endpoint }) => getList({ kind: "ingress", IsEgress: false }),
+  create: ({ endpoint }) =>
+    create({
+      kind: "ingress",
+      authorizeSecurityGroup: () => endpoint().authorizeSecurityGroupIngress,
+    }),
+  update: ({ endpoint }) =>
+    update({
+      kind: "ingress",
+      authorizeSecurityGroup: () => endpoint().authorizeSecurityGroupIngress,
+      revokeSecurityGroup: () => endpoint().revokeSecurityGroupIngress,
+    }),
+  destroy: ({ endpoint }) =>
+    destroy({
+      kind: "ingress",
+      revokeSecurityGroup: () => endpoint().revokeSecurityGroupIngress,
+    }),
+  configDefault,
+  managedByOther: managedByOther({ IsEgress: false }),
+  isDefault: isDefault({ IsEgress: false }),
+});
+
+export const EC2SecurityGroupRuleEgress = ({ spec, config }) => ({
+  type: "SecurityGroupRuleEgress",
+  package: "ec2",
+  client: "EC2",
+  findNamespace,
+  findId: () =>
+    pipe(
+      ({ GroupId, ...IpPermission }) =>
+        `egress::${GroupId}::${JSON.stringify(IpPermission)}`
+    ),
+  omitProperties: [],
+  findName: findName({ kind: "egress" }),
+  compare: compareSecurityGroupRule,
+  filterLive: securityGroupRulePickProperties,
+  dependencies: securityGroupRuleDependencies,
+  inferName: inferNameSecurityGroupRule({ kind: "egress" }),
+  getByName: ({ endpoint, config }) =>
+    getByName({ endpoint, kind: "egress", IsEgress: true, config }),
+  getList: ({ endpoint }) => getList({ kind: "egress", IsEgress: true }),
+  create: ({ endpoint }) =>
+    create({
+      kind: "egress",
+      authorizeSecurityGroup: () => endpoint().authorizeSecurityGroupEgress,
+    }),
+  update: ({ endpoint }) =>
+    update({
+      kind: "egress",
+      authorizeSecurityGroup: () => endpoint().authorizeSecurityGroupEgress,
+      revokeSecurityGroup: () => endpoint().revokeSecurityGroupEgress,
+    }),
+  destroy: ({ endpoint }) =>
+    destroy({
+      kind: "egress",
+      revokeSecurityGroup: () => endpoint().revokeSecurityGroupEgress,
+    }),
+  configDefault,
+  managedByOther: managedByOther({ IsEgress: true }),
+  isDefault: isDefault({ IsEgress: true }),
+});
 
 const compareSecurityGroupRule = compareAws({
   getTargetTags: () => [],
