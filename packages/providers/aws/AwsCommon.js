@@ -211,13 +211,9 @@ const isAwsError = (code) =>
 export { isAwsError };
 
 const throwIfNotAwsError = (code) =>
-  switchCase(
-    isAwsError(code),
-    () => undefined,
-    (error) => {
-      throw error;
-    }
-  );
+  switchCase(isAwsError(code), undefined, (error) => {
+    throw error;
+  });
 
 export { throwIfNotAwsError };
 
@@ -303,7 +299,7 @@ const filterTags = pipe(
     filter(
       not(
         pipe(
-          switchCase(get("Key"), get("Key"), get("key"), get("key"), () => ""),
+          switchCase(get("Key"), get("Key"), get("key"), get("key"), ""),
           callProp("startsWith", "aws")
         )
       )
@@ -723,7 +719,7 @@ const sortTags = () =>
         () => localeCompare({ a, b, key: "key" }),
         () => a.TagKey,
         () => localeCompare({ a, b, key: "TagKey" }),
-        () => true
+        true
       )
     )()
   );
@@ -1032,7 +1028,7 @@ export const removeRoleFromInstanceProfile = ({ endpoint }) =>
     switchCase(
       //TODO use throwIfNotAwsError
       isAwsError("NoSuchEntityException"),
-      () => undefined,
+      undefined,
       (error) => {
         logger.error(`iam role removeRoleFromInstanceProfile ${tos(error)}`);
         throw Error(error.message);
@@ -1109,8 +1105,8 @@ export const destroyNetworkInterfaces =
                     isAwsError("OperationNotPermitted"),
                     isAwsError("InvalidNetworkInterface.InUse")
                   ),
-                  () => true,
-                  () => false
+                  true,
+                  false
                 )
               )(),
           })

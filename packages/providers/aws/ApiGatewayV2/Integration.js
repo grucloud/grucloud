@@ -197,7 +197,7 @@ export const ApiGatewayV2Integration = ({}) => ({
               pipe(get("IntegrationUri"), integrationUriToName)
             )
           ),
-          () => "NO-INTEGRATION"
+          "NO-INTEGRATION"
         ),
       }),
       ({ apiName, integration }) => `${apiName}::${integration}`,

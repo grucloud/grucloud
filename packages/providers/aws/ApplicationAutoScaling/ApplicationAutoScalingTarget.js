@@ -75,7 +75,7 @@ const findDependencyId =
           }),
           get("id")
         ),
-        () => undefined
+        undefined
       )
     );
 

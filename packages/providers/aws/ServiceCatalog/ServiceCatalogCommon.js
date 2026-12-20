@@ -24,6 +24,6 @@ export const resourceId = ({ portfolio, product }) =>
       tap((ResourceId) => {
         assert(ResourceId);
       }),
-      () => undefined
+      undefined
     )
   )();

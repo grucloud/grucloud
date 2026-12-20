@@ -378,7 +378,7 @@ const buildOpenApiRequestBody = ({ requestModels }) =>
 const buildHttpMethod = pipe(
   switchCase(
     eq(get("httpMethod"), "ANY"),
-    () => "x-amazon-apigateway-any-method",
+    "x-amazon-apigateway-any-method",
     pipe(get("httpMethod"), callProp("toLowerCase"))
   )
 );

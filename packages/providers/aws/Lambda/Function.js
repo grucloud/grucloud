@@ -598,7 +598,7 @@ export const LambdaFunction = () => ({
         switchCase(
           get("FunctionUrlConfig"),
           get("FunctionUrlConfig.DomainName"),
-          () => true
+          true
         )
       )
     ),

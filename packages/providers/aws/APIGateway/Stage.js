@@ -204,7 +204,7 @@ export const Stage = ({ compare }) => ({
                   path: "/clientCertificateId",
                   value: clientCertificateId,
                 }),
-                () => undefined
+                undefined
               )
             ),
           }),

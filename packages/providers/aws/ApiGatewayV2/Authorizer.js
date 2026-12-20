@@ -78,18 +78,15 @@ export const ApiGatewayV2Authorizer = () => ({
           get("JwtConfiguration.Issuer", ""),
           callProp("split", "/"),
           last,
-          switchCase(
-            isEmpty,
-            () => undefined,
-            (Id) =>
-              pipe(
-                lives.getByType({
-                  type: "UserPool",
-                  group: "CognitoIdentityServiceProvider",
-                  providerName: config.providerName,
-                }),
-                find(eq(get("live.Id"), Id))
-              )()
+          switchCase(isEmpty, undefined, (Id) =>
+            pipe(
+              lives.getByType({
+                type: "UserPool",
+                group: "CognitoIdentityServiceProvider",
+                providerName: config.providerName,
+              }),
+              find(eq(get("live.Id"), Id))
+            )()
           )
         ),
     },

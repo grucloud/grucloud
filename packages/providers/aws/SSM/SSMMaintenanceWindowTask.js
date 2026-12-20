@@ -289,7 +289,7 @@ export const SSMMaintenanceWindowTask = () => ({
           TaskArn: getField(lambdaFunction, "Configuration.FunctionArn"),
         }),
         identity,
-        () => undefined
+        undefined
       ),
       when(
         () => iamRoleService,

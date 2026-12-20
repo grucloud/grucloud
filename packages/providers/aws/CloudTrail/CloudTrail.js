@@ -159,7 +159,7 @@ export const CloudTrail = ({ compare }) => ({
           () => ({
             AdvancedEventSelectors: payload.AdvancedEventSelectors,
           }),
-          () => undefined
+          undefined
         ),
         unless(
           isEmpty,

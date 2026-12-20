@@ -56,11 +56,7 @@ const decorate = ({ endpoint, config }) =>
     assignTags({ buildArn: buildArn(config), endpoint }),
     assign({
       EnableWorkDocs: pipe(get("WorkspaceCreationProperties.EnableWorkDocs")),
-      EnableSelfService: switchCase(
-        get("SelfservicePermissions"),
-        () => true,
-        () => false
-      ),
+      EnableSelfService: switchCase(get("SelfservicePermissions"), true, false),
     }),
     when(
       eq(get("CertificateBasedAuthProperties.Status"), "DISABLED"),

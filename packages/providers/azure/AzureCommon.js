@@ -184,7 +184,7 @@ export const findDependenciesUserAssignedIdentity = ({ live, lives, config }) =>
     keys,
     switchCase(
       isEmpty,
-      () => undefined,
+      undefined,
       pipe((ids) => ({
         type: "UserAssignedIdentity",
         group: "ManagedIdentity",

@@ -169,7 +169,7 @@ export const GoogleVmInstance = ({ spec, config: configProvider }) => {
 
     const buildSubNetwork = switchCase(
       isEmpty,
-      () => "default",
+      "default",
       get("resource.name")
     );
 

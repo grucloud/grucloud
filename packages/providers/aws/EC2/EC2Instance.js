@@ -139,7 +139,7 @@ const configDefault =
                 () => launchTemplate,
                 switchCase(
                   isEmpty,
-                  () => false,
+                  false,
                   pipe(get("live.LaunchTemplateData.SecurityGroupIds"))
                 )
               )
@@ -198,7 +198,7 @@ const findEksName = (live) =>
     findValueInTags({ key: "eks:nodegroup-name" }),
     switchCase(
       isEmpty,
-      () => undefined,
+      undefined,
       (nodegroupName) => `${nodegroupName}::${live.InstanceId}`
     )
   )();

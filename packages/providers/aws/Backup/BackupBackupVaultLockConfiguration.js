@@ -18,7 +18,7 @@ const decorate = () =>
     switchCase(
       get("Locked"),
       pick(["BackupVaultName", "MinRetentionDays", "MaxRetentionDays"]),
-      () => undefined
+      undefined
     )
   );
 

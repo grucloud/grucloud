@@ -86,7 +86,7 @@ export default ({
             assert(name);
           }),
           () => namespace,
-          switchCase(isEmpty, () => "", append("::")),
+          switchCase(isEmpty, "", append("::")),
           append(name)
         )(),
       tap((params) => {

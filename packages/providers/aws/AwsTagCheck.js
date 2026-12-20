@@ -28,7 +28,7 @@ export const CheckAwsTags = ({ config, tags, name }) => {
         providerName
       )
     ),
-    () => true,
+    true,
     () => {
       logger.error(
         `CheckAwsTags: missing tags for resource ${name}, tags: ${tos(tags)}`

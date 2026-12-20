@@ -260,7 +260,7 @@ const removeTagsArray = ({ tagsKey, key }) =>
                     //   assert(value);
                     // }
                   }),
-                  switchCase(isEmpty, () => true, ignoreTags)
+                  switchCase(isEmpty, true, ignoreTags)
                 )()
               )
             )

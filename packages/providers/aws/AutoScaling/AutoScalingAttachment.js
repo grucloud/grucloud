@@ -152,7 +152,7 @@ export const AutoScalingAttachment = ({}) => ({
             AutoScalingGroupName: live.AutoScalingGroupName,
             TargetGroupARN: live.TargetGroupARN,
           }),
-          () => undefined
+          undefined
         ),
         tap((params) => {
           assert(true);

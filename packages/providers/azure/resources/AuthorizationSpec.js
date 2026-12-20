@@ -279,7 +279,7 @@ export const fnSpecs = ({ config }) =>
                       dependencies.principalVirtualMachine,
                       "identity.principalId"
                     ),
-                  () => undefined
+                  undefined
                 )(),
               },
             }),

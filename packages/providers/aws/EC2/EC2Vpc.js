@@ -44,7 +44,7 @@ const findId = () => get("VpcId");
 const findName = ({ lives, config }) =>
   switchCase(
     get("IsDefault"),
-    () => "vpc-default",
+    "vpc-default",
     findNameInTagsOrId({ findId })({ lives, config })
   );
 

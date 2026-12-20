@@ -338,7 +338,7 @@ const findGetAllByParentPath =
               get("get")
             )()
         ),
-        () => undefined
+        undefined
       )
     )();
 
@@ -449,14 +449,14 @@ const walkDir = () => (dir) =>
         pipe(
           switchCase(
             pipe(get("name"), includes("example")),
-            () => undefined,
+            undefined,
             pipe(({ name }) => path.resolve(dir, name), walkDir())
           )
         ),
         // is json ?
         pipe(get("name"), callProp("endsWith", ".json")),
         pipe(({ name }) => [path.resolve(dir, name)]),
-        () => undefined
+        undefined
       )
     )
   )();
@@ -500,7 +500,7 @@ const addResourceGroupDependency = pipe(
         parent: true,
       },
     }),
-    () => undefined
+    undefined
   )
 );
 
@@ -718,7 +718,7 @@ const findDependenciesDepMatchesResource = ({ depName, group, type }) =>
       //   results
       // );
     }),
-    switchCase(eq(size, 1), first, () => undefined)
+    switchCase(eq(size, 1), first, undefined)
   );
 
 const findDependenciesSameGroup = ({ depName, group, type }) =>
@@ -741,7 +741,7 @@ const findDependenciesSameGroup = ({ depName, group, type }) =>
       //   results
       // );
     }),
-    switchCase(eq(size, 1), first, () => undefined)
+    switchCase(eq(size, 1), first, undefined)
   );
 
 const findDependenciesAllGroup = ({ depName }) =>

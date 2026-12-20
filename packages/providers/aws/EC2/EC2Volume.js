@@ -87,7 +87,7 @@ const findNameKubernetes = ({ lives, config }) =>
         }),
         unless(isEmpty, prepend("kubernetes-"))
       ),
-      () => undefined
+      undefined
     )
   );
 
@@ -106,7 +106,7 @@ const findNameEC2 = ({ lives, config }) =>
       get("name"),
       prepend("vol-")
     ),
-    () => undefined
+    undefined
   );
 
 const findName = (params) => (live) => {

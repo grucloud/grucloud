@@ -89,7 +89,7 @@ export const Route53HealthCheck = ({ compare }) => ({
           ),
           eq(get("Type"), "RECOVERY_CONTROL"),
           () => `heathcheck::RECOVERY_CONTROL::${routingControl}`,
-          () => undefined
+          undefined
         )
       )(),
   findName:
@@ -131,7 +131,7 @@ export const Route53HealthCheck = ({ compare }) => ({
             get("name"),
             prepend("heathcheck::RECOVERY_CONTROL::")
           ),
-          () => undefined
+          undefined
         ),
         tap((params) => {
           assert(true);

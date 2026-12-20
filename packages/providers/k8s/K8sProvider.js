@@ -65,8 +65,8 @@ const cannotBeDeletedDefault =
       get("metadata.annotations"),
       switchCase(
         eq(get(config.managedByKey), config.managedByValue),
-        () => false,
-        () => true
+        false,
+        true
       ),
       tap((result) => {
         //logger.debug(`cannotBeDeletedDefault ${live.metadata.name}: ${result}`);

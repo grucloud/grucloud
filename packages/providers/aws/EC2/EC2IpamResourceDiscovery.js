@@ -56,7 +56,7 @@ export const EC2IpamResourceDiscovery = ({ compare }) => ({
       tap((params) => {
         assert(true);
       }),
-      switchCase(get("IsDefault"), () => "default", findName({ lives, config }))
+      switchCase(get("IsDefault"), "default", findName({ lives, config }))
     ),
   findId,
   cannotBeDeleted: managedByOther,

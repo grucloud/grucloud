@@ -73,8 +73,8 @@ export const EC2Image = ({ spec, config }) => {
         items.sort((a, b) =>
           switchCase(
             () => new Date(a.CreationDate) > new Date(b.CreationDate),
-            () => 1,
-            () => -1
+            1,
+            -1
           )()
         ),
       last,

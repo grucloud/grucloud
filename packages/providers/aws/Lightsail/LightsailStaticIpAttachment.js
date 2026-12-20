@@ -38,7 +38,7 @@ const decorate = ({ endpoint }) =>
         staticIpName: name,
         instanceName: attachedTo,
       }),
-      () => undefined
+      undefined
     )
   );
 

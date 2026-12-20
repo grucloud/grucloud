@@ -110,7 +110,7 @@ export const AutoScalingLaunchConfiguration = ({}) => ({
           get("IamInstanceProfile"),
           switchCase(
             isEmpty,
-            () => undefined,
+            undefined,
             callProp("startsWith", "arn"),
             pipe(
               lives.getById({

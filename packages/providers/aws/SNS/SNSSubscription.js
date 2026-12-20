@@ -71,13 +71,7 @@ const decorate = ({}) =>
 const dependencyIdSNS =
   (Protocol) =>
   ({ lives, config }) =>
-    pipe(
-      switchCase(
-        eq(get("Protocol"), Protocol),
-        get("Endpoint"),
-        () => undefined
-      )
-    );
+    pipe(switchCase(eq(get("Protocol"), Protocol), get("Endpoint"), undefined));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SNS.html
 export const SNSSubscription = () => ({

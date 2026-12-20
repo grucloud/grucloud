@@ -83,7 +83,7 @@ const protocolFromToPortToName = ({ IpProtocol, FromPort, ToPort }) =>
     () => includes(IpProtocol)(["tcp", "udp"]),
     () => `${IpProtocol}-${FromPort}${ToPort != FromPort ? `-${ToPort}` : ""}`,
     eq(() => IpProtocol, "-1"),
-    () => "all",
+    "all",
     () => IpProtocol
   )();
 
@@ -481,14 +481,10 @@ const SecurityGroupRuleBase = ({ config }) => {
         tryCatch(revokeSecurityGroup(), (error, params) =>
           pipe(
             () => error,
-            switchCase(
-              isAwsError("InvalidGroup.NotFound"),
-              () => undefined,
-              () => {
-                logger.error(`destroy sg rule error ${tos({ error, params })}`);
-                throw Error(error.message);
-              }
-            )
+            switchCase(isAwsError("InvalidGroup.NotFound"), undefined, () => {
+              logger.error(`destroy sg rule error ${tos({ error, params })}`);
+              throw Error(error.message);
+            })
           )()
         ),
         tap(() => {

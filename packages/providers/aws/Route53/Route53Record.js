@@ -158,7 +158,7 @@ const Route53RecordDependencies = {
               pick(["id", "name"])
             )()
           ),
-          () => undefined
+          undefined
         )
       ),
   },
@@ -339,7 +339,7 @@ const Route53RecordDependencies = {
               pick(["id", "name"])
             )()
           ),
-          () => undefined
+          undefined
         )
       ),
   },
@@ -578,7 +578,7 @@ export const Route53Record = ({ spec, config }) => {
               () => error,
               switchCase(
                 pipe(get("message"), includes("but it was not found")),
-                () => undefined,
+                undefined,
                 () => {
                   throw error;
                 }

@@ -166,13 +166,13 @@ export const DirectConnectVirtualInterface = ({ compare }) => ({
         switchCase(
           // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectConnect.html#createPublicVirtualInterface-property
           eq(get("virtualInterfaceType"), "public"),
-          () => "createPublicVirtualInterface",
+          "createPublicVirtualInterface",
           // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectConnect.html#createPrivateVirtualInterface-property
           eq(get("virtualInterfaceType"), "private"),
-          () => "createPrivateVirtualInterface",
+          "createPrivateVirtualInterface",
           // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectConnect.html#createTransitVirtualInterface-property
           eq(get("virtualInterfaceType"), "transit"),
-          () => "createPrivateVirtualInterface",
+          "createPrivateVirtualInterface",
           (payload) => {
             assert(false, `should be public or private`);
           }

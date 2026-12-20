@@ -42,7 +42,7 @@ const decorate = ({ endpoint }) =>
         instanceName: attachedTo,
         diskPath: path,
       }),
-      () => undefined
+      undefined
     ),
     tap((params) => {
       assert(true);

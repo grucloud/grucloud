@@ -246,9 +246,9 @@ export const DirectoryServiceDirectory = ({ compare }) => ({
         }),
         switchCase(
           eq(get("Type"), "SimpleAD"),
-          () => "createDirectory",
+          "createDirectory",
           eq(get("Type"), "MicrosoftAD"),
-          () => "createMicrosoftAD",
+          "createMicrosoftAD",
           ({ Type }) => {
             assert(false, `type '${Type}' should be SimpleAD or MicrosoftAD`);
           }

@@ -43,49 +43,46 @@ export const EC2IpamResourceDiscoveryAssociation = ({ compare }) => ({
       tap((params) => {
         assert(true);
       }),
-      switchCase(
-        get("IsDefault"),
-        () => "default",
-        (live) =>
-          pipe(
-            tap((params) => {
-              assert(live.IpamId);
-              assert(live.IpamResourceDiscoveryId);
-            }),
-            all({
-              ipamName: pipe(
-                lives.getByType({
-                  type: "Ipam",
-                  group: "EC2",
-                  providerName: config.providerName,
-                }),
-                find(eq(get("live.IpamId"), live.IpamId)),
-                get("name", live.IpamId),
-                tap((name) => {
-                  assert(name);
-                })
+      switchCase(get("IsDefault"), "default", (live) =>
+        pipe(
+          tap((params) => {
+            assert(live.IpamId);
+            assert(live.IpamResourceDiscoveryId);
+          }),
+          all({
+            ipamName: pipe(
+              lives.getByType({
+                type: "Ipam",
+                group: "EC2",
+                providerName: config.providerName,
+              }),
+              find(eq(get("live.IpamId"), live.IpamId)),
+              get("name", live.IpamId),
+              tap((name) => {
+                assert(name);
+              })
+            ),
+            ipamResourceDiscoveryName: pipe(
+              lives.getByType({
+                type: "IpamResourceDiscovery",
+                group: "EC2",
+                providerName: config.providerName,
+              }),
+              find(
+                eq(
+                  get("live.IpamResourceDiscoveryId"),
+                  live.IpamResourceDiscoveryId
+                )
               ),
-              ipamResourceDiscoveryName: pipe(
-                lives.getByType({
-                  type: "IpamResourceDiscovery",
-                  group: "EC2",
-                  providerName: config.providerName,
-                }),
-                find(
-                  eq(
-                    get("live.IpamResourceDiscoveryId"),
-                    live.IpamResourceDiscoveryId
-                  )
-                ),
-                get("name", live.IpamResourceDiscoveryId),
-                tap((name) => {
-                  assert(name);
-                })
-              ),
-            }),
-            ({ ipamName, ipamResourceDiscoveryName }) =>
-              `${ipamName}::${ipamResourceDiscoveryName}`
-          )()
+              get("name", live.IpamResourceDiscoveryId),
+              tap((name) => {
+                assert(name);
+              })
+            ),
+          }),
+          ({ ipamName, ipamResourceDiscoveryName }) =>
+            `${ipamName}::${ipamResourceDiscoveryName}`
+        )()
       )
     ),
   findId: () =>

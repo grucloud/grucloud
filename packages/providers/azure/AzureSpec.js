@@ -258,17 +258,14 @@ const buildDefaultSpec = all({
         filter(get("parent")),
         values,
         last,
-        switchCase(
-          isEmpty,
-          () => "",
-          ({ varName }) =>
-            pipe(
-              () => dependenciesSpec,
-              get(varName),
-              tap((name) => {
-                assert(name);
-              })
-            )()
+        switchCase(isEmpty, "", ({ varName }) =>
+          pipe(
+            () => dependenciesSpec,
+            get(varName),
+            tap((name) => {
+              assert(name);
+            })
+          )()
         ),
         unless(
           () => isEmpty(name),

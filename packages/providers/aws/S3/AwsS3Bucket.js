@@ -174,7 +174,7 @@ export const AwsS3Bucket = ({ spec, config }) => {
               eq(get("Permission"), "READ")
             )
           ),
-          () => "public-read",
+          "public-read",
           some(
             and(
               eq(
@@ -184,8 +184,8 @@ export const AwsS3Bucket = ({ spec, config }) => {
               eq(get("Permission"), "WRITE")
             )
           ),
-          () => "public-write",
-          () => undefined
+          "public-write",
+          undefined
         ),
         tap((params) => {
           assert(true);
@@ -454,7 +454,7 @@ export const AwsS3Bucket = ({ spec, config }) => {
               config: { retryCount: 5, retryDelay: config.retryDelay },
             })
         ),
-        () => undefined
+        undefined
       ),
       tap((s3Bucket) => {
         //logger.debug(`getByName ${name}: ${tos(s3Bucket)}`);
@@ -476,7 +476,7 @@ export const AwsS3Bucket = ({ spec, config }) => {
           and(eq(get("statusCode"), 400), isAwsError("BadRequest")),
           isAwsError("NotFound")
         ),
-        () => false,
+        false,
         (error) => {
           logger.error(`headBucket ${Bucket}`);
           logger.error(error);
@@ -676,7 +676,7 @@ export const AwsS3Bucket = ({ spec, config }) => {
                       throw Error(message);
                     }
                   },
-                  () => true
+                  true
                 )
               ),
             });

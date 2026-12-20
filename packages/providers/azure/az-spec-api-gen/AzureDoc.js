@@ -62,7 +62,7 @@ const buildProperties = ({ example }) =>
     },
     switchCase(
       isEmpty,
-      () => "",
+      "",
       pipe(JSON.stringify, prepend("properties: () => ("), append("),\n"))
     )
   )();
@@ -92,7 +92,7 @@ const buildDependencies = ({ example, dependencies }) =>
     callProp("join", ","),
     switchCase(
       isEmpty,
-      () => "",
+      "",
       pipe(prepend("dependencies:({}) => ({"), append("})\n"))
     )
   )();

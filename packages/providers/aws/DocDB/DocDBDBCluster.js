@@ -167,7 +167,7 @@ export const DocDBDBCluster = ({ compare }) => ({
                 get("managedByOther"),
                 () => !live.ReplicationSourceIdentifier
               ),
-              () => undefined,
+              undefined,
               get("id")
             )
           )(),

@@ -169,7 +169,7 @@ const AwsClient =
                     )(),
                   ({ name }) => pipe(() => ignoreErrorCodes, includes(name))()
                 ),
-                () => undefined,
+                undefined,
                 (error) => {
                   logger.error(
                     `getById ${type} name: ${error.name}, message: ${
@@ -545,7 +545,7 @@ const AwsClient =
                           ex.live = live;
                           throw ex;
                         },
-                        () => false
+                        false
                       )
                     ),
                     config: configIsUp,

@@ -280,7 +280,7 @@ export const PipesPipe = () => ({
           switchCase(
             callProp("startsWith", "arn:aws:logs"),
             callProp("replace", ":*", ""),
-            () => undefined
+            undefined
           )
         ),
     },

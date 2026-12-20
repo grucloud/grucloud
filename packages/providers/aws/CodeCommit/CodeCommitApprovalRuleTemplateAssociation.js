@@ -98,11 +98,7 @@ export const CodeCommitApprovalRuleTemplateAssociation = () => ({
           assert(live.repositoryName);
         }),
         get("repositoryNames"),
-        switchCase(
-          includes(live.repositoryName),
-          () => live,
-          () => undefined
-        )
+        switchCase(includes(live.repositoryName), () => live, undefined)
       ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeCommit.html#listRepositoriesForApprovalRuleTemplate-property

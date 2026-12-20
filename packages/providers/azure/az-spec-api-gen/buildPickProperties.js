@@ -143,7 +143,7 @@ const buildPickProperties =
             ),
             // omit ?
             or(isOmit({ key, obj }) /*, get("x-ms-mutability")*/),
-            () => undefined,
+            undefined,
             // is Array ?
             pipe(get("items")),
             buildPickPropertiesArray({ key, swagger, parentPath, accumulator }),

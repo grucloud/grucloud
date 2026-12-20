@@ -61,11 +61,7 @@ const findName = () =>
       }),
       () => FunctionMetadata,
       get("Stage", "LIVE"),
-      switchCase(
-        (Stage) => Stage === "DEVELOPMENT",
-        () => "::DEVELOPMENT",
-        () => ""
-      ),
+      switchCase((Stage) => Stage === "DEVELOPMENT", "::DEVELOPMENT", ""),
       prepend(Name),
       tap((params) => {
         assert(true);

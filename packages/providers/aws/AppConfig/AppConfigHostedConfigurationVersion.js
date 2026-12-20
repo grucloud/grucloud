@@ -72,11 +72,7 @@ const assignArn = ({ config }) =>
 const replacer = (key, value) =>
   pipe(
     () => key,
-    switchCase(
-      isIn(["_updatedAt", "_createdAt"]),
-      () => undefined,
-      () => value
-    )
+    switchCase(isIn(["_updatedAt", "_createdAt"]), undefined, () => value)
   )();
 
 const parseJsonContent = pipe(

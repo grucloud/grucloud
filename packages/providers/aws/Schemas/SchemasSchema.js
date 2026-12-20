@@ -134,7 +134,7 @@ export const SchemasSchema = () => ({
             }),
             switchCase(
               cannotBeDeleted(),
-              () => undefined,
+              undefined,
               pipe(
                 defaultsDeep({ RegistryName: parent.RegistryName }),
                 getById({})

@@ -46,11 +46,11 @@ const decorate = ({ endpoint, config, live }) =>
         get("MemberArn"),
         switchCase(
           includes("analysis"),
-          () => "ANALYSIS",
+          "ANALYSIS",
           includes("dashboard"),
-          () => "DASHBOARD",
+          "DASHBOARD",
           includes("dataset"),
-          () => "DATASET",
+          "DATASET",
           () => {
             assert(
               false,

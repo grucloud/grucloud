@@ -144,7 +144,7 @@ export default () =>
                           eq(get("groupType"), "iam::ServiceAccount")
                         )
                       ),
-                      switchCase(isEmpty, () => true, get("managedByOther"))
+                      switchCase(isEmpty, true, get("managedByOther"))
                     )()
                   )
                 )

@@ -25,11 +25,7 @@ const dependencyIdPrincipal =
   ({ type }) =>
   ({ lives, config }) =>
     pipe(
-      switchCase(
-        eq(get("PrincipalType"), type),
-        get("PrincipalId"),
-        () => undefined
-      )
+      switchCase(eq(get("PrincipalType"), type), get("PrincipalId"), undefined)
     );
 
 const getPrincipalName =

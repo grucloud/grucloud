@@ -37,7 +37,7 @@ const domainNameByRegion = pipe(
   }),
   switchCase(
     eq(get("region"), "us-east-1"),
-    () => "ec2.internal",
+    "ec2.internal",
     pipe(get("region"), append(".compute.internal"))
   )
 );

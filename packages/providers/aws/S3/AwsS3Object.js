@@ -164,22 +164,19 @@ export const AwsS3Object = ({ spec, config }) => {
         (error) =>
           pipe(
             () => ["NoSuchBucket", "NoSuchKey", "NotFound"],
-            switchCase(
-              includes(error.name),
-              () => null,
-              () =>
-                pipe(
-                  tap(() => {
-                    logger.debug(
-                      `getByKey error ${Bucket}/${Key}: ${tos(error)}`
-                    );
-                  }),
-                  () => ({
-                    Bucket,
-                    Key,
-                    error: convertError({ error }),
-                  })
-                )()
+            switchCase(includes(error.name), null, () =>
+              pipe(
+                tap(() => {
+                  logger.debug(
+                    `getByKey error ${Bucket}/${Key}: ${tos(error)}`
+                  );
+                }),
+                () => ({
+                  Bucket,
+                  Key,
+                  error: convertError({ error }),
+                })
+              )()
             )
           )()
       ),
@@ -211,14 +208,7 @@ export const AwsS3Object = ({ spec, config }) => {
         assert(Key, "headObject Key");
       }),
       () => ({ Bucket, Key }),
-      tryCatch(
-        switchCase(
-          s3().headObject,
-          () => true,
-          () => false
-        ),
-        () => false
-      )
+      tryCatch(switchCase(s3().headObject, true, false), () => false)
     )();
 
   const isUpById = pipe(headObject, not(isEmpty));

@@ -56,7 +56,7 @@ export const inferNameNamespaceLess = () =>
   );
 
 const getNamespace = pipe(
-  switchCase(isEmpty, () => `default`, get("name")),
+  switchCase(isEmpty, `default`, get("name")),
   tap((namespaceName) => {
     //logger.debug(`getNamespace namespaceName: ${namespaceName}`);
     assert(namespaceName);
@@ -265,7 +265,7 @@ export const createAxiosMakerK8s = ({ config, contentType }) =>
             cert: Buffer.from(user["client-certificate-data"], "base64"),
             key: Buffer.from(user["client-key-data"], "base64"),
           }),
-        () => undefined
+        undefined
       ),
       (httpsAgent) =>
         AxiosMaker({
@@ -312,7 +312,7 @@ export const isOurMinion = ({ live, lives, config }) =>
               logger.info(`isOurMinion ${live.metadata?.name}: ${result}`);
             })
           )(),
-        () => false
+        false
       )
     )
   )();

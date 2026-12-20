@@ -16,10 +16,10 @@ export const isOurMinion = ({ live, config }) => {
 
   const isMinion = switchCase(
     () => hasTag(description, managedByDescription),
-    () => true,
+    true,
     () => Object.keys(labels).some((key) => isGruLabel(key, labels[key])),
-    () => true,
-    () => false
+    true,
+    false
   )();
 
   logger.debug(`isOurMinion: ${isMinion}`);

@@ -61,7 +61,7 @@ const decorate = ({ endpoint, config }) =>
             BucketName: get("S3RepositoryDetails.BucketName"),
           }),
         }),
-        () => undefined
+        undefined
       ),
     })
   );

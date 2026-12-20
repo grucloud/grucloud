@@ -299,7 +299,7 @@ export const GcpDnsManagedZone = ({ spec, config }) => {
             throw axiosErrorToJSON(error);
           }
         ),
-        () => undefined
+        undefined
       )
     )();
 

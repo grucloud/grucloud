@@ -24,7 +24,7 @@ const decorate = ({ endpoint, live }) =>
         certificateName: name,
         loadBalancerName,
       }),
-      () => undefined
+      undefined
     )
   );
 
@@ -121,7 +121,7 @@ export const LightsailLoadBalancerCertificateAttachment = ({ compare }) => ({
             certificateName: name,
             loadBalancerName,
           }),
-          () => undefined
+          undefined
         )
       ),
   },

@@ -264,7 +264,7 @@ export const AzureProvider = ({
           pipe(() => ResourceInclusionList, includes(type))()
         )
       ),
-      () => true,
+      true,
       pipe(get("spec"), ({ group, type, dependencies }) =>
         pipe(
           () => dependencies,

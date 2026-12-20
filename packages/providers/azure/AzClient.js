@@ -112,17 +112,9 @@ const queryParameters = ({ apiVersion, queryParameters }) =>
 
 const onResponseListDefault = () => get("value", []);
 
-const verbCreateFromMethods = switchCase(
-  get("post"),
-  () => "POST",
-  () => "PUT"
-);
+const verbCreateFromMethods = switchCase(get("post"), "POST", "PUT");
 
-const verbUpdateFromMethods = switchCase(
-  get("patch"),
-  () => "PATCH",
-  () => "PUT"
-);
+const verbUpdateFromMethods = switchCase(get("patch"), "PATCH", "PUT");
 
 const onCreateFilterPayload = pipe(
   tap((params) => {

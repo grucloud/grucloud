@@ -51,9 +51,7 @@ const envPassword = ({ path, suffix }) => ({
   path: `${path}.Password`,
   suffix,
   rejectEnvironmentVariable: () =>
-    pipe(
-      switchCase(get(path), get(`${path}.SecretsManagerSecretId`), () => true)
-    ),
+    pipe(switchCase(get(path), get(`${path}.SecretsManagerSecretId`), true)),
 });
 
 const dependenciesDb = ({ dbType, path }) => ({

@@ -236,7 +236,7 @@ const buildDependenciesFromBody =
             ),
             // Omit ?
             or(isOmit({ key, obj }) /*, get("x-ms-mutability")*/),
-            () => undefined,
+            undefined,
             // is Array ?
             pipe(get("items")),
             buildDependenciesFromBodyArray({

@@ -36,7 +36,7 @@ const findName = ({ lives, config }) =>
   pipe(
     switchCase(
       isDefault({ lives, config }),
-      () => "ig-default",
+      "ig-default",
       findNameInTagsOrId({ findId })({ lives, config })
     )
   );
@@ -47,11 +47,7 @@ const isDefault =
     pipe(
       lives.getByType({ type: "Vpc", group: "EC2", providerName }),
       find(get("live.IsDefault")),
-      switchCase(
-        eq(get("live.VpcId", ""), findVpcId(live)),
-        () => true,
-        () => false
-      )
+      switchCase(eq(get("live.VpcId", ""), findVpcId(live)), true, false)
     )();
 
 const decorate = () =>

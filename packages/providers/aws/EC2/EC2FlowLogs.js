@@ -179,7 +179,7 @@ export const EC2FlowLogs = ({ compare }) => ({
           switchCase(
             eq(get("LogDestinationType"), "kinesis-data-firehose"),
             pipe(get("LogDestination")),
-            () => undefined
+            undefined
           )
         ),
     },
@@ -194,7 +194,7 @@ export const EC2FlowLogs = ({ compare }) => ({
               get("LogDestination"),
               callProp("replace", "arn:aws:s3:::", "")
             ),
-            () => undefined
+            undefined
           )
         ),
     },

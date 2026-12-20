@@ -48,7 +48,7 @@ export const waitForUpdate =
                 logger.debug(`cluster InProgress`);
               },
               eq(get("status"), "Successful"),
-              () => true,
+              true,
               ({ status }) => {
                 logger.debug(`cluster: not a known status: '${status}'`);
               }
