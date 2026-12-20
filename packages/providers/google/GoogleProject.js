@@ -7,7 +7,7 @@ import AxiosMaker from "@grucloud/core/AxiosMaker.js";
 import Logger from "@grucloud/core/logger.js";
 const logger = Logger({ prefix: "GoogleProject" });
 
-export const createProject = async ({
+export const createProject = ({
   accessToken,
   projectName,
   projectId,

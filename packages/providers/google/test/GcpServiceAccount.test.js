@@ -1,3 +1,4 @@
+import { pipe, tap } from "riocuru";
 import assert from "node:assert";
 import { GoogleProvider } from "../GoogleProvider.js";
 import { Cli } from "@grucloud/core/cli/cliCommands.js";
@@ -15,7 +16,7 @@ describe.skip("GcpServiceAccount", function () {
   let provider;
   let serviceAccount;
 
-  before(async function () {
+  before(function () {
     provider = GoogleProvider({
       name: "google",
       config: () => ({
@@ -33,40 +34,45 @@ describe.skip("GcpServiceAccount", function () {
     });
   });
 
-  it("serviceAccount apply and destroy", async function () {
-    await testPlanDeploy({
-      provider,
-      types,
-      planResult: { create: 1, destroy: 0 },
-    });
-
-    const serviceAccountLive = await serviceAccount.getLive();
-    assert(serviceAccountLive);
-
-    {
-      const providerEmpty = GoogleProvider({
-        config: () => ({
-          projectId: "grucloud-test",
+  it("serviceAccount apply and destroy", () =>
+    pipe(
+      () =>
+        testPlanDeploy({
+          provider,
+          types,
+          planResult: { create: 1, destroy: 0 },
         }),
-      });
-      const cli = await Cli({
-        createStack: () => ({ provider: providerEmpty }),
-      });
-
-      const result = await cli.planDestroy({
-        commandOptions: { force: true, types },
-      });
-      assert(!result.error, "destroyAll failed");
-    }
-    {
-      const cli = await Cli({
-        createStack: () => ({ provider }),
-      });
-
-      const result = await cli.planDestroy({
-        commandOptions: { force: true, types, all: false },
-      });
-      assert(!result.error, "destroyAll failed");
-    }
-  });
+      () => serviceAccount.getLive(),
+      tap((serviceAccountLive) => {
+        assert(serviceAccountLive);
+      }),
+      () =>
+        Cli({
+          createStack: () => ({
+            provider: GoogleProvider({
+              config: () => ({
+                projectId: "grucloud-test",
+              }),
+            }),
+          }),
+        }),
+      (cli) =>
+        cli.planDestroy({
+          commandOptions: { force: true, types },
+        }),
+      tap((result) => {
+        assert(!result.error, "destroyAll failed");
+      }),
+      () =>
+        Cli({
+          createStack: () => ({ provider }),
+        }),
+      (cli) =>
+        cli.planDestroy({
+          commandOptions: { force: true, types, all: false },
+        }),
+      tap((result) => {
+        assert(!result.error, "destroyAll failed");
+      })
+    )());
 });

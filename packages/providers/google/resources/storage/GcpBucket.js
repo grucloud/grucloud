@@ -70,7 +70,7 @@ export const GcpBucket = ({ spec, config: configProvider }) => {
 
   const assignIam = assign({ iam: getIam });
 
-  const getById = async ({ id, name, deep }) =>
+  const getById = ({ id, name, deep }) =>
     pipe(
       tap(() => {
         logger.info(`getById ${JSON.stringify({ id, name })}`);
@@ -84,7 +84,7 @@ export const GcpBucket = ({ spec, config: configProvider }) => {
 
   const getByName = ({ name, deep }) => getById({ id: name, name, deep });
 
-  const create = async ({ name, payload, dependencies }) =>
+  const create = ({ name, payload, dependencies }) =>
     pipe(
       tap(() => {
         logger.info(`create bucket ${name}`);

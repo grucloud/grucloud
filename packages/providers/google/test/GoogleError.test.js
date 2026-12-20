@@ -1,21 +1,22 @@
 import assert from "node:assert";
+import { tryCatch } from "riocuru";
 import { GoogleProvider } from "../GoogleProvider.js";
 
 describe("GoogleError", function () {
   let config;
-  before(async function () {});
-
-  it("application credentials not found", async function () {
+  it("application credentials not found", function () {
     process.env.GOOGLE_APPLICATION_CREDENTIALS = "/i/do/not/exist";
-    try {
-      GoogleProvider({
-        name: "google",
-        config: () => ({
-          projectId: "grucloud-test",
+    tryCatch(
+      () =>
+        GoogleProvider({
+          name: "google",
+          config: () => ({
+            projectId: "grucloud-test",
+          }),
         }),
-      });
-    } catch (error) {
-      assert.equal(error.code, 422);
-    }
+      (error) => {
+        assert.equal(error.code, 422);
+      }
+    )();
   });
 });

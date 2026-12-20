@@ -1,5 +1,14 @@
 import assert from "node:assert";
-import { get, isEmpty, omit, pipe, switchCase, tap, tryCatch } from "riocuru";
+import {
+  eq,
+  get,
+  isEmpty,
+  omit,
+  pipe,
+  switchCase,
+  tap,
+  tryCatch,
+} from "riocuru";
 import urljoin from "url-join";
 import { omitIfEmpty, compare } from "@grucloud/core/Common.js";
 import AxiosMaker from "@grucloud/core/AxiosMaker.js";
@@ -93,25 +102,40 @@ export const compareGoogle = ({ filterAll, filterTarget, filterLive } = {}) =>
     })
   );
 
-const runGCloudCommand = tryCatch(
-  ({ command }) => {
-    logger.debug(`runGCloudCommand: ${command}`);
+const toCommandError = (error) => {
+  logger.info(`runGCloudCommand: ${JSON.stringify(error)}`);
+  return { error };
+};
 
-    const { stdout, stderr, code } = shell.exec(command, { silent: true });
-    if (code !== 0) {
-      throw { message: `command '${command}' failed`, stdout, stderr, code };
-    }
-    const config = JSON.parse(stdout);
-    logger.debug(
-      `runGCloudCommand: '${command}' result: ${JSON.stringify(config)}`
-    );
-    return config;
-  },
-  (error) => {
-    logger.info(`runGCloudCommand: ${JSON.stringify(error)}`);
-    //throw error;
-    return { error };
-  }
+// Synchronous: shell.exec runs the command before returning.
+const runGCloudCommand = tryCatch(
+  ({ command }) =>
+    pipe(
+      tap(() => {
+        logger.debug(`runGCloudCommand: ${command}`);
+      }),
+      () => shell.exec(command, { silent: true }),
+      switchCase(
+        eq(get("code"), 0),
+        pipe(
+          get("stdout"),
+          JSON.parse,
+          tap((config) => {
+            logger.debug(
+              `runGCloudCommand: '${command}' result: ${JSON.stringify(config)}`
+            );
+          })
+        ),
+        ({ stdout, stderr, code }) =>
+          toCommandError({
+            message: `command '${command}' failed`,
+            stdout,
+            stderr,
+            code,
+          })
+      )
+    )(),
+  toCommandError
 );
 
 export { runGCloudCommand };
@@ -132,9 +156,7 @@ const getDefaultAccessToken = pipe(
       switchCase(
         isEmpty,
         () => getDefaultAccessToken(),
-        (error) => {
-          throw error;
-        }
+        (error) => Promise.reject(error)
       )
     ),
     pipe(

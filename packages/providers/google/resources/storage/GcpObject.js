@@ -12,8 +12,11 @@ import {
   map,
   not,
   pipe,
+  some,
+  switchCase,
   tap,
   tryCatch,
+  unless,
   when,
 } from "riocuru";
 import {
@@ -98,17 +101,20 @@ export const GcpObject = ({ spec, config: configProvider }) => {
     },
   ];
 
-  const getBucket = ({ name, dependencies }) => {
-    assert(name);
-    const { bucket } = dependencies();
-    if (!bucket) {
-      throw {
-        code: 422,
-        message: `object '${name}' is missing the bucket dependency'`,
-      };
-    }
-    return bucket;
-  };
+  const getBucket = ({ name, dependencies }) =>
+    pipe(
+      tap(() => {
+        assert(name);
+      }),
+      () => dependencies(),
+      get("bucket"),
+      unless(Boolean, () =>
+        Promise.reject({
+          code: 422,
+          message: `object '${name}' is missing the bucket dependency'`,
+        })
+      )
+    )();
 
   const getObject = tryCatch(
     pipe(
@@ -127,7 +133,7 @@ export const GcpObject = ({ spec, config: configProvider }) => {
     ),
     (error) => {
       logError(`getObject`, error);
-      throw axiosErrorToJSON(error);
+      return Promise.reject(axiosErrorToJSON(error));
     }
   );
 
@@ -159,12 +165,11 @@ export const GcpObject = ({ spec, config: configProvider }) => {
         logger.debug(`getList #items ${result.length}`);
       }),
       filter(not(isEmpty)),
-      when(pipe(filter(get("error")), not(isEmpty)), (objects) => {
-        const error = new Error("get object error");
-        error.status = 500;
-        error.objects = objects;
-        throw error;
-      }),
+      when(pipe(filter(get("error")), not(isEmpty)), (objects) =>
+        Promise.reject(
+          Object.assign(new Error("get object error"), { status: 500, objects })
+        )
+      ),
       tap((result) => {
         logger.debug(`getList result: ${tos(result)}`);
       })
@@ -225,11 +230,11 @@ export const GcpObject = ({ spec, config: configProvider }) => {
       (sessionUri) =>
         retryCallOnError({
           name: `upload ${name} content`,
-          fn: async () =>
-            axiosUpload.put(
-              sessionUri,
-              payload.content || (await fs.readFile(payload.source))
-            ),
+          fn: () =>
+            pipe(
+              () => payload.content || fs.readFile(payload.source),
+              (content) => axiosUpload.put(sessionUri, content)
+            )(),
           config: configProvider,
         }),
       get("data"),
@@ -264,7 +269,7 @@ export const GcpObject = ({ spec, config: configProvider }) => {
         ),
         (error, { bucket, name }) => {
           logError(`destroyed ${bucket}::${name}`, error);
-          throw axiosErrorToJSON(error);
+          return Promise.reject(axiosErrorToJSON(error));
         }
       )
     )();
@@ -281,21 +286,25 @@ export const GcpObject = ({ spec, config: configProvider }) => {
   };
 };
 
-export const isGcpObjectOurMinion = ({ resource, config }) => {
-  const { managedByKey, managedByValue } = config;
-  assert(managedByKey);
-  if (!resource) {
-    return;
-  }
-  const { metadata = {} } = resource;
-
-  const isGruLabel = (key, value) =>
-    key === managedByKey && value === managedByValue;
-
-  const isMinion = Object.keys(metadata).some((key) =>
-    isGruLabel(key, metadata[key])
-  );
-
-  logger.debug(`isOurMinion: ${isMinion}`);
-  return isMinion;
-};
+export const isGcpObjectOurMinion = ({ resource, config }) =>
+  pipe(
+    tap(() => {
+      assert(config.managedByKey);
+    }),
+    () => resource,
+    switchCase(
+      Boolean,
+      pipe(
+        get("metadata", {}),
+        Object.entries,
+        some(
+          ([key, value]) =>
+            key === config.managedByKey && value === config.managedByValue
+        ),
+        tap((isMinion) => {
+          logger.debug(`isOurMinion: ${isMinion}`);
+        })
+      ),
+      undefined
+    )
+  )();

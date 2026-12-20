@@ -8,20 +8,15 @@ import { SubnetworkSchema } from "./fixture/fixture.js";
 describe("GcpBuildDependencies", function () {
   it(
     "subnetwork",
-    tryCatch(
-      pipe(
-        tap((params) => {
-          assert(true);
-        }),
-        () => SubnetworkSchema,
-        buildDependenciesObject({}),
-        tap((params) => {
-          assert(true);
-        })
-      ),
-      (error) => {
-        throw error;
-      }
+    pipe(
+      tap((params) => {
+        assert(true);
+      }),
+      () => SubnetworkSchema,
+      buildDependenciesObject({}),
+      tap((params) => {
+        assert(true);
+      })
     )
   );
 });

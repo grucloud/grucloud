@@ -111,12 +111,10 @@ const pathListDefaultNoDeps = ({ spec, config }) =>
         () => method,
         getMethodPath,
         tap((path) => {
-          if (!path) {
-            assert(
-              path,
-              `missing methods list or aggregatedList for ${spec.groupType}`
-            );
-          }
+          assert(
+            path,
+            `missing methods list or aggregatedList for ${spec.groupType}`
+          );
         }),
         substituteProjectRegionZone({ config })
       )()

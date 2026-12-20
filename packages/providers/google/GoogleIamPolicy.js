@@ -11,6 +11,7 @@ import {
   switchCase,
   tap,
   uniq,
+  when,
 } from "riocuru";
 import AxiosMaker from "@grucloud/core/AxiosMaker.js";
 
@@ -43,13 +44,16 @@ const bindingsAdd = ({ currentBindings, rolesToAdd, member }) =>
             )} to member: ${member}`
           );
         }),
-        map(({ role, members }) => {
-          if (rolesToAddPrefixed.includes(role)) {
-            return { role, members: uniq([...members, member]) };
-          } else {
-            return { role, members };
-          }
-        }),
+        map(({ role, members }) => ({
+          role,
+          members: pipe(
+            members,
+            when(
+              () => rolesToAddPrefixed.includes(role),
+              (members) => uniq([...members, member])
+            )
+          ),
+        })),
         (bindings) =>
           pipe(
             () =>
@@ -99,7 +103,7 @@ const MemberServiceAccount = ({ serviceAccountName, projectId }) =>
     projectId,
   })}`;
 
-export const iamPolicyAdd = async ({
+export const iamPolicyAdd = ({
   accessToken,
   projectId,
   serviceAccountName,
@@ -146,7 +150,7 @@ export const iamPolicyAdd = async ({
   )();
 };
 
-export const iamPolicyRemove = async ({
+export const iamPolicyRemove = ({
   accessToken,
   projectId,
   serviceAccountName,

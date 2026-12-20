@@ -275,9 +275,7 @@ const buildDependenciesFromBody = ({ specs }) =>
       (acc, dep) =>
         pipe(
           tap((params) => {
-            if (!dep.depId) {
-              assert(dep.depId);
-            }
+            assert(dep.depId);
           }),
           () => specs,
           filter(

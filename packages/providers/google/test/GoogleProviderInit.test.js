@@ -8,16 +8,16 @@ const promptsInject = ["grucloud-test", "us-central1", "us-central1-a"];
 
 describe("GoogleProviderInit", function () {
   let provider;
-  before(async function () {
+  before(function () {
     provider = createProviderMaker({})(GoogleProvider, {
       config: () => ({ projectId: "grucloud-test" }),
       createResources: () => {},
     });
 
-    await provider.start();
+    return provider.start();
   });
 
-  it("init and unit", async function () {
+  it("init and unit", function () {
     return pipe(
       () =>
         Cli({

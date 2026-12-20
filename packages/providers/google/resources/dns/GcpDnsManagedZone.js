@@ -3,6 +3,7 @@ import {
   all,
   assign,
   defaultsDeep,
+  eq,
   filter,
   find,
   flatten,
@@ -35,7 +36,7 @@ const logger = Logger({
 });
 import { tos } from "@grucloud/core/tos.js";
 
-export const compareDnsManagedZone = async ({ target, live }) =>
+export const compareDnsManagedZone = ({ target, live }) =>
   pipe(
     tap(() => {
       logger.debug(`compareDnsManagedZone ${tos({ target, live })}`);
@@ -137,11 +138,11 @@ export const GcpDnsManagedZone = ({ spec, config }) => {
       ),
       (error) => {
         logError(`list`, error);
-        throw axiosErrorToJSON(error);
+        return Promise.reject(axiosErrorToJSON(error));
       }
     )();
 
-  const getById = async ({ id }) =>
+  const getById = ({ id }) =>
     tryCatch(
       pipe(
         tap(() => {
@@ -150,8 +151,8 @@ export const GcpDnsManagedZone = ({ spec, config }) => {
         () =>
           retryCallOnError({
             name: `getById ${id}`,
-            fn: async () =>
-              await axios.request(`/${id}`, {
+            fn: () =>
+              axios.request(`/${id}`, {
                 method: "GET",
               }),
             config,
@@ -161,13 +162,16 @@ export const GcpDnsManagedZone = ({ spec, config }) => {
           logger.debug(`getById ${tos(result)}`);
         })
       ),
-      (error) => {
-        if (error.response?.status !== 404) {
+      switchCase(
+        eq(get("response.status"), 404),
+        () => {
+          logger.debug(`getById ${id} not found`);
+        },
+        (error) => {
           logError(`getById ${id}`, error);
-          throw axiosErrorToJSON(error);
+          return Promise.reject(axiosErrorToJSON(error));
         }
-        logger.debug(`getById ${id} not found`);
-      }
+      )
     )();
 
   const create = ({ name, payload }) =>
@@ -233,13 +237,13 @@ export const GcpDnsManagedZone = ({ spec, config }) => {
         ),
         (error) => {
           logError(`create`, error);
-          throw axiosErrorToJSON(error);
+          return Promise.reject(axiosErrorToJSON(error));
         }
       )
     )();
 
   // https://cloud.google.com/dns/docs/reference/v1beta2/changes/create
-  const update = async ({ name, payload, live, diff }) =>
+  const update = ({ name, payload, live, diff }) =>
     pipe(
       tap(() => {
         logger.info(`update ${name}, payload: ${tos(payload)}`);
@@ -270,7 +274,7 @@ export const GcpDnsManagedZone = ({ spec, config }) => {
           ),
           (error) => {
             logError(`update`, error);
-            throw axiosErrorToJSON(error);
+            return Promise.reject(axiosErrorToJSON(error));
           }
         ),
         () => diff.needUpdateRecordSet,
@@ -296,14 +300,14 @@ export const GcpDnsManagedZone = ({ spec, config }) => {
           ),
           (error) => {
             logError(`update`, error);
-            throw axiosErrorToJSON(error);
+            return Promise.reject(axiosErrorToJSON(error));
           }
         ),
         undefined
       )
     )();
 
-  const destroy = async ({ id, name }) =>
+  const destroy = ({ id, name }) =>
     tryCatch(
       pipe(
         tap(() => {
@@ -312,8 +316,8 @@ export const GcpDnsManagedZone = ({ spec, config }) => {
         () =>
           retryCallOnError({
             name: `destroy ${name}`,
-            fn: async () =>
-              await axios.request(`/${name}/rrsets`, {
+            fn: () =>
+              axios.request(`/${name}/rrsets`, {
                 method: "GET",
               }),
             config,
@@ -333,8 +337,8 @@ export const GcpDnsManagedZone = ({ spec, config }) => {
         (rrsets) =>
           retryCallOnError({
             name: `destroy change ${name}`,
-            fn: async () =>
-              await axios.request(`/${name}/changes`, {
+            fn: () =>
+              axios.request(`/${name}/changes`, {
                 method: "POST",
                 data: { deletions: rrsets },
               }),
@@ -346,8 +350,8 @@ export const GcpDnsManagedZone = ({ spec, config }) => {
         () =>
           retryCallOnError({
             name: `destroy ${name}`,
-            fn: async () =>
-              await axios.request(`/${name}`, {
+            fn: () =>
+              axios.request(`/${name}`, {
                 method: "DELETE",
               }),
             config,
@@ -359,7 +363,7 @@ export const GcpDnsManagedZone = ({ spec, config }) => {
       ),
       (error) => {
         logError(`delete ${name}`, error);
-        throw axiosErrorToJSON(error);
+        return Promise.reject(axiosErrorToJSON(error));
       }
     )();
 

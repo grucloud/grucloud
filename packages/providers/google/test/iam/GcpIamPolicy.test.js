@@ -19,7 +19,7 @@ describe.skip("GcpIamPolicy", function () {
     role: "roles/editor",
     members: ["serviceAccount:grucloud@grucloud-test.iam.gserviceaccount.com"],
   };
-  before(async function () {
+  before(function () {
     provider = GoogleProvider({
       config: () => ({
         projectId: "grucloud-test",
@@ -51,10 +51,10 @@ describe.skip("GcpIamPolicy", function () {
       }),
     });
 
-    await provider.start();
+    return provider.start();
   });
 
-  it.skip("plan", async function () {
+  it.skip("plan", function () {
     const plan = provider.planQuery();
     assert.equal(plan.resultDestroy.length, 0);
     assert.equal(plan.resultCreate.length, 2);
@@ -67,15 +67,15 @@ describe.skip("GcpIamPolicy", function () {
     assert(planUpdate.live);
     assert(planUpdate.live.etag);
   });
-  it("iamPolicy apply and destroy", async function () {
-    await testPlanDeploy({ provider, types });
-
-    const live = await iamPolicy.getLive();
-
-    assert(
-      find((binding) => isDeepEqual(binding)(bindingEditor))(live.bindings)
-    );
-
-    await testPlanDestroy({ provider, types });
-  });
+  it("iamPolicy apply and destroy", () =>
+    pipe(
+      () => testPlanDeploy({ provider, types }),
+      () => iamPolicy.getLive(),
+      tap((live) => {
+        assert(
+          find((binding) => isDeepEqual(binding)(bindingEditor))(live.bindings)
+        );
+      }),
+      () => testPlanDestroy({ provider, types })
+    )());
 });

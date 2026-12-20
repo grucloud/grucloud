@@ -87,7 +87,7 @@ export const GcpIamPolicy = ({ spec, config }) => {
     ),
     (error) => {
       logError(`getList`, error);
-      throw axiosErrorToJSON(error);
+      return Promise.reject(axiosErrorToJSON(error));
     }
   );
 

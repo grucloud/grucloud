@@ -22,7 +22,7 @@ const displayAllHashes = ({ sharedSecret }) =>
   )();
 
 describe("GoogleHash", function () {
-  it.skip("hash", async function () {
+  it.skip("hash", function () {
     pipe(
       () => ({ sharedSecret: sharedSecret1 }),
       displayAllHashes,

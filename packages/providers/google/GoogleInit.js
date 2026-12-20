@@ -1,7 +1,7 @@
 import assert from "node:assert";
 import path from "node:path";
 
-import { all, isEmpty, pipe, switchCase, tap, tryCatch } from "riocuru";
+import { all, isEmpty, pipe, switchCase, tap, tryCatch, when } from "riocuru";
 
 import { convertError } from "@grucloud/core/Common.js";
 import * as YAML from "@grucloud/core/cli/json2yaml.js";
@@ -159,9 +159,7 @@ export const init = ({
         tap((error) => {
           console.error(YAML.stringify(error));
         }),
-        (error) => {
-          throw error;
-        }
+        (error) => Promise.reject(error)
       )
     ),
     () => {
@@ -169,56 +167,76 @@ export const init = ({
     }
   )();
 
-export const unInit = async ({
+export const unInit = ({
   gcloudConfig,
   projectId,
   projectName,
   applicationCredentialsFile,
   serviceAccountName,
   options = {},
-}) => {
-  if (!gcloudConfig.config) {
-    console.error(`gcloud is not installed, setup aborted`);
-    return;
-  }
-  console.log(`De-initializing project ${projectId}`);
-  const accessToken = getDefaultAccessToken();
-  if (!accessToken) {
-    logger.debug(
-      `cannot get default access token, run 'gcloud auth login' and try again`
-    );
-    return;
-  }
-
-  await iamPolicyRemove({
-    accessToken,
-    projectId,
-    serviceAccountName,
-  });
-
-  if (options.serviceAccountDelete) {
-    await serviceAccountKeyDelete({
-      projectId,
-      projectName,
-      accessToken,
-      serviceAccountName,
-      applicationCredentialsFile,
-    });
-
-    await serviceAccountDelete({
-      projectId,
-      accessToken,
-      serviceAccountName,
-    });
-  }
-  //await billingDisable({ projectId, accessToken });
-  //await removeProject({ projectName, projectId, accessToken });
-  if (options.servicesDelete) {
-    await serviceDisable({
-      projectId,
-      accessToken,
-      servicesApiMap: servicesApiMapMain,
-    });
-  }
-  console.log(`Project is now un-initialized`);
-};
+}) =>
+  pipe(
+    () => gcloudConfig.config,
+    switchCase(
+      Boolean,
+      pipe(
+        tap(() => {
+          console.log(`De-initializing project ${projectId}`);
+        }),
+        () => getDefaultAccessToken(),
+        switchCase(
+          Boolean,
+          (accessToken) =>
+            pipe(
+              () =>
+                iamPolicyRemove({
+                  accessToken,
+                  projectId,
+                  serviceAccountName,
+                }),
+              when(
+                () => options.serviceAccountDelete,
+                pipe(
+                  () =>
+                    serviceAccountKeyDelete({
+                      projectId,
+                      projectName,
+                      accessToken,
+                      serviceAccountName,
+                      applicationCredentialsFile,
+                    }),
+                  () =>
+                    serviceAccountDelete({
+                      projectId,
+                      accessToken,
+                      serviceAccountName,
+                    })
+                )
+              ),
+              //() => billingDisable({ projectId, accessToken }),
+              //() => removeProject({ projectName, projectId, accessToken }),
+              when(
+                () => options.servicesDelete,
+                () =>
+                  serviceDisable({
+                    projectId,
+                    accessToken,
+                    servicesApiMap: servicesApiMapMain,
+                  })
+              ),
+              () => {
+                console.log(`Project is now un-initialized`);
+              }
+            )(),
+          () => {
+            logger.debug(
+              `cannot get default access token, run 'gcloud auth login' and try again`
+            );
+          }
+        )
+      ),
+      () => {
+        console.error(`gcloud is not installed, setup aborted`);
+      }
+    )
+  )();

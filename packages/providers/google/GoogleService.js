@@ -34,7 +34,7 @@ const createAxiosService = ({ accessToken, projectId }) =>
     }),
   });
 
-export const serviceEnable = async ({
+export const serviceEnable = ({
   accessToken,
   projectId,
   region,
@@ -112,7 +112,7 @@ export const serviceEnable = async ({
   )();
 };
 
-export const serviceDisable = async ({
+export const serviceDisable = ({
   accessToken,
   projectId,
   servicesApiMap,

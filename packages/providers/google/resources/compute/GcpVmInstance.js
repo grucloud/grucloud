@@ -156,16 +156,20 @@ export const GoogleVmInstance = ({ spec, config: configProvider }) => {
       ...otherProperties
     } = properties;
 
-    const buildServiceAccount = ({ serviceAccount }) => {
-      if (serviceAccount) {
-        return [
-          {
-            email: getField(serviceAccount, "email"),
-            scopes: ["https://www.googleapis.com/auth/cloud-platform"],
-          },
-        ];
-      }
-    };
+    const buildServiceAccount = ({ serviceAccount }) =>
+      pipe(
+        serviceAccount,
+        switchCase(
+          Boolean,
+          (serviceAccount) => [
+            {
+              email: getField(serviceAccount, "email"),
+              scopes: ["https://www.googleapis.com/auth/cloud-platform"],
+            },
+          ],
+          undefined
+        )
+      );
 
     const buildSubNetwork = switchCase(
       isEmpty,
@@ -301,9 +305,9 @@ export const GoogleVmInstance = ({ spec, config: configProvider }) => {
         )
       ),
       filter(get("error")),
-      tap.if(not(isEmpty), (errors) => {
-        throw Error(`cannot attach volume: ${tos(errors)}`);
-      })
+      tap.if(not(isEmpty), (errors) =>
+        Promise.reject(Error(`cannot attach volume: ${tos(errors)}`))
+      )
     )();
 
   const create = ({ name, payload, dependencies }) =>
@@ -319,7 +323,7 @@ export const GoogleVmInstance = ({ spec, config: configProvider }) => {
         })
       ),
       (error) => {
-        throw axiosErrorToJSON(error);
+        return Promise.reject(axiosErrorToJSON(error));
       }
     )();
 
@@ -368,7 +372,7 @@ export const GoogleVmInstance = ({ spec, config: configProvider }) => {
         )
       ),
       (error) => {
-        throw axiosErrorToJSON(error);
+        return Promise.reject(axiosErrorToJSON(error));
       }
     )();
 

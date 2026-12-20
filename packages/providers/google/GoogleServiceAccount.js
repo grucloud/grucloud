@@ -1,7 +1,7 @@
 import assert from "node:assert";
 import fs from "node:fs/promises";
 
-import { find, get, pipe, switchCase, tap } from "riocuru";
+import { eq, find, get, pipe, switchCase, tap, tryCatch } from "riocuru";
 import Logger from "@grucloud/core/logger.js";
 const logger = Logger({
   prefix: "GoogleServiceAccount",
@@ -18,7 +18,7 @@ const createAxiosServiceAccount = ({ accessToken, projectId }) =>
     }),
   });
 
-export const serviceAccountCreate = async ({
+export const serviceAccountCreate = ({
   accessToken,
   projectId,
   serviceAccountName,
@@ -65,7 +65,7 @@ export const serviceAccountCreate = async ({
   )();
 };
 
-export const serviceAccountDelete = async ({
+export const serviceAccountDelete = ({
   accessToken,
   projectId,
   serviceAccountName,
@@ -94,12 +94,14 @@ export const serviceAccountDelete = async ({
         tap((account) => {
           logger.debug(`deleting service account ${serviceAccountName}`);
         }),
-        (account) =>
-          axios.delete(`/${account.uniqueId}`).catch((error) => {
-            if (error.response?.status !== 404) {
-              throw error;
-            }
-          }),
+        tryCatch(
+          (account) => axios.delete(`/${account.uniqueId}`),
+          switchCase(
+            eq(get("response.status"), 404),
+            () => undefined,
+            (error) => Promise.reject(error)
+          )
+        ),
         () => {
           console.log(`Service account ${serviceAccountEmail} deleted`);
         }
@@ -123,7 +125,7 @@ const createAxiosServiceAccountKey = ({
     }),
   });
 
-export const serviceAccountKeyCreate = async ({
+export const serviceAccountKeyCreate = ({
   accessToken,
   projectId,
   serviceAccountName,
@@ -174,7 +176,7 @@ export const serviceAccountKeyCreate = async ({
   )();
 };
 
-export const serviceAccountKeyDelete = async ({
+export const serviceAccountKeyDelete = ({
   accessToken,
   projectId,
   serviceAccountName,

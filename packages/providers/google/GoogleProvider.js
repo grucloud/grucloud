@@ -14,6 +14,7 @@ import {
   reduce,
   switchCase,
   tap,
+  unless,
   when,
 } from "riocuru";
 
@@ -139,18 +140,27 @@ export const GoogleProvider = ({
   let serviceAccountAccessToken;
   let _projectNumber;
 
-  const start = async () => {
-    if (!serviceAccountAccessToken) {
-      const credentials = await readCredentialsJson();
-      serviceAccountAccessToken = await authorize({
-        gcloudConfig,
-        projectId: projectId(),
-        projectName: projectName(),
-        credentials,
-      });
-    }
+  // Authorizes once: later starts reuse the token.
+  const authorizeOnce = unless(
+    () => serviceAccountAccessToken,
+    pipe(
+      () => readCredentialsJson(),
+      (credentials) =>
+        authorize({
+          gcloudConfig,
+          projectId: projectId(),
+          projectName: projectName(),
+          credentials,
+        }),
+      (accessToken) => {
+        serviceAccountAccessToken = accessToken;
+      }
+    )
+  );
 
-    return pipe(
+  const start = () =>
+    pipe(
+      authorizeOnce,
       tap((params) => {
         assert(projectId(), "projectId");
       }),
@@ -174,7 +184,6 @@ export const GoogleProvider = ({
         _projectNumber = projectNumber;
       })
     )();
-  };
 
   const core = CoreProvider({
     ...other,

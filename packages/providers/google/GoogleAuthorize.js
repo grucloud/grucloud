@@ -32,11 +32,15 @@ const GoogleAuthorizeServicePrincipal = ({
     }),
     JSON.stringify,
     (text) => new TextEncoder().encode(text),
-    async (encoded) =>
-      new GeneralSign(encoded)
-        .addSignature(await importPKCS8(private_key, alg))
-        .setProtectedHeader({ alg })
-        .sign(),
+    (encoded) =>
+      pipe(
+        () => importPKCS8(private_key, alg),
+        (key) =>
+          new GeneralSign(encoded)
+            .addSignature(key)
+            .setProtectedHeader({ alg })
+            .sign()
+      )(),
     tap((params) => {
       assert(params);
     }),

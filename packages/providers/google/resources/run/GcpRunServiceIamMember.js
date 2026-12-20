@@ -88,12 +88,7 @@ export const GcpRunServiceIamMember = ({ spec, config }) => {
       tap(() => {
         assert(service);
       }),
-      tryCatch(
-        () => axios.get(`/${service}:getIamPolicy`),
-        (error) => {
-          throw error;
-        }
-      ),
+      () => axios.get(`/${service}:getIamPolicy`),
       get("data")
     )();
 

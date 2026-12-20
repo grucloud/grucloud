@@ -8,20 +8,15 @@ import { SubnetworkSchema } from "./fixture/fixture.js";
 describe("GcpBuildOmitProperties", function () {
   it(
     "omit for subnetwork",
-    tryCatch(
-      pipe(
-        tap((params) => {
-          assert(true);
-        }),
-        () => SubnetworkSchema,
-        buildOmitPropertiesObject({}),
-        tap((params) => {
-          assert(true);
-        })
-      ),
-      (error) => {
-        throw error;
-      }
+    pipe(
+      tap((params) => {
+        assert(true);
+      }),
+      () => SubnetworkSchema,
+      buildOmitPropertiesObject({}),
+      tap((params) => {
+        assert(true);
+      })
     )
   );
 });

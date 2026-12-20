@@ -16,7 +16,7 @@ const createAxiosBilling = ({ accessToken, projectId }) =>
     }),
   });
 
-export const billingEnable = async ({ accessToken, projectId }) => {
+export const billingEnable = ({ accessToken, projectId }) => {
   const axiosBilling = createAxiosBilling({ accessToken });
   console.log(`Setup billing`);
 
@@ -48,9 +48,7 @@ export const billingEnable = async ({ accessToken, projectId }) => {
         filter(({ open }) => open),
         switchCase(
           isEmpty,
-          () => {
-            throw "no active billing account";
-          },
+          () => Promise.reject("no active billing account"),
           pipe(
             first,
             tap((billingAccount) => {
@@ -72,7 +70,7 @@ export const billingEnable = async ({ accessToken, projectId }) => {
   )();
 };
 
-export const billingDisable = async ({ accessToken, projectId }) => {
+export const billingDisable = ({ accessToken, projectId }) => {
   const axiosBilling = createAxiosBilling({ accessToken });
   console.log(`Disable billing`);
 

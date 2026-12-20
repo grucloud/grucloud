@@ -114,13 +114,13 @@ export const GcpIamBinding = ({ spec, config }) => {
     ),
     (error) => {
       logError(`getIamPolicy`, error);
-      throw axiosErrorToJSON(error);
+      return Promise.reject(axiosErrorToJSON(error));
     }
   );
 
   const getList = tryCatch(pipe(getIamPolicy, get("bindings")), (error) => {
     logError(`getList`, error);
-    throw axiosErrorToJSON(error);
+    return Promise.reject(axiosErrorToJSON(error));
   });
 
   const getByName = ({ name }) =>

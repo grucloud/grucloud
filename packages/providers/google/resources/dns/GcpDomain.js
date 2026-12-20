@@ -1,5 +1,15 @@
 import assert from "node:assert";
-import { defaultsDeep, flatten, get, map, pipe, tap, tryCatch } from "riocuru";
+import {
+  defaultsDeep,
+  eq,
+  flatten,
+  get,
+  map,
+  pipe,
+  switchCase,
+  tap,
+  tryCatch,
+} from "riocuru";
 import { GCP_DOMAIN_BASE_URL } from "./GcpDnsCommon.js";
 import { createAxiosMakerGoogle } from "../../GoogleCommon.js";
 
@@ -15,7 +25,7 @@ import Logger from "@grucloud/core/logger.js";
 const logger = Logger({ prefix: "GcpDomain" });
 import { tos } from "@grucloud/core/tos.js";
 
-export const compareDomain = async ({ target, live }) =>
+export const compareDomain = ({ target, live }) =>
   pipe(
     tap(() => {
       logger.debug(`compareDomain ${tos({ target, live })}`);
@@ -63,7 +73,7 @@ export const GcpDomain = ({ spec, config }) => {
       ),
       (error) => {
         logError(`list`, error);
-        throw axiosErrorToJSON(error);
+        return Promise.reject(axiosErrorToJSON(error));
       }
     )();
 
@@ -84,13 +94,16 @@ export const GcpDomain = ({ spec, config }) => {
           logger.debug(`getById ${tos(result)}`);
         })
       ),
-      (error) => {
-        if (error.response?.status !== 404) {
+      switchCase(
+        eq(get("response.status"), 404),
+        () => {
+          logger.debug(`getById ${id} not found`);
+        },
+        (error) => {
           logError(`getById ${id}`, error);
-          throw axiosErrorToJSON(error);
+          return Promise.reject(axiosErrorToJSON(error));
         }
-        logger.debug(`getById ${id} not found`);
-      }
+      )
     )();
 
   const getByName = getByNameCore({ getList, findName });
