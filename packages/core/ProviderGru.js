@@ -293,12 +293,12 @@ export const ProviderGru = ({
         tap.if(
           pipe(() => ["DONE", "ERROR"], includes(nextState)),
           pipe(
-            () => getProvider({ providerName: key }),
-            (provider) =>
-              provider.spinnersStopProvider({
-                onStateChange,
-                error: result?.error ?? error,
-              })
+            all({
+              provider: () => getProvider({ providerName: key }),
+              stopError: () => result?.error ?? error,
+            }),
+            ({ provider, stopError }) =>
+              provider.spinnersStopProvider({ onStateChange, error: stopError })
           )
         )
       )();

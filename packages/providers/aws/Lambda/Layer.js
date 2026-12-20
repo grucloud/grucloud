@@ -131,12 +131,12 @@ export const LambdaLayer = () => ({
         ),
         tap(
           pipe(
-            () => new AdmZip(Buffer.from(live.Content.Data, "base64")),
-            (zip) =>
-              zip.extractAllTo(
+            all({
+              zip: () => new AdmZip(Buffer.from(live.Content.Data, "base64")),
+              targetPath: () =>
                 path.resolve(programOptions.workingDirectory, resource.name),
-                true
-              )
+            }),
+            ({ zip, targetPath }) => zip.extractAllTo(targetPath, true)
           )
         )
       )(),

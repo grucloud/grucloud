@@ -201,12 +201,13 @@ export const displayPlanSummary = pipe(
           style: { head: [], border: [] },
         }),
       tap((table) =>
-        table.push([
-          {
-            colSpan: 2,
-            content: colors.yellow(`Plan summary for provider ${providerName}`),
-          },
-        ])
+        pipe(
+          providerName,
+          prepend("Plan summary for provider "),
+          colors.yellow,
+          (content) => [{ colSpan: 2, content }],
+          (row) => table.push(row)
+        )
       ),
       tap((table) =>
         displayResourcePerType({
@@ -251,12 +252,12 @@ export const displayPlanDestroySummary = forEach(
       tap.if(
         () => error,
         (table) =>
-          table.push([
-            {
-              colSpan: 2,
-              content: colors.red(error),
-            },
-          ])
+          pipe(
+            error,
+            colors.red,
+            (content) => [{ colSpan: 2, content }],
+            (row) => table.push(row)
+          )
       ),
       tap.if(
         not(() => isEmpty(plans)),

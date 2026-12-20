@@ -5,6 +5,7 @@ import {
   defaultsDeep,
   find,
   get,
+  identity,
   pick,
   pipe,
   prepend,
@@ -244,8 +245,11 @@ export const ServiceCatalogProvisioningArtifact = () => ({
             "Parameters.Info.LoadTemplateFromURL",
             pipe(
               () => getField(s3Template, "signedUrl"),
-              (url) =>
-                pipe(() => url, callProp("replace", new URL(url).search, ""))()
+              all({
+                url: identity,
+                search: pipe((url) => new URL(url), get("search")),
+              }),
+              ({ url, search }) => url.replace(search, "")
             )
           )
         )

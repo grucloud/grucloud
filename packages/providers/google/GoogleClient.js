@@ -68,7 +68,7 @@ const substitutePathId = ({ id }) =>
       assert(id);
       assert(path);
     }),
-    callProp("replace", new RegExp(`({.*})`), id)
+    callProp("replace", /({.*})/, id)
   );
 
 const getMethodPath = pipe(

@@ -1116,15 +1116,16 @@ function CoreProvider({
         ),
         executor: ({ results }) =>
           pipe(
-            () => spec,
-            getClient,
-            (client) =>
-              client.getLives({
+            all({
+              client: () => getClient(spec),
+              request: () => ({
                 lives: getLives(),
                 deep: true,
                 options,
                 resources: getResourcesByType(spec),
               }),
+            }),
+            ({ client, request }) => client.getLives(request),
             //TODO add client.toString()
             ({ error, resources }) => ({
               ...pipe(error, when(identity, objOf("error"))),

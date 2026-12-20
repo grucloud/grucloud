@@ -1,11 +1,13 @@
 import assert from "node:assert";
 import {
+  all,
   assign,
   callProp,
   defaultsDeep,
   find,
   first,
   get,
+  identity,
   omit,
   pick,
   pipe,
@@ -206,8 +208,11 @@ export const ServiceCatalogProduct = () => ({
             "ProvisioningArtifactParameters.Info.LoadTemplateFromURL",
             pipe(
               () => getField(s3Template, "signedUrl"),
-              (url) =>
-                pipe(() => url, callProp("replace", new URL(url).search, ""))()
+              all({
+                url: identity,
+                search: pipe((url) => new URL(url), get("search")),
+              }),
+              ({ url, search }) => url.replace(search, "")
             )
           )
         )

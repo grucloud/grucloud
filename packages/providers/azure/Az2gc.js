@@ -50,10 +50,14 @@ const downloadBlobs = ({ lives, commandOptions, programOptions }) =>
               )
             ),
             get("live"),
-            createContainerClient({
-              containerName: getContainerName(name),
+            all({
+              containerClient: createContainerClient({
+                containerName: getContainerName(name),
+              }),
+              blobName: () => getBlobName(name),
             }),
-            callProp("getBlobClient", getBlobName(name)),
+            ({ containerClient, blobName }) =>
+              containerClient.getBlobClient(blobName),
             callProp("download", 0, undefined),
             (handle) =>
               readStreamToLocalFileWithLogs({

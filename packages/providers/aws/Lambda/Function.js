@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  all,
   and,
   append,
   assign,
@@ -449,12 +450,12 @@ export const LambdaFunction = () => ({
           when(
             get("Code.Data"),
             pipe(
-              () => new AdmZip(Buffer.from(live.Code.Data, "base64")),
-              (zip) =>
-                zip.extractAllTo(
+              all({
+                zip: () => new AdmZip(Buffer.from(live.Code.Data, "base64")),
+                targetPath: () =>
                   path.resolve(programOptions.workingDirectory, resource.name),
-                  true
-                )
+              }),
+              ({ zip, targetPath }) => zip.extractAllTo(targetPath, true)
             )
           )
         )

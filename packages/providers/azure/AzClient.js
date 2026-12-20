@@ -400,8 +400,11 @@ export const AzClient = ({
             tap((path) => {
               assert(path, `no getAll or get`);
             }),
-            callProp("split", "/"),
-            callProp("slice", size(id.split("/"))),
+            all({
+              segments: callProp("split", "/"),
+              start: pipe(() => id, callProp("split", "/"), size),
+            }),
+            ({ segments, start }) => segments.slice(start),
             callProp("join", "/"),
             prepend(`${id}/`)
           )()

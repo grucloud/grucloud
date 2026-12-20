@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  all,
   assign,
   callProp,
   defaultsDeep,
@@ -209,12 +210,12 @@ export const SyntheticsCanary = () => ({
       }),
       tap(({ Code, Name }) =>
         pipe(
-          () => new AdmZip(Buffer.from(Code.Data, "base64")),
-          (zip) =>
-            zip.extractAllTo(
+          all({
+            zip: () => new AdmZip(Buffer.from(Code.Data, "base64")),
+            targetPath: () =>
               path.resolve(programOptions.workingDirectory, Name),
-              true
-            )
+          }),
+          ({ zip, targetPath }) => zip.extractAllTo(targetPath, true)
         )()
       )
     ),

@@ -273,12 +273,22 @@ export const replaceRegion = ({ providerConfig }) =>
     )
   );
 
+// Replaces every occurrence of the account id, read at each call, with its config expression.
+const replaceAccountId = ({ providerConfig }) =>
+  pipe(
+    all({ value: identity, accountId: () => providerConfig.accountId() }),
+    ({ value, accountId }) =>
+      value.replaceAll(accountId, "${config.accountId()}")
+  );
+
 export const replaceOwner = ({ providerConfig }) =>
   pipe(
     tap((params) => {
       assert(providerConfig.accountId());
     }),
-    callProp("replace", providerConfig.accountId(), "${config.accountId()}"),
+    all({ resource: identity, accountId: () => providerConfig.accountId() }),
+    ({ resource, accountId }) =>
+      resource.replace(accountId, "${config.accountId()}"),
     (resource) => () => "`" + resource + "`"
   );
 
@@ -1108,16 +1118,8 @@ const replaceArnWithAccountAndRegion =
         // Default - replace region and account
         pipe(
           () => Id,
-          callProp(
-            "replace",
-            new RegExp(providerConfig.accountId(), "g"),
-            "${config.accountId()}"
-          ),
-          callProp(
-            "replace",
-            new RegExp(providerConfig.region, "g"),
-            "${config.region}"
-          ),
+          replaceAccountId({ providerConfig }),
+          callProp("replaceAll", providerConfig.region, "${config.region}"),
           when(not(eq(identity, Id)), (resource) => () => "`" + resource + "`")
         )
       )
@@ -1130,16 +1132,8 @@ const replaceAccountAndRegion =
   (prop = "") =>
     pipe(
       () => prop,
-      callProp(
-        "replace",
-        new RegExp(providerConfig.accountId(), "g"),
-        "${config.accountId()}"
-      ),
-      callProp(
-        "replace",
-        new RegExp(providerConfig.region, "g"),
-        "${config.region}"
-      ),
+      replaceAccountId({ providerConfig }),
+      callProp("replaceAll", providerConfig.region, "${config.region}"),
       unless(eq(identity, prop), (resource) => () => "`" + resource + "`")
     )();
 

@@ -222,9 +222,12 @@ export const fnSpecs = ({ config }) =>
             update: upsertBlob({ config }),
             destroy: ({ name, lives }) =>
               pipe(
-                getContainerClient({ name, config, lives }),
-
-                callProp("deleteBlob", getBlobName(name))
+                all({
+                  containerClient: getContainerClient({ name, config, lives }),
+                  blobName: () => getBlobName(name),
+                }),
+                ({ containerClient, blobName }) =>
+                  containerClient.deleteBlob(blobName)
               )(),
             getByName: ({ lives, name }) =>
               pipe(
@@ -247,10 +250,14 @@ export const fnSpecs = ({ config }) =>
                   pipe(
                     () => storageAccount,
                     get("live"),
-                    createContainerClient({
-                      containerName: getContainerName(name),
+                    all({
+                      containerClient: createContainerClient({
+                        containerName: getContainerName(name),
+                      }),
+                      blobName: () => getBlobName(name),
                     }),
-                    callProp("getBlobClient", getBlobName(name)),
+                    ({ containerClient, blobName }) =>
+                      containerClient.getBlobClient(blobName),
                     callProp("getProperties"),
                     (properties) => ({
                       id: `${storageAccount.id}/${getContainerName(

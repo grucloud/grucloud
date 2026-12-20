@@ -200,7 +200,7 @@ const buildDependenciesFromBody =
             pipe(eq(get("type"), "boolean")),
             pipe(() => []),
             // Find MyPropId
-            pipe(() => key, callProp("match", new RegExp("Id$", "gi"))),
+            pipe(() => key, callProp("match", /Id$/gi)),
             pipe(
               all({
                 pathId: pipe(() => [...parentPath, key], callProp("join", ".")),

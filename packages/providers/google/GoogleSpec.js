@@ -59,7 +59,7 @@ const buildDefaultSpec = all({
   pathLiveFromParent:
     () =>
     ({ live, id }) =>
-      callProp("replace", new RegExp(`({.*})`), id),
+      callProp("replace", /({.*})/, id),
   findName:
     ({ methods, dependencies }) =>
     () =>

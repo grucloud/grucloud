@@ -183,7 +183,7 @@ const dependenciesFromName = ({ specs, list }) =>
     }),
     callProp("replace", "{", ""),
     callProp("replace", "}", ""),
-    callProp("replace", new RegExp("Id$"), ""),
+    callProp("replace", /Id$/, ""),
     pluralize.singular,
     (resourceName) =>
       pipe(

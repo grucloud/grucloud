@@ -36,7 +36,7 @@ const getFilesWalk = ({ dir, dirResolved, includePattern }) =>
       )()
     ),
     callProp("flat"),
-    map((file) => file.replace(`${dirResolved}/`, ""))
+    map(callProp("replace", `${dirResolved}/`, ""))
   )();
 
 export const getFiles = ({ dir, includePattern = /(?:)/ }) =>

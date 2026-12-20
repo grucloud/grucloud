@@ -105,7 +105,8 @@ export const createLives = () => {
         () => ({ group, type }),
         toGroupType,
         getMapByIdByGroupType,
-        (mapById) => mapById.get(id.toLowerCase())
+        (mapById) =>
+          pipe(id, callProp("toLowerCase"), (key) => mapById.get(key))
       )();
 
   const getByName =
@@ -160,7 +161,11 @@ export const createLives = () => {
         //     })}`
         //   );
         // }),
-        tap((mapById) => mapById.set(resource.id.toLowerCase(), resource)),
+        tap((mapById) =>
+          pipe(resource, get("id"), callProp("toLowerCase"), (key) =>
+            mapById.set(key, resource)
+          )
+        ),
         tap((mapById) => {
           mapPerType.set(groupType, mapById);
         })

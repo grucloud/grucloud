@@ -225,18 +225,18 @@ export const AzureProvider = ({
 
   const isGroupTypeIncluded = ({ group, type }) =>
     pipe(
-      tap((livesTypes) => {
-        assert(group);
-        assert(type);
-        assert(livesTypes);
-      }),
-      some(
-        callProp(
-          "match",
-          new RegExp(`^Microsoft.${group}/${pluralize.plural(type)}$`, "ig")
+      () => pluralize.plural(type),
+      (types) => new RegExp(`^Microsoft.${group}/${types}$`, "ig"),
+      (groupTypeRegExp) =>
+        pipe(
+          tap((livesTypes) => {
+            assert(group);
+            assert(type);
+            assert(livesTypes);
+          }),
+          some(callProp("match", groupTypeRegExp))
         )
-      )
-    );
+    )();
 
   const filterClient = pipe(
     switchCase(
