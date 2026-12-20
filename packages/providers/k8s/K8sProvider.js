@@ -1047,7 +1047,13 @@ export const K8sProvider = ({
   configs = [],
   ...other
 }) => {
-  config && assert(isFunction(config), "config must be a function");
+  assert(
+    or(
+      not(() => config),
+      () => isFunction(config)
+    )(),
+    "config must be a function"
+  );
 
   //TODO use common mergedConfig
   const mergeConfig = ({ config, configs }) =>
