@@ -56,16 +56,14 @@ const info = ({
   projectName,
   applicationCredentialsFile,
   serviceAccountName,
-}) => {
-  return {
-    projectId,
-    projectName,
-    applicationCredentialsFile,
-    serviceAccountName,
-    hasGCloud: !!gcloudConfig,
-    config: pipe(config, omit(["projectName", "projectId", "accessToken"])),
-  };
-};
+}) => ({
+  projectId,
+  projectName,
+  applicationCredentialsFile,
+  serviceAccountName,
+  hasGCloud: !!gcloudConfig,
+  config: pipe(config, omit(["projectName", "projectId", "accessToken"])),
+});
 
 export const GoogleProvider = ({
   name = "google",

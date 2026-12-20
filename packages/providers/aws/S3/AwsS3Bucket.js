@@ -443,10 +443,7 @@ export const AwsS3Bucket = ({ spec, config }) => {
             })
         ),
         undefined
-      ),
-      tap((s3Bucket) => {
-        //logger.debug(`getByName ${name}: ${tos(s3Bucket)}`);
-      })
+      )
     )();
 
   const isUpById = ({ Bucket }) =>

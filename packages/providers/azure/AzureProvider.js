@@ -78,9 +78,6 @@ const getListHof = ({ getList, spec }) =>
   tryCatch(
     (liveParam) =>
       pipe(
-        tap((param) => {
-          //logger.debug(`getList ${spec.groupType}`);
-        }),
         () => liveParam,
         getList,
         tap((items) => {
@@ -88,10 +85,7 @@ const getListHof = ({ getList, spec }) =>
         }),
         filter(filterByResourceGroup({ commandOptions: liveParam.options })),
         filterOut(isEmpty),
-        (items) => ({ items, total: size(items) }),
-        tap(({ total, items }) => {
-          //logger.debug(`getList ${spec.groupType} total: ${total}`);
-        })
+        (items) => ({ items, total: size(items) })
       )(),
     (error) =>
       pipe(
@@ -209,9 +203,7 @@ export const AzureProvider = ({
           require,
           (fnConfig) => fnConfig()
         ),
-        (error) => {
-          return undefined;
-        }
+        (error) => undefined
       )
     )();
 

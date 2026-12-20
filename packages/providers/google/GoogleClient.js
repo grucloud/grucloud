@@ -77,9 +77,7 @@ const getMethodPath = pipe(
     get("flatPath"),
     get("path"),
     get("path"),
-    (method) => {
-      //assert(false, `no path or flatPath in ${JSON.stringify(method)}`);
-    }
+    (method) => undefined
   )
 );
 

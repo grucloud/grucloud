@@ -385,14 +385,6 @@ const proxyHandler = ({ endpointName, endpoint }) => ({
         config: { retryDelay: 30e3 },
         shouldRetryOnException: ({ error, name }) =>
           pipe(
-            tap(() => {
-              // logger.info(
-              //   `shouldRetryOnException: ${name}, error: ${util.inspect(error)}`
-              // );
-              // logger.info(
-              //   `shouldRetryOnException: name: ${error.name}, code: ${error.code}, message: ${error.message}`
-              // );
-            }),
             or(
               pipe(
                 //TODO common with Retry.js
@@ -559,9 +551,7 @@ const hasKeyInTags =
       }),
       () => live,
       get("Tags", []),
-      tap((Tags) => {
-        //assert(Tags, `not Tags in ${tos(live)}`);
-      }),
+
       some((tag) => new RegExp(`^${key}*`, "i").test(tag.Key))
     )();
 
@@ -592,10 +582,7 @@ const findEksCluster =
         group: "EKS",
         providerName: config.providerName,
       }),
-      find(eq(get("name"), findValueInTags({ key })(live))),
-      tap((cluster) => {
-        //logger.debug(`findEksCluster ${!!cluster}`);
-      })
+      find(eq(get("name"), findValueInTags({ key })(live)))
     )();
 
 export { findEksCluster };
@@ -611,10 +598,7 @@ const findNamespaceEksCluster =
       () => live,
       findEksCluster({ config, lives, key }),
 
-      unless(isEmpty, () => findNamespaceInTagsObject({ config })(live)),
-      tap((namespace) => {
-        //  logger.debug(`findNamespace`, namespace);
-      })
+      unless(isEmpty, () => findNamespaceInTagsObject({ config })(live))
     )();
 
 export const findNamespaceInTagsOrEksCluster =
@@ -655,16 +639,7 @@ export const isOurMinionObject = ({ tags, config }) => {
       eq(get(projectNameKey), projectName),
       eq(get(stageTagKey), stage),
       eq(get(createdByProviderKey), providerName)
-    ),
-    tap((minion) => {
-      // logger.debug(
-      //   `isOurMinionObject ${minion}, ${JSON.stringify({
-      //     stage,
-      //     projectName,
-      //     tags,
-      //   })}`
-      // );
-    })
+    )
   )();
 };
 
@@ -804,15 +779,7 @@ const isOurMinionFactory =
       and(
         find(and(eq(get(key), projectNameKey), eq(get(value), projectName))),
         find(and(eq(get(key), stageTagKey), eq(get(value), stage)))
-      ),
-      tap((minion) => {
-        // logger.debug(
-        //   `isOurMinion ${minion}, ${JSON.stringify({
-        //     stage,
-        //     projectName,
-        //   })}`
-        // );
-      })
+      )
     )();
   };
 
@@ -938,10 +905,7 @@ export const getByIdCore = ({ fieldIds, getList }) =>
       }),
       ({ id }) => getList({ params: { [fieldIds]: [id] } }),
       //get("items"),
-      first,
-      tap((item) => {
-        //logger.debug(`getById  ${fieldIds} result: ${tos(item)}`);
-      })
+      first
     ),
     (error) => {
       logger.debug(`getById  ${fieldIds} no result: ${error.message}`);
@@ -1162,9 +1126,6 @@ const replaceAccountAndRegion =
   ({ providerConfig }) =>
   (prop = "") =>
     pipe(
-      tap((params) => {
-        //assert(prop);
-      }),
       () => prop,
       callProp(
         "replace",

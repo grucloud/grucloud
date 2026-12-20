@@ -325,9 +325,7 @@ export const GoogleVmInstance = ({ spec, config: configProvider }) => {
           logger.debug(`created vm ${name}, id: ${id}`);
         })
       ),
-      (error) => {
-        return Promise.reject(axiosErrorToJSON(error));
-      }
+      (error) => Promise.reject(axiosErrorToJSON(error))
     )();
 
   const update = ({ name, payload, dependencies, diff, live, id }) =>
@@ -374,9 +372,7 @@ export const GoogleVmInstance = ({ spec, config: configProvider }) => {
           // },
         )
       ),
-      (error) => {
-        return Promise.reject(axiosErrorToJSON(error));
-      }
+      (error) => Promise.reject(axiosErrorToJSON(error))
     )();
 
   return { ...client, update, create };

@@ -153,9 +153,7 @@ const AwsClient =
               () => live,
               pickId,
               defaultsDeep(extraParams),
-              tap((params) => {
-                //logger.info(`getById ${type}`);
-              }),
+
               (params) =>
                 endpoint(getEndpointConfig(getContext()))[method](params),
 
@@ -204,13 +202,7 @@ const AwsClient =
                 }
               )
             )
-          ),
-          tap((result) => {
-            // logger.debug(
-            //   `getById ${type} result: ${JSON.stringify(result, null, 4)}`
-            // );
-            //logger.debug(`getById ${groupType} has ${!!result}`);
-          })
+          )
         )();
 
     const getList =
@@ -545,10 +537,7 @@ const AwsClient =
             () => diff,
             get("liveDiff.updated", {}),
             defaultsDeep(pipe(diff, get("liveDiff.added", {}))),
-            defaultsDeep(pickId(live)),
-            tap((result) => {
-              //logger.debug(`update filterParams: ${JSON.stringify(result)}`);
-            })
+            defaultsDeep(pickId(live))
           )(),
         getById,
         isInstanceUp = identity,
@@ -580,15 +569,7 @@ const AwsClient =
           () => filterParams({ pickId, extraParam, payload, diff, live }),
 
           defaultsDeep(extraParam),
-          tap((input) => {
-            // logger.debug(
-            //   `update ${type}, ${name}, params: ${JSON.stringify(
-            //     input,
-            //     null,
-            //     4
-            //   )}`
-            // );
-          }),
+
           tryCatch(
             pipe(
               (input) =>
@@ -596,14 +577,7 @@ const AwsClient =
                   name: `update ${type} ${name}`,
                   fn: pipe(
                     () => input,
-                    endpoint(getEndpointConfig(getContext()))[method],
-                    tap((results) => {
-                      // logger.debug(
-                      //   `updated ${type} ${name}, response: ${JSON.stringify(
-                      //     results
-                      //   )}`
-                      // );
-                    })
+                    endpoint(getEndpointConfig(getContext()))[method]
                   ),
                   config,
                   isExpectedException,

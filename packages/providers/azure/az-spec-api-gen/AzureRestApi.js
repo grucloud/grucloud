@@ -148,11 +148,7 @@ const findGetAllByOutputSchema =
           filter(
             get("get.responses.200.schema.properties.value.items.description")
           ),
-          tap((params) => {
-            // console.log("description:", size(schema.description));
-            // console.log(schema.description);
-            // console.log("descriptions:");
-          }),
+
           // tap(
           //   forEach(
           //     pipe([
@@ -360,14 +356,7 @@ const findResources = ({
                     ),
                     when(isEmpty, () =>
                       findGetAllByParentPath({ paths })(methods)
-                    ),
-                    tap.if(isEmpty, (params) => {
-                      // console.log(
-                      //   "no getAll for ",
-                      //   methods.get.operationId,
-                      //   methods.get.path
-                      // );
-                    })
+                    )
                   )(),
               })
             )(),
@@ -512,9 +501,7 @@ const findResourcesByParameterType = ({ path, group, resources, index }) =>
     () => path,
     callProp("split", "/"),
     (arr) => arr[index - 1], //TODO use slice or at ?
-    tap((paramType) => {
-      //assert(paramType, `not paramType in ${path}, index: ${index}`);
-    }),
+
     unless(
       isEmpty,
       pipe(pluralize.singular, (paramType) =>
@@ -588,9 +575,7 @@ const addDependencyFromPath = ({
 
     switchCase(
       eq(size, 0),
-      () => {
-        // assert(false, "should have size >= 1");
-      },
+      undefined,
       // eq(size, 1),
       // () => undefined,
       pipe(
@@ -658,16 +643,7 @@ const findDependenciesDepMatchesResource = ({ depName, group, type }) =>
         )
       )()
     ),
-    tap.if(gte(size, 2), (results) => {
-      //TODO
-      // console.log(
-      //   "findDependenciesDepMatchesResource Mutiple dependencies ",
-      //   depName,
-      //   group,
-      //   type,
-      //   results
-      // );
-    }),
+
     switchCase(eq(size, 1), first, undefined)
   );
 
@@ -681,16 +657,7 @@ const findDependenciesSameGroup = ({ depName, group, type }) =>
         )
       )()
     ),
-    tap.if(gte(size, 2), (results) => {
-      //TODO
-      // console.log(
-      //   "findDependenciesSameGroup Mutiple dependencies ",
-      //   depName,
-      //   group,
-      //   type,
-      //   results
-      // );
-    }),
+
     switchCase(eq(size, 1), first, undefined)
   );
 
@@ -699,10 +666,7 @@ const findDependenciesAllGroup = ({ depName }) =>
     filter((resource) =>
       pipe(() => depName.match(new RegExp(`^${resource.type}$`, "ig")))()
     ),
-    tap.if(gte(size, 2), (results) => {
-      //TODO
-      //console.log("findDependenciesAllGroup Mutiple dependencies ", results);
-    }),
+
     first
   );
 
@@ -1138,9 +1102,7 @@ const filterGetAll = ({ name, dependencies, methods }) =>
         () => methods,
         get("getAll.parameters"),
         when(isEmpty, () => pipe(methods, get("get.parameters"))),
-        tap.if(isEmpty, () => {
-          //assert(false, "no get or getAll parameter");
-        }),
+
         filter(
           and(
             eq(get("in"), "path"),
@@ -1153,13 +1115,7 @@ const filterGetAll = ({ name, dependencies, methods }) =>
       ),
     }),
     ({ dependenciesCountComputed, dependenciesCountInPath }) =>
-      dependenciesCountComputed >= dependenciesCountInPath,
-    tap.if(eq(identity, false), () => {
-      //TODO
-      // console.log(
-      //   `filterGetAll mismatch deps ${methods.get.operationId}, ${methods.get.path} `
-      // );
-    })
+      dependenciesCountComputed >= dependenciesCountInPath
   )();
 
 //const filterNoDependency = pipe([get("dependencies"), not(isEmpty)]);

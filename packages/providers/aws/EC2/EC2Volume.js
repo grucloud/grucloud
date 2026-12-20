@@ -62,9 +62,7 @@ const managedByOther = ({ lives, config }) =>
             type: "Instance",
             group: "EC2",
           }),
-          tap((instance) => {
-            //assert(instance, `cannot find ec2 instanceId: ${InstanceId}`);
-          }),
+
           eq(get("live.RootDeviceName"), Device)
         )()
       )
@@ -80,9 +78,7 @@ const findNameKubernetes = ({ lives, config }) =>
       managedByOther({ lives, config }),
       pipe(
         findValueInTags({ key: "kubernetes.io/created-for/pvc/name" }),
-        tap((pvcName) => {
-          //assert(pvcName);
-        }),
+
         unless(isEmpty, prepend("kubernetes-"))
       ),
       undefined

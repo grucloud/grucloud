@@ -104,9 +104,6 @@ const findGcpVpnTunnelByIp = ({ gatewayIpAddress }) =>
 
 const findEC2VpcConnection = ({ value }) =>
   pipe(
-    tap((params) => {
-      //assert(value);
-    }),
     find(
       and(
         eq(get("groupType"), "EC2::VpnConnection"),
@@ -1131,9 +1128,6 @@ export const fnSpecs = ({ config }) => {
             assign({
               value: ({ value }) =>
                 pipe(
-                  tap((params) => {
-                    // assert(isString(value));
-                  }),
                   () => lives,
                   findEC2VpcConnection({ value }),
                   switchCase(
@@ -1184,9 +1178,6 @@ export const fnSpecs = ({ config }) => {
               ({ lives, config }) =>
               ({ value }) =>
                 pipe(
-                  tap((params) => {
-                    //assert(value);
-                  }),
                   lives.getByType({
                     providerType: "aws",
                     type: "VpnConnection",

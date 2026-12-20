@@ -27,9 +27,6 @@ export const EC2Image = ({ spec, config }) => {
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeImages-property
   const getList = ({ resources = [] } = {}) =>
     pipe(
-      tap(() => {
-        //logger.info(`getList #image ${size(resources)}`);
-      }),
       () => resources,
       map(
         tryCatch(
@@ -47,26 +44,16 @@ export const EC2Image = ({ spec, config }) => {
               (error) => ({ error, resource: resource.toJSON() })
             )
         )
-      ),
-      tap((items) => {
-        //logger.info(`getList #image ${size(resources)}`);
-      })
+      )
     )();
 
   const getByName = ({ name, properties }) =>
     pipe(
-      tap(() => {
-        // logger.info(`getByName image ${name}`);
-      }),
       () => properties(),
-      tap((params) => {
-        //logger.info(`getByName image params ${JSON.stringify({ params })}`);
-      }),
+
       ec2().describeImages,
       get("Images"),
-      tap((items) => {
-        // logger.debug(`getByName #image: ${size(items)}`);
-      }),
+
       (items) =>
         items.sort((a, b) =>
           switchCase(
@@ -80,10 +67,7 @@ export const EC2Image = ({ spec, config }) => {
         isEmpty,
         identity,
         assign({ Tags: () => buildTags({ name, config }) })
-      ),
-      tap((image) => {
-        //logger.debug(`getByName image: ${tos(image)}`);
-      })
+      )
     )();
 
   const getById = getByIdCore({ fieldIds: "ImageIds", getList });

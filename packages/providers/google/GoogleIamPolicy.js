@@ -81,16 +81,14 @@ const bindingsRemove = ({ currentBindings, memberToRemove }) =>
     tap(() => {
       console.log(`Remove Bindings for member: ${memberToRemove}`);
     }),
-    map(({ role, members }) => {
-      return {
-        role,
-        members: pipe(
-          members,
-          filter((member) => member != memberToRemove),
-          filter((member) => !member.startsWith("deleted:"))
-        ),
-      };
-    }),
+    map(({ role, members }) => ({
+      role,
+      members: pipe(
+        members,
+        filter((member) => member != memberToRemove),
+        filter((member) => !member.startsWith("deleted:"))
+      ),
+    })),
     filter((binding) => !isEmpty(binding.members)),
     tap((xx) => {
       logger.debug("bindingsRemove");

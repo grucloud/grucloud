@@ -68,10 +68,7 @@ const cannotBeDeletedDefault =
         eq(get(config.managedByKey), config.managedByValue),
         false,
         true
-      ),
-      tap((result) => {
-        //logger.debug(`cannotBeDeletedDefault ${live.metadata.name}: ${result}`);
-      })
+      )
     )();
 
 const findDependenciesService = ({ live, lives, config }) =>
@@ -988,13 +985,7 @@ const readKubeConfig = ({
   kubeConfigFile = path.resolve(os.homedir(), ".kube/config"),
 }) =>
   tryCatch(
-    pipe(
-      () => fs.readFile(kubeConfigFile, "utf-8"),
-      yaml.load,
-      tap((kubeConfig) => {
-        //logger.info(tos(kubeConfig));
-      })
-    ),
+    pipe(() => fs.readFile(kubeConfigFile, "utf-8"), yaml.load),
     (error) => {
       logger.error(
         `Cannot read kube config file: ${kubeConfigFile}, error: ${error}`
@@ -1069,9 +1060,6 @@ export const K8sProvider = ({
           assert(kubeConfig, "kubeConfig not set, provider not started");
           return kubeConfig;
         },
-      }),
-      tap((merged) => {
-        //logger.info(`mergeConfig : ${tos(merged)}`);
       })
     )();
 
@@ -1092,7 +1080,7 @@ export const K8sProvider = ({
       }),
     switchCase(
       isEmpty,
-      () => {},
+      undefined,
       pipe(
         tap((newKubeConfig) => {
           kubeConfig = newKubeConfig;

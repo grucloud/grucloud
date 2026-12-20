@@ -97,7 +97,7 @@ const deleteGroupPolicy = ({ endpoint, live }) =>
       defaultsDeep({ GroupName: live.GroupName }),
       endpoint().deleteGroupPolicy
     ),
-    () => {}
+    () => undefined
   );
 
 export const IAMGroup = ({}) => ({

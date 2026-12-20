@@ -75,12 +75,7 @@ const getHostedZone = ({
           code: 422,
           message: `resource record '${name}' is missing the hostedZone dependency'`,
         }),
-      pipe(
-        (hostedZone) => hostedZone.getLive({ lives, resolvedDependencies }),
-        tap((live) => {
-          //logger.debug(`getHostedZone live ${tos(live)}`);
-        })
-      )
+      pipe((hostedZone) => hostedZone.getLive({ lives, resolvedDependencies }))
     )
   )();
 
@@ -484,16 +479,9 @@ export const Route53Record = ({ spec, config }) => {
             assert(targetRecordName);
           }),
           get("RecordSet"),
-          tap((RecordSet) => {
-            // logger.debug(
-            //   `getByName RecordSet ${JSON.stringify(RecordSet, null, 4)}`
-            // );
-          }),
+
           find(pipe(buildRecordName, callProp("startsWith", targetRecordName)))
-        )(),
-      tap((result) => {
-        // logger.debug(`getByName result: ${tos(result)}`);
-      })
+        )()
     )();
 
   const create = ({
@@ -814,9 +802,6 @@ export const Route53Record = ({ spec, config }) => {
     },
   }) =>
     pipe(
-      tap(() => {
-        //assert(hostedZone, "missing hostedZone dependencies");
-      }),
       () => properties,
       when(
         () => healthCheck,
@@ -891,8 +876,5 @@ export const compareRoute53Record = pipe(
           assert(true);
         })
       ),
-  }),
-  tap((diff) => {
-    //logger.debug(`compareRoute53Record ${tos(diff)}`);
   })
 );

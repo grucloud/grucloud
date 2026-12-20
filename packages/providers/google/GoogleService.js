@@ -55,9 +55,8 @@ export const serviceEnable = ({
         name: `get("/services?filter=state:ENABLED")`,
         fn: () => axiosService.get("/services?filter=state:ENABLED"),
         config: { retryCount: 20, retryDelay: 2e3 },
-        shouldRetryOnException: ({ error }) => {
-          return [403].includes(error.response?.status);
-        },
+        shouldRetryOnException: ({ error }) =>
+          [403].includes(error.response?.status),
       }),
     get("data.services"),
     tap((xxx) => {
@@ -95,9 +94,8 @@ export const serviceEnable = ({
                     method: servicesApiMap[serviceId].method || "GET",
                   }),
                 config: { retryCount: 120, retryDelay: 10e3 },
-                shouldRetryOnException: ({ error }) => {
-                  return [403].includes(error.response?.status);
-                },
+                shouldRetryOnException: ({ error }) =>
+                  [403].includes(error.response?.status),
               }),
             tap(() => {
               console.log(`Service ${serviceId} is up`);

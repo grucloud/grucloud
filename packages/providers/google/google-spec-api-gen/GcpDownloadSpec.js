@@ -170,9 +170,7 @@ const getListMethod = pipe(
     get("aggregatedList"),
     get("search"),
     get("search"),
-    (methods) => {
-      //assert(false, `no list or aggregatedList in  ${JSON.stringify(methods)}`);
-    }
+    (methods) => undefined
   )
 );
 

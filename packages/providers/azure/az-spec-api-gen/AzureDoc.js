@@ -23,12 +23,7 @@ import { createSpecsOveride, findByGroupAndType } from "../AzureSpec.js";
 const buildDocResourceFilename =
   ({ directoryDoc }) =>
   ({ group, type }) =>
-    pipe(
-      () => path.resolve(directoryDoc, group, `${type}.md`),
-      tap((filename) => {
-        //console.log(`Writing markdown: ${filename}`);
-      })
-    )();
+    pipe(() => path.resolve(directoryDoc, group, `${type}.md`))();
 
 const createHeader = ({ type }) =>
   pipe(

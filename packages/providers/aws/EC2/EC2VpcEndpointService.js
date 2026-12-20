@@ -133,7 +133,6 @@ export const EC2VpcEndpointService = () => ({
     config,
   }) =>
     pipe(
-      tap((params) => {}),
       () => otherProps,
       defaultsDeep({
         TagSpecifications: [

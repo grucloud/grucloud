@@ -1,5 +1,4 @@
-import assert from "node:assert";
-import { assign, get, pipe, tap, tryCatch } from "riocuru";
+import { assign, get, pipe, tryCatch } from "riocuru";
 import { createTagger } from "../AwsTagger.js";
 
 export const Tagger = createTagger({
@@ -20,9 +19,7 @@ export const assignTags = ({ buildArn, endpoint }) =>
           endpoint().listTagsForResource,
           get("tags")
         ),
-        (error) => {
-          return [];
-        }
+        (error) => []
       ),
     })
   );

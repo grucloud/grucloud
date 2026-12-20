@@ -349,9 +349,6 @@ const appendMissingServices = ({ region }) =>
 
 const findServicesPerRegion = ({ region = "us-east-1" }) =>
   pipe(
-    tap(() => {
-      //assert(region);
-    }),
     () => AwsServicesAvailability,
     find(eq(get("region"), region)),
     get("services"),

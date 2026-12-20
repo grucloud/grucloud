@@ -23,10 +23,7 @@ const testDelete = ({ provider, client, livesNotFound }) =>
           lives: provider.lives,
           config: provider.getConfig(),
         }),
-        client.destroy,
-        tap((result) => {
-          //assert(result == undefined, "destroy result not empty");
-        })
+        client.destroy
       )
     )
   )();

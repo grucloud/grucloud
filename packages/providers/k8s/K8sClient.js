@@ -127,10 +127,7 @@ export default ({
         get("items"),
         map(omit(["metadata.managedFields"])),
 
-        (items) => pipe(data, assign({ type: () => type, items: () => items })),
-        tap((result) => {
-          //logger.debug(`filterList result ${tos(result)}`);
-        })
+        (items) => pipe(data, assign({ type: () => type, items: () => items }))
       );
 
   const getList = tryCatch(
@@ -192,7 +189,7 @@ export default ({
       ),
       switchCase(
         eq(get("response.status"), 404),
-        () => {},
+        undefined,
         (error) => {
           logError("getByKey", error);
           return Promise.reject(axiosErrorToJSON(error));
@@ -270,10 +267,7 @@ export default ({
             fn: () => isUpById({ live }),
             config: { retryDelay: 5e3, retryCount: 5 * 12e3 },
           })
-        ),
-        tap((live) => {
-          //logger.debug(`created ${type}/${name}, live: ${tos(live)}`);
-        })
+        )
       ),
       (error) => {
         logError(`create ${type}/${name}`, error);

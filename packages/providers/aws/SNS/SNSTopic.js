@@ -212,9 +212,7 @@ export const SNSTopic = ({ compare }) => ({
     ({ payload, live, diff }) =>
       pipe(
         () => diff,
-        tap((params) => {
-          return Promise.reject(Error("TODO update topic"));
-        })
+        tap((params) => Promise.reject(Error("TODO update topic")))
         // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SNS.html#setTopicAttributes-property
         /**
          * AttributeName TopicArn AttributeValue

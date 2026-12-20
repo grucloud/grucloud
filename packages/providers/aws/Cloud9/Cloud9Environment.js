@@ -116,13 +116,7 @@ export const Cloud9Environment = () => ({
       type: "Subnet",
       group: "EC2",
       excludeDefaultDependencies: true,
-      dependencyId: ({ lives, config }) =>
-        pipe(
-          get("subnetId"),
-          tap((id) => {
-            //assert(id);
-          })
-        ),
+      dependencyId: ({ lives, config }) => pipe(get("subnetId")),
     },
   },
   filterLive: ({ lives, providerConfig }) =>

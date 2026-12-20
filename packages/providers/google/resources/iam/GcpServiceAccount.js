@@ -34,10 +34,7 @@ const isOurMinionServiceAccount =
         assert(live, "live");
       }),
       () => live,
-      eq(get("description"), config.managedByDescription),
-      tap((isOur) => {
-        //logger.info(`isOurMinionServiceAccount: name: ${live.email} ${isOur}`);
-      })
+      eq(get("description"), config.managedByDescription)
     )();
 
 const managedByGoogle =

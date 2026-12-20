@@ -171,9 +171,6 @@ export const ElasticLoadBalancingV2TargetGroup = () => ({
     config,
   }) =>
     pipe(
-      tap(() => {
-        //assert(vpc);
-      }),
       () => otherProps,
       defaultsDeep({
         //TODO move to propertiesDefault

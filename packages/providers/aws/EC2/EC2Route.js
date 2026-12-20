@@ -249,9 +249,6 @@ const getListFromLive = ({ lives, config }) =>
     }),
     flatMap((resource) =>
       pipe(
-        tap(() => {
-          //logger.debug(`getList resource ${resource.name}`);
-        }),
         () => resource,
         get("live"),
         ({ Routes, RouteTableId }) =>

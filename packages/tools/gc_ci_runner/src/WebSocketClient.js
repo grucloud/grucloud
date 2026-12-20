@@ -1,8 +1,7 @@
-import assert from "assert";
 import WebSocket from "ws";
 import { pipe, switchCase, tap, tryCatch } from "riocuru";
 
-const websockerMock = { close: () => {}, send: (message) => {} };
+const websockerMock = { close: () => undefined, send: (message) => undefined };
 
 export const connectToWebSocketServer = ({ wsUrl, wsRoom }) =>
   pipe(

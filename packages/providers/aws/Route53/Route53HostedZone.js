@@ -401,9 +401,7 @@ export const Route53HostedZone = ({ spec, config }) => {
                 ResourceRecordSet:
                   filterEmptyResourceRecords(ResourceRecordSet),
               })),
-              tap((Changes) => {
-                //logger.debug(`destroy ${tos(Changes)}`);
-              }),
+
               tap.if(not(isEmpty), (Changes) =>
                 endpoint().changeResourceRecordSets({
                   HostedZoneId,

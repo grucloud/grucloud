@@ -44,9 +44,7 @@ export const EC2TransitGatewayRouteTable = ({ compare }) => ({
             }),
             find(eq(get("live.TransitGatewayId"), live.TransitGatewayId)),
             get("name", ""),
-            tap((name) => {
-              //assert(name);
-            }),
+
             append("-default"),
             prepend("tgw-rtb-")
           ),

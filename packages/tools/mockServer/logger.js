@@ -20,6 +20,4 @@ const logger = createLogger({
   ],
 });
 
-export default ({ prefix = "" }) => {
-  return logger;
-};
+export default ({ prefix = "" }) => logger;

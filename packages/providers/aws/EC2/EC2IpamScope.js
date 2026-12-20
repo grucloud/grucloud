@@ -11,7 +11,6 @@ import {
   pipe,
   prepend,
   switchCase,
-  tap,
 } from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 
@@ -56,9 +55,7 @@ export const EC2IpamScope = ({ compare }) => ({
             }),
             find(eq(get("live.IpamArn"), live.IpamArn)),
             get("name", live.IpamArn),
-            tap((name) => {
-              //assert(name);
-            }),
+
             prepend(`ipam-scope::default::`),
             append(live.IpamScopeType)
           )(),

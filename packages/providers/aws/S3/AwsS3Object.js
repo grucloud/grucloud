@@ -172,10 +172,7 @@ export const AwsS3Object = ({ spec, config }) => {
               )()
             )
           )()
-      ),
-      tap((result) => {
-        // logger.debug(`getByKey result: ${tos(result)}`);
-      })
+      )
     )();
 
   const getByName = ({ name, dependencies, properties }) =>

@@ -86,10 +86,7 @@ const decorate = ({ endpoint, lives, config }) =>
           type: "Subnet",
           group: "EC2",
         }),
-        get("live.CidrBlock"),
-        tap((CidrBlock) => {
-          //assert(CidrBlock);
-        })
+        get("live.CidrBlock")
       ),
     }),
     assign({

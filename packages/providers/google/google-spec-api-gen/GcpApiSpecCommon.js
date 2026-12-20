@@ -47,9 +47,6 @@ export const buildParentPath = (key) =>
 
 export const isPreviousProperties = ({ parentPath, key }) =>
   pipe(
-    tap((params) => {
-      //console.log("isPreviousProperties", key, parentPath);
-    }),
     or(
       and(
         () => key != "properties",

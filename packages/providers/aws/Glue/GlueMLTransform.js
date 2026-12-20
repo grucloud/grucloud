@@ -150,7 +150,6 @@ export const GlueMLTransform = () => ({
     config,
   }) =>
     pipe(
-      tap((params) => {}),
       () => otherProps,
       defaultsDeep({
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),

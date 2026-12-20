@@ -545,9 +545,6 @@ const findInStatement =
           find(
             pipe(get(pathLive), (id) =>
               pipe(
-                tap(() => {
-                  //assert(id, `no value at ${pathLive}, type: ${type}`);
-                }),
                 () => arn,
                 when(isObject, pipe(values, first)),
                 includes(id)

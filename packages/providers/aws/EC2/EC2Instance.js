@@ -368,10 +368,7 @@ export const isOurMinionEC2Instance =
   (live) =>
     pipe(
       () => live,
-      or(isInOurCluster({ lives, config }) /*isOurMinion({ lives, config })*/),
-      tap((isOurMinion) => {
-        //logger.debug(`isOurMinionEC2Instance ${isOurMinion}`);
-      })
+      or(isInOurCluster({ lives, config }) /*isOurMinion({ lives, config })*/)
     )();
 
 const compare = pipe(
@@ -420,9 +417,7 @@ const compare = pipe(
         omitIfEmpty(["UserData"])
       ),
   }),
-  tap((diff) => {
-    //logger.debug(`compareEC2Instance ${tos(diff)}`);
-  }),
+
   assign({
     updateNeedDestroy: pipe(
       get("liveDiff.updated"),

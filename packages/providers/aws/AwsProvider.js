@@ -54,14 +54,8 @@ const getRegionFromCredentialFiles = (config) =>
             },
             { profile }
           ),
-        (awsConfig) => awsConfig({}),
-        tap((region) => {
-          //assert(region);
-        })
-      )(),
-    tap((region) => {
-      //logger.debug(`getRegionFromCredentialFiles ${name} region: ${region}`);
-    })
+        (awsConfig) => awsConfig({})
+      )()
   )();
 
 const getRegion = (config) =>

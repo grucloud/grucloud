@@ -176,9 +176,6 @@ export const getServerUrl = (kubeConfig) =>
 
 const findCluster = (kubeConfig) =>
   pipe(
-    tap(() => {
-      //assert(kubeConfig["current-context"]);
-    }),
     () => kubeConfig,
     get("clusters"),
     find(eq(get("name"), kubeConfig["current-context"])),
@@ -189,15 +186,9 @@ const findCluster = (kubeConfig) =>
 
 const findContext = (kubeConfig) =>
   pipe(
-    tap(() => {
-      //assert(kubeConfig["current-context"]);
-    }),
     () => kubeConfig,
     get("contexts"),
-    find(eq(get("name"), kubeConfig["current-context"])),
-    tap((context) => {
-      //assert(context);
-    })
+    find(eq(get("name"), kubeConfig["current-context"]))
   )();
 
 export { findContext };
@@ -212,9 +203,7 @@ const findUser = (kubeConfig) =>
     () => kubeConfig,
     findContext,
     get("context.user"),
-    tap((user) => {
-      //assert(user);
-    }),
+
     (user) =>
       pipe(() => kubeConfig.users, find(eq(get("name"), user)), get("user"))()
   )();
@@ -225,9 +214,7 @@ export const createAxiosMakerK8s = ({ config, contentType }) =>
     pipe(
       () => kubeConfig,
       findUser,
-      tap((user) => {
-        //assert(user);
-      }),
+
       switchCase(
         // GCP GKE
         get("auth-provider.config"),

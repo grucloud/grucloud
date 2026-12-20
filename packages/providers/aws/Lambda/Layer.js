@@ -224,9 +224,6 @@ const compareLayer = pipe(
             assign({
               CodeSha256: pipe(get("ZipFile"), computeHash256),
               CodeSize: pipe(get("ZipFile"), size),
-            }),
-            tap(({ CodeSize }) => {
-              //console.log("CodeSize target ", CodeSize);
             })
           ),
         }),
@@ -244,13 +241,7 @@ const compareLayer = pipe(
           "Description",
           // "Content.CodeSha256",  TODO aws returns a wrong CodeSha256
           "Content.CodeSize",
-        ]),
-        tap(({ Content: { CodeSize } }) => {
-          //console.log("CodeSize live  ", CodeSize);
-        })
+        ])
       ),
-  }),
-  tap((diff) => {
-    //logger.debug(`compareLayer ${tos(diff)}`);
   })
 );

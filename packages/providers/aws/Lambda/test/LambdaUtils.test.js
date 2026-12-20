@@ -19,10 +19,7 @@ describe("Lambda utils", function () {
         localPath: path.resolve(import.meta.dirname, "zipfolder"),
       }),
       createZipBuffer,
-      computeHash256,
-      tap((hash) => {
-        //assert.equal(hash, "LvqSvA1Te7Mz/Y79IdvnX1HXPXRTLREdfXRlHThYVro=");
-      })
+      computeHash256
     )());
   it("computeHash256", () =>
     pipe(

@@ -176,10 +176,7 @@ const listAttachedRolePolicies = ({ endpoint }) =>
     }),
     endpoint().listAttachedRolePolicies,
     get("AttachedPolicies"),
-    sortPolicies,
-    tap((policies) => {
-      //logger.debug(`listAttachedRolePolicies: ${tos(policies)}`);
-    })
+    sortPolicies
   );
 
 const listInlinePolicies =

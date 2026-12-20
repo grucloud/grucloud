@@ -57,9 +57,7 @@ export const discoveryDereference = ({ schemas }) =>
               assign({
                 response: pipe(
                   get("response"),
-                  tap((response) => {
-                    //assert(response);
-                  }),
+
                   dereference({ schemas })
                 ),
               })

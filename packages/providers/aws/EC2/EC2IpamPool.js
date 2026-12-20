@@ -98,11 +98,7 @@ export const EC2IpamPool = ({ compare }) => ({
               providerName: config.providerName,
             }),
             find(eq(get("live.IpamScopeArn"), live.IpamScopeArn)),
-            get("id"),
-            tap((id) => {
-              // Why it is sometimes hit ?
-              //  assert(id);
-            })
+            get("id")
           )(),
     },
   },

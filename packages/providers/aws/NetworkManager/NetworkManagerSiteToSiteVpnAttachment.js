@@ -138,10 +138,7 @@ export const NetworkManagerSiteToSiteVpnAttachment = () => ({
               group: "EC2",
             }),
             find(eq(get("live.Arn"), live.ResourceArn)),
-            get("id"),
-            tap((id) => {
-              //assert(id);
-            })
+            get("id")
           )(),
     },
   },

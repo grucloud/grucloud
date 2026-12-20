@@ -152,9 +152,7 @@ export const IAMPolicy = ({ spec, config }) => {
           )()
         )
       ),
-      tap((policies) => {
-        //logger.debug(`getList policy managed: ${tos(policies)}`);
-      }),
+
       (policies) => addTargets({ policies, resources })
     )();
 
@@ -235,15 +233,11 @@ export const IAMPolicy = ({ spec, config }) => {
           PolicyArn,
         }),
         endpoint().listEntitiesForPolicy,
-        tap((result) => {
-          //logger.debug(`listEntitiesForPolicy ${tos(result)}`);
-        }),
+
         all({
           PolicyUsers: pipe(
             get("PolicyUsers"),
-            tap((policyUsers) => {
-              //logger.debug(`destroy detachUserPolicy ${tos(policyUsers)}`);
-            }),
+
             map(({ UserName }) =>
               endpoint().detachUserPolicy({
                 PolicyArn,
@@ -253,9 +247,7 @@ export const IAMPolicy = ({ spec, config }) => {
           ),
           PolicyGroups: pipe(
             get("PolicyGroups"),
-            tap((policyGroups) => {
-              //logger.debug(`destroy detachGroupPolicy ${tos(policyGroups)}`);
-            }),
+
             map(({ GroupName }) =>
               endpoint().detachGroupPolicy({
                 PolicyArn,
@@ -265,9 +257,7 @@ export const IAMPolicy = ({ spec, config }) => {
           ),
           PolicyRoles: pipe(
             get("PolicyRoles"),
-            tap((policyRoles) => {
-              //logger.debug(`destroy detachRolePolicy ${tos(policyRoles)}`);
-            }),
+
             map(({ RoleName }) =>
               endpoint().detachRolePolicy({
                 PolicyArn,
@@ -338,9 +328,7 @@ export const IAMPolicy = ({ spec, config }) => {
   const cannotBeDeleted = () =>
     pipe(
       get("name"),
-      tap((name) => {
-        //assert(name);
-      }),
+
       (name) =>
         pipe(
           () => ["Amazon", "AWS"],
@@ -374,8 +362,5 @@ export const isOurMinionIamPolicy = (item) =>
     tap(({ live }) => {
       assert(live);
     }),
-    or(get("resource.readOnly"), isOurMinion),
-    tap((isOurMinion) => {
-      //logger.debug(`isOurMinionIamPolicy '${item.live.name}' ${isOurMinion}`);
-    })
+    or(get("resource.readOnly"), isOurMinion)
   )();

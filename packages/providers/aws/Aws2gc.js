@@ -230,11 +230,7 @@ const removeTagsArray = ({ tagsKey, key }) =>
                 () => tag,
 
                 get(key, tag.TagKey),
-                tap((value) => {
-                  // if (!value) {
-                  //   assert(value);
-                  // }
-                }),
+
                 switchCase(isEmpty, true, ignoreTags)
               )()
             )

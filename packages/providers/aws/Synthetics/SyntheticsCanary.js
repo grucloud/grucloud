@@ -82,10 +82,7 @@ const decorate = ({ endpoint, lives, config }) =>
             providerName: config.providerName,
           }),
           find(pipe(get("live.Configuration.FunctionArn"), isIn(EngineArn))),
-          get("live.Code.Data"),
-          tap((Data) => {
-            // assert(Data);
-          })
+          get("live.Code.Data")
         )()
       )
     )

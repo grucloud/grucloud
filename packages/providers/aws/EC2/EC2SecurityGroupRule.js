@@ -134,16 +134,13 @@ const ruleDefaultToName =
       append("-rule-"),
       append(kind),
       append("-"),
-      append(protocolFromToPortToName(IpPermission)),
+      append(protocolFromToPortToName(IpPermission))
       // append(
       //   fromSecurityGroup({
       //     lives,
       //     config,
       //   })(IpPermission)
-      // ),
-      tap((name) => {
-        //logger.debug(`rule name: ${name}`);
-      })
+      // )
     )();
 
 const addIcmpPorts = when(
@@ -239,14 +236,7 @@ const isDefault =
             })
           )
         )
-      ),
-      tap((result) => {
-        // logger.debug(
-        //   `securityGroupRule IsEgress: ${IsEgress}, ${tos(
-        //     live
-        //   )} isDefault ${result}`
-        // );
-      })
+      )
     )();
 
 const managedByOther = isDefault;
@@ -391,9 +381,7 @@ const SecurityGroupRuleBase = ({ config }) => {
           logger.debug(`getByName ${name} ${tos({ SecurityGroups })}`);
         }),
         securityGroupToRules({ IsEgress }),
-        tap((rules) => {
-          //logger.debug(`getByName ${name} rules: ${tos(rules)}`);
-        }),
+
         //map(ruleDefaultToName({ kind, lives, config })),
 
         tap(
@@ -405,10 +393,7 @@ const SecurityGroupRuleBase = ({ config }) => {
             })
           )
         ),
-        find(eq(ruleDefaultToName({ kind, lives, config }), name)()),
-        tap((result) => {
-          //logger.debug(`getByName ${name} result: ${tos(result)}`);
-        })
+        find(eq(ruleDefaultToName({ kind, lives, config }), name)())
       )();
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#authorizeSecurityGroupIngress-property

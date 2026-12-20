@@ -82,13 +82,7 @@ export const SecretsManagerSecretRotation = ({ compare }) => ({
     lambdaFunction: {
       type: "Function",
       group: "Lambda",
-      dependencyId: ({ lives, config }) =>
-        pipe(
-          get("RotationLambdaARN"),
-          tap((RotationLambdaARN) => {
-            //assert(RotationLambdaARN);
-          })
-        ),
+      dependencyId: ({ lives, config }) => pipe(get("RotationLambdaARN")),
     },
   },
   omitProperties: ["RotationLambdaARN", "ARN"],

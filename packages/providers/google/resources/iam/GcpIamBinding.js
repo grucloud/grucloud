@@ -40,10 +40,7 @@ const isOurMinionIamBinding =
         assert(Array.isArray(resources), "resources");
       }),
       () => resources,
-      some(pipe(get("name"), (name) => isDeepEqual(name)(findName({})(live)))),
-      tap((isOur) => {
-        // logger.debug(`isOurMinionIamBinding: ${findName({})(live)}: ${isOur}`);
-      })
+      some(pipe(get("name"), (name) => isDeepEqual(name)(findName({})(live))))
     )();
 
 const cannotBeDeleted = ({ resources }) =>
@@ -129,10 +126,7 @@ export const GcpIamBinding = ({ spec, config }) => {
         logger.debug(`getByName ${name}`);
       }),
       getList,
-      find(eq(get("role"), name)),
-      tap((binding) => {
-        // logger.debug(`getByName result: ${tos(binding)}`);
-      })
+      find(eq(get("role"), name))
     )();
 
   const getById = ({ id }) => getByName({ name: id });

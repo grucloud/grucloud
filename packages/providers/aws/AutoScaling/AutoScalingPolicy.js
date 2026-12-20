@@ -23,12 +23,7 @@ const pickId = pipe(
 );
 
 const decorate = ({ endpoint, config }) =>
-  pipe(
-    tap((params) => {
-      //assert(config);
-    }),
-    omitIfEmpty(["StepAdjustments"])
-  );
+  pipe(omitIfEmpty(["StepAdjustments"]));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AutoScaling.html
 export const AutoScalingPolicy = () => ({

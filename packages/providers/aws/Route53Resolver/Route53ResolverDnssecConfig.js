@@ -66,10 +66,7 @@ export const Route53ResolverDnssecConfig = () => ({
           group: "EC2",
           providerName: config.providerName,
         }),
-        get("name", Id),
-        tap((name) => {
-          //assert(name);
-        })
+        get("name", Id)
       )(),
   findId: () =>
     pipe(

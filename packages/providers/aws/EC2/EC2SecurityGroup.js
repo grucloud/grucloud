@@ -64,9 +64,7 @@ const findName =
         group: "EC2",
         providerName: config.providerName,
       }),
-      tap((vpc) => {
-        //assert(vpc);
-      }),
+
       get("name", live.VpcId),
       tap((vpcName) => {
         assert(vpcName);

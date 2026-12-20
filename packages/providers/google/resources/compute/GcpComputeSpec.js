@@ -145,9 +145,6 @@ export default pipe(
             ({ lives, config }) =>
             ({ IPAddress }) =>
               pipe(
-                tap((params) => {
-                  //assert(IPAddress);
-                }),
                 lives.getByType({
                   providerName: config.providerName,
                   type: "Address",

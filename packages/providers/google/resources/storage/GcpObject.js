@@ -127,10 +127,7 @@ export const GcpObject = ({ spec, config: configProvider }) => {
           config: configProvider,
           isExpectedException: eq(get("response.status"), 404),
         }),
-      get("data"),
-      tap((result) => {
-        //logger.debug(`getObject ${tos(result)}`);
-      })
+      get("data")
     ),
     (error) => {
       logError(`getObject`, error);

@@ -65,9 +65,7 @@ const executeCommand = ({ command, environment }) =>
         child.stderr.on("data", (x) => {
           console.error(x.toString());
         });
-        child.stdout.on("data", (x) => {
-          //console.log(x.toString());
-        });
+        child.stdout.on("data", (x) => undefined);
         child.on("error", (code) => {
           console.error(directory, "error", code);
           reject(code);
