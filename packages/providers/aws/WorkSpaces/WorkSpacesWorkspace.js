@@ -151,11 +151,7 @@ export const WorkSpacesWorkspace = () => ({
           switchCase(
             isEmpty,
             pipe(() => PendingRequests, first),
-            (message) => {
-              const error = Error(message);
-              error.message = message;
-              return Promise.reject(error);
-            }
+            (message) => Promise.reject(Error(message))
           )
         )(),
     isInstanceUp: pipe(eq(get("State"), "AVAILABLE")),
