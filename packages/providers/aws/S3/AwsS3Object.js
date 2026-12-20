@@ -5,6 +5,7 @@ import path from "node:path";
 import {
   all,
   append,
+  assign,
   callProp,
   defaultsDeep,
   get,
@@ -65,39 +66,46 @@ const buildTagsS3Object = ({
 
 export { buildTagsS3Object };
 
-// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html
-export const AwsS3Object = ({ spec, config }) => {
-  const s3 = createS3()(config);
-  const client = AwsClient({ spec, config })(s3);
-  const clientConfig = { ...config, retryDelay: 2000, repeatCount: 5 };
+const s3ObjectS3 = ({ config }) => createS3()(config);
 
-  const findName =
-    () =>
-    ({ Bucket, Key }) =>
-      `${Bucket}/${Key}`;
+const s3ObjectClient = ({ spec, config, s3 }) =>
+  AwsClient({ spec, config })(s3);
 
-  const findId = findName;
+const s3ObjectClientConfig = ({ config }) => ({
+  ...config,
+  retryDelay: 2000,
+  repeatCount: 5,
+});
 
-  const findNamespace = findNamespaceInTags;
+const s3ObjectFindName =
+  () =>
+  ({ Bucket, Key }) =>
+    `${Bucket}/${Key}`;
 
-  const getBucket = ({ name, dependencies }) =>
-    pipe(
-      tap(() => {
-        assert(name);
-        assert(dependencies, "missing dependencies");
-      }),
-      () => dependencies(),
-      get("bucket"),
-      unless(Boolean, () =>
-        Promise.reject({
-          code: 422,
-          message: `s3 object '${name}' is missing the bucket dependency'`,
-        })
-      )
-    )();
+const s3ObjectFindId = s3ObjectFindName;
 
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#listObjects-property
-  const getList = ({ resources = [] } = {}) =>
+const s3ObjectFindNamespace = findNamespaceInTags;
+
+const s3ObjectGetBucket = ({ name, dependencies }) =>
+  pipe(
+    tap(() => {
+      assert(name);
+      assert(dependencies, "missing dependencies");
+    }),
+    () => dependencies(),
+    get("bucket"),
+    unless(Boolean, () =>
+      Promise.reject({
+        code: 422,
+        message: `s3 object '${name}' is missing the bucket dependency'`,
+      })
+    )
+  )();
+
+// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#listObjects-property
+const s3ObjectGetList =
+  ({ getByName }) =>
+  ({ resources = [] } = {}) =>
     pipe(
       tap(() => {
         logger.info(`getList s3 #resources ${resources.length}`);
@@ -106,7 +114,9 @@ export const AwsS3Object = ({ spec, config }) => {
       map(getByName)
     )();
 
-  const getByKey = ({ Key, Bucket }) =>
+const s3ObjectGetByKey =
+  ({ s3, config }) =>
+  ({ Key, Bucket }) =>
     pipe(
       tap(() => {
         logger.info(`getByKey ${JSON.stringify({ Key, Bucket })}`);
@@ -175,7 +185,9 @@ export const AwsS3Object = ({ spec, config }) => {
       )
     )();
 
-  const getByName = ({ name, dependencies, properties }) =>
+const s3ObjectGetByName =
+  ({ getByKey, config, getBucket }) =>
+  ({ name, dependencies, properties }) =>
     pipe(
       tap(() => {
         assert(config);
@@ -190,8 +202,10 @@ export const AwsS3Object = ({ spec, config }) => {
       getByKey
     )();
 
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#headObject-property
-  const headObject = ({ Bucket, Key }) =>
+// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#headObject-property
+const s3ObjectHeadObject =
+  ({ s3 }) =>
+  ({ Bucket, Key }) =>
     pipe(
       tap(() => {
         assert(Bucket, "headObject Bucket");
@@ -201,10 +215,13 @@ export const AwsS3Object = ({ spec, config }) => {
       tryCatch(switchCase(s3().headObject, true, false), () => false)
     )();
 
-  const isUpById = pipe(headObject, not(isEmpty));
+const s3ObjectIsUpById = ({ s3 }) =>
+  pipe(s3ObjectHeadObject({ s3 }), not(isEmpty));
 
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#putObject-property
-  const create = ({
+// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#putObject-property
+const s3ObjectCreate =
+  ({ getBucket, config, s3, clientConfig, isUpById }) =>
+  ({
     name,
     namespace,
     payload: { source, ...otherProperties },
@@ -258,50 +275,92 @@ export const AwsS3Object = ({ spec, config }) => {
         )()
     )();
 
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#deleteObject-property
-  const destroy = client.destroy({
+// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#deleteObject-property
+const s3ObjectDestroy = ({ client, config }) =>
+  client.destroy({
     pickId: pick(["Bucket", "Key"]),
     method: "deleteObject",
     ignoreErrorCodes: ["NoSuchBucket"],
     config,
   });
 
-  const configDefault = ({
-    name,
-    namespace,
-    properties: { Tags, ...otherProps },
-    dependencies: { bucket },
-    config,
-  }) =>
-    pipe(
-      tap(() => {
-        assert(bucket, `missing bucket dependency on S3Object '${name}'`);
-        assert(
-          otherProps.source,
-          `missing source attribute on S3Object '${name}'`
-        );
-      }),
-      () => otherProps,
-      defaultsDeep({
-        Bucket: pipe(bucket, get("config.Bucket")),
-        Tagging: buildTagsS3Object({ config, namespace, Tags }),
-      })
-    )();
+const s3ObjectConfigDefault = ({
+  name,
+  namespace,
+  properties: { Tags, ...otherProps },
+  dependencies: { bucket },
+  config,
+}) =>
+  pipe(
+    tap(() => {
+      assert(bucket, `missing bucket dependency on S3Object '${name}'`);
+      assert(
+        otherProps.source,
+        `missing source attribute on S3Object '${name}'`
+      );
+    }),
+    () => otherProps,
+    defaultsDeep({
+      Bucket: pipe(bucket, get("config.Bucket")),
+      Tagging: buildTagsS3Object({ config, namespace, Tags }),
+    })
+  )();
 
-  return {
-    spec,
-    config: clientConfig,
-    findNamespace,
-    findId,
-    getByName,
-    findName,
-    create,
-    update: create,
-    destroy,
-    getList,
-    configDefault,
-  };
-};
+// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html
+export const AwsS3Object = ({ spec, config }) =>
+  pipe(
+    {
+      spec,
+      config,
+      findName: s3ObjectFindName,
+      findId: s3ObjectFindId,
+      findNamespace: s3ObjectFindNamespace,
+      getBucket: s3ObjectGetBucket,
+      configDefault: s3ObjectConfigDefault,
+    },
+    assign({
+      s3: s3ObjectS3,
+      clientConfig: s3ObjectClientConfig,
+    }),
+    assign({
+      client: s3ObjectClient,
+      getByKey: s3ObjectGetByKey,
+      headObject: s3ObjectHeadObject,
+    }),
+    assign({
+      getByName: s3ObjectGetByName,
+      isUpById: s3ObjectIsUpById,
+      destroy: s3ObjectDestroy,
+    }),
+    assign({
+      getList: s3ObjectGetList,
+      create: s3ObjectCreate,
+    }),
+    ({
+      spec,
+      clientConfig,
+      findNamespace,
+      findId,
+      getByName,
+      findName,
+      create,
+      destroy,
+      getList,
+      configDefault,
+    }) => ({
+      spec,
+      config: clientConfig,
+      findNamespace,
+      findId,
+      getByName,
+      findName,
+      create,
+      update: create,
+      destroy,
+      getList,
+      configDefault,
+    })
+  );
 
 export const compareS3Object = pipe(
   compareAws({ getTargetTags: () => [], getLiveTags: () => [] })({
