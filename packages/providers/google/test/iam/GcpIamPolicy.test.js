@@ -8,7 +8,7 @@ import {
   testPlanDestroy,
 } from "@grucloud/core/E2ETestUtils.js";
 
-describe.skip("GcpIamPolicy", async function () {
+describe.skip("GcpIamPolicy", function () {
   let config;
   let provider;
   let iamPolicy;
@@ -53,7 +53,6 @@ describe.skip("GcpIamPolicy", async function () {
 
     await provider.start();
   });
-  after(async () => {});
 
   it.skip("plan", async function () {
     const plan = provider.planQuery();

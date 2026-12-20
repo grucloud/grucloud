@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("ElasticBeanstalk", async function () {
+describe("ElasticBeanstalk", function () {
   it("Application", () =>
     pipe(
       () => ({

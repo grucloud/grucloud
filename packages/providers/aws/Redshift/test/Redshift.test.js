@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("Redshift", async function () {
+describe("Redshift", function () {
   it("Cluster", () =>
     pipe(
       () => ({

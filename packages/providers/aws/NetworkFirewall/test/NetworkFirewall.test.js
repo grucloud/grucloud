@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("NetworkFirewall", async function () {
+describe("NetworkFirewall", function () {
   it("Firewall", () =>
     pipe(
       () => ({

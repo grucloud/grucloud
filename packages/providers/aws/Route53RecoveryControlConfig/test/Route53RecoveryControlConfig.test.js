@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("Route53RecoveryControlConfig", async function () {
+describe("Route53RecoveryControlConfig", function () {
   it("Cluster", () =>
     pipe(
       () => ({

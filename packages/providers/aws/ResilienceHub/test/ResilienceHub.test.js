@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("ResilienceHub", async function () {
+describe("ResilienceHub", function () {
   it("App", () =>
     pipe(
       () => ({

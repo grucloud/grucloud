@@ -5,7 +5,7 @@ import { get, pipe, tap, tryCatch } from "riocuru";
 import { buildOmitPropertiesObject } from "../GcpBuildOmitProperties.js";
 import { SubnetworkSchema } from "./fixture/fixture.js";
 
-describe("GcpBuildOmitProperties", async function () {
+describe("GcpBuildOmitProperties", function () {
   it(
     "omit for subnetwork",
     tryCatch(

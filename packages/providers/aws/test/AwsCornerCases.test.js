@@ -3,7 +3,7 @@ import { AwsProvider } from "../AwsProvider.js";
 import { get } from "riocuru";
 import { loadConfig } from "@aws-sdk/node-config-provider";
 
-describe("AwsProvider Corner case", async function () {
+describe("AwsProvider Corner case", function () {
   //TODO
   // it.skip("invalid zone", async function () {
   //   try {

@@ -7,7 +7,7 @@ import {
   testPlanDestroy,
 } from "@grucloud/core/E2ETestUtils.js";
 
-describe("AzResourceGroup", async function () {
+describe("AzResourceGroup", function () {
   let config;
   const rgName = "dev-resource-group";
   let provider;
@@ -24,7 +24,6 @@ describe("AzResourceGroup", async function () {
     });
     rg = provider.makeResourceGroup({ name: rgName });
   });
-  after(async () => {});
   it.skip("az rg apply and destroy", async function () {
     await testPlanDeploy({ provider });
     await testPlanDestroy({ provider });

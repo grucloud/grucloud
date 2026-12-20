@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("KinesisVideo", async function () {
+describe("KinesisVideo", function () {
   it("Stream", () =>
     pipe(
       () => ({

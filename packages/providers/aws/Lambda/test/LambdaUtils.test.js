@@ -4,9 +4,8 @@ import { eq, get, not, pipe, tap, tryCatch } from "riocuru";
 import path from "node:path";
 
 import { createZipBuffer, computeHash256 } from "../LambdaCommon.js";
-describe("Lambda utils", async function () {
+describe("Lambda utils", function () {
   before(async function () {});
-  after(async () => {});
   it("zip", async function () {
     const zip = new AdmZip();
     zip.addLocalFolder(path.resolve(import.meta.dirname, "zipfolder"));

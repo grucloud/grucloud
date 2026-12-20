@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("CloudFront", async function () {
+describe("CloudFront", function () {
   it("ContinuousDeploymentPolicy", () =>
     pipe(
       () => ({

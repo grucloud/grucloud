@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("RDS", async function () {
+describe("RDS", function () {
   it("DBCluster", () =>
     pipe(
       () => ({

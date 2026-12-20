@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("ECS", async function () {
+describe("ECS", function () {
   it("CapacityProvider", () =>
     pipe(
       () => ({

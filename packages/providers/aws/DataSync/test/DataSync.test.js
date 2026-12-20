@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("DataSync", async function () {
+describe("DataSync", function () {
   it("LocationEfs", () =>
     pipe(
       () => ({

@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("AppMesh", async function () {
+describe("AppMesh", function () {
   it("GatewayRoute", () =>
     pipe(
       () => ({

@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("Keyspaces", async function () {
+describe("Keyspaces", function () {
   it("Keyspace", () =>
     pipe(
       () => ({

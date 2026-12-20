@@ -5,7 +5,7 @@ import { awsResourceTest } from "../../AwsResourceTester.js";
 
 const config = () => ({ includeGroups: ["Signer"] });
 
-describe("Signer", async function () {
+describe("Signer", function () {
   it("SigningJob", () =>
     pipe(
       () => ({

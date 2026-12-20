@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("SESV2", async function () {
+describe("SESV2", function () {
   it("ConfigurationSet", () =>
     pipe(
       () => ({

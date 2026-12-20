@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("EC2", async function () {
+describe("EC2", function () {
   it.skip("CarrierGateway", () =>
     pipe(
       () => ({

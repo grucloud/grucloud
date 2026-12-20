@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("RolesAnywhere", async function () {
+describe("RolesAnywhere", function () {
   it("CRL", () =>
     pipe(
       () => ({

@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("CodeStarNotifications", async function () {
+describe("CodeStarNotifications", function () {
   it("NotificationRule", () =>
     pipe(
       () => ({

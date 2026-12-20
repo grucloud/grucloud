@@ -5,7 +5,7 @@ import { awsResourceTest } from "../../AwsResourceTester.js";
 
 let config = () => ({ region: "us-west-2", includeGroups: ["NetworkManager"] });
 
-describe("NetworkManager", async function () {
+describe("NetworkManager", function () {
   it("CoreNetwork", () =>
     pipe(
       () => ({

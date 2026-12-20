@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("CodeCatalyst", async function () {
+describe("CodeCatalyst", function () {
   it.skip("Project", () =>
     pipe(
       () => ({

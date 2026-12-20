@@ -5,7 +5,7 @@ import { callProp, pipe, tap } from "riocuru";
 
 import { AzureProvider } from "../AzureProvider.js";
 
-describe("AzResourcesList", async function () {
+describe("AzResourcesList", function () {
   it("resourcesList", async function () {
     pipe(
       () => ({

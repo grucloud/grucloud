@@ -5,7 +5,7 @@ import { awsResourceTest } from "../../AwsResourceTester.js";
 
 const config = () => ({ includeGroups: ["LookoutVision"] });
 
-describe("LookoutVision", async function () {
+describe("LookoutVision", function () {
   it.skip("Project", () =>
     pipe(
       () => ({

@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("AccessAnalyzer", async function () {
+describe("AccessAnalyzer", function () {
   it("Analyzer", () =>
     pipe(
       () => ({

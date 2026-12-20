@@ -5,7 +5,7 @@ import { awsResourceTest } from "../../AwsResourceTester.js";
 
 let config = () => ({ region: "us-west-2", includeGroups: ["DeviceFarm"] });
 
-describe("DeviceFarm", async function () {
+describe("DeviceFarm", function () {
   it.skip("DevicePool", () =>
     pipe(
       () => ({

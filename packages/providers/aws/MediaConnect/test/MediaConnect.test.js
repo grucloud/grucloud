@@ -5,7 +5,7 @@ import { awsResourceTest } from "../../AwsResourceTester.js";
 
 const config = () => ({ includeGroups: ["MediaConnect"] });
 
-describe("MediaConnect", async function () {
+describe("MediaConnect", function () {
   it.skip("Bridge", () =>
     pipe(
       () => ({

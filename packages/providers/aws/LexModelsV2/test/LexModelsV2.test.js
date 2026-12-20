@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("LexModelsV2", async function () {
+describe("LexModelsV2", function () {
   it("Bot", () =>
     pipe(
       () => ({

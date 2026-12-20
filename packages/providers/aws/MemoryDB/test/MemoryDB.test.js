@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("MemoryDB", async function () {
+describe("MemoryDB", function () {
   it("ACL", () =>
     pipe(
       () => ({

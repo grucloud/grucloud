@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("GuardDuty", async function () {
+describe("GuardDuty", function () {
   it("Detector", () =>
     pipe(
       () => ({

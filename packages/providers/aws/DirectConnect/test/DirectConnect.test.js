@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("DirectConnect", async function () {
+describe("DirectConnect", function () {
   it("BgpPeer", () =>
     pipe(
       () => ({

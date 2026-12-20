@@ -5,7 +5,7 @@ import { callProp, pipe, tap } from "riocuru";
 
 import { GoogleProvider } from "../GoogleProvider.js";
 
-describe("GcpResourcesList", async function () {
+describe("GcpResourcesList", function () {
   it("resourcesList", async function () {
     pipe(
       () => ({

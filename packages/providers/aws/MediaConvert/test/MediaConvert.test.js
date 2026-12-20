@@ -5,7 +5,7 @@ import { awsResourceTest } from "../../AwsResourceTester.js";
 
 const config = () => ({ includeGroups: ["MediaConvert"] });
 
-describe("MediaConvert", async function () {
+describe("MediaConvert", function () {
   it("JobTemplate", () =>
     pipe(
       () => ({

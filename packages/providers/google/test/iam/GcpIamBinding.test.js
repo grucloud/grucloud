@@ -9,7 +9,7 @@ import {
   testPlanDestroy,
 } from "@grucloud/core/E2ETestUtils.js";
 
-describe.skip("GcpIamBinding", async function () {
+describe.skip("GcpIamBinding", function () {
   let cli;
   let config;
   let provider;
@@ -40,7 +40,6 @@ describe.skip("GcpIamBinding", async function () {
 
     await provider.start();
   });
-  after(async () => {});
   it("iamBinding apply and destroy", async function () {
     {
       const cli = await Cli({

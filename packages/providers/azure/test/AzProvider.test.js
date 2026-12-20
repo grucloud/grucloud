@@ -4,7 +4,7 @@ import path from "node:path";
 import { AzureProvider } from "../AzureProvider.js";
 import { Cli } from "@grucloud/core/cli/cliCommands.js";
 
-describe("AzProvider", async function () {
+describe("AzProvider", function () {
   let config;
   let provider;
 
@@ -18,7 +18,6 @@ describe("AzProvider", async function () {
       config: () => ({ location: "uksouth" }),
     });
   });
-  after(async () => {});
   it("az info", async function () {
     const programOptions = {
       workingDirectory: path.resolve(

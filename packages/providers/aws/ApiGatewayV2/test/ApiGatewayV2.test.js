@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("ApiGatewayV2", async function () {
+describe("ApiGatewayV2", function () {
   it("Api", () =>
     pipe(
       () => ({

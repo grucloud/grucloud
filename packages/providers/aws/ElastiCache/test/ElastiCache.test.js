@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("ElastiCache", async function () {
+describe("ElastiCache", function () {
   it("CacheCluster", () =>
     pipe(
       () => ({

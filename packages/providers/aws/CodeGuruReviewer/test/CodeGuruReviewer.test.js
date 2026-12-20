@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("CodeGuruReviewer", async function () {
+describe("CodeGuruReviewer", function () {
   it("RepositoryAssociation", () =>
     pipe(
       () => ({

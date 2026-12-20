@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("EMRContainers", async function () {
+describe("EMRContainers", function () {
   it("VirtualCluster", () =>
     pipe(
       () => ({

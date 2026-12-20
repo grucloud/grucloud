@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("Lightsail", async function () {
+describe("Lightsail", function () {
   it("Bucket", () =>
     pipe(
       () => ({

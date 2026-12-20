@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("GlobalAccelerator", async function () {
+describe("GlobalAccelerator", function () {
   it("Accelerator", () =>
     pipe(
       () => ({

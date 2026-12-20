@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("Cloud9", async function () {
+describe("Cloud9", function () {
   it("Environment", () =>
     pipe(
       () => ({

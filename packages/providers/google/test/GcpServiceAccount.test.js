@@ -7,7 +7,7 @@ import {
   testPlanDestroy,
 } from "@grucloud/core/E2ETestUtils.js";
 
-describe.skip("GcpServiceAccount", async function () {
+describe.skip("GcpServiceAccount", function () {
   const types = ["ServiceAccount"];
   const serviceAccountName = "sa-test";
   const serviceAccountDisplayName = "Sa Display Name";
@@ -32,7 +32,6 @@ describe.skip("GcpServiceAccount", async function () {
       }),
     });
   });
-  after(async () => {});
 
   it("serviceAccount apply and destroy", async function () {
     await testPlanDeploy({

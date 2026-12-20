@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("ACMPCA", async function () {
+describe("ACMPCA", function () {
   it.skip("Certificate", () =>
     pipe(
       () => ({

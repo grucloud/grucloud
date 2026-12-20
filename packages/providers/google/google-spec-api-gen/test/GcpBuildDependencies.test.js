@@ -5,7 +5,7 @@ import { get, pipe, tap, tryCatch } from "riocuru";
 import { buildDependenciesObject } from "../GcpBuildDependencies.js";
 import { SubnetworkSchema } from "./fixture/fixture.js";
 
-describe("GcpBuildDependencies", async function () {
+describe("GcpBuildDependencies", function () {
   it(
     "subnetwork",
     tryCatch(

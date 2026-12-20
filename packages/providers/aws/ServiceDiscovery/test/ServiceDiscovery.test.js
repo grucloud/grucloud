@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("ServiceDiscovery", async function () {
+describe("ServiceDiscovery", function () {
   it("HttpNamespace", () =>
     pipe(
       () => ({

@@ -4,9 +4,8 @@ import { pipe, tap, tryCatch } from "riocuru";
 
 import { downloadDiscovery } from "../GcpDownloadSpec.js";
 
-describe("GcpDownloadSpec", async function () {
+describe("GcpDownloadSpec", function () {
   before(async function () {});
-  after(async () => {});
   it.only(
     "download",
     tryCatch(

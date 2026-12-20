@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("OpenSearchServerless", async function () {
+describe("OpenSearchServerless", function () {
   it("AccessPolicy", () =>
     pipe(
       () => ({

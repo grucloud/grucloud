@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("Pinpoint", async function () {
+describe("Pinpoint", function () {
   it.skip("ApplicationSettings", () =>
     pipe(
       () => ({

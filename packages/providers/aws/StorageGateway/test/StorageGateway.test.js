@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("StorageGateway", async function () {
+describe("StorageGateway", function () {
   it("Cache", () =>
     pipe(
       () => ({

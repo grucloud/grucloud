@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("VpcLattice", async function () {
+describe("VpcLattice", function () {
   it("AccessLogSubscription", () =>
     pipe(
       () => ({

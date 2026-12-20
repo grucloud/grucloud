@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("CloudWatch", async function () {
+describe("CloudWatch", function () {
   it("CompositeAlarm", () =>
     pipe(
       () => ({

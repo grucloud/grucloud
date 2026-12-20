@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("MediaLive", async function () {
+describe("MediaLive", function () {
   it("Channel", () =>
     pipe(
       () => ({

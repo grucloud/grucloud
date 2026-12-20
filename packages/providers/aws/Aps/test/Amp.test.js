@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("Aps", async function () {
+describe("Aps", function () {
   it("AlertManagerDefinition", () =>
     pipe(
       () => ({

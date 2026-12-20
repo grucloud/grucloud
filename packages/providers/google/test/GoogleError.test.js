@@ -1,10 +1,9 @@
 import assert from "node:assert";
 import { GoogleProvider } from "../GoogleProvider.js";
 
-describe("GoogleError", async function () {
+describe("GoogleError", function () {
   let config;
   before(async function () {});
-  after(async () => {});
 
   it("application credentials not found", async function () {
     process.env.GOOGLE_APPLICATION_CREDENTIALS = "/i/do/not/exist";

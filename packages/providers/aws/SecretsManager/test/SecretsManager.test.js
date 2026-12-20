@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("SecretsManager", async function () {
+describe("SecretsManager", function () {
   it("ResourcePolicy", () =>
     pipe(
       () => ({

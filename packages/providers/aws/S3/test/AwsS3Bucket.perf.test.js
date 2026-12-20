@@ -3,10 +3,9 @@ import { map, pipe } from "riocuru";
 import { AwsProvider } from "../../AwsProvider.js";
 import { Cli } from "@grucloud/core/cli/cliCommands.js";
 
-describe.skip("AwsS3BucketPerf", async function () {
+describe.skip("AwsS3BucketPerf", function () {
   let config;
   const types = ["Bucket"];
-  after(async () => {});
 
   // it.skip("many buckets", async function () {
   //   const provider = await AwsProvider({

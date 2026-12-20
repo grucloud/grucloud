@@ -5,7 +5,7 @@ import { awsResourceTest } from "../../AwsResourceTester.js";
 
 const config = () => ({ includeGroups: ["MediaStore"] });
 
-describe("MediaStore", async function () {
+describe("MediaStore", function () {
   it("Container", () =>
     pipe(
       () => ({

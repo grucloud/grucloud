@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("SSMIncidents", async function () {
+describe("SSMIncidents", function () {
   it("ReplicationSet", () =>
     pipe(
       () => ({

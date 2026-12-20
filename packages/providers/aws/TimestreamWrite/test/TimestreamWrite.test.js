@@ -5,7 +5,7 @@ import { awsResourceTest } from "../../AwsResourceTester.js";
 
 const config = () => ({ includeGroups: ["TimestreamWrite"] });
 
-describe("TimestreamWrite", async function () {
+describe("TimestreamWrite", function () {
   it("Database", () =>
     pipe(
       () => ({

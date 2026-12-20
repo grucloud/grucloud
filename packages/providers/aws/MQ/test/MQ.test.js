@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("MQ", async function () {
+describe("MQ", function () {
   it("Broker", () =>
     pipe(
       () => ({

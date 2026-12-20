@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("S3Control", async function () {
+describe("S3Control", function () {
   it("AccessPoint", () =>
     pipe(
       () => ({

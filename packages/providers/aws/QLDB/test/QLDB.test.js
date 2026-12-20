@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("QLDB", async function () {
+describe("QLDB", function () {
   it("Ledger", () =>
     pipe(
       () => ({

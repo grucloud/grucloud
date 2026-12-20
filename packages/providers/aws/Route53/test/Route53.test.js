@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("Route53", async function () {
+describe("Route53", function () {
   it("CidrCollection", () =>
     pipe(
       () => ({

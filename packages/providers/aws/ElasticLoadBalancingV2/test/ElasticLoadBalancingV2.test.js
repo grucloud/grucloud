@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("ElasticLoadBalancingV2", async function () {
+describe("ElasticLoadBalancingV2", function () {
   it("Listener", () =>
     pipe(
       () => ({

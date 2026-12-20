@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("DocDBElastic", async function () {
+describe("DocDBElastic", function () {
   it("Cluster", () =>
     pipe(
       () => ({

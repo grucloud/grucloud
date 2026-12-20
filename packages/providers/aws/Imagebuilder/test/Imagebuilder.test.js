@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("Imagebuilder", async function () {
+describe("Imagebuilder", function () {
   it("Component", () =>
     pipe(
       () => ({

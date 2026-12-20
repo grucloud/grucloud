@@ -5,7 +5,7 @@ import { callProp, pipe, tap } from "riocuru";
 
 import { K8sProvider } from "../K8sProvider.js";
 
-describe("K8sResourcesList", async function () {
+describe("K8sResourcesList", function () {
   it("resourcesList", async function () {
     pipe(
       () => ({

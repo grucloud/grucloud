@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("Account", async function () {
+describe("Account", function () {
   it("AccountAlternateAccount", () =>
     pipe(
       () => ({

@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("KMS", async function () {
+describe("KMS", function () {
   it.skip("CustomKeyStore", () =>
     pipe(
       () => ({

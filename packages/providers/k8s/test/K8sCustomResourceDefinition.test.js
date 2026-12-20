@@ -5,7 +5,7 @@ import {
   testPlanDestroy,
 } from "@grucloud/core/E2ETestUtils.js";
 
-describe.skip("K8sCustomResourceDefinition", async function () {
+describe.skip("K8sCustomResourceDefinition", function () {
   let config;
   let provider;
   let namespace;
@@ -351,7 +351,6 @@ describe.skip("K8sCustomResourceDefinition", async function () {
 
     await provider.start();
   });
-  after(async () => {});
 
   it("k8s crd apply and destroy", async function () {
     try {

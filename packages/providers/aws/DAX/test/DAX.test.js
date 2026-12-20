@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("DAX", async function () {
+describe("DAX", function () {
   it("Cluster", () =>
     pipe(
       () => ({

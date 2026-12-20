@@ -5,7 +5,7 @@ import { awsResourceTest } from "../../AwsResourceTester.js";
 
 const config = () => ({ includeGroups: ["IVS"] });
 
-describe("IVS", async function () {
+describe("IVS", function () {
   it("Channel", () =>
     pipe(
       () => ({

@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("CloudWatchEvents", async function () {
+describe("CloudWatchEvents", function () {
   it("ApiDestination", () =>
     pipe(
       () => ({

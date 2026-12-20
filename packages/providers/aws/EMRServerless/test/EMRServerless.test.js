@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("EMRServerless", async function () {
+describe("EMRServerless", function () {
   it("Application", () =>
     pipe(
       () => ({

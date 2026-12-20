@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("Lambda", async function () {
+describe("Lambda", function () {
   it("Alias", () =>
     pipe(
       () => ({

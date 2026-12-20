@@ -6,7 +6,7 @@ import { pipe, tap } from "riocuru";
 
 const promptsInject = ["grucloud-test", "us-central1", "us-central1-a"];
 
-describe("GoogleProviderInit", async function () {
+describe("GoogleProviderInit", function () {
   let provider;
   before(async function () {
     provider = createProviderMaker({})(GoogleProvider, {
@@ -16,7 +16,6 @@ describe("GoogleProviderInit", async function () {
 
     await provider.start();
   });
-  after(async () => {});
 
   it("init and unit", async function () {
     return pipe(

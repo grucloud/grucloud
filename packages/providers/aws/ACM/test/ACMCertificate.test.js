@@ -20,7 +20,7 @@ BfiXwdiuZeVJ88ni6Fm6RhoPtu2QF1UExfBvSXuMBgR+evp+e3QadNpGx6Ppl1aC
 hWF6W2H9+MAlU7yvtmCQQuZmfQ==
 -----END CERTIFICATE-----`;
 
-describe("AwsCertificate", async function () {
+describe("AwsCertificate", function () {
   it(
     "X509Certificate subject",
     pipe(

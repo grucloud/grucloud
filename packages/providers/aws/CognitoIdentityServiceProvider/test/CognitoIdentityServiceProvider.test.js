@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("CognitoIdentityServiceProvider", async function () {
+describe("CognitoIdentityServiceProvider", function () {
   it("IdentityProvider", () =>
     pipe(
       () => ({

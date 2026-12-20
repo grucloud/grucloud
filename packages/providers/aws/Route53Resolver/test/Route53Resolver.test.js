@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("Route53Resolver", async function () {
+describe("Route53Resolver", function () {
   it("Config", () =>
     pipe(
       () => ({

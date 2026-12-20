@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("DynamoDB", async function () {
+describe("DynamoDB", function () {
   it.skip("GlobalTable", () =>
     pipe(
       () => ({

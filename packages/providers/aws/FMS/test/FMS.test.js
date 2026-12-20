@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("FMS", async function () {
+describe("FMS", function () {
   it("AdminAccount", () =>
     pipe(
       () => ({

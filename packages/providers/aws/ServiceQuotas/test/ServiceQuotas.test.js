@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("ServiceQuotas", async function () {
+describe("ServiceQuotas", function () {
   // it.skip("ServiceQuota", () =>
   //   pipe([
   //     () => ({

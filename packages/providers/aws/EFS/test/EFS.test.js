@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("EFS", async function () {
+describe("EFS", function () {
   it("FileSystem", () =>
     pipe(
       () => ({

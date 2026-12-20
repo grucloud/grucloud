@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("Athena", async function () {
+describe("Athena", function () {
   it("DataCatalog", () =>
     pipe(
       () => ({

@@ -5,7 +5,7 @@ import { awsResourceTest } from "../../AwsResourceTester.js";
 
 const config = () => ({ includeGroups: ["LookoutMetrics"] });
 
-describe("LookoutMetrics", async function () {
+describe("LookoutMetrics", function () {
   it.skip("Alert", () =>
     pipe(
       () => ({

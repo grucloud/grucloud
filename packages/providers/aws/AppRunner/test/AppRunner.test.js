@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("AppRunner", async function () {
+describe("AppRunner", function () {
   it("AutoScalingConfiguration", () =>
     pipe(
       () => ({

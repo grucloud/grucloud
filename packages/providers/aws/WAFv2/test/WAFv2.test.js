@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("WAFv2", async function () {
+describe("WAFv2", function () {
   it("IPSet", () =>
     pipe(
       () => ({

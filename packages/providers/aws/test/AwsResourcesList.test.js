@@ -5,7 +5,7 @@ import { callProp, pipe, tap } from "riocuru";
 
 import { AwsProvider } from "../AwsProvider.js";
 
-describe("AwsResourcesList", async function () {
+describe("AwsResourcesList", function () {
   it("resourcesList", () =>
     pipe(
       () => ({

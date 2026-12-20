@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("StepFunctions", async function () {
+describe("StepFunctions", function () {
   it("Activity", () =>
     pipe(
       () => ({

@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("RedshiftServerless", async function () {
+describe("RedshiftServerless", function () {
   it("EndpointAccess", () =>
     pipe(
       () => ({

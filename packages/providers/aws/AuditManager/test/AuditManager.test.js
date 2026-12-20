@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("AuditManager", async function () {
+describe("AuditManager", function () {
   it("AccountRegistration", () =>
     pipe(
       () => ({

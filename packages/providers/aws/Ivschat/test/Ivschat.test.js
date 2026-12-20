@@ -5,7 +5,7 @@ import { awsResourceTest } from "../../AwsResourceTester.js";
 
 const config = () => ({ includeGroups: ["Ivschat"] });
 
-describe("IvschatRoom", async function () {
+describe("IvschatRoom", function () {
   it("LoggingConfiguration", () =>
     pipe(
       () => ({

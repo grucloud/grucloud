@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("LicenseManager", async function () {
+describe("LicenseManager", function () {
   it("Association", () =>
     pipe(
       () => ({

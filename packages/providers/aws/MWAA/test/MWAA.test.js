@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("MWAA", async function () {
+describe("MWAA", function () {
   it("Environment", () =>
     pipe(
       () => ({

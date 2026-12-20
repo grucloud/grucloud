@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("AppIntegrations", async function () {
+describe("AppIntegrations", function () {
   it("DataIntegration", () =>
     pipe(
       () => ({

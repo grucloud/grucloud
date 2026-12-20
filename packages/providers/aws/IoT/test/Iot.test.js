@@ -14,7 +14,7 @@ IotThingType
 IotThingTypeState
  */
 
-describe("Iot", async function () {
+describe("Iot", function () {
   it.skip("AccountAuditConfiguration", () =>
     pipe(
       () => ({

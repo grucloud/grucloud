@@ -5,7 +5,7 @@ import { awsResourceTest } from "../../AwsResourceTester.js";
 
 const config = () => ({ includeGroups: ["Comprehend"] });
 
-describe("Comprehend", async function () {
+describe("Comprehend", function () {
   it.skip("DominantLanguageDetectionJob", () =>
     pipe(
       () => ({

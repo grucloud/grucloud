@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("Connect", async function () {
+describe("Connect", function () {
   it.skip("BotAssociation", () =>
     pipe(
       () => ({

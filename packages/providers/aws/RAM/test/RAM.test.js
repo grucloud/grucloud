@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("RAM", async function () {
+describe("RAM", function () {
   it("Permission", () =>
     pipe(
       () => ({

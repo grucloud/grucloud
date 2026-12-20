@@ -5,7 +5,7 @@ import {
   testPlanDestroy,
 } from "@grucloud/core/E2ETestUtils.js";
 
-describe("K8sProvider", async function () {
+describe("K8sProvider", function () {
   let config;
   let provider;
 
@@ -364,7 +364,6 @@ describe("K8sProvider", async function () {
     });
     await provider.start();
   });
-  after(async () => {});
 
   it("k8s deployment apply and destroy", async function () {
     try {

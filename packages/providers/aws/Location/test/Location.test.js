@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("Location", async function () {
+describe("Location", function () {
   it("GeoFenceCollection", () =>
     pipe(
       () => ({

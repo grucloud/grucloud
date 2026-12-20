@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("SSOAdmin", async function () {
+describe("SSOAdmin", function () {
   it("AccountAssignment", () =>
     pipe(
       () => ({

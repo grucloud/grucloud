@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("Grafana", async function () {
+describe("Grafana", function () {
   it.skip("RoleAssociation", () =>
     pipe(
       () => ({

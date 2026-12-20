@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("DataBrew", async function () {
+describe("DataBrew", function () {
   it.skip("DataSet", () =>
     pipe(
       () => ({

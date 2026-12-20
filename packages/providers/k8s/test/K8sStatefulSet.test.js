@@ -5,7 +5,7 @@ import {
   testPlanDestroy,
 } from "@grucloud/core/E2ETestUtils.js";
 
-describe.skip("K8sStatefulSet", async function () {
+describe.skip("K8sStatefulSet", function () {
   let config;
   let provider;
   let namespace;
@@ -125,7 +125,6 @@ describe.skip("K8sStatefulSet", async function () {
     });
     await provider.start();
   });
-  after(async () => {});
 
   it("k8s statefulset apply and destroy", async function () {
     await testPlanDeploy({ provider, types });

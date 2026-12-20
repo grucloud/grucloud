@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("Route53RecoveryReadiness", async function () {
+describe("Route53RecoveryReadiness", function () {
   it("Cell", () =>
     pipe(
       () => ({

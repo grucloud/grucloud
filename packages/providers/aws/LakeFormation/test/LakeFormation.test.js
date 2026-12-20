@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("LakeFormation", async function () {
+describe("LakeFormation", function () {
   it("DataLakeSettings", () =>
     pipe(
       () => ({

@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("CodeCommit", async function () {
+describe("CodeCommit", function () {
   it("ApprovalRuleTemplate", () =>
     pipe(
       () => ({

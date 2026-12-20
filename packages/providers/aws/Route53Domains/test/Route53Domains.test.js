@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("Route53Domains", async function () {
+describe("Route53Domains", function () {
   it("Domain", () =>
     pipe(
       () => ({

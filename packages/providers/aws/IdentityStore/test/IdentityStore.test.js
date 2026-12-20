@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("IdentityStore", async function () {
+describe("IdentityStore", function () {
   it("User", () =>
     pipe(
       () => ({

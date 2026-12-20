@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("CloudFormation", async function () {
+describe("CloudFormation", function () {
   it("Stack", () =>
     pipe(
       () => ({

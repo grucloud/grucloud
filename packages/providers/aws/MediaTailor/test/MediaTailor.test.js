@@ -5,7 +5,7 @@ import { awsResourceTest } from "../../AwsResourceTester.js";
 
 const config = () => ({ includeGroups: ["MediaTailor"] });
 
-describe("MediaTailor", async function () {
+describe("MediaTailor", function () {
   it("PlaybackConfiguration", () =>
     pipe(
       () => ({

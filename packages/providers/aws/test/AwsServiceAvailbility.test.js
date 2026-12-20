@@ -6,7 +6,7 @@ import {
   saveFile,
 } from "../AwsServiceAvailability.js";
 
-describe("AWS Service Availibility", async function () {
+describe("AWS Service Availibility", function () {
   it("ok", async function () {
     await tryCatch(
       pipe(

@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("AutoScalingPlans", async function () {
+describe("AutoScalingPlans", function () {
   it("ScalingPlan", () =>
     pipe(
       () => ({

@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("XRay", async function () {
+describe("XRay", function () {
   it("EncryptionConfig", () =>
     pipe(
       () => ({

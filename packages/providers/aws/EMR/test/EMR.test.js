@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("EMR", async function () {
+describe("EMR", function () {
   it("BlockPublicAccessConfiguration", () =>
     pipe(
       () => ({

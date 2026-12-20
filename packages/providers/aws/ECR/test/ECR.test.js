@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("ECR", async function () {
+describe("ECR", function () {
   it("Registry", () =>
     pipe(
       () => ({

@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("QuickSight", async function () {
+describe("QuickSight", function () {
   it("AccountSubscription", () =>
     pipe(
       () => ({

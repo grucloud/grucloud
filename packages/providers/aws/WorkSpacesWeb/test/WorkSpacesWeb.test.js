@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("WorkSpacesWeb", async function () {
+describe("WorkSpacesWeb", function () {
   it("BrowserSettings", () =>
     pipe(
       () => ({

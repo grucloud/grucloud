@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-describe("CloudHSMV2", async function () {
+describe("CloudHSMV2", function () {
   it("Cluster", () =>
     pipe(
       () => ({
