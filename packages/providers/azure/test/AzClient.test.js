@@ -8,8 +8,7 @@ assert(process.env.AZURE_SUBSCRIPTION_ID);
 const apiVersion = "2022-01-01";
 
 describe("AzClient", function () {
-  before(async function () {});
-  it("pathCreate VirtualNetworkGatewayConnections_CreateOrUpdate", async function () {
+  it("pathCreate VirtualNetworkGatewayConnections_CreateOrUpdate", function () {
     const methods = {
       get: {
         path: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Network/connections/{virtualNetworkGatewayConnectionName}",
@@ -34,7 +33,7 @@ describe("AzClient", function () {
       `/subscriptions/${process.env.AZURE_SUBSCRIPTION_ID}/resourceGroups/rg/providers/Microsoft.Network/connections/conn?api-version=2022-01-01`
     );
   });
-  it("pathCreate VirtualNetworkGatewayConnections_SetSharedKey", async function () {
+  it("pathCreate VirtualNetworkGatewayConnections_SetSharedKey", function () {
     const methods = {
       get: {
         path: "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Network/connections/{virtualNetworkGatewayConnectionName}/sharedkey",

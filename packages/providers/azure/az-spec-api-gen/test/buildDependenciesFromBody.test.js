@@ -7,15 +7,12 @@ import { buildDependenciesFromBodyObject } from "../buildDependenciesFromBody.js
 import { NatGatewaySchema } from "./natGatewaySchema.js";
 
 describe("buildDependenciesFromBody", function () {
-  before(async function () {});
-
-  it("buildDependenciesFromBody ", async function () {
+  it("buildDependenciesFromBody ", () =>
     pipe(
       () => NatGatewaySchema,
       buildDependenciesFromBodyObject({ swagger: {} }),
       tap((params) => {
         assert(true);
       })
-    )();
-  });
+    )());
 });

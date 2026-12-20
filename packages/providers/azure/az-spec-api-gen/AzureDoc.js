@@ -52,14 +52,8 @@ const buildProperties = ({ example }) =>
     tap((params) => {
       assert(example);
     }),
-    (parameters) => {
-      for (const key in parameters) {
-        const value = parameters[key];
-        if (isObject(value)) {
-          return value;
-        }
-      }
-    },
+    values,
+    find(isObject),
     switchCase(
       isEmpty,
       "",

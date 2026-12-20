@@ -11,10 +11,8 @@ import { processSwaggerFiles, processSwagger } from "../AzureRestApi.js";
 const specDir = "../../../../../azure-rest-api-specs/specification/";
 
 describe("AzureRestApi", function () {
-  before(async function () {});
-
-  it.skip("processSwagger compute", async function () {
-    await pipe(
+  it.skip("processSwagger compute", () =>
+    pipe(
       () => ({
         name: "compute.json",
       }),
@@ -31,11 +29,10 @@ describe("AzureRestApi", function () {
       tap((params) => {
         assert(true);
       })
-    )();
-  });
+    )());
 
-  it.skip("processSwagger webapp", async function () {
-    await pipe(
+  it.skip("processSwagger webapp", () =>
+    pipe(
       () => ({
         name: "WebApps.json",
       }),
@@ -52,36 +49,26 @@ describe("AzureRestApi", function () {
       tap((params) => {
         assert(true);
       })
-    )();
-  });
-  it.only("processSwaggerFiles", async function () {
-    await pipe(
-      tryCatch(
-        pipe(
-          () => ({
-            directorySpec: path.resolve(process.cwd(), specDir),
-            directoryDoc: path.resolve(
-              process.cwd(),
-              "../../../../docusaurus/docs/azure/resources/"
-            ),
-            outputSchemaFile: path.resolve(
-              process.cwd(),
-              "../",
-              "schema",
-              `AzureSchema.json`
-            ),
-            filterDirs: SpecGroupDirs,
-          }),
-          processSwaggerFiles
+    )());
+  it.only("processSwaggerFiles", () =>
+    pipe(
+      () => ({
+        directorySpec: path.resolve(process.cwd(), specDir),
+        directoryDoc: path.resolve(
+          process.cwd(),
+          "../../../../docusaurus/docs/azure/resources/"
         ),
-        (error) => {
-          //assert(false, `error generating ${group}`);
-          throw error;
-        }
-      ),
+        outputSchemaFile: path.resolve(
+          process.cwd(),
+          "../",
+          "schema",
+          `AzureSchema.json`
+        ),
+        filterDirs: SpecGroupDirs,
+      }),
+      processSwaggerFiles,
       tap((params) => {
         assert(true);
       })
-    )();
-  });
+    )());
 });

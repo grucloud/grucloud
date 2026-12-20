@@ -264,12 +264,8 @@ export const AzClient = ({
     managedByOther,
   } = defaultsDeep(specDefault)(spec);
 
-  if (!methods) {
-    assert(methods);
-  }
-  if (!dependencies) {
-    assert(dependencies);
-  }
+  assert(methods);
+  assert(dependencies);
   assert(apiVersion);
 
   assert(spec.type);
@@ -494,9 +490,7 @@ export const AzClient = ({
           filter(get("parent")),
           last,
           tap((dep) => {
-            if (!dep) {
-              assert(dep);
-            }
+            assert(dep);
           }),
           getPathsListWithDeps({ lives, config, methods })
         )

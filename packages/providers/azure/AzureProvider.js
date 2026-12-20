@@ -98,9 +98,7 @@ const getListHof = ({ getList, spec }) =>
         tap((params) => {
           logger.error(`getList #${spec.groupType}, ${error}`);
         }),
-        () => {
-          throw error;
-        }
+        () => Promise.reject(error)
       )()
   );
 

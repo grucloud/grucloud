@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { get, pipe, tap } from "riocuru";
+import { callProp, get, pipe, tap } from "riocuru";
 import path from "node:path";
 import { AzureProvider } from "../AzureProvider.js";
 import { Cli } from "@grucloud/core/cli/cliCommands.js";
@@ -8,17 +8,13 @@ describe("AzProvider", function () {
   let config;
   let provider;
 
-  before(async function () {
-    try {
-    } catch (error) {
-      this.skip();
-    }
+  before(function () {
     provider = AzureProvider({
       name: "azure",
       config: () => ({ location: "uksouth" }),
     });
   });
-  it("az info", async function () {
+  it("az info", function () {
     const programOptions = {
       workingDirectory: path.resolve(
         import.meta.dirname,
@@ -26,15 +22,20 @@ describe("AzProvider", function () {
       ),
     };
 
-    const cli = await Cli({
-      programOptions,
-      createStack: () => ({ provider }),
-      config,
-    });
-    pipe(cli.info, get("results[0]"), (info) => {
-      assert(info.subscriptionId);
-      assert(info.tenantId);
-      assert(info.appId);
-    })();
+    return pipe(
+      () =>
+        Cli({
+          programOptions,
+          createStack: () => ({ provider }),
+          config,
+        }),
+      callProp("info"),
+      get("results[0]"),
+      tap((info) => {
+        assert(info.subscriptionId);
+        assert(info.tenantId);
+        assert(info.appId);
+      })
+    )();
   });
 });

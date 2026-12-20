@@ -2,6 +2,7 @@ import assert from "node:assert";
 import fsSync from "node:fs";
 
 import fs from "node:fs/promises";
+import { pipeline } from "node:stream/promises";
 import path from "node:path";
 import {
   all,
@@ -163,18 +164,12 @@ export const getBlobsByContainer =
       getStorageAccountByName({ lives, config }),
       createContainerClient({ containerName: live.name }),
       callProp("listBlobsFlat"),
-      async (blobsIt) => {
-        //TODO it is ugly
-        let blobs = [];
-        for await (const blob of blobsIt) {
-          blobs.push({
-            containerName: name,
-            id: `${live.id}/${blob.name}`,
-            ...blob,
-          });
-        }
-        return blobs;
-      },
+      (blobsIt) => Array.fromAsync(blobsIt),
+      map((blob) => ({
+        containerName: name,
+        id: `${live.id}/${blob.name}`,
+        ...blob,
+      })),
       tap((params) => {
         assert(true);
       })
@@ -251,34 +246,14 @@ export const upsertBlob =
         })
     )();
 
-export const readStreamToLocalFileWithLogs = async ({ readStream, fileName }) =>
-  new Promise((resolve, reject) => {
-    assert(readStream);
-    assert(fileName);
-    const writeStream = fsSync.createWriteStream(fileName);
-    let error;
-    readStream.on("error", (err) => {
-      if (!error) {
-        error = err;
-      }
-      readStream.emit("end");
-    });
-
-    writeStream.on("error", (err) => {
-      if (!error) {
-        error = err;
-      }
-    });
-    writeStream.on("close", () => {
-      if (error) {
-        reject(error);
-      } else {
-        resolve();
-      }
-    });
-
-    readStream.pipe(writeStream);
-  });
+export const readStreamToLocalFileWithLogs = ({ readStream, fileName }) =>
+  pipe(
+    tap(() => {
+      assert(readStream);
+      assert(fileName);
+    }),
+    () => pipeline(readStream, fsSync.createWriteStream(fileName))
+  )();
 
 export const upsert =
   ({ config }) =>

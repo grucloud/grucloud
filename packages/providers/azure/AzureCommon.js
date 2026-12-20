@@ -126,9 +126,7 @@ export const assignDependenciesId = ({
       [propertyName]: pipe(
         get(propertyName),
         tap((id) => {
-          if (!id) {
-            assert(id, `no id for ${type}, propertyName: ${propertyName}`);
-          }
+          assert(id, `no id for ${type}, propertyName: ${propertyName}`);
         }),
         (id) =>
           pipe(
@@ -139,12 +137,10 @@ export const assignDependenciesId = ({
               withSuffix,
             }),
             tap((resource) => {
-              if (!resource) {
-                assert(
-                  resource,
-                  `no resource id '${id}, type: ${group}::${type}'`
-                );
-              }
+              assert(
+                resource,
+                `no resource id '${id}, type: ${group}::${type}'`
+              );
             }),
             buildGetId({ id, providerConfig }),
             (result) => () => result

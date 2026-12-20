@@ -146,11 +146,6 @@ const findGetAllByOutputSchema =
       }),
       () => methods,
       get("get.responses.200.schema"),
-      tap((schema) => {
-        if (!schema.description) {
-          assert(true);
-        }
-      }),
       (schema) =>
         pipe(
           () => paths,
@@ -811,19 +806,27 @@ const findDependenciesFromResources = ({
           pipe(
             () => resources,
             filter(not(eq(get("type"), type))),
-            (resources) => {
-              for (const fn of [
-                findDependenciesSameGroupStrict,
-                findDependenciesDepMatchesResource,
-                findDependenciesSameGroup,
-                findDependenciesAllGroup,
-              ]) {
-                const dep = fn({ depName, type, group })(resources);
-                if (!isEmpty(dep)) {
-                  return dep;
-                }
-              }
-            },
+            // The first finder returning a dependency wins.
+            (resources) =>
+              pipe(
+                [
+                  findDependenciesSameGroupStrict,
+                  findDependenciesDepMatchesResource,
+                  findDependenciesSameGroup,
+                  findDependenciesAllGroup,
+                ],
+                reduce(
+                  (dep, fn) =>
+                    pipe(
+                      dep,
+                      when(isEmpty, () =>
+                        fn({ depName, type, group })(resources)
+                      )
+                    ),
+                  null
+                ),
+                when(isEmpty, () => undefined)
+              ),
             pick(["group", "type", "parent"]),
             tap((params) => {
               assert(true);

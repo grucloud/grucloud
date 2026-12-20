@@ -5,22 +5,27 @@ import Axios from "axios";
 import { AzAuthorize } from "../AzAuthorize.js";
 
 describe("AzAuth", function () {
-  before(async function () {});
   const { AZURE_TENANT_ID, AZURE_CLIENT_ID, AZURE_CLIENT_SECRET } = process.env;
   assert(AZURE_TENANT_ID);
-  it("AzAuthorize ok", async function () {
-    try {
-      const bearerToken = await AzAuthorize({})({
+  it("AzAuthorize ok", () =>
+    pipe(
+      {
         tenantId: AZURE_TENANT_ID,
         appId: AZURE_CLIENT_ID,
         password: AZURE_CLIENT_SECRET,
-      });
-      assert(bearerToken);
-    } catch (error) {
-      //console.log(error.response);
-      assert(false);
-    }
-  });
+      },
+      tryCatch(
+        pipe(
+          AzAuthorize({}),
+          tap((bearerToken) => {
+            assert(bearerToken);
+          })
+        ),
+        () => {
+          assert(false);
+        }
+      )
+    ));
   it(
     "get objectId",
     tryCatch(
