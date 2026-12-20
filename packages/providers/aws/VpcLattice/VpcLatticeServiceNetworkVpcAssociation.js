@@ -169,8 +169,8 @@ export const VpcLatticeServiceNetworkVpcAssociation = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/VPCLattice.html#listServiceNetworkVpcAssociations-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "ServiceNetwork", group: "VpcLattice" },
         pickKey: pipe(
           pick(["serviceNetworkIdentifier"]),
@@ -191,8 +191,9 @@ export const VpcLatticeServiceNetworkVpcAssociation = () => ({
             }),
             getById({})
           ),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/VPCLattice.html#createServiceNetworkVpcAssociation-property
   create: {

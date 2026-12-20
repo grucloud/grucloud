@@ -104,8 +104,8 @@ export const LexModelsV2BotAlias = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/LexModelsV2.html#listBotAliass-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Bot", group: "LexModelsV2" },
         pickKey: pipe(
           tap(({ botId }) => {
@@ -125,8 +125,9 @@ export const LexModelsV2BotAlias = () => ({
             defaultsDeep(pipe(parent, pick(["botId"]))),
             getById({})
           ),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/LexModelsV2.html#createBotAlias-property
   create: {
     method: "createBotAlias",

@@ -46,8 +46,8 @@ export const LightsailInstancePublicPorts = ({ compare }) => ({
   getByName: ({ getById }) =>
     pipe(({ name }) => ({ instanceName: name }), getById({})),
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Instance", group: "Lightsail" },
         pickKey: pipe(pick(["instanceName"])),
         method: "getInstancePortStates",
@@ -60,8 +60,9 @@ export const LightsailInstancePublicPorts = ({ compare }) => ({
             ({ portStates }) => ({ portInfos: portStates }),
             defaultsDeep({ instanceName: parent.instanceName })
           ),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   configDefault: ({
     properties: { ...otherProps },
     dependencies: { instance },

@@ -116,8 +116,8 @@ export const AppConfigDeployment = () => ({
   getByName: getByNameCore,
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppConfig.html#listDeployments-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Environment", group: "AppConfig" },
         pickKey: pipe(({ Id, ApplicationId }) => ({
           EnvironmentId: Id,
@@ -143,8 +143,9 @@ export const AppConfigDeployment = () => ({
             }),
             getById({})
           ),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException", "BadRequestException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppConfig.html#getDeployment-property
   getById: {

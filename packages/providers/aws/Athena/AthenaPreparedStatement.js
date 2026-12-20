@@ -92,8 +92,8 @@ export const AthenaPreparedStatement = ({ compare }) => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Athena.html#listPreparedStatements-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Workgroup", group: "Athena" },
         pickKey: pipe(
           pick(["WorkGroup"]),
@@ -105,8 +105,9 @@ export const AthenaPreparedStatement = ({ compare }) => ({
         getParam: "PreparedStatements",
         config,
         decorate: () => pipe(getById({})),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Athena.html#createPreparedStatement-property
   create: {
     method: "createPreparedStatement",

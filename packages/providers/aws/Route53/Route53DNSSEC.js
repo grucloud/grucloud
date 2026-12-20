@@ -113,8 +113,8 @@ export const Route53DNSSEC = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#listDNSSECs-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "HostedZone", group: "Route53" },
         pickKey: pipe(
           pick(["HostedZoneId"]),
@@ -128,8 +128,9 @@ export const Route53DNSSEC = () => ({
           pipe(decorate({ endpoint, config, live: parent })),
         transformListPost: () =>
           pipe(filterOut(eq(get("Status.ServeSignature"), "NOT_SIGNING"))),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#createDNSSEC-property
   create: {
     method: "enableHostedZoneDNSSEC",

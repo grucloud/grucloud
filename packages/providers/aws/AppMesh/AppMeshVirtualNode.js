@@ -82,16 +82,17 @@ export const AppMeshVirtualNode = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppMesh.html#listVirtualNodes-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Mesh", group: "AppMesh" },
         pickKey: pipe(pick(["meshName"])),
         method: "listVirtualNodes",
         getParam: "virtualNodes",
         config,
         decorate: () => pipe(getById({})),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppMesh.html#createVirtualNode-property
   create: {
     method: "createVirtualNode",

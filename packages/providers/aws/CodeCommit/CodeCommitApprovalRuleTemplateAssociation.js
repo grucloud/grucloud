@@ -103,8 +103,8 @@ export const CodeCommitApprovalRuleTemplateAssociation = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeCommit.html#listRepositoriesForApprovalRuleTemplate-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "ApprovalRuleTemplate", group: "CodeCommit" },
         pickKey: pipe(
           tap(({ approvalRuleTemplateName }) => {
@@ -126,8 +126,9 @@ export const CodeCommitApprovalRuleTemplateAssociation = () => ({
               approvalRuleTemplateName: parent.approvalRuleTemplateName,
             })
           ),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeCommit.html#associateApprovalRuleTemplateWithRepository-property
   create: {
     method: "associateApprovalRuleTemplateWithRepository",

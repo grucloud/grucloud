@@ -87,15 +87,16 @@ export const NetworkManagerDevice = () => ({
     }),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html#getDevices-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "GlobalNetwork", group: "NetworkManager" },
         pickKey: pipe(pick(["GlobalNetworkId"])),
         method: "getDevices",
         getParam: "Devices",
         config,
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   configDefault: ({
     name,
     namespace,

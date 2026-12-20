@@ -65,8 +65,8 @@ export const GlobalAcceleratorCustomRoutingListener = () => ({
   getByName: getByNameCore,
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GlobalAccelerator.html#listListeners-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: {
           type: "CustomRoutingAccelerator",
           group: "GlobalAccelerator",
@@ -86,8 +86,9 @@ export const GlobalAcceleratorCustomRoutingListener = () => ({
               AcceleratorName: parent.Name,
             })
           ),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GlobalAccelerator.html#updateAccelerator-property
   //TODO
   update:

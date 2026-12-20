@@ -151,8 +151,8 @@ export const KendraDataSource = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kendra.html#listDataSources-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Index", group: "Kendra" },
         pickKey: pipe(
           tap(({ Id }) => {
@@ -171,8 +171,9 @@ export const KendraDataSource = () => ({
             defaultsDeep({ IndexId: parent.Id }),
             getById({})
           ),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kendra.html#createDataSource-property
   create: {
     method: "createDataSource",

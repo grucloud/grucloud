@@ -100,16 +100,17 @@ export const RDSDBProxyTargetGroup = () => ({
     },
   },
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "DBProxy", group: "RDS" },
         pickKey: pipe(pick(["DBProxyName"])),
         method: "describeDBProxyTargetGroups",
         getParam: "TargetGroups",
         decorate,
         config,
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html#describeDBProxyTargetGroups-property
   getById: {
     method: "describeDBProxyTargetGroups",

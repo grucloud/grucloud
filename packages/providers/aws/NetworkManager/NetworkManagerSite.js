@@ -83,15 +83,16 @@ export const NetworkManagerSite = () => ({
     }),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html#getSites-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "GlobalNetwork", group: "NetworkManager" },
         pickKey: pipe(pick(["GlobalNetworkId"])),
         method: "getSites",
         getParam: "Sites",
         config,
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   configDefault: ({
     name,
     namespace,

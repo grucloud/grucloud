@@ -63,8 +63,8 @@ export const AccessAnalyzerArchiveRule = ({ compare }) => ({
     pickId,
   },
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Analyzer", group: "AccessAnalyzer" },
         pickKey: pipe(pick(["analyzerName"])),
         method: "listArchiveRules",
@@ -72,8 +72,9 @@ export const AccessAnalyzerArchiveRule = ({ compare }) => ({
         config,
         decorate: ({ parent }) =>
           pipe(defaultsDeep({ analyzerName: parent.analyzerName })),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   getByName: getByNameCore,
   configDefault: ({
     name,

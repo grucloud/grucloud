@@ -111,8 +111,8 @@ export const SecurityHubStandardsControl = () => ({
       ),
   },
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "StandardsSubscription", group: "SecurityHub" },
         pickKey: pipe(
           pick(["StandardsSubscriptionArn"]),
@@ -132,8 +132,9 @@ export const SecurityHubStandardsControl = () => ({
               StandardsSubscriptionArn: parent.StandardsSubscriptionArn,
             })
           ),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html#updateStandardsControl-property
   create: {

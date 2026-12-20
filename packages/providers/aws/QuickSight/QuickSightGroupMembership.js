@@ -90,16 +90,17 @@ export const QuickSightGroupMembership = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#listGroupMemberships-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Group", group: "QuickSight" },
         pickKey: pipe(pick(["GroupName", "Namespace"])),
         method: "listGroupMemberships",
         getParam: "GroupMemberList",
         config,
         decorate,
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#createGroupMembership-property
   create: {
     method: "createGroupMembership",

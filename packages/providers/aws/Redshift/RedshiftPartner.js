@@ -99,8 +99,8 @@ export const RedshiftPartner = () => ({
     decorate,
   },
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Cluster", group: "Redshift" },
         pickKey: pipe(
           pick(["ClusterIdentifier"]),
@@ -111,8 +111,9 @@ export const RedshiftPartner = () => ({
         config,
         decorate: ({ parent }) =>
           pipe(decorate({ endpoint, config, live: parent })),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Redshift.html#addPartner-property
   create: {
     method: "addPartner",

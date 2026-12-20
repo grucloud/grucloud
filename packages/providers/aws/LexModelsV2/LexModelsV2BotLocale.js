@@ -105,8 +105,8 @@ export const LexModelsV2BotLocale = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/LexModelsV2.html#listBotLocales-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Bot", group: "LexModelsV2" },
         pickKey: pipe(
           tap(({ botId }) => {
@@ -127,8 +127,9 @@ export const LexModelsV2BotLocale = () => ({
             defaultsDeep({ botVersion: "DRAFT" }),
             getById({})
           ),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/LexModelsV2.html#createBotLocale-property
   create: {
     method: "createBotLocale",

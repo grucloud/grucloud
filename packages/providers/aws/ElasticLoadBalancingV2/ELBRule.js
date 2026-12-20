@@ -271,8 +271,8 @@ export const ElasticLoadBalancingV2Rule = ({ compare }) => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElasticLoadBalancingV2.html#listRules-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Listener", group: "ElasticLoadBalancingV2" },
         pickKey: pick(["ListenerArn"]),
         method: "describeRules",
@@ -291,8 +291,9 @@ export const ElasticLoadBalancingV2Rule = ({ compare }) => ({
               ListenerArn: () => ListenerArn,
             })
           ),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElasticLoadBalancingV2.html#createRule-property
   create: {

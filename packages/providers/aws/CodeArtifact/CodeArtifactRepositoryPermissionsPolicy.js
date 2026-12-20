@@ -118,13 +118,14 @@ export const CodeArtifactRepositoryPermissionsPolicy = () => ({
       defaultsDeep({ domain: domain.config.domain })
     )(),
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Repository", group: "CodeArtifact" },
         pickKey: pipe(pickId),
         method: "getRepositoryPermissionsPolicy",
         decorate: ({ lives, parent }) => pipe(decorate({ live: parent })),
         config,
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
 });

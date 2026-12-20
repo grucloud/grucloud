@@ -127,8 +127,8 @@ export const AmplifyBranch = () => ({
     decorate,
   },
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "App", group: "Amplify" },
         pickKey: pipe(pick(["appId"])),
         method: "listBranches",
@@ -136,8 +136,9 @@ export const AmplifyBranch = () => ({
         config,
         decorate: ({ parent }) =>
           pipe(defaultsDeep({ appId: parent.appId }), getById({})),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Amplify.html#createBranch-property
   create: {
     method: "createBranch",

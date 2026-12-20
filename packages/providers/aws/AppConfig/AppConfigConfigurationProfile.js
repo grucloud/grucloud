@@ -100,16 +100,17 @@ export const AppConfigConfigurationProfile = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppConfig.html#listConfigurationProfiles-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Application", group: "AppConfig" },
         pickKey: pipe(({ Id }) => ({ ApplicationId: Id })),
         method: "listConfigurationProfiles",
         getParam: "Items",
         config,
         decorate,
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppConfig.html#createConfigurationProfile-property
   create: {
     method: "createConfigurationProfile",

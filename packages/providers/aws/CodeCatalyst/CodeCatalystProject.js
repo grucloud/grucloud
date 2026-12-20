@@ -108,8 +108,8 @@ export const CodeCatalystProject = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeCatalyst.html#listProjects-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Space", group: "CodeCatalyst" },
         pickKey: pipe(
           tap(({ name }) => {
@@ -128,8 +128,9 @@ export const CodeCatalystProject = () => ({
             defaultsDeep({ spaceName: parent.name }),
             getById({})
           ),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeCatalyst.html#createProject-property
   create: {
     method: "createProject",

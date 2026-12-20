@@ -83,8 +83,8 @@ export const AthenaNamedQuery = ({ compare }) => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Athena.html#listNamedQueries-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Workgroup", group: "Athena" },
         pickKey: pipe(
           pick(["WorkGroup"]),
@@ -96,8 +96,9 @@ export const AthenaNamedQuery = ({ compare }) => ({
         getParam: "NamedQueryIds",
         config,
         decorate: () => pipe((NamedQueryId) => ({ NamedQueryId }), getById({})),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Athena.html#createNamedQuery-property
   create: {
     method: "createNamedQuery",

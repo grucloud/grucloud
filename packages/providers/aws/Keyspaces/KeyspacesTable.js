@@ -113,8 +113,8 @@ export const KeyspacesTable = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Keyspaces.html#listTables-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Keyspace", group: "Keyspaces" },
         pickKey: pipe(
           tap(({ keyspaceName }) => {
@@ -126,8 +126,9 @@ export const KeyspacesTable = () => ({
         getParam: "tables",
         config,
         decorate: () => pipe(getById({})),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Keyspaces.html#createTable-property
   create: {
     method: "createTable",

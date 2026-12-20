@@ -225,8 +225,8 @@ export const AppSyncDataSource = ({ compare }) => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppSync.html#listDataSources-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "GraphqlApi", group: "AppSync" },
         pickKey: pick(["apiId"]),
         method: "listDataSources",
@@ -237,8 +237,9 @@ export const AppSyncDataSource = ({ compare }) => ({
             defaultsDeep({ apiId: parent.apiId }),
             decorate({ config, live: parent })
           ),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppSync.html#createDataSource-property
   create: {
     pickCreated: ({ payload: { apiId } }) =>

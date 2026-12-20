@@ -80,8 +80,8 @@ export const CloudWatchLogsMetricFilter = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchLogs.html#describeMetricFilters-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "LogGroup", group: "CloudWatchLogs" },
         pickKey: pipe(
           pick(["logGroupName"]),
@@ -93,8 +93,9 @@ export const CloudWatchLogsMetricFilter = () => ({
         getParam: "metricFilters",
         config,
         decorate: () => pipe(decorate({ endpoint, config })),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchLogs.html#putMetricFilter-property
   create: {
     method: "putMetricFilter",

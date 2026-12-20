@@ -139,8 +139,8 @@ export const Route53KeySigningKey = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#getDNSSEC-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "HostedZone", group: "Route53" },
         pickKey: pipe(
           pick(["HostedZoneId"]),
@@ -153,8 +153,9 @@ export const Route53KeySigningKey = () => ({
         config,
         decorate: ({ parent }) =>
           pipe(decorate({ endpoint, config, live: parent })),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#createKeySigningKey-property
   create: {
     method: "createKeySigningKey",

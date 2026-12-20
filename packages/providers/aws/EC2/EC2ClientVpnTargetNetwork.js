@@ -90,8 +90,8 @@ export const EC2ClientVpnTargetNetwork = ({ compare }) => ({
     },
   },
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "ClientVpnEndpoint", group: "EC2" },
         pickKey: pipe(pick(["ClientVpnEndpointId"])),
         method: "describeClientVpnTargetNetworks",
@@ -102,8 +102,9 @@ export const EC2ClientVpnTargetNetwork = ({ compare }) => ({
             SubnetId: TargetNetworkId,
             ...other,
           })),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeClientVpnTargetNetworks-property
   getById: {
     method: "describeClientVpnTargetNetworks",

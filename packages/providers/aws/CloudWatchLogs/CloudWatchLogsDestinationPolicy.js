@@ -97,8 +97,8 @@ export const CloudWatchLogsDestinationPolicy = () => ({
     decorate,
   },
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Destination", group: "CloudWatchLogs" },
         pickKey: pipe(
           pick(["destinationName"]),
@@ -108,8 +108,9 @@ export const CloudWatchLogsDestinationPolicy = () => ({
         ),
         config,
         decorate: ({ parent }) => pipe(decorate({ endpoint, config })),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchLogs.html#putDestinationPolicy-property
   create: {
     filterPayload,

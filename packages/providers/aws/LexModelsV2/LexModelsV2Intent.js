@@ -111,8 +111,8 @@ export const LexModelsV2Intent = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/LexModelsV2.html#listIntents-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "BotLocale", group: "LexModelsV2" },
         pickKey: pipe(pick(["botId", "botVersion", "localeId"])),
         method: "listIntents",
@@ -130,8 +130,9 @@ export const LexModelsV2Intent = () => ({
             ),
             getById({})
           ),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/LexModelsV2.html#createIntent-property
   create: {
     method: "createIntent",

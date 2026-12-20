@@ -82,8 +82,8 @@ export const SageMakerModelPackageGroupPolicy = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#getModelPackageGroupPolicy-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "ModelPackageGroup", group: "SageMaker" },
         pickKey: pipe(
           pick(["ModelPackageGroupName"]),
@@ -95,8 +95,9 @@ export const SageMakerModelPackageGroupPolicy = () => ({
         config,
         decorate: ({ parent }) =>
           pipe(decorate({ endpoint, config, live: parent })),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#putModelPackageGroupPolicy-property
   create: {
     filterPayload,

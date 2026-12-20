@@ -67,8 +67,8 @@ export const StorageGatewayCache = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/StorageGateway.html#describeCache-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Gateway", group: "StorageGateway" },
         pickKey: pipe(pick(["GatewayARN"])),
         method: "describeCache",
@@ -80,8 +80,9 @@ export const StorageGatewayCache = () => ({
             }),
             defaultsDeep({ GatewayARN: parent.GatewayARN })
           ),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/StorageGateway.html#addCache-property
   create: {
     method: "addCache",

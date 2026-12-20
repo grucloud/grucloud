@@ -96,8 +96,8 @@ export const AppStreamUserStackAssociation = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html#describeUserStackAssociations-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Stack", group: "AppStream" },
         pickKey: pipe(({ Name }) => ({
           StackName: Name,
@@ -107,8 +107,9 @@ export const AppStreamUserStackAssociation = () => ({
         getParam: "UserStackAssociations",
         config,
         decorate,
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html#batchAssociateUserStack-property
   create: {
     method: "batchAssociateUserStack",

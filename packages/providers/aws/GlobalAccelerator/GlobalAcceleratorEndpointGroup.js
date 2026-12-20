@@ -188,8 +188,8 @@ export const GlobalAcceleratorEndpointGroup = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GlobalAccelerator.html#listEndpointGroups-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Listener", group: "GlobalAccelerator" },
         pickKey: pipe(pick(["ListenerArn"])),
         method: "listEndpointGroups",
@@ -206,8 +206,9 @@ export const GlobalAcceleratorEndpointGroup = () => ({
             }),
             decorate()
           ),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   configDefault: ({
     name,
     namespace,

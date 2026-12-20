@@ -225,8 +225,8 @@ export const ElasticLoadBalancingV2Listener = ({ compare }) => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElasticLoadBalancingV2.html#listListeners-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "LoadBalancer", group: "ElasticLoadBalancingV2" },
         pickKey: pipe(
           tap(({ LoadBalancerArn }) => {
@@ -237,8 +237,9 @@ export const ElasticLoadBalancingV2Listener = ({ compare }) => ({
         method: "describeListeners",
         getParam: "Listeners",
         decorate: ({ lives, parent }) => pipe(decorate({ endpoint, config })),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElasticLoadBalancingV2.html#createListener-property
   create: {
     method: "createListener",

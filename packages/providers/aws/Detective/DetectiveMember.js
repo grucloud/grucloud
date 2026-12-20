@@ -112,8 +112,8 @@ export const DetectiveMember = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Detective.html#listMembers-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Graph", group: "Detective" },
         pickKey: pipe(
           pick(["GraphArn"]),
@@ -125,8 +125,9 @@ export const DetectiveMember = () => ({
         getParam: "MemberDetails",
         config,
         decorate: () => pipe(decorate({ endpoint, config })),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Detective.html#createMembers-property
   create: {
     filterPayload,

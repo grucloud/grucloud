@@ -111,8 +111,8 @@ export const SageMakerUserProfile = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#listUserProfiles-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Domain", group: "SageMaker" },
         pickKey: pipe(
           pick(["DomainId"]),
@@ -124,8 +124,9 @@ export const SageMakerUserProfile = () => ({
         getParam: "UserProfiles",
         config,
         decorate: () => pipe(getById({})),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#createUserProfile-property
   create: {
     method: "createUserProfile",

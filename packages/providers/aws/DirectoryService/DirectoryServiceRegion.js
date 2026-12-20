@@ -95,8 +95,8 @@ export const DirectoryServiceRegion = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectoryService.html#describeRegions-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Directory", group: "DirectoryService" },
         pickKey: pipe(
           pick(["DirectoryId"]),
@@ -108,8 +108,9 @@ export const DirectoryServiceRegion = () => ({
         getParam: "RegionsDescription",
         config,
         decorate,
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectoryService.html#addRegion-property
   create: {

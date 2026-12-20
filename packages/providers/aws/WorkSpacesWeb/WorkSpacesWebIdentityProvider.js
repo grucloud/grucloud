@@ -83,16 +83,17 @@ export const WorkSpacesWebIdentityProvider = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WorkSpacesWeb.html#listIdentityProviders-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Portal", group: "WorkSpacesWeb" },
         pickKey: pipe(pick(["portalArn"])),
         method: "listIdentityProviders",
         getParam: "identityProviders",
         config,
         decorate: ({ parent }) => pipe(defaultsDeep(parent), getById({})),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WorkSpacesWeb.html#createIdentityProvider-property
   create: {
     method: "createIdentityProvider",

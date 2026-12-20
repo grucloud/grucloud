@@ -121,8 +121,8 @@ export const ApiGatewayV2Deployment = ({ compare }) => ({
     decorate: get("getById"),
   },
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Api", group: "ApiGatewayV2" },
         pickKey: pipe(pick(["ApiId"])),
         method: "getDeployments",
@@ -130,8 +130,9 @@ export const ApiGatewayV2Deployment = ({ compare }) => ({
         config,
         decorate: ({ parent: { ApiId, Name: ApiName } }) =>
           pipe(defaultsDeep({ ApiId, ApiName })),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html#createDeployment-property
   create: {
     method: "createDeployment",

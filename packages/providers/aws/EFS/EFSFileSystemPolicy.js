@@ -92,8 +92,8 @@ export const EFSFileSystemPolicy = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EFS.html#describeFileSystemPolicy-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "FileSystem", group: "EFS" },
         pickKey: pipe(
           pick(["FileSystemId"]),
@@ -105,8 +105,9 @@ export const EFSFileSystemPolicy = () => ({
         config,
         decorate: ({ parent }) =>
           pipe(decorate({ endpoint, config, live: parent })),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EFS.html#putFileSystemPolicy-property
   create: {
     filterPayload,

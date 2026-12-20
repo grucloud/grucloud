@@ -136,8 +136,8 @@ export const ControlTowerControl = () => ({
       )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ControlTower.html#listEnabledControls-property
   getList: ({ client, endpoint, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "OrganisationalUnit", group: "Organisations" },
         pickKey: pipe(
           tap(({ Arn }) => {
@@ -155,8 +155,9 @@ export const ControlTowerControl = () => ({
             }),
             defaultsDeep({ targetIdentifier: parent.Arn })
           ),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   create: {
     method: "enableControl",
     pickCreated: ({ payload }) => pipe(() => payload),

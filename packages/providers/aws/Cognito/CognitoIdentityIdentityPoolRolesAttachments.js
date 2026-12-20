@@ -94,15 +94,16 @@ export const CognitoIdentityIdentityPoolRolesAttachments = ({ compare }) => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CognitoIdentity.html#listIdentityPoolRolesAttachmentss-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "IdentityPool", group: "Cognito" },
         pickKey: pipe(pick(["IdentityPoolId"])),
         method: "getIdentityPoolRoles",
         config,
         decorate,
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CognitoIdentity.html#setIdentityPoolRoles-property
   create: {
     method: "setIdentityPoolRoles",

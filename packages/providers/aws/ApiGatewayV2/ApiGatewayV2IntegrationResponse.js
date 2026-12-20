@@ -92,8 +92,8 @@ export const ApiGatewayV2IntegrationResponse = ({}) => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html#getIntegrationResponses-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Integration", group: "ApiGatewayV2" },
         pickKey: pipe(
           pick(["ApiId", "IntegrationId"]),
@@ -109,8 +109,9 @@ export const ApiGatewayV2IntegrationResponse = ({}) => ({
           ({ parent }) =>
           (live) =>
             pipe(() => live, decorate({ endpoint, live: parent }))(),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html#createIntegrationResponse-property
   create: {
     method: "createIntegrationResponse",

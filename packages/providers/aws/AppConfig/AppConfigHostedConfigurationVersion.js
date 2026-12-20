@@ -174,8 +174,8 @@ export const AppConfigHostedConfigurationVersion = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppConfig.html#listHostedConfigurationVersions-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "ConfigurationProfile", group: "AppConfig" },
         pickKey: pipe(({ Id, ApplicationId }) => ({
           ConfigurationProfileId: Id,
@@ -194,8 +194,9 @@ export const AppConfigHostedConfigurationVersion = () => ({
             callProp("reverse")
           ),
         decorate: () => pipe(getById({})),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   update:
     ({ endpoint }) =>
     ({ pickId, payload, diff, live }) =>

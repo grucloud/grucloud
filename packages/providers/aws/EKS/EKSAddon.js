@@ -96,8 +96,8 @@ export const EKSAddon = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EKS.html#listAddons-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Cluster", group: "EKS" },
         pickKey: pipe(
           tap(({ name }) => {
@@ -116,8 +116,9 @@ export const EKSAddon = () => ({
             }),
             getById({})
           ),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EKS.html#createAddon-property
   create: {
     method: "createAddon",

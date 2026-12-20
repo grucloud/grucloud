@@ -106,8 +106,8 @@ export const GuardDutyMember = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html#listMembers-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Detector", group: "GuardDuty" },
         pickKey: pipe(pick(["DetectorId"])),
         method: "listMembers",
@@ -115,8 +115,9 @@ export const GuardDutyMember = () => ({
         config,
         decorate: ({ endpoint, parent }) =>
           decorate({ endpoint, live: parent }),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html#createMembers-property
   create: {
     filterPayload: ({ DetectorId, ...payload }) =>

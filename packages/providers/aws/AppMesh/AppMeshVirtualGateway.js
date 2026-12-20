@@ -82,16 +82,17 @@ export const AppMeshVirtualGateway = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppMesh.html#listVirtualGateways-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Mesh", group: "AppMesh" },
         pickKey: pipe(pick(["meshName"])),
         method: "listVirtualGateways",
         getParam: "virtualGateways",
         config,
         decorate: () => pipe(getById({})),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppMesh.html#createVirtualGateway-property
   create: {
     method: "createVirtualGateway",

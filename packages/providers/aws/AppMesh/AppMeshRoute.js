@@ -111,16 +111,17 @@ export const AppMeshRoute = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppMesh.html#listRoutes-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "VirtualRouter", group: "AppMesh" },
         pickKey: pipe(pick(["meshName", "virtualRouterName"])),
         method: "listRoutes",
         getParam: "routes",
         config,
         decorate: () => pipe(getById({})),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppMesh.html#createRoute-property
   create: {
     method: "createRoute",

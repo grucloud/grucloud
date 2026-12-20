@@ -77,8 +77,8 @@ export const APIGatewayRequestValidator = ({ compare }) => ({
   },
   getByName: getByNameCore,
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "RestApi", group: "APIGateway" },
         pickKey: pipe(({ id }) => ({ restApiId: id })),
         method: "getRequestValidators",
@@ -86,8 +86,9 @@ export const APIGatewayRequestValidator = ({ compare }) => ({
         config,
         decorate: ({ parent }) =>
           decorate({ endpoint, live: { restApiId: parent.id } }),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   ignoreErrorCodes,
   getById: {
     method: "getRequestValidator",

@@ -94,8 +94,8 @@ export const DirectoryServiceConditionalForwarder = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectoryService.html#describeConditionalForwarders-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Directory", group: "DirectoryService" },
         pickKey: pipe(
           pick(["DirectoryId"]),
@@ -107,8 +107,9 @@ export const DirectoryServiceConditionalForwarder = () => ({
         getParam: "ConditionalForwarders",
         config,
         decorate,
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectoryService.html#createConditionalForwarder-property
   create: {

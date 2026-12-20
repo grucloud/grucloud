@@ -111,8 +111,8 @@ export const RUMMetricsDestination = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RUM.html#listRumMetricsDestinations-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "AppMonitor", group: "RUM" },
         pickKey: pipe(
           tap(({ Name }) => {
@@ -125,8 +125,9 @@ export const RUMMetricsDestination = () => ({
         config,
         decorate: ({ parent }) =>
           pipe(() => ({ AppMonitorName: parent.Name }), getById({})),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RUM.html#putRumMetricsDestination-property
   create: {
     method: "putRumMetricsDestination",

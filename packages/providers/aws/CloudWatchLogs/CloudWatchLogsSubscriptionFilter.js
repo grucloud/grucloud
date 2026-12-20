@@ -131,8 +131,8 @@ export const CloudWatchLogsSubscriptionFilter = ({ compare }) => ({
     pickId: pipe(pick(["filterName", "logGroupName"])),
   },
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "LogGroup", group: "CloudWatchLogs" },
         pickKey: pipe(pick(["logGroupName"])),
         method: "describeSubscriptionFilters",
@@ -144,8 +144,9 @@ export const CloudWatchLogsSubscriptionFilter = ({ compare }) => ({
               assert(true);
             })
           ),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   getByName: getByNameCore,
   configDefault: ({
     name,

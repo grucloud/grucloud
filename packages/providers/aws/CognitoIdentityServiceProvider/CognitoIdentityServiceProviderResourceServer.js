@@ -71,8 +71,8 @@ export const CognitoIdentityServiceProviderResourceServer = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CognitoIdentityServiceProvider.html#listResourceServers-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "UserPool", group: "CognitoIdentityServiceProvider" },
         pickKey: pipe(
           tap(({ Id }) => {
@@ -84,8 +84,9 @@ export const CognitoIdentityServiceProviderResourceServer = () => ({
         getParam: "ResourceServers",
         config,
         decorate: () => pipe(getById({})),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CognitoIdentityServiceProvider.html#createResourceServer-property
   create: {

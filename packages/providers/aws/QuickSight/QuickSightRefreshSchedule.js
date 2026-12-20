@@ -104,8 +104,8 @@ export const QuickSightRefreshSchedule = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#listRefreshSchedules-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "DataSet", group: "QuickSight" },
         pickKey: pipe(
           pick(["DataSetId"]),
@@ -124,8 +124,9 @@ export const QuickSightRefreshSchedule = () => ({
             }),
             getById({})
           ),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#createRefreshSchedule-property
   create: {
     filterPayload,

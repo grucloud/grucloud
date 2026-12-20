@@ -86,15 +86,16 @@ export const NetworkManagerLink = () => ({
     }),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html#getLinks-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "GlobalNetwork", group: "NetworkManager" },
         pickKey: pipe(pick(["GlobalNetworkId"])),
         method: "getLinks",
         getParam: "Links",
         config,
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   configDefault: ({
     name,
     namespace,

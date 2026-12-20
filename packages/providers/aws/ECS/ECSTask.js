@@ -98,8 +98,8 @@ export const ECSTask = () => ({
     decorate: get("getById"),
   },
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Cluster", group: "ECS" },
         pickKey: pipe(({ clusterName }) => ({ cluster: clusterName })),
         method: "listTasks",
@@ -107,8 +107,9 @@ export const ECSTask = () => ({
         config,
         decorate: ({ lives, parent: { clusterArn } }) =>
           pipe((taskArn) => ({ taskArn, clusterArn }), getById({})),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ECS.html#createTask-property
   create: {

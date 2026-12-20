@@ -78,16 +78,17 @@ export const AppStreamEntitlement = () => ({
     decorate,
   },
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Stack", group: "AppStream" },
         pickKey: pipe(({ Name }) => ({ StackName: Name })),
         method: "describeEntitlements",
         getParam: "Entitlements",
         config,
         decorate,
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html#createEntitlement-property
   create: {
     method: "createEntitlement",

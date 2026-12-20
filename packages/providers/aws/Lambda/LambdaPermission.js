@@ -202,8 +202,8 @@ export const LambdaPermission = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lambda.html#getPolicy-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Function", group: "Lambda" },
         pickKey: pipe(
           ({ Configuration }) => ({
@@ -226,8 +226,9 @@ export const LambdaPermission = () => ({
               },
             })
           ),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lambda.html#addPermission-property
   create:

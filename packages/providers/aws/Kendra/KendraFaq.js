@@ -133,8 +133,8 @@ export const KendraFaq = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kendra.html#listFaqs-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Index", group: "Kendra" },
         pickKey: pipe(
           tap(({ Id }) => {
@@ -154,8 +154,9 @@ export const KendraFaq = () => ({
             defaultsDeep({ IndexId: parent.Id }),
             getById({})
           ),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kendra.html#createFaq-property
   create: {
     method: "createFaq",

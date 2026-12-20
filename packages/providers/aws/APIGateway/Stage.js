@@ -162,8 +162,8 @@ export const Stage = ({ compare }) => ({
 
   getByName: getByNameCore,
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "RestApi", group: "APIGateway" },
         pickKey: pipe(({ id }) => ({ restApiId: id })),
         method: "getStages",
@@ -172,8 +172,9 @@ export const Stage = ({ compare }) => ({
         config,
         decorate: ({ lives, parent: { id: restApiId, name: restApiName } }) =>
           defaultsDeep({ restApiId, restApiName }),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   ignoreErrorCodes,
   getById: {
     method: "getStage",

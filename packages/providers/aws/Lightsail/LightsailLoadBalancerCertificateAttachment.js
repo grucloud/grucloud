@@ -68,16 +68,17 @@ export const LightsailLoadBalancerCertificateAttachment = ({ compare }) => ({
       getById({})
     ),
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "LoadBalancerCertificate", group: "Lightsail" },
         pickKey: pipe(pick(["loadBalancerName"])),
         method: "getLoadBalancerTlsCertificates",
         getParam: "tlsCertificates",
         config,
         decorate,
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   configDefault: ({
     properties: { ...otherProps },
     dependencies: { loadBalancer, certificate },

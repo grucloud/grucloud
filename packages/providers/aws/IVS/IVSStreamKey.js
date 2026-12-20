@@ -79,16 +79,17 @@ export const IVSStreamKey = ({ compare }) => ({
     decorate: get("getById"),
   },
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Channel", group: "IVS" },
         pickKey: pipe(({ arn }) => ({ channelArn: arn })),
         method: "listStreamKeys",
         getParam: "streamKeys",
         config,
         decorate: () => pipe(getById({})),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IVS.html#createStreamKey-property
   create: {

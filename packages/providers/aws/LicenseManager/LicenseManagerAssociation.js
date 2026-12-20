@@ -161,8 +161,8 @@ export const LicenseManagerAssociation = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/LicenseManager.html#listAssociationsForLicenseConfiguration-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "LicenseConfiguration", group: "LicenseManager" },
         pickKey: pipe(
           pick(["LicenseConfigurationArn"]),
@@ -180,8 +180,9 @@ export const LicenseManagerAssociation = () => ({
             }),
             decorate({ endpoint, config })
           ),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/LicenseManager.html#updateLicenseSpecificationsForResource-property
   create: {
     filterPayload,

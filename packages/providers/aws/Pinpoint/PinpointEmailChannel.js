@@ -125,8 +125,8 @@ export const PinpointEmailChannel = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Pinpoint.html#getEmailChannel-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "App", group: "Pinpoint" },
         pickKey: pipe(
           pick(["ApplicationId"]),
@@ -139,8 +139,9 @@ export const PinpointEmailChannel = () => ({
         config,
         decorate: ({ parent }) =>
           pipe(decorate({ endpoint, config, live: parent })),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Pinpoint.html#updateEmailChannel-property
   create: {
     filterPayload,

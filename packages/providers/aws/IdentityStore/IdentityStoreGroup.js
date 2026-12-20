@@ -89,8 +89,8 @@ export const IdentityStoreGroup = ({}) => ({
   },
   getByName: getByNameCore,
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Instance", group: "SSOAdmin" },
         pickKey: pipe(pick(["IdentityStoreId", "InstanceArn"])),
         method: "listGroups",
@@ -103,8 +103,9 @@ export const IdentityStoreGroup = ({}) => ({
             }),
             defaultsDeep({ InstanceArn: parent.InstanceArn })
           ),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   configDefault: ({
     name,
     namespace,

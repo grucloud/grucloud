@@ -102,8 +102,8 @@ export const ApiGatewayV2ApiMapping = ({}) => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html#listApiMappings-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "DomainName", group: "ApiGatewayV2" },
         pickKey: pipe(
           pick(["DomainName"]),
@@ -135,8 +135,9 @@ export const ApiGatewayV2ApiMapping = ({}) => ({
                 ),
               })
             )(),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html#createApiMapping-property
   create: {
     method: "createApiMapping",

@@ -98,8 +98,8 @@ export const MediaLiveMultiplexProgram = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaLive.html#listMultiplexPrograms-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Multiplex", group: "MediaLive" },
         pickKey: pipe(
           pick(["MultiplexId"]),
@@ -118,8 +118,9 @@ export const MediaLiveMultiplexProgram = () => ({
             defaultsDeep({ MultiplexId: parent.MultiplexId }),
             getById({})
           ),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaLive.html#createMultiplexProgram-property
   create: {

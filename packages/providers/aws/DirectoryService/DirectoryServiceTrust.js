@@ -79,16 +79,17 @@ export const DirectoryServiceTrust = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectoryService.html#describeTrusts-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Directory", group: "DirectoryService" },
         pickKey: pipe(pick(["DirectoryId"])),
         method: "describeTrusts",
         getParam: "Trusts",
         config,
         decorate,
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectoryService.html#createTrust-property
   create: {
     method: "createTrust",

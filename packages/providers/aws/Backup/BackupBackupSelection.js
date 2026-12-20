@@ -57,8 +57,8 @@ export const BackupBackupSelection = ({}) => ({
   getByName: getByNameCore,
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Backup.html#listBackupSelections-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "BackupPlan", group: "Backup" },
         pickKey: pipe(pick(["BackupPlanId"])),
         method: "listBackupSelections",
@@ -68,8 +68,9 @@ export const BackupBackupSelection = ({}) => ({
           ({ parent }) =>
           (live) =>
             pipe(() => live, getById({}), defaultsDeep(live))(),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   update:
     ({ endpoint }) =>
     ({ pickId, payload, diff, live }) =>

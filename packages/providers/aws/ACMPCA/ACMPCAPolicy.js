@@ -98,8 +98,8 @@ export const ACMPCAPolicy = ({ compare }) => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ACMPCA.html#getPolicy-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "CertificateAuthority", group: "ACMPCA" },
         pickKey: pipe(
           tap((CertificateAuthorityArn) => {
@@ -121,8 +121,9 @@ export const ACMPCAPolicy = ({ compare }) => ({
               live: { ResourceArn: parent.CertificateAuthorityArn },
             })
           ),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ACMPCA.html#putPolicy-property
   create: {
     method: "putPolicy",

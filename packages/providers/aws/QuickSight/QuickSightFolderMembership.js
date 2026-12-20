@@ -205,8 +205,8 @@ export const QuickSightFolderMembership = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#listFolderMembers-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Folder", group: "QuickSight" },
         pickKey: pipe(
           pick(["FolderId"]),
@@ -225,8 +225,9 @@ export const QuickSightFolderMembership = () => ({
             }),
             decorate({ config, live: parent })
           ),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#createFolderMembership-property
   create: {
     method: "createFolderMembership",

@@ -76,16 +76,17 @@ export const EC2ClientVpnAuthorizationRule = ({ compare }) => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeClientVpnAuthorizationRules-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "ClientVpnEndpoint", group: "EC2" },
         pickKey: pipe(pick(["ClientVpnEndpointId"])),
         method: "describeClientVpnAuthorizationRules",
         getParam: "AuthorizationRules",
         config,
         decorate,
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeClientVpnAuthorizationRules-property
   getById: {
     method: "describeClientVpnAuthorizationRules",

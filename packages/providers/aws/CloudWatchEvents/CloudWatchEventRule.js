@@ -166,16 +166,17 @@ export const CloudWatchEventRule = ({ compare }) => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchEvent.html#listRules-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "EventBus", group: "CloudWatchEvents" },
         pickKey: ({ Name }) => ({ EventBusName: Name }),
         method: "listRules",
         getParam: "Rules",
         config,
         decorate,
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchEvent.html#createRule-property
   create: {
     method: "putRule",

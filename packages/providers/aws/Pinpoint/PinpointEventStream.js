@@ -120,8 +120,8 @@ export const PinpointEventStream = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Pinpoint.html#listEventStreams-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "App", group: "Pinpoint" },
         pickKey: pipe(
           pick(["ApplicationId"]),
@@ -134,8 +134,9 @@ export const PinpointEventStream = () => ({
         config,
         decorate: ({ parent }) =>
           pipe(decorate({ endpoint, config, live: parent })),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Pinpoint.html#putEventStream-property
   create: {
     filterPayload,

@@ -323,8 +323,8 @@ export const CloudWatchEventTarget = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchEvents.html#listTargets-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Rule", group: "CloudWatchEvents" },
         pickKey: pipe(
           tap(({ Name, EventBusName }) => {
@@ -348,8 +348,9 @@ export const CloudWatchEventTarget = () => ({
               EventBusName: parent.EventBusName,
             })
           ),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchEvents.html#putTargets-property
   create: {
     method: "putTargets",

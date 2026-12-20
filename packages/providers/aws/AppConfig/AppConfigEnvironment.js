@@ -133,16 +133,17 @@ export const AppConfigEnvironment = () => ({
   getByName: getByNameCore,
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppConfig.html#listEnvironments-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Application", group: "AppConfig" },
         pickKey: pipe(({ Id }) => ({ ApplicationId: Id })),
         method: "listEnvironments",
         getParam: "Items",
         config,
         decorate,
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppConfig.html#getEnvironment-property
   getById: {
     method: "getEnvironment",

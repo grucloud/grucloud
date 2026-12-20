@@ -86,8 +86,8 @@ export const LambdaAlias = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lambda.html#getPolicy-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Function", group: "Lambda" },
         pickKey: pipe(
           ({ Configuration }) => ({
@@ -110,8 +110,9 @@ export const LambdaAlias = () => ({
               },
             })
           ),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lambda.html#createAlias-property
   create: {

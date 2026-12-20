@@ -126,15 +126,16 @@ export const CloudWatchLogsStream = ({ compare }) => ({
     ),
   },
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "LogGroup", group: "CloudWatchLogs" },
         pickKey: pipe(pick(["logGroupName"])),
         method: "describeLogStreams",
         getParam: "logStreams",
         config,
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchLogs.html#createLogStream-property
   create: {
     method: "createLogStream",

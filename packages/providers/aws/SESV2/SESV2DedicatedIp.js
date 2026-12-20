@@ -72,16 +72,17 @@ export const SESV2DedicatedIp = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SESv2.html#getDedicatedIps-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "DedicatedIpPool", group: "SESv2" },
         pickKey: pipe(pick(["PoolName"])),
         method: "getDedicatedIps",
         getParam: "DedicatedIps",
         config,
         decorate: () => pipe(decorate({ endpoint, config })),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SESv2.html#putDedicatedIpInPool-property
   create: {
     method: "putDedicatedIpInPool",

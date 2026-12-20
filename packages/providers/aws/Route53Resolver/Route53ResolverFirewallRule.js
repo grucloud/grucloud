@@ -89,16 +89,17 @@ export const Route53ResolverFirewallRule = () => ({
       )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html#listFirewallRules-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "FirewallRuleGroup", group: "Route53Resolver" },
         pickKey: pipe(pick(["FirewallRuleGroupId"])),
         method: "listFirewallRules",
         getParam: "FirewallRules",
         config,
         decorate,
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html#createFirewallRule-property
   create: {
     method: "createFirewallRule",

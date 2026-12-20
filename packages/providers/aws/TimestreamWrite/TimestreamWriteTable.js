@@ -108,16 +108,17 @@ export const TimestreamWriteTable = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/TimestreamWrite.html#listTables-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Database", group: "TimestreamWrite" },
         pickKey: pipe(pick(["DatabaseName"])),
         method: "listTables",
         getParam: "Tables",
         config,
         decorate,
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/TimestreamWrite.html#createTable-property
   create: {
     method: "createTable",

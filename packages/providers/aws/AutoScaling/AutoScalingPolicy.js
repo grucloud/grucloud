@@ -99,8 +99,8 @@ export const AutoScalingPolicy = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AutoScaling.html#describePolicies-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "AutoScalingGroup", group: "AutoScaling" },
         pickKey: pipe(
           pick(["AutoScalingGroupName"]),
@@ -112,8 +112,9 @@ export const AutoScalingPolicy = () => ({
         getParam: "ScalingPolicies",
         config,
         decorate: ({ parent }) => pipe(decorate({})),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AutoScaling.html#putScalingPolicy-property
   create: {
     method: "putScalingPolicy",

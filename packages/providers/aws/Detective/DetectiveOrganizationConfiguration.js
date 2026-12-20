@@ -60,8 +60,8 @@ export const DetectiveOrganizationConfiguration = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Detective.html#describeOrganizationConfiguration-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Graph", group: "Detective" },
         pickKey: pipe(
           pick(["GraphArn"]),
@@ -73,8 +73,9 @@ export const DetectiveOrganizationConfiguration = () => ({
         config,
         decorate: ({ parent }) =>
           pipe(decorate({ endpoint, config, live: parent })),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Detective.html#updateOrganizationConfiguration-property
   create: {
     method: "updateOrganizationConfiguration",

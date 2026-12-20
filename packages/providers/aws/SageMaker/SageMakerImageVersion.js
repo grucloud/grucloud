@@ -84,8 +84,8 @@ export const SageMakerImageVersion = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#listImageVersions-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Image", group: "SageMaker" },
         pickKey: pipe(
           pick(["ImageName"]),
@@ -97,8 +97,9 @@ export const SageMakerImageVersion = () => ({
         getParam: "ImageVersions",
         config,
         decorate: () => pipe(getById({})),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#createImageVersion-property
   create: {

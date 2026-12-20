@@ -92,8 +92,8 @@ export const ApiGatewayV2RouteResponse = ({}) => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html#getRouteResponses-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Route", group: "ApiGatewayV2" },
         pickKey: pipe(
           pick(["ApiId", "RouteId"]),
@@ -109,8 +109,9 @@ export const ApiGatewayV2RouteResponse = ({}) => ({
           ({ parent }) =>
           (live) =>
             pipe(() => live, decorate({ endpoint, live: parent }))(),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html#createRouteResponse-property
   create: {
     method: "createRouteResponse",

@@ -85,8 +85,8 @@ export const SageMakerDevice = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#listDevices-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "DeviceFleet", group: "SageMaker" },
         pickKey: pipe(
           pick(["DeviceFleetName"]),
@@ -98,8 +98,9 @@ export const SageMakerDevice = () => ({
         getParam: "DeviceSummaries",
         config,
         decorate: () => pipe(getById({})),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#createDevice-property
   create: {
     filterPayload,

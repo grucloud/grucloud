@@ -36,8 +36,8 @@ export const MQUser = ({}) => ({
   getByName: getByNameCore,
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MQ.html#listUsers-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Broker", group: "MQ" },
         pickKey: pipe(pick(["BrokerId"])),
         method: "listUsers",
@@ -50,8 +50,9 @@ export const MQUser = ({}) => ({
             }),
             getById
           ),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   configDefault: ({
     name,
     namespace,

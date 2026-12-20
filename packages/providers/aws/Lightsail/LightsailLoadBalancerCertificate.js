@@ -70,8 +70,8 @@ export const LightsailLoadBalancerCertificate = ({ compare }) => ({
       getById({})
     ),
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "LoadBalancer", group: "Lightsail" },
         pickKey: pipe(pick(["loadBalancerName"])),
         method: "getLoadBalancerTlsCertificates",
@@ -85,8 +85,9 @@ export const LightsailLoadBalancerCertificate = ({ compare }) => ({
             certificateName: name,
             ...other,
           })),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   configDefault: ({
     name,
     namespace,

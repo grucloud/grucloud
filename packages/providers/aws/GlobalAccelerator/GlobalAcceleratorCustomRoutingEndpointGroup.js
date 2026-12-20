@@ -188,8 +188,8 @@ export const GlobalAcceleratorCustomRoutingEndpointGroup = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GlobalAccelerator.html#listEndpointGroups-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "CustomRoutingListener", group: "GlobalAccelerator" },
         pickKey: pipe(pick(["ListenerArn"])),
         method: "listCustomRoutingEndpointGroups",
@@ -206,8 +206,9 @@ export const GlobalAcceleratorCustomRoutingEndpointGroup = () => ({
             }),
             decorate()
           ),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   configDefault: ({
     name,
     namespace,

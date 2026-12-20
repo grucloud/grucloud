@@ -114,8 +114,8 @@ export const SecretsManagerResourcePolicy = () => ({
       defaultsDeep({ SecretId: getField(secret, "ARN") })
     )(),
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Secret", group: "SecretsManager" },
         pickKey: pipe(({ Name }) => ({ SecretId: Name })),
         method: "getResourcePolicy",
@@ -126,6 +126,7 @@ export const SecretsManagerResourcePolicy = () => ({
             })
           ),
         config,
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
 });

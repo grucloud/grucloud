@@ -114,8 +114,8 @@ export const SchemasSchema = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Schemas.html#listSchemas-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Registry", group: "Schemas" },
         pickKey: pipe(
           pick(["RegistryName"]),
@@ -141,8 +141,9 @@ export const SchemasSchema = () => ({
               )
             )
           ),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Schemas.html#createSchema-property
   create: {
     filterPayload,

@@ -98,8 +98,8 @@ export const AmplifyWebhook = () => ({
     decorate,
   },
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "App", group: "Amplify" },
         pickKey: pipe(pick(["appId"])),
         method: "listWebhooks",
@@ -107,8 +107,9 @@ export const AmplifyWebhook = () => ({
         config,
         decorate: ({ parent }) =>
           pipe(defaultsDeep({ appId: parent.appId, appName: parent.name })),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Amplify.html#createWebhook-property
   create: {
     method: "createWebhook",

@@ -286,8 +286,8 @@ export const SSOAdminPermissionSet = ({}) => ({
   },
   getByName: getByNameCore,
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Instance", group: "SSOAdmin" },
         pickKey: pipe(
           pick(["InstanceArn"]),
@@ -306,8 +306,9 @@ export const SSOAdminPermissionSet = ({}) => ({
             }),
             getById({})
           ),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSOAdmin.html#updatePermissionSet-property
   update:
     ({ endpoint, getById }) =>

@@ -120,8 +120,8 @@ export const LocationTrackerAssociation = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Location.html#listTrackerConsumers-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Tracker", group: "Location" },
         pickKey: pipe(pick(["TrackerName"])),
         method: "listTrackerConsumers",
@@ -132,8 +132,9 @@ export const LocationTrackerAssociation = () => ({
             ConsumerArn,
             TrackerName: parent.TrackerName,
           })),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Location.html#associateTrackerConsumer-property
   create: {
     method: "associateTrackerConsumer",

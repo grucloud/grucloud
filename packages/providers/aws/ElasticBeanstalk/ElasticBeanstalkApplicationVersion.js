@@ -77,16 +77,17 @@ export const ElasticBeanstalkApplicationVersion = ({ spec, config }) =>
     findId: () => pipe(get("ApplicationVersionArn")),
     // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMRServerless.html#describeApplicationVersions-property
     getList: ({ client, endpoint, getById, config }) =>
-      pipe(() =>
-        client.getListWithParent({
+      pipe(
+        {
           parent: { type: "Application", group: "ElasticBeanstalk" },
           pickKey: pipe(pick(["ApplicationName"])),
           method: "describeApplicationVersions",
           getParam: "ApplicationVersions",
           config,
           decorate,
-        })
-      )(),
+        },
+        client.getListWithParent
+      ),
     getByName: getByNameCore,
     tagResource: tagResource({
       buildArn: buildArn(config),

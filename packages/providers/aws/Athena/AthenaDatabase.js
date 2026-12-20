@@ -100,8 +100,8 @@ export const AthenaDatabase = () => ({
     decorate: ({ getById }) => pipe(toDatabaseName, getById),
   },
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "DataCatalog", group: "Athena" },
         pickKey: pipe(
           toDatabaseName,
@@ -120,8 +120,9 @@ export const AthenaDatabase = () => ({
             defaultsDeep({ CatalogName: parent.Name }),
             getById({})
           ),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Athena.html#createDatabase-property
   create: {

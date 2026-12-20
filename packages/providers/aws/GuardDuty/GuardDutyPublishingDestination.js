@@ -129,8 +129,8 @@ export const GuardDutyPublishingDestination = () => ({
     decorate,
   },
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Detector", group: "GuardDuty" },
         pickKey: pipe(pick(["DetectorId"])),
         method: "listPublishingDestinations",
@@ -148,8 +148,9 @@ export const GuardDutyPublishingDestination = () => ({
             }),
             getById({})
           ),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html#createPublishingDestination-property
   create: {
     method: "createPublishingDestination",

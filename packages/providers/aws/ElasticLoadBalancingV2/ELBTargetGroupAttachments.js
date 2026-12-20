@@ -157,8 +157,8 @@ export const ElasticLoadBalancingV2TargetGroupAttachments = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ELBv2.html#getPolicy-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "TargetGroup", group: "ElasticLoadBalancingV2" },
         pickKey: pipe(
           tap(({ TargetGroupArn }) => {
@@ -170,8 +170,9 @@ export const ElasticLoadBalancingV2TargetGroupAttachments = () => ({
         config,
         decorate: ({ endpoint, parent }) =>
           pipe(decorate({ endpoint, config, live: parent })),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ELBv2.html#registerTargets-property
   create: {
     method: "registerTargets",

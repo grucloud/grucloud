@@ -140,8 +140,8 @@ export const ServiceCatalogConstraint = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#listPortfoliosForProduct-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Portfolio", group: "ServiceCatalog" },
         pickKey: pipe(
           tap(({ Id }) => {
@@ -153,8 +153,9 @@ export const ServiceCatalogConstraint = () => ({
         getParam: "ConstraintDetails",
         config,
         decorate: ({ parent }) => pipe(toConstraintId, getById({})),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#createConstraint-property
   create: {
     filterPayload,

@@ -113,8 +113,8 @@ export const IdentityStoreUser = () => ({
   getByName: getByNameCore,
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IdentityStore.html#listUsers-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Instance", group: "SSOAdmin" },
         pickKey: pipe(pick(["IdentityStoreId"])),
         method: "listUsers",
@@ -127,8 +127,9 @@ export const IdentityStoreUser = () => ({
             }),
             defaultsDeep({ InstanceArn: parent.InstanceArn })
           ),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   configDefault: ({
     name,
     namespace,

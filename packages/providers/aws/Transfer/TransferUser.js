@@ -173,8 +173,8 @@ export const TransferUser = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Transfer.html#listUsers-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Server", group: "Transfer" },
         pickKey: pipe(pick(["ServerId"])),
         method: "listUsers",
@@ -182,8 +182,9 @@ export const TransferUser = () => ({
         config,
         decorate: ({ parent }) =>
           pipe(defaultsDeep({ ServerId: parent.ServerId }), getById({})),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Transfer.html#createUser-property
   create: {
     method: "createUser",

@@ -101,8 +101,8 @@ export const SignerSigningProfilePermission = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Signer.html#listProfilePermissions-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "SigningProfile", group: "Signer" },
         pickKey: pipe(
           pick(["profileName"]),
@@ -123,8 +123,9 @@ export const SignerSigningProfilePermission = () => ({
               () => permissions,
               map(defaultsDeep({ revisionId, profileName: parent.profileName }))
             )(),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Signer.html#addProfilePermission-property
   create: {
     method: "addProfilePermission",

@@ -127,8 +127,8 @@ export const Cloud9EnvironmentMembership = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Cloud9.html#listEnvironmentMemberships-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Environment", group: "Cloud9" },
         pickKey: pipe(
           pick(["environmentId"]),
@@ -140,8 +140,9 @@ export const Cloud9EnvironmentMembership = () => ({
         getParam: "memberships",
         config,
         decorate,
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Cloud9.html#createEnvironmentMembership-property
   create: {
     method: "createEnvironmentMembership",

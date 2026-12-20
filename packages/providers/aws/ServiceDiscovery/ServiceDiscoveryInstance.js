@@ -91,16 +91,17 @@ export const ServiceDiscoveryInstance = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceDiscovery.html#listInstances-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Service", group: "ServiceCatalog" },
         pickKey: pipe(pick(["ServiceId"])),
         method: "listInstances",
         getParam: "Instances",
         config,
         decorate: ({ parent }) => pipe(decorate({ live: parent })),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceDiscovery.html#registerInstance-property
   create: {
     method: "registerInstance",

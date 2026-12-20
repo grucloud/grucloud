@@ -52,15 +52,16 @@ export const BackupBackupVaultPolicy = ({}) => ({
     pipe(({ name }) => ({ BackupVaultName: name }), getById({})),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Backup.html#listBackupSelections-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "BackupVault", group: "Backup" },
         pickKey: pipe(pickId),
         method: "getBackupVaultAccessPolicy",
         config,
         decorate,
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException", "AccessDeniedException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Backup.html#getBackupVaultAccessPolicy-property
   getById: {

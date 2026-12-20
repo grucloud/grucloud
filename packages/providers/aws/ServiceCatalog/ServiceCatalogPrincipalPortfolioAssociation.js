@@ -122,8 +122,8 @@ export const ServiceCatalogPrincipalPortfolioAssociation = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#listPortfoliosForProduct-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Portfolio", group: "ServiceCatalog" },
         pickKey: pipe(
           tap(({ Id }) => {
@@ -141,8 +141,9 @@ export const ServiceCatalogPrincipalPortfolioAssociation = () => ({
             }),
             defaultsDeep({ PortfolioId: parent.Id })
           ),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#associatePrincipalWithPortfolio-property
   create: {
     method: "associatePrincipalWithPortfolio",

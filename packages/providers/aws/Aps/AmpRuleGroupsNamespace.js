@@ -132,8 +132,8 @@ export const AmpRuleGroupsNamespace = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Amp.html#listRuleGroupsNamespaces-property
   getList: ({ client, config, getById }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Workspace", group: "Aps" },
         pickKey: pipe(
           pick(["workspaceId"]),
@@ -152,8 +152,9 @@ export const AmpRuleGroupsNamespace = () => ({
             defaultsDeep({ workspaceId: parent.workspaceId }),
             getById({})
           ),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Amp.html#createRuleGroupsNamespace-property
   create: {
     filterPayload,

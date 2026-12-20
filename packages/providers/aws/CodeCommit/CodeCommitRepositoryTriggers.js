@@ -150,8 +150,8 @@ export const CodeCommitRepositoryTriggers = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeCommit.html#getRepositoryTriggers-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Repository", group: "CodeCommit" },
         pickKey: pipe(
           tap(({ repositoryName }) => {
@@ -172,8 +172,9 @@ export const CodeCommitRepositoryTriggers = () => ({
           ),
         transformListPost: () =>
           pipe(filterOut(pipe(get("triggers"), isEmpty))),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeCommit.html#associateApprovalRuleTemplateWithRepository-property
   create: {
     method: "putRepositoryTriggers",

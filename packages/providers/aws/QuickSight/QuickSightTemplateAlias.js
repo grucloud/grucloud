@@ -92,8 +92,8 @@ export const QuickSightTemplateAlias = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#listTemplateAliases-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Template", group: "QuickSight" },
         pickKey: pipe(
           pick(["TemplateId"]),
@@ -115,8 +115,9 @@ export const QuickSightTemplateAlias = () => ({
             }),
             getById({})
           ),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#createTemplateAlias-property
   create: {
     method: "createTemplateAlias",

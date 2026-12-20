@@ -112,13 +112,14 @@ export const CodeArtifactDomainPermissionsPolicy = () => ({
       defaultsDeep({ domain: domain.config.domain })
     )(),
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Domain", group: "CodeArtifact" },
         pickKey: pipe(pickId),
         method: "getDomainPermissionsPolicy",
         decorate: ({ lives, parent }) => pipe(decorate({ live: parent })),
         config,
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
 });

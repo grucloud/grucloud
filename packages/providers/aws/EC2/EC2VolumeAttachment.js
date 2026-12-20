@@ -130,8 +130,8 @@ export const EC2VolumeAttachment = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#listVolumeAttachments-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Volume", group: "EC2" },
         config,
         decorate: ({
@@ -149,8 +149,9 @@ export const EC2VolumeAttachment = () => ({
               pipe(() => Attachments, map(defaultsDeep({ VolumeId })))
             )
           ),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#createVolumeAttachment-property
   create: {
     method: "attachVolume",

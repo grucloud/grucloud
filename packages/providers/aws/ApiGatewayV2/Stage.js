@@ -128,8 +128,8 @@ export const ApiGatewayV2Stage = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html#getStages-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Api", group: "ApiGatewayV2" },
         pickKey: pipe(pick(["ApiId"])),
         method: "getStages",
@@ -137,8 +137,9 @@ export const ApiGatewayV2Stage = () => ({
         config,
         decorate: ({ parent: { ApiId } }) =>
           pipe(defaultsDeep({ ApiId }), getById({})),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html#createStage-property
   create: {
     method: "createStage",

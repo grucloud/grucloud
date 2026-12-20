@@ -126,8 +126,8 @@ export const RedshiftServerlessResourcePolicy = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RedshiftServerless.html#listRumResourcePolicys-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Snapshot", group: "RedshiftServerless" },
         pickKey: pipe(
           tap(({ snapshotArn }) => {
@@ -139,8 +139,9 @@ export const RedshiftServerlessResourcePolicy = () => ({
         getParam: "resourcePolicy",
         config,
         decorate,
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RedshiftServerless.html#putRumResourcePolicy-property
   create: {
     filterPayload,

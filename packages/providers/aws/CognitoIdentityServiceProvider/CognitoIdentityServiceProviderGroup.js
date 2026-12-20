@@ -76,16 +76,17 @@ export const CognitoIdentityServiceProviderGroup = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CognitoIdentityServiceProvider.html#listGroups-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "UserPool", group: "CognitoIdentityServiceProvider" },
         pickKey: pipe(pick(["UserPoolId"])),
         method: "listGroups",
         getParam: "Groups",
         config,
         decorate: () => pipe(getById({})),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CognitoIdentityServiceProvider.html#createGroup-property
   create: {

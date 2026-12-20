@@ -87,16 +87,17 @@ export const GuardDutyFilter = () => ({
     decorate,
   },
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Detector", group: "GuardDuty" },
         pickKey: pipe(pick(["DetectorId"])),
         method: "listFilters",
         getParam: "FilterNames",
         config,
         decorate: () => pipe((FilterName) => ({ FilterName }), getById),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html#createFilters-property
   create: {
     // filterPayload: ({ DetectorId, ...payload }) =>

@@ -145,8 +145,8 @@ export const ServiceCatalogServiceActionAssociation = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#listProvisioningArtifactsForServiceAction-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "ServiceAction", group: "ServiceCatalog" },
         pickKey: pipe(
           tap(({ Id }) => {
@@ -165,8 +165,9 @@ export const ServiceCatalogServiceActionAssociation = () => ({
             defaultsDeep({ ServiceActionId: parent.Id }),
             decorate({ endpoint, config })
           ),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#createServiceActionAssociation-property
   create: {

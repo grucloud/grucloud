@@ -129,8 +129,8 @@ export const ACMPCAPermission = ({ compare }) => ({
       )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ACMPCA.html#listPermissions-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "CertificateAuthority", group: "ACMPCA" },
         pickKey: pipe(
           pick(["CertificateAuthorityArn"]),
@@ -147,8 +147,9 @@ export const ACMPCAPermission = ({ compare }) => ({
               assert(true);
             })
           ),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ACMPCA.html#createPermission-property
   create: {
     method: "createPermission",

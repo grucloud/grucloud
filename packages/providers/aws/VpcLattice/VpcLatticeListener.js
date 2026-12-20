@@ -171,8 +171,8 @@ export const VpcLatticeListener = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/VPCLattice.html#listListeners-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Service", group: "VpcLattice" },
         pickKey: pipe(
           pick(["serviceIdentifier"]),
@@ -193,8 +193,9 @@ export const VpcLatticeListener = () => ({
 
             getById({})
           ),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/VPCLattice.html#createListener-property
   create: {

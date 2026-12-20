@@ -80,8 +80,8 @@ export const CognitoIdentityServiceProviderRiskConfiguration = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CognitoIdentityServiceProvider.html#listRiskConfigurations-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "UserPool", group: "CognitoIdentityServiceProvider" },
         pickKey: pipe(
           ({ Id }) => ({ UserPoolId: Id }),
@@ -93,8 +93,9 @@ export const CognitoIdentityServiceProviderRiskConfiguration = () => ({
         getParam: "RiskConfiguration",
         config,
         decorate,
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CognitoIdentityServiceProvider.html#createRiskConfiguration-property
   create: {

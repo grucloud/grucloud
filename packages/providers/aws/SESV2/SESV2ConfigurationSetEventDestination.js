@@ -131,8 +131,8 @@ export const SESV2ConfigurationSetEventDestination = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SESV2.html#getConfigurationSetEventDestinations-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "ConfigurationSet", group: "SESV2" },
         pickKey: pipe(pick(["ConfigurationSetName"])),
         method: "getConfigurationSetEventDestinations",
@@ -145,8 +145,9 @@ export const SESV2ConfigurationSetEventDestination = () => ({
             }),
             decorate({ config })
           ),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SESV2.html#createConfigurationSetEventDestination-property
   create: {
     method: "createConfigurationSetEventDestination",

@@ -193,8 +193,8 @@ export const ECSService = ({ compare }) => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ECS.html#listServices-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Cluster", group: "ECS" },
         pickKey: pipe(({ clusterName }) => ({ cluster: clusterName })),
         method: "listServices",
@@ -207,8 +207,9 @@ export const ECSService = ({ compare }) => ({
               getById({})
             )
           ),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ECS.html#createService-property
   create: {
     filterPayload,

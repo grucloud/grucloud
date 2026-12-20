@@ -112,8 +112,8 @@ export const AmpAlertManagerDefinition = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Amp.html#describeAlertManagerDefinition-property
   getList: ({ client, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Workspace", group: "Aps" },
         pickKey: pipe(pickId),
         method: "describeAlertManagerDefinition",
@@ -121,8 +121,9 @@ export const AmpAlertManagerDefinition = () => ({
         config,
         decorate: ({ endpoint, config, parent }) =>
           pipe(decorate({ endpoint, config, live: parent })),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Amp.html#createAlertManagerDefinition-property
   create: {
     filterPayload,

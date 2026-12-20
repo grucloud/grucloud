@@ -96,8 +96,8 @@ export const AmplifyBackendEnvironment = () => ({
     decorate,
   },
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "App", group: "Amplify" },
         pickKey: pipe(pick(["appId"])),
         method: "listBackendEnvironments",
@@ -105,8 +105,9 @@ export const AmplifyBackendEnvironment = () => ({
         config,
         decorate: ({ parent }) =>
           pipe(defaultsDeep({ appId: parent.appId }), getById({})),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Amplify.html#createBackendEnvironment-property
   create: {
     method: "createBackendEnvironment",

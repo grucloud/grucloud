@@ -71,8 +71,8 @@ export const StorageGatewayVolume = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/StorageGateway.html#listVolumes-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Gateway", group: "StorageGateway" },
         pickKey: pipe(pick(["GatewayARN"])),
         method: "listVolumes",
@@ -84,8 +84,9 @@ export const StorageGatewayVolume = () => ({
               assert(true);
             })
           ),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/StorageGateway.html#createVolume-property
   create: {
     method: "createVolume",

@@ -83,16 +83,17 @@ export const AppMeshVirtualRouter = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppMesh.html#listVirtualRouters-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Mesh", group: "AppMesh" },
         pickKey: pipe(pick(["meshName"])),
         method: "listVirtualRouters",
         getParam: "virtualRouters",
         config,
         decorate: () => pipe(getById({})),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppMesh.html#createVirtualRouter-property
   create: {
     method: "createVirtualRouter",

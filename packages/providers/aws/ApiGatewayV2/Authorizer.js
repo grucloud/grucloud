@@ -101,8 +101,8 @@ export const ApiGatewayV2Authorizer = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html#listAuthorizers-property
 
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Api", group: "ApiGatewayV2" },
         pickKey: pipe(pick(["ApiId"])),
         method: "getAuthorizers",
@@ -110,8 +110,9 @@ export const ApiGatewayV2Authorizer = () => ({
         config,
         decorate: ({ parent: { ApiId, Name: ApiName, Tags } }) =>
           pipe(defaultsDeep({ ApiId, ApiName }), getById({})),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html#createAuthorizer-property
   create: {
     method: "createAuthorizer",

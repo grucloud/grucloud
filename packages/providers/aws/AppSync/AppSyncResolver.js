@@ -134,8 +134,8 @@ export const AppSyncResolver = ({ compare }) => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppSync.html#listResolvers-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "GraphqlApi", group: "AppSync" },
         pickKey: pipe(pick(["apiId"]), defaultsDeep({ format: "SDL" })),
         method: "listTypes",
@@ -150,8 +150,9 @@ export const AppSyncResolver = ({ compare }) => ({
               map(pipe(defaultsDeep({ apiId }), getById({})))
             )()
           ),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppSync.html#createResolver-property
   create: {
     method: "createResolver",

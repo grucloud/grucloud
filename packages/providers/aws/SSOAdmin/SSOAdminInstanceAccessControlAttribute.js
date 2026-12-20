@@ -63,8 +63,8 @@ export const SSOAdminInstanceAccessControlAttribute = ({}) => ({
   },
   getByName: getByNameCore,
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Instance", group: "SSOAdmin" },
         pickKey: pipe(
           pick(["InstanceArn"]),
@@ -75,8 +75,9 @@ export const SSOAdminInstanceAccessControlAttribute = ({}) => ({
         method: "describeInstanceAccessControlAttributeConfiguration",
         config,
         decorate: ({ parent }) => pipe(decorate({ endpoint, live: parent })),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSOAdmin.html#updateInstanceAccessControlAttributeConfiguration-property
   update: {
     method: "updateInstanceAccessControlAttributeConfiguration",

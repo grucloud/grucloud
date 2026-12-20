@@ -120,8 +120,8 @@ export const EKSFargateProfile = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EKS.html#listFargateProfiles-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Cluster", group: "EKS" },
         pickKey: pipe(
           tap(({ name }) => {
@@ -140,8 +140,9 @@ export const EKSFargateProfile = () => ({
             }),
             getById({})
           ),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EKS.html#createFargateProfile-property
   create: {
     method: "createFargateProfile",

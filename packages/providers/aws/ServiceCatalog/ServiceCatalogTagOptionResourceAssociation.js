@@ -169,8 +169,8 @@ export const ServiceCatalogTagOptionResourceAssociation = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#listTagOptionResourceAssociations-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "TagOption", group: "ServiceCatalog" },
         pickKey: pipe(
           tap(({ Id }) => {
@@ -190,8 +190,9 @@ export const ServiceCatalogTagOptionResourceAssociation = () => ({
             defaultsDeep({ TagOptionId: parent.Id }),
             ({ Id, ...other }) => ({ ResourceId: Id, ...other })
           ),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#associateTagOptionWithResource-property
   create: {
     method: "associateTagOptionWithResource",

@@ -65,8 +65,8 @@ export const GlobalAcceleratorListener = () => ({
   getByName: getByNameCore,
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GlobalAccelerator.html#listListeners-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Accelerator", group: "GlobalAccelerator" },
         pickKey: pipe(pick(["AcceleratorArn"])),
         method: "listListeners",
@@ -83,8 +83,9 @@ export const GlobalAcceleratorListener = () => ({
               AcceleratorName: parent.Name,
             })
           ),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GlobalAccelerator.html#updateAccelerator-property
   //TODO
   update:

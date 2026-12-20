@@ -136,8 +136,8 @@ export const EKSIdentityProviderConfig = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EKS.html#listIdentityProviderConfigs-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Cluster", group: "EKS" },
         pickKey: pipe(
           tap(({ name }) => {
@@ -161,8 +161,9 @@ export const EKSIdentityProviderConfig = () => ({
             }),
             getById({})
           ),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EKS.html#associateIdentityProviderConfig-property
   create: {
     method: "associateIdentityProviderConfig",

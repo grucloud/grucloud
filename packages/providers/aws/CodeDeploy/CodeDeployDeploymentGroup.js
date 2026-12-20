@@ -295,8 +295,8 @@ export const CodeDeployDeploymentGroup = ({ compare }) => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeDeploy.html#listDeploymentGroups-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Application", group: "CodeDeploy" },
         pickKey: pipe(pick(["applicationName"])),
         method: "listDeploymentGroups",
@@ -310,8 +310,9 @@ export const CodeDeployDeploymentGroup = ({ compare }) => ({
             getById({})
           ),
         config,
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   ignoreErrorCodes: [
     "ApplicationDoesNotExistException",
     "DeploymentGroupDoesNotExistException",

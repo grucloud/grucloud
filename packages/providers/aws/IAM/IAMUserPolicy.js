@@ -105,8 +105,8 @@ export const IAMUserPolicy = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#listUserPolicies-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "User", group: "IAM" },
         pickKey: pipe(
           pick(["UserName"]),
@@ -125,8 +125,9 @@ export const IAMUserPolicy = () => ({
             }),
             getById({})
           ),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#putUserPolicy-property
   create: {
     filterPayload,

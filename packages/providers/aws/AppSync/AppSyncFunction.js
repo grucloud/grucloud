@@ -111,8 +111,8 @@ export const AppSyncFunction = ({ compare }) => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppSync.html#listFunctions-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "GraphqlApi", group: "AppSync" },
         pickKey: pipe(pick(["apiId"])),
         method: "listFunctions",
@@ -120,8 +120,9 @@ export const AppSyncFunction = ({ compare }) => ({
         config,
         decorate: ({ parent, endpoint }) =>
           pipe(decorate({ live: parent, endpoint })),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppSync.html#createFunction-property
   create: {

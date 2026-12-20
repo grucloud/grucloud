@@ -78,8 +78,8 @@ export const GuardDutyOrganizationConfiguration = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html#listOrganizationConfigurations-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Detector", group: "GuardDuty" },
         pickKey: pipe(pick(["DetectorId"])),
         method: "describeOrganizationConfiguration",
@@ -92,8 +92,9 @@ export const GuardDutyOrganizationConfiguration = () => ({
             }),
             defaultsDeep({ DetectorId: parent.DetectorId })
           ),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html#updateOrganizationConfiguration-property
   create: {
     method: "updateOrganizationConfiguration",

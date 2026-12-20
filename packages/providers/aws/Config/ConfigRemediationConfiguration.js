@@ -92,16 +92,17 @@ export const ConfigRemediationConfiguration = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ConfigService.html#describeRemediationConfigurations-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "ConfigRule", group: "Config" },
         pickKey: pipe(pickId),
         method: "describeRemediationConfigurations",
         getParam: "RemediationConfigurations",
         config,
         decorate: ({ parent }) => pipe(decorate({ endpoint, config })),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ConfigService.html#putRemediationConfigurations-property
   create: {
     filterPayload,

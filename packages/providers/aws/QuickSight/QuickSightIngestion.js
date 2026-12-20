@@ -85,8 +85,8 @@ export const QuickSightIngestion = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#listIngestions-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "DataSet", group: "QuickSight" },
         pickKey: pipe(
           pick(["DataSetId"]),
@@ -103,8 +103,9 @@ export const QuickSightIngestion = () => ({
             }),
             decorate({ config, live: parent })
           ),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#createIngestion-property
   create: {

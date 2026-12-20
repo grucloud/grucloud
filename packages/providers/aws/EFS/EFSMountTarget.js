@@ -129,8 +129,8 @@ export const EFSMountTarget = ({ compare }) => ({
       buildArn: buildArn({ config }),
     }),
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "FileSystem", group: "EFS" },
         pickKey: pipe(
           tap(({ FileSystemId }) => {
@@ -151,8 +151,9 @@ export const EFSMountTarget = ({ compare }) => ({
             })
           ),
         config,
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   configDefault: ({
     name,
     namespace,

@@ -172,8 +172,8 @@ export const ServiceCatalogProvisioningArtifact = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#listProvisioningArtifacts-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Product", group: "ServiceCatalog" },
         pickKey: pipe(
           tap(({ Id }) => {
@@ -193,8 +193,9 @@ export const ServiceCatalogProvisioningArtifact = () => ({
             defaultsDeep({ ProductId: parent.Id }),
             getById({})
           ),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#createProvisioningArtifact-property
   create: {
     method: "createProvisioningArtifact",

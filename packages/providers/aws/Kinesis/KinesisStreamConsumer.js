@@ -91,8 +91,8 @@ export const KinesisStreamConsumer = ({}) => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kinesis.html#listStreamConsumers-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Stream", group: "Kinesis" },
         pickKey: pipe(
           pick(["StreamARN"]),
@@ -110,8 +110,9 @@ export const KinesisStreamConsumer = ({}) => ({
             }),
             decorate({ endpoint, live: parent })
           ),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kinesis.html#registerStreamConsumer-property
   create: {

@@ -88,8 +88,8 @@ export const OAMSinkPolicy = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OAM.html#getSinkPolicy-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Sink", group: "OAM" },
         pickKey: pipe(
           tap(({ Identifier }) => {
@@ -100,8 +100,9 @@ export const OAMSinkPolicy = () => ({
         method: "getSinkPolicy",
         config,
         decorate,
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OAM.html#createSinkPolicy-property
   create: {

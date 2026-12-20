@@ -92,16 +92,17 @@ export const AppMeshGatewayRoute = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppMesh.html#listGatewayRoutes-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "VirtualGateway", group: "AppMesh" },
         pickKey: pipe(pick(["meshName", "virtualGatewayName"])),
         method: "listGatewayRoutes",
         getParam: "gatewayRoutes",
         config,
         decorate,
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppMesh.html#createGatewayRoute-property
   create: {
     method: "createGatewayRoute",

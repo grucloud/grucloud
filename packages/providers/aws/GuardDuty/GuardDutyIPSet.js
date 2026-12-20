@@ -125,8 +125,8 @@ export const GuardDutyIPSet = () => ({
     decorate,
   },
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Detector", group: "GuardDuty" },
         pickKey: pipe(pick(["DetectorId"])),
         method: "listIPSets",
@@ -137,8 +137,9 @@ export const GuardDutyIPSet = () => ({
             (IpSetId) => ({ IpSetId, DetectorId: parent.DetectorId }),
             getById({})
           ),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html#createIPSet-property
   create: {
     method: "createIPSet",

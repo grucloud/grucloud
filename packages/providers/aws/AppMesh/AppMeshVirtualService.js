@@ -110,16 +110,17 @@ export const AppMeshVirtualService = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppMesh.html#listVirtualServices-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Mesh", group: "AppMesh" },
         pickKey: pipe(pick(["meshName"])),
         method: "listVirtualServices",
         getParam: "virtualServices",
         config,
         decorate: () => pipe(getById({})),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppMesh.html#createVirtualService-property
   create: {
     method: "createVirtualService",

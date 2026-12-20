@@ -70,8 +70,8 @@ export const SSMContactsContactChannel = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSMContacts.html#listContactChannels-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Contact", group: "SSMContacts" },
         pickKey: pipe(
           pick(["ContactId"]),
@@ -83,8 +83,9 @@ export const SSMContactsContactChannel = () => ({
         getParam: "ContactChannels",
         config,
         decorate: () => pipe(decorate()),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSMContacts.html#createContactChannel-property
   create: {
     method: "createContactChannel",

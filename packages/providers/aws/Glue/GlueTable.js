@@ -140,8 +140,8 @@ export const GlueTable = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#getTables-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Database", group: "Glue" },
         pickKey: pipe(({ Name, CatalogId }) => ({
           DatabaseName: Name,
@@ -151,8 +151,9 @@ export const GlueTable = () => ({
         getParam: "TableList",
         config,
         decorate,
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#createTable-property
   create: {
     filterPayload,

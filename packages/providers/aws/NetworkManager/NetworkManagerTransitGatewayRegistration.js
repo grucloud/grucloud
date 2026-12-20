@@ -83,15 +83,16 @@ export const NetworkManagerTransitGatewayRegistration = () => ({
   findId,
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html#getTransitGatewayRegistrations-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "GlobalNetwork", group: "NetworkManager" },
         pickKey: pipe(pick(["GlobalNetworkId"])),
         method: "getTransitGatewayRegistrations",
         getParam: "TransitGatewayRegistrations",
         config,
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   getByName: getByNameCore,
   getById: {
     method: "getTransitGatewayRegistrations",

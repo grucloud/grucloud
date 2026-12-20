@@ -50,8 +50,8 @@ export const Route53RecoveryControlConfigRoutingControl = ({}) => ({
     ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryControlConfig.html#listRoutingControls-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: {
           type: "ControlPanel",
           group: "Route53RecoveryControlConfig",
@@ -66,8 +66,9 @@ export const Route53RecoveryControlConfigRoutingControl = ({}) => ({
         getParam: "RoutingControls",
         decorate,
         config,
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryControlConfig.html#describeRoutingControl-property
   getById: {

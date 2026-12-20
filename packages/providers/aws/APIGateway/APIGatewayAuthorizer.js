@@ -148,8 +148,8 @@ export const APIGatewayAuthorizer = ({}) => ({
     ignoreErrorMessages: ["not found"],
   },
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "RestApi", group: "APIGateway" },
         pickKey: pipe(
           tap(({ id }) => {
@@ -162,8 +162,9 @@ export const APIGatewayAuthorizer = ({}) => ({
         config,
         decorate: ({ config, parent: { id: restApiId } }) =>
           pipe(decorate({ config, live: { restApiId } })),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   configDefault: ({
     name,
     namespace,

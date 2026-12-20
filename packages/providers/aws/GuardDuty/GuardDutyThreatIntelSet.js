@@ -124,8 +124,8 @@ export const GuardDutyThreatIntelSet = () => ({
     decorate,
   },
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Detector", group: "GuardDuty" },
         pickKey: pipe(pick(["DetectorId"])),
         method: "listThreatIntelSets",
@@ -140,8 +140,9 @@ export const GuardDutyThreatIntelSet = () => ({
 
             getById({})
           ),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html#createThreatIntelSet-property
   create: {
     method: "createThreatIntelSet",

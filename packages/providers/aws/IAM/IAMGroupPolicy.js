@@ -105,8 +105,8 @@ export const IAMGroupPolicy = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#listGroupPolicies-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Group", group: "IAM" },
         pickKey: pipe(
           pick(["GroupName"]),
@@ -125,8 +125,9 @@ export const IAMGroupPolicy = () => ({
             }),
             getById({})
           ),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#putGroupPolicy-property
   create: {
     filterPayload,

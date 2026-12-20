@@ -76,8 +76,8 @@ export const SSMMaintenanceWindowTarget = () => ({
     decorate,
   },
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "MaintenanceWindow", group: "SSM" },
         pickKey: pipe(
           pick(["WindowId"]),
@@ -89,8 +89,9 @@ export const SSMMaintenanceWindowTarget = () => ({
         getParam: "Targets",
         config,
         decorate,
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   create: {
     method: "registerTargetWithMaintenanceWindow",
     pickCreated: ({ payload }) =>

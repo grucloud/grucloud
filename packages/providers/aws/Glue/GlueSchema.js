@@ -130,16 +130,17 @@ export const GlueSchema = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#listSchemas-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Registry", group: "Glue" },
         pickKey: pipe(({ RegistryArn }) => ({ RegistryId: { RegistryArn } })),
         method: "listSchemas",
         getParam: "Schemas",
         config,
         decorate: ({ parent }) => pipe(getById({})),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#createSchema-property
   create: {
     filterPayload,

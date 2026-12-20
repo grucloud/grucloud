@@ -135,8 +135,8 @@ export const KendraQuerySuggestionsBlockList = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kendra.html#listQuerySuggestionsBlockLists-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Index", group: "Kendra" },
         pickKey: pipe(
           tap(({ Id }) => {
@@ -156,8 +156,9 @@ export const KendraQuerySuggestionsBlockList = () => ({
             defaultsDeep({ IndexId: parent.Id }),
             getById({})
           ),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kendra.html#createQuerySuggestionsBlockList-property
   create: {
     method: "createQuerySuggestionsBlockList",

@@ -75,8 +75,8 @@ export const AppRunnerCustomDomain = ({ compare }) => ({
       ),
   },
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Service", group: "AppRunner" },
         pickKey: pipe(
           pick(["ServiceArn"]),
@@ -92,8 +92,9 @@ export const AppRunnerCustomDomain = ({ compare }) => ({
             defaultsDeep({ ServiceArn: parent.ServiceArn }),
             decorate({ endpoint, live: parent })
           ),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   create: {
     method: "associateCustomDomain",
     pickCreated: ({ payload }) => pipe(() => payload),

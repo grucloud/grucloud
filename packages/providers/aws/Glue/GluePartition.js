@@ -91,8 +91,8 @@ export const GluePartition = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#getPartitions-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Table", group: "Glue" },
         pickKey: pipe(({ DatabaseName, Name, CatalogId }) => ({
           DatabaseName,
@@ -103,8 +103,9 @@ export const GluePartition = () => ({
         getParam: "Partitions",
         config,
         decorate: () => pipe(decorate({ config })),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#createPartition-property
   create: {
     method: "createPartition",

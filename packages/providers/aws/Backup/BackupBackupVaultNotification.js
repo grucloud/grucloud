@@ -29,14 +29,15 @@ export const BackupBackupVaultNotification = ({}) => ({
     pipe(({ name }) => ({ BackupVaultName: name }), getById({})),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Backup.html#getBackupVaultNotifications-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "BackupVault", group: "Backup" },
         pickKey: pipe(pickId),
         method: "getBackupVaultNotifications",
         config,
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException", "AccessDeniedException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Backup.html#getBackupVaultNotifications-property
   getById: {

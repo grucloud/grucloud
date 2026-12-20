@@ -75,8 +75,8 @@ export const CognitoIdentityServiceProviderUserPoolDomain = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CognitoIdentityServiceProvider.html#listUserPoolDomains-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "UserPool", group: "CognitoIdentityServiceProvider" },
         pickKey: pipe(({ Domain, CustomDomain }) => ({
           Domain: CustomDomain || Domain,
@@ -86,8 +86,9 @@ export const CognitoIdentityServiceProviderUserPoolDomain = () => ({
         getParam: "DomainDescription",
         config,
         decorate: () => pipe(getById({})),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CognitoIdentityServiceProvider.html#createUserPoolDomain-property
   create: {

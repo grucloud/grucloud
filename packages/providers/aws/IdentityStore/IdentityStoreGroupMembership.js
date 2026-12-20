@@ -136,8 +136,8 @@ export const IdentityStoreGroupMembership = ({ compare }) => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IdentityStore.html#listGroupMemberships-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Group", group: "IdentityStore" },
         pickKey: pipe(pick(["GroupId", "IdentityStoreId"])),
         method: "listGroupMemberships",
@@ -145,8 +145,9 @@ export const IdentityStoreGroupMembership = ({ compare }) => ({
         config,
         decorate: ({ parent }) =>
           pipe(defaultsDeep({ InstanceArn: parent.InstanceArn })),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IdentityStore.html#createGroupMembership-property
   create: {
     method: "createGroupMembership",

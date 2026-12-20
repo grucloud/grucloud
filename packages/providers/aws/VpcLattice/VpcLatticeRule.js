@@ -124,8 +124,8 @@ export const VpcLatticeRule = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/VPCLattice.html#listRules-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe(() =>
-      client.getListWithParent({
+    pipe(
+      {
         parent: { type: "Listener", group: "VpcLattice" },
         pickKey: pipe(pick(["serviceIdentifier", "listenerIdentifier"])),
         method: "listRules",
@@ -139,8 +139,9 @@ export const VpcLatticeRule = () => ({
             toRuleIdentifier,
             getById({})
           ),
-      })
-    )(),
+      },
+      client.getListWithParent
+    ),
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/VPCLattice.html#createRule-property
   create: {
