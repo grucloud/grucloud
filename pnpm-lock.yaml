@@ -12,8 +12,8 @@ importers:
         specifier: 10.17.0
         version: 10.17.0(supports-color@8.1.1)
       eslint-plugin-riocuru:
-        specifier: 0.31.0
-        version: 0.31.0(eslint@10.17.0(supports-color@8.1.1))
+        specifier: 0.32.0
+        version: 0.32.0(eslint@10.17.0(supports-color@8.1.1))
       eslint-scope:
         specifier: 7.2.2
         version: 7.2.2
@@ -11708,8 +11708,8 @@ importers:
         version: 8.14.2
     devDependencies:
       eslint-plugin-riocuru:
-        specifier: 0.31.0
-        version: 0.31.0(eslint@8.54.0(supports-color@8.1.1))
+        specifier: 0.32.0
+        version: 0.32.0(eslint@8.54.0(supports-color@8.1.1))
       mocha:
         specifier: 12.0.3
         version: 12.0.3
@@ -12743,8 +12743,8 @@ importers:
         specifier: 8.54.0
         version: 8.54.0(supports-color@8.1.1)
       eslint-plugin-riocuru:
-        specifier: 0.31.0
-        version: 0.31.0(eslint@8.54.0(supports-color@8.1.1))
+        specifier: 0.32.0
+        version: 0.32.0(eslint@8.54.0(supports-color@8.1.1))
       mocha:
         specifier: 12.0.3
         version: 12.0.3
@@ -16679,8 +16679,8 @@ packages:
     peerDependencies:
       eslint: '>= 5.12.1'
 
-  eslint-plugin-riocuru@0.31.0:
-    resolution: {integrity: sha512-422Fb35MU/8RiGyr5LbinHXIcYJwrBVqpYYljdQAxJ4o0w3VKj60svE2XuqxGGqIy9z6KWNEKta4+JE97udEtg==}
+  eslint-plugin-riocuru@0.32.0:
+    resolution: {integrity: sha512-GZlx6GjIunyS/3Xx3VoPmvjweudiVvf8kloNz1QgQpoHOqyLXTQuUOt9BWg2V6b/hBEmk1UBP4ZDv1WOWB1hZw==}
     engines: {node: '>=26'}
     peerDependencies:
       eslint: '>=8.0.0'
@@ -29727,12 +29727,12 @@ snapshots:
       lodash: 4.18.1
       string-similarity: 4.0.4
 
-  eslint-plugin-riocuru@0.31.0(eslint@10.17.0(supports-color@8.1.1)):
+  eslint-plugin-riocuru@0.32.0(eslint@10.17.0(supports-color@8.1.1)):
     dependencies:
       eslint: 10.17.0(supports-color@8.1.1)
       riocuru: 0.6.0
 
-  eslint-plugin-riocuru@0.31.0(eslint@8.54.0(supports-color@8.1.1)):
+  eslint-plugin-riocuru@0.32.0(eslint@8.54.0(supports-color@8.1.1)):
     dependencies:
       eslint: 8.54.0(supports-color@8.1.1)
       riocuru: 0.6.0
