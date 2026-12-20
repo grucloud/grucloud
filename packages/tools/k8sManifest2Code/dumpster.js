@@ -4,30 +4,34 @@ import {
   callProp,
   filter,
   filterOut,
+  get,
   includes,
-  isEmpty,
   map,
+  or,
   pipe,
   when,
 } from "riocuru";
 
 const exludesFiles = [".DS_Store"];
-//TODO include pattern
 
-const fileMatch = ({ includePattern, name }) =>
-  pipe(() => (!isEmpty(includePattern) ? name.match(includePattern) : true));
+// Keeps the directories to walk them, and the files matching includePattern.
+const isDirectoryOrMatch = (includePattern) =>
+  or(
+    callProp("isDirectory"),
+    pipe(get("name"), (name) => includePattern.test(name))
+  );
 
 const getFilesWalk = ({ dir, dirResolved, includePattern }) =>
   pipe(
     () => readdir(dir, { withFileTypes: true }),
     filterOut(({ name }) => includes(name)(exludesFiles)),
-    filter(({ name }) => fileMatch({ name, includePattern })),
+    filter(isDirectoryOrMatch(includePattern)),
     map((dirEntry) =>
       pipe(
         () => path.resolve(dir, dirEntry.name),
         when(
           () => dirEntry.isDirectory(),
-          (res) => getFilesWalk({ dir: res, dirResolved })
+          (res) => getFilesWalk({ dir: res, dirResolved, includePattern })
         )
       )()
     ),
@@ -35,7 +39,7 @@ const getFilesWalk = ({ dir, dirResolved, includePattern }) =>
     map((file) => file.replace(`${dirResolved}/`, ""))
   )();
 
-export const getFiles = ({ dir, includePattern }) =>
+export const getFiles = ({ dir, includePattern = /(?:)/ }) =>
   pipe(
     () => path.resolve(dir),
     (dirResolved) => getFilesWalk({ dir, dirResolved, includePattern })
