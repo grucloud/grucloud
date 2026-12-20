@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  all,
   append,
   defaultsDeep,
   eq,
@@ -286,7 +287,7 @@ export const RAMResourceAssociation = ({}) => ({
   },
   getByName: ({ getList, endpoint }) =>
     pipe(
-      ({ name }) => ({ name, resourceShareStatus: "ACTIVE" }),
+      all({ name: get("name"), resourceShareStatus: "ACTIVE" }),
       getList,
       first
     ),

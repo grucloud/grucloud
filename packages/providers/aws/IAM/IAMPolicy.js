@@ -275,7 +275,7 @@ export const IAMPolicy = ({ spec, config }) => {
           assert(PolicyArn);
           assert(VersionId);
         }),
-        ({ VersionId }) => ({ PolicyArn, VersionId }),
+        all({ PolicyArn: () => PolicyArn, VersionId: get("VersionId") }),
         iam().deletePolicyVersion
       ),
       pipe(

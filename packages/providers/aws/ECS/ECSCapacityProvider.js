@@ -138,7 +138,7 @@ export const ECSCapacityProvider = ({ compare }) => ({
       "Failed to get info for provided CapacityProvider",
     ],
   },
-  getByName: ({ getById }) => pipe(({ name }) => ({ name: name }), getById({})),
+  getByName: ({ getById }) => pipe(pick(["name"]), getById({})),
   tagger: ({ config }) =>
     Tagger({
       buildArn: buildArn({ config }),

@@ -868,10 +868,7 @@ export const AwsS3Bucket = ({ spec, config }) => {
             mapPoolSize,
             tryCatch(
               pipe(
-                ({ Key }) => ({
-                  Bucket,
-                  Key,
-                }),
+                all({ Bucket: () => Bucket, Key: get("Key") }),
                 //TODO
                 s3().deleteObject
               ),

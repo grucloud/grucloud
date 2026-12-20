@@ -20,7 +20,7 @@ export const Inspector2OrganizationConfiguration = ({}) => ({
   cannotBeDeleted,
   omitProperties: ["maxAccountLimitReached"],
   ignoreResource: () =>
-    pipe(get("live"), get("autoEnable"), (autoEnable) =>
+    pipe(get("live.autoEnable"), (autoEnable) =>
       isDeepEqual(autoEnable)({
         ec2: false,
         ecr: false,

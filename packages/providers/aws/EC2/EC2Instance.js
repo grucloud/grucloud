@@ -244,10 +244,7 @@ const decorate = ({ endpoint, config }) =>
     }),
     assign({
       UserData: pipe(
-        ({ InstanceId }) => ({
-          Attribute: "userData",
-          InstanceId,
-        }),
+        all({ Attribute: "userData", InstanceId: get("InstanceId") }),
         endpoint().describeInstanceAttribute,
         get("UserData.Value"),
         unless(isEmpty, (UserData) =>
@@ -255,17 +252,14 @@ const decorate = ({ endpoint, config }) =>
         )
       ),
       DisableApiStop: pipe(
-        ({ InstanceId }) => ({
-          Attribute: "disableApiStop",
-          InstanceId,
-        }),
+        all({ Attribute: "disableApiStop", InstanceId: get("InstanceId") }),
         endpoint().describeInstanceAttribute,
         get("DisableApiStop.Value")
       ),
       DisableApiTermination: pipe(
-        ({ InstanceId }) => ({
+        all({
           Attribute: "disableApiTermination",
-          InstanceId,
+          InstanceId: get("InstanceId"),
         }),
         endpoint().describeInstanceAttribute,
         get("DisableApiTermination.Value")

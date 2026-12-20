@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  all,
   and,
   assign,
   callProp,
@@ -58,18 +59,12 @@ const decorate = ({ endpoint, config }) =>
     }),
     assign({
       DnsSupport: pipe(
-        ({ VpcId }) => ({
-          VpcId,
-          Attribute: "enableDnsSupport",
-        }),
+        all({ VpcId: get("VpcId"), Attribute: "enableDnsSupport" }),
         endpoint().describeVpcAttribute,
         get("EnableDnsSupport.Value")
       ),
       DnsHostnames: pipe(
-        ({ VpcId }) => ({
-          VpcId,
-          Attribute: "enableDnsHostnames",
-        }),
+        all({ VpcId: get("VpcId"), Attribute: "enableDnsHostnames" }),
         endpoint().describeVpcAttribute,
         get("EnableDnsHostnames.Value")
       ),

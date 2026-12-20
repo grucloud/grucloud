@@ -117,7 +117,7 @@ export const EC2DhcpOptionsAssociation = ({ compare }) => ({
   destroy: {
     // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#associateDhcpOptions-property
     method: "associateDhcpOptions",
-    pickId: pipe(({ VpcId }) => ({ VpcId, DhcpOptionsId: "default" })),
+    pickId: pipe(all({ VpcId: get("VpcId"), DhcpOptionsId: "default" })),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeVpcs-property
   getByName:

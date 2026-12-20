@@ -144,8 +144,7 @@ const findDependencyRole =
             flatten
           ),
           statementInAssumeRolePolicyDocument: pipe(
-            get("AssumeRolePolicyDocument"),
-            get("Statement")
+            get("AssumeRolePolicyDocument.Statement")
           ),
         }),
         ({
@@ -170,10 +169,7 @@ const listAttachedRolePolicies = ({ endpoint }) =>
       assert(RoleName);
       //logger.debug(`listAttachedRolePolicies: ${RoleName}`);
     }),
-    ({ RoleName }) => ({
-      RoleName,
-      MaxItems: 1e3,
-    }),
+    all({ RoleName: get("RoleName"), MaxItems: 1e3 }),
     endpoint().listAttachedRolePolicies,
     get("AttachedPolicies"),
     sortPolicies
@@ -217,10 +213,7 @@ const decorate = ({ endpoint }) =>
       Policies: listInlinePolicies({ endpoint }),
       AttachedPolicies: listAttachedRolePolicies({ endpoint }),
       InstanceProfiles: pipe(
-        ({ RoleName }) => ({
-          RoleName,
-          MaxItems: 1e3,
-        }),
+        all({ RoleName: get("RoleName"), MaxItems: 1e3 }),
         endpoint().listInstanceProfilesForRole,
         get("InstanceProfiles"),
         map(pick(["InstanceProfileName", "InstanceProfileId", "Arn", "Path"]))
@@ -426,9 +419,9 @@ export const IAMRole = ({ spec, config }) => {
               forEach(
                 tryCatch(
                   pipe(
-                    ({ InstanceProfileName }) => ({
-                      RoleName,
-                      InstanceProfileName,
+                    all({
+                      RoleName: () => RoleName,
+                      InstanceProfileName: get("InstanceProfileName"),
                     }),
                     removeRoleFromInstanceProfile({ endpoint })
                   ),

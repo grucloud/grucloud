@@ -22,8 +22,7 @@ const decorate = ({ endpoint, config }) =>
         () => ({ attribute: "ALL" }),
         endpoint().getSettings,
 
-        get("settings"),
-        get("kmsKey")
+        get("settings.kmsKey")
       ),
     })
   );

@@ -1003,8 +1003,7 @@ const pickResourceInfo = ({ swagger, ...other }) =>
       pickPropertiesCreate: (resource) =>
         pipe(
           () => resource,
-          get("methods.put"),
-          get("parameters"),
+          get("methods.put.parameters"),
           find(eq(get("in"), "body")),
           switchCase(
             isEmpty,
@@ -1037,8 +1036,7 @@ const pickResourceInfo = ({ swagger, ...other }) =>
       propertiesDefaultArray: (resource) =>
         pipe(
           () => resource,
-          get("methods.put"),
-          get("parameters"),
+          get("methods.put.parameters"),
           find(eq(get("in"), "body")),
 
           get("schema"),

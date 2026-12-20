@@ -103,7 +103,12 @@ export const EC2InternetGatewayAttachment = () => ({
           pipe(get("live"), ({ InternetGatewayId, Attachments = [] }) =>
             pipe(
               () => Attachments,
-              map(({ VpcId }) => ({ VpcId, InternetGatewayId }))
+              map(
+                all({
+                  VpcId: get("VpcId"),
+                  InternetGatewayId: () => InternetGatewayId,
+                })
+              )
             )()
           )
         )

@@ -1,5 +1,14 @@
 import assert from "node:assert";
-import { assign, defaultsDeep, get, identity, pick, pipe, tap } from "riocuru";
+import {
+  all,
+  assign,
+  defaultsDeep,
+  get,
+  identity,
+  pick,
+  pipe,
+  tap,
+} from "riocuru";
 
 const pickId = pipe(
   tap(({ name, type }) => {
@@ -91,7 +100,7 @@ export const OpenSearchServerlessAccessPolicy = () => ({
     pickId,
   },
   getByName: ({ getById }) =>
-    pipe(({ name }) => ({ name: name, type: "data" }), getById({})),
+    pipe(all({ name: get("name"), type: "data" }), getById({})),
   configDefault: ({
     name,
     namespace,

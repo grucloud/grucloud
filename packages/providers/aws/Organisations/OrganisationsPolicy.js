@@ -112,7 +112,7 @@ export const OrganisationsPolicy = ({}) => ({
     method: "createPolicy",
     filterPayload: pipe(stringifyContent),
     pickCreated: ({ payload }) =>
-      pipe(get("Policy"), get("PolicySummary"), ({ Id }) => ({ PolicyId: Id })),
+      pipe(get("Policy.PolicySummary"), ({ Id }) => ({ PolicyId: Id })),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Organizations.html#updatePolicy-property
   update: {

@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { defaultsDeep, get, map, pipe, tap } from "riocuru";
+import { defaultsDeep, get, map, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -11,7 +11,7 @@ const pickId = pipe(
     assert(usagePlanId);
     assert(keyId);
   }),
-  ({ usagePlanId, keyId }) => ({ usagePlanId: usagePlanId, keyId: keyId })
+  pick(["usagePlanId", "keyId"])
 );
 
 const decorate = () =>

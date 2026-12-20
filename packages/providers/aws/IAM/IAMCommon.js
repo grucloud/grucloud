@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  all,
   append,
   assign,
   callProp,
@@ -478,10 +479,7 @@ export const createFetchPolicyDocument =
       }),
       () => Versions,
       find(get("IsDefaultVersion")),
-      ({ VersionId }) => ({
-        PolicyArn,
-        VersionId,
-      }),
+      all({ PolicyArn: () => PolicyArn, VersionId: get("VersionId") }),
       iam().getPolicyVersion,
       get("PolicyVersion.Document"),
       querystring.decode,
