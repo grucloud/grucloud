@@ -1,17 +1,22 @@
-import { and, eq, first, last, pipe, some } from "riocuru";
+import { and, eq, first, get, last, pipe, some, tap } from "riocuru";
 import assert from "node:assert";
 import Logger from "@grucloud/core/logger.js";
 const logger = Logger({ prefix: "AzTag" });
 import { tos } from "@grucloud/core/tos.js";
-export const isOurMinion = ({ live, config }) => {
-  //logger.info(`isOurMinion ? ${tos({ config, resource })}`);
-  const { managedByKey, managedByValue } = config;
-  assert(managedByKey);
-  const { tags = {} } = live;
+const isGruLabel = ({ managedByKey, managedByValue }) =>
+  and(eq(first, managedByKey), eq(last, managedByValue));
 
-  const isGruLabel = and(eq(first, managedByKey), eq(last, managedByValue));
-  const isMinion = pipe(tags, Object.entries, some(isGruLabel));
-
-  logger.debug(`isOurMinion isMinion: ${isMinion}`);
-  return isMinion;
-};
+export const isOurMinion = ({ live, config }) =>
+  pipe(
+    tap(() => {
+      //logger.info(`isOurMinion ? ${tos({ config, resource })}`);
+      assert(config.managedByKey);
+    }),
+    () => live,
+    get("tags", {}),
+    Object.entries,
+    some(isGruLabel(config)),
+    tap((isMinion) => {
+      logger.debug(`isOurMinion isMinion: ${isMinion}`);
+    })
+  )();
