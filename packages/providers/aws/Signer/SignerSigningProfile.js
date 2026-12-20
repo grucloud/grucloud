@@ -100,7 +100,7 @@ export const SignerSigningProfile = () => ({
   getList: {
     method: "listSigningProfiles",
     getParam: "profiles",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Signer.html#putSigningProfile-property
   create: {

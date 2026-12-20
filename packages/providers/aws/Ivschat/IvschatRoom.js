@@ -100,7 +100,7 @@ export const IvschatRoom = ({ compare }) => ({
   getList: {
     method: "listRooms",
     getParam: "rooms",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Ivschat.html#createRoom-property
   create: {

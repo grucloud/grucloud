@@ -71,7 +71,7 @@ export const IotAuthorizer = () => ({
   getList: {
     method: "listAuthorizers",
     getParam: "authorizers",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Iot.html#createAuthorizer-property
   create: {

@@ -114,7 +114,7 @@ export const LexModelsV2Bot = () => ({
   getList: {
     method: "listBots",
     getParam: "botSummaries",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/LexModelsV2.html#createBot-property
   create: {

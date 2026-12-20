@@ -114,7 +114,7 @@ export const SyntheticsGroup = () => ({
   getList: {
     method: "listGroups",
     getParam: "Groups",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Synthetics.html#createGroup-property
   create: {

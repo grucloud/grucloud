@@ -82,7 +82,7 @@ export const OpenSearchServerlessCollection = ({ compare }) => ({
     method: "listCollections",
     getParam: "collectionSummaries",
     decorate,
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearchServerless.html#createCollection-property
   create: {

@@ -67,7 +67,7 @@ export const LocationPlaceIndex = () => ({
   getList: {
     method: "listPlaceIndexes",
     getParam: "Entries",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Location.html#createPlaceIndex-property

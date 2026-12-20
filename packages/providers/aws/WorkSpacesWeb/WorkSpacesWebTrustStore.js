@@ -112,7 +112,7 @@ export const WorkSpacesWebTrustStore = () => ({
   getList: {
     method: "listTrustStores",
     getParam: "trustStores",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WorkSpacesWeb.html#createTrustStore-property
   create: {

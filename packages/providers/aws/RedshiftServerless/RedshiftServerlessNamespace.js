@@ -116,7 +116,7 @@ export const RedshiftServerlessNamespace = ({ compare }) => ({
   getList: {
     method: "listNamespaces",
     getParam: "namespaces",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
     //decorate: ({ getById }) => pipe([(name) => ({ name }), getById]),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RedshiftServerless.html#createNamespace-property

@@ -77,7 +77,7 @@ export const AppMeshMesh = () => ({
   getList: {
     method: "listMeshes",
     getParam: "meshes",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppMesh.html#createMesh-property
   create: {

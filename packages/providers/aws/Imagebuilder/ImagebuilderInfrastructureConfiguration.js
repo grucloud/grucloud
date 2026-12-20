@@ -134,7 +134,7 @@ export const ImagebuilderInfrastructureConfiguration = () => ({
   getList: {
     method: "listInfrastructureConfigurations",
     getParam: "infrastructureConfigurationSummaryList",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Imagebuilder.html#createInfrastructureConfiguration-property
   create: {

@@ -94,7 +94,7 @@ export const IVSChannel = ({ compare }) => ({
   getList: {
     method: "listChannels",
     getParam: "channels",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IVS.html#createChannel-property
   create: {

@@ -94,7 +94,7 @@ export const CloudFormationStackSet = () => ({
   getList: {
     method: "listStackSets",
     getParam: "Summaries",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFormation.html#createStackSet-property
   create: {

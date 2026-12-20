@@ -221,7 +221,7 @@ export const DataSyncTask = () => ({
   getList: {
     method: "listTasks",
     getParam: "Tasks",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DataSync.html#createTask-property
   create: {

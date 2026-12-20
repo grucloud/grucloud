@@ -76,7 +76,7 @@ export const IVSStreamKey = ({ compare }) => ({
   getList: {
     method: "listStreamKeys",
     getParam: "streamKeys",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   getList: ({ client, endpoint, getById, config }) =>
     pipe(() =>

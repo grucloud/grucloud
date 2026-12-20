@@ -48,7 +48,7 @@ export const OpenSearchServerlessSecurityConfig = ({ compare }) => ({
     method: "listSecurityConfigs",
     getParam: "securityConfigSummaries",
     decorate,
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearchServerless.html#createSecurityConfig-property
   create: {

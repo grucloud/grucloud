@@ -98,7 +98,7 @@ export const Firewall = ({ compare }) => ({
   getList: {
     method: "listFirewalls",
     getParam: "Firewalls",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkFirewall.html#createFirewall-property
   create: { method: "createFirewall", pickCreated: () => get("Firewall") },

@@ -218,7 +218,7 @@ export const FMSPolicy = () => ({
   getList: {
     method: "listPolicies",
     getParam: "PolicyList",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FMS.html#putPolicy-property
   create: {

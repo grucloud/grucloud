@@ -699,7 +699,7 @@ export const CloudFrontDistribution = ({ compare }) => ({
   getList: {
     method: "listDistributions",
     getParam: "DistributionList.Items",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFront.html#createDistributionWithTags-property
   create: {

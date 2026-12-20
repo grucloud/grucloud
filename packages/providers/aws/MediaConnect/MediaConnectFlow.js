@@ -100,7 +100,7 @@ export const MediaConnectFlow = () => ({
   getList: {
     method: "listFlows",
     getParam: "Flows",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaConnect.html#createFlow-property

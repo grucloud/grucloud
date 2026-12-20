@@ -88,7 +88,7 @@ export const WorkSpacesWebUserAccessLoggingSettings = () => ({
   getList: {
     method: "listUserAccessLoggingSettings",
     getParam: "userAccessLoggingSettings",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WorkSpacesWeb.html#createUserAccessLoggingSettings-property
   create: {

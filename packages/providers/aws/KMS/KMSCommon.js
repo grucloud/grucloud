@@ -303,7 +303,7 @@ export const getList = {
         new Date(b.CreationDate) > new Date(a.CreationDate) ? 1 : -1
       )
     ),
-  decorate: ({ getById }) => pipe(getById),
+  decorate: get("getById"),
 };
 
 export const destroy = {

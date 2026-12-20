@@ -126,7 +126,7 @@ export const DataSyncLocationFsxOpenZfs = () => ({
       })),
     method: "listLocations",
     getParam: "Locations",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DataSync.html#createLocationFsxOpenZfs-property
   create: {

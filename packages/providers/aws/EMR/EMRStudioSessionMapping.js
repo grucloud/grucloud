@@ -115,7 +115,7 @@ export const EMRStudioSessionMapping = () => ({
   getList: {
     method: "listStudioSessionMappings",
     getParam: "SessionMappings",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMR.html#createStudioSessionMapping-property
   create: {

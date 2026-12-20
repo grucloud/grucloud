@@ -184,7 +184,7 @@ export const AwsCertificate = ({ compare }) => ({
   getList: {
     method: "listCertificates",
     getParam: "CertificateSummaryList",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ACM.html#deleteCertificate-property
   destroy: { method: "deleteCertificate", pickId },

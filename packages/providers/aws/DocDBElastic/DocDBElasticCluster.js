@@ -118,7 +118,7 @@ export const DocDBElasticCluster = () => ({
   getList: {
     method: "listClusters",
     getParam: "clusters",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DocDBElastic.html#createCluster-property
   create: {

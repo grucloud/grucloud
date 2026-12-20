@@ -118,7 +118,7 @@ export const GlueMLTransform = () => ({
   getList: {
     method: "getMLTransforms",
     getParam: "Transforms",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#createMLTransform-property
   create: {

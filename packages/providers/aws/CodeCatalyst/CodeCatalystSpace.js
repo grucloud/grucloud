@@ -94,7 +94,7 @@ export const CodeCatalystSpace = () => ({
   getList: {
     method: "listSpaces",
     getParam: "items",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // TODO no create and destroy API yet
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeCatalyst.html#createSpace-property

@@ -90,7 +90,7 @@ export const SageMakerDeviceFleet = () => ({
   getList: {
     method: "listDeviceFleets",
     getParam: "DeviceFleetSummaryList",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#createDeviceFleet-property
   create: {

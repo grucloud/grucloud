@@ -311,7 +311,7 @@ export const IAMUser = ({}) => ({
   getList: {
     method: "listUsers",
     getParam: "Users",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#createUser-property
   create: {

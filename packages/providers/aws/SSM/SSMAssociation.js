@@ -117,7 +117,7 @@ export const SSMAssociation = () => ({
   getList: {
     method: "listAssociations",
     getParam: "Associations",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   create: {
     method: "createAssociation",

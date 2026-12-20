@@ -96,7 +96,7 @@ export const OSISPipeline = () => ({
   getList: {
     method: "listPipelines",
     getParam: "Pipelines",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OSIS.html#createPipeline-property
   create: {

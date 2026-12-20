@@ -94,7 +94,7 @@ export const ImagebuilderComponent = () => ({
   getList: {
     method: "listComponents",
     getParam: "componentVersionList",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Imagebuilder.html#createComponent-property
   create: {

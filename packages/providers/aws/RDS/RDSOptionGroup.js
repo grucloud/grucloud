@@ -141,7 +141,7 @@ export const RDSOptionGroup = () => ({
   getList: {
     method: "describeOptionGroups",
     getParam: "OptionGroupsList",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html#createOptionGroup-property
   create: {

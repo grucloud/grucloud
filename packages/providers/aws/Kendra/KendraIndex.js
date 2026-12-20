@@ -120,7 +120,7 @@ export const KendraIndex = () => ({
   getList: {
     method: "listIndices",
     getParam: "IndexConfigurationSummaryItems",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kendra.html#createIndex-property
   create: {

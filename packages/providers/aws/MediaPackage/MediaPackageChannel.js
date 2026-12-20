@@ -68,7 +68,7 @@ export const MediaPackageChannel = () => ({
   getList: {
     method: "listChannels",
     getParam: "Channels",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaPackage.html#createChannel-property

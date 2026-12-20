@@ -72,7 +72,7 @@ export const CodeCommitRepository = () => ({
   getList: {
     method: "listRepositories",
     getParam: "repositories",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeCommit.html#createRepository-property

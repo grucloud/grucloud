@@ -133,7 +133,7 @@ export const EMRStudio = () => ({
   getList: {
     method: "listStudios",
     getParam: "Studios",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMR.html#createStudio-property

@@ -105,7 +105,7 @@ export const SESV2ContactList = () => ({
   getList: {
     method: "listContactLists",
     getParam: "ContactLists",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SESV2.html#createContactList-property
   create: {

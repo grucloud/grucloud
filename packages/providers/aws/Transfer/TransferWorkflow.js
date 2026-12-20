@@ -75,7 +75,7 @@ export const TransferWorkflow = () => ({
   getList: {
     method: "listWorkflows",
     getParam: "Workflows",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Transfer.html#createWorkflow-property
   create: {

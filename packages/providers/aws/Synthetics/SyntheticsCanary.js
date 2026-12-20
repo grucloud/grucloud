@@ -232,7 +232,7 @@ export const SyntheticsCanary = () => ({
   getList: {
     method: "describeCanaries",
     getParam: "Canaries",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Synthetics.html#createCanary-property
   create: {

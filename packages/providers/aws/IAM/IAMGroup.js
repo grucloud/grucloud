@@ -136,7 +136,7 @@ export const IAMGroup = ({}) => ({
   getList: {
     method: "listGroups",
     getParam: "Groups",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#createGroup-property
   create: {

@@ -84,7 +84,7 @@ export const WorkSpacesWebBrowserSettings = () => ({
   getList: {
     method: "listBrowserSettings",
     getParam: "browserSettings",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WorkSpacesWeb.html#createBrowserSettings-property
   create: {

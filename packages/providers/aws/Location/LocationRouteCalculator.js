@@ -67,7 +67,7 @@ export const LocationRouteCalculator = () => ({
   getList: {
     method: "listRouteCalculators",
     getParam: "Entries",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Location.html#createRouteCalculator-property

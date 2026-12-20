@@ -325,7 +325,7 @@ export const PipesPipe = () => ({
   getList: {
     method: "listPipes",
     getParam: "Pipes",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Pipes.html#createPipe-property
   create: {

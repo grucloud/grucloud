@@ -111,7 +111,7 @@ export const KinesisAnalyticsV2Application = () => ({
   getList: {
     method: "listApplications",
     getParam: "ApplicationSummaries",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/KinesisAnalyticsV2.html#createApplication-property

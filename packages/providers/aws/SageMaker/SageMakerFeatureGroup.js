@@ -88,7 +88,7 @@ export const SageMakerFeatureGroup = () => ({
   getList: {
     method: "listFeatureGroups",
     getParam: "FeatureGroupSummaries",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#createFeatureGroup-property
   create: {

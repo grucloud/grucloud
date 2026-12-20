@@ -127,7 +127,7 @@ export const SageMakerSpace = () => ({
   getList: {
     method: "listSpaces",
     getParam: "Spaces",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#createSpace-property
   create: {

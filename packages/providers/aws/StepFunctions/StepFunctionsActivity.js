@@ -68,7 +68,7 @@ export const StepFunctionsActivity = () => ({
   getList: {
     method: "listActivities",
     getParam: "activities",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/StepFunctions.html#createActivity-property
   create: {

@@ -213,7 +213,7 @@ export const MSKClusterV2 = ({}) => ({
   getList: {
     method: "listClustersV2",
     getParam: "ClusterInfoList",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kafka.html#createClusterV2-property
   create: {

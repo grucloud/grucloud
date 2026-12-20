@@ -105,7 +105,7 @@ export const Macie2Member = () => ({
   getList: {
     method: "listMembers",
     getParam: "members",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Macie2.html#createMember-property
   create: {

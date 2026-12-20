@@ -96,7 +96,7 @@ export const RAMPermission = () => ({
     enhanceParams: () => () => ({ permissionType: "CUSTOMER_MANAGED" }),
     method: "listPermissions",
     getParam: "permissions",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RAM.html#createPermission-property
   create: {

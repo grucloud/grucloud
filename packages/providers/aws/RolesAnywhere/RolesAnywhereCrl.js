@@ -90,7 +90,7 @@ export const RolesAnywhereCrl = () => ({
   getList: {
     method: "listCrls",
     getParam: "crls",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RolesAnywhere.html#createCrl-property
   create: {

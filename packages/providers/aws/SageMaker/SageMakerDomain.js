@@ -201,7 +201,7 @@ export const SageMakerDomain = () => ({
   getList: {
     method: "listDomains",
     getParam: "Domains",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#createDomain-property
   create: {

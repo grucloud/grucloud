@@ -98,7 +98,7 @@ export const MediaTailorPlaybackConfiguration = () => ({
   getList: {
     method: "listPlaybackConfigurations",
     getParam: "Items",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaTailor.html#putPlaybackConfiguration-property
   create: {

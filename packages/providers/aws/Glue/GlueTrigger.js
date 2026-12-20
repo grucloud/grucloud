@@ -107,7 +107,7 @@ export const GlueTrigger = () => ({
   getList: {
     method: "getTriggers",
     getParam: "Triggers",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#createTrigger-property
   create: {

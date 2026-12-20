@@ -87,7 +87,7 @@ export const CloudTrailEventDataStore = ({}) => ({
   create: {
     filterPayload: tagsToPayload,
     method: "createEventDataStore",
-    pickCreated: ({ pickId }) => pipe(pickId),
+    pickCreated: get("pickId"),
     isInstanceUp: pipe(eq(get("Status"), "ENABLED")),
   },
   update: { method: "updateEventDataStore" },

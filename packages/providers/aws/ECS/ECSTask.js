@@ -95,7 +95,7 @@ export const ECSTask = () => ({
   getList: {
     method: "listTasks",
     getParam: "Tasks",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   getList: ({ client, endpoint, getById, config }) =>
     pipe(() =>

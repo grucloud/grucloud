@@ -109,7 +109,7 @@ export const ApplicationInsightsApplication = () => ({
   getList: {
     method: "listApplications",
     getParam: "ApplicationInfoList",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApplicationInsights.html#createApplication-property

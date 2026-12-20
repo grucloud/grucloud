@@ -162,7 +162,7 @@ export const Route53QueryLog = () => ({
   getList: {
     method: "listQueryLoggingConfigs",
     getParam: "QueryLoggingConfigs",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#createQueryLoggingConfig-property
   create: {

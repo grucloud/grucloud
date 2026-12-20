@@ -83,7 +83,7 @@ export const EMRContainersVirtualCluster = ({}) => ({
   getList: {
     method: "listVirtualClusters",
     getParam: "virtualClusters",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMRContainers.html#createVirtualCluster-property
   create: {

@@ -84,7 +84,7 @@ export const FMSProtocolsList = () => ({
     enhanceParams: () => () => ({ MaxResults: 100 }),
     method: "listProtocolsLists",
     getParam: "ProtocolsLists",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FMS.html#putProtocolsList-property
   create: {

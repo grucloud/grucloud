@@ -126,7 +126,7 @@ export const RekognitionStreamProcessor = () => ({
   getList: {
     method: "listStreamProcessors",
     getParam: "StreamProcessors",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Rekognition.html#createStreamProcessor-property
   create: {

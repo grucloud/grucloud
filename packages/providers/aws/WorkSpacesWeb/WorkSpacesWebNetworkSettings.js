@@ -129,7 +129,7 @@ export const WorkSpacesWebNetworkSettings = () => ({
   getList: {
     method: "listNetworkSettings",
     getParam: "networkSettings",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WorkSpacesWeb.html#createNetworkSettings-property
   create: {

@@ -102,7 +102,7 @@ export const SageMakerWorkforce = () => ({
   getList: {
     method: "listWorkforces",
     getParam: "Workforces",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#createWorkforce-property
   create: {

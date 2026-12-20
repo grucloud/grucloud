@@ -85,7 +85,7 @@ export const StorageGatewayGateway = () => ({
   getList: {
     method: "listGateways",
     getParam: "Gateways",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/StorageGateway.html#activateGateway-property

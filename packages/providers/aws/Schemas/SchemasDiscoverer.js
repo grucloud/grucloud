@@ -95,7 +95,7 @@ export const SchemasDiscoverer = () => ({
   getList: {
     method: "listDiscoverers",
     getParam: "Discoverers",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Schemas.html#createDiscoverer-property
   create: {

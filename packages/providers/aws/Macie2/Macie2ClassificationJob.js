@@ -87,7 +87,7 @@ export const Macie2ClassificationJob = () => ({
   getList: {
     method: "listClassificationJobs",
     getParam: "items",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Macie2.html#createClassificationJob-property

@@ -78,7 +78,7 @@ export const WorkSpacesWebUserSettings = () => ({
   getList: {
     method: "listUserSettings",
     getParam: "userSettings",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WorkSpacesWeb.html#createUserSettings-property
   create: {

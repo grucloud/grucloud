@@ -88,7 +88,7 @@ export const CloudWatchMetricStream = () => ({
   getList: {
     method: "listMetricStreams",
     getParam: "Entries",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatch.html#putMetricStream-property
   create: {

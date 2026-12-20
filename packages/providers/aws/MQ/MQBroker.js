@@ -149,7 +149,7 @@ export const MQBroker = ({ compare }) => ({
   getList: {
     method: "listBrokers",
     getParam: "BrokerSummaries",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MQ.html#createBroker-property
   create: {

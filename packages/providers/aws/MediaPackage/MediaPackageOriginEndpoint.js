@@ -117,7 +117,7 @@ export const MediaPackageOriginEndpoint = () => ({
   getList: {
     method: "listOriginEndpoints",
     getParam: "OriginEndpoints",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaPackage.html#createOriginEndpoint-property
   create: {

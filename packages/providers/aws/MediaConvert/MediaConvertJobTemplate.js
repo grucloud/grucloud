@@ -80,7 +80,7 @@ export const MediaConvertJobTemplate = () => ({
   getList: {
     method: "listJobTemplates",
     getParam: "JobTemplates",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaConvert.html#createJobTemplate-property
   create: {

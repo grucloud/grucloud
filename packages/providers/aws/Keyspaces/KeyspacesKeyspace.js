@@ -71,7 +71,7 @@ export const KeyspacesKeyspace = () => ({
   getList: {
     method: "listKeyspaces",
     getParam: "keyspaces",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Keyspaces.html#createKeyspace-property
   create: {

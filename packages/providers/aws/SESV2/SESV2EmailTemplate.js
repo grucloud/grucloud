@@ -56,7 +56,7 @@ export const SESV2EmailTemplate = () => ({
   getList: {
     method: "listEmailTemplates",
     getParam: "TemplatesMetadata",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SESV2.html#createEmailTemplate-property
   create: {

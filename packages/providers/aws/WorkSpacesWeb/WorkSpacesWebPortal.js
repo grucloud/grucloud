@@ -91,7 +91,7 @@ export const WorkSpacesWebPortal = () => ({
   getList: {
     method: "listPortals",
     getParam: "portals",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WorkSpacesWeb.html#createPortal-property
   create: {

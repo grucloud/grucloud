@@ -73,7 +73,7 @@ export const XRayGroup = () => ({
   getList: {
     method: "getGroups",
     getParam: "Groups",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/XRay.html#createGroup-property
   create: {

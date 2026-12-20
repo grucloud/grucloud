@@ -65,7 +65,7 @@ export const ServiceCatalogPortfolio = () => ({
   getList: {
     method: "listPortfolios",
     getParam: "PortfolioDetails",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#createPortfolio-property

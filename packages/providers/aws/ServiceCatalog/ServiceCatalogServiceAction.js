@@ -82,7 +82,7 @@ export const ServiceCatalogServiceAction = () => ({
   getList: {
     method: "listServiceActions",
     getParam: "ServiceActionSummaries",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#createServiceAction-property
   create: {

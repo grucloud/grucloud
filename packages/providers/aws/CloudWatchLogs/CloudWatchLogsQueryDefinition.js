@@ -60,7 +60,7 @@ export const CloudWatchLogsQueryDefinition = () => ({
   getList: {
     method: "describeQueryDefinitions",
     getParam: "queryDefinitions",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchLogs.html#putQueryDefinition-property
   create: {

@@ -78,7 +78,7 @@ export const OpenSearchServerlessVpcEndpoint = ({ compare }) => ({
     method: "listVpcEndpoints",
     getParam: "vpcEndpointSummaries",
     decorate,
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearchServerless.html#createVpcEndpoint-property
   create: {

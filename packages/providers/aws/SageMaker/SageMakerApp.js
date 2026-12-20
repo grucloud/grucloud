@@ -114,7 +114,7 @@ export const SageMakerApp = () => ({
   getList: {
     method: "listApps",
     getParam: "Apps",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#createApp-property
   create: {

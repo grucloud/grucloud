@@ -168,7 +168,7 @@ export const InternetMonitorMonitor = () => ({
   getList: {
     method: "listMonitors",
     getParam: "Monitors",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/InternetMonitor.html#createMonitor-property
   create: {

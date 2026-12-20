@@ -130,7 +130,7 @@ export const GlueConnection = () => ({
   getList: {
     method: "getConnections",
     getParam: "ConnectionList",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#createConnection-property
   create: {

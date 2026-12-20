@@ -192,7 +192,7 @@ export const SSMIncidentsResponsePlan = () => ({
   getList: {
     method: "listResponsePlans",
     getParam: "responsePlanSummaries",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSMIncidents.html#createResponsePlan-property
   create: {

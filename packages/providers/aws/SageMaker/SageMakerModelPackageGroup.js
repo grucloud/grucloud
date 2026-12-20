@@ -73,7 +73,7 @@ export const SageMakerModelPackageGroup = () => ({
   getList: {
     method: "listModelPackageGroups",
     getParam: "ModelPackageGroups",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#createModelPackageGroup-property
   create: {

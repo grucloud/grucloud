@@ -110,7 +110,7 @@ export const ImagebuilderImagePipeline = () => ({
   getList: {
     method: "listImagePipelines",
     getParam: "imagePipelineList",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Imagebuilder.html#createImagePipeline-property
   create: {

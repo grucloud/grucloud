@@ -85,7 +85,7 @@ export const AuditManagerControl = () => ({
     enhanceParams: () => () => ({ controlType: "Custom" }),
     method: "listControls",
     getParam: "controlMetadataList",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AuditManager.html#createControl-property
   create: {

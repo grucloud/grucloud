@@ -67,7 +67,7 @@ export const LocationMap = () => ({
   getList: {
     method: "listMaps",
     getParam: "Entries",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Location.html#createMap-property
   create: {

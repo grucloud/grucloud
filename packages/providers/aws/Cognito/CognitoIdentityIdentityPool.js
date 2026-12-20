@@ -125,7 +125,7 @@ export const CognitoIdentityIdentityPool = ({ compare }) => ({
     enhanceParams: () => () => ({ MaxResults: 60 }),
     method: "listIdentityPools",
     getParam: "IdentityPools",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   create: {
     filterPayload: tagsToPayload,

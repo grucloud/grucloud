@@ -70,7 +70,7 @@ export const MediaConvertPreset = () => ({
   getList: {
     method: "listPresets",
     getParam: "Presets",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaConvert.html#createPreset-property
   create: {

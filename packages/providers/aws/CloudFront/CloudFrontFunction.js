@@ -104,7 +104,7 @@ export const CloudFrontFunction = ({ compare }) => ({
   getList: {
     method: "listFunctions",
     getParam: "FunctionList.Items",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   create: {
     filterPayload,

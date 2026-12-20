@@ -376,7 +376,7 @@ export const MyModuleMyResource = () => ({
 
     method: "listMyResources",
     getParam: "MyResources",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
     //decorate,
     //decorate: ({ getById }) => pipe([(name) => ({ name }), getById]),
   },

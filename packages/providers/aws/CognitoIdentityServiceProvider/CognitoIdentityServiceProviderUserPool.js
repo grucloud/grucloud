@@ -143,7 +143,7 @@ export const CognitoIdentityServiceProviderUserPool = () => ({
     enhanceParams: () => () => ({ MaxResults: 10 }),
     method: "listUserPools",
     getParam: "UserPools",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CognitoIdentityServiceProvider.html#createUserPool-property
   create: {

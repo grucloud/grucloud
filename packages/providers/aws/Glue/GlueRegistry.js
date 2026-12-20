@@ -68,7 +68,7 @@ export const GlueRegistry = () => ({
   getList: {
     method: "listRegistries",
     getParam: "Registries",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#createRegistry-property

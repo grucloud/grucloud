@@ -68,7 +68,7 @@ export const ResilienceHubResiliencyPolicy = () => ({
   getList: {
     method: "listResiliencyPolicies",
     getParam: "resiliencyPolicies",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Resiliencehub.html#createResiliencyPolicy-property
   create: {

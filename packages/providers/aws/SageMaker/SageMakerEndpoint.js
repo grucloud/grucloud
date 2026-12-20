@@ -87,7 +87,7 @@ export const SageMakerEndpoint = () => ({
   getList: {
     method: "listEndpoints",
     getParam: "Endpoints",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#createEndpoint-property
   create: {

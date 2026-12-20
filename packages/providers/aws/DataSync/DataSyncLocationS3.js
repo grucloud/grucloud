@@ -109,7 +109,7 @@ export const DataSyncLocationS3 = () => ({
       })),
     method: "listLocations",
     getParam: "Locations",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DataSync.html#createLocationS3-property
   create: {

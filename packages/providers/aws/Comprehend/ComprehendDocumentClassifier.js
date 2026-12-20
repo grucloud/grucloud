@@ -168,7 +168,7 @@ export const ComprehendDocumentClassifier = () => ({
   getList: {
     method: "listDocumentClassifiers",
     getParam: "DocumentClassifierPropertiesList",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Comprehend.html#createDocumentClassifier-property

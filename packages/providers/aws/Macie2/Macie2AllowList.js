@@ -73,7 +73,7 @@ export const Macie2AllowList = () => ({
   getList: {
     method: "listAllowLists",
     getParam: "allowLists",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Macie2.html#createAllowList-property
   create: {

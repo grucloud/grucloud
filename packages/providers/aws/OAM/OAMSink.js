@@ -71,7 +71,7 @@ export const OAMSink = () => ({
   getList: {
     method: "listSinks",
     getParam: "Items",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OAM.html#createSink-property
   create: {

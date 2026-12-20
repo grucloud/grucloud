@@ -82,7 +82,7 @@ export const IVSRecordingConfiguration = ({ compare }) => ({
   getList: {
     method: "listRecordingConfigurations",
     getParam: "recordingConfigurations",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IVS.html#createRecordingConfiguration-property
   create: {

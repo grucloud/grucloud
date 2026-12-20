@@ -65,7 +65,7 @@ export const OpenSearchServerlessAccessPolicy = () => ({
     enhanceParams: () => () => ({ type: "data" }),
     method: "listAccessPolicies",
     getParam: "accessPolicySummaries",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearchServerless.html#createAccessPolicy-property
   create: {

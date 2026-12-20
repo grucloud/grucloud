@@ -126,7 +126,7 @@ export const ImagebuilderImage = () => ({
   getList: {
     method: "listImages",
     getParam: "imageSummaryList",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Imagebuilder.html#createImage-property
   create: {

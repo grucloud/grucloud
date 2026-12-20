@@ -55,7 +55,7 @@ export const CloudFrontOriginAccessControl = ({ compare }) => ({
   getList: {
     method: "listOriginAccessControls",
     getParam: "OriginAccessControlList.Items",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFront.html#createOriginAccessControl-property
   create: {

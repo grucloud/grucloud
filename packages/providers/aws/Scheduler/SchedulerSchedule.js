@@ -185,7 +185,7 @@ export const SchedulerSchedule = ({ compare }) => ({
   getList: {
     method: "listSchedules",
     getParam: "Schedules",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Scheduler.html#createSchedule-property
   create: {

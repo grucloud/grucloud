@@ -104,7 +104,7 @@ export const SageMakerStudioLifecycleConfig = () => ({
   getList: {
     method: "listStudioLifecycleConfigs",
     getParam: "StudioLifecycleConfigs",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#createStudioLifecycleConfig-property
   create: {

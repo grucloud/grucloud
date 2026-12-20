@@ -72,7 +72,7 @@ export const SchemasRegistry = () => ({
   getList: {
     method: "listRegistries",
     getParam: "Registries",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Schemas.html#createRegistry-property
   create: {

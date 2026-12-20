@@ -105,7 +105,7 @@ export const LicenseManagerGrant = () => ({
   getList: {
     method: "listDistributedGrants",
     getParam: "Grants",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/LicenseManager.html#createGrant-property
   create: {

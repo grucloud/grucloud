@@ -98,7 +98,7 @@ export const ServiceDiscoveryService = () => ({
   getList: {
     method: "listServices",
     getParam: "Services",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceDiscovery.html#createService-property
   create: {

@@ -107,7 +107,7 @@ export const ResourceGroupsGroup = () => ({
   getList: {
     method: "listGroups",
     getParam: "GroupIdentifiers",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ResourceGroups.html#createGroup-property
   create: {

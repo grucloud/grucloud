@@ -140,7 +140,7 @@ export const RUMAppMonitor = () => ({
   getList: {
     method: "listAppMonitors",
     getParam: "AppMonitorSummaries",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RUM.html#createAppMonitor-property
   create: {

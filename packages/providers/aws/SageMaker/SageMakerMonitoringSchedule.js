@@ -129,7 +129,7 @@ export const SageMakerMonitoringSchedule = () => ({
   getList: {
     method: "listMonitoringSchedules",
     getParam: "MonitoringScheduleSummaries",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#createMonitoringSchedule-property
   create: {

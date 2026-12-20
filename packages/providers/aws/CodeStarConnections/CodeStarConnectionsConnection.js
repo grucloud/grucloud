@@ -58,7 +58,7 @@ export const CodeStarConnectionsConnection = ({}) => ({
   getList: {
     method: "listConnections",
     getParam: "Connections",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeStarconnections.html#createConnection-property
   create: {

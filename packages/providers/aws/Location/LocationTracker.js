@@ -82,7 +82,7 @@ export const LocationTracker = () => ({
   getList: {
     method: "listTrackers",
     getParam: "Entries",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Location.html#createTracker-property
   create: {

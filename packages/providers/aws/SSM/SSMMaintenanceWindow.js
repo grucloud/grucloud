@@ -65,7 +65,7 @@ export const SSMMaintenanceWindow = () => ({
   getList: {
     method: "describeMaintenanceWindows",
     getParam: "WindowIdentities",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   create: {
     method: "createMaintenanceWindow",

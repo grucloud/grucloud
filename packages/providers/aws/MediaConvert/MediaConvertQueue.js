@@ -86,7 +86,7 @@ export const MediaConvertQueue = () => ({
     getEndpointConfig: identity,
     method: "listQueues",
     getParam: "Queues",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaConvert.html#createQueue-property
   create: {

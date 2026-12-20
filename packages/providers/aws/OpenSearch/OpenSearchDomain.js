@@ -238,7 +238,7 @@ export const OpenSearchDomain = ({ compare }) => ({
     enhanceParams: () => () => ({ EngineType: "OpenSearch" }),
     method: "listDomainNames",
     getParam: "DomainNames",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearch.html#createDomain-property
   create: {

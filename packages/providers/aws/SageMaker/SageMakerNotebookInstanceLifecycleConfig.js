@@ -89,7 +89,7 @@ export const SageMakerNotebookInstanceLifecycleConfig = () => ({
   getList: {
     method: "listNotebookInstanceLifecycleConfigs",
     getParam: "NotebookInstanceLifecycleConfigs",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#createNotebookInstanceLifecycleConfig-property
   create: {

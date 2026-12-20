@@ -102,7 +102,7 @@ export const IvschatLoggingConfiguration = ({ compare }) => ({
   getList: {
     method: "listLoggingConfigurations",
     getParam: "loggingConfigurations",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Ivschat.html#createLoggingConfiguration-property
   create: {

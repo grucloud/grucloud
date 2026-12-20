@@ -84,7 +84,7 @@ export const QuickSightIAMPolicyAssignment = () => ({
       () => ({ AwsAccountId: config.accountId(), Namespace: "default" }),
     method: "listIAMPolicyAssignments",
     getParam: "IAMPolicyAssignments",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#createIAMPolicyAssignment-property
   create: {

@@ -111,7 +111,7 @@ export const SageMakerNotebookInstance = () => ({
   getList: {
     method: "listNotebookInstances",
     getParam: "NotebookInstances",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#createNotebookInstance-property
   create: {

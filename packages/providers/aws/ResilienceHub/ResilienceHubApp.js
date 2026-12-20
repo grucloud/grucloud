@@ -74,7 +74,7 @@ export const ResilienceHubApp = () => ({
   getList: {
     method: "listApps",
     getParam: "appSummaries",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ResilienceHub.html#createApp-property
   create: {

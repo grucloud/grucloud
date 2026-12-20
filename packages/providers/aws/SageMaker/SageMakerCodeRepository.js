@@ -90,7 +90,7 @@ export const SageMakerCodeRepository = () => ({
   getList: {
     method: "listCodeRepositories",
     getParam: "CodeRepositorySummaryList",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#createCodeRepository-property
   create: {

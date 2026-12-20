@@ -225,7 +225,7 @@ export const ImagebuilderDistributionConfiguration = () => ({
   getList: {
     method: "listDistributionConfigurations",
     getParam: "distributionConfigurationSummaryList",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Imagebuilder.html#createDistributionConfiguration-property
   create: {

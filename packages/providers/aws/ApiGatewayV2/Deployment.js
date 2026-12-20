@@ -118,7 +118,7 @@ export const ApiGatewayV2Deployment = ({ compare }) => ({
   getList: {
     method: "listDeployments",
     getParam: "Deployments",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   getList: ({ client, endpoint, getById, config }) =>
     pipe(() =>

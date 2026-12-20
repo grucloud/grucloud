@@ -69,7 +69,7 @@ export const IVSPlaybackKeyPair = ({ compare }) => ({
   getList: {
     method: "listPlaybackKeyPairs",
     getParam: "keyPairs",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IVS.html#createPlaybackKeyPair-property
   create: {

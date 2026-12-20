@@ -73,7 +73,7 @@ export const Macie2FindingsFilter = () => ({
   getList: {
     method: "listFindingsFilters",
     getParam: "findingsFilterListItems",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Macie2.html#createFindingsFilter-property
   create: {

@@ -162,7 +162,7 @@ export const ApiGatewayV2Api = () => ({
   getList: {
     method: "getApis",
     getParam: "Items",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html#createApi-property
   create: {

@@ -237,7 +237,7 @@ export const TransferServer = () => ({
   getList: {
     method: "listServers",
     getParam: "Servers",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Transfer.html#createServer-property
   create: {

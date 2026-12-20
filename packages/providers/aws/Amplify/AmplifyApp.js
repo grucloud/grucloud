@@ -155,7 +155,7 @@ export const AmplifyApp = ({ compare }) => ({
   getList: {
     method: "listApps",
     getParam: "apps",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Amplify.html#createApp-property
   create: {

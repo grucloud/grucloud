@@ -138,7 +138,7 @@ export const CloudTrail = ({ compare }) => ({
   getList: {
     method: "listTrails",
     getParam: "Trails",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   create: {
     method: "createTrail",

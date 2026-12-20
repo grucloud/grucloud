@@ -128,7 +128,7 @@ export const AuditManagerAssessment = () => ({
     enhanceParams: () => () => ({ status: "ACTIVE" }),
     method: "listAssessments",
     getParam: "assessmentMetadata",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AuditManager.html#createAssessment-property
   create: {

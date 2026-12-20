@@ -88,7 +88,7 @@ export const SignerSigningJob = () => ({
   getList: {
     method: "listSigningJobs",
     getParam: "jobs",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Signer.html#startSigningJob-property
   create: {

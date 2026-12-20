@@ -67,7 +67,7 @@ export const Route53RecoveryReadinessReadinessCheck = ({}) => ({
   getList: {
     method: "listReadinessChecks",
     getParam: "ReadinessChecks",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryReadiness.html#createReadinessCheck-property
   create: {

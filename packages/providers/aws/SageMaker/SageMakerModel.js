@@ -95,7 +95,7 @@ export const SageMakerModel = () => ({
   getList: {
     method: "listModels",
     getParam: "Models",
-    decorate: ({ getById }) => pipe(getById),
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#createModel-property
   create: {
