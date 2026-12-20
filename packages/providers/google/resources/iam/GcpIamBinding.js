@@ -142,7 +142,9 @@ export const GcpIamBinding = ({ spec, config }) => {
   const create = ({ payload }) =>
     pipe(
       getIamPolicy,
-      (policy) => ({ ...policy, bindings: [...policy.bindings, payload] }),
+      assign({
+        bindings: pipe(get("bindings"), (bindings) => [...bindings, payload]),
+      }),
       tap((policy) => {
         logger.debug(`create policy: ${tos(policy)}`);
       }),

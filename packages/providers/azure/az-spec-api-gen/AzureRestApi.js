@@ -340,39 +340,39 @@ const findResources = ({
       pipe(
         () => resourceNameFromOperationId(methods.get),
 
-        (names) => ({
-          ...names,
-          group: findGroupInPath(filename),
-          groupDir,
-          apiVersion,
-          methods: pipe(
-            () => methods,
-            assign({
-              getAll: (methods) =>
-                pipe(
-                  () => methods,
-                  findGetAllOnSubscription({ paths, names }),
-                  when(isEmpty, () =>
-                    findGetAllByOperationId({ paths })(methods)
-                  ),
-                  when(isEmpty, () =>
-                    findGetAllByOutputSchema({ paths })(methods)
-                  ),
-                  when(isEmpty, () =>
-                    findGetAllByParentPath({ paths })(methods)
-                  ),
-                  tap.if(isEmpty, (params) => {
-                    // console.log(
-                    //   "no getAll for ",
-                    //   methods.get.operationId,
-                    //   methods.get.path
-                    // );
-                  })
-                )(),
-            })
-          )(),
-          dir: makeResourceDir({ filename }),
-          swagger,
+        assign({
+          group: () => findGroupInPath(filename),
+          groupDir: () => groupDir,
+          apiVersion: () => apiVersion,
+          methods: (names) =>
+            pipe(
+              () => methods,
+              assign({
+                getAll: (methods) =>
+                  pipe(
+                    () => methods,
+                    findGetAllOnSubscription({ paths, names }),
+                    when(isEmpty, () =>
+                      findGetAllByOperationId({ paths })(methods)
+                    ),
+                    when(isEmpty, () =>
+                      findGetAllByOutputSchema({ paths })(methods)
+                    ),
+                    when(isEmpty, () =>
+                      findGetAllByParentPath({ paths })(methods)
+                    ),
+                    tap.if(isEmpty, (params) => {
+                      // console.log(
+                      //   "no getAll for ",
+                      //   methods.get.operationId,
+                      //   methods.get.path
+                      // );
+                    })
+                  )(),
+              })
+            )(),
+          dir: () => makeResourceDir({ filename }),
+          swagger: () => swagger,
         })
       )()
     ),

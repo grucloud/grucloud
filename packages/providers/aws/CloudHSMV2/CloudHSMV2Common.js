@@ -53,10 +53,14 @@ export const decorateCluster = ({ endpoint, config, lives }) =>
             assert(ClusterName);
           }),
           () => Hsms,
-          map((hsm) => ({
-            ...hsm,
-            HsmName: `${ClusterName}::${hsm.AvailabilityZone}`,
-          }))
+          map(
+            assign({
+              HsmName: pipe(
+                get("AvailabilityZone"),
+                prepend(`${ClusterName}::`)
+              ),
+            })
+          )
         )(),
     })
   );

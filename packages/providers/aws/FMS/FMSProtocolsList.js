@@ -26,9 +26,9 @@ const decorate = ({ endpoint, config }) =>
     tap((params) => {
       assert(endpoint);
     }),
-    ({ ProtocolsListArn, ...ProtocolsList }) => ({
-      ...ProtocolsList,
+    ({ ProtocolsList, ProtocolsListArn }) => ({
       ProtocolsListArn,
+      ...ProtocolsList,
     }),
     assignTags({ buildArn: buildArn(), endpoint })
   );
