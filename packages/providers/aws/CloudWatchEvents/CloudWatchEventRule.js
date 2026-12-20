@@ -3,6 +3,7 @@ import {
   append,
   assign,
   defaultsDeep,
+  eq,
   get,
   map,
   omit,
@@ -39,7 +40,10 @@ const assignArn = ({ config }) =>
             `arn:${config.partition}:events:${
               config.region
             }:${config.accountId()}:rule/`,
-          unless(() => EventBusName === "default", append(`${EventBusName}/`)),
+          unless(
+            eq(() => EventBusName, "default"),
+            append(`${EventBusName}/`)
+          ),
           append(Name)
         )()
       ),

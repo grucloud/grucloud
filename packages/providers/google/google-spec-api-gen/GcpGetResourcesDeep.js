@@ -1,6 +1,7 @@
 import {
   append,
   callProp,
+  eq,
   filterOut,
   flatten,
   gte,
@@ -21,7 +22,7 @@ const buildParentPath = (key) =>
     unless(
       or(
         () => isEmpty(key),
-        () => key === "resources"
+        eq(() => key, "resources")
       ),
       append(key)
     )
@@ -37,7 +38,7 @@ const getResourcesDeep =
         pipe(
           () => obj,
           switchCase(
-            () => key === "methods",
+            eq(() => key, "methods"),
             pipe(
               keys,
               switchCase(

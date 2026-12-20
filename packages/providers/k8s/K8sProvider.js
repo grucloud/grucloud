@@ -1104,7 +1104,7 @@ export const K8sProvider = ({
       pluck("spec"),
       map(({ names, scope, versions, group }) =>
         switchCase(
-          () => scope === "Namespaced",
+          eq(() => scope, "Namespaced"),
           () => ({
             type: names.kind,
             inferName: inferNameNamespace,

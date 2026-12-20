@@ -462,7 +462,7 @@ const buildModelSchema = ({ models, refPrefix }) =>
                     pipe(
                       () => value,
                       when(
-                        () => key === "$ref",
+                        eq(() => key, "$ref"),
                         pipe(
                           callProp("split", "/"),
                           last,
@@ -1007,7 +1007,7 @@ export const RestApi = ({ compare }) => ({
       dependencyIds: ({ lives, config }) =>
         pipe(
           get("schema.paths"),
-          flattenObject({ filterKey: (key) => key === "credentials" }),
+          flattenObject({ filterKey: eq(identity, "credentials") }),
           map(
             pipe(
               lives.getById({

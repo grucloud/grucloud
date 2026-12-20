@@ -315,7 +315,7 @@ const updateAttributes =
         pipe(
           () => Value,
           when(
-            () => key === "UserData",
+            eq(() => key, "UserData"),
             (Value) => Buffer.from(Value, "utf-8")
           ),
           (Value) => ({ InstanceId, [key]: { Value } }),

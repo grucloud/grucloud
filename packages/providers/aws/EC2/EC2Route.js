@@ -76,7 +76,7 @@ const findId =
         () => live.NatGatewayId,
         append("::nat-gateway"),
         // Local route
-        () => live.GatewayId === "local",
+        eq(() => live.GatewayId, "local"),
         append("::local"),
         // VpnGateway
         pipe(() => live, get("GatewayId", ""), callProp("startsWith", "vgw-")),

@@ -185,7 +185,7 @@ const buildDependenciesFromBody =
               ]
             ),
             // Find id
-            pipe(() => key === "id"),
+            pipe(eq(() => key, "id")),
             pipe(
               all({
                 pathId: pipe(() => [...parentPath, key], callProp("join", ".")),

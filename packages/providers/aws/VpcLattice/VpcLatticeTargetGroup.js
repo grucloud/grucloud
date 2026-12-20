@@ -2,6 +2,7 @@ import assert from "node:assert";
 import {
   assign,
   defaultsDeep,
+  eq,
   get,
   identity,
   isEmpty,
@@ -114,7 +115,7 @@ export const VpcLatticeTargetGroup = () => ({
             map(
               pipe(
                 switchCase(
-                  () => live.type === "LAMBDA",
+                  eq(() => live.type, "LAMBDA"),
                   assign({
                     id: pipe(
                       get("id"),
@@ -126,7 +127,7 @@ export const VpcLatticeTargetGroup = () => ({
                       })
                     ),
                   }),
-                  () => live.type === "INSTANCE",
+                  eq(() => live.type, "INSTANCE"),
                   assign({
                     id: pipe(
                       get("id"),
@@ -138,7 +139,7 @@ export const VpcLatticeTargetGroup = () => ({
                       })
                     ),
                   }),
-                  () => live.type === "ALB",
+                  eq(() => live.type, "ALB"),
                   assign({
                     id: pipe(
                       get("id"),

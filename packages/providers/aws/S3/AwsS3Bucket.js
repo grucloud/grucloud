@@ -655,13 +655,13 @@ export const AwsS3Bucket = ({ spec, config }) => {
                               );
                             }),
                             switchCase(
-                              () => ACL === "log-delivery-write",
+                              eq(() => ACL, "log-delivery-write"),
                               unless(eq(size, 3), () =>
                                 rejectNoAcl({
                                   message: `no ACL yet for ${Bucket}`,
                                 })
                               ),
-                              () => ACL === "public-read",
+                              eq(() => ACL, "public-read"),
                               // TODO retry on this error
                               unless(eq(size, 2), (Grants) =>
                                 rejectNoAcl({

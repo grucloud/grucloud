@@ -7,6 +7,7 @@ import {
   eq,
   first,
   get,
+  identity,
   or,
   pick,
   pipe,
@@ -58,7 +59,7 @@ const findName = () =>
       }),
       () => FunctionMetadata,
       get("Stage", "LIVE"),
-      switchCase((Stage) => Stage === "DEVELOPMENT", "::DEVELOPMENT", ""),
+      switchCase(eq(identity, "DEVELOPMENT"), "::DEVELOPMENT", ""),
       prepend(Name)
     )()
   );
@@ -80,7 +81,10 @@ export const CloudFrontFunction = ({ compare }) => ({
       ({ FunctionARN, Stage }) =>
         pipe(
           () => FunctionARN,
-          when(() => Stage === "DEVELOPMENT", append("::DEVELOPMENT"))
+          when(
+            eq(() => Stage, "DEVELOPMENT"),
+            append("::DEVELOPMENT")
+          )
         )(),
       tap((FunctionARN) => {
         assert(FunctionARN);

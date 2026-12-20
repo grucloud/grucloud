@@ -1,6 +1,7 @@
 import assert from "node:assert";
 import {
   assign,
+  eq,
   get,
   identity,
   isObject,
@@ -25,7 +26,7 @@ const dereference = ({ schemas }) =>
         map(([key, value]) =>
           pipe(
             switchCase(
-              () => key === "$ref",
+              eq(() => key, "$ref"),
               pipe(() => [dereference({ schemas })(schemas[value])]),
               pipe(() => [key, dereference({ schemas })(value)])
             )

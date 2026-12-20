@@ -83,8 +83,8 @@ export const isOmit = ({ key, obj }) =>
       ),
       () => key.match(new RegExp("status", "gi")),
       () => key.match(new RegExp("state", "gi")),
-      () => key === "keyUrl",
-      () => key === "secretUrl",
+      eq(() => key, "keyUrl"),
+      eq(() => key, "secretUrl"),
       //get("x-ms-mutability"),
       isSecret(key)
     )
