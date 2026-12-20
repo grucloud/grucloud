@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { pipe, tap } from "riocuru";
+import { callProp, pipe, tap } from "riocuru";
 import { AwsProvider } from "../../AwsProvider.js";
 
 describe("AwsDomain", function () {
@@ -21,7 +21,7 @@ describe("AwsDomain", function () {
           name: domainName,
         });
       }),
-      tap((provider) => provider.start())
+      tap(callProp("start"))
     )();
   before(() =>
     pipe(createProvider, (created) => {

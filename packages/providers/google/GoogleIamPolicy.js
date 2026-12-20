@@ -1,4 +1,5 @@
 import {
+  callProp,
   filter,
   filterOut,
   find,
@@ -85,10 +86,10 @@ const bindingsRemove = ({ currentBindings, memberToRemove }) =>
       members: pipe(
         members,
         filter((member) => member != memberToRemove),
-        filterOut((member) => member.startsWith("deleted:"))
+        filterOut(callProp("startsWith", "deleted:"))
       ),
     })),
-    filterOut((binding) => isEmpty(binding.members)),
+    filterOut(pipe(get("members"), isEmpty)),
     tap((xx) => {
       logger.debug("bindingsRemove");
     })
@@ -133,9 +134,7 @@ export const iamPolicyAdd = ({
           }),
         }),
         switchCase(
-          not((newPolicy) =>
-            isDeepEqual(currentPolicy.bindings)(newPolicy.bindings)
-          ),
+          not(pipe(get("bindings"), isDeepEqual(currentPolicy.bindings))),
           pipe(
             tap((newPolicy) => {
               logger.debug(`updating iam policy`);
@@ -188,9 +187,7 @@ export const iamPolicyRemove = ({
           }),
         }),
         switchCase(
-          not((newPolicy) =>
-            isDeepEqual(currentPolicy.bindings)(newPolicy.bindings)
-          ),
+          not(pipe(get("bindings"), isDeepEqual(currentPolicy.bindings))),
           pipe(
             tap((newPolicy) => {
               logger.debug(`updating iam policy`);

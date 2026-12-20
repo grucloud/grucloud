@@ -1,4 +1,4 @@
-import { pipe, tap } from "riocuru";
+import { callProp, pipe, tap } from "riocuru";
 import assert from "node:assert";
 import { GoogleProvider } from "../GoogleProvider.js";
 import { Cli } from "@grucloud/core/cli/cliCommands.js";
@@ -56,10 +56,9 @@ describe.skip("GcpServiceAccount", function () {
             }),
           }),
         }),
-      (cli) =>
-        cli.planDestroy({
-          commandOptions: { force: true, types },
-        }),
+      callProp("planDestroy", {
+        commandOptions: { force: true, types },
+      }),
       tap((result) => {
         assert(!result.error, "destroyAll failed");
       }),
@@ -67,10 +66,9 @@ describe.skip("GcpServiceAccount", function () {
         Cli({
           createStack: () => ({ provider }),
         }),
-      (cli) =>
-        cli.planDestroy({
-          commandOptions: { force: true, types, all: false },
-        }),
+      callProp("planDestroy", {
+        commandOptions: { force: true, types, all: false },
+      }),
       tap((result) => {
         assert(!result.error, "destroyAll failed");
       })

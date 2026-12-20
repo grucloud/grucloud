@@ -2,6 +2,7 @@ import assert from "node:assert";
 import {
   all,
   assign,
+  callProp,
   defaultsDeep,
   filterOut,
   get,
@@ -110,7 +111,7 @@ const createAwsProvider = ({
         }),
         createEndpointOption(config),
         (options) => new STS(options),
-        (sts) => sts.getCallerIdentity({}),
+        callProp("getCallerIdentity", {}),
         get("Account"),
         tap((accountId) => {
           logger.debug(`fetchAccountId ${name}, accountId: ${accountId}`);

@@ -3,6 +3,7 @@ import path from "node:path";
 import os from "node:os";
 import fs from "node:fs/promises";
 import {
+  callProp,
   defaultsDeep,
   filter,
   get,
@@ -170,7 +171,7 @@ export const GoogleProvider = ({
       }),
 
       AxiosMaker,
-      (axiosService) => axiosService.get("/"),
+      callProp("get", "/"),
 
       get("data"),
       tap(({ projectNumber }) => {

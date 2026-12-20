@@ -75,7 +75,7 @@ const getHostedZone = ({
           code: 422,
           message: `resource record '${name}' is missing the hostedZone dependency'`,
         }),
-      pipe((hostedZone) => hostedZone.getLive({ lives, resolvedDependencies }))
+      callProp("getLive", { lives, resolvedDependencies })
     )
   )();
 

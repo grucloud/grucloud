@@ -14,6 +14,7 @@ import {
   includes,
   isDeepEqual,
   isEmpty,
+  isIn,
   map,
   not,
   or,
@@ -108,12 +109,7 @@ const pickId = pipe(
 );
 
 const canDeleteRecord = (zoneName) =>
-  not(
-    and(
-      (record) => ["NS", "SOA"].includes(record.Type),
-      eq(get("Name"), zoneName)
-    )
-  );
+  not(and(pipe(get("Type"), isIn(["NS", "SOA"])), eq(get("Name"), zoneName)));
 
 const findNsRecordByName = (name) =>
   find(and(eq(get("Name"), name), eq(get("Type"), "NS")));

@@ -552,7 +552,9 @@ const hasKeyInTags =
       () => live,
       get("Tags", []),
 
-      some((tag) => new RegExp(`^${key}*`, "i").test(tag.Key))
+      some(
+        pipe(get("Key"), (tagKey) => new RegExp(`^${key}*`, "i").test(tagKey))
+      )
     )();
 
 export { hasKeyInTags };

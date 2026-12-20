@@ -39,9 +39,7 @@ import {
 
 const formatThumbPrint = pipe(
   get("fingerprint"),
-  (fingerprint) => fingerprint.replace(/:/g, ""),
-  //TODO check
-  //callProp("replace", /:/g, ""),
+  callProp("replace", /:/g, ""),
   callProp("toLowerCase")
 );
 

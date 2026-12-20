@@ -1,4 +1,4 @@
-import { pipe, tap, tryCatch } from "riocuru";
+import { callProp, pipe, tap, tryCatch } from "riocuru";
 import assert from "node:assert";
 import { GoogleProvider } from "../../GoogleProvider.js";
 import Chance from "chance";
@@ -47,10 +47,9 @@ describe.skip("GcpIamBinding", function () {
         Cli({
           createStack: () => ({ provider }),
         }),
-      (cli) =>
-        cli.planApply({
-          commandOptions: { force: true },
-        }),
+      callProp("planApply", {
+        commandOptions: { force: true },
+      }),
       () => iamBindingServiceAccount.getLive(),
       tap((live) => {
         assert(live.members);
@@ -82,10 +81,9 @@ describe.skip("GcpIamBinding", function () {
               properties: ({}) => ({}),
             });
           }),
-          (cli) =>
-            cli.planQuery({
-              commandOptions: { force: true },
-            })
+          callProp("planQuery", {
+            commandOptions: { force: true },
+          })
         )();
       },
       tap(({ error, resultQuery }) => {
@@ -118,10 +116,9 @@ describe.skip("GcpIamBinding", function () {
         });
       }),
       tryCatch(
-        (cli) =>
-          cli.planApply({
-            commandOptions: { force: true },
-          }),
+        callProp("planApply", {
+          commandOptions: { force: true },
+        }),
         (error) => {
           const resultCreate = error.error.resultDeploy.results[0].resultCreate;
           assert.equal(resultCreate.results[0].error.Status, 400);

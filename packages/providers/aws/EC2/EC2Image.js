@@ -1,5 +1,6 @@
 import {
   assign,
+  callProp,
   get,
   identity,
   isEmpty,
@@ -54,14 +55,13 @@ export const EC2Image = ({ spec, config }) => {
       ec2().describeImages,
       get("Images"),
 
-      (items) =>
-        items.sort((a, b) =>
-          switchCase(
-            () => new Date(a.CreationDate) > new Date(b.CreationDate),
-            1,
-            -1
-          )()
-        ),
+      callProp("sort", (a, b) =>
+        switchCase(
+          () => new Date(a.CreationDate) > new Date(b.CreationDate),
+          1,
+          -1
+        )()
+      ),
       last,
       switchCase(
         isEmpty,

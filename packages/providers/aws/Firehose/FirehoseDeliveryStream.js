@@ -277,8 +277,9 @@ export const FirehoseDeliveryStream = ({}) => ({
       list: true,
       dependencyIds: ({ lives, config }) =>
         pipe(
-          get("ExtendedS3DestinationConfiguration.ProcessingConfiguration"),
-          get("Processors"),
+          get(
+            "ExtendedS3DestinationConfiguration.ProcessingConfiguration.Processors"
+          ),
           pluck("Parameters"),
           flatten,
           filter(eq(get("ParameterName"), "LambdaArn")),

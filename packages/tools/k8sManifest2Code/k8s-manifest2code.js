@@ -174,7 +174,7 @@ return {
       filterOut(isEmpty),
 
       map(pipe(buildResourceVariableName, append(","))),
-      (results) => results.join("\n")
+      callProp("join", "\n")
     )()}
 }
 }

@@ -10,6 +10,7 @@ import {
   flatten,
   get,
   isEmpty,
+  isIn,
   map,
   not,
   omit,
@@ -58,16 +59,13 @@ export const compareDnsManagedZone = ({ target, live }) =>
     }),
     assign({
       needUpdateRecordSet: or(
-        not((diff) => isEmpty(diff.additions)),
-        not((diff) => isEmpty(diff.deletions))
+        not(pipe(get("additions"), isEmpty)),
+        not(pipe(get("deletions"), isEmpty))
       ),
       needUpdateManagedZone: () => target.dnsName !== live.dnsName,
     }),
     assign({
-      needUpdate: or(
-        (diff) => diff.needUpdateRecordSet,
-        (diff) => diff.needUpdateManagedZone
-      ),
+      needUpdate: or(get("needUpdateRecordSet"), get("needUpdateManagedZone")),
     }),
     tap((diff) => {
       logger.debug(`compareDnsManagedZone ${tos(diff)}`);
@@ -89,11 +87,7 @@ const filterNonDeletableRecords = ({ targetRecordSet, liveRecordSet }) =>
     tap((types) => {
       logger.debug(`filterNonDeletableRecords: types: ${types}`);
     }),
-    (types) =>
-      pipe(
-        liveRecordSet,
-        filterOut((record) => types.includes(record.type))
-      ),
+    (types) => pipe(liveRecordSet, filterOut(pipe(get("type"), isIn(types)))),
     map(omit(["kind", "signatureRrdatas"])),
     tap((liveRecordSet) => {
       logger.debug(`filterNonDeletableRecords: ${tos(liveRecordSet)}`);

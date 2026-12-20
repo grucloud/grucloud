@@ -2,6 +2,7 @@ import assert from "node:assert";
 import {
   all,
   assign,
+  callProp,
   defaultsDeep,
   eq,
   filter,
@@ -497,8 +498,8 @@ const fnSpecs = pipe(
           pipe(
             get("metadata.name", ""),
             or(
-              (name) => name.startsWith("default"),
-              (name) => name.startsWith("kube")
+              callProp("startsWith", "default"),
+              callProp("startsWith", "kube")
             )
           ),
       }),
