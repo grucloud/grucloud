@@ -191,10 +191,15 @@ export const arnFromId = ({ config, service }) =>
       assert(service);
       assert(id);
     }),
-    (id) =>
-      `arn:${config.partition || "aws"}:${service}:${
-        config.region
-      }:${config.accountId()}:${id}`
+    // Gathered at each call: the account id is only known once the provider has started.
+    all({
+      partition: () => config.partition || "aws",
+      region: () => config.region,
+      accountId: () => config.accountId(),
+      id: identity,
+    }),
+    ({ partition, region, accountId, id }) =>
+      `arn:${partition}:${service}:${region}:${accountId}:${id}`
   );
 
 const isAwsError = (code) =>

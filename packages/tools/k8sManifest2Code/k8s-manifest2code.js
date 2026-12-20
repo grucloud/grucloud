@@ -1,6 +1,7 @@
 import assert from "node:assert";
 import path from "node:path";
 import {
+  all,
   append,
   callProp,
   filterOut,
@@ -99,13 +100,17 @@ const displayManifests = pipe(
   pluck("manifest"),
   groupBy("kind"),
   values,
-  map((manifests) =>
+  map(
     pipe(
-      () => manifests,
-      map(({ metadata: { name, namespace } }) => `${namespace}::${name}`),
-      callProp("join", ", "),
-      (result) => `${first(manifests).kind}: ${result}`
-    )()
+      all({
+        kind: pipe(first, get("kind")),
+        names: pipe(
+          map(({ metadata: { name, namespace } }) => `${namespace}::${name}`),
+          callProp("join", ", ")
+        ),
+      }),
+      ({ kind, names }) => `${kind}: ${names}`
+    )
   ),
   callProp("join", "\n"),
   tap((result) => {
