@@ -24,7 +24,7 @@
   "license": "ISC",
   "devDependencies": {
     "eslint": "10.17.0",
-    "eslint-plugin-riocuru": "0.32.0",
+    "eslint-plugin-riocuru": "0.33.0",
     "eslint-scope": "7.2.2",
     "espree": "9.6.1",
     "jscpd": "3.5.4",
