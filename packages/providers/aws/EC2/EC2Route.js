@@ -6,7 +6,7 @@ import {
   callProp,
   defaultsDeep,
   eq,
-  filter,
+  filterOut,
   find,
   flatMap,
   get,
@@ -271,7 +271,7 @@ const getListFromLive = ({ lives, config }) =>
           )()
       )()
     ),
-    filter(not(isEmpty))
+    filterOut(isEmpty)
   )();
 
 const createRouteVpcEndpoint =

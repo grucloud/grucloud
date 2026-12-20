@@ -299,7 +299,10 @@ export const EKSNodeGroup = ({ compare }) => ({
         assert(subnets, "missing 'subnets' dependency");
       }),
       defaultsDeep({
-        subnets: map((subnet) => getField(subnet, "SubnetId"))(subnets),
+        subnets: pipe(
+          subnets,
+          map((subnet) => getField(subnet, "SubnetId"))
+        ),
         nodeRole: getField(role, "Arn"),
         clusterName: cluster.config.name,
         nodegroupName: name,

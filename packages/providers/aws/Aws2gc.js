@@ -5,12 +5,12 @@ import {
   callProp,
   eq,
   filter,
+  filterOut,
   get,
   isEmpty,
   isObject,
   isString,
   map,
-  not,
   omit,
   or,
   pipe,
@@ -126,19 +126,17 @@ const downloadS3Objects = ({ lives, commandOptions, programOptions }) =>
     filter(eq(get("groupType"), "S3::Object")),
     pluck("live"),
 
-    filter(
-      not(
-        pipe(
-          or(
-            pipe(
-              get("Bucket"),
-              or(
-                callProp("startsWith", "cdk-"),
-                callProp("startsWith", "aws-sam")
-              )
-            ),
-            pipe(get("Key"), or(callProp("startsWith", "AWSLogs")))
-          )
+    filterOut(
+      pipe(
+        or(
+          pipe(
+            get("Bucket"),
+            or(
+              callProp("startsWith", "cdk-"),
+              callProp("startsWith", "aws-sam")
+            )
+          ),
+          pipe(get("Key"), or(callProp("startsWith", "AWSLogs")))
         )
       )
     ),
@@ -226,21 +224,19 @@ const removeTagsArray = ({ tagsKey, key }) =>
         [tagsKey]: pipe(
           get(tagsKey),
 
-          filter(
-            not(
-              or((tag) =>
-                pipe(
-                  () => tag,
+          filterOut(
+            or((tag) =>
+              pipe(
+                () => tag,
 
-                  get(key, tag.TagKey),
-                  tap((value) => {
-                    // if (!value) {
-                    //   assert(value);
-                    // }
-                  }),
-                  switchCase(isEmpty, true, ignoreTags)
-                )()
-              )
+                get(key, tag.TagKey),
+                tap((value) => {
+                  // if (!value) {
+                  //   assert(value);
+                  // }
+                }),
+                switchCase(isEmpty, true, ignoreTags)
+              )()
             )
           ),
           map(
@@ -259,18 +255,16 @@ const filterModel = ({ commandOptions }) =>
   pipe(
     unless(
       () => commandOptions.download,
-      filter(not(eq(get("groupType"), "S3::Object")))
+      filterOut(eq(get("groupType"), "S3::Object"))
     ),
-    filter(
-      not(
-        pipe(
-          get("live.Tags"),
-          some(({ Key = "" } = {}) =>
-            pipe(
-              () => ignoreResourceWithTags,
-              some((ignoreTag) => Key.startsWith(ignoreTag))
-            )()
-          )
+    filterOut(
+      pipe(
+        get("live.Tags"),
+        some(({ Key = "" } = {}) =>
+          pipe(
+            () => ignoreResourceWithTags,
+            some((ignoreTag) => Key.startsWith(ignoreTag))
+          )()
         )
       )
     ),

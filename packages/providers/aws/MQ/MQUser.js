@@ -1,5 +1,4 @@
-import assert from "node:assert";
-import { defaultsDeep, eq, get, identity, pick, pipe, tap } from "riocuru";
+import { defaultsDeep, eq, get, identity, pick, pipe } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 
@@ -58,5 +57,5 @@ export const MQUser = ({}) => ({
     namespace,
     properties: { ...otherProps },
     dependencies: {},
-  }) => pipe(() => otherProps, defaultsDeep({}))(),
+  }) => pipe(() => otherProps)(),
 });

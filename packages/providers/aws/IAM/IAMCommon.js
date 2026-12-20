@@ -4,7 +4,7 @@ import {
   assign,
   callProp,
   eq,
-  filter,
+  filterOut,
   find,
   first,
   flatMap,
@@ -15,7 +15,6 @@ import {
   isObject,
   keys,
   map,
-  not,
   pipe,
   some,
   switchCase,
@@ -521,7 +520,7 @@ const findArnInCondition = ({ Condition }) =>
       "ArnEquals.aws:SourceArn",
       "ArnEquals.aws:PrincipalArn",
     ],
-    map((prop) => get(prop)(Condition))
+    map((prop) => pipe(Condition, get(prop)))
   )();
 
 const findInStatement =
@@ -535,7 +534,7 @@ const findInStatement =
       () => Resource,
       unless(Array.isArray, (resource) => [resource]),
       append(findArnInCondition({ Condition })),
-      filter(not(isEmpty)),
+      filterOut(isEmpty),
       map((arn) =>
         pipe(
           lives.getByType({
@@ -557,7 +556,7 @@ const findInStatement =
           )
         )()
       ),
-      filter(not(isEmpty))
+      filterOut(isEmpty)
     )();
 
 export { findInStatement };
@@ -571,10 +570,8 @@ export const filterAttachedPolicies = ({ lives }) =>
     assign({
       AttachedPolicies: pipe(
         get("AttachedPolicies"),
-        filter(
-          not(({ PolicyArn }) =>
-            pipe(() => lives, some(eq(get("id"), PolicyArn)))()
-          )
+        filterOut(({ PolicyArn }) =>
+          pipe(() => lives, some(eq(get("id"), PolicyArn)))()
         )
       ),
     }),

@@ -4,6 +4,7 @@ import {
   defaultsDeep,
   first,
   get,
+  identity,
   isIn,
   omit,
   pick,
@@ -178,7 +179,7 @@ export const Route53ResolverQueryLogConfig = () => ({
           DestinationArn: getField(firehoseDeliveryStream, "DeliveryStreamARN"),
         }),
         () => s3Bucket,
-        defaultsDeep({}),
+        identity,
         () => {
           assert(
             false,

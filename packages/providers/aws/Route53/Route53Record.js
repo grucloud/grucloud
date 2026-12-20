@@ -7,11 +7,12 @@ import {
   callProp,
   defaultsDeep,
   eq,
-  filter,
+  filterOut,
   find,
   first,
   flatMap,
   get,
+  identity,
   includes,
   isDeepEqual,
   isEmpty,
@@ -107,7 +108,7 @@ const Route53RecordDependencies = {
           find(
             and(
               eq(get("live.CertificateValidationRecords[0].Name"), live.Name),
-              () => eq(get("Type"), "CNAME")(live)
+              () => pipe(live, eq(get("Type"), "CNAME"))
             )
           ),
           pick(["id", "name"])
@@ -131,7 +132,7 @@ const Route53RecordDependencies = {
           find(
             and(
               eq(get("live.CertificateValidationRecords[1].Name"), live.Name),
-              () => eq(get("Type"), "CNAME")(live)
+              () => pipe(live, eq(get("Type"), "CNAME"))
             )
           ),
           pick(["id", "name"])
@@ -180,7 +181,7 @@ const Route53RecordDependencies = {
             pick(["id", "name"])
           )()
         ),
-        filter(not(isEmpty)),
+        filterOut(isEmpty),
         first
       ),
   },
@@ -220,9 +221,9 @@ const Route53RecordDependencies = {
             and(
               eq(
                 get("live.DomainValidationOptions[0].ResourceRecord.Name"),
-                get("Name")(live)
+                pipe(live, get("Name"))
               ),
-              () => eq(get("Type"), "CNAME")(live)
+              () => pipe(live, eq(get("Type"), "CNAME"))
             )
           ),
           pick(["id", "name"])
@@ -882,7 +883,7 @@ export const Route53Record = ({ spec, config }) => {
 };
 export const compareRoute53Record = pipe(
   compareAws({ getTargetTags: () => [], getLiveTags: () => [] })({
-    filterTarget: () => pipe(defaultsDeep({})),
+    filterTarget: () => identity,
     //TODO remove
     filterAll: () =>
       pipe(

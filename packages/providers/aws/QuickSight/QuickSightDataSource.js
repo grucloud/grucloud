@@ -3,10 +3,10 @@ import {
   defaultsDeep,
   get,
   identity,
-  map,
   not,
   pick,
   pipe,
+  pluck,
   tap,
 } from "riocuru";
 
@@ -98,7 +98,7 @@ export const QuickSightDataSource = () => ({
       dependencyIds: ({ lives, config }) =>
         pipe(
           get("Credentials.CredentialPair.AlternateDataSourceParameters"),
-          map(get("S3Parameters.ManifestFileLocation.Bucket"))
+          pluck("S3Parameters.ManifestFileLocation.Bucket")
         ),
     },
   },

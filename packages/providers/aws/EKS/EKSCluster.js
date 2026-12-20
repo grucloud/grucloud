@@ -12,6 +12,7 @@ import {
   omit,
   pick,
   pipe,
+  pluck,
   set,
   tap,
   when,
@@ -129,7 +130,7 @@ export const EKSCluster = ({ compare }) => ({
       group: "KMS",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe(get("encryptionConfig"), map(get("provider.keyArn"))),
+        pipe(get("encryptionConfig"), pluck("provider.keyArn")),
     },
   },
   propertiesDefault: {
@@ -275,7 +276,10 @@ export const EKSCluster = ({ compare }) => ({
       () => otherProps,
       defaultsDeep({
         resourcesVpcConfig: {
-          subnetIds: map((subnet) => getField(subnet, "SubnetId"))(subnets),
+          subnetIds: pipe(
+            subnets,
+            map((subnet) => getField(subnet, "SubnetId"))
+          ),
         },
         tags: buildTagsObject({ config, namespace, name, userTags: tags }),
       }),
@@ -283,8 +287,9 @@ export const EKSCluster = ({ compare }) => ({
         () => securityGroups,
         defaultsDeep({
           resourcesVpcConfig: {
-            securityGroupIds: map((sg) => getField(sg, "GroupId"))(
-              securityGroups
+            securityGroupIds: pipe(
+              securityGroups,
+              map((sg) => getField(sg, "GroupId"))
             ),
           },
         })

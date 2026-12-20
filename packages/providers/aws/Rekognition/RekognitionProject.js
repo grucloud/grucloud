@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { defaultsDeep, get, identity, isIn, pick, pipe, tap } from "riocuru";
+import { get, identity, isIn, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 
@@ -84,5 +84,5 @@ export const RekognitionProject = () => ({
     properties: { ...otherProps },
     dependencies: {},
     config,
-  }) => pipe(() => otherProps, defaultsDeep({}))(),
+  }) => pipe(() => otherProps)(),
 });

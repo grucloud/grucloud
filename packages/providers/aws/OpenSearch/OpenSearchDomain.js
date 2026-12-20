@@ -9,6 +9,7 @@ import {
   omit,
   pick,
   pipe,
+  pluck,
   tap,
   when,
 } from "riocuru";
@@ -176,10 +177,7 @@ export const OpenSearchDomain = ({ compare }) => ({
       group: "CloudWatchLogs",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe(
-          get("LogPublishingOptions"),
-          map(get("CloudWatchLogsLogGroupArn"))
-        ),
+        pipe(get("LogPublishingOptions"), pluck("CloudWatchLogsLogGroupArn")),
     },
     cognitoRole: {
       type: "Role",

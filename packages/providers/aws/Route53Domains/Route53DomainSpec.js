@@ -5,12 +5,15 @@ import { AwsDomain } from "./AwsDomain.js";
 const GROUP = "Route53Domains";
 
 export default () =>
-  map(assign({ group: () => GROUP }))([
-    {
-      type: "Domain",
-      Client: AwsDomain,
-      listOnly: true,
-      isOurMinion,
-      filterLive: () => pick([]),
-    },
-  ]);
+  pipe(
+    [
+      {
+        type: "Domain",
+        Client: AwsDomain,
+        listOnly: true,
+        isOurMinion,
+        filterLive: () => pick([]),
+      },
+    ],
+    map(assign({ group: () => GROUP }))
+  );

@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { defaultsDeep, eq, find, get, map, pipe, tap } from "riocuru";
+import { defaultsDeep, eq, find, get, map, pipe } from "riocuru";
 import GoogleClient from "../../GoogleClient.js";
 import { GCP_COMPUTE_BASE_URL } from "./GcpComputeCommon.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -18,12 +18,15 @@ export const GcpHttpsTargetProxy = ({ spec, config }) => {
     assert(urlMap, "missing urlMap dependencies");
     assert(sslCertificate, "missing sslCertificate dependencies");
 
-    return defaultsDeep({
-      name,
-      description: managedByDescription,
-      urlMap: `projects/${projectId}/global/urlMaps/${urlMap.resource.name}`,
-      sslCertificates: [getField(sslCertificate, "selfLink")],
-    })(properties);
+    return pipe(
+      properties,
+      defaultsDeep({
+        name,
+        description: managedByDescription,
+        urlMap: `projects/${projectId}/global/urlMaps/${urlMap.resource.name}`,
+        sslCertificates: [getField(sslCertificate, "selfLink")],
+      })
+    );
   };
 
   const findDependencies = ({ live, lives }) => [

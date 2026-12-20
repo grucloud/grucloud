@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { defaultsDeep, eq, find, get, map, pipe, tap } from "riocuru";
+import { defaultsDeep, eq, find, get, map, pipe } from "riocuru";
 import GoogleClient from "../../GoogleClient.js";
 import { GCP_COMPUTE_BASE_URL } from "./GcpComputeCommon.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -13,12 +13,15 @@ export const GcpGlobalForwardingRule = ({ spec, config }) => {
 
   const configDefault = ({ name, properties, dependencies }) => {
     const { httpsTargetProxy } = dependencies;
-    return defaultsDeep({
-      name,
-      description: managedByDescription,
-      target: getField(httpsTargetProxy, "selfLink"),
-      portRange: "443",
-    })(properties);
+    return pipe(
+      properties,
+      defaultsDeep({
+        name,
+        description: managedByDescription,
+        target: getField(httpsTargetProxy, "selfLink"),
+        portRange: "443",
+      })
+    );
   };
 
   const isInstanceUp = get("IPAddress");

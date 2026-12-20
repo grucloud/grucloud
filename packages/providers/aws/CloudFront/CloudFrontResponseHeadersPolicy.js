@@ -14,7 +14,7 @@ const decorate =
         assert(live);
         assert(live.Id);
       }),
-      defaultsDeep({ Id: live.Id, Type: get("Type", "custom")(live) }),
+      defaultsDeep({ Id: live.Id, Type: pipe(live, get("Type", "custom")) }),
       omitIfEmpty([
         "ResponseHeadersPolicyConfig.Comment",
         "ResponseHeadersPolicyConfig.SecurityHeadersConfig.XSSProtection",
@@ -104,6 +104,5 @@ export const CloudFrontResponseHeadersPolicy = ({ compare }) => ({
     ignoreErrorCodes: ["InvalidIfMatchVersion"],
   },
   getByName: getByNameCore,
-  configDefault: ({ name, namespace, properties }) =>
-    pipe(() => properties, defaultsDeep({}))(),
+  configDefault: ({ name, namespace, properties }) => pipe(() => properties)(),
 });

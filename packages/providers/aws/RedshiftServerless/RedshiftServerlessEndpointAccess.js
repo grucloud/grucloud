@@ -39,7 +39,7 @@ const decorate = ({ endpoint }) =>
     assignTags({ endpoint, buildArn }),
     ({ vpcSecurityGroups, ...other }) => ({
       ...other,
-      vpcSecurityGroupIds: pluck("vpcSecurityGroupId")(vpcSecurityGroups),
+      vpcSecurityGroupIds: pipe(vpcSecurityGroups, pluck("vpcSecurityGroupId")),
     })
   );
 

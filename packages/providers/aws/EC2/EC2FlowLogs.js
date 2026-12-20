@@ -312,7 +312,7 @@ export const EC2FlowLogs = ({ compare }) => ({
         () => cloudWatchLogGroup,
         defaultsDeep({
           LogDestinationType: "cloud-watch-logs",
-          LogGroupName: get("resource.name")(cloudWatchLogGroup),
+          LogGroupName: pipe(cloudWatchLogGroup, get("resource.name")),
         }),
         () => firehoseDeliveryStream,
         defaultsDeep({

@@ -5,11 +5,11 @@ import {
   callProp,
   eq,
   filter,
+  filterOut,
   get,
   includes,
   isEmpty,
   map,
-  not,
   or,
   pipe,
   pluck,
@@ -87,7 +87,7 @@ const getListHof = ({ getList, spec }) =>
           Array.isArray(items);
         }),
         filter(filterByResourceGroup({ commandOptions: liveParam.options })),
-        filter(not(isEmpty)),
+        filterOut(isEmpty),
         (items) => ({ items, total: size(items) }),
         tap(({ total, items }) => {
           //logger.debug(`getList ${spec.groupType} total: ${total}`);
@@ -259,7 +259,7 @@ export const AzureProvider = ({
         pipe(
           () => dependencies,
           filter(get("parent")),
-          filter(not(eq(get("type"), "ResourceGroup"))),
+          filterOut(eq(get("type"), "ResourceGroup")),
           values,
           (deps) => [...deps, { group, type }],
           some((dep) => pipe(() => _livesTypes, isGroupTypeIncluded(dep))())

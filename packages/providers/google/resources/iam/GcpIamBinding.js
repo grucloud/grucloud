@@ -5,6 +5,7 @@ import {
   defaultsDeep,
   eq,
   filter,
+  filterOut,
   find,
   get,
   isDeepEqual,
@@ -90,8 +91,10 @@ export const GcpIamBinding = ({ spec, config }) => {
       () => properties,
       defaultsDeep({
         role: name,
-        members: map((sa) => `serviceAccount:${getField(sa, "email")}`)(
-          dependencies.serviceAccounts
+        members: pipe(
+          dependencies,
+          get("serviceAccounts"),
+          map((sa) => `serviceAccount:${getField(sa, "email")}`)
         ),
       })
     )();
@@ -199,10 +202,7 @@ export const GcpIamBinding = ({ spec, config }) => {
       }),
       getIamPolicy,
       assign({
-        bindings: pipe(
-          get("bindings"),
-          filter(not(eq(get("role"), live.role)))
-        ),
+        bindings: pipe(get("bindings"), filterOut(eq(get("role"), live.role))),
       }),
       (policy) =>
         retryCallOnError({

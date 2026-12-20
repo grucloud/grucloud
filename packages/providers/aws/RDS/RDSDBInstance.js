@@ -410,8 +410,9 @@ export const RDSDBInstance = ({ compare }) => ({
         pipe(omit("DBName")),
         pipe(
           defaultsDeep({
-            VpcSecurityGroupIds: map((sg) => getField(sg, "GroupId"))(
-              securityGroups
+            VpcSecurityGroupIds: pipe(
+              securityGroups,
+              map((sg) => getField(sg, "GroupId"))
             ),
           }),
           when(

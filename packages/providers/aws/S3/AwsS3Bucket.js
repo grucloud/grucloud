@@ -977,7 +977,7 @@ export const AwsS3Bucket = ({ spec, config }) => {
     )();
 
   const configDefault = ({ name, properties, config }) =>
-    defaultsDeep({ Bucket: name })(properties);
+    pipe(properties, defaultsDeep({ Bucket: name }));
 
   return {
     spec,

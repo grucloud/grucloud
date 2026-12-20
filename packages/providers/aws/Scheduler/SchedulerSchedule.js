@@ -222,10 +222,6 @@ export const SchedulerSchedule = ({ compare }) => ({
   }) =>
     pipe(
       () => otherProps,
-      defaultsDeep({
-        // TODO tagging is not working
-        //Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
       when(
         () => iamRole,
         defaultsDeep({

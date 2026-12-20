@@ -75,14 +75,24 @@ export const compareDnsManagedZone = ({ target, live }) =>
 const filterNonDeletableRecords = ({ targetRecordSet, liveRecordSet }) =>
   pipe(
     () =>
-      filter(
-        (type) =>
-          !find((targetRecord) => targetRecord.type === type)(targetRecordSet)
-      )(["SOA", "NS"]),
+      pipe(
+        ["SOA", "NS"],
+        filter(
+          (type) =>
+            !pipe(
+              targetRecordSet,
+              find((targetRecord) => targetRecord.type === type)
+            )
+        )
+      ),
     tap((types) => {
       logger.debug(`filterNonDeletableRecords: types: ${types}`);
     }),
-    (types) => filter((record) => !types.includes(record.type))(liveRecordSet),
+    (types) =>
+      pipe(
+        liveRecordSet,
+        filter((record) => !types.includes(record.type))
+      ),
     map(omit(["kind", "signatureRrdatas"])),
     tap((liveRecordSet) => {
       logger.debug(`filterNonDeletableRecords: ${tos(liveRecordSet)}`);
@@ -94,11 +104,14 @@ export const GcpDnsManagedZone = ({ spec, config }) => {
   const { projectId, managedByDescription } = config;
 
   const configDefault = ({ name, properties }) =>
-    defaultsDeep({
-      name,
-      description: managedByDescription,
-      recordSet: [],
-    })(properties);
+    pipe(
+      properties,
+      defaultsDeep({
+        name,
+        description: managedByDescription,
+        recordSet: [],
+      })
+    );
 
   const findName = () => get("name");
   const findId = findName;
@@ -190,7 +203,7 @@ export const GcpDnsManagedZone = ({ spec, config }) => {
               fn: () =>
                 axios.request(`/`, {
                   method: "POST",
-                  data: omit(["recordSet"])(payload),
+                  data: pipe(payload, omit(["recordSet"])),
                 }),
               config,
             }),
@@ -213,9 +226,16 @@ export const GcpDnsManagedZone = ({ spec, config }) => {
           }),
           (rrsets) => ({
             additions: payload.recordSet,
-            deletions: filter(({ type }) =>
-              find((record) => record.type === type)(payload.recordSet)
-            )(rrsets),
+            deletions: pipe(
+              rrsets,
+              filter(({ type }) =>
+                pipe(
+                  payload,
+                  get("recordSet"),
+                  find((record) => record.type === type)
+                )
+              )
+            ),
           }),
           tap((data) => {
             logger.debug(`create changes data ${tos(data)}`);
@@ -263,7 +283,7 @@ export const GcpDnsManagedZone = ({ spec, config }) => {
                 fn: () =>
                   axios.request(`/${name}`, {
                     method: "PATCH",
-                    data: omit(["recordSet"])(payload),
+                    data: pipe(payload, omit(["recordSet"])),
                   }),
                 config,
               }),

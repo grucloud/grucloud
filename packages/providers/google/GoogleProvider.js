@@ -7,10 +7,10 @@ import {
   filter,
   get,
   isEmpty,
-  map,
   omit,
   pick,
   pipe,
+  pluck,
   reduce,
   switchCase,
   tap,
@@ -63,7 +63,7 @@ const info = ({
     applicationCredentialsFile,
     serviceAccountName,
     hasGCloud: !!gcloudConfig,
-    config: omit(["projectName", "projectId", "accessToken"])(config),
+    config: pipe(config, omit(["projectName", "projectId", "accessToken"])),
   };
 };
 
@@ -103,7 +103,7 @@ export const GoogleProvider = ({
             () => gcloudConfig,
             get("config.properties.compute", {}),
             pick(["region", "zone"]),
-            map(get("value")),
+            pluck("value"),
             defaultsDeep(config)
           )()
         )
@@ -114,8 +114,8 @@ export const GoogleProvider = ({
   const mergedConfig = mergeConfig({ config, configs });
 
   const projectId = pipe(() => mergedConfig, get("projectId"));
-  const projectName = () => get("projectName", projectId())(mergedConfig);
-  const region = () => get("region")(mergedConfig);
+  const projectName = () => pipe(mergedConfig, get("projectName", projectId()));
+  const region = () => pipe(mergedConfig, get("region"));
 
   const resolveApplicationCredentialsFile = switchCase(
     () => mergedConfig.credentialFile,

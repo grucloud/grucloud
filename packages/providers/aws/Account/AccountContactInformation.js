@@ -1,11 +1,10 @@
 import assert from "node:assert";
 import {
   defaultsDeep,
-  filter,
+  filterOut,
   get,
   isEmpty,
   map,
-  not,
   pick,
   pipe,
   tap,
@@ -117,7 +116,7 @@ export const AccountContactInformation = () => ({
               )()
           )
         ),
-        filter(not(isEmpty))
+        filterOut(isEmpty)
       )(),
   getByName: getByNameCore,
   configDefault: ({

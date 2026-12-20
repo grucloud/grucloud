@@ -4,13 +4,12 @@ import {
   callProp,
   defaultsDeep,
   eq,
-  filter,
+  filterOut,
   find,
   first,
   get,
   isEmpty,
   keys,
-  not,
   omit,
   pipe,
   prepend,
@@ -177,8 +176,7 @@ export const RAMPrincipalAssociation = ({}) => ({
     extraParam: { associationType: "PRINCIPAL" },
     method: "getResourceShareAssociations",
     getParam: "resourceShareAssociations",
-    transformListPre: () =>
-      pipe(filter(not(eq(get("status"), "DISASSOCIATED")))),
+    transformListPre: () => pipe(filterOut(eq(get("status"), "DISASSOCIATED"))),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RAM.html#associateResourceShare-property
   create: {

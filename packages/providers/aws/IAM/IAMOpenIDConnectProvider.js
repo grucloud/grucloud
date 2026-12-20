@@ -267,7 +267,8 @@ export const IAMOpenIDConnectProvider = ({ compare }) => ({
         }),
         () => ({ Url: payload.Url }),
         fetchThumbprint,
-        (thumbprint) => defaultsDeep({ ThumbprintList: [thumbprint] })(payload)
+        (thumbprint) =>
+          pipe(payload, defaultsDeep({ ThumbprintList: [thumbprint] }))
       )(),
     pickCreated: ({ payload }) => pipe(identity),
   },

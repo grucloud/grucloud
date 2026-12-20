@@ -2,12 +2,11 @@ import assert from "node:assert";
 import {
   assign,
   defaultsDeep,
-  filter,
+  filterOut,
   flatMap,
   get,
   isEmpty,
   map,
-  not,
   pick,
   pipe,
   tap,
@@ -92,7 +91,7 @@ export const OpenSearchServerlessSecurityPolicy = ({ compare }) => ({
             )()
         )
       ),
-      filter(not(isEmpty))
+      filterOut(isEmpty)
     ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearchServerless.html#createSecurityPolicy-property
   create: {

@@ -84,7 +84,6 @@ export const Macie2ClassificationExportConfiguration = () => ({
   }) =>
     pipe(
       () => otherProps, //
-      defaultsDeep({}),
       when(
         () => kmsKey,
         defaultsDeep({

@@ -3,6 +3,7 @@ import {
   defaultsDeep,
   eq,
   filter,
+  filterOut,
   find,
   first,
   flatMap,
@@ -132,7 +133,7 @@ export const EC2VpcIpv4CidrBlockAssociation = ({ compare }) => ({
         get("Vpcs"),
         first,
         get("CidrBlockAssociationSet"),
-        filter(not(eq(get("CidrBlockState.State"), "disassociated"))),
+        filterOut(eq(get("CidrBlockState.State"), "disassociated")),
         find(eq(get("CidrBlock"), name))
       )(),
   configDefault: ({

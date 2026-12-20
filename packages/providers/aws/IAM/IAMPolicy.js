@@ -4,6 +4,7 @@ import {
   assign,
   defaultsDeep,
   filter,
+  filterOut,
   flatMap,
   get,
   gte,
@@ -11,7 +12,6 @@ import {
   isEmpty,
   last,
   map,
-  not,
   or,
   pick,
   pipe,
@@ -203,7 +203,7 @@ export const IAMPolicy = ({ spec, config }) => {
       ({ Arn, Versions }) =>
         pipe(
           () => Versions,
-          filter(not(get("IsDefaultVersion"))),
+          filterOut(get("IsDefaultVersion")),
           tap.if(
             gte(size, 4),
             pipe(last, deletePolicyVersion({ endpoint, PolicyArn: Arn }))
@@ -304,7 +304,7 @@ export const IAMPolicy = ({ spec, config }) => {
           assert(PolicyArn);
         }),
         () => Versions,
-        filter(not(get("IsDefaultVersion"))),
+        filterOut(get("IsDefaultVersion")),
         map(deletePolicyVersion({ endpoint, PolicyArn }))
       )();
 

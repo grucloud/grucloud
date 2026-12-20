@@ -41,7 +41,7 @@ describe("MockServer", function () {
       routes,
       map((route) =>
         pipe(
-          // Create
+          route,
           (route) => axios.post(route, {}),
           (result) => {
             assert.equal(result.status, 200);
@@ -50,6 +50,7 @@ describe("MockServer", function () {
           },
           (id) =>
             pipe(
+              id,
               (id) => axios.get(`${route}/${id}`),
               (result) => {
                 assert.equal(result.status, 200);
@@ -81,8 +82,8 @@ describe("MockServer", function () {
                     assert.equal(error.response.status, 404);
                   }
                 )(id)
-            )(id)
-        )(route)
+            )
+        )
       )
     ));
 });

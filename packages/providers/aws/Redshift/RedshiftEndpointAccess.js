@@ -28,7 +28,7 @@ const decorate = ({ endpoint }) =>
     }),
     ({ VpcSecurityGroups, ...other }) => ({
       ...other,
-      VpcSecurityGroupIds: pluck("VpcSecurityGroupId")(VpcSecurityGroups),
+      VpcSecurityGroupIds: pipe(VpcSecurityGroups, pluck("VpcSecurityGroupId")),
     })
   );
 

@@ -177,7 +177,7 @@ export const SageMakerApp = () => ({
       when(
         () => userProfile,
         defaultsDeep({
-          UserProfileName: get("config.UserProfileName")(userProfile),
+          UserProfileName: pipe(userProfile, get("config.UserProfileName")),
         })
       )
     )(),

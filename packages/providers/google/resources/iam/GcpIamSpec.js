@@ -34,108 +34,111 @@ import { GcpIamBinding, isOurMinionIamBinding } from "./GcpIamBinding.js";
 const GROUP = "iam";
 
 export default () =>
-  map(
-    assign({
-      group: () => GROUP,
-      baseUrl: () => "https://iam.googleapis.com/v1",
-    })
-  )([
-    {
-      type: "ServiceAccount",
-      Client: GcpServiceAccount,
-      inferName: () => pipe(get("accountId")),
-      //TODO remove
-      methods: {
-        get: {
-          path: "/projects/{project}/serviceAccounts/{serviceAccount}",
-          parameterOrder: ["project", "serviceAccount"],
+  pipe(
+    [
+      {
+        type: "ServiceAccount",
+        Client: GcpServiceAccount,
+        inferName: () => pipe(get("accountId")),
+        //TODO remove
+        methods: {
+          get: {
+            path: "/projects/{project}/serviceAccounts/{serviceAccount}",
+            parameterOrder: ["project", "serviceAccount"],
+          },
+          list: { path: "/projects/{project}/serviceAccounts" },
+          insert: { path: "/projects/{project}/serviceAccounts" },
+          delete: {
+            path: "/projects/{project}/serviceAccounts/{serviceAccount}",
+            parameterOrder: ["project", "serviceAccount"],
+          },
         },
-        list: { path: "/projects/{project}/serviceAccounts" },
-        insert: { path: "/projects/{project}/serviceAccounts" },
-        delete: {
-          path: "/projects/{project}/serviceAccounts/{serviceAccount}",
-          parameterOrder: ["project", "serviceAccount"],
-        },
-      },
-      isOurMinion: isOurMinionServiceAccount,
-      resourceVarName: pipe(prepend("sa_"), camelCase),
-      filterLive: () =>
-        pipe(({ email, description, displayName }) => ({
-          accountId: pipe(() => email, callProp("split", "@"), first)(),
-          serviceAccount: { displayName, description },
-        })),
-      compare: compareGoogle({
-        filterTarget: () => pipe(({ serviceAccount }) => serviceAccount),
-        filterLive: () => pipe(pick(["displayName", "description", "name"])),
-      }),
-    },
-    {
-      type: "Policy",
-      dependencies: {
-        serviceAccount: { type: "ServiceAccount", group: "iam" },
-      },
-      singleton: true,
-      Client: GcpIamPolicy,
-      isOurMinion: () => true,
-      compare: compareIamPolicy,
-      filterLive: () => pipe(pick(["bindings"])),
-      ignoreResource: () => () => true,
-    },
-    {
-      type: "Binding",
-      dependencies: {
-        serviceAccount: { type: "ServiceAccount", group: "iam" },
-      },
-      inferName: () => pipe(get("role")),
-      Client: GcpIamBinding,
-      isOurMinion: isOurMinionIamBinding,
-      compare: compareGoogle({
-        filterTarget: () =>
-          pipe(
-            tap(({ serviceAccount }) => {
-              assert(true);
-            })
-          ),
+        isOurMinion: isOurMinionServiceAccount,
+        resourceVarName: pipe(prepend("sa_"), camelCase),
         filterLive: () =>
-          pipe(
-            tap((params) => {
-              assert(true);
-            })
-          ),
-      }),
-      filterLive: () => pipe(pick(["role"])),
-      dependencies: {
-        serviceAccounts: { type: "ServiceAccount", group: "iam", list: true },
+          pipe(({ email, description, displayName }) => ({
+            accountId: pipe(() => email, callProp("split", "@"), first)(),
+            serviceAccount: { displayName, description },
+          })),
+        compare: compareGoogle({
+          filterTarget: () => pipe(({ serviceAccount }) => serviceAccount),
+          filterLive: () => pipe(pick(["displayName", "description", "name"])),
+        }),
       },
-      ignoreResource:
-        ({ lives }) =>
-        ({ dependencies, live, name }) =>
-          pipe(
-            () => live,
-            or(
-              pipe(and(eq(get("role"), "roles/owner"))),
-              pipe(
-                get("members"),
-                filter(callProp("startsWith", "serviceAccount:")),
-                every(
-                  pipe(callProp("replace", "serviceAccount:", ""), (email) =>
-                    pipe(
-                      () => lives,
-                      find(
-                        and(
-                          eq(get("live.email"), email),
-                          eq(get("groupType"), "iam::ServiceAccount")
-                        )
-                      ),
-                      switchCase(isEmpty, true, get("managedByOther"))
-                    )()
+      {
+        type: "Policy",
+        dependencies: {
+          serviceAccount: { type: "ServiceAccount", group: "iam" },
+        },
+        singleton: true,
+        Client: GcpIamPolicy,
+        isOurMinion: () => true,
+        compare: compareIamPolicy,
+        filterLive: () => pipe(pick(["bindings"])),
+        ignoreResource: () => () => true,
+      },
+      {
+        type: "Binding",
+        dependencies: {
+          serviceAccount: { type: "ServiceAccount", group: "iam" },
+        },
+        inferName: () => pipe(get("role")),
+        Client: GcpIamBinding,
+        isOurMinion: isOurMinionIamBinding,
+        compare: compareGoogle({
+          filterTarget: () =>
+            pipe(
+              tap(({ serviceAccount }) => {
+                assert(true);
+              })
+            ),
+          filterLive: () =>
+            pipe(
+              tap((params) => {
+                assert(true);
+              })
+            ),
+        }),
+        filterLive: () => pipe(pick(["role"])),
+        dependencies: {
+          serviceAccounts: { type: "ServiceAccount", group: "iam", list: true },
+        },
+        ignoreResource:
+          ({ lives }) =>
+          ({ dependencies, live, name }) =>
+            pipe(
+              () => live,
+              or(
+                pipe(and(eq(get("role"), "roles/owner"))),
+                pipe(
+                  get("members"),
+                  filter(callProp("startsWith", "serviceAccount:")),
+                  every(
+                    pipe(callProp("replace", "serviceAccount:", ""), (email) =>
+                      pipe(
+                        () => lives,
+                        find(
+                          and(
+                            eq(get("live.email"), email),
+                            eq(get("groupType"), "iam::ServiceAccount")
+                          )
+                        ),
+                        switchCase(isEmpty, true, get("managedByOther"))
+                      )()
+                    )
                   )
                 )
-              )
-            ),
-            tap.if(identity, () => {
-              console.log(`Ignore binding ${name}`);
-            })
-          )(),
-    },
-  ]);
+              ),
+              tap.if(identity, () => {
+                console.log(`Ignore binding ${name}`);
+              })
+            )(),
+      },
+    ],
+    map(
+      assign({
+        group: () => GROUP,
+        baseUrl: () => "https://iam.googleapis.com/v1",
+      })
+    )
+  );

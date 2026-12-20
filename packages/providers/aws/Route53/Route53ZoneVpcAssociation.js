@@ -195,7 +195,7 @@ export const Route53ZoneVpcAssociation = ({ compare }) => ({
         }),
         () => ({
           VPCId: getField(vpc, "VpcId"),
-          VPCRegion: get("resource.provider.config.region")(vpc),
+          VPCRegion: pipe(vpc, get("resource.provider.config.region")),
         }),
         endpoint().listHostedZonesByVPC,
         get("HostedZoneSummaries"),
@@ -203,7 +203,7 @@ export const Route53ZoneVpcAssociation = ({ compare }) => ({
         defaultsDeep({
           VPC: {
             VPCId: getField(vpc, "VpcId"),
-            VPCRegion: get("resource.provider.config.region")(vpc),
+            VPCRegion: pipe(vpc, get("resource.provider.config.region")),
           },
         })
       )(),
@@ -217,7 +217,7 @@ export const Route53ZoneVpcAssociation = ({ compare }) => ({
       defaultsDeep({
         VPC: {
           VPCId: getField(vpc, "VpcId"),
-          VPCRegion: get("resource.provider.config.region")(vpc),
+          VPCRegion: pipe(vpc, get("resource.provider.config.region")),
         },
         HostedZoneId: getField(hostedZone, "HostedZoneId"),
       })

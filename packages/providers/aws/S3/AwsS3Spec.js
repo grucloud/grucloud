@@ -3,13 +3,12 @@ import {
   assign,
   callProp,
   defaultsDeep,
-  filter,
+  filterOut,
   get,
   includes,
   isEmpty,
   last,
   map,
-  not,
   omit,
   or,
   pick,
@@ -77,7 +76,7 @@ export default pipe(
               get("Policy.Statement", []),
               pluck("Principal"),
               pluck("AWS"),
-              filter(not(isEmpty)),
+              filterOut(isEmpty),
               map(
                 pipe(
                   callProp("split", " "),

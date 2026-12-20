@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { defaultsDeep, eq, find, get, pick, pipe, tap } from "riocuru";
+import { eq, find, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 
@@ -96,5 +96,5 @@ export const CostExplorerCostAllocationTag = () => ({
     properties: { ...otherProps },
     dependencies: {},
     config,
-  }) => pipe(() => otherProps, defaultsDeep({}))(),
+  }) => pipe(() => otherProps)(),
 });

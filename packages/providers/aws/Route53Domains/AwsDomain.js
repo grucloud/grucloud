@@ -1,5 +1,4 @@
-import assert from "node:assert";
-import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
+import { defaultsDeep, get, pick, pipe } from "riocuru";
 
 import { AwsClient } from "../AwsClient.js";
 import { createRoute53Domains } from "./Route53DomainCommon.js";
@@ -30,9 +29,12 @@ export const AwsDomain = ({ spec, config }) => {
   const getByName = pipe(({ name }) => ({ DomainName: name }), getById({}));
 
   const configDefault = ({ name, properties }) =>
-    defaultsDeep({
-      DomainName: name,
-    })(properties);
+    pipe(
+      properties,
+      defaultsDeep({
+        DomainName: name,
+      })
+    );
 
   return {
     spec,

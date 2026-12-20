@@ -4,13 +4,12 @@ import {
   callProp,
   defaultsDeep,
   eq,
-  filter,
+  filterOut,
   find,
   first,
   flatMap,
   get,
   last,
-  not,
   pick,
   pipe,
   some,
@@ -161,7 +160,7 @@ export const EC2RouteTableAssociation = ({ compare }) => ({
           group: "EC2",
           providerName: config.providerName,
         }),
-        flatMap(pipe(get("live.Associations"), filter(not(get("Main")))))
+        flatMap(pipe(get("live.Associations"), filterOut(get("Main"))))
       )(),
   create:
     ({ endpoint }) =>

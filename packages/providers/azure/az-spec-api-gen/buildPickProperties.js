@@ -2,13 +2,12 @@ import assert from "node:assert";
 import {
   all,
   eq,
-  filter,
+  filterOut,
   flatMap,
   flatten,
   get,
   isEmpty,
   map,
-  not,
   or,
   pipe,
   switchCase,
@@ -155,7 +154,7 @@ const buildPickProperties =
         )(),
       ]),
       values,
-      filter(not(isEmpty)),
+      filterOut(isEmpty),
       flatten,
       (results) => [...accumulator, ...results]
     )();

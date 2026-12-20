@@ -37,7 +37,7 @@ export const resolveSwaggerObject = ({ allOf = [], ...other }) =>
   pipe(
     () => allOf,
 
-    reduce((acc, value) => defaultsDeep(value)(acc), other)
+    reduce((acc, value) => pipe(acc, defaultsDeep(value)), other)
   )();
 
 export const getAllProperties = ({ allOf = [], properties = {} }) =>

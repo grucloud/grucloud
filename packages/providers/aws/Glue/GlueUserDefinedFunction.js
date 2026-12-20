@@ -114,7 +114,7 @@ export const GlueUserDefinedFunction = () => ({
     pipe(
       () => otherProps,
       defaultsDeep({
-        DatabaseName: get("config.Name")(database),
+        DatabaseName: pipe(database, get("config.Name")),
       })
     )(),
 });

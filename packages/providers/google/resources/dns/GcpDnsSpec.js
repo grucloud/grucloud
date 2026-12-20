@@ -1,5 +1,4 @@
 import { assign, map, pipe } from "riocuru";
-import assert from "node:assert";
 
 import * as GoogleTag from "../../GoogleTag.js";
 import Logger from "@grucloud/core/logger.js";
@@ -15,11 +14,14 @@ import {
 //const { GcpDomain, compareDomain } = require("./GcpDomain");
 
 export default () =>
-  map(assign({ group: () => GROUP }))([
-    {
-      type: "ManagedZone",
-      Client: GcpDnsManagedZone,
-      isOurMinion: GoogleTag.isOurMinion,
-      compare: compareDnsManagedZone,
-    },
-  ]);
+  pipe(
+    [
+      {
+        type: "ManagedZone",
+        Client: GcpDnsManagedZone,
+        isOurMinion: GoogleTag.isOurMinion,
+        compare: compareDnsManagedZone,
+      },
+    ],
+    map(assign({ group: () => GROUP }))
+  );

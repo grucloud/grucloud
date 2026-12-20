@@ -1,11 +1,10 @@
 import assert from "node:assert";
 import {
   defaultsDeep,
-  filter,
+  filterOut,
   get,
   isEmpty,
   map,
-  not,
   pick,
   pipe,
   switchCase,
@@ -96,7 +95,7 @@ export const LightsailDiskAttachment = ({ compare }) => ({
             decorate({})
           )
         ),
-        filter(not(isEmpty))
+        filterOut(isEmpty)
       )(),
   configDefault: ({
     name,

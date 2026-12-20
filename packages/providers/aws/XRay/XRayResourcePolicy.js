@@ -139,5 +139,5 @@ export const XRayResourcePolicy = () => ({
     properties: { Tags, ...otherProps },
     dependencies: {},
     config,
-  }) => pipe(() => otherProps, defaultsDeep({}))(),
+  }) => pipe(() => otherProps)(),
 });

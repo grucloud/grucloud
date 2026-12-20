@@ -62,7 +62,6 @@ export const AthenaPreparedStatement = ({ compare }) => ({
   }) =>
     pipe(
       () => otherProps,
-      defaultsDeep({}),
       when(
         () => workgroup,
         defaultsDeep({ Workgroup: getField(workgroup, "Name") })

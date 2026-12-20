@@ -2,9 +2,8 @@ import assert from "node:assert";
 import {
   all,
   eq,
-  filter,
+  filterOut,
   get,
-  not,
   pipe,
   prepend,
   switchCase,
@@ -130,6 +129,6 @@ export const EC2TransitGatewayAttachment = ({}) => ({
   getList: {
     method: "describeTransitGatewayAttachments",
     getParam: "TransitGatewayAttachments",
-    transformListPre: () => pipe(filter(not(isInstanceDown))),
+    transformListPre: () => pipe(filterOut(isInstanceDown)),
   },
 });

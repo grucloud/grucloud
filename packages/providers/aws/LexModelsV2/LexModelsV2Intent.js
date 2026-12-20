@@ -125,7 +125,9 @@ export const LexModelsV2Intent = () => ({
               assert(parent.botVersion);
               assert(parent.localeId);
             }),
-            defaultsDeep(pick(["botId", "botVersion", "localeId"])(parent)),
+            defaultsDeep(
+              pipe(parent, pick(["botId", "botVersion", "localeId"]))
+            ),
             getById({})
           ),
       })

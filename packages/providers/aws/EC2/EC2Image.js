@@ -1,6 +1,5 @@
 import {
   assign,
-  defaultsDeep,
   get,
   identity,
   isEmpty,
@@ -13,7 +12,6 @@ import {
   unless,
 } from "riocuru";
 
-import assert from "node:assert";
 import Logger from "@grucloud/core/logger.js";
 const logger = Logger({ prefix: "AwsImage" });
 
@@ -90,8 +88,7 @@ export const EC2Image = ({ spec, config }) => {
 
   const getById = getByIdCore({ fieldIds: "ImageIds", getList });
 
-  const configDefault = ({ name, properties, dependencies }) =>
-    defaultsDeep({})(properties);
+  const configDefault = get("properties", {});
 
   return {
     spec,

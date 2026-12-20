@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
+import { get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 
@@ -117,5 +117,5 @@ export const CloudWatchLogsMetricFilter = () => ({
     properties: { ...otherProps },
     dependencies: {},
     config,
-  }) => pipe(() => otherProps, defaultsDeep({}))(),
+  }) => pipe(() => otherProps)(),
 });

@@ -3,11 +3,10 @@ import {
   all,
   assign,
   eq,
-  filter,
+  filterOut,
   get,
   includes,
   isObject,
-  not,
   pick,
   pipe,
   tap,
@@ -160,7 +159,7 @@ export const EC2TransitGatewayPeeringAttachment = ({ compare }) => ({
   getList: {
     method: "describeTransitGatewayPeeringAttachments",
     getParam: "TransitGatewayPeeringAttachments",
-    transformListPre: () => pipe(filter(not(isInstanceDown))),
+    transformListPre: () => pipe(filterOut(isInstanceDown)),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#createTransitGatewayPeeringAttachment-property
   create: {

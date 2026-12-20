@@ -8,6 +8,7 @@ import {
   defaultsDeep,
   eq,
   filter,
+  filterOut,
   find,
   first,
   flatMap,
@@ -243,7 +244,7 @@ const buildDependenciesFromPath = ({ specs }) =>
           )
         ),
         map(dependenciesFromName({ specs, list })),
-        filter(not(isEmpty)),
+        filterOut(isEmpty),
         reduce(
           (acc, value) =>
             pipe(

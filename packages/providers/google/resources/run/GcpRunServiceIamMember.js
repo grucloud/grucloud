@@ -3,11 +3,10 @@ import {
   assign,
   callProp,
   defaultsDeep,
-  filter,
+  filterOut,
   get,
   isEmpty,
   map,
-  not,
   pipe,
   tap,
   tryCatch,
@@ -105,7 +104,7 @@ export const GcpRunServiceIamMember = ({ spec, config }) => {
           })
         )
       ),
-      filter(not(isEmpty))
+      filterOut(isEmpty)
     )();
 
   const create = ({ payload }) =>

@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { defaultsDeep, pipe, tap } from "riocuru";
+import { pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { ignoreErrorCodes } from "./Macie2Common.js";
@@ -59,5 +59,5 @@ export const Macie2Account = () => ({
     properties: { ...otherProps },
     dependencies: {},
     config,
-  }) => pipe(() => otherProps, defaultsDeep({}))(),
+  }) => pipe(() => otherProps)(),
 });

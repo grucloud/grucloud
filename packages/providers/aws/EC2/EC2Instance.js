@@ -6,6 +6,7 @@ import {
   defaultsDeep,
   eq,
   filter,
+  filterOut,
   find,
   first,
   flatten,
@@ -732,7 +733,7 @@ export const EC2Instance = () => ({
     method: "describeInstances",
     getParam: "Reservations",
     transformListPre: () =>
-      pipe(pluck("Instances"), flatten, filter(not(isInstanceTerminated))),
+      pipe(pluck("Instances"), flatten, filterOut(isInstanceTerminated)),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#createInstance-property

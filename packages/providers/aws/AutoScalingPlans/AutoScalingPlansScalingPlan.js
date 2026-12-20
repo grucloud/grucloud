@@ -106,7 +106,6 @@ export const AutoScalingPlansScalingPlan = () => ({
   }) =>
     pipe(
       () => otherProps,
-      defaultsDeep({}),
       when(
         () => cloudFormationStack,
         defaultsDeep({

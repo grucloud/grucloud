@@ -158,7 +158,7 @@ const putReplicationConfiguration = ({ endpoint, compare }) =>
               (liveNew) =>
                 compare({
                   live: liveNew,
-                  target: defaultsDeep(emptyReplication)(live),
+                  target: pipe(live, defaultsDeep(emptyReplication)),
                 }),
               eq(get("hasDiff"), false),
               tap((equal) => {
@@ -256,12 +256,5 @@ export const ECRRegistry = ({ compare }) => ({
     properties: { Tags, ...otherProps },
     dependencies: {},
     config,
-  }) =>
-    pipe(
-      () => otherProps,
-      defaultsDeep({
-        //TODO
-        //Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      })
-    )(),
+  }) => pipe(() => otherProps)(),
 });

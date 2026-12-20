@@ -1,10 +1,9 @@
 import assert from "node:assert";
 import {
-  filter,
+  filterOut,
   get,
   isEmpty,
   map,
-  not,
   pick,
   pipe,
   tap,
@@ -72,7 +71,7 @@ export const AccountAlternateAccount = () => ({
             )()
         )
       ),
-      filter(not(isEmpty))
+      filterOut(isEmpty)
     ),
   getByName: getByNameCore,
   configDefault: ({

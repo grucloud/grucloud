@@ -23,7 +23,7 @@ const findId = () => (live) =>
   pipe(
     () => live,
     get("AssertionRule.SafetyRuleArn"),
-    when(isEmpty, () => get("GatingRule.SafetyRuleArn")(live))
+    when(isEmpty, () => pipe(live, get("GatingRule.SafetyRuleArn")))
   )();
 
 const buildArn = () =>
@@ -113,8 +113,8 @@ export const Route53RecoveryControlConfigSafetyRule = ({}) => ({
       dependencyId: ({ lives, config }) =>
         pipe(
           (live) =>
-            get("AssertionRule.ControlPanelArn")(live) ||
-            get("GatingRule.ControlPanelArn")(live)
+            pipe(live, get("AssertionRule.ControlPanelArn")) ||
+            pipe(live, get("GatingRule.ControlPanelArn"))
         ),
     },
     routingControls: {
@@ -127,7 +127,9 @@ export const Route53RecoveryControlConfigSafetyRule = ({}) => ({
           pipe(
             () => live,
             get("AssertionRule.AssertedControls"),
-            when(isEmpty, () => get("GatingRule.AssertedControls", [])(live))
+            when(isEmpty, () =>
+              pipe(live, get("GatingRule.AssertedControls", []))
+            )
           )(),
     },
   },

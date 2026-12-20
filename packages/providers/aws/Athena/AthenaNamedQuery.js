@@ -59,7 +59,6 @@ export const AthenaNamedQuery = ({ compare }) => ({
   }) =>
     pipe(
       () => otherProps,
-      defaultsDeep({}),
       when(
         () => workgroup,
         defaultsDeep({ WorkGroup: getField(workgroup, "Name") })

@@ -94,7 +94,7 @@ export const AppMeshVirtualService = () => ({
                 eq(get("live.meshName"), meshName),
                 eq(
                   get("live.virtualRouterName"),
-                  get("provider.virtualRouter.virtualRouterName")(spec)
+                  pipe(spec, get("provider.virtualRouter.virtualRouterName"))
                 )
               )
             )

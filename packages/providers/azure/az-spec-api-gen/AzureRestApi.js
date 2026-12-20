@@ -7,6 +7,7 @@ import {
   defaultsDeep,
   eq,
   filter,
+  filterOut,
   find,
   findIndex,
   first,
@@ -24,6 +25,7 @@ import {
   or,
   pick,
   pipe,
+  pluck,
   prepend,
   reduce,
   size,
@@ -270,7 +272,7 @@ const findGetAllByOperationId =
               `findGetAllByOperationId: multiple ${operationId}: ${pipe(
                 () => results,
                 values,
-                map(get("get.operationId")),
+                pluck("get.operationId"),
 
                 callProp("join", ", ")
               )()}`
@@ -436,11 +438,11 @@ const listPerGroup =
       }),
       () => path.resolve(directorySpec, groupDir, "resource-manager"),
       walkDir(),
-      filter(not(isEmpty)),
+      filterOut(isEmpty),
       map.pool(5, processSwagger),
       flatten,
       //private ?
-      filter(not(pipe(get("apiVersion"), includes("preview")))),
+      filterOut(pipe(get("apiVersion"), includes("preview"))),
       reduce((myMap, resource) => {
         myMap.set(resource.type, resource);
         return myMap;
@@ -579,10 +581,10 @@ const addDependencyFromPath = ({
     () => parameters,
     filter(get("required")),
     filter(eq(get("in"), "path")),
-    filter(not(eq(get("name"), "resourceGroupName"))),
-    filter(not(eq(get("name"), "subscriptionId"))),
-    filter(not(eq(get("name"), "scope"))),
-    filter(not(pipe(get("name"), isParamLastOfUrl({ path })))),
+    filterOut(eq(get("name"), "resourceGroupName")),
+    filterOut(eq(get("name"), "subscriptionId")),
+    filterOut(eq(get("name"), "scope")),
+    filterOut(pipe(get("name"), isParamLastOfUrl({ path }))),
 
     switchCase(
       eq(size, 0),
@@ -753,7 +755,7 @@ const findDependenciesFromResources = ({
         unless(isEmpty, (depName) =>
           pipe(
             () => resources,
-            filter(not(eq(get("type"), type))),
+            filterOut(eq(get("type"), type)),
             // The first finder returning a dependency wins.
             (resources) =>
               pipe(
@@ -831,8 +833,8 @@ const addDependencyFromBody = ({ resources, type, group, method, swagger }) =>
             assign({ list: () => true })
           )
         ),
-        filter(not(and(eq(get("type"), type), eq(get("group"), group)))),
-        filter(not(isEmpty)),
+        filterOut(and(eq(get("type"), type), eq(get("group"), group))),
+        filterOut(isEmpty),
 
         reduce(
           (acc, { group, type, pathId, list }) =>
@@ -909,7 +911,7 @@ const buildOmitReadOnly =
         )(),
       ]),
       values,
-      filter(not(isEmpty)),
+      filterOut(isEmpty),
       flatten,
       (results) => [...accumulator, ...results]
     )();
@@ -939,7 +941,7 @@ const buildEnvironmentVariables =
         )(),
       ]),
       values,
-      filter(not(isEmpty)),
+      filterOut(isEmpty),
       flatten,
       (results) => [...accumulator, ...results]
     )();
@@ -1135,7 +1137,7 @@ const filterGetAll = ({ name, dependencies, methods }) =>
       dependenciesCountInPath: pipe(
         () => methods,
         get("getAll.parameters"),
-        when(isEmpty, () => get("get.parameters")(methods)),
+        when(isEmpty, () => pipe(methods, get("get.parameters"))),
         tap.if(isEmpty, () => {
           //assert(false, "no get or getAll parameter");
         }),
@@ -1220,7 +1222,7 @@ const processSwaggerFiles = ({
     ),
     map.series(pipe(get("name"), listPerGroup({ directorySpec }))),
     flatten,
-    filter(not(isEmpty)),
+    filterOut(isEmpty),
     //filter(filterNoSubscription),
     filter(filterExclusion),
 

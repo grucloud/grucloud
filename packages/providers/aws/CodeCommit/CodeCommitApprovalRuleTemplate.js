@@ -116,5 +116,5 @@ export const CodeCommitApprovalRuleTemplate = () => ({
     properties: { Tags, ...otherProps },
     dependencies: {},
     config,
-  }) => pipe(() => otherProps, defaultsDeep({}))(),
+  }) => pipe(() => otherProps)(),
 });

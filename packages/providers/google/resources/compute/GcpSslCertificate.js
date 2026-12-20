@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { defaultsDeep, get } from "riocuru";
+import { defaultsDeep, get, pipe } from "riocuru";
 import GoogleClient from "../../GoogleClient.js";
 import { GCP_COMPUTE_BASE_URL } from "./GcpComputeCommon.js";
 
@@ -13,11 +13,14 @@ export const GcpSslCertificate = ({ spec, config }) => {
   const isInstanceUp = get("selfLink");
 
   const configDefault = ({ name, properties }) =>
-    defaultsDeep({
-      name,
-      description: managedByDescription,
-      type: "MANAGED",
-    })(properties);
+    pipe(
+      properties,
+      defaultsDeep({
+        name,
+        description: managedByDescription,
+        type: "MANAGED",
+      })
+    );
 
   return GoogleClient({
     spec,

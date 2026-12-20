@@ -1,4 +1,3 @@
-import assert from "node:assert";
 import { eq, find, first, get, isEmpty, or, pipe, tap } from "riocuru";
 
 import Logger from "@grucloud/core/logger.js";
@@ -14,7 +13,7 @@ export const isOurMinionPersistentVolumeClaim = ({ live, lives, config }) =>
   or(
     () => isOurMinionObject({ tags: live.metadata.annotations, config }),
     pipe(
-      () => get("spec.volumeName")(live),
+      () => pipe(live, get("spec.volumeName")),
       (volumeName) =>
         pipe(
           lives.getByType({

@@ -172,7 +172,7 @@ export const Route53VpcAssociationAuthorization = ({ compare }) => ({
         HostedZoneId: getField(hostedZone, "HostedZoneId"),
         VPC: {
           VPCId: getField(vpc, "VpcId"),
-          VPCRegion: get("resource.provider.config.region")(vpc),
+          VPCRegion: pipe(vpc, get("resource.provider.config.region")),
         },
       })
     )(),

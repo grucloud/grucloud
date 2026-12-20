@@ -2,13 +2,12 @@ import assert from "node:assert";
 import {
   all,
   defaultsDeep,
-  filter,
+  filterOut,
   first,
   flatMap,
   get,
   isEmpty,
   map,
-  not,
   pick,
   pipe,
   tap,
@@ -99,7 +98,7 @@ export const EC2InternetGatewayAttachment = () => ({
           type: "InternetGateway",
           group: "EC2",
         }),
-        filter(not(get("isDefault"))),
+        filterOut(get("isDefault")),
         flatMap(
           pipe(get("live"), ({ InternetGatewayId, Attachments = [] }) =>
             pipe(

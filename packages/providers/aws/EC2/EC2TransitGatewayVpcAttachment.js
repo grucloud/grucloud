@@ -3,10 +3,9 @@ import {
   all,
   defaultsDeep,
   eq,
-  filter,
+  filterOut,
   get,
   map,
-  not,
   pick,
   pipe,
   tap,
@@ -131,7 +130,7 @@ export const EC2TransitGatewayVpcAttachment = ({ compare }) => ({
   getList: {
     method: "describeTransitGatewayVpcAttachments",
     getParam: "TransitGatewayVpcAttachments",
-    transformListPre: () => pipe(filter(not(isInstanceDown))),
+    transformListPre: () => pipe(filterOut(isInstanceDown)),
     decorate: ({ endpoint, getById }) =>
       pipe(
         tap((params) => {

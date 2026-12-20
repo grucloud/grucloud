@@ -167,7 +167,9 @@ export const FirewallLoggingConfiguration = ({ compare }) => ({
           pickKey: pipe(pick(["FirewallArn"])),
           method: "describeLoggingConfiguration",
           decorate: ({ lives, parent }) =>
-            pipe(defaultsDeep(pick(["FirewallName", "FirewallArn"])(parent))),
+            pipe(
+              defaultsDeep(pipe(parent, pick(["FirewallName", "FirewallArn"])))
+            ),
           config,
         })
     )(),

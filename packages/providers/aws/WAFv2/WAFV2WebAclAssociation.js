@@ -2,14 +2,13 @@ import assert from "node:assert";
 import {
   all,
   defaultsDeep,
-  filter,
+  filterOut,
   first,
   flatMap,
   get,
   isEmpty,
   keys,
   map,
-  not,
   pick,
   pipe,
   prepend,
@@ -128,7 +127,7 @@ export const WAFV2WebACLAssociation = () => ({
                 get("name")
               )()
             ),
-            filter(not(isEmpty)),
+            filterOut(isEmpty),
             first,
             tap((name) => {
               assert(name);
@@ -206,7 +205,7 @@ export const WAFV2WebACLAssociation = () => ({
                 )
               )
             ),
-            filter(not(isEmpty))
+            filterOut(isEmpty)
           )()
         )
       )(),

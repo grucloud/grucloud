@@ -3,12 +3,11 @@ import {
   all,
   assign,
   defaultsDeep,
-  filter,
+  filterOut,
   get,
   isEmpty,
   isFunction,
   map,
-  not,
   omit,
   pipe,
   size,
@@ -232,7 +231,7 @@ const createAwsProvider = ({
           Array.isArray(items);
         }),
         map(assignTagsSort),
-        filter(not(isEmpty)),
+        filterOut(isEmpty),
         (items) => ({ items, total: size(items) }),
         tap(({ total, items }) => {
           logger.debug(`getList ${spec.groupType} total: ${total}`);

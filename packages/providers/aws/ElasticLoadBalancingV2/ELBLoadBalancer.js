@@ -199,14 +199,18 @@ export const ElasticLoadBalancingV2LoadBalancer = () => ({
         Type: "application",
         Scheme: "internet-facing",
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-        Subnets: map((subnet) => getField(subnet, "SubnetId"))(subnets),
+        Subnets: pipe(
+          subnets,
+          map((subnet) => getField(subnet, "SubnetId"))
+        ),
       }),
       when(
         () => securityGroups,
         defaultsDeep({
-          SecurityGroups: map((securityGroup) =>
-            getField(securityGroup, "GroupId")
-          )(securityGroups),
+          SecurityGroups: pipe(
+            securityGroups,
+            map((securityGroup) => getField(securityGroup, "GroupId"))
+          ),
         })
       ),
       tap((result) => {

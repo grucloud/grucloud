@@ -81,11 +81,14 @@ export const GcpServiceAccount = ({ spec, config }) => {
   );
 
   const configDefault = ({ name, properties }) =>
-    defaultsDeep({
-      serviceAccount: {
-        description: managedByDescription,
-      },
-    })(properties);
+    pipe(
+      properties,
+      defaultsDeep({
+        serviceAccount: {
+          description: managedByDescription,
+        },
+      })
+    );
 
   const findId = () => get("uniqueId");
   const findTargetId = () => get("uniqueId");

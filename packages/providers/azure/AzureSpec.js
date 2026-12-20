@@ -8,6 +8,7 @@ import {
   defaultsDeep,
   eq,
   filter,
+  filterOut,
   find,
   flatMap,
   get,
@@ -298,7 +299,7 @@ const buildDefaultSpec = all({
             values,
             filter(get("list")),
             pluck("pathId"),
-            filter(not(isEmpty))
+            filterOut(isEmpty)
           )(),
         ]),
         omit([
@@ -395,8 +396,8 @@ export const fnSpecs = (config) =>
       specsGen: ({ specsGen, specsOveride }) =>
         pipe(
           () => specsGen,
-          filter(
-            not((spec) => pipe(() => specsOveride, findByGroupAndType(spec))())
+          filterOut((spec) =>
+            pipe(() => specsOveride, findByGroupAndType(spec))()
           )
         )(),
     }),

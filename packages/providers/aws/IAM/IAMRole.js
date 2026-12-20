@@ -7,7 +7,6 @@ import {
   callProp,
   defaultsDeep,
   eq,
-  filter,
   filterOut,
   first,
   flatMap,
@@ -154,7 +153,7 @@ const findDependencyRole =
           statementInAssumeRolePolicyDocument = [],
         }) => [...statementInPolicies, ...statementInAssumeRolePolicyDocument],
         flatMap(findInStatement({ type, group, lives, config, pathLive })),
-        filter(not(isEmpty)),
+        filterOut(isEmpty),
         tap.if(not(isEmpty), (id) => {
           assert(id);
         })

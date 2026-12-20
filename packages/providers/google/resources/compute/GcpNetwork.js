@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { defaultsDeep, eq, get } from "riocuru";
+import { defaultsDeep, eq, get, pipe } from "riocuru";
 import GoogleClient from "../../GoogleClient.js";
 import { GCP_COMPUTE_BASE_URL } from "./GcpComputeCommon.js";
 
@@ -14,10 +14,13 @@ export const GcpNetwork = ({ spec, config }) => {
   const managedByOther = isDefault;
 
   const configDefault = ({ name, properties }) =>
-    defaultsDeep({
-      name,
-      description: managedByDescription,
-    })(properties);
+    pipe(
+      properties,
+      defaultsDeep({
+        name,
+        description: managedByDescription,
+      })
+    );
 
   return GoogleClient({
     spec,

@@ -5,6 +5,7 @@ import {
   defaultsDeep,
   eq,
   filter,
+  filterOut,
   first,
   flatMap,
   flatten,
@@ -99,7 +100,7 @@ const findDependenciesConfig = ({ live }) =>
     flatten,
     pluck("valueFrom"),
     pluck("configMapKeyRef"),
-    filter(not(isEmpty)),
+    filterOut(isEmpty),
 
     pluck("name"),
     uniq,
@@ -554,7 +555,7 @@ const fnSpecs = pipe(
         apiVersion: "v1",
         kind: "PersistentVolume",
         isInstanceUp: (instance) =>
-          includes(get("status.phase")(instance))(["Available", "Bound"]),
+          includes(pipe(instance, get("status.phase")))(["Available", "Bound"]),
       }),
     },
     {
@@ -591,7 +592,7 @@ const fnSpecs = pipe(
                 }),
                 get("spec.volumeName"),
                 (volumeName) => [{ namespace: "default", name: volumeName }],
-                filter(not(isEmpty))
+                filterOut(isEmpty)
               )(),
             },
           ],
@@ -686,8 +687,8 @@ const fnSpecs = pipe(
               () => live,
               get("spec.volumes"),
               filter(get("persistentVolumeClaim")),
-              map(get("persistentVolumeClaim.claimName")),
-              filter(not(isEmpty)),
+              pluck("persistentVolumeClaim.claimName"),
+              filterOut(isEmpty),
               map((name) => ({
                 name,
                 namespace: findNamespace(live),
@@ -1061,7 +1062,7 @@ export const K8sProvider = ({
     pipe(
       () => [...configs, config],
       filter((x) => x),
-      reduce((acc, config) => defaultsDeep(config(acc))(acc), {
+      reduce((acc, config) => pipe(acc, defaultsDeep(config(acc))), {
         stage,
         accessToken: () => accessToken,
         kubeConfig: () => {
@@ -1112,7 +1113,7 @@ export const K8sProvider = ({
       }),
       () => manifests,
       filter(eq(get("kind"), "CustomResourceDefinition")),
-      map(get("spec")),
+      pluck("spec"),
       map(({ names, scope, versions, group }) =>
         switchCase(
           () => scope === "Namespaced",

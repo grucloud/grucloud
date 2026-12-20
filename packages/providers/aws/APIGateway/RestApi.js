@@ -6,7 +6,7 @@ import {
   callProp,
   defaultsDeep,
   eq,
-  filter,
+  filterOut,
   find,
   first,
   flatten,
@@ -18,7 +18,6 @@ import {
   isObject,
   last,
   map,
-  not,
   omit,
   or,
   pipe,
@@ -385,55 +384,61 @@ const buildOpenApiPath = ({ resources, authorizers }) =>
     () => resources,
     reduce(
       (acc, resource) =>
-        set(
-          resource.path,
-          pipe(
-            () => resource.methods,
-            reduce(
-              (acc, method) =>
-                pipe(
-                  () => acc,
-                  set(
-                    buildHttpMethod(method),
-                    pipe(
-                      () => ({}),
-                      when(
-                        () => method.operationName,
-                        assign({ operationId: () => method.operationName })
-                      ),
-                      buildOpenApiRequestBody(method),
-                      when(
-                        () => method.requestParameters,
+        pipe(
+          acc,
+          set(
+            resource.path,
+            pipe(
+              () => resource.methods,
+              reduce(
+                (acc, method) =>
+                  pipe(
+                    () => acc,
+                    set(
+                      buildHttpMethod(method),
+                      pipe(
+                        () => ({}),
+                        when(
+                          () => method.operationName,
+                          assign({ operationId: () => method.operationName })
+                        ),
+                        buildOpenApiRequestBody(method),
+                        when(
+                          () => method.requestParameters,
+                          assign({
+                            parameters: () => buildRequestParameters(method),
+                          })
+                        ),
+                        when(
+                          () =>
+                            pipe(
+                              method,
+                              get("methodIntegration.requestParameters")
+                            ),
+                          assign({
+                            parameters: () =>
+                              buildIntegrationRequestParameters({
+                                integrationRequestParameters:
+                                  method.methodIntegration.requestParameters,
+                              }),
+                          })
+                        ),
                         assign({
-                          parameters: () => buildRequestParameters(method),
-                        })
-                      ),
-                      when(
-                        () =>
-                          get("methodIntegration.requestParameters")(method),
-                        assign({
-                          parameters: () =>
-                            buildIntegrationRequestParameters({
-                              integrationRequestParameters:
-                                method.methodIntegration.requestParameters,
-                            }),
-                        })
-                      ),
-                      assign({
-                        responses: () =>
-                          buildOpenApiMethodResponses({ method }),
-                      }),
-                      omitIfEmpty(["parameters", "responses"]),
-                      assignAuth({ method }),
-                      assignSecurity({ method, authorizers }),
-                      assignMethodIntegration({ method })
-                    )()
-                  )
-                )(),
-              {}
-            )
-          )()
-        )(acc),
+                          responses: () =>
+                            buildOpenApiMethodResponses({ method }),
+                        }),
+                        omitIfEmpty(["parameters", "responses"]),
+                        assignAuth({ method }),
+                        assignSecurity({ method, authorizers }),
+                        assignMethodIntegration({ method })
+                      )()
+                    )
+                  )(),
+                {}
+              )
+            )()
+          )
+        ),
       {}
     )
   )();
@@ -443,30 +448,33 @@ const buildModelSchema = ({ models, refPrefix }) =>
     () => models,
     reduce(
       (acc, model) =>
-        set(
-          model.name,
-          pipe(
-            () => model.schema,
-            JSON.parse,
-            (schema) =>
-              pipe(
-                () => schema,
-                updateObject((key, value) =>
-                  pipe(
-                    () => value,
-                    when(
-                      () => key === "$ref",
-                      pipe(
-                        callProp("split", "/"),
-                        last,
-                        prepend(`#/${refPrefix}/`)
+        pipe(
+          acc,
+          set(
+            model.name,
+            pipe(
+              () => model.schema,
+              JSON.parse,
+              (schema) =>
+                pipe(
+                  () => schema,
+                  updateObject((key, value) =>
+                    pipe(
+                      () => value,
+                      when(
+                        () => key === "$ref",
+                        pipe(
+                          callProp("split", "/"),
+                          last,
+                          prepend(`#/${refPrefix}/`)
+                        )
                       )
-                    )
-                  )()
-                )
-              )()
-          )()
-        )(acc),
+                    )()
+                  )
+                )()
+            )()
+          )
+        ),
       {}
     )
   )();
@@ -593,7 +601,7 @@ const fetchRestApiChilds =
                       throwIfNotAwsError("NotFoundException")
                     )()
                   ),
-                  filter(not(isEmpty)),
+                  filterOut(isEmpty),
                   callProp("sort", (a, b) =>
                     a.httpMethod.localeCompare(b.httpMethod)
                   )
@@ -816,7 +824,7 @@ export const RestApi = ({ compare }) => ({
         all({
           other: pipe(
             diffToPatch, //
-            filter(not(pipe(get("path"), isIn(["/schema"]))))
+            filterOut(pipe(get("path"), isIn(["/schema"])))
           ),
         }),
         ({ other }) => ({

@@ -11,6 +11,7 @@ import {
   omit,
   pick,
   pipe,
+  pluck,
   tap,
   tryCatch,
   when,
@@ -244,7 +245,7 @@ export const AppSyncGraphqlApi = ({ compare }) => ({
       dependencyIds: () =>
         pipe(
           get("additionalAuthenticationProviders"),
-          map(get("userPoolConfig.userPoolId"))
+          pluck("userPoolConfig.userPoolId")
         ),
     },
   },
@@ -329,7 +330,7 @@ export const AppSyncGraphqlApi = ({ compare }) => ({
         }),
         () => payload,
         omit(["schema", "schemaFile", "tags", "apiKeys"]),
-        defaultsDeep(pick(["apiId", "name"])(live))
+        defaultsDeep(pipe(live, pick(["apiId", "name"])))
       )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppSync.html#deleteGraphqlApi-property

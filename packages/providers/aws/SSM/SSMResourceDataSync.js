@@ -130,7 +130,6 @@ export const SSMResourceDataSync = () => ({
   }) =>
     pipe(
       () => otherProps, //
-      defaultsDeep({}),
       when(
         () => kmsKey,
         defaultsDeep({

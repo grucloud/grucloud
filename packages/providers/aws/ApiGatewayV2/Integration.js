@@ -302,7 +302,7 @@ export const ApiGatewayV2Integration = ({}) => ({
               pipe(
                 eq(
                   get("live.QueueUrl"),
-                  get("RequestParameters.QueueUrl")(live)
+                  pipe(live, get("RequestParameters.QueueUrl"))
                 )
               )
             )
@@ -324,7 +324,7 @@ export const ApiGatewayV2Integration = ({}) => ({
               pipe(
                 eq(
                   get("live.stateMachineArn"),
-                  get("RequestParameters.StateMachineArn")(live)
+                  pipe(live, get("RequestParameters.StateMachineArn"))
                 )
               )
             )

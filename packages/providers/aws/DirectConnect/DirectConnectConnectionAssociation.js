@@ -177,7 +177,9 @@ export const DirectConnectConnectionAssociation = ({ compare }) => ({
         get("lags"),
         first,
         get("connections"),
-        find(eq(get("connectionId"), get("live.connectionId")(connection))),
+        find(
+          eq(get("connectionId"), pipe(connection, get("live.connectionId")))
+        ),
         unless(isEmpty, decorate({ endpoint }))
       )(),
   configDefault: ({

@@ -8,7 +8,7 @@ const decorate = ({ endpoint, live }) =>
       assert(live);
       assert(live.Id);
     }),
-    defaultsDeep({ Id: live.Id, Type: get("Type", "custom")(live) })
+    defaultsDeep({ Id: live.Id, Type: pipe(live, get("Type", "custom")) })
   );
 
 const managedByOther = () => pipe(eq(get("Type"), "managed"));
@@ -86,6 +86,5 @@ export const CloudFrontCachePolicy = ({ compare }) => ({
     ignoreErrorCodes: ["InvalidIfMatchVersion"],
   },
   getByName: getByNameCore,
-  configDefault: ({ name, namespace, properties }) =>
-    pipe(() => properties, defaultsDeep({}))(),
+  configDefault: ({ name, namespace, properties }) => pipe(() => properties)(),
 });

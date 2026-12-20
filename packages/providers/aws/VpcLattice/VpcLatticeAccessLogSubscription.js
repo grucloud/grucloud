@@ -3,13 +3,13 @@ import {
   all,
   callProp,
   defaultsDeep,
-  filter,
+  filterOut,
   first,
   flatMap,
   get,
+  identity,
   isEmpty,
   map,
-  not,
   omit,
   pick,
   pipe,
@@ -208,7 +208,7 @@ export const VpcLatticeAccessLogSubscription = () => ({
           )
         ),
 
-        filter(not(isEmpty))
+        filterOut(isEmpty)
       )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/VPCLattice.html#createAccessLogSubscription-property
   create: {
@@ -279,7 +279,7 @@ export const VpcLatticeAccessLogSubscription = () => ({
           destinationArn: getField(firehoseDeliveryStream, "DeliveryStreamARN"),
         }),
         () => s3Bucket,
-        defaultsDeep({}),
+        identity,
         () => {
           assert(
             false,

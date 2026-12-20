@@ -286,7 +286,7 @@ export const AwsS3Object = ({ spec, config }) => {
       }),
       () => otherProps,
       defaultsDeep({
-        Bucket: get("config.Bucket")(bucket),
+        Bucket: pipe(bucket, get("config.Bucket")),
         Tagging: buildTagsS3Object({ config, namespace, Tags }),
       })
     )();

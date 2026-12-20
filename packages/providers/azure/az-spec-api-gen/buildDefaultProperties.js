@@ -3,13 +3,12 @@ import {
   all,
   callProp,
   eq,
-  filter,
+  filterOut,
   flatMap,
   flatten,
   get,
   isEmpty,
   map,
-  not,
   or,
   pipe,
   switchCase,
@@ -195,7 +194,7 @@ const buildDefaultProperties =
         )(),
       ]),
       values,
-      filter(not(isEmpty)),
+      filterOut(isEmpty),
       flatten,
       (results) => [...accumulator, ...results]
     )();

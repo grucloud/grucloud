@@ -2,12 +2,11 @@ import assert from "node:assert";
 import {
   defaultsDeep,
   eq,
-  filter,
+  filterOut,
   first,
   get,
   isEmpty,
   map,
-  not,
   or,
   pick,
   pipe,
@@ -100,7 +99,7 @@ export const EC2TransitGateway = ({ compare }) => ({
   getList: {
     method: "describeTransitGateways",
     getParam: "TransitGateways",
-    transformListPre: () => pipe(filter(not(isInstanceDown))),
+    transformListPre: () => pipe(filterOut(isInstanceDown)),
     decorate: ({ endpoint, getById }) =>
       pipe(
         tap((params) => {

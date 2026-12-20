@@ -1,4 +1,3 @@
-import assert from "node:assert";
 import {
   defaultsDeep,
   eq,
@@ -42,11 +41,14 @@ export const GcpDomain = ({ spec, config }) => {
   const { projectId, managedByDescription } = config;
 
   const configDefault = ({ name, properties }) =>
-    defaultsDeep({
-      name,
-      description: managedByDescription,
-      recordSet: [],
-    })(properties);
+    pipe(
+      properties,
+      defaultsDeep({
+        name,
+        description: managedByDescription,
+        recordSet: [],
+      })
+    );
 
   const findName = () => get("name");
   const findId = findName;

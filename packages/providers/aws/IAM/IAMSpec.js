@@ -4,7 +4,7 @@ import {
   callProp,
   defaultsDeep,
   eq,
-  filter,
+  filterOut,
   find,
   forEach,
   get,
@@ -12,7 +12,6 @@ import {
   isEmpty,
   isString,
   map,
-  not,
   pick,
   pipe,
   pluck,
@@ -172,18 +171,16 @@ export default pipe(
             assign({
               AttachedPolicies: pipe(
                 get("AttachedPolicies"),
-                filter(
-                  not(({ PolicyArn }) =>
-                    pipe(
-                      () => PolicyArn,
-                      findLiveById({
-                        type: "Policy",
-                        group: "IAM",
-                        lives,
-                        providerName: resource.providerName,
-                      })
-                    )()
-                  )
+                filterOut(({ PolicyArn }) =>
+                  pipe(
+                    () => PolicyArn,
+                    findLiveById({
+                      type: "Policy",
+                      group: "IAM",
+                      lives,
+                      providerName: resource.providerName,
+                    })
+                  )()
                 )
               ),
             })
@@ -231,7 +228,7 @@ export default pipe(
                   get("name")
                 )()
               ),
-              filter(not(isEmpty)),
+              filterOut(isEmpty),
               (dependencyVarNames) => ({ list: true, dependencyVarNames })
             )(),
         },
@@ -243,7 +240,7 @@ export default pipe(
             pipe(
               get("AssumeRolePolicyDocument.Statement"),
               pluck("Principal.Federated"),
-              filter(not(isEmpty)),
+              filterOut(isEmpty),
               unless(isEmpty, (oidps) =>
                 pipe(
                   lives.getByType({

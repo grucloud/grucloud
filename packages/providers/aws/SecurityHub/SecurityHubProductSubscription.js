@@ -3,7 +3,6 @@ import {
   all,
   assign,
   callProp,
-  defaultsDeep,
   eq,
   find,
   get,
@@ -124,5 +123,5 @@ export const SecurityHubProductSubscription = () => ({
     properties: { ...otherProps },
     dependencies: {},
     config,
-  }) => pipe(() => otherProps, defaultsDeep({}))(),
+  }) => pipe(() => otherProps)(),
 });

@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { defaultsDeep, eq, find, get, map, pipe, tap } from "riocuru";
+import { defaultsDeep, eq, find, get, map, pipe } from "riocuru";
 
 import GoogleClient from "../../GoogleClient.js";
 import { GCP_COMPUTE_BASE_URL } from "./GcpComputeCommon.js";
@@ -12,10 +12,13 @@ export const GcpAddress = ({ spec, config }) => {
   const { projectId, region, managedByDescription, providerName } = config;
 
   const configDefault = ({ name, properties }) =>
-    defaultsDeep({
-      name,
-      description: managedByDescription,
-    })(properties);
+    pipe(
+      properties,
+      defaultsDeep({
+        name,
+        description: managedByDescription,
+      })
+    );
 
   const isInstanceUp = get("address");
 

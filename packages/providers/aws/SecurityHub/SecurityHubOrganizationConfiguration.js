@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { defaultsDeep, get, isDeepEqual, keys, pick, pipe, tap } from "riocuru";
+import { get, isDeepEqual, keys, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { ignoreErrorCodes } from "./SecurityHubCommon.js";
@@ -74,5 +74,5 @@ export const SecurityHubOrganizationConfiguration = () => ({
   },
   getByName: getByNameCore,
   configDefault: ({ properties: { ...otherProps }, dependencies: {} }) =>
-    pipe(() => otherProps, defaultsDeep({}))(),
+    pipe(() => otherProps)(),
 });

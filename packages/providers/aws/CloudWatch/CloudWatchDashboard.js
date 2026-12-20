@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { assign, defaultsDeep, get, omit, pick, pipe, tap } from "riocuru";
+import { assign, get, omit, pick, pipe, tap } from "riocuru";
 
 const decorate = ({ endpoint }) =>
   pipe(assign({ DashboardBody: pipe(get("DashboardBody"), JSON.parse) }));
@@ -57,5 +57,5 @@ export const CloudWatchDashboard = ({}) => ({
   getByName: ({ getList, endpoint, getById }) =>
     pipe(({ name }) => ({ DashboardName: name }), getById({})),
   configDefault: ({ name, namespace, properties: { ...otherProps }, config }) =>
-    pipe(() => otherProps, defaultsDeep({}))(),
+    pipe(() => otherProps)(),
 });

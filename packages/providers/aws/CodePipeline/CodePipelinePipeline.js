@@ -9,6 +9,7 @@ import {
   map,
   pick,
   pipe,
+  pluck,
   tap,
   when,
 } from "riocuru";
@@ -75,7 +76,7 @@ export const CodePipelinePipeline = ({}) => ({
                 filter(
                   eq(get("actionTypeId.provider"), "CodeStarSourceConnection")
                 ),
-                map(get("configuration.ConnectionArn"))
+                pluck("configuration.ConnectionArn")
               )
             )
           )

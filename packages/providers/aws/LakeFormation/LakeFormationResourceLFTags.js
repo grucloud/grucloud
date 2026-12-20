@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { all, defaultsDeep, get, map, pick, pipe, tap } from "riocuru";
+import { all, get, map, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 
@@ -154,5 +154,5 @@ export const LakeFormationResourceLFTags = () => ({
     properties: { ...otherProps },
     dependencies: {},
     config,
-  }) => pipe(() => otherProps, defaultsDeep({}))(),
+  }) => pipe(() => otherProps)(),
 });

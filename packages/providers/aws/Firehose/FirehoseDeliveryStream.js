@@ -5,13 +5,13 @@ import {
   defaultsDeep,
   eq,
   filter,
+  filterOut,
   first,
   flatten,
   get,
   identity,
   isEmpty,
   map,
-  not,
   omit,
   pick,
   pipe,
@@ -295,7 +295,7 @@ export const FirehoseDeliveryStream = ({}) => ({
         pipe(
           get("ExtendedS3DestinationDescription"),
           pluck("CloudWatchLoggingOptions"),
-          filter(not(isEmpty)),
+          filterOut(isEmpty),
           map(
             pipe(
               tap(({ LogGroupName, LogStreamName }) => {
@@ -331,8 +331,8 @@ export const FirehoseDeliveryStream = ({}) => ({
               "HttpEndpointDestinationConfiguration.RoleARN",
               "S3DestinationDescription.RoleARN",
             ],
-            map((path) => get(path)(live)),
-            filter(not(isEmpty))
+            map((path) => pipe(live, get(path))),
+            filterOut(isEmpty)
           )(),
     },
     // TODO Redshift

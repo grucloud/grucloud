@@ -3,13 +3,12 @@ import {
   all,
   defaultsDeep,
   eq,
-  filter,
+  filterOut,
   find,
   first,
   flatMap,
   get,
   map,
-  not,
   pick,
   pipe,
   tap,
@@ -132,7 +131,7 @@ export const EC2VpnGatewayAttachment = ({ compare }) => ({
             pipe(() => VpcAttachments, map(defaultsDeep({ VpnGatewayId })))()
           )
         ),
-        filter(not(eq(get("State"), "detached")))
+        filterOut(eq(get("State"), "detached"))
       )(),
   getByName:
     ({ getById, endpoint }) =>

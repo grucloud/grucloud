@@ -23,7 +23,7 @@ const classiferNames = [
 const getName = (live) =>
   pipe(
     () => classiferNames,
-    map((path) => get(`${path}.Name`)(live)),
+    map((path) => pipe(live, get(`${path}.Name`))),
     find(not(isEmpty))
   )();
 
@@ -119,5 +119,5 @@ export const GlueClassifier = () => ({
     properties: { ...otherProps },
     dependencies: {},
     config,
-  }) => pipe(() => otherProps, defaultsDeep({}))(),
+  }) => pipe(() => otherProps)(),
 });

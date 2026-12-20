@@ -122,7 +122,7 @@ export const LexModelsV2BotAlias = () => ({
               assert(botAliasId);
               assert(parent.botId);
             }),
-            defaultsDeep(pick(["botId"])(parent)),
+            defaultsDeep(pipe(parent, pick(["botId"]))),
             getById({})
           ),
       })

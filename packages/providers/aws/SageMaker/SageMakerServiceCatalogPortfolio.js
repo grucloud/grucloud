@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { defaultsDeep, eq, get, pipe, switchCase, tap } from "riocuru";
+import { eq, get, pipe, switchCase, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 
@@ -72,5 +72,5 @@ export const SageMakerServiceCatalogPortfolio = () => ({
     properties: { ...otherProps },
     dependencies: {},
     config,
-  }) => pipe(() => otherProps, defaultsDeep({}))(),
+  }) => pipe(() => otherProps)(),
 });

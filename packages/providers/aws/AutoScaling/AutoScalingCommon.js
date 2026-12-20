@@ -2,10 +2,9 @@ import assert from "node:assert";
 import {
   defaultsDeep,
   eq,
-  filter,
+  filterOut,
   get,
   map,
-  not,
   pick,
   pipe,
   tap,
@@ -16,7 +15,7 @@ import { compareAws } from "../AwsCommon.js";
 export const compare = compareAws({
   getLiveTags: pipe(
     get("Tags", []),
-    filter(not(eq(get("Key"), "AmazonECSManaged"))),
+    filterOut(eq(get("Key"), "AmazonECSManaged")),
     map(pick(["Key", "Value"]))
   ),
 });

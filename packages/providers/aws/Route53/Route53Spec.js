@@ -6,6 +6,7 @@ import {
   defaultsDeep,
   eq,
   filter,
+  filterOut,
   find,
   first,
   get,
@@ -183,7 +184,7 @@ export default pipe(
                   group: "Route53",
                   providerName: config.providerNames,
                 }),
-                filter(not(eq(get("live.Name"), live.Name))),
+                filterOut(eq(get("live.Name"), live.Name)),
                 filter(
                   pipe(
                     get("live.RecordSet"),

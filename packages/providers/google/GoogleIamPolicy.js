@@ -1,5 +1,3 @@
-import assert from "node:assert";
-
 import {
   filter,
   find,
@@ -34,9 +32,14 @@ const rolesDefault = [
 
 const bindingsAdd = ({ currentBindings, rolesToAdd, member }) =>
   pipe(
-    () => map((role) => `roles/${role}`)(rolesToAdd),
+    () =>
+      pipe(
+        rolesToAdd,
+        map((role) => `roles/${role}`)
+      ),
     (rolesToAddPrefixed) =>
       pipe(
+        currentBindings,
         tap(() => {
           console.log(
             `Bind ${rolesToAdd.length} roles: ${rolesToAdd.join(
@@ -57,20 +60,24 @@ const bindingsAdd = ({ currentBindings, rolesToAdd, member }) =>
         (bindings) =>
           pipe(
             () =>
-              filter(
-                (role) => !find((binding) => binding.role === role)(bindings)
-              )(rolesToAddPrefixed),
+              pipe(
+                rolesToAddPrefixed,
+                filter(
+                  (role) => !find((binding) => binding.role === role)(bindings)
+                )
+              ),
             map((role) => ({ role, members: [member] })),
             (newBindings) => [...bindings, ...newBindings]
           )(),
         tap((xx) => {
           logger.debug("bindingsAdd");
         })
-      )(currentBindings)
+      )
   )();
 
 const bindingsRemove = ({ currentBindings, memberToRemove }) =>
   pipe(
+    currentBindings,
     tap(() => {
       console.log(`Remove Bindings for member: ${memberToRemove}`);
     }),
@@ -78,16 +85,17 @@ const bindingsRemove = ({ currentBindings, memberToRemove }) =>
       return {
         role,
         members: pipe(
+          members,
           filter((member) => member != memberToRemove),
           filter((member) => !member.startsWith("deleted:"))
-        )(members),
+        ),
       };
     }),
     filter((binding) => !isEmpty(binding.members)),
     tap((xx) => {
       logger.debug("bindingsRemove");
     })
-  )(currentBindings);
+  );
 
 const createAxiosIam = ({ projectId, accessToken }) =>
   AxiosMaker({

@@ -1,15 +1,5 @@
 import assert from "node:assert";
-import {
-  assign,
-  callProp,
-  defaultsDeep,
-  get,
-  last,
-  map,
-  pick,
-  pipe,
-  tap,
-} from "riocuru";
+import { assign, callProp, get, last, map, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
@@ -146,12 +136,5 @@ export const ServiceQuotasServiceQuota = ({ compare }) => ({
     properties: { Tags, ...otherProps },
     dependencies: {},
     config,
-  }) =>
-    pipe(
-      () => otherProps,
-      defaultsDeep({
-        //TODO
-        // Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      })
-    )(),
+  }) => pipe(() => otherProps)(),
 });

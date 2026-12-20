@@ -55,7 +55,7 @@ const decorate = ({ endpoint, config }) =>
       ParameterGroupName: ParameterGroup.ParameterGroupName,
       SubnetGroupName: SubnetGroup,
       NotificationTopicArn: NotificationConfiguration.TopicArn,
-      SecurityGroupIds: pluck("SecurityGroupIdentifier")(SecurityGroups),
+      SecurityGroupIds: pipe(SecurityGroups, pluck("SecurityGroupIdentifier")),
       SSESpecification: {
         Enabled: SSEDescriptionToSpecification(SSEDescription),
       },

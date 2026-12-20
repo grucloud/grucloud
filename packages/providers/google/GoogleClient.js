@@ -6,6 +6,7 @@ import {
   defaultsDeep,
   eq,
   filter,
+  filterOut,
   find,
   first,
   get,
@@ -291,7 +292,7 @@ const findDependenciesFromCreate = ({ spec, live, lives, config }) =>
             get("id")
           )()
         ),
-        filter(not(isEmpty)),
+        filterOut(isEmpty),
         (ids) => ({
           group,
           type,
@@ -311,7 +312,7 @@ const findDependenciesDefault =
         //...findDependenciesFromList({ live, lives }),
         ...findDependenciesFromCreate({ spec, live, lives, config }),
       ],
-      filter(not(isEmpty))
+      filterOut(isEmpty)
     )();
 
 const findIdDefault = () =>
@@ -331,7 +332,7 @@ const configDefaultDependenciesId = ({ dependencies, spec }) =>
     () => spec,
     get("dependencies"),
     filter(get("pathId")),
-    filter(not(isEmpty)),
+    filterOut(isEmpty),
     map.entries(([varName, { list, pathId }]) => [
       varName,
       pipe(

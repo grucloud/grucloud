@@ -6,6 +6,7 @@ import {
   get,
   map,
   pipe,
+  pluck,
   tap,
   when,
 } from "riocuru";
@@ -80,7 +81,7 @@ export const ImagebuilderDistributionConfiguration = () => ({
       group: "IAM",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe(get("distributions"), map(get("s3ExportConfiguration.roleName"))),
+        pipe(get("distributions"), pluck("s3ExportConfiguration.roleName")),
     },
     kmsKeys: {
       type: "Key",
@@ -90,7 +91,7 @@ export const ImagebuilderDistributionConfiguration = () => ({
       dependencyIds: ({ lives, config }) =>
         pipe(
           get("distributions"),
-          map(get("amiDistributionConfiguration.kmsKeyId"))
+          pluck("amiDistributionConfiguration.kmsKeyId")
         ),
     },
     // TODO licenseConfigurationArns
@@ -109,7 +110,7 @@ export const ImagebuilderDistributionConfiguration = () => ({
       group: "S3",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe(get("distributions"), map(get("s3ExportConfiguration.s3Bucket"))),
+        pipe(get("distributions"), pluck("s3ExportConfiguration.s3Bucket")),
     },
   },
   ignoreErrorCodes: ["ResourceNotFoundException"],

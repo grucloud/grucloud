@@ -1,15 +1,5 @@
 import assert from "node:assert";
-import {
-  assign,
-  callProp,
-  defaultsDeep,
-  get,
-  map,
-  not,
-  pick,
-  pipe,
-  tap,
-} from "riocuru";
+import { assign, callProp, get, map, not, pick, pipe, tap } from "riocuru";
 import { omitIfEmpty } from "@grucloud/core/Common.js";
 
 const pickId = pipe(
@@ -104,5 +94,5 @@ export const DAXParameterGroup = ({ compare }) => ({
     properties: { Tags, ...otherProps },
     dependencies: {},
     config,
-  }) => pipe(() => otherProps, defaultsDeep({}))(),
+  }) => pipe(() => otherProps)(),
 });

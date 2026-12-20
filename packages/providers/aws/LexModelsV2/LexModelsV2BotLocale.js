@@ -123,7 +123,7 @@ export const LexModelsV2BotLocale = () => ({
             tap(({}) => {
               assert(parent.botId);
             }),
-            defaultsDeep(pick(["botId"])(parent)),
+            defaultsDeep(pipe(parent, pick(["botId"]))),
             defaultsDeep({ botVersion: "DRAFT" }),
             getById({})
           ),

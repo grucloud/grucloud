@@ -4,7 +4,7 @@ import {
   and,
   callProp,
   eq,
-  filter,
+  filterOut,
   flatten,
   get,
   includes,
@@ -134,7 +134,7 @@ const buildDependencies =
         )(),
       ]),
       values,
-      filter(not(isEmpty)),
+      filterOut(isEmpty),
       flatten,
       (results) => [...accumulator, ...results]
     )();

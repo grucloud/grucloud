@@ -2,13 +2,12 @@ import assert from "node:assert";
 import {
   defaultsDeep,
   eq,
-  filter,
+  filterOut,
   find,
   first,
   flatMap,
   get,
   map,
-  not,
   pick,
   pipe,
   tap,
@@ -96,7 +95,7 @@ export const EC2VpnConnectionRoute = ({ compare }) => ({
             pipe(() => Routes, map(defaultsDeep({ VpnConnectionId })))()
           )
         ),
-        filter(not(eq(get("State"), "deleted")))
+        filterOut(eq(get("State"), "deleted"))
       )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#createVpnConnectionRoute-property
   create: {

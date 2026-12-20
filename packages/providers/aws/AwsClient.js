@@ -4,6 +4,7 @@ import {
   assign,
   defaultsDeep,
   filter,
+  filterOut,
   first,
   flatMap,
   flatten,
@@ -289,7 +290,7 @@ const AwsClient =
                 assert(Array.isArray(items));
                 //logger.info(`getList ${groupType} #items ${size(items)}`);
               }),
-              filter(not(isEmpty)),
+              filterOut(isEmpty),
               tap((items) => {
                 assert(Array.isArray(items));
                 //logger.info(`getList ${groupType} final #items ${size(items)}`);
@@ -398,7 +399,7 @@ const AwsClient =
               transformListPost({ lives, endpoint })
             )()
           ),
-          filter(not(isEmpty)),
+          filterOut(isEmpty),
           unless(() => noSortKey, map(myDeepSortKey)),
           map(myDeepReject),
           tap((items) => {
@@ -543,7 +544,7 @@ const AwsClient =
           pipe(
             () => diff,
             get("liveDiff.updated", {}),
-            defaultsDeep(get("liveDiff.added", {})(diff)),
+            defaultsDeep(pipe(diff, get("liveDiff.added", {}))),
             defaultsDeep(pickId(live)),
             tap((result) => {
               //logger.debug(`update filterParams: ${JSON.stringify(result)}`);

@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { defaultsDeep, eq, find, get, map, pipe, tap } from "riocuru";
+import { defaultsDeep, eq, find, get, map, pipe } from "riocuru";
 
 import GoogleClient from "../../GoogleClient.js";
 import { GCP_COMPUTE_BASE_URL } from "./GcpComputeCommon.js";
@@ -14,11 +14,14 @@ export const GcpUrlMap = ({ spec, config }) => {
 
   const configDefault = ({ name, properties, dependencies }) => {
     const { service } = dependencies;
-    return defaultsDeep({
-      name,
-      description: managedByDescription,
-      defaultService: getField(service, "selfLink"),
-    })(properties);
+    return pipe(
+      properties,
+      defaultsDeep({
+        name,
+        description: managedByDescription,
+        defaultService: getField(service, "selfLink"),
+      })
+    );
   };
 
   const findDependencies = ({ live, lives }) => [

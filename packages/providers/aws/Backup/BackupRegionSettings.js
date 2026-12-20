@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { defaultsDeep, pipe, tap } from "riocuru";
+import { pipe, tap } from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 
 const pickId = pipe(
@@ -57,5 +57,5 @@ export const BackupRegionSettings = ({}) => ({
     properties: { ...otherProps },
     dependencies: {},
     config,
-  }) => pipe(() => otherProps, defaultsDeep({}))(),
+  }) => pipe(() => otherProps)(),
 });

@@ -7,6 +7,7 @@ import {
   defaultsDeep,
   eq,
   filter,
+  filterOut,
   find,
   findIndex,
   first,
@@ -251,7 +252,7 @@ export const AzClient = ({
     dependencies = {},
     cannotBeDeleted,
     managedByOther,
-  } = defaultsDeep(specDefault)(spec);
+  } = pipe(spec, defaultsDeep(specDefault));
 
   assert(methods);
   assert(dependencies);
@@ -342,7 +343,7 @@ export const AzClient = ({
         findDependenciesUserAssignedIdentity({ live, lives }),
         ...findDependenciesFromCreate({ live, lives }),
       ],
-      filter(not(isEmpty))
+      filterOut(isEmpty)
     )();
 
   const pathGet = pipe(({ id }) => `${id}${queryParameters({ apiVersion })}`);

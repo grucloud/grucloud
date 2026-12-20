@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { defaultsDeep, eq, get, map, pipe, tap } from "riocuru";
+import { defaultsDeep, eq, get, map, pipe } from "riocuru";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import GoogleClient from "../../GoogleClient.js";
 import {
@@ -26,11 +26,14 @@ export const GcpFirewall = ({ spec, config }) => {
     logger.debug(`configDefault ${tos({ properties, dependencies })}`);
     const { network } = dependencies;
 
-    const config = defaultsDeep({
-      name,
-      description: managedByDescription,
-      ...(network && { network: getField(network, "selfLink") }),
-    })(properties);
+    const config = pipe(
+      properties,
+      defaultsDeep({
+        name,
+        description: managedByDescription,
+        ...(network && { network: getField(network, "selfLink") }),
+      })
+    );
     logger.debug(`configDefault ${tos({ config })}`);
 
     return config;

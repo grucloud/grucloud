@@ -177,51 +177,54 @@ export const GoogleVmInstance = ({ spec, config: configProvider }) => {
       get("resource.name")
     );
 
-    const config = defaultsDeep({
-      kind: "compute#instance",
-      name,
-      zone: `${GCP_COMPUTE_BASE_URL}/projects/${projectId}/zones/${zone}`,
-      machineType: `${GCP_COMPUTE_BASE_URL}/projects/${projectId}/zones/${zone}/machineTypes/${machineType}`,
-      labels: buildLabel(configProvider),
-      metadata: defaultsDeep({
-        kind: "compute#metadata",
-      })(metadata || {}),
-      serviceAccounts: buildServiceAccount({ serviceAccount }),
-      disks: [
-        {
-          kind: "compute#attachedDisk",
-          type: "PERSISTENT",
-          boot: true,
-          mode: "READ_WRITE",
-          autoDelete: true,
-          deviceName: toTagName(name, managedByTag),
-          initializeParams: {
-            sourceImage,
-            diskType: `projects/${projectId}/zones/${zone}/diskTypes/${diskType}`,
-            diskSizeGb,
-          },
-          diskEncryptionKey: {},
-        },
-      ],
-      networkInterfaces: [
-        {
-          kind: "compute#networkInterface",
-          subnetwork: `projects/${projectId}/regions/${region}/subnetworks/${buildSubNetwork(
-            subNetwork
-          )}`,
-          accessConfigs: [
-            {
-              ...(ip && { natIP: getField(ip, "address") }),
-              kind: "compute#accessConfig",
-              name: "External NAT",
-              type: "ONE_TO_ONE_NAT",
-              networkTier: "PREMIUM",
+    const config = pipe(
+      otherProperties,
+      defaultsDeep({
+        kind: "compute#instance",
+        name,
+        zone: `${GCP_COMPUTE_BASE_URL}/projects/${projectId}/zones/${zone}`,
+        machineType: `${GCP_COMPUTE_BASE_URL}/projects/${projectId}/zones/${zone}/machineTypes/${machineType}`,
+        labels: buildLabel(configProvider),
+        metadata: defaultsDeep({
+          kind: "compute#metadata",
+        })(metadata || {}),
+        serviceAccounts: buildServiceAccount({ serviceAccount }),
+        disks: [
+          {
+            kind: "compute#attachedDisk",
+            type: "PERSISTENT",
+            boot: true,
+            mode: "READ_WRITE",
+            autoDelete: true,
+            deviceName: toTagName(name, managedByTag),
+            initializeParams: {
+              sourceImage,
+              diskType: `projects/${projectId}/zones/${zone}/diskTypes/${diskType}`,
+              diskSizeGb,
             },
-          ],
-          aliasIpRanges: [],
-        },
-      ],
-    })(otherProperties);
+            diskEncryptionKey: {},
+          },
+        ],
+        networkInterfaces: [
+          {
+            kind: "compute#networkInterface",
+            subnetwork: `projects/${projectId}/regions/${region}/subnetworks/${buildSubNetwork(
+              subNetwork
+            )}`,
+            accessConfigs: [
+              {
+                ...(ip && { natIP: getField(ip, "address") }),
+                kind: "compute#accessConfig",
+                name: "External NAT",
+                type: "ONE_TO_ONE_NAT",
+                networkTier: "PREMIUM",
+              },
+            ],
+            aliasIpRanges: [],
+          },
+        ],
+      })
+    );
     logger.debug(`configDefault ${name} result: ${tos(config)}`);
     return config;
   };

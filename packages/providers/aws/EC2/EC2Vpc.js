@@ -6,6 +6,7 @@ import {
   defaultsDeep,
   eq,
   filter,
+  filterOut,
   find,
   first,
   get,
@@ -96,7 +97,7 @@ const destroySubnets =
       endpoint().describeSubnets,
       get("Subnets"),
       // Loop through the subnets
-      filter(not(get("DefaultForAz"))),
+      filterOut(get("DefaultForAz")),
       map(
         tryCatch(
           pipe(
@@ -138,7 +139,7 @@ const destroySecurityGroup =
       endpoint().describeSecurityGroups,
       get("SecurityGroups"),
       // remove the default security groups
-      filter(not(eq(get("GroupName"), "default"))),
+      filterOut(eq(get("GroupName"), "default")),
       tap((securityGroups) => {
         logger.info(
           `vpc destroySecurityGroup: VpcId: ${VpcId} #securityGroups ${size(

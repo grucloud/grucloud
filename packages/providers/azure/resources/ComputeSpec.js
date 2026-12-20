@@ -5,7 +5,7 @@ import {
   callProp,
   defaultsDeep,
   eq,
-  filter,
+  filterOut,
   find,
   first,
   flatten,
@@ -13,7 +13,6 @@ import {
   includes,
   isEmpty,
   map,
-  not,
   omit,
   pick,
   pipe,
@@ -640,7 +639,7 @@ export const fnSpecs = ({ config }) =>
               pluck("loadBalancerBackendAddressPools"),
               flatten,
               pluck("id"),
-              filter(not(isEmpty)),
+              filterOut(isEmpty),
               map(
                 pipe(
                   callProp("split", "/"),
@@ -665,7 +664,7 @@ export const fnSpecs = ({ config }) =>
               pluck("applicationGatewayBackendAddressPools"),
               flatten,
               pluck("id"),
-              filter(not(isEmpty)),
+              filterOut(isEmpty),
               map(
                 pipe(
                   callProp("split", "/"),

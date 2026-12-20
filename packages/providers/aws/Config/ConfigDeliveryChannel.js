@@ -93,7 +93,7 @@ export const ConfigDeliveryChannel = ({}) => ({
         assert(s3Bucket);
       }),
       () => otherProps,
-      defaultsDeep({ s3BucketName: get("config.Name")(s3Bucket) }),
+      defaultsDeep({ s3BucketName: pipe(s3Bucket, get("config.Name")) }),
       when(
         () => snsTopic,
         defaultsDeep({

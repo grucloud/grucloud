@@ -73,7 +73,11 @@ describe.skip("GcpIamPolicy", function () {
       () => iamPolicy.getLive(),
       tap((live) => {
         assert(
-          find((binding) => isDeepEqual(binding)(bindingEditor))(live.bindings)
+          pipe(
+            live,
+            get("bindings"),
+            find((binding) => isDeepEqual(binding)(bindingEditor))
+          )
         );
       }),
       () => testPlanDestroy({ provider, types })

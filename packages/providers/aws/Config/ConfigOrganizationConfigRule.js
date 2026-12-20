@@ -110,7 +110,6 @@ export const ConfigOrganizationConfigRule = () => ({
   }) =>
     pipe(
       () => otherProps,
-      defaultsDeep({}),
       when(
         () => accountsExcluded,
         defaultsDeep({

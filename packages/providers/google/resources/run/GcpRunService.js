@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { defaultsDeep, eq, get, map, pipe, tap } from "riocuru";
+import { eq, get, map, pipe } from "riocuru";
 
 import GoogleClient from "../../GoogleClient.js";
 
@@ -14,7 +14,7 @@ export const GcpRunService = ({ spec, config }) => {
   const findId = findName;
   const findTargetId = () => get("metadata.name");
 
-  const configDefault = ({ name, properties }) => defaultsDeep({})(properties);
+  const configDefault = get("properties", {});
 
   const isInstanceUp = get("status.url");
 

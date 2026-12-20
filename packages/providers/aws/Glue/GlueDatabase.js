@@ -139,12 +139,5 @@ export const GlueDatabase = () => ({
     properties: { Tags, ...otherProps },
     dependencies: {},
     config,
-  }) =>
-    pipe(
-      () => otherProps,
-      defaultsDeep({
-        // error http 500 when Tags are set
-        //Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
-      })
-    )(),
+  }) => pipe(() => otherProps)(),
 });

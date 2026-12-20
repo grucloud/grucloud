@@ -3,12 +3,11 @@ import {
   all,
   assign,
   defaultsDeep,
-  filter,
+  filterOut,
   flatMap,
   get,
   isEmpty,
   map,
-  not,
   pick,
   pipe,
   switchCase,
@@ -159,7 +158,7 @@ export const VpcLatticeAuthPolicy = () => ({
           )
         ),
 
-        filter(not(isEmpty))
+        filterOut(isEmpty)
       )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/VPCLattice.html#putAuthPolicy-property
   create: {

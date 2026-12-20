@@ -1,11 +1,10 @@
 import assert from "node:assert";
 import {
   defaultsDeep,
-  filter,
+  filterOut,
   get,
   isEmpty,
   map,
-  not,
   pick,
   pipe,
   switchCase,
@@ -92,7 +91,7 @@ export const LightsailStaticIpAttachment = ({ compare }) => ({
             decorate({})
           )
         ),
-        filter(not(isEmpty))
+        filterOut(isEmpty)
       )(),
   configDefault: ({
     name,

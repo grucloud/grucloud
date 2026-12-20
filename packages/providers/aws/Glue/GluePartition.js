@@ -136,8 +136,8 @@ export const GluePartition = () => ({
       }),
       () => otherProps,
       defaultsDeep({
-        DatabaseName: get("config.Name")(database),
-        TableName: get("config.Name")(table),
+        DatabaseName: pipe(database, get("config.Name")),
+        TableName: pipe(table, get("config.Name")),
       })
     )(),
 });

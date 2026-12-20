@@ -1,20 +1,17 @@
-import assert from "node:assert";
 import {
   append,
   callProp,
-  filter,
+  filterOut,
   flatten,
   gte,
   isEmpty,
   isObject,
   keys,
   map,
-  not,
   or,
   pipe,
   size,
   switchCase,
-  tap,
   unless,
   values,
 } from "riocuru";
@@ -63,7 +60,7 @@ const getResourcesDeep =
         )(),
       ]),
       values,
-      filter(not(isEmpty)),
+      filterOut(isEmpty),
       flatten,
       (results) => [...accumulator, ...results]
     )();

@@ -1,13 +1,11 @@
 import assert from "node:assert";
 import {
-  defaultsDeep,
   eq,
-  filter,
+  filterOut,
   get,
   isEmpty,
   keys,
   map,
-  not,
   pick,
   pipe,
   tap,
@@ -90,7 +88,7 @@ export const SSMServiceSetting = () => ({
           // ),
         )()
       ),
-      filter(not(isEmpty))
+      filterOut(isEmpty)
     ),
   create: {
     method: "updateServiceSetting",
@@ -116,5 +114,5 @@ export const SSMServiceSetting = () => ({
     properties: { ...otherProps },
     dependencies: {},
     config,
-  }) => pipe(() => otherProps, defaultsDeep({}))(),
+  }) => pipe(() => otherProps)(),
 });

@@ -122,7 +122,6 @@ export const RDSExportTask = () => ({
   }) =>
     pipe(
       () => otherProps,
-      defaultsDeep({}),
       when(() => kmsKey, defaultsDeep({ KmsKeyId: getField(kmsKey, "Arn") })),
       when(
         () => iamRole,

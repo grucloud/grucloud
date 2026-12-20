@@ -4,7 +4,6 @@ import {
   and,
   assign,
   callProp,
-  defaultsDeep,
   eq,
   filter,
   first,
@@ -130,12 +129,5 @@ export const CodeCatalystSpace = () => ({
     properties: { Tags, ...otherProps },
     dependencies: {},
     config,
-  }) =>
-    pipe(
-      () => otherProps,
-      defaultsDeep({
-        // TODO
-        // Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      })
-    )(),
+  }) => pipe(() => otherProps)(),
 });

@@ -88,5 +88,5 @@ export const Route53TrafficPolicy = () => ({
   },
   getByName: getByNameCore,
   configDefault: ({ properties: { Tags, ...otherProps }, dependencies: {} }) =>
-    pipe(() => otherProps, defaultsDeep({}))(),
+    pipe(() => otherProps)(),
 });

@@ -314,8 +314,8 @@ export const SSOAdminAccountAssignment = ({ compare }) => ({
         get("AccountAssignments"),
         find(
           or(
-            eq(get("PrincipalId"), get("live.UserId")(user)),
-            eq(get("PrincipalId"), get("live.GroupId")(group))
+            eq(get("PrincipalId"), pipe(user, get("live.UserId"))),
+            eq(get("PrincipalId"), pipe(group, get("live.GroupId")))
           )
         )
       )(),

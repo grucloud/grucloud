@@ -123,14 +123,15 @@ export default ({
     ({ type }) =>
     (data) =>
       pipe(
+        data,
         get("items"),
         map(omit(["metadata.managedFields"])),
 
-        (items) => assign({ type: () => type, items: () => items })(data),
+        (items) => pipe(data, assign({ type: () => type, items: () => items })),
         tap((result) => {
           //logger.debug(`filterList result ${tos(result)}`);
         })
-      )(data);
+      );
 
   const getList = tryCatch(
     pipe(
@@ -208,8 +209,8 @@ export default ({
       (props) =>
         getByKey({
           resolvePath: pathGet,
-          name: get("metadata.name", name)(props),
-          namespace: get("metadata.namespace")(props),
+          name: pipe(props, get("metadata.name", name)),
+          namespace: pipe(props, get("metadata.namespace")),
         })
     )();
 
@@ -304,7 +305,7 @@ export default ({
             }),
             (path) => urljoin(getServerUrl(kubeConfig()), path)
           ),
-          data: pipe(() => payload, defaultsDeep(omit(["status"])(live))),
+          data: pipe(() => payload, defaultsDeep(pipe(live, omit(["status"])))),
         }),
         ({ fullPath, data }) =>
           retryCallOnError({

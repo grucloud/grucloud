@@ -94,20 +94,21 @@ const decorate = ({ endpoint, config, live }) =>
             () => ({
               Action: "lambda:InvokeFunction",
               FunctionName: live.FunctionName,
-              Principal: get("Service", "*")(Principal),
+              Principal: pipe(Principal, get("Service", "*")),
               StatementId: Sid,
             }),
             when(
-              () => get(["ArnLike", "AWS:SourceArn"])(Condition),
+              () => pipe(Condition, get(["ArnLike", "AWS:SourceArn"])),
               defaultsDeep({
-                SourceArn: get(["ArnLike", "AWS:SourceArn"])(Condition),
+                SourceArn: pipe(Condition, get(["ArnLike", "AWS:SourceArn"])),
               })
             ),
             when(
-              () => get(["StringEquals", "AWS:SourceAccount"])(Condition),
+              () => pipe(Condition, get(["StringEquals", "AWS:SourceAccount"])),
               defaultsDeep({
-                SourceAccount: get(["StringEquals", "AWS:SourceAccount"])(
-                  Condition
+                SourceAccount: pipe(
+                  Condition,
+                  get(["StringEquals", "AWS:SourceAccount"])
                 ),
               })
             ),

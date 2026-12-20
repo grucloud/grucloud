@@ -34,11 +34,14 @@ export const GcpBucket = ({ spec, config: configProvider }) => {
   const pathCreate = () => `/b?project=${projectId}`;
 
   const configDefault = ({ name, properties }) =>
-    defaultsDeep({
-      name,
-      location: region,
-      labels: buildLabel(configProvider),
-    })(properties);
+    pipe(
+      properties,
+      defaultsDeep({
+        name,
+        location: region,
+        labels: buildLabel(configProvider),
+      })
+    );
 
   const client = GoogleClient({
     spec,

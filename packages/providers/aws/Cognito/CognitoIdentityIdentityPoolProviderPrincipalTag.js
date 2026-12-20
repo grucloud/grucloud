@@ -2,13 +2,12 @@ import assert from "node:assert";
 import {
   defaultsDeep,
   eq,
-  filter,
+  filterOut,
   find,
   flatMap,
   get,
   isEmpty,
   map,
-  not,
   pick,
   pipe,
   tap,
@@ -140,7 +139,7 @@ export const CognitoIdentityIdentityPoolProviderPrincipalTag = ({
             )()
           )
         ),
-        filter(not(isEmpty))
+        filterOut(isEmpty)
       )(),
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CognitoIdentity.html#createIdentityPoolProviderPrincipalTag-property

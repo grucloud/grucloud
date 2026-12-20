@@ -65,7 +65,10 @@ export const serviceEnable = ({
     }),
     pluck("config.name"),
     (servicesEnabled = []) =>
-      filter((service) => !servicesEnabled.includes(service))(servicesApis),
+      pipe(
+        servicesApis,
+        filter((service) => !servicesEnabled.includes(service))
+      ),
     switchCase(
       not(isEmpty),
       pipe(
@@ -112,11 +115,7 @@ export const serviceEnable = ({
   )();
 };
 
-export const serviceDisable = ({
-  accessToken,
-  projectId,
-  servicesApiMap,
-}) => {
+export const serviceDisable = ({ accessToken, projectId, servicesApiMap }) => {
   const axios = createAxiosService({ accessToken, projectId });
   const servicesApis = Object.keys(servicesApiMap);
 
@@ -133,7 +132,10 @@ export const serviceDisable = ({
     }),
     pluck("config.name"),
     (servicesEnabled = []) =>
-      filter((service) => servicesEnabled.includes(service))(servicesApis),
+      pipe(
+        servicesApis,
+        filter((service) => servicesEnabled.includes(service))
+      ),
     switchCase(
       (serviceIds) => !isEmpty(serviceIds),
       pipe(

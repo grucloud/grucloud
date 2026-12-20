@@ -458,11 +458,15 @@ export const Route53HostedZone = ({ spec, config }) => {
         tryCatch(
           pipe(
             () =>
-              map((ResourceRecordSet) => ({
-                Action: "DELETE",
-                ResourceRecordSet:
-                  filterEmptyResourceRecords(ResourceRecordSet),
-              }))(diff.deletions),
+              pipe(
+                diff,
+                get("deletions"),
+                map((ResourceRecordSet) => ({
+                  Action: "DELETE",
+                  ResourceRecordSet:
+                    filterEmptyResourceRecords(ResourceRecordSet),
+                }))
+              ),
             tap((Changes) => {
               logger.debug(`update changes ${tos(Changes)}`);
             }),

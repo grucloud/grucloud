@@ -76,8 +76,9 @@ const decorate = ({ endpoint, config }) =>
           ({ Id }) => ({ ProductId, ProvisioningArtifactId: Id }),
           endpoint().describeProvisioningArtifact,
           ({ Info, ProvisioningArtifactDetail }) => ({
-            ...pick(["Name", "Description", "Type", "SourceRevision"])(
-              ProvisioningArtifactDetail
+            ...pipe(
+              ProvisioningArtifactDetail,
+              pick(["Name", "Description", "Type", "SourceRevision"])
             ),
             Info: { LoadTemplateFromURL: Info.TemplateUrl },
           })

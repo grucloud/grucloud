@@ -2,10 +2,9 @@ import assert from "node:assert";
 import {
   callProp,
   eq,
-  filter,
+  filterOut,
   get,
   map,
-  not,
   pick,
   pipe,
   some,
@@ -48,10 +47,7 @@ export const fnSpecs = ({ config }) => {
       isDefault: isDefaultResourceGroup,
       managedByOther: isDefaultResourceGroup,
       onResponseList: () =>
-        pipe(
-          get("value", []),
-          filter(not(eq(get("name"), "NetworkWatcherRG")))
-        ),
+        pipe(get("value", []), filterOut(eq(get("name"), "NetworkWatcherRG"))),
     },
   ])();
 };

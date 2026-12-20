@@ -6,6 +6,7 @@ import {
   callProp,
   eq,
   filter,
+  filterOut,
   find,
   get,
   isEmpty,
@@ -164,7 +165,7 @@ export const GcpObject = ({ spec, config: configProvider }) => {
       tap((result) => {
         logger.debug(`getList #items ${result.length}`);
       }),
-      filter(not(isEmpty)),
+      filterOut(isEmpty),
       when(pipe(filter(get("error")), not(isEmpty)), (objects) =>
         Promise.reject(
           Object.assign(new Error("get object error"), { status: 500, objects })

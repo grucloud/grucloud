@@ -1,4 +1,4 @@
-import { assign, defaultsDeep, get, pipe, pluck } from "riocuru";
+import { assign, get, pipe, pluck } from "riocuru";
 
 const decorate = ({ endpoint }) =>
   pipe(
@@ -56,5 +56,5 @@ export const OrganisationsOrganisation = ({}) => ({
     namespace,
     properties: { Tags, ...otherProps },
     dependencies: {},
-  }) => pipe(() => otherProps, defaultsDeep({}))(),
+  }) => pipe(() => otherProps)(),
 });

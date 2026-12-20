@@ -8,7 +8,7 @@ import {
   defaultsDeep,
   differenceWith,
   eq,
-  filter,
+  filterOut,
   find,
   first,
   forEach,
@@ -290,18 +290,16 @@ const extractKeys = ({ key }) =>
 const filterTags = pipe(
   switchCase(
     Array.isArray,
-    filter(
-      not(
-        pipe(
-          switchCase(get("Key"), get("Key"), get("key"), get("key"), ""),
-          callProp("startsWith", "aws")
-        )
+    filterOut(
+      pipe(
+        switchCase(get("Key"), get("Key"), get("key"), get("key"), ""),
+        callProp("startsWith", "aws")
       )
     ),
     isObject,
     pipe(
       Object.entries,
-      filter(not(pipe(first, callProp("startsWith", "aws:")))),
+      filterOut(pipe(first, callProp("startsWith", "aws:"))),
       Object.fromEntries
     ),
     () => {
@@ -477,7 +475,7 @@ const createEndpointOption = (config) =>
         forcePathStyle: true,
       })
     ),
-    defaultsDeep(pick(["endpoint", "forcePathStyle"])(config))
+    defaultsDeep(pipe(config, pick(["endpoint", "forcePathStyle"])))
   );
 
 export { createEndpointOption };

@@ -11,6 +11,7 @@ import {
   map,
   pick,
   pipe,
+  pluck,
   tap,
   when,
 } from "riocuru";
@@ -130,7 +131,7 @@ export const NetworkManagerVpcAttachment = () => ({
               assert(SubnetArns);
             }),
             filter(pipe(get("live.Arn"), isIn(SubnetArns))),
-            map(get("id"))
+            pluck("id")
           )(),
     },
   },

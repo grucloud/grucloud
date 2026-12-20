@@ -145,7 +145,6 @@ export const SNSPlatformApplication = () => ({
   }) =>
     pipe(
       () => otherProps,
-      defaultsDeep({}), //
       when(
         () => iamRoleSuccessFeedback,
         defaultsDeep({

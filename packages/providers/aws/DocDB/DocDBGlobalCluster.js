@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { defaultsDeep, get, isIn, pick, pipe, tap } from "riocuru";
+import { get, isIn, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 
@@ -89,5 +89,5 @@ export const DocDBGlobalCluster = () => ({
     properties: { ...otherProps },
     dependencies: {},
     config,
-  }) => pipe(() => otherProps, defaultsDeep({}))(),
+  }) => pipe(() => otherProps)(),
 });

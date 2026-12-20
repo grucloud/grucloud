@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { defaultsDeep, identity, isDeepEqual, pick, pipe, tap } from "riocuru";
+import { identity, isDeepEqual, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 
@@ -79,5 +79,5 @@ export const EMRBlockPublicAccessConfiguration = () => ({
     properties: { ...otherProps },
     dependencies: {},
     config,
-  }) => pipe(() => otherProps, defaultsDeep({}))(),
+  }) => pipe(() => otherProps)(),
 });

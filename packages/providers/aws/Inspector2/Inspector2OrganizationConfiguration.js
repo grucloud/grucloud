@@ -1,5 +1,4 @@
-import assert from "node:assert";
-import { defaultsDeep, get, isDeepEqual, pipe, tap } from "riocuru";
+import { get, isDeepEqual, pipe } from "riocuru";
 
 const cannotBeDeleted = () =>
   pipe(get("autoEnable"), (autoEnable) =>
@@ -54,5 +53,5 @@ export const Inspector2OrganizationConfiguration = ({}) => ({
   getList: ({ endpoint, getById }) => pipe(getById({}), (result) => [result]),
   getByName: ({ getList, endpoint, getById }) => pipe(getById({})),
   configDefault: ({ name, namespace, properties: { ...otherProps } }) =>
-    pipe(() => otherProps, defaultsDeep({}))(),
+    pipe(() => otherProps)(),
 });

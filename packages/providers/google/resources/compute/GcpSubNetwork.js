@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { defaultsDeep, eq, find, get, map, pipe, pluck, tap } from "riocuru";
+import { defaultsDeep, eq, find, get, map, pipe, pluck } from "riocuru";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import GoogleClient from "../../GoogleClient.js";
 import {
@@ -33,11 +33,14 @@ export const GcpSubNetwork = ({ spec, config }) => {
     const { network } = dependencies;
     assert(network, `SubNetwork '${name}' is missing the 'network' dependency`);
 
-    const config = defaultsDeep({
-      name,
-      description: managedByDescription,
-      network: getField(network, "selfLink"),
-    })(properties);
+    const config = pipe(
+      properties,
+      defaultsDeep({
+        name,
+        description: managedByDescription,
+        network: getField(network, "selfLink"),
+      })
+    );
     logger.debug(`configDefault ${tos({ config })}`);
     return config;
   };

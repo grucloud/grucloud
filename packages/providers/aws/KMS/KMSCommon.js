@@ -222,7 +222,7 @@ export const update =
         )
       ),
       tap.if(
-        () => get("liveDiff.updated.Enabled")(diff),
+        () => pipe(diff, get("liveDiff.updated.Enabled")),
         pipe(
           pickId,
           // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/KMS.html#enableKey-property
@@ -237,7 +237,7 @@ export const update =
         )
       ),
       tap.if(
-        () => eq(get("liveDiff.updated.Enabled"), false)(diff),
+        () => pipe(diff, eq(get("liveDiff.updated.Enabled"), false)),
         pipe(
           pickId,
           // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/KMS.html#disableKey-property
@@ -253,7 +253,7 @@ export const update =
       ),
       // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/KMS.html#updateKeyDescription-property
       tap.if(
-        () => get("liveDiff.updated.Description")(diff) != undefined,
+        () => pipe(diff, get("liveDiff.updated.Description")) != undefined,
         pipe(
           () => ({ KeyId: live.KeyId, Description: payload.Description }),
 
@@ -264,8 +264,8 @@ export const update =
       // Update policy
       tap.if(
         or(
-          () => get("liveDiff.updated.Policy")(diff),
-          () => get("liveDiff.deleted.Policy")(diff)
+          () => pipe(diff, get("liveDiff.updated.Policy")),
+          () => pipe(diff, get("liveDiff.deleted.Policy"))
         ),
         pipe(putKeyPolicy({ endpoint, payload }))
       ),

@@ -1,4 +1,4 @@
-import { defaultsDeep, get, isEmpty, not } from "riocuru";
+import { defaultsDeep, get, isEmpty, not, pipe } from "riocuru";
 import K8sClient from "./K8sClient.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
 import {
@@ -23,19 +23,22 @@ export const createResourceNamespaceless =
     //TODOs
     //const getApiVersion = () =>
     //  get(`${configKey}.apiVersion`, apiVersion)(config);
-    const apiVersion = get(
-      `${configKey}.apiVersion`,
-      apiVersionDefault
-    )(config);
+    const apiVersion = pipe(
+      config,
+      get(`${configKey}.apiVersion`, apiVersionDefault)
+    );
 
     const configDefault = ({ name, properties, dependencies }) =>
-      defaultsDeep({
-        apiVersion,
-        kind,
-        metadata: {
-          annotations: buildTagsObject({ name, config }),
-        },
-      })(properties);
+      pipe(
+        properties,
+        defaultsDeep({
+          apiVersion,
+          kind,
+          metadata: {
+            annotations: buildTagsObject({ name, config }),
+          },
+        })
+      );
 
     const pathGet = ({ name, apiVersion = apiVersionDefault }) =>
       `${baseUrl({ apiVersion })}/${name}`;
@@ -78,15 +81,18 @@ export const createResourceNamespace =
   }) =>
   ({ spec, config }) => {
     const getApiVersion = () =>
-      get(`${configKey}.apiVersion`, apiVersion)(config);
+      pipe(config, get(`${configKey}.apiVersion`, apiVersion));
     const configDefault = ({ name, properties, dependencies }) =>
-      defaultsDeep({
-        apiVersion: getApiVersion(),
-        kind,
-        metadata: {
-          annotations: buildTagsObject({ name, config }),
-        },
-      })(properties);
+      pipe(
+        properties,
+        defaultsDeep({
+          apiVersion: getApiVersion(),
+          kind,
+          metadata: {
+            annotations: buildTagsObject({ name, config }),
+          },
+        })
+      );
 
     const pathGet = ({
       name,

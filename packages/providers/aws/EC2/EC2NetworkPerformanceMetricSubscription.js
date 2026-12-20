@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { and, defaultsDeep, eq, find, get, pick, pipe, tap } from "riocuru";
+import { and, eq, find, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 
@@ -102,5 +102,5 @@ export const EC2NetworkPerformanceMetricSubscription = () => ({
     properties: { ...otherProps },
     dependencies: {},
     config,
-  }) => pipe(() => otherProps, defaultsDeep({}))(),
+  }) => pipe(() => otherProps)(),
 });

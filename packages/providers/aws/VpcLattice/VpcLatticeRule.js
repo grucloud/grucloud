@@ -43,7 +43,7 @@ const decorate = ({ endpoint, config, live }) =>
     tap((params) => {
       assert(endpoint);
     }),
-    defaultsDeep(pick(["serviceIdentifier", "listenerIdentifier"])(live)),
+    defaultsDeep(pipe(live, pick(["serviceIdentifier", "listenerIdentifier"]))),
     toRuleIdentifier,
     assignTags({ buildArn: buildArn(config), endpoint })
   );
@@ -134,7 +134,7 @@ export const VpcLatticeRule = () => ({
         decorate: ({ parent }) =>
           pipe(
             defaultsDeep(
-              pick(["serviceIdentifier", "listenerIdentifier"])(parent)
+              pipe(parent, pick(["serviceIdentifier", "listenerIdentifier"]))
             ),
             toRuleIdentifier,
             getById({})

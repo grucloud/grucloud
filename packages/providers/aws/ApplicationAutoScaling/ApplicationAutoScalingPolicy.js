@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { defaultsDeep, flatMap, get, pick, pipe, tap } from "riocuru";
+import { flatMap, get, pick, pipe, tap } from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { ServiceList } from "./ApplicationAutoScalingCommon.js";
 
@@ -88,5 +88,5 @@ export const ApplicationAutoScalingPolicy = ({}) => ({
     namespace,
     properties: { ...otherProps },
     dependencies: {},
-  }) => pipe(() => otherProps, defaultsDeep({}))(),
+  }) => pipe(() => otherProps)(),
 });

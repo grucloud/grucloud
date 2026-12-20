@@ -648,7 +648,7 @@ export const LambdaFunction = () => ({
           }),
         // updateFunctionConfiguration
         when(
-          () => get("liveDiff.updated.Configuration")(diff),
+          () => pipe(diff, get("liveDiff.updated.Configuration")),
           pipe(
             () => payload,
             get("Configuration"),
@@ -660,7 +660,7 @@ export const LambdaFunction = () => ({
         ),
         // putFunctionEventInvokeConfig
         when(
-          () => get("liveDiff.updated.EventInvokeConfig")(diff),
+          () => pipe(diff, get("liveDiff.updated.EventInvokeConfig")),
           pipe(
             () => ({
               FunctionName: payload.Configuration.FunctionName,
@@ -671,7 +671,7 @@ export const LambdaFunction = () => ({
         ),
         // updateFunctionUrlConfig
         when(
-          () => get("liveDiff.updated.FunctionUrlConfig")(diff),
+          () => pipe(diff, get("liveDiff.updated.FunctionUrlConfig")),
           pipe(
             () => ({
               FunctionName: payload.Configuration.FunctionName,

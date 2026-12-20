@@ -63,7 +63,7 @@ const getNamespace = pipe(
 export { getNamespace };
 
 const pickCompare = ({ metadata, spec, data }) => ({
-  metadata: pick(["annotations", "labels"])(metadata),
+  metadata: pipe(metadata, pick(["annotations", "labels"])),
   spec: pipe(
     () => spec,
     //TODO move in compare

@@ -1,14 +1,5 @@
 import assert from "node:assert";
-import {
-  defaultsDeep,
-  get,
-  isEmpty,
-  pipe,
-  switchCase,
-  tap,
-  tryCatch,
-  when,
-} from "riocuru";
+import { get, isEmpty, pipe, switchCase, tap, tryCatch, when } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 
@@ -103,5 +94,5 @@ export const SecurityHubAccount = () => ({
     properties: { Tags, ...otherProps },
     dependencies: {},
     config,
-  }) => pipe(() => otherProps, defaultsDeep({}))(),
+  }) => pipe(() => otherProps)(),
 });

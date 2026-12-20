@@ -7,6 +7,7 @@ import {
   callProp,
   eq,
   filter,
+  filterOut,
   find,
   flatMap,
   get,
@@ -14,7 +15,6 @@ import {
   isEmpty,
   last,
   map,
-  not,
   omit,
   pipe,
   switchCase,
@@ -204,8 +204,8 @@ export const fnSpecs = (config) =>
       specsGen: ({ specsGen, specsOveride }) =>
         pipe(
           () => specsGen,
-          filter(
-            not((spec) => pipe(() => specsOveride, findByGroupAndType(spec))())
+          filterOut((spec) =>
+            pipe(() => specsOveride, findByGroupAndType(spec))()
           )
         )(),
     }),

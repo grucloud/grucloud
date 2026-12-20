@@ -60,10 +60,13 @@ export const MockServer = (config) => {
     const mapResources = mapRoutes.get(route);
     assert(mapResources, `mapResources: no route ${route}`);
 
-    map((object) => {
-      const id = shortid.generate();
-      mapResources.set(id, { ...object, id });
-    })(objects);
+    pipe(
+      objects,
+      map((object) => {
+        const id = shortid.generate();
+        mapResources.set(id, { ...object, id });
+      })
+    );
   })(config.seeds || []);
 
   const respond = ({ context, id }) =>

@@ -1,4 +1,3 @@
-import assert from "node:assert";
 import {
   assign,
   defaultsDeep,
@@ -7,7 +6,6 @@ import {
   identity,
   pick,
   pipe,
-  tap,
   when,
 } from "riocuru";
 import { omitIfEmpty } from "@grucloud/core/Common.js";
@@ -97,5 +95,5 @@ export const MSKConfiguration = ({}) => ({
     namespace,
     properties: { ...otherProps },
     dependencies: {},
-  }) => pipe(() => otherProps, defaultsDeep({}))(),
+  }) => pipe(() => otherProps)(),
 });

@@ -54,7 +54,7 @@ export const findDefaultWithVpcDependency = ({ resources, dependencies }) =>
     find(
       and(
         get("isDefault"),
-        eq(get("live.VpcId"), get("vpc.live.VpcId")(dependencies))
+        eq(get("live.VpcId"), pipe(dependencies, get("vpc.live.VpcId")))
       )
     )
   )();
