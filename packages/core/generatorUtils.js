@@ -1198,7 +1198,7 @@ const readMapping = ({ commandOptions, programOptions }) =>
     pipe(
       () =>
         fs.readFile(
-          path.resolve(programOptions.workingDirectory, options.mapping),
+          path.resolve(programOptions.workingDirectory, commandOptions.mapping),
           "utf-8"
         ),
       JSON.parse

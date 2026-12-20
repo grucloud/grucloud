@@ -346,7 +346,7 @@ export const isDownByIdCore =
         assert(getById, "isDownByIdCore getById");
       }),
       () => ({ type, name, id, getList, findId, deep: false, live }),
-      switchCase(() => getList, getByIdCore, getById),
+      getById,
       switchCase(identity, isInstanceDown ?? (() => false), true),
       tap((down) => {
         logger.debug(
