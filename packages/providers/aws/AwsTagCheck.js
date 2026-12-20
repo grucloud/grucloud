@@ -1,22 +1,26 @@
 import assert from "node:assert";
-import { and, eq, find, get, pipe, switchCase } from "riocuru";
+import { and, eq, find, get, pipe, switchCase, tap } from "riocuru";
 import Logger from "@grucloud/core/logger.js";
 const logger = Logger({ prefix: "AwsTagCheck" });
 import { tos } from "@grucloud/core/tos.js";
 
-export const CheckAwsTags = ({ config, tags, name }) => {
-  const {
-    nameKey,
+export const CheckAwsTags = ({
+  config: {
     managedByKey,
     managedByValue,
     stageTagKey,
     stage,
     createdByProviderKey,
     providerName,
-  } = config;
-  assert(tags);
-  return pipe(
-    tags,
+  },
+  tags,
+  name,
+}) =>
+  pipe(
+    tap(() => {
+      assert(tags);
+    }),
+    () => tags,
     switchCase(
       and(
         eq(
@@ -31,12 +35,15 @@ export const CheckAwsTags = ({ config, tags, name }) => {
         )
       ),
       true,
-      () => {
-        logger.error(
-          `CheckAwsTags: missing tags for resource ${name}, tags: ${tos(tags)}`
-        );
-        return false;
-      }
+      pipe(
+        tap(() => {
+          logger.error(
+            `CheckAwsTags: missing tags for resource ${name}, tags: ${tos(
+              tags
+            )}`
+          );
+        }),
+        () => false
+      )
     )
-  );
-};
+  )();
