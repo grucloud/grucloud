@@ -83,11 +83,13 @@ const fetchThumbprint = ({ Url }) =>
       rejectUnauthorized: false,
     }),
     (tlsOptions) =>
-      new Promise((resolve, reject) => {
-        const tlsStream = tls.connect(tlsOptions, () => {
-          resolve(tlsStream.getPeerCertificate(true));
-        });
-      }),
+      new Promise((resolve) =>
+        pipe(tlsOptions, tls.connect, (tlsStream) =>
+          tlsStream.once("secureConnect", () =>
+            resolve(tlsStream.getPeerCertificate(true))
+          )
+        )
+      ),
     getLastCertificate,
     formatThumbPrint,
     tap((fingerprint) => {
