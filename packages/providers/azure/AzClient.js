@@ -3,6 +3,7 @@ import {
   all,
   and,
   append,
+  assign,
   callProp,
   defaultsDeep,
   eq,
@@ -223,72 +224,49 @@ const pathDelete =
   ({ id }) =>
     `${id}${queryParameters({ apiVersion })}`;
 
-export const AzClient = ({
-  lives,
-  spec,
-  isInstanceUp = isInstanceUpDefault,
-  isInstanceDown = isInstanceDownDefault,
-  config,
-  findTargetId = ({ path }) =>
-    (result) =>
+const azClientBase0 = pipe(get("spec"), defaultsDeep(specDefault));
+
+const azClientMethods = get("base0.methods");
+
+const azClientOperations = get("base0.operations");
+
+const azClientApiVersion = get("base0.apiVersion");
+
+const azClientDependencies = get("base0.dependencies", {});
+
+const azClientCannotBeDeleted = get("base0.cannotBeDeleted");
+
+const azClientManagedByOther = get("base0.managedByOther");
+
+const azClientFindIdfromPath = ({ path, id, name, type }) =>
+  pipe(
+    tap((params) => {
+      assert(path);
+      assert(name, `no name in path ${path}, id ${id}`);
+      assert(id);
+    }),
+    () => path,
+    callProp("split", "/"),
+    findIndex(eq(identity, `{${name}}`)),
+    tap((index) => {
+      assert(
+        index >= 1,
+        `findIdfromPath ${path}, ${id}, ${name}, type ${type}`
+      );
+    }),
+    (index) =>
       pipe(
-        () => result,
-        get("id"),
-        when(
-          isEmpty,
-          pipe(() => path, callProp("split", "?api-version"), first)
-        )
-      )(),
-  pathUpdate = pipe(
-    ({ id }) => `${id}${queryParameters({ apiVersion: spec.apiVersion })}`
-  ),
-}) => {
-  assert(lives);
-  assert(spec);
-  const {
-    methods,
-    operations,
-    apiVersion,
-    dependencies = {},
-    cannotBeDeleted,
-    managedByOther,
-  } = pipe(spec, defaultsDeep(specDefault));
+        () => id,
+        callProp("split", "/"),
+        callProp("slice", 0, index + 1),
+        callProp("join", "/"),
+        callProp("replace", "resourcegroups", "resourceGroups")
+      )()
+  )();
 
-  assert(methods);
-  assert(dependencies);
-  assert(apiVersion);
-
-  assert(spec.type);
-  assert(config);
-  assert(config.bearerToken);
-
-  const findIdfromPath = ({ path, id, name, type }) =>
-    pipe(
-      tap((params) => {
-        assert(path);
-        assert(name, `no name in path ${path}, id ${id}`);
-        assert(id);
-      }),
-      () => path,
-      callProp("split", "/"),
-      findIndex(eq(identity, `{${name}}`)),
-      tap((index) => {
-        assert(
-          index >= 1,
-          `findIdfromPath ${path}, ${id}, ${name}, type ${type}`
-        );
-      }),
-      (index) =>
-        pipe(
-          () => id,
-          callProp("split", "/"),
-          callProp("slice", 0, index + 1),
-          callProp("join", "/"),
-          callProp("replace", "resourcegroups", "resourceGroups")
-        )()
-    )();
-
-  const findDependenciesFromList = ({ live, lives }) =>
+const azClientFindDependenciesFromList =
+  ({ dependencies, findIdfromPath, methods }) =>
+  ({ live, lives }) =>
     pipe(
       tap((params) => {
         assert(dependencies);
@@ -314,7 +292,9 @@ export const AzClient = ({
       values
     )();
 
-  const findDependenciesFromCreate = ({ live, lives }) =>
+const azClientFindDependenciesFromCreate =
+  ({ dependencies }) =>
+  ({ live, lives }) =>
     pipe(
       tap((params) => {
         assert(dependencies);
@@ -336,7 +316,9 @@ export const AzClient = ({
       values
     )();
 
-  const findDependenciesDefault = ({ live, lives }) =>
+const azClientFindDependenciesDefault =
+  ({ findDependenciesFromList, findDependenciesFromCreate }) =>
+  ({ live, lives }) =>
     pipe(
       () => [
         ...findDependenciesFromList({ live, lives }),
@@ -346,94 +328,102 @@ export const AzClient = ({
       filterOut(isEmpty)
     )();
 
-  const pathGet = pipe(({ id }) => `${id}${queryParameters({ apiVersion })}`);
+const azClientPathGet = ({ apiVersion }) =>
+  pipe(({ id }) => `${id}${queryParameters({ apiVersion })}`);
 
-  const getPathsListNoDeps = ({ methods }) =>
+const azClientGetPathsListNoDeps = ({ methods }) =>
+  pipe(
+    tap(() => {
+      assert(methods.getAll);
+    }),
+    () => methods,
+    get("getAll.path"),
+    tap((path) => {
+      assert(path);
+    }),
+    //TODO common
+    callProp("replace", "{subscriptionId}", process.env.AZURE_SUBSCRIPTION_ID),
+    //TODO wrong
+    callProp(
+      "replace",
+      "{scope}",
+      `subscriptions/${process.env.AZURE_SUBSCRIPTION_ID}`
+    ),
+
+    (url) => [url]
+  );
+
+const azClientGetPathsListWithDeps =
+  ({ lives, config, methods }) =>
+  ({ type, group }) =>
     pipe(
       tap(() => {
-        assert(methods.getAll);
+        assert(type);
+        assert(group);
+        assert(lives);
+        assert(methods);
       }),
-      () => methods,
-      get("getAll.path"),
-      tap((path) => {
-        assert(path);
+      lives.getByType({
+        providerName: config.providerName,
+        type,
+        group,
       }),
-      //TODO common
-      callProp(
-        "replace",
-        "{subscriptionId}",
-        process.env.AZURE_SUBSCRIPTION_ID
-      ),
-      //TODO wrong
-      callProp(
-        "replace",
-        "{scope}",
-        `subscriptions/${process.env.AZURE_SUBSCRIPTION_ID}`
-      ),
 
-      (url) => [url]
-    );
-
-  const getPathsListWithDeps =
-    ({ lives, config, methods }) =>
-    ({ type, group }) =>
-      pipe(
-        tap(() => {
-          assert(type);
-          assert(group);
-          assert(lives);
-          assert(methods);
-        }),
-        lives.getByType({
-          providerName: config.providerName,
-          type,
-          group,
-        }),
-
-        map(({ id }) =>
-          pipe(
-            tap((params) => {
-              assert(id);
-            }),
-            () => methods,
-            get("getAll.path", methods.get.path),
-            tap((path) => {
-              assert(path, `no getAll or get`);
-            }),
-            all({
-              segments: callProp("split", "/"),
-              start: pipe(() => id, callProp("split", "/"), size),
-            }),
-            ({ segments, start }) => segments.slice(start),
-            callProp("join", "/"),
-            prepend(`${id}/`)
-          )()
-        )
-      )();
-
-  const numberOfDependenciesInPath = (path = "") =>
-    pipe(
-      () => path,
-      callProp("split", "/"),
-      reduce(
-        (acc, value) =>
-          pipe(
-            () => value,
-            switchCase(
-              and(
-                not(eq(() => value, "{subscriptionId}")),
-                not(eq(() => value, "{scope}")),
-                callProp("startsWith", "{")
-              ),
-              () => acc + 1,
-              () => acc
-            )
-          )(),
-        0
+      map(({ id }) =>
+        pipe(
+          tap((params) => {
+            assert(id);
+          }),
+          () => methods,
+          get("getAll.path", methods.get.path),
+          tap((path) => {
+            assert(path, `no getAll or get`);
+          }),
+          all({
+            segments: callProp("split", "/"),
+            start: pipe(() => id, callProp("split", "/"), size),
+          }),
+          ({ segments, start }) => segments.slice(start),
+          callProp("join", "/"),
+          prepend(`${id}/`)
+        )()
       )
     )();
 
-  const pathList = ({ lives }) =>
+const azClientNumberOfDependenciesInPath = (path = "") =>
+  pipe(
+    () => path,
+    callProp("split", "/"),
+    reduce(
+      (acc, value) =>
+        pipe(
+          () => value,
+          switchCase(
+            and(
+              not(eq(() => value, "{subscriptionId}")),
+              not(eq(() => value, "{scope}")),
+              callProp("startsWith", "{")
+            ),
+            () => acc + 1,
+            () => acc
+          )
+        )(),
+      0
+    )
+  )();
+
+const azClientPathList =
+  ({
+    numberOfDependenciesInPath,
+    getPathsListNoDeps,
+    methods,
+    getPathsListWithDeps,
+    config,
+    apiVersion,
+    operations,
+    dependencies,
+  }) =>
+  ({ lives }) =>
     pipe(
       tap((params) => {
         assert(methods);
@@ -468,67 +458,152 @@ export const AzClient = ({
       )
     )();
 
-  const axios = createAxiosAzure({
+const azClientAxios = ({ config }) =>
+  createAxiosAzure({
     baseURL: AZURE_MANAGEMENT_BASE_URL,
     bearerToken: () => config.bearerToken(AZURE_MANAGEMENT_BASE_URL),
   });
 
-  return CoreClient({
-    type: "azure",
-    lives,
-    spec,
-    config,
-    findName: spec.findName,
-    findDependencies: spec.findDependencies ?? findDependenciesDefault,
-    onResponseCreate: spec.onResponseCreate,
-    onResponseList: spec.onResponseList ?? onResponseListDefault,
-    decorate: spec.decorate,
-    configDefault: spec.configDefault ?? configDefaultGeneric,
-    pathGet,
-    pathCreate: pathCreate({ methods, apiVersion }),
-    pathUpdate,
-    pathDelete: pathDelete({ methods, apiVersion }),
-    pathList,
-    listIsExpectedException: or(
-      pipe(get("response.status"), (status) =>
-        pipe(() => listExpectedExceptionCodes, includes(status))()
-      ),
-      pipe(get("response.data.message", ""), (message) =>
-        pipe(
-          () => listExpectedExceptionMessages,
-          some((expectedMessage) => message.includes(expectedMessage))
-        )()
-      ),
-      pipe(get("response.data", ""), (message) =>
-        pipe(
-          () => listExpectedExceptionMessages,
-          some((expectedMessage) =>
-            pipe(() => message, includes(expectedMessage))()
-          )
-        )()
-      )
-    ),
-    shouldRetryOnExceptionList: shouldRetryOnExceptionAzure,
-    shouldRetryOnExceptionCreate: shouldRetryOnExceptionAzure,
-    shouldRetryOnExceptionGetById: shouldRetryOnExceptionAzure,
-    shouldRetryOnExceptionDelete: shouldRetryOnExceptionDeleteAzure,
-    onCreateExpectedException: spec.onCreateExpectedException,
-    findTargetId,
-    verbCreate: verbCreateFromMethods(methods),
-    verbUpdate: verbUpdateFromMethods(methods),
-    onCreateFilterPayload,
-    isInstanceUp,
-    isInstanceDown,
-    isDefault: spec.isDefault,
-    cannotBeDeleted: ({ lives, config }) =>
+export const AzClient = ({
+  lives,
+  spec,
+  isInstanceUp = isInstanceUpDefault,
+  isInstanceDown = isInstanceDownDefault,
+  config,
+  findTargetId = ({ path }) =>
+    (result) =>
       pipe(
-        or(
-          managedByOther({ lives, config }),
-          cannotBeDeleted({ lives, config }),
-          pipe(() => methods, get("delete"), isEmpty)
+        () => result,
+        get("id"),
+        when(
+          isEmpty,
+          pipe(() => path, callProp("split", "?api-version"), first)
         )
-      ),
-    managedByOther,
-    axios,
-  });
-};
+      )(),
+  pathUpdate = pipe(
+    ({ id }) => `${id}${queryParameters({ apiVersion: spec.apiVersion })}`
+  ),
+}) =>
+  pipe(
+    {
+      lives,
+      spec,
+      isInstanceUp,
+      isInstanceDown,
+      config,
+      findTargetId,
+      pathUpdate,
+      findIdfromPath: azClientFindIdfromPath,
+      getPathsListNoDeps: azClientGetPathsListNoDeps,
+      getPathsListWithDeps: azClientGetPathsListWithDeps,
+      numberOfDependenciesInPath: azClientNumberOfDependenciesInPath,
+    },
+    tap(({ lives, spec, config }) => {
+      assert(lives);
+      assert(spec);
+      assert(spec.type);
+      assert(config);
+      assert(config.bearerToken);
+    }),
+    assign({
+      base0: azClientBase0,
+      axios: azClientAxios,
+    }),
+    assign({
+      methods: azClientMethods,
+      operations: azClientOperations,
+      apiVersion: azClientApiVersion,
+      dependencies: azClientDependencies,
+      cannotBeDeleted: azClientCannotBeDeleted,
+      managedByOther: azClientManagedByOther,
+    }),
+    tap(({ methods, dependencies, apiVersion }) => {
+      assert(methods);
+      assert(dependencies);
+      assert(apiVersion);
+    }),
+    assign({
+      findDependenciesFromList: azClientFindDependenciesFromList,
+      findDependenciesFromCreate: azClientFindDependenciesFromCreate,
+      pathGet: azClientPathGet,
+      pathList: azClientPathList,
+    }),
+    assign({
+      findDependenciesDefault: azClientFindDependenciesDefault,
+    }),
+    ({
+      lives,
+      spec,
+      config,
+      findDependenciesDefault,
+      pathGet,
+      methods,
+      apiVersion,
+      pathUpdate,
+      pathList,
+      findTargetId,
+      isInstanceUp,
+      isInstanceDown,
+      managedByOther,
+      axios,
+      cannotBeDeleted,
+    }) =>
+      CoreClient({
+        type: "azure",
+        lives,
+        spec,
+        config,
+        findName: spec.findName,
+        findDependencies: spec.findDependencies ?? findDependenciesDefault,
+        onResponseCreate: spec.onResponseCreate,
+        onResponseList: spec.onResponseList ?? onResponseListDefault,
+        decorate: spec.decorate,
+        configDefault: spec.configDefault ?? configDefaultGeneric,
+        pathGet,
+        pathCreate: pathCreate({ methods, apiVersion }),
+        pathUpdate,
+        pathDelete: pathDelete({ methods, apiVersion }),
+        pathList,
+        listIsExpectedException: or(
+          pipe(get("response.status"), (status) =>
+            pipe(() => listExpectedExceptionCodes, includes(status))()
+          ),
+          pipe(get("response.data.message", ""), (message) =>
+            pipe(
+              () => listExpectedExceptionMessages,
+              some((expectedMessage) => message.includes(expectedMessage))
+            )()
+          ),
+          pipe(get("response.data", ""), (message) =>
+            pipe(
+              () => listExpectedExceptionMessages,
+              some((expectedMessage) =>
+                pipe(() => message, includes(expectedMessage))()
+              )
+            )()
+          )
+        ),
+        shouldRetryOnExceptionList: shouldRetryOnExceptionAzure,
+        shouldRetryOnExceptionCreate: shouldRetryOnExceptionAzure,
+        shouldRetryOnExceptionGetById: shouldRetryOnExceptionAzure,
+        shouldRetryOnExceptionDelete: shouldRetryOnExceptionDeleteAzure,
+        onCreateExpectedException: spec.onCreateExpectedException,
+        findTargetId,
+        verbCreate: verbCreateFromMethods(methods),
+        verbUpdate: verbUpdateFromMethods(methods),
+        onCreateFilterPayload,
+        isInstanceUp,
+        isInstanceDown,
+        isDefault: spec.isDefault,
+        cannotBeDeleted: ({ lives, config }) =>
+          pipe(
+            or(
+              managedByOther({ lives, config }),
+              cannotBeDeleted({ lives, config }),
+              pipe(() => methods, get("delete"), isEmpty)
+            )
+          ),
+        managedByOther,
+        axios,
+      })
+  );
