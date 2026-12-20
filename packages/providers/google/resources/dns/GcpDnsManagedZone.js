@@ -26,10 +26,9 @@ import { GCP_DNS_BASE_URL } from "./GcpDnsCommon.js";
 import { createAxiosMakerGoogle } from "../../GoogleCommon.js";
 
 import {
-  logError,
-  axiosErrorToJSON,
   getByNameCore,
   isDownByIdCore,
+  rejectAxiosError,
 } from "@grucloud/core/Common.js";
 import { retryCallOnError } from "@grucloud/core/Retry.js";
 
@@ -89,30 +88,23 @@ const filterNonDeletableRecords = ({ targetRecordSet, liveRecordSet }) =>
     })
   )();
 
-// https://cloud.google.com/dns/docs/reference/v1/managedZones
-export const GcpDnsManagedZone = ({ spec, config }) => {
-  const { projectId, managedByDescription } = config;
+const findName = () => get("name");
 
-  const configDefault = ({ name, properties }) =>
+const configDefault =
+  ({ config }) =>
+  ({ name, properties }) =>
     pipe(
       properties,
       defaultsDeep({
         name,
-        description: managedByDescription,
+        description: config.managedByDescription,
         recordSet: [],
       })
     );
 
-  const findName = () => get("name");
-  const findId = findName;
-
-  const axios = createAxiosMakerGoogle({
-    baseURL: GCP_DNS_BASE_URL,
-    url: `/projects/${projectId}/managedZones`,
-    config,
-  });
-
-  const getList = () =>
+const getList =
+  ({ axios, config }) =>
+  () =>
     tryCatch(
       pipe(
         () =>
@@ -139,13 +131,12 @@ export const GcpDnsManagedZone = ({ spec, config }) => {
           logger.debug(`getList`);
         })
       ),
-      (error) => {
-        logError(`list`, error);
-        return Promise.reject(axiosErrorToJSON(error));
-      }
+      rejectAxiosError({ prefix: `list` })
     )();
 
-  const getById = ({ id }) =>
+const getById =
+  ({ axios, config }) =>
+  ({ id }) =>
     tryCatch(
       pipe(
         tap(() => {
@@ -170,14 +161,13 @@ export const GcpDnsManagedZone = ({ spec, config }) => {
         () => {
           logger.debug(`getById ${id} not found`);
         },
-        (error) => {
-          logError(`getById ${id}`, error);
-          return Promise.reject(axiosErrorToJSON(error));
-        }
+        rejectAxiosError({ prefix: `getById ${id}` })
       )
     )();
 
-  const create = ({ name, payload }) =>
+const create =
+  ({ axios, config }) =>
+  ({ name, payload }) =>
     pipe(
       tap(() => {
         logger.debug(`create ${name}, payload: ${tos(payload)}`);
@@ -241,15 +231,14 @@ export const GcpDnsManagedZone = ({ spec, config }) => {
             logger.debug(`create recordset ${result}`);
           })
         ),
-        (error) => {
-          logError(`create`, error);
-          return Promise.reject(axiosErrorToJSON(error));
-        }
+        rejectAxiosError({ prefix: `create` })
       )
     )();
 
-  // https://cloud.google.com/dns/docs/reference/v1beta2/changes/create
-  const update = ({ name, payload, live, diff }) =>
+// https://cloud.google.com/dns/docs/reference/v1beta2/changes/create
+const update =
+  ({ axios, config }) =>
+  ({ name, payload, live, diff }) =>
     pipe(
       tap(() => {
         logger.info(`update ${name}, payload: ${tos(payload)}`);
@@ -278,10 +267,7 @@ export const GcpDnsManagedZone = ({ spec, config }) => {
               logger.debug(`update ${result}`);
             })
           ),
-          (error) => {
-            logError(`update`, error);
-            return Promise.reject(axiosErrorToJSON(error));
-          }
+          rejectAxiosError({ prefix: `update` })
         ),
         () => diff.needUpdateRecordSet,
         tryCatch(
@@ -304,16 +290,15 @@ export const GcpDnsManagedZone = ({ spec, config }) => {
               logger.info(`update ${result}`);
             })
           ),
-          (error) => {
-            logError(`update`, error);
-            return Promise.reject(axiosErrorToJSON(error));
-          }
+          rejectAxiosError({ prefix: `update` })
         ),
         undefined
       )
     )();
 
-  const destroy = ({ id, name }) =>
+const destroy =
+  ({ axios, config }) =>
+  ({ id, name }) =>
     tryCatch(
       pipe(
         tap(() => {
@@ -367,27 +352,33 @@ export const GcpDnsManagedZone = ({ spec, config }) => {
           logger.info(`destroyed`);
         })
       ),
-      (error) => {
-        logError(`delete ${name}`, error);
-        return Promise.reject(axiosErrorToJSON(error));
-      }
+      rejectAxiosError({ prefix: `delete ${name}` })
     )();
 
-  const getByName = getByNameCore({ getList, findName });
-
-  const isDownById = isDownByIdCore({ getById, findId });
-
-  return {
+// https://cloud.google.com/dns/docs/reference/v1/managedZones
+export const GcpDnsManagedZone = pipe(
+  assign({
+    axios: ({ config }) =>
+      createAxiosMakerGoogle({
+        baseURL: GCP_DNS_BASE_URL,
+        url: `/projects/${config.projectId}/managedZones`,
+        config,
+      }),
+  }),
+  ({ spec, config, axios }) => ({
     spec,
-    configDefault,
-    getList,
-    create,
-    update,
-    destroy,
+    configDefault: configDefault({ config }),
+    getList: getList({ axios, config }),
+    create: create({ axios, config }),
+    update: update({ axios, config }),
+    destroy: destroy({ axios, config }),
     findName,
-    getByName,
-    getById,
-    isDownById,
-    findId,
-  };
-};
+    getByName: getByNameCore({ getList: getList({ axios, config }), findName }),
+    getById: getById({ axios, config }),
+    isDownById: isDownByIdCore({
+      getById: getById({ axios, config }),
+      findId: findName,
+    }),
+    findId: findName,
+  })
+);

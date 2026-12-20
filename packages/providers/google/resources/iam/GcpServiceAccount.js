@@ -51,22 +51,11 @@ const managedByGoogle =
     )();
 
 export { isOurMinionServiceAccount };
-// https://cloud.google.com/iam/docs/reference/rest/v1/projects.serviceAccounts
-// https://cloud.google.com/iam/docs/creating-managing-service-accounts#creating
-export const GcpServiceAccount = ({ spec, config }) => {
-  assert(spec);
-  assert(config);
-  const { projectId, managedByDescription } = config;
 
-  const baseURL = `https://iam.googleapis.com/v1`;
-  const url = `/projects/${projectId}/serviceAccounts`;
+const baseURL = `https://iam.googleapis.com/v1`;
 
-  const axios = createAxiosMakerGoogle({
-    baseURL: baseURL,
-    config,
-  });
-
-  const fetchIamPolicy = pipe(
+const fetchIamPolicy = ({ axios }) =>
+  pipe(
     ({ name }) =>
       retryCallOnError({
         name: `fetchIamPolicy ${name}`,
@@ -77,20 +66,23 @@ export const GcpServiceAccount = ({ spec, config }) => {
     get("data")
   );
 
-  const configDefault = ({ name, properties }) =>
+const configDefault =
+  ({ config }) =>
+  ({ name, properties }) =>
     pipe(
       properties,
       defaultsDeep({
         serviceAccount: {
-          description: managedByDescription,
+          description: config.managedByDescription,
         },
       })
     );
 
-  const findId = () => get("uniqueId");
-  const findTargetId = () => get("uniqueId");
+const findId = () => get("uniqueId");
 
-  const onResponseGet = ({ data }) =>
+const onResponseGet =
+  ({ axios }) =>
+  ({ data }) =>
     pipe(
       tap(() => {
         assert(data);
@@ -98,41 +90,54 @@ export const GcpServiceAccount = ({ spec, config }) => {
       }),
       () => data,
       assign({
-        iamPolicy: () => fetchIamPolicy({ name: data.name }),
+        iamPolicy: () => fetchIamPolicy({ axios })({ name: data.name }),
       }),
       tap((xxx) => {
         logger.debug("onResponseGet");
       })
     )();
 
-  const onResponseList =
-    () =>
-    ({ accounts = [] }) =>
-      pipe(
-        () => accounts,
-        map(
-          assign({
-            iamPolicy: (account) => fetchIamPolicy({ name: account.name }),
-          })
-        )
-      )();
+const onResponseList =
+  ({ axios }) =>
+  () =>
+  ({ accounts = [] }) =>
+    pipe(
+      () => accounts,
+      map(
+        assign({
+          iamPolicy: (account) =>
+            fetchIamPolicy({ axios })({ name: account.name }),
+        })
+      )
+    )();
 
-  const cannotBeDeleted = ({ config }) =>
-    or(managedByGoogle({ config }), not(isOurMinionServiceAccount({ config })));
+const cannotBeDeleted = ({ config }) =>
+  or(managedByGoogle({ config }), not(isOurMinionServiceAccount({ config })));
 
-  return GoogleClient({
-    spec,
-    baseURL,
-    url,
-    config,
-    findName,
-    findId,
-    findTargetId,
-    onResponseGet,
-    onResponseList,
-    configDefault,
-    isDefault: cannotBeDeleted,
-    managedByOther: cannotBeDeleted,
-    cannotBeDeleted,
-  });
-};
+// https://cloud.google.com/iam/docs/reference/rest/v1/projects.serviceAccounts
+// https://cloud.google.com/iam/docs/creating-managing-service-accounts#creating
+export const GcpServiceAccount = pipe(
+  tap(({ spec, config }) => {
+    assert(spec);
+    assert(config);
+  }),
+  assign({
+    axios: ({ config }) => createAxiosMakerGoogle({ baseURL, config }),
+  }),
+  ({ spec, config, axios }) =>
+    GoogleClient({
+      spec,
+      baseURL,
+      url: `/projects/${config.projectId}/serviceAccounts`,
+      config,
+      findName,
+      findId,
+      findTargetId: findId,
+      onResponseGet: onResponseGet({ axios }),
+      onResponseList: onResponseList({ axios }),
+      configDefault: configDefault({ config }),
+      isDefault: cannotBeDeleted,
+      managedByOther: cannotBeDeleted,
+      cannotBeDeleted,
+    })
+);

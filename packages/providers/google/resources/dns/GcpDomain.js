@@ -1,4 +1,5 @@
 import {
+  assign,
   defaultsDeep,
   eq,
   flatten,
@@ -13,10 +14,9 @@ import { GCP_DOMAIN_BASE_URL } from "./GcpDnsCommon.js";
 import { createAxiosMakerGoogle } from "../../GoogleCommon.js";
 
 import {
-  logError,
-  axiosErrorToJSON,
   getByNameCore,
   isDownByIdCore,
+  rejectAxiosError,
 } from "@grucloud/core/Common.js";
 import { retryCallOnError } from "@grucloud/core/Retry.js";
 
@@ -35,31 +35,23 @@ export const compareDomain = ({ target, live }) =>
     })
   )();
 
-// https://cloud.google.com/domains/docs/
-
-export const GcpDomain = ({ spec, config }) => {
-  const { projectId, managedByDescription } = config;
-
-  const configDefault = ({ name, properties }) =>
+const configDefault =
+  ({ config }) =>
+  ({ name, properties }) =>
     pipe(
       properties,
       defaultsDeep({
         name,
-        description: managedByDescription,
+        description: config.managedByDescription,
         recordSet: [],
       })
     );
 
-  const findName = () => get("name");
-  const findId = findName;
+const findName = () => get("name");
 
-  const axios = createAxiosMakerGoogle({
-    baseURL: GCP_DOMAIN_BASE_URL,
-    url: `/projects/${projectId}`,
-    config,
-  });
-
-  const getList = () =>
+const getList =
+  ({ axios, config }) =>
+  () =>
     tryCatch(
       pipe(
         () =>
@@ -73,13 +65,12 @@ export const GcpDomain = ({ spec, config }) => {
           logger.debug(`getList`);
         })
       ),
-      (error) => {
-        logError(`list`, error);
-        return Promise.reject(axiosErrorToJSON(error));
-      }
+      rejectAxiosError({ prefix: "list" })
     )();
 
-  const getById = ({ id }) =>
+const getById =
+  ({ axios, config }) =>
+  ({ id }) =>
     tryCatch(
       pipe(
         tap(() => {
@@ -101,26 +92,33 @@ export const GcpDomain = ({ spec, config }) => {
         () => {
           logger.debug(`getById ${id} not found`);
         },
-        (error) => {
-          logError(`getById ${id}`, error);
-          return Promise.reject(axiosErrorToJSON(error));
-        }
+        rejectAxiosError({ prefix: `getById ${id}` })
       )
     )();
 
-  const getByName = getByNameCore({ getList, findName });
+// https://cloud.google.com/domains/docs/
 
-  const isDownById = isDownByIdCore({ getById, findId });
-
-  return {
+export const GcpDomain = pipe(
+  assign({
+    axios: ({ config }) =>
+      createAxiosMakerGoogle({
+        baseURL: GCP_DOMAIN_BASE_URL,
+        url: `/projects/${config.projectId}`,
+        config,
+      }),
+  }),
+  ({ spec, config, axios }) => ({
     spec,
-    configDefault,
-    getList,
+    configDefault: configDefault({ config }),
+    getList: getList({ axios, config }),
     findName,
-    getByName,
-    getById,
-    isDownById,
-    findId,
+    getByName: getByNameCore({ getList: getList({ axios, config }), findName }),
+    getById: getById({ axios, config }),
+    isDownById: isDownByIdCore({
+      getById: getById({ axios, config }),
+      findId: findName,
+    }),
+    findId: findName,
     cannotBeDeleted: () => () => true,
-  };
-};
+  })
+);

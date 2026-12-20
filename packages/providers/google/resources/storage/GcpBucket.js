@@ -23,38 +23,25 @@ const findTargetId = () => get("id");
 
 const isExpectedException404 = eq(get("response.status"), 404);
 
-// https://cloud.google.com/storage/docs/json_api/v1/buckets
-// https://cloud.google.com/storage/docs/json_api/v1/buckets/insert
+const pathList =
+  ({ config }) =>
+  () =>
+    `/b?project=${config.projectId}`;
 
-export const GcpBucket = ({ spec, config: configProvider }) => {
-  assert(spec);
-  assert(configProvider);
-  const { projectId, region } = configProvider;
-  const pathList = () => `/b?project=${projectId}`;
-  const pathCreate = () => `/b?project=${projectId}`;
-
-  const configDefault = ({ name, properties }) =>
+const configDefault =
+  ({ config }) =>
+  ({ name, properties }) =>
     pipe(
       properties,
       defaultsDeep({
         name,
-        location: region,
-        labels: buildLabel(configProvider),
+        location: config.region,
+        labels: buildLabel(config),
       })
     );
 
-  const client = GoogleClient({
-    spec,
-    config: configProvider,
-    findTargetId,
-    pathList,
-    pathCreate,
-    configDefault,
-  });
-
-  const { axios } = client;
-
-  const getIam = pipe(
+const getIam = ({ client: { axios }, config }) =>
+  pipe(
     tap((item) => {
       assert(item.name, "item.name");
       logger.debug(`getIam name: ${tos(item.name)}`);
@@ -63,7 +50,7 @@ export const GcpBucket = ({ spec, config: configProvider }) => {
       retryCallOnError({
         name: `getIam ${item.name}`,
         fn: () => axios.get(`/b/${item.name}/iam`),
-        config: configProvider,
+        config,
       }),
     get("data"),
     tap((result) => {
@@ -71,9 +58,12 @@ export const GcpBucket = ({ spec, config: configProvider }) => {
     })
   );
 
-  const assignIam = assign({ iam: getIam });
+const assignIam = ({ client, config }) =>
+  assign({ iam: getIam({ client, config }) });
 
-  const getById = ({ id, name, deep }) =>
+const getById =
+  ({ client, config }) =>
+  ({ id, name, deep }) =>
     pipe(
       tap(() => {
         logger.info(`getById ${JSON.stringify({ id, name })}`);
@@ -82,16 +72,21 @@ export const GcpBucket = ({ spec, config: configProvider }) => {
       client.getById,
       when(
         and(identity, () => deep),
-        assignIam
+        assignIam({ client, config })
       ),
       tap((result) => {
         logger.debug(`getById result: ${tos(result)}`);
       })
     )();
 
-  const getByName = ({ name, deep }) => getById({ id: name, name, deep });
+const getByName =
+  ({ client, config }) =>
+  ({ name, deep }) =>
+    getById({ client, config })({ id: name, name, deep });
 
-  const create = ({ name, payload, dependencies }) =>
+const create =
+  ({ client, config }) =>
+  ({ name, payload, dependencies }) =>
     pipe(
       tap(() => {
         logger.info(`create bucket ${name}`);
@@ -106,7 +101,7 @@ export const GcpBucket = ({ spec, config: configProvider }) => {
       tap.if(
         () => payload.iam,
         pipe(
-          getIam,
+          getIam({ client, config }),
           tap((iamCurrent) => {
             logger.info(`create bucket ${name}`);
             logger.debug(`bucket ${name} assignIam ${tos(iamCurrent)}`);
@@ -121,27 +116,31 @@ export const GcpBucket = ({ spec, config: configProvider }) => {
           (data) =>
             retryCallOnError({
               name: `setIam ${name}`,
-              fn: () => axios.put(`/b/${name}/iam`, data),
-              config: configProvider,
+              fn: () => client.axios.put(`/b/${name}/iam`, data),
+              config,
             })
         )
       )
     )();
 
-  const getList = ({ deep }) =>
+const getList =
+  ({ client, config }) =>
+  ({ deep }) =>
     pipe(
       tap(() => {
         logger.info(`getList bucket, deep: ${deep}`);
       }),
       () => ({ deep }),
       client.getList,
-      when(() => deep, map.pool(mapPoolSize, assignIam)),
+      when(() => deep, map.pool(mapPoolSize, assignIam({ client, config }))),
       tap((result) => {
         logger.debug(`getList bucket result: ${tos(result)}`);
       })
     )();
 
-  const destroy = ({ id: bucketName }) =>
+const destroy =
+  ({ client: { axios }, config }) =>
+  ({ id: bucketName }) =>
     pipe(
       tap(() => {
         assert(bucketName, `destroy invalid id`);
@@ -151,7 +150,7 @@ export const GcpBucket = ({ spec, config: configProvider }) => {
         retryCallOnError({
           name: `list object to destroy on bucket ${bucketName}`,
           fn: () => axios.get(`/b/${bucketName}/o`),
-          config: configProvider,
+          config,
         }),
       get("data.items", []),
       tap((items = []) => {
@@ -161,7 +160,7 @@ export const GcpBucket = ({ spec, config: configProvider }) => {
         retryCallOnError({
           name: `destroy objects in ${bucketName}`,
           fn: () => axios.delete(item.selfLink),
-          config: configProvider,
+          config,
           isExpectedException: isExpectedException404,
         })
       ),
@@ -169,7 +168,7 @@ export const GcpBucket = ({ spec, config: configProvider }) => {
         retryCallOnError({
           name: `destroy ${bucketName}`,
           fn: () => axios.delete(`/b/${bucketName}`),
-          config: configProvider,
+          config,
           isExpectedException: isExpectedException404,
         }),
       get("data"),
@@ -178,12 +177,31 @@ export const GcpBucket = ({ spec, config: configProvider }) => {
       })
     )();
 
-  return {
+// https://cloud.google.com/storage/docs/json_api/v1/buckets
+// https://cloud.google.com/storage/docs/json_api/v1/buckets/insert
+
+export const GcpBucket = pipe(
+  tap(({ spec, config }) => {
+    assert(spec);
+    assert(config);
+  }),
+  assign({
+    client: ({ spec, config }) =>
+      GoogleClient({
+        spec,
+        config,
+        findTargetId,
+        pathList: pathList({ config }),
+        pathCreate: pathList({ config }),
+        configDefault: configDefault({ config }),
+      }),
+  }),
+  ({ client, config }) => ({
     ...client,
-    getById,
-    getByName,
-    getList,
-    create,
-    destroy,
-  };
-};
+    getById: getById({ client, config }),
+    getByName: getByName({ client, config }),
+    getList: getList({ client, config }),
+    create: create({ client, config }),
+    destroy: destroy({ client, config }),
+  })
+);

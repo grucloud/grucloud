@@ -374,6 +374,14 @@ export const logError = (prefix, error = {}) => {
   //logger.error(`${prefix} stack:${error.stack}`);
 };
 
+// A tryCatch catcher: logs the error, then rejects with its JSON form.
+export const rejectAxiosError = ({ prefix }) =>
+  pipe(
+    tap((error) => logError(prefix, error)),
+    axiosErrorToJSON,
+    (error) => Promise.reject(error)
+  );
+
 export const buildTagsObject = ({ name, namespace, config, userTags = {} }) => {
   const {
     nameKey,

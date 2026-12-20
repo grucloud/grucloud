@@ -20,63 +20,54 @@ const logger = Logger({
 
 import { createAxiosMakerGoogle } from "../../GoogleCommon.js";
 
-// https://cloud.google.com/run/docs/reference/rest/v1/projects.locations.services
-export const GcpRunServiceIamMember = ({ spec, config }) => {
-  assert(spec);
-  assert(config);
-  assert(config.stage);
-  const { projectId, region, providerName } = config;
+const findName = () =>
+  pipe(({ service, location }) => `${service}::${location}`);
 
-  const findName = () =>
-    pipe(({ service, location }) => `${service}::${location}`);
-  const findId = findName;
+const getByName = ({ name }) =>
+  pipe(
+    () => name,
+    callProp("split", "::"),
+    ([service, location]) => ({ service, location })
+  )();
 
-  const getByName = ({ name }) =>
-    pipe(
-      () => name,
-      callProp("split", "::"),
-      ([service, location]) => ({ service, location })
-    )();
+const findDependencies =
+  ({ config }) =>
+  ({ live, lives }) =>
+    [
+      {
+        type: "Service",
+        group: "run",
+        ids: [
+          pipe(
+            () => live.service,
+            lives.getByName({
+              providerName: config.providerName,
+              group: "run",
+              type: "Service",
+            }),
+            tap((service) => {
+              assert(service);
+            }),
+            get("id")
+          )(),
+        ],
+      },
+    ];
 
-  const findDependencies = ({ live, lives }) => [
-    {
-      type: "Service",
-      group: "run",
-      ids: [
-        pipe(
-          () => live.service,
-          lives.getByName({
-            providerName,
-            group: "run",
-            type: "Service",
-          }),
-          tap((service) => {
-            assert(service);
-          }),
-          get("id")
-        )(),
-      ],
-    },
-  ];
+const configDefault = ({ name, properties, dependencies: { service } }) =>
+  pipe(
+    tap(() => {
+      assert(service);
+    }),
+    () => properties,
+    defaultsDeep({
+      service: service.resource.name,
+    })
+  )();
 
-  const axios = createAxiosMakerGoogle({
-    baseURL: `https://${region}-run.googleapis.com/v1`,
-    url: `/projects/${projectId}/locations/${region}/services`,
-    config,
-  });
-
-  const configDefault = ({ name, properties, dependencies: { service } }) =>
-    pipe(
-      tap(() => {
-        assert(service);
-      }),
-      () => properties,
-      defaultsDeep({
-        service: service.resource.name,
-      })
-    )();
-
-  const getIamPolicy = ({ service }) =>
+const getIamPolicy =
+  ({ axios }) =>
+  ({ service }) =>
     pipe(
       tap(() => {
         assert(service);
@@ -85,10 +76,12 @@ export const GcpRunServiceIamMember = ({ spec, config }) => {
       get("data")
     )();
 
-  const getList = ({ lives }) =>
+const getList =
+  ({ axios, config }) =>
+  ({ lives }) =>
     pipe(
       lives.getByType({
-        providerName,
+        providerName: config.providerName,
         type: "Service",
         group: "run",
       }),
@@ -100,20 +93,22 @@ export const GcpRunServiceIamMember = ({ spec, config }) => {
             location: labels["cloud.googleapis.com/location"],
           }),
           assign({
-            policy: getIamPolicy,
+            policy: getIamPolicy({ axios }),
           })
         )
       ),
       filterOut(isEmpty)
     )();
 
-  const create = ({ payload }) =>
+const create =
+  ({ axios, config }) =>
+  ({ payload }) =>
     pipe(
       tap((xx) => {
         logger.info("create");
       }),
       () => payload,
-      getIamPolicy,
+      getIamPolicy({ axios }),
       ({ etag }) =>
         retryCallOnError({
           name: `setIamPolicy`,
@@ -129,7 +124,8 @@ export const GcpRunServiceIamMember = ({ spec, config }) => {
       })
     )();
 
-  const update = pipe(
+const update = ({ axios, config }) =>
+  pipe(
     tap((xx) => {
       logger.info("update");
     }),
@@ -148,16 +144,31 @@ export const GcpRunServiceIamMember = ({ spec, config }) => {
     })
   );
 
-  return {
+// https://cloud.google.com/run/docs/reference/rest/v1/projects.locations.services
+export const GcpRunServiceIamMember = pipe(
+  tap(({ spec, config }) => {
+    assert(spec);
+    assert(config);
+    assert(config.stage);
+  }),
+  assign({
+    axios: ({ config }) =>
+      createAxiosMakerGoogle({
+        baseURL: `https://${config.region}-run.googleapis.com/v1`,
+        url: `/projects/${config.projectId}/locations/${config.region}/services`,
+        config,
+      }),
+  }),
+  ({ spec, config, axios }) => ({
     spec,
-    getList,
+    getList: getList({ axios, config }),
     findName,
-    findId,
+    findId: findName,
     getByName,
     configDefault,
-    create,
-    update,
-    findDependencies,
+    create: create({ axios, config }),
+    update: update({ axios, config }),
+    findDependencies: findDependencies({ config }),
     cannotBeDeleted: () => () => true,
-  };
-};
+  })
+);

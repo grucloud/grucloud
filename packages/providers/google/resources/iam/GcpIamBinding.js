@@ -25,7 +25,7 @@ import { isDownByIdCore } from "@grucloud/core/Common.js";
 import Logger from "@grucloud/core/logger.js";
 const logger = Logger({ prefix: "GcpIamBinding" });
 import { tos } from "@grucloud/core/tos.js";
-import { axiosErrorToJSON, logError } from "@grucloud/core/Common.js";
+import { rejectAxiosError } from "@grucloud/core/Common.js";
 import { createAxiosMakerGoogle } from "../../GoogleCommon.js";
 
 const findName = () => get("role");
@@ -48,55 +48,49 @@ const cannotBeDeleted = ({ resources }) =>
 
 export { isOurMinionIamBinding };
 
-// https://cloud.google.com/iam/docs/granting-changing-revoking-access#iam-modify-policy-role-rests
-export const GcpIamBinding = ({ spec, config }) => {
-  const { projectId } = config;
-
-  const axios = createAxiosMakerGoogle({
-    baseURL: `https://cloudresourcemanager.googleapis.com/v1`,
-    url: `/projects/${projectId}`,
-    config,
-  });
-
-  const findDependencies = ({ live, lives }) => [
-    {
-      type: "ServiceAccount",
-      group: "iam",
-      ids: pipe(
-        () => live,
-        get("members"),
-        filter(callProp("startsWith", "serviceAccount:")),
-        map(
-          pipe(callProp("replace", "serviceAccount:", ""), (email) =>
-            pipe(
-              lives.getByType({
-                providerName: config.providerName,
-                type: "ServiceAccount",
-                group: "iam",
-              }),
-              find(eq(get("live.email"), email)),
-              get("id")
-            )()
+const findDependencies =
+  ({ config }) =>
+  ({ live, lives }) =>
+    [
+      {
+        type: "ServiceAccount",
+        group: "iam",
+        ids: pipe(
+          () => live,
+          get("members"),
+          filter(callProp("startsWith", "serviceAccount:")),
+          map(
+            pipe(callProp("replace", "serviceAccount:", ""), (email) =>
+              pipe(
+                lives.getByType({
+                  providerName: config.providerName,
+                  type: "ServiceAccount",
+                  group: "iam",
+                }),
+                find(eq(get("live.email"), email)),
+                get("id")
+              )()
+            )
           )
-        )
-      )(),
-    },
-  ];
+        )(),
+      },
+    ];
 
-  const configDefault = ({ name, properties, dependencies }) =>
-    pipe(
-      () => properties,
-      defaultsDeep({
-        role: name,
-        members: pipe(
-          dependencies,
-          get("serviceAccounts"),
-          map((sa) => `serviceAccount:${getField(sa, "email")}`)
-        ),
-      })
-    )();
+const configDefault = ({ name, properties, dependencies }) =>
+  pipe(
+    () => properties,
+    defaultsDeep({
+      role: name,
+      members: pipe(
+        dependencies,
+        get("serviceAccounts"),
+        map((sa) => `serviceAccount:${getField(sa, "email")}`)
+      ),
+    })
+  )();
 
-  const getIamPolicy = tryCatch(
+const getIamPolicy = ({ axios, config }) =>
+  tryCatch(
     pipe(
       () =>
         retryCallOnError({
@@ -109,33 +103,38 @@ export const GcpIamBinding = ({ spec, config }) => {
         logger.debug(`getIamPolicy ${tos(result)}`);
       })
     ),
-    (error) => {
-      logError(`getIamPolicy`, error);
-      return Promise.reject(axiosErrorToJSON(error));
-    }
+    rejectAxiosError({ prefix: "getIamPolicy" })
   );
 
-  const getList = tryCatch(pipe(getIamPolicy, get("bindings")), (error) => {
-    logError(`getList`, error);
-    return Promise.reject(axiosErrorToJSON(error));
-  });
+const getList = ({ axios, config }) =>
+  tryCatch(
+    pipe(getIamPolicy({ axios, config }), get("bindings")),
+    rejectAxiosError({ prefix: "getList" })
+  );
 
-  const getByName = ({ name }) =>
+const getByName =
+  ({ axios, config }) =>
+  ({ name }) =>
     pipe(
       tap(() => {
         logger.debug(`getByName ${name}`);
       }),
-      getList,
+      getList({ axios, config }),
       find(eq(get("role"), name))
     )();
 
-  const getById = ({ id }) => getByName({ name: id });
+const isDownById = ({ axios, config }) =>
+  isDownByIdCore({
+    getById: ({ id }) => getByName({ axios, config })({ name: id }),
+    getList: getList({ axios, config }),
+    findId,
+  });
 
-  const isDownById = isDownByIdCore({ getById, getList, findId });
-
-  const create = ({ payload }) =>
+const create =
+  ({ axios, config }) =>
+  ({ payload }) =>
     pipe(
-      getIamPolicy,
+      getIamPolicy({ axios, config }),
       assign({
         bindings: pipe(get("bindings"), (bindings) => [...bindings, payload]),
       }),
@@ -151,23 +150,25 @@ export const GcpIamBinding = ({ spec, config }) => {
       get("data")
     )();
 
-  const updateBinding = ({ currentBindings, newBinding }) =>
-    pipe(
-      () => currentBindings,
-      map(
-        when(eq(get("role"), newBinding.role), ({ role, members }) => ({
-          role,
-          members: uniq([...members, ...newBinding.members]),
-        }))
-      )
-    )();
+const updateBinding = ({ currentBindings, newBinding }) =>
+  pipe(
+    () => currentBindings,
+    map(
+      when(eq(get("role"), newBinding.role), ({ role, members }) => ({
+        role,
+        members: uniq([...members, ...newBinding.members]),
+      }))
+    )
+  )();
 
-  const update = ({ payload }) =>
+const update =
+  ({ axios, config }) =>
+  ({ payload }) =>
     pipe(
       tap(() => {
         logger.info(`update new binding ${tos(payload)}`);
       }),
-      getIamPolicy,
+      getIamPolicy({ axios, config }),
       assign({
         bindings: ({ bindings }) =>
           updateBinding({
@@ -190,13 +191,15 @@ export const GcpIamBinding = ({ spec, config }) => {
       })
     )();
 
-  const destroy = ({ live }) =>
+const destroy =
+  ({ axios, config }) =>
+  ({ live }) =>
     pipe(
       tap(() => {
         assert(live.role);
         logger.debug(`destroy iam binding ${live.role}`);
       }),
-      getIamPolicy,
+      getIamPolicy({ axios, config }),
       assign({
         bindings: pipe(get("bindings"), filterOut(eq(get("role"), live.role))),
       }),
@@ -209,19 +212,29 @@ export const GcpIamBinding = ({ spec, config }) => {
       get("data")
     )();
 
-  return {
+// https://cloud.google.com/iam/docs/granting-changing-revoking-access#iam-modify-policy-role-rests
+export const GcpIamBinding = pipe(
+  assign({
+    axios: ({ config }) =>
+      createAxiosMakerGoogle({
+        baseURL: `https://cloudresourcemanager.googleapis.com/v1`,
+        url: `/projects/${config.projectId}`,
+        config,
+      }),
+  }),
+  ({ spec, config, axios }) => ({
     spec,
     config,
     findName,
     findId,
-    getList,
-    isDownById,
-    create,
-    update,
-    destroy,
-    getByName,
+    getList: getList({ axios, config }),
+    isDownById: isDownById({ axios, config }),
+    create: create({ axios, config }),
+    update: update({ axios, config }),
+    destroy: destroy({ axios, config }),
+    getByName: getByName({ axios, config }),
     configDefault,
     cannotBeDeleted,
-    findDependencies,
-  };
-};
+    findDependencies: findDependencies({ config }),
+  })
+);

@@ -1,17 +1,12 @@
 import assert from "node:assert";
 import {
-  defaultsDeep,
+  assign,
   differenceWith,
   filter,
-  find,
   first,
-  flatten,
   get,
   isDeepEqual,
-  isEmpty,
-  map,
   pipe,
-  pluck,
   tap,
   tryCatch,
 } from "riocuru";
@@ -20,61 +15,45 @@ import { retryCallOnError } from "@grucloud/core/Retry.js";
 import Logger from "@grucloud/core/logger.js";
 const logger = Logger({ prefix: "GcpIamPolicy" });
 import { tos } from "@grucloud/core/tos.js";
-import {
-  axiosErrorToJSON,
-  logError,
-  omitIfEmpty,
-} from "@grucloud/core/Common.js";
+import { omitIfEmpty, rejectAxiosError } from "@grucloud/core/Common.js";
 import { createAxiosMakerGoogle } from "../../GoogleCommon.js";
 
-// https://cloud.google.com/iam/docs/granting-changing-revoking-access#iam-modify-policy-role-rests
-export const GcpIamPolicy = ({ spec, config }) => {
-  assert(spec);
-  assert(config);
-  const { projectId } = config;
+const findName = () => () => "policy";
 
-  const findName = () => () => "policy";
-  const findId = () => () => "policy";
+const prevervedRolesName = [
+  "roles/owner",
+  "roles/resourcemanager.projectIamAdmin",
+  "roles/iam.serviceAccountAdmin",
+];
 
-  const axios = createAxiosMakerGoogle({
-    baseURL: `https://cloudresourcemanager.googleapis.com/v1`,
-    url: `/projects/${projectId}`,
-    config,
-  });
+const configDefault = ({ properties, live }) =>
+  pipe(
+    tap(() => {
+      assert(live);
+    }),
+    () => live,
+    get("bindings"),
+    tap((bindings) => {
+      assert(bindings);
+    }),
+    filter(({ role }) => prevervedRolesName.includes(role)),
+    tap((bindings) => {
+      logger.debug(`configDefault ${tos(bindings)}`);
+    }),
+    //TODO merge members bindings and properties.policy.bindings
+    (preservedBindings) => ({
+      policy: {
+        etag: live.etag,
+        bindings: [...properties.policy.bindings, ...preservedBindings],
+      },
+    }),
+    tap((policy) => {
+      logger.debug(`configDefault ${tos(policy)}`);
+    })
+  )();
 
-  const prevervedRolesName = [
-    "roles/owner",
-    "roles/resourcemanager.projectIamAdmin",
-    "roles/iam.serviceAccountAdmin",
-  ];
-
-  const configDefault = ({ properties, live }) =>
-    pipe(
-      tap(() => {
-        assert(live);
-      }),
-      () => live,
-      get("bindings"),
-      tap((bindings) => {
-        assert(bindings);
-      }),
-      filter(({ role }) => prevervedRolesName.includes(role)),
-      tap((bindings) => {
-        logger.debug(`configDefault ${tos(bindings)}`);
-      }),
-      //TODO merge members bindings and properties.policy.bindings
-      (preservedBindings) => ({
-        policy: {
-          etag: live.etag,
-          bindings: [...properties.policy.bindings, ...preservedBindings],
-        },
-      }),
-      tap((policy) => {
-        logger.debug(`configDefault ${tos(policy)}`);
-      })
-    )();
-
-  const getList = tryCatch(
+const getList = ({ axios, config }) =>
+  tryCatch(
     pipe(
       () =>
         retryCallOnError({
@@ -85,21 +64,20 @@ export const GcpIamPolicy = ({ spec, config }) => {
       get("data"),
       (policy) => [policy]
     ),
-    (error) => {
-      logError(`getList`, error);
-      return Promise.reject(axiosErrorToJSON(error));
-    }
+    rejectAxiosError({ prefix: "getList" })
   );
 
-  const getByName = pipe(
+const getByName = ({ axios, config }) =>
+  pipe(
     tap(() => {
       logger.debug(`getByName`);
     }),
-    getList,
+    getList({ axios, config }),
     first
   );
 
-  const update = pipe(
+const update = ({ axios, config }) =>
+  pipe(
     tap((xx) => {
       logger.info("update");
     }),
@@ -118,18 +96,32 @@ export const GcpIamPolicy = ({ spec, config }) => {
     })
   );
 
-  return {
+// https://cloud.google.com/iam/docs/granting-changing-revoking-access#iam-modify-policy-role-rests
+export const GcpIamPolicy = pipe(
+  tap(({ spec, config }) => {
+    assert(spec);
+    assert(config);
+  }),
+  assign({
+    axios: ({ config }) =>
+      createAxiosMakerGoogle({
+        baseURL: `https://cloudresourcemanager.googleapis.com/v1`,
+        url: `/projects/${config.projectId}`,
+        config,
+      }),
+  }),
+  ({ spec, config, axios }) => ({
     spec,
     config,
     findName,
-    findId,
-    getList,
-    update,
-    getByName,
+    findId: findName,
+    getList: getList({ axios, config }),
+    update: update({ axios, config }),
+    getByName: getByName({ axios, config }),
     configDefault,
     cannotBeDeleted: () => () => true,
-  };
-};
+  })
+);
 
 export const compareIamPolicy = pipe(
   ({ target, live }) => ({

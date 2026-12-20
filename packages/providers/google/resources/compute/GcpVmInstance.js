@@ -41,211 +41,188 @@ import { axiosErrorToJSON } from "@grucloud/core/Common.js";
 import { GCP_COMPUTE_BASE_URL } from "./GcpComputeCommon.js";
 import { retryCall } from "@grucloud/core/Retry.js";
 
-// https://cloud.google.com/compute/docs/reference/rest/v1
+const buildServiceAccount = pipe(
+  get("serviceAccount"),
+  switchCase(
+    Boolean,
+    (serviceAccount) => [
+      {
+        email: getField(serviceAccount, "email"),
+        scopes: ["https://www.googleapis.com/auth/cloud-platform"],
+      },
+    ],
+    undefined
+  )
+);
 
-export const GoogleVmInstance = ({ spec, config: configProvider }) => {
-  assert(spec);
-  assert(configProvider);
-  assert(configProvider.stage);
-  const { providerName } = configProvider;
-  assert(providerName);
-  const { projectId, region, zone, managedByTag } = configProvider;
-  assert(projectId);
+const buildSubNetwork = switchCase(isEmpty, "default", get("resource.name"));
 
-  const url = `/projects/${projectId}/zones/${zone}/instances`;
-
-  const axios = createAxiosMakerGoogle({
-    baseURL: GCP_COMPUTE_BASE_URL,
-    url,
-    config: configProvider,
-  });
-
-  const findDependencies = ({ live, lives }) => [
-    {
-      type: "Network",
-      group: "compute",
-      ids: pipe(
-        () => live,
-        get("networkInterfaces"),
-        pluck("network"),
-        map((network) =>
-          pipe(
-            lives.getByType({
-              type: "Network",
-              group: "compute",
-              providerName,
-            }),
-            find(eq(get("live.selfLink"), network)),
-            get("id")
-          )()
-        )
-      )(),
-    },
-    {
-      type: "Subnetwork",
-      group: "compute",
-      ids: pipe(
-        () => live,
-        get("networkInterfaces"),
-        pluck("subnetwork"),
-        map((network) =>
-          pipe(
-            lives.getByType({
-              type: "Subnetwork",
-              group: "compute",
-              providerName,
-            }),
-            find(eq(get("live.selfLink"), network)),
-            get("id")
-          )()
-        )
-      )(),
-    },
-    {
-      type: "Disk",
-      group: "compute",
-      ids: pipe(
-        () => live,
-        get("disks"),
-        pluck("source"),
-        map((source) =>
-          pipe(
-            lives.getByType({
-              type: "Disk",
-              group: "compute",
-              providerName,
-            }),
-            find(eq(get("live.selfLink"), source)),
-            get("id")
-          )()
-        )
-      )(),
-    },
-    {
-      type: "Address",
-      group: "compute",
-      ids: pipe(
-        () => live,
-        get("networkInterfaces"),
-        pluck("accessConfigs"),
-        flatten,
-        pluck("natIP"),
-        map((natIP) =>
-          pipe(
-            lives.getByType({
-              type: "Address",
-              group: "compute",
-              providerName,
-            }),
-            find(eq(get("live.address"), natIP)),
-            get("id")
-          )()
-        )
-      )(),
-    },
-  ];
-
-  const configDefault = ({ name, properties, dependencies }) => {
-    logger.debug(`configDefault ${tos({ properties, dependencies })}`);
-    const { ip, serviceAccount, subNetwork } = dependencies;
-    const {
-      machineType,
-      diskType,
-      sourceImage,
-      diskSizeGb,
-      metadata,
-      ...otherProperties
-    } = properties;
-
-    const buildServiceAccount = pipe(
-      get("serviceAccount"),
-      switchCase(
-        Boolean,
-        (serviceAccount) => [
-          {
-            email: getField(serviceAccount, "email"),
-            scopes: ["https://www.googleapis.com/auth/cloud-platform"],
-          },
-        ],
-        undefined
-      )
-    );
-
-    const buildSubNetwork = switchCase(
-      isEmpty,
-      "default",
-      get("resource.name")
-    );
-
-    const config = pipe(
-      otherProperties,
-      defaultsDeep({
-        kind: "compute#instance",
-        name,
-        zone: `${GCP_COMPUTE_BASE_URL}/projects/${projectId}/zones/${zone}`,
-        machineType: `${GCP_COMPUTE_BASE_URL}/projects/${projectId}/zones/${zone}/machineTypes/${machineType}`,
-        labels: buildLabel(configProvider),
-        metadata: pipe(
-          metadata,
-          unless(Boolean, () => ({})),
-          defaultsDeep({ kind: "compute#metadata" })
-        ),
-        serviceAccounts: buildServiceAccount({ serviceAccount }),
-        disks: [
-          {
-            kind: "compute#attachedDisk",
-            type: "PERSISTENT",
-            boot: true,
-            mode: "READ_WRITE",
-            autoDelete: true,
-            deviceName: toTagName(name, managedByTag),
-            initializeParams: {
-              sourceImage,
-              diskType: `projects/${projectId}/zones/${zone}/diskTypes/${diskType}`,
-              diskSizeGb,
-            },
-            diskEncryptionKey: {},
-          },
-        ],
-        networkInterfaces: [
-          {
-            kind: "compute#networkInterface",
-            subnetwork: `projects/${projectId}/regions/${region}/subnetworks/${buildSubNetwork(
-              subNetwork
-            )}`,
-            accessConfigs: [
-              {
-                ...(ip && { natIP: getField(ip, "address") }),
-                kind: "compute#accessConfig",
-                name: "External NAT",
-                type: "ONE_TO_ONE_NAT",
-                networkTier: "PREMIUM",
+const configDefault = ({ config }) =>
+  pipe(
+    tap(({ properties, dependencies }) =>
+      logger.debug(`configDefault ${tos({ properties, dependencies })}`)
+    ),
+    ({
+      name,
+      properties: {
+        machineType,
+        diskType,
+        sourceImage,
+        diskSizeGb,
+        metadata,
+        ...otherProperties
+      },
+      dependencies: { ip, serviceAccount, subNetwork },
+    }) =>
+      pipe(
+        otherProperties,
+        defaultsDeep({
+          kind: "compute#instance",
+          name,
+          zone: `${GCP_COMPUTE_BASE_URL}/projects/${config.projectId}/zones/${config.zone}`,
+          machineType: `${GCP_COMPUTE_BASE_URL}/projects/${config.projectId}/zones/${config.zone}/machineTypes/${machineType}`,
+          labels: buildLabel(config),
+          metadata: pipe(
+            metadata,
+            unless(Boolean, () => ({})),
+            defaultsDeep({ kind: "compute#metadata" })
+          ),
+          serviceAccounts: buildServiceAccount({ serviceAccount }),
+          disks: [
+            {
+              kind: "compute#attachedDisk",
+              type: "PERSISTENT",
+              boot: true,
+              mode: "READ_WRITE",
+              autoDelete: true,
+              deviceName: toTagName(name, config.managedByTag),
+              initializeParams: {
+                sourceImage,
+                diskType: `projects/${config.projectId}/zones/${config.zone}/diskTypes/${diskType}`,
+                diskSizeGb,
               },
-            ],
-            aliasIpRanges: [],
-          },
-        ],
-      })
-    );
-    logger.debug(`configDefault ${name} result: ${tos(config)}`);
-    return config;
-  };
+              diskEncryptionKey: {},
+            },
+          ],
+          networkInterfaces: [
+            {
+              kind: "compute#networkInterface",
+              subnetwork: `projects/${config.projectId}/regions/${
+                config.region
+              }/subnetworks/${buildSubNetwork(subNetwork)}`,
+              accessConfigs: [
+                {
+                  ...(ip && { natIP: getField(ip, "address") }),
+                  kind: "compute#accessConfig",
+                  name: "External NAT",
+                  type: "ONE_TO_ONE_NAT",
+                  networkTier: "PREMIUM",
+                },
+              ],
+              aliasIpRanges: [],
+            },
+          ],
+        }),
+        tap((result) =>
+          logger.debug(`configDefault ${name} result: ${tos(result)}`)
+        )
+      )
+  );
 
-  const isInstanceUp = eq(get("status"), "RUNNING");
-  const isInstanceDown = or(isEmpty, eq(get("status"), "TERMINATED"));
+const isInstanceUp = eq(get("status"), "RUNNING");
+const isInstanceDown = or(isEmpty, eq(get("status"), "TERMINATED"));
 
-  const client = GoogleClient({
-    spec,
-    baseURL: GCP_COMPUTE_BASE_URL,
-    url: `/projects/${projectId}/zones/${zone}/instances`,
-    config: configProvider,
-    isInstanceUp,
-    isInstanceDown,
-    configDefault,
-    findDependencies,
-  });
+const findDependencies =
+  ({ config }) =>
+  ({ live, lives }) =>
+    [
+      {
+        type: "Network",
+        group: "compute",
+        ids: pipe(
+          () => live,
+          get("networkInterfaces"),
+          pluck("network"),
+          map((network) =>
+            pipe(
+              lives.getByType({
+                type: "Network",
+                group: "compute",
+                providerName: config.providerName,
+              }),
+              find(eq(get("live.selfLink"), network)),
+              get("id")
+            )()
+          )
+        )(),
+      },
+      {
+        type: "Subnetwork",
+        group: "compute",
+        ids: pipe(
+          () => live,
+          get("networkInterfaces"),
+          pluck("subnetwork"),
+          map((network) =>
+            pipe(
+              lives.getByType({
+                type: "Subnetwork",
+                group: "compute",
+                providerName: config.providerName,
+              }),
+              find(eq(get("live.selfLink"), network)),
+              get("id")
+            )()
+          )
+        )(),
+      },
+      {
+        type: "Disk",
+        group: "compute",
+        ids: pipe(
+          () => live,
+          get("disks"),
+          pluck("source"),
+          map((source) =>
+            pipe(
+              lives.getByType({
+                type: "Disk",
+                group: "compute",
+                providerName: config.providerName,
+              }),
+              find(eq(get("live.selfLink"), source)),
+              get("id")
+            )()
+          )
+        )(),
+      },
+      {
+        type: "Address",
+        group: "compute",
+        ids: pipe(
+          () => live,
+          get("networkInterfaces"),
+          pluck("accessConfigs"),
+          flatten,
+          pluck("natIP"),
+          map((natIP) =>
+            pipe(
+              lives.getByType({
+                type: "Address",
+                group: "compute",
+                providerName: config.providerName,
+              }),
+              find(eq(get("live.address"), natIP)),
+              get("id")
+            )()
+          )
+        )(),
+      },
+    ];
 
-  const instanceStop = ({ name, id }) =>
+const instanceStop =
+  ({ axios, client, config }) =>
+  ({ name, id }) =>
     pipe(
       tap(() => {
         logger.debug(`instanceStop ${name}, id: ${id}`);
@@ -255,7 +232,7 @@ export const GoogleVmInstance = ({ spec, config: configProvider }) => {
         retryCall({
           name: `instanceStop isDownById name: ${name}`,
           fn: () => client.isDownById({ id, name }),
-          config: configProvider,
+          config,
         })
       ),
       tap(() => {
@@ -263,7 +240,9 @@ export const GoogleVmInstance = ({ spec, config: configProvider }) => {
       })
     )();
 
-  const instanceStart = ({ name, id }) =>
+const instanceStart =
+  ({ axios, client, config }) =>
+  ({ name, id }) =>
     pipe(
       tap(() => {
         logger.debug(`instanceStart ${name}`);
@@ -273,7 +252,7 @@ export const GoogleVmInstance = ({ spec, config: configProvider }) => {
         retryCall({
           name: `instanceStart isDownById name: ${name}`,
           fn: () => client.isUpById({ id, name }),
-          config: configProvider,
+          config,
         })
       ),
       tap(() => {
@@ -281,7 +260,9 @@ export const GoogleVmInstance = ({ spec, config: configProvider }) => {
       })
     )();
 
-  const disksAttach = ({ disks = [], name }) =>
+const disksAttach =
+  ({ axios, config }) =>
+  ({ disks = [], name }) =>
     pipe(
       tap(() => {
         logger.debug(`disksAttach ${name} #disks: ${size(disks)}`);
@@ -294,7 +275,7 @@ export const GoogleVmInstance = ({ spec, config: configProvider }) => {
               logger.debug(`disksAttach disks ${disk.name}`);
             }),
             (disk) => ({
-              source: `/compute/v1/projects/${projectId}/zones/${zone}/disks/${disk.name}`,
+              source: `/compute/v1/projects/${config.projectId}/zones/${config.zone}/disks/${disk.name}`,
             }),
             (params) => axios.post(`/${name}/attachDisk`, params)
           ),
@@ -315,7 +296,9 @@ export const GoogleVmInstance = ({ spec, config: configProvider }) => {
       )
     )();
 
-  const create = ({ name, payload, dependencies }) =>
+const create =
+  ({ axios, client, config }) =>
+  ({ name, payload, dependencies }) =>
     tryCatch(
       pipe(
         tap(() => {
@@ -323,7 +306,9 @@ export const GoogleVmInstance = ({ spec, config: configProvider }) => {
         }),
         () => ({ name, payload, dependencies }),
         client.create,
-        tap(() => disksAttach({ disks: dependencies().disks, name })),
+        tap(() =>
+          disksAttach({ axios, config })({ disks: dependencies().disks, name })
+        ),
         tap(({ id }) => {
           logger.debug(`created vm ${name}, id: ${id}`);
         })
@@ -331,7 +316,9 @@ export const GoogleVmInstance = ({ spec, config: configProvider }) => {
       (error) => Promise.reject(axiosErrorToJSON(error))
     )();
 
-  const update = ({ name, payload, dependencies, diff, live, id }) =>
+const update =
+  ({ axios, client, config, spec }) =>
+  ({ name, payload, dependencies, diff, live, id }) =>
     tryCatch(
       pipe(
         tap(() => {
@@ -350,7 +337,7 @@ export const GoogleVmInstance = ({ spec, config: configProvider }) => {
             tap(() => {
               logger.debug(`updateNeedRestart`);
             }),
-            () => instanceStop({ name, id }),
+            () => instanceStop({ axios, client, config })({ name, id }),
             () => ({ id }),
             client.getById,
             ({ fingerprint }) =>
@@ -358,7 +345,7 @@ export const GoogleVmInstance = ({ spec, config: configProvider }) => {
                 ...payload,
                 fingerprint,
               }),
-            () => instanceStart({ name, id })
+            () => instanceStart({ axios, client, config })({ name, id })
           ),
           //get("updateNeedRefresh"),
           pipe(
@@ -379,8 +366,41 @@ export const GoogleVmInstance = ({ spec, config: configProvider }) => {
       (error) => Promise.reject(axiosErrorToJSON(error))
     )();
 
-  return { ...client, update, create };
-};
+// https://cloud.google.com/compute/docs/reference/rest/v1
+
+export const GoogleVmInstance = pipe(
+  tap(({ spec, config }) => {
+    assert(spec);
+    assert(config);
+    assert(config.stage);
+    assert(config.providerName);
+    assert(config.projectId);
+  }),
+  assign({
+    axios: ({ config }) =>
+      createAxiosMakerGoogle({
+        baseURL: GCP_COMPUTE_BASE_URL,
+        url: `/projects/${config.projectId}/zones/${config.zone}/instances`,
+        config,
+      }),
+    client: ({ spec, config }) =>
+      GoogleClient({
+        spec,
+        baseURL: GCP_COMPUTE_BASE_URL,
+        url: `/projects/${config.projectId}/zones/${config.zone}/instances`,
+        config,
+        isInstanceUp,
+        isInstanceDown,
+        configDefault: configDefault({ config }),
+        findDependencies: findDependencies({ config }),
+      }),
+  }),
+  ({ spec, config, axios, client }) => ({
+    ...client,
+    update: update({ axios, client, config, spec }),
+    create: create({ axios, client, config }),
+  })
+);
 
 const filterItem = ({ config }) =>
   pipe(
