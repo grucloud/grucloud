@@ -10,6 +10,7 @@ import {
   map,
   pick,
   pipe,
+  prepend,
   tap,
   unless,
   when,
@@ -25,7 +26,7 @@ export const Route53VpcAssociationAuthorization = ({ compare }) => ({
     pipe(
       () => vpc,
       when(isObject, get("name")),
-      (vpc) => `vpc-assoc-auth::${hostedZone}::${vpc}`
+      prepend(`vpc-assoc-auth::${hostedZone}::`)
     ),
   findName:
     ({ lives, config }) =>

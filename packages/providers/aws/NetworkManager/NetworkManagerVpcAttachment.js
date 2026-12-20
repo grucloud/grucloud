@@ -12,6 +12,7 @@ import {
   pick,
   pipe,
   pluck,
+  prepend,
   tap,
   when,
 } from "riocuru";
@@ -80,7 +81,7 @@ export const NetworkManagerVpcAttachment = () => ({
       }),
       () => vpc,
       when(isObject, get("name")),
-      (vpcName) => `vpc-attach::${coreNetwork}::${vpcName}`
+      prepend(`vpc-attach::${coreNetwork}::`)
     ),
   dependencies: {
     coreNetwork: {

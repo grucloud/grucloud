@@ -1,6 +1,7 @@
 import assert from "node:assert";
 import {
   all,
+  append,
   callProp,
   defaultsDeep,
   find,
@@ -80,7 +81,7 @@ export const CloudWatchLogsStream = ({ compare }) => ({
       pipe(
         () => live,
         logGroupNameFromArn,
-        (logGroupName) => `${logGroupName}::${live.logStreamName}`
+        append(`::${live.logStreamName}`)
       )(),
   findId,
   ignoreResource: () => () => true,

@@ -1,5 +1,14 @@
 import assert from "node:assert";
-import { defaultsDeep, eq, get, pick, pipe, switchCase, tap } from "riocuru";
+import {
+  defaultsDeep,
+  eq,
+  get,
+  pick,
+  pipe,
+  prepend,
+  switchCase,
+  tap,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -53,7 +62,7 @@ const findName =
     pipe(
       () => other,
       getDestinationName({ lives, config }),
-      (name) => `${AppMonitorName}::${name}`
+      prepend(`${AppMonitorName}::`)
     )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RUM.html
@@ -72,7 +81,7 @@ export const RUMMetricsDestination = () => ({
         assert(Destination);
       }),
       getDestinationName({ lives, config }),
-      (name) => `${appMonitor}::${name}`
+      prepend(`${appMonitor}::`)
     ),
   findName,
   findId: findName,

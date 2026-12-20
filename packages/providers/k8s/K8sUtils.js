@@ -12,6 +12,7 @@ import {
   map,
   not,
   pipe,
+  prepend,
   tap,
   tryCatch,
 } from "riocuru";
@@ -44,7 +45,7 @@ export const K8sUtils = ({ config }) => {
       () => labels,
       map.entries(([key, value]) => [`labelSelector=${key}%3D${value}`]),
       (queries) => Object.keys(queries).join("&"),
-      (query) => `/api/v1/namespaces/${namespace}/pods?${query}`,
+      prepend(`/api/v1/namespaces/${namespace}/pods?`),
       (path) => urljoin(getServerUrl(kubeConfig()), path),
       (fullPath) =>
         retryCallOnError({

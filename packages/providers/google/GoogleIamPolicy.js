@@ -8,6 +8,7 @@ import {
   map,
   not,
   pipe,
+  prepend,
   switchCase,
   tap,
   uniq,
@@ -34,11 +35,7 @@ const rolesDefault = [
 
 const bindingsAdd = ({ currentBindings, rolesToAdd, member }) =>
   pipe(
-    () =>
-      pipe(
-        rolesToAdd,
-        map((role) => `roles/${role}`)
-      ),
+    () => pipe(rolesToAdd, map(prepend("roles/"))),
     (rolesToAddPrefixed) =>
       pipe(
         currentBindings,

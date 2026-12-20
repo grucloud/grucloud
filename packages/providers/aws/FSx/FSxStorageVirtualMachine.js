@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  append,
   defaultsDeep,
   eq,
   get,
@@ -86,7 +87,7 @@ export const FSxStorageVirtualMachine = () => ({
         }),
         get("name"),
 
-        (fileSystemName) => `${fileSystemName}::${Name}`
+        append(`::${Name}`)
       )(),
 
   findId,

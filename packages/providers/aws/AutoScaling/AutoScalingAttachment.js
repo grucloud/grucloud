@@ -9,6 +9,7 @@ import {
   map,
   pick,
   pipe,
+  prepend,
   switchCase,
   tap,
 } from "riocuru";
@@ -43,7 +44,7 @@ const findName =
         group: "ElasticLoadBalancingV2",
       }),
       get("name", live.TargetGroupARN),
-      (targetGroupName) => `${live.AutoScalingGroupName}::${targetGroupName}`
+      prepend(`${live.AutoScalingGroupName}::`)
     )();
 
 const managedByOther =

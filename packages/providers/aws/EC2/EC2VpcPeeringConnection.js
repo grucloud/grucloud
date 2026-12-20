@@ -13,6 +13,7 @@ import {
   or,
   pick,
   pipe,
+  prepend,
   tap,
   when,
 } from "riocuru";
@@ -106,7 +107,7 @@ export const EC2VpcPeeringConnection = ({ compare }) => ({
         }),
         () => vpcPeer,
         when(isObject, get("name")),
-        (vpcPeerName) => `vpc-peering::${vpc}::${vpcPeerName}`
+        prepend(`vpc-peering::${vpc}::`)
       )(),
   ignoreResource: () =>
     pipe(get("live.Status.Code"), (code) =>

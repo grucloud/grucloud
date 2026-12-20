@@ -8,6 +8,7 @@ import {
   isObject,
   pick,
   pipe,
+  prepend,
   tap,
   when,
 } from "riocuru";
@@ -72,7 +73,7 @@ export const NetworkManagerSiteToSiteVpnAttachment = () => ({
       }),
       () => vpnConnection,
       when(isObject, get("name")),
-      (vpnConnection) => `site2site-attach::${coreNetwork}::${vpnConnection}`
+      prepend(`site2site-attach::${coreNetwork}::`)
     ),
   findName:
     ({ lives, config }) =>

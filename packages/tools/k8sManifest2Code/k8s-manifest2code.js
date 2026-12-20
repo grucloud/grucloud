@@ -1,6 +1,7 @@
 import assert from "node:assert";
 import path from "node:path";
 import {
+  append,
   callProp,
   filterOut,
   first,
@@ -167,7 +168,7 @@ return {
 
       filterOut(isEmpty),
 
-      map(pipe(buildResourceVariableName, (name) => `${name},`)),
+      map(pipe(buildResourceVariableName, append(","))),
       (results) => results.join("\n")
     )()}
 }

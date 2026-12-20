@@ -10,6 +10,7 @@ import {
   not,
   pick,
   pipe,
+  prepend,
   tap,
   when,
 } from "riocuru";
@@ -40,7 +41,7 @@ const findName =
       tap((vpcPeeringConnection) => {
         assert(vpcPeeringConnection);
       }),
-      (vpcPeeringConnection) => `vpc-peering-accepter::${vpcPeeringConnection}`
+      prepend("vpc-peering-accepter::")
     )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
@@ -59,8 +60,7 @@ export const EC2VpcPeeringConnectionAccepter = ({ compare }) => ({
         }),
         () => vpcPeeringConnection,
         when(isObject, get("name")),
-        (vpcPeeringConnectionName) =>
-          `vpc-peering-accepter::${vpcPeeringConnectionName}`
+        prepend("vpc-peering-accepter::")
       )(),
   cannotBeDeleted: () => () => true,
   omitProperties: [

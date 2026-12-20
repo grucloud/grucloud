@@ -10,6 +10,7 @@ import {
   map,
   omit,
   pipe,
+  prepend,
   size,
   tap,
   tryCatch,
@@ -251,7 +252,7 @@ const createAwsProvider = ({
       }),
       mergeConfig,
       get("credentials.profile", ""),
-      (profile) => `${name} ${region} ${profile}`
+      prepend(`${name} ${region} `)
     ),
     programOptions,
     makeConfig,

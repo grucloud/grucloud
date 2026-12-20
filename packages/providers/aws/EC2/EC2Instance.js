@@ -2,6 +2,7 @@ import assert from "node:assert";
 import {
   all,
   and,
+  append,
   assign,
   defaultsDeep,
   eq,
@@ -192,11 +193,7 @@ const findEksName = (live) =>
   pipe(
     () => live,
     findValueInTags({ key: "eks:nodegroup-name" }),
-    switchCase(
-      isEmpty,
-      undefined,
-      (nodegroupName) => `${nodegroupName}::${live.InstanceId}`
-    )
+    switchCase(isEmpty, undefined, append(`::${live.InstanceId}`))
   )();
 
 const findId = () => get("InstanceId");

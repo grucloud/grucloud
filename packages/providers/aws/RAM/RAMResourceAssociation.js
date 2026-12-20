@@ -11,6 +11,7 @@ import {
   map,
   not,
   pipe,
+  prepend,
   switchCase,
   tap,
 } from "riocuru";
@@ -217,8 +218,7 @@ export const RAMResourceAssociation = ({}) => ({
       pipe(
         () => live,
         findResourceName({ lives, config }),
-        (resourceName) =>
-          `ram-resource-assoc::${live.resourceShareName}::${resourceName}`
+        prepend(`ram-resource-assoc::${live.resourceShareName}::`)
       )(),
   findId: () =>
     pipe(

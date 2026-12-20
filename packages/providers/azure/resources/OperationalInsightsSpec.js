@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { assign, callProp, get, pipe, tap } from "riocuru";
+import { append, assign, callProp, get, pipe, tap } from "riocuru";
 
 const isDefaultSavedSearch = () =>
   pipe(
@@ -39,7 +39,7 @@ export const fnSpecs = ({ config }) => {
           assign({
             sharedKeys: pipe(
               get("id"),
-              (id) => `${id}/sharedKeys?api-version=2020-08-01`,
+              append("/sharedKeys?api-version=2020-08-01"),
               axios.post,
               get("data")
             ),

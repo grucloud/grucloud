@@ -14,6 +14,7 @@ import {
   or,
   pick,
   pipe,
+  prepend,
   some,
   tap,
   unless,
@@ -137,8 +138,9 @@ const EventTargetDependencies = {
     buildArn: ({ config }) =>
       pipe(
         get("id"),
-        (id) =>
-          `arn:${config.partition}:apigateway:${config.region}::/restapis/${id}`
+        prepend(
+          `arn:${config.partition}:apigateway:${config.region}::/restapis/`
+        )
       ),
     dependencyId: findTargetDependency({
       type: "RestApi",

@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  append,
   assign,
   defaultsDeep,
   eq,
@@ -67,8 +68,7 @@ export const ControlTowerControl = () => ({
           group: "Organisations",
         }),
         get("name"),
-        (organisationalUnit) =>
-          `${organisationalUnit}::${live.controlIdentifier}`
+        append(`::${live.controlIdentifier}`)
       )(),
   findId: () =>
     pipe(

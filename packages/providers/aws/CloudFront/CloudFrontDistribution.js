@@ -23,6 +23,7 @@ import {
   pick,
   pipe,
   pluck,
+  prepend,
   set,
   size,
   switchCase,
@@ -920,7 +921,7 @@ const findS3ObjectUpdated = ({ plans = [], Id, OriginPath }) =>
       )
     ),
     pluck("live.Key"),
-    map((key) => `${OriginPath}/${key}`),
+    map(prepend(`${OriginPath}/`)),
     tap((results) => {
       logger.debug(`findS3ObjectUpdated ${JSON.stringify({ results })}`);
     })

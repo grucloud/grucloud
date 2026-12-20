@@ -9,6 +9,7 @@ import {
   isObject,
   pick,
   pipe,
+  prepend,
   tap,
   when,
 } from "riocuru";
@@ -98,8 +99,7 @@ export const EC2TransitGatewayPeeringAttachment = ({ compare }) => ({
         }),
         () => transitGatewayPeer,
         when(isObject, get("name")),
-        (transitGatewayPeerName) =>
-          `tgw-peering-attach::${transitGateway}::${transitGatewayPeerName}`
+        prepend(`tgw-peering-attach::${transitGateway}::`)
       )(),
   // TODO remove this
   compare: compare({

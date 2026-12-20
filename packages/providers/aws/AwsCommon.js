@@ -28,6 +28,7 @@ import {
   pick,
   pipe,
   pluck,
+  prepend,
   reduce,
   some,
   switchCase,
@@ -225,10 +226,7 @@ const replaceValueFromConfig =
       switchCase(
         isEmpty,
         () => value,
-        pipe(
-          (key) => `config.${key}`,
-          (resource) => () => resource
-        )
+        pipe(prepend("config."), (resource) => () => resource)
       )
     )();
 
@@ -251,10 +249,7 @@ export const replaceRegionAll =
       switchCase(
         isEmpty,
         () => region,
-        pipe(
-          (key) => `config.${key}`,
-          (resource) => () => resource
-        )
+        pipe(prepend("config."), (resource) => () => resource)
       )
     )();
 
