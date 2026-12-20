@@ -1,8 +1,14 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, identity, pluck } = rubicoX;
+import {
+  assign,
+  defaultsDeep,
+  get,
+  identity,
+  pick,
+  pipe,
+  pluck,
+  tap,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
@@ -10,23 +16,23 @@ import { buildTags } from "../AwsCommon.js";
 import { Tagger, assignTags } from "./QuickSightCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ FolderId, AwsAccountId }) => {
     assert(FolderId);
     assert(AwsAccountId);
   }),
-  pick(["FolderId", "AwsAccountId"]),
-]);
+  pick(["FolderId", "AwsAccountId"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
@@ -34,13 +40,13 @@ const decorate = ({ endpoint, config }) =>
     assignTags({ buildArn: buildArn(config), endpoint }),
     // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#describeFolderPermissions-property
     assign({
-      Permissions: pipe([
+      Permissions: pipe(
         pickId,
         endpoint().describeFolderPermissions,
-        get("Permissions"),
-      ]),
-    }),
-  ]);
+        get("Permissions")
+      ),
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html
 export const QuickSightFolder = () => ({
@@ -57,26 +63,26 @@ export const QuickSightFolder = () => ({
     "ParentFolderArn",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("FolderId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
 
   ignoreErrorCodes: [
     "ResourceNotFoundException",
@@ -88,7 +94,7 @@ export const QuickSightFolder = () => ({
       group: "QuickSight",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("Permissions"), pluck("Principal")]),
+        pipe(get("Permissions"), pluck("Principal")),
     },
     // TODO parent_folder_arn
   },
@@ -112,13 +118,13 @@ export const QuickSightFolder = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#createFolder-property
   create: {
     method: "createFolder",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#updateFolder-property
   update: {
     method: "updateFolder",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#deleteFolder-property
   destroy: {
@@ -137,11 +143,11 @@ export const QuickSightFolder = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         AwsAccountId: config.accountId(),
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, eq, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, eq, get, pick, pipe, tap } from "riocuru";
 import { buildTagsObject } from "@grucloud/core/Common.js";
 import { getByNameCore } from "@grucloud/core/Common.js";
 
@@ -10,7 +7,7 @@ import { Tagger } from "./AccessAnalyzerCommon.js";
 
 const buildArn = () => get("arn");
 
-const pickId = pipe([pick(["analyzerName"])]);
+const pickId = pipe(pick(["analyzerName"]));
 
 const decorate =
   () =>
@@ -21,14 +18,14 @@ export const AccessAnalyzerAnalyzer = ({ compare }) => ({
   package: "accessanalyzer",
   client: "AccessAnalyzer",
   inferName: () =>
-    pipe([
+    pipe(
       get("analyzerName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
-  findName: () => pipe([get("analyzerName")]),
-  findId: () => pipe([get("analyzerName")]),
+      })
+    ),
+  findName: () => pipe(get("analyzerName")),
+  findId: () => pipe(get("analyzerName")),
   propertiesDefault: {},
   omitProperties: [
     "arn",
@@ -54,7 +51,7 @@ export const AccessAnalyzerAnalyzer = ({ compare }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AccessAnalyzer.html#createAnalyzer-property
   create: {
     method: "createAnalyzer",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
     isInstanceUp: eq(get("status"), "ACTIVE"),
     isInstanceError: eq(get("status"), "FAILED"),
     getErrorMessage: get("statusReason.code", "failed"),
@@ -76,10 +73,10 @@ export const AccessAnalyzerAnalyzer = ({ compare }) => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTagsObject({ name, config, namespace, userTags: tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

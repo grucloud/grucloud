@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, assign, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, isIn, when } = rubicoX;
+import { assign, defaultsDeep, get, isIn, map, pipe, tap, when } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -12,42 +9,42 @@ import { findNameInTagsOrId } from "../AwsCommon.js";
 import { tagResource, untagResource } from "./EC2Common.js";
 
 const findId = () =>
-  pipe([
+  pipe(
     get("ServiceId"),
     tap((id) => {
       assert(id);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ServiceId }) => {
     assert(ServiceId);
   }),
   ({ ServiceId }) => ({
     ServiceIds: [ServiceId],
-  }),
-]);
+  })
+);
 
 const assignArn = ({ config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(config);
     }),
     assign({
-      Arn: pipe([
+      Arn: pipe(
         tap(({ ServiceId }) => {
           assert(ServiceId);
         }),
         ({ ServiceId }) =>
           `arn:${config.partition}:ec2:${
             config.region
-          }:${config.accountId()}:vpc-endpoint-service/${ServiceId}`,
-      ]),
-    }),
-  ]);
+          }:${config.accountId()}:vpc-endpoint-service/${ServiceId}`
+      ),
+    })
+  );
 
 const decorate = ({ config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(true);
     }),
@@ -55,8 +52,8 @@ const decorate = ({ config }) =>
     when(
       get("PrivateDnsNameConfiguration.Name"),
       assign({ PrivateDnsName: get("PrivateDnsNameConfiguration.Name") })
-    ),
-  ]);
+    )
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
 export const EC2VpcEndpointService = () => ({
@@ -88,14 +85,14 @@ export const EC2VpcEndpointService = () => ({
       group: "ElasticLoadBalancingV2",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("NetworkLoadBalancerArns")]),
+        pipe(get("NetworkLoadBalancerArns")),
     },
     gatewayLoadBalancers: {
       type: "LoadBalancer",
       group: "ElasticLoadBalancingV2",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("GatewayLoadBalancerArns")]),
+        pipe(get("GatewayLoadBalancerArns")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeVpcEndpointServiceConfigurations-property
@@ -114,15 +111,15 @@ export const EC2VpcEndpointService = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#createVpcEndpointServiceConfiguration-property
   create: {
     method: "createVpcEndpointServiceConfiguration",
-    pickCreated: ({ payload }) => pipe([get("ServiceConfiguration")]),
-    isInstanceUp: pipe([get("ServiceState"), isIn(["Available"])]),
-    isInstanceError: pipe([get("ServiceState"), isIn(["Failed"])]),
+    pickCreated: ({ payload }) => pipe(get("ServiceConfiguration")),
+    isInstanceUp: pipe(get("ServiceState"), isIn(["Available"])),
+    isInstanceError: pipe(get("ServiceState"), isIn(["Failed"])),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#modifyVpcEndpointServiceConfiguration-property
   update: {
     method: "modifyVpcEndpointServiceConfiguration",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#deleteVpcEndpointServiceConfiguration-property
   destroy: {
@@ -138,7 +135,7 @@ export const EC2VpcEndpointService = () => ({
     dependencies: { networkLoadBalancers, gatewayLoadBalancers },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {}),
       () => otherProps,
       defaultsDeep({
@@ -152,20 +149,20 @@ export const EC2VpcEndpointService = () => ({
       when(
         () => networkLoadBalancers,
         assign({
-          NetworkLoadBalancerArns: pipe([
+          NetworkLoadBalancerArns: pipe(
             () => networkLoadBalancers,
-            map((lb) => getField(lb, "LoadBalancerArn")),
-          ]),
+            map((lb) => getField(lb, "LoadBalancerArn"))
+          ),
         })
       ),
       when(
         () => gatewayLoadBalancers,
         assign({
-          GatewayLoadBalancerArns: pipe([
+          GatewayLoadBalancerArns: pipe(
             () => gatewayLoadBalancers,
-            map((lb) => getField(lb, "LoadBalancerArn")),
-          ]),
+            map((lb) => getField(lb, "LoadBalancerArn"))
+          ),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

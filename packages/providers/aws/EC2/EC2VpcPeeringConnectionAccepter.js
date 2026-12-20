@@ -1,39 +1,47 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, and, eq, pick, not, filter } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { first, includes, when, isObject } = rubicoX;
+import {
+  and,
+  eq,
+  filter,
+  first,
+  get,
+  includes,
+  isObject,
+  not,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { retryCall } from "@grucloud/core/Retry.js";
 
-const isInstanceDown = pipe([
-  get("Status.Code"),
-  (code) =>
-    pipe([() => ["deleted", "failed", "pending-acceptance"], includes(code)])(),
-]);
+const isInstanceDown = pipe(get("Status.Code"), (code) =>
+  pipe(() => ["deleted", "failed", "pending-acceptance"], includes(code))()
+);
 
-const findId = () => pipe([get("VpcPeeringConnectionId")]);
+const findId = () => pipe(get("VpcPeeringConnectionId"));
 
 const findName =
   ({ lives, config }) =>
   (live) =>
-    pipe([
+    pipe(
       () => live.VpcPeeringConnectionId,
       (id) =>
-        pipe([
+        pipe(
           () => id,
           lives.getById({
             type: "VpcPeeringConnection",
             group: "EC2",
             providerName: config.providerName,
           }),
-          get("name", id),
-        ])(),
+          get("name", id)
+        )(),
       tap((vpcPeeringConnection) => {
         assert(vpcPeeringConnection);
       }),
-      (vpcPeeringConnection) => `vpc-peering-accepter::${vpcPeeringConnection}`,
-    ])();
+      (vpcPeeringConnection) => `vpc-peering-accepter::${vpcPeeringConnection}`
+    )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
 export const EC2VpcPeeringConnectionAccepter = ({ compare }) => ({
@@ -45,15 +53,15 @@ export const EC2VpcPeeringConnectionAccepter = ({ compare }) => ({
   inferName:
     ({ dependenciesSpec: { vpcPeeringConnection } }) =>
     () =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(vpcPeeringConnection);
         }),
         () => vpcPeeringConnection,
         when(isObject, get("name")),
         (vpcPeeringConnectionName) =>
-          `vpc-peering-accepter::${vpcPeeringConnectionName}`,
-      ])(),
+          `vpc-peering-accepter::${vpcPeeringConnectionName}`
+      )(),
   cannotBeDeleted: () => () => true,
   omitProperties: [
     "Status",
@@ -62,14 +70,13 @@ export const EC2VpcPeeringConnectionAccepter = ({ compare }) => ({
     "RequesterVpcInfo",
   ],
   ignoreResource: () =>
-    pipe([
-      get("live.Status.Code"),
-      (code) => pipe([() => ["deleted", "failed"], includes(code)])(),
-    ]),
-  filterLive: ({ providerConfig }) => pipe([pick([])]),
+    pipe(get("live.Status.Code"), (code) =>
+      pipe(() => ["deleted", "failed"], includes(code))()
+    ),
+  filterLive: ({ providerConfig }) => pipe(pick([])),
   compare: compare({
-    filterTarget: () => pipe([pick([])]),
-    filterLive: () => pipe([pick([])]),
+    filterTarget: () => pipe(pick([])),
+    filterLive: () => pipe(pick([])),
   }),
   dependencies: {
     vpcPeeringConnection: {
@@ -84,7 +91,7 @@ export const EC2VpcPeeringConnectionAccepter = ({ compare }) => ({
   create:
     ({ endpoint }) =>
     ({ payload, resolvedDependencies: { vpcPeeringConnection } }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(endpoint);
           assert(vpcPeeringConnection);
@@ -96,53 +103,47 @@ export const EC2VpcPeeringConnectionAccepter = ({ compare }) => ({
         endpoint().acceptVpcPeeringConnection,
         get("VpcPeeringConnection"),
         ({ VpcPeeringConnectionId }) =>
-          pipe([
-            () =>
-              retryCall({
-                name: `VpcPeeringConnectionAccepter ${VpcPeeringConnectionId}`,
-                fn: pipe([
-                  () => ({
-                    VpcPeeringConnectionIds: [VpcPeeringConnectionId],
-                  }),
-                  endpoint().describeVpcPeeringConnections,
-                  get("VpcPeeringConnections"),
-                  tap((params) => {
-                    assert(true);
-                  }),
-                  //What if multiple peer connections ? for instance in the same region
-                  first,
-                  tap.if(
-                    pipe([
-                      get("Status"),
-                      ({ Code }) =>
-                        pipe([() => ["rejected", "failed"], includes(Code)])(),
-                    ]),
-                    pipe([
-                      get("Status.Message"),
-                      (Message) => {
-                        throw Error(Message);
-                      },
-                    ])
+          pipe(() =>
+            retryCall({
+              name: `VpcPeeringConnectionAccepter ${VpcPeeringConnectionId}`,
+              fn: pipe(
+                () => ({
+                  VpcPeeringConnectionIds: [VpcPeeringConnectionId],
+                }),
+                endpoint().describeVpcPeeringConnections,
+                get("VpcPeeringConnections"),
+                tap((params) => {
+                  assert(true);
+                }),
+                //What if multiple peer connections ? for instance in the same region
+                first,
+                tap.if(
+                  pipe(get("Status"), ({ Code }) =>
+                    pipe(() => ["rejected", "failed"], includes(Code))()
                   ),
-                ]),
-                isExpectedResult: pipe([eq(get("Status.Code"), "active")]),
-                config: { retryCount: 40, retryDelay: 5e3 },
-              }),
-          ])(),
-      ])(),
+                  pipe(get("Status.Message"), (Message) => {
+                    throw Error(Message);
+                  })
+                )
+              ),
+              isExpectedResult: pipe(eq(get("Status.Code"), "active")),
+              config: { retryCount: 40, retryDelay: 5e3 },
+            })
+          )()
+      )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeVpcPeeringConnections-property
   getList: {
     method: "describeVpcPeeringConnections",
     getParam: "VpcPeeringConnections",
     transformListPre: ({ config }) =>
-      pipe([
+      pipe(
         filter(
-          and([
+          and(
             eq(get("AccepterVpcInfo.Region"), config.region),
-            not(isInstanceDown),
-          ])
-        ),
-      ]),
+            not(isInstanceDown)
+          )
+        )
+      ),
   },
   configDefault: ({
     name,
@@ -151,10 +152,10 @@ export const EC2VpcPeeringConnectionAccepter = ({ compare }) => ({
     dependencies: { vpcPeeringConnection },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(vpcPeeringConnection);
       }),
-      () => ({}),
-    ])(),
+      () => ({})
+    )(),
 });

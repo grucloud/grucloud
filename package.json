@@ -5,6 +5,7 @@
   "private": true,
   "homepage": "https://www.grucloud.com",
   "scripts": {
+    "lint": "eslint packages",
     "cpd": "jscpd -i resource.js -i hook.js -i 'packages/core/template/**' -i '**/node_modules/**'  -r console --format 'javascript,typescript' ./packages/core ./packages/providers",
     "cpd:core": "jscpd  -i '**/node_modules/**' -r console --format 'javascript,typescript'  ./packages/core",
     "cpd:aws": "jscpd  -i '**/node_modules/**' -r console --format 'javascript,typescript'  ./packages/providers/aws",
@@ -22,6 +23,8 @@
   "author": "Frederic Heem",
   "license": "ISC",
   "devDependencies": {
+    "eslint": "10.17.0",
+    "eslint-plugin-riocuru": "0.29.0",
     "eslint-scope": "7.2.2",
     "espree": "9.6.1",
     "jscpd": "3.5.4",

@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, map, tap } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, map, pipe, tap } from "riocuru";
 import { isOurMinionFactory, compareAws } from "../AwsCommon.js";
 import { createAwsService } from "../AwsService.js";
 
@@ -24,7 +21,7 @@ import { RDSOptionGroup } from "./RDSOptionGroup.js";
 const GROUP = "RDS";
 const compareRDS = compareAws({});
 
-export default pipe([
+export default pipe(
   () => [
     RDSDBCluster({ compare: compareRDS }),
     RDSDBClusterEndpoint({ compare: compareRDS }),
@@ -42,13 +39,13 @@ export default pipe([
     RDSOptionGroup({}),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         compare: compareRDS({}),
         isOurMinion: isOurMinionFactory({ tags: "TagList" }),
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

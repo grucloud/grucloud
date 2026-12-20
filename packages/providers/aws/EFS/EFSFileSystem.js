@@ -1,8 +1,15 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, assign, pick, eq, omit } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when } = rubicoX;
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  get,
+  omit,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
@@ -11,15 +18,15 @@ import { replaceAccountAndRegion } from "../AwsCommon.js";
 import { buildTags, findNameInTagsOrId } from "../AwsCommon.js";
 import { Tagger } from "./EFSCommon.js";
 
-const pickId = pipe([pick(["FileSystemId"])]);
+const pickId = pipe(pick(["FileSystemId"]));
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("FileSystemId"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EFS.html
 export const EFSFileSystem = ({ compare }) => ({
@@ -27,7 +34,7 @@ export const EFSFileSystem = ({ compare }) => ({
   package: "efs",
   client: "EFS",
   findName: findNameInTagsOrId({ findId: () => get("FileSystemId") }),
-  findId: () => pipe([get("FileSystemArn")]),
+  findId: () => pipe(get("FileSystemArn")),
   ignoreErrorCodes: ["FileSystemNotFound", "BadRequest"],
   omitProperties: [
     "FileSystemArn",
@@ -48,7 +55,7 @@ export const EFSFileSystem = ({ compare }) => ({
     ThroughputMode: "bursting",
   },
   compare: compare({
-    filterAll: () => pipe([omit([])]),
+    filterAll: () => pipe(omit([])),
   }),
   dependencies: {
     kmsKey: {
@@ -59,17 +66,17 @@ export const EFSFileSystem = ({ compare }) => ({
     },
   },
   filterLive: ({ providerConfig, lives }) =>
-    pipe([
+    pipe(
       when(
         get("AvailabilityZoneName"),
         assign({
-          AvailabilityZoneName: pipe([
+          AvailabilityZoneName: pipe(
             get("AvailabilityZoneName"),
-            replaceAccountAndRegion({ providerConfig, lives }),
-          ]),
+            replaceAccountAndRegion({ providerConfig, lives })
+          ),
         })
-      ),
-    ]),
+      )
+    ),
   getById: { method: "describeFileSystems", getField: "FileSystems", pickId },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EFS.html#describeFileSystems-property
   getList: {
@@ -83,7 +90,7 @@ export const EFSFileSystem = ({ compare }) => ({
   },
   update: {
     method: "updateFileSystem",
-    filterParams: ({ payload }) => pipe([() => payload]),
+    filterParams: ({ payload }) => pipe(() => payload),
   },
   destroy: {
     method: "deleteFileSystem",
@@ -102,7 +109,7 @@ export const EFSFileSystem = ({ compare }) => ({
     dependencies: { kmsKey },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
@@ -112,6 +119,6 @@ export const EFSFileSystem = ({ compare }) => ({
         defaultsDeep({
           KmsKeyId: getField(kmsKey, "Arn"),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

@@ -1,26 +1,23 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when } = rubicoX;
+import { defaultsDeep, get, pick, pipe, tap, when } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ClientId, UserPoolId }) => {
     assert(ClientId);
     assert(UserPoolId);
   }),
-  pick(["ClientId", "UserPoolId"]),
-]);
+  pick(["ClientId", "UserPoolId"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CognitoIdentityServiceProvider.html
 export const CognitoIdentityServiceProviderUserPoolClient = () => ({
@@ -29,19 +26,19 @@ export const CognitoIdentityServiceProviderUserPoolClient = () => ({
   client: "CognitoIdentityProvider",
   inferName: () => get("ClientName"),
   findName: () =>
-    pipe([
+    pipe(
       get("ClientName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("ClientId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   omitProperties: [
     "ClientId",
     "UserPoolId",
@@ -96,27 +93,26 @@ export const CognitoIdentityServiceProviderUserPoolClient = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CognitoIdentityServiceProvider.html#listUserPoolClients-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "UserPool", group: "CognitoIdentityServiceProvider" },
-          pickKey: pipe([({ Id }) => ({ UserPoolId: Id })]),
-          method: "listUserPoolClients",
-          getParam: "UserPoolClients",
-          config,
-          decorate: () => pipe([getById({})]),
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "UserPool", group: "CognitoIdentityServiceProvider" },
+        pickKey: pipe(({ Id }) => ({ UserPoolId: Id })),
+        method: "listUserPoolClients",
+        getParam: "UserPoolClients",
+        config,
+        decorate: () => pipe(getById({})),
+      })
+    )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CognitoIdentityServiceProvider.html#createUserPoolClient-property
   create: {
     method: "createUserPoolClient",
-    pickCreated: ({ payload }) => pipe([get("UserPoolClient")]),
+    pickCreated: ({ payload }) => pipe(get("UserPoolClient")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CognitoIdentityServiceProvider.html#updateUserPoolClient-property
   update: {
     method: "updateUserPoolClient",
     filterParams: ({ payload, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CognitoIdentityServiceProvider.html#deleteUserPoolClient-property
   destroy: {
@@ -131,7 +127,7 @@ export const CognitoIdentityServiceProviderUserPoolClient = () => ({
     dependencies: { userPool, pinpointApp, pinpointIamRole },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(userPool);
       }),
@@ -154,6 +150,6 @@ export const CognitoIdentityServiceProviderUserPoolClient = () => ({
             RoleArn: getField(pinpointIamRole, "Arn"),
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

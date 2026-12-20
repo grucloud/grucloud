@@ -1,16 +1,15 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("EventBridge", async function () {
   it("Endpoint", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "EventBridge::Endpoint",
         livesNotFound: ({ config }) => [{ Name: "e123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

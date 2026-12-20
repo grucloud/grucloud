@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
@@ -10,26 +7,26 @@ import { buildTagsObject } from "@grucloud/core/Common.js";
 import { Tagger } from "./LocationCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("CalculatorArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ CalculatorName }) => {
     assert(CalculatorName);
   }),
-  pick(["CalculatorName"]),
-]);
+  pick(["CalculatorName"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Location.html
 export const LocationRouteCalculator = () => ({
@@ -39,26 +36,26 @@ export const LocationRouteCalculator = () => ({
   propertiesDefault: {},
   omitProperties: ["CalculatorArn", "CreateTime", "UpdateTime"],
   inferName: () =>
-    pipe([
+    pipe(
       get("CalculatorName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("CalculatorName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("CalculatorArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Location.html#describeRouteCalculator-property
   getById: {
@@ -70,19 +67,19 @@ export const LocationRouteCalculator = () => ({
   getList: {
     method: "listRouteCalculators",
     getParam: "Entries",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Location.html#createRouteCalculator-property
   create: {
     method: "createRouteCalculator",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Location.html#updateRouteCalculator-property
   update: {
     method: "updateRouteCalculator",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Location.html#deleteRouteCalculator-property
   destroy: {
@@ -101,10 +98,10 @@ export const LocationRouteCalculator = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTagsObject({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

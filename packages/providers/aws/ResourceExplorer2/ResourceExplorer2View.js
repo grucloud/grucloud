@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, callProp } = rubicoX;
+import { assign, callProp, defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
@@ -10,30 +7,30 @@ import { buildTagsObject } from "@grucloud/core/Common.js";
 import { Tagger, assignTags } from "./ResourceExplorer2Common.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("ViewArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ViewArn }) => {
     assert(ViewArn);
   }),
-  pick(["ViewArn"]),
-]);
+  pick(["ViewArn"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     assignTags({ buildArn: buildArn({ config }), endpoint }),
     assign({
-      ViewName: pipe([get("ViewArn"), callProp("split", "/"), (arr) => arr[1]]),
-    }),
-  ]);
+      ViewName: pipe(get("ViewArn"), callProp("split", "/"), (arr) => arr[1]),
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ResourceExplorer2.html
 export const ResourceExplorer2View = () => ({
@@ -43,35 +40,35 @@ export const ResourceExplorer2View = () => ({
   propertiesDefault: {},
   omitProperties: ["ViewArn", "LastUpdatedAt", "Owner", "Scope"],
   inferName: () =>
-    pipe([
+    pipe(
       get("ViewName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       tap((name) => {
         assert(name);
       }),
       get("ViewName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("ViewArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["UnauthorizedException", "NotFoundException"],
   dependencies: {
     index: {
       type: "Index",
       group: "ResourceExplorer2",
-      dependencyId: () => pipe([() => "default"]),
+      dependencyId: () => pipe(() => "default"),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ResourceExplorer2.html#getView-property
@@ -85,19 +82,19 @@ export const ResourceExplorer2View = () => ({
   getList: {
     method: "listViews",
     getParam: "Views",
-    decorate: ({ getById }) => pipe([(ViewArn) => ({ ViewArn }), getById]),
+    decorate: ({ getById }) => pipe((ViewArn) => ({ ViewArn }), getById),
   },
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ResourceExplorer2.html#createView-property
   create: {
     method: "createView",
-    pickCreated: ({ payload }) => pipe([get("View")]),
+    pickCreated: ({ payload }) => pipe(get("View")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ResourceExplorer2.html#updateView-property
   update: {
     method: "updateView",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ResourceExplorer2.html#deleteView-property
   destroy: {
@@ -116,10 +113,10 @@ export const ResourceExplorer2View = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

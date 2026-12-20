@@ -1,26 +1,33 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, assign, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when } = rubicoX;
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  get,
+  map,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildTags } from "../AwsCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Id }) => {
     assert(Id);
   }),
-  pick(["Id"]),
-]);
+  pick(["Id"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html
 export const ServiceCatalogProvisionedProduct = () => ({
@@ -46,55 +53,55 @@ export const ServiceCatalogProvisionedProduct = () => ({
     "NotificationArns",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Id"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     product: {
       type: "Product",
       group: "ServiceCatalog",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("ProductId"),
           tap((ProductId) => {
             assert(ProductId);
-          }),
-        ]),
+          })
+        ),
     },
     provisioningArtifact: {
       type: "ProvisioningArtifact",
       group: "ServiceCatalog",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("ProvisioningArtifactId"),
           tap((ProvisioningArtifactId) => {
             assert(ProvisioningArtifactId);
-          }),
-        ]),
+          })
+        ),
     },
     snsTopics: {
       type: "Topic",
       group: "SNS",
       list: true,
-      dependencyIds: ({ lives, config }) => pipe([get("NotificationArns")]),
+      dependencyIds: ({ lives, config }) => pipe(get("NotificationArns")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#describeProvisionedProduct-property
@@ -113,26 +120,26 @@ export const ServiceCatalogProvisionedProduct = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#provisionProduct-property
   create: {
     method: "provisionProduct",
-    pickCreated: ({ payload }) => pipe([get("RecordDetail")]),
-    isInstanceUp: pipe([eq(get("Status"), "AVAILABLE")]),
-    isInstanceError: pipe([eq(get("Status"), "ERROR")]),
+    pickCreated: ({ payload }) => pipe(get("RecordDetail")),
+    isInstanceUp: pipe(eq(get("Status"), "AVAILABLE")),
+    isInstanceError: pipe(eq(get("Status"), "ERROR")),
     getErrorMessage: get("StatusMessage", "ERROR"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#updateProvisionedProduct-property
   update: {
     method: "updateProvisionedProduct",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#terminateProvisionedProduct-property
   destroy: {
     method: "terminateProvisionedProduct",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ Id }) => {
         assert(Id);
       }),
-      ({ Id }) => ({ ProvisionedProductId: Id }),
-    ]),
+      ({ Id }) => ({ ProvisionedProductId: Id })
+    ),
   },
   getByName: getByNameCore,
   configDefault: ({
@@ -142,7 +149,7 @@ export const ServiceCatalogProvisionedProduct = () => ({
     dependencies: { product, provisioningArtifact, snsTopics },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(product);
         assert(provisioningArtifact);
@@ -157,11 +164,11 @@ export const ServiceCatalogProvisionedProduct = () => ({
       when(
         () => snsTopics,
         assign({
-          NotificationArns: pipe([
+          NotificationArns: pipe(
             () => snsTopics,
-            map((snsTopic) => getField(snsTopic, "Attributes.TopicArn")),
-          ]),
+            map((snsTopic) => getField(snsTopic, "Attributes.TopicArn"))
+          ),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

@@ -1,35 +1,32 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, get, pick, pipe, tap, when } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ApplicationId }) => {
     assert(ApplicationId);
   }),
-  pick(["ApplicationId"]),
-]);
+  pick(["ApplicationId"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
-const filterPayload = pipe([
+const filterPayload = pipe(
   tap(({ ApplicationId }) => {
     assert(ApplicationId);
   }),
   ({ ApplicationId, ...WriteEventStream }) => ({
     ApplicationId,
     WriteEventStream,
-  }),
-]);
+  })
+);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Pinpoint.html
 export const PinpointEventStream = () => ({
@@ -44,16 +41,16 @@ export const PinpointEventStream = () => ({
     "LastModifiedDate",
   ],
   inferName: ({ dependenciesSpec: { app } }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(app);
       }),
-      () => app,
-    ]),
+      () => app
+    ),
   findName:
     ({ lives, config }) =>
     ({ ApplicationId }) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(ApplicationId);
         }),
@@ -66,15 +63,15 @@ export const PinpointEventStream = () => ({
         get("name"),
         tap((name) => {
           assert(name);
-        }),
-      ])(),
+        })
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       get("ApplicationId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["NotFoundException"],
   dependencies: {
     app: {
@@ -82,36 +79,36 @@ export const PinpointEventStream = () => ({
       group: "Pinpoint",
       parent: true,
       dependencyId: () =>
-        pipe([
+        pipe(
           get("ApplicationId"),
           tap((ApplicationId) => {
             assert(ApplicationId);
-          }),
-        ]),
+          })
+        ),
     },
     iamRole: {
       type: "Role",
       group: "IAM",
       pathId: "RoleArn",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("RoleArn"),
           tap((RoleArn) => {
             assert(RoleArn);
-          }),
-        ]),
+          })
+        ),
     },
     firehoseDestinationStream: {
       type: "DeliveryStream",
       group: "Firehose",
       pathId: "DestinationStreamArn",
       dependencyId: () =>
-        pipe([
+        pipe(
           get("DestinationStreamArn"),
           tap((DestinationStreamArn) => {
             assert(DestinationStreamArn);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Pinpoint.html#getEventStream-property
@@ -123,34 +120,33 @@ export const PinpointEventStream = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Pinpoint.html#listEventStreams-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "App", group: "Pinpoint" },
-          pickKey: pipe([
-            pick(["ApplicationId"]),
-            tap(({ ApplicationId }) => {
-              assert(ApplicationId);
-            }),
-          ]),
-          method: "getEventStream",
-          getParam: "EventStream",
-          config,
-          decorate: ({ parent }) =>
-            pipe([decorate({ endpoint, config, live: parent })]),
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "App", group: "Pinpoint" },
+        pickKey: pipe(
+          pick(["ApplicationId"]),
+          tap(({ ApplicationId }) => {
+            assert(ApplicationId);
+          })
+        ),
+        method: "getEventStream",
+        getParam: "EventStream",
+        config,
+        decorate: ({ parent }) =>
+          pipe(decorate({ endpoint, config, live: parent })),
+      })
+    )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Pinpoint.html#putEventStream-property
   create: {
     filterPayload,
     method: "putEventStream",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Pinpoint.html#putEventStream-property
   update: {
     method: "putEventStream",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, filterPayload])(),
+      pipe(() => payload, filterPayload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Pinpoint.html#deleteEventStream-property
   destroy: {
@@ -165,7 +161,7 @@ export const PinpointEventStream = () => ({
     dependencies: { app, iamRole, firehoseDestinationStream },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(app);
         assert(firehoseDestinationStream);
@@ -183,6 +179,6 @@ export const PinpointEventStream = () => ({
         defaultsDeep({
           RoleArn: getField(iamRole, "Arn"),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

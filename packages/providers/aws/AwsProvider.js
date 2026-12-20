@@ -1,9 +1,21 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { omit, pipe, get, tap, tryCatch, filter, not, map, fork, assign } =
-  rubico;
-import rubicoX from "rubico/x/index.js";
-const { isFunction, size, defaultsDeep, when, isEmpty } = rubicoX;
+import {
+  all,
+  assign,
+  defaultsDeep,
+  filter,
+  get,
+  isEmpty,
+  isFunction,
+  map,
+  not,
+  omit,
+  pipe,
+  size,
+  tap,
+  tryCatch,
+  when,
+} from "riocuru";
 
 import { loadConfig } from "@aws-sdk/node-config-provider";
 import path from "node:path";
@@ -42,7 +54,7 @@ export const AwsProvider = async ({
   //TODO wrap for retry
   const fetchAccountId = (config) =>
     tryCatch(
-      pipe([
+      pipe(
         tap(() => {
           assert(config);
           //logger.debug(`fetchAccountId ${name}`);
@@ -53,15 +65,15 @@ export const AwsProvider = async ({
         get("Account"),
         tap((accountId) => {
           logger.debug(`fetchAccountId ${name}, accountId: ${accountId}`);
-        }),
-      ]),
+        })
+      ),
       (error) => {
         throw error;
       }
     )();
 
   const getRegionFromCredentialFiles = (config) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(config);
         //logger.debug(`getRegionFromCredentialFiles ${name}`);
@@ -69,7 +81,7 @@ export const AwsProvider = async ({
       () => config,
       get("credentials.profile", "default"),
       (profile) =>
-        pipe([
+        pipe(
           () =>
             loadConfig(
               {
@@ -80,22 +92,22 @@ export const AwsProvider = async ({
           (awsConfig) => awsConfig({}),
           tap((region) => {
             //assert(region);
-          }),
-        ])(),
+          })
+        )(),
       tap((region) => {
         //logger.debug(`getRegionFromCredentialFiles ${name} region: ${region}`);
-      }),
-    ])();
+      })
+    )();
 
   const getRegion = (config) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(config);
       }),
       () => config,
       getRegionFromCredentialFiles,
       (regionFromCredentialFiles) =>
-        pipe([
+        pipe(
           () => ({}),
           defaultsDeep({ region: config.region }),
           defaultsDeep({ region: regionFromCredentialFiles }),
@@ -110,12 +122,12 @@ export const AwsProvider = async ({
             logger.info(
               `using region '${region}', regionFromCredential: ${regionFromCredentialFiles}, AWS_REGION:${process.env.AWS_REGION}`
             );
-          }),
-        ])(),
+          })
+        )(),
       tap((params) => {
         assert(true);
-      }),
-    ])();
+      })
+    )();
 
   //let region;
   let region = await getRegion(
@@ -125,7 +137,7 @@ export const AwsProvider = async ({
     })
   );
 
-  const makeConfig = pipe([
+  const makeConfig = pipe(
     tap((params) => {
       assert(true);
     }),
@@ -134,22 +146,22 @@ export const AwsProvider = async ({
         configDefault: {
           credentials: _credentials,
           stage,
-          accountId: pipe([
+          accountId: pipe(
             () => accountId,
             tap(() => {
               assert(accountId);
-            }),
-          ]),
+            })
+          ),
           region,
           partition: "aws",
         },
         config,
         configs,
-      }),
-  ]);
+      })
+  );
 
   const assumeRoleWebIdentity = ({ RoleArn, RoleSessionName }) =>
-    pipe([
+    pipe(
       tap((WebIdentityToken) => {
         assert(WebIdentityToken);
         assert(RoleArn);
@@ -169,8 +181,8 @@ export const AwsProvider = async ({
         accessKeyId: AccessKeyId,
         secretAccessKey: SecretAccessKey,
         sessionToken: SessionToken,
-      }),
-    ]);
+      })
+    );
 
   const information = () => ({
     accountId,
@@ -178,11 +190,11 @@ export const AwsProvider = async ({
     config: omit(["accountId"])(makeConfig()),
   });
 
-  const start = pipe([
+  const start = pipe(
     () => process.env,
     tap.if(
       get("GRUCLOUD_ROLE_WEB_IDENTITY_ARN"),
-      pipe([
+      pipe(
         () => ({
           audience: process.env.AWS_OAUTH_AUDIENCE ?? "aws.workload.identity",
         }),
@@ -193,8 +205,8 @@ export const AwsProvider = async ({
         }),
         tap((credentials) => {
           _credentials = credentials;
-        }),
-      ])
+        })
+      )
     ),
     tap(async (params) => {
       const merged = makeConfig();
@@ -204,15 +216,15 @@ export const AwsProvider = async ({
         })
       );
     }),
-    information,
-  ]);
+    information
+  );
 
   const init = ({ options, programOptions }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(programOptions.workingDirectory);
       }),
-      fork({
+      all({
         dirs: () => ({
           destination: path.resolve(programOptions.workingDirectory),
           providerDirectory: other.directory,
@@ -220,12 +232,12 @@ export const AwsProvider = async ({
         config: makeConfig,
       }),
       assign({ profile: get("config.credentials.profile", "default") }),
-      createProjectAws({}),
-    ])();
+      createProjectAws({})
+    )();
 
   const getListHof = ({ getList, spec }) =>
     tryCatch(
-      pipe([
+      pipe(
         tap(() => {
           logger.debug(`getList ${spec.groupType}`);
         }),
@@ -238,32 +250,32 @@ export const AwsProvider = async ({
         (items) => ({ items, total: size(items) }),
         tap(({ total, items }) => {
           logger.debug(`getList ${spec.groupType} total: ${total}`);
-        }),
-      ]),
+        })
+      ),
       (error) =>
-        pipe([
+        pipe(
           tap((params) => {
             logger.error(`getList #${spec.groupType}, ${error}`);
           }),
           () => {
             throw error;
-          },
-        ])()
+          }
+        )()
     );
 
   return CoreProvider({
     ...other,
     type: "aws",
     name,
-    displayName: pipe([
+    displayName: pipe(
       () => ({
         config,
         configs,
       }),
       mergeConfig,
       get("credentials.profile", ""),
-      (profile) => `${name} ${region} ${profile}`,
-    ]),
+      (profile) => `${name} ${region} ${profile}`
+    ),
     programOptions,
     makeConfig,
     fnSpecs,

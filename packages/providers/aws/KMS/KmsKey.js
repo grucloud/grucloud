@@ -1,8 +1,16 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { map, pipe, tap, get, eq, assign, pick, omit } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, filterOut } = rubicoX;
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  filterOut,
+  get,
+  map,
+  omit,
+  pick,
+  pipe,
+  tap,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
@@ -30,11 +38,11 @@ import {
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/KMS.html#createAlias-property
 const createAlias = ({ endpoint, name }) =>
-  pipe([
+  pipe(
     pickId,
     ({ KeyId }) => ({ AliasName: `alias/${name}`, TargetKeyId: KeyId }),
-    endpoint().createAlias,
-  ]);
+    endpoint().createAlias
+  );
 
 export const KmsKey = () => ({
   type: "Key",
@@ -56,16 +64,16 @@ export const KmsKey = () => ({
     EncryptionAlgorithms: ["SYMMETRIC_DEFAULT"],
   },
   filterLive: ({ providerConfig, lives }) =>
-    pipe([
+    pipe(
       //TODO no pick
       pick(["Enabled", "Description", "Policy", "MultiRegion"]),
       assign({
-        Policy: pipe([
+        Policy: pipe(
           get("Policy"),
-          assignPolicyAccountAndRegion({ providerConfig, lives }),
-        ]),
-      }),
-    ]),
+          assignPolicyAccountAndRegion({ providerConfig, lives })
+        ),
+      })
+    ),
   findName,
   findId,
   ignoreErrorCodes,
@@ -75,23 +83,23 @@ export const KmsKey = () => ({
   getList: {
     ...getList,
     transformListPost: () =>
-      pipe([
+      pipe(
         filterOut(
           eq(get("MultiRegionConfiguration.MultiRegionKeyType"), "REPLICA")
-        ),
-      ]),
+        )
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/KMS.html#createKey-property
   create: {
     isInstanceUp,
     method: "createKey",
-    filterPayload: pipe([omit(["Policy"]), assignTags]),
-    pickCreated: () => pipe([get("KeyMetadata")]),
+    filterPayload: pipe(omit(["Policy"]), assignTags),
+    pickCreated: () => pipe(get("KeyMetadata")),
     postCreate: ({ endpoint, name, payload }) =>
-      pipe([
+      pipe(
         tap(createAlias({ endpoint, name })),
-        tap(putKeyPolicy({ endpoint, payload })),
-      ]),
+        tap(putKeyPolicy({ endpoint, payload }))
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/KMS.html#updateMyResource-property
   update,
@@ -108,7 +116,7 @@ export const KmsKey = () => ({
     properties: { Tags, ...otherProps },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({
@@ -117,6 +125,6 @@ export const KmsKey = () => ({
           name,
           UserTags: Tags,
         }),
-      }),
-    ])(),
+      })
+    )(),
 });

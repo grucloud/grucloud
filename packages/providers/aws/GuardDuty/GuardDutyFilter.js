@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, eq, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, append } = rubicoX;
+import { append, defaultsDeep, eq, get, pick, pipe, tap } from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
@@ -10,21 +7,21 @@ import { getByNameCore } from "@grucloud/core/Common.js";
 import { ignoreErrorMessages } from "./GuardDutyCommon.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ DetectorId, FilterName }) => {
     assert(DetectorId);
     assert(FilterName);
   }),
-  pick(["DetectorId", "FilterName"]),
-]);
+  pick(["DetectorId", "FilterName"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    ({ Name, ...other }) => ({ FilterName: Name, ...other }),
-  ]);
+    ({ Name, ...other }) => ({ FilterName: Name, ...other })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html
 export const GuardDutyFilter = () => ({
@@ -36,16 +33,16 @@ export const GuardDutyFilter = () => ({
   inferName:
     ({ dependenciesSpec: { detector } }) =>
     ({ FilterName }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(detector);
         }),
-        () => `${detector}::${FilterName}`,
-      ])(),
+        () => `${detector}::${FilterName}`
+      )(),
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
+      pipe(
         () => live,
         get("DetectorId"),
         tap((id) => {
@@ -61,18 +58,18 @@ export const GuardDutyFilter = () => ({
           assert(name);
         }),
         append("::"),
-        append(live.FilterName),
-      ])(),
+        append(live.FilterName)
+      )(),
   findId:
     () =>
     ({ DetectorId, FilterName }) =>
-      pipe([() => `${DetectorId}::${FilterName}`])(),
+      pipe(() => `${DetectorId}::${FilterName}`)(),
   dependencies: {
     detector: {
       type: "Detector",
       group: "GuardDuty",
       parent: true,
-      dependencyId: ({ lives, config }) => pipe([get("DetectorId")]),
+      dependencyId: ({ lives, config }) => pipe(get("DetectorId")),
     },
   },
   //ignoreErrorCodes,
@@ -90,23 +87,22 @@ export const GuardDutyFilter = () => ({
     decorate,
   },
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Detector", group: "GuardDuty" },
-          pickKey: pipe([pick(["DetectorId"])]),
-          method: "listFilters",
-          getParam: "FilterNames",
-          config,
-          decorate: () => pipe([(FilterName) => ({ FilterName }), getById]),
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "Detector", group: "GuardDuty" },
+        pickKey: pipe(pick(["DetectorId"])),
+        method: "listFilters",
+        getParam: "FilterNames",
+        config,
+        decorate: () => pipe((FilterName) => ({ FilterName }), getById),
+      })
+    )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html#createFilters-property
   create: {
     // filterPayload: ({ DetectorId, ...payload }) =>
     //   pipe([() => ({ DetectorId, AccountDetails: [payload] })])(),
     method: "createFilter",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html#deleteFilter-property
   destroy: {
@@ -122,7 +118,7 @@ export const GuardDutyFilter = () => ({
     dependencies: { detector },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(detector);
       }),
@@ -130,6 +126,6 @@ export const GuardDutyFilter = () => ({
       defaultsDeep({
         DetectorId: getField(detector, "DetectorId"),
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

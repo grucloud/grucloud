@@ -1,28 +1,27 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("RedshiftServerless", async function () {
   it("EndpointAccess", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "RedshiftServerless::EndpointAccess",
         livesNotFound: ({ config }) => [{ endpointName: "e123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Namespace", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "RedshiftServerless::Namespace",
         livesNotFound: ({ config }) => [{ namespaceName: "n123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("ResourcePolicy", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "RedshiftServerless::ResourcePolicy",
         livesNotFound: ({ config }) => [
@@ -33,30 +32,30 @@ describe("RedshiftServerless", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Snapshot", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "RedshiftServerless::Snapshot",
         livesNotFound: ({ config }) => [{ snapshotName: "s123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("UsageLimit", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "RedshiftServerless::UsageLimit",
         livesNotFound: ({ config }) => [{ usageLimitId: "u123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Workgroup", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "RedshiftServerless::Workgroup",
         livesNotFound: ({ config }) => [{ workgroupName: "w123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

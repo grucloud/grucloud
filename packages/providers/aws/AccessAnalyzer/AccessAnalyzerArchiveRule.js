@@ -1,26 +1,23 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, eq, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, eq, get, pick, pipe, tap } from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   pick(["analyzerName", "ruleName"]),
   tap(({ analyzerName, ruleName }) => {
     assert(analyzerName);
     assert(ruleName);
-  }),
-]);
+  })
+);
 
 const findName = () =>
-  pipe([
+  pipe(
     tap(({ analyzerName, ruleName }) => {
       assert(analyzerName);
       assert(ruleName);
     }),
-    ({ analyzerName, ruleName }) => `${analyzerName}::${ruleName}`,
-  ]);
+    ({ analyzerName, ruleName }) => `${analyzerName}::${ruleName}`
+  );
 
 export const AccessAnalyzerArchiveRule = ({ compare }) => ({
   type: "ArchiveRule",
@@ -29,13 +26,13 @@ export const AccessAnalyzerArchiveRule = ({ compare }) => ({
   inferName:
     ({ dependenciesSpec: { analyzer } }) =>
     ({ ruleName }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(analyzer);
           assert(ruleName);
         }),
-        () => `${analyzer}::${ruleName}`,
-      ])(),
+        () => `${analyzer}::${ruleName}`
+      )(),
   findName,
   findId: findName,
   propertiesDefault: {},
@@ -45,7 +42,7 @@ export const AccessAnalyzerArchiveRule = ({ compare }) => ({
       type: "Analyzer",
       group: "AccessAnalyzer",
       parent: true,
-      dependencyId: () => pipe([get("analyzerName")]),
+      dependencyId: () => pipe(get("analyzerName")),
     },
   },
   ignoreErrorCodes: ["ResourceNotFoundException"],
@@ -58,7 +55,7 @@ export const AccessAnalyzerArchiveRule = ({ compare }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AccessAnalyzer.html#createArchiveRule-property
   create: {
     method: "createArchiveRule",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AccessAnalyzer.html#deleteArchiveRule-property
   destroy: {
@@ -66,18 +63,17 @@ export const AccessAnalyzerArchiveRule = ({ compare }) => ({
     pickId,
   },
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Analyzer", group: "AccessAnalyzer" },
-          pickKey: pipe([pick(["analyzerName"])]),
-          method: "listArchiveRules",
-          getParam: "archiveRules",
-          config,
-          decorate: ({ parent }) =>
-            pipe([defaultsDeep({ analyzerName: parent.analyzerName })]),
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "Analyzer", group: "AccessAnalyzer" },
+        pickKey: pipe(pick(["analyzerName"])),
+        method: "listArchiveRules",
+        getParam: "archiveRules",
+        config,
+        decorate: ({ parent }) =>
+          pipe(defaultsDeep({ analyzerName: parent.analyzerName })),
+      })
+    )(),
   getByName: getByNameCore,
   configDefault: ({
     name,
@@ -85,12 +81,12 @@ export const AccessAnalyzerArchiveRule = ({ compare }) => ({
     properties: { tags, ...otherProps },
     dependencies: { analyzer },
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(analyzer);
         assert(analyzer.config.analyzerName);
       }),
       () => otherProps,
-      defaultsDeep({ analyzerName: analyzer.config.analyzerName }),
-    ])(),
+      defaultsDeep({ analyzerName: analyzer.config.analyzerName })
+    )(),
 });

@@ -1,6 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, assign, get } = rubico;
+import { assign, get, pipe, tap } from "riocuru";
 
 import { createTagger } from "../AwsTagger.js";
 
@@ -17,32 +16,32 @@ export const tagResource =
   ({ buildArn }) =>
   ({ endpoint }) =>
   ({ live }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(live);
       }),
       (TagsToAdd) => ({ ResourceArn: buildArn(live), TagsToAdd }),
-      endpoint().updateTagsForResource,
-    ]);
+      endpoint().updateTagsForResource
+    );
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElasticBeanstalk.html#updateTagsForResource-property
 export const untagResource =
   ({ buildArn }) =>
   ({ endpoint }) =>
   ({ live }) =>
-    pipe([
+    pipe(
       (TagsToRemove) => ({ ResourceArn: buildArn(live), TagsToRemove }),
-      endpoint().updateTagsForResource,
-    ]);
+      endpoint().updateTagsForResource
+    );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElasticBeanstalk.html#listTagsForResource-property
 export const assignTags = ({ endpoint, buildArn }) =>
-  pipe([
+  pipe(
     assign({
-      Tags: pipe([
+      Tags: pipe(
         buildArn,
         (ResourceArn) => ({ ResourceArn }),
         endpoint().listTagsForResource,
-        get("TagList"),
-      ]),
-    }),
-  ]);
+        get("TagList")
+      ),
+    })
+  );

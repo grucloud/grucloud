@@ -1,20 +1,17 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, eq, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
 
 import { Tagger } from "./Route53ResolverCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ FirewallRuleGroupId }) => {
     assert(FirewallRuleGroupId);
   }),
-  pick(["FirewallRuleGroupId"]),
-]);
+  pick(["FirewallRuleGroupId"])
+);
 
 const toFirewallRuleGroupId = ({ Id, ...other }) => ({
   FirewallRuleGroupId: Id,
@@ -22,22 +19,22 @@ const toFirewallRuleGroupId = ({ Id, ...other }) => ({
 });
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 //const cannotBeDeleted = () => pipe([get("ManagedOwnerName")]);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    toFirewallRuleGroupId,
-  ]);
+    toFirewallRuleGroupId
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html
 export const Route53ResolverFirewallRuleGroup = () => ({
@@ -63,12 +60,12 @@ export const Route53ResolverFirewallRuleGroup = () => ({
   inferName: () => get("Name"),
   findName: () => get("Name"),
   findId: () =>
-    pipe([
+    pipe(
       get("FirewallRuleGroupId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html#getFirewallRuleGroup-property
   getById: {
@@ -81,19 +78,19 @@ export const Route53ResolverFirewallRuleGroup = () => ({
   getList: {
     method: "listFirewallRuleGroups",
     getParam: "FirewallRuleGroups",
-    decorate: ({ getById }) => pipe([toFirewallRuleGroupId, getById]),
+    decorate: ({ getById }) => pipe(toFirewallRuleGroupId, getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html#createFirewallRuleGroup-property
   create: {
     method: "createFirewallRuleGroup",
-    pickCreated: ({ payload }) => pipe([get("FirewallRuleGroup")]),
-    isInstanceUp: pipe([eq(get("Status"), "COMPLETE")]),
+    pickCreated: ({ payload }) => pipe(get("FirewallRuleGroup")),
+    isInstanceUp: pipe(eq(get("Status"), "COMPLETE")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html#updateFirewallDomains-property
   update: {
     method: "updateFirewallDomains",
     filterParams: ({ payload, diff, live }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(payload.Domains);
         }),
@@ -101,8 +98,8 @@ export const Route53ResolverFirewallRuleGroup = () => ({
           Domains: payload.Domains,
           FirewallRuleGroupId: live.FirewallRuleGroupId,
           Operation: "replace",
-        }),
-      ])(),
+        })
+      )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html#deleteFirewallRuleGroup-property
   destroy: {
@@ -121,10 +118,10 @@ export const Route53ResolverFirewallRuleGroup = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

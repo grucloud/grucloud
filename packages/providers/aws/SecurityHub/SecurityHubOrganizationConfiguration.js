@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, keys, isDeepEqual } = rubicoX;
+import { defaultsDeep, get, isDeepEqual, keys, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { ignoreErrorCodes } from "./SecurityHubCommon.js";
@@ -12,20 +9,19 @@ const configurationDefault = {
   AutoEnableStandards: "DEFAULT",
 };
 
-const pickId = pipe([() => ({})]);
+const pickId = pipe(() => ({}));
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 const cannotBeDeleted = () =>
-  pipe([
-    pick(keys(configurationDefault)),
-    (value) => isDeepEqual(value, configurationDefault),
-  ]);
+  pipe(pick(keys(configurationDefault)), (value) =>
+    isDeepEqual(value)(configurationDefault)
+  );
 const ignoreErrorMessages = ["is not an administrator for this organization"];
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html
@@ -37,16 +33,16 @@ export const SecurityHubOrganizationConfiguration = () => ({
   omitProperties: ["MemberAccountLimitReached"],
   cannotBeDeleted,
   managedByOther: cannotBeDeleted,
-  inferName: () => pipe([() => "default"]),
-  findName: () => pipe([() => "default"]),
-  findId: () => pipe([() => "default"]),
+  inferName: () => pipe(() => "default"),
+  findName: () => pipe(() => "default"),
+  findId: () => pipe(() => "default"),
   ignoreErrorCodes,
   ignoreErrorMessages,
   dependencies: {
     securityHubAccount: {
       type: "Account",
       group: "SecurityHub",
-      dependencyId: ({ lives, config }) => pipe([() => "default"]),
+      dependencyId: ({ lives, config }) => pipe(() => "default"),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html#describeOrganizationConfiguration-property
@@ -67,7 +63,7 @@ export const SecurityHubOrganizationConfiguration = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html#updateOrganizationConfiguration-property
   update: {
     method: "updateOrganizationConfiguration",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html#updateOrganizationConfiguration-property
   destroy: {
@@ -78,5 +74,5 @@ export const SecurityHubOrganizationConfiguration = () => ({
   },
   getByName: getByNameCore,
   configDefault: ({ properties: { ...otherProps }, dependencies: {} }) =>
-    pipe([() => otherProps, defaultsDeep({})])(),
+    pipe(() => otherProps, defaultsDeep({}))(),
 });

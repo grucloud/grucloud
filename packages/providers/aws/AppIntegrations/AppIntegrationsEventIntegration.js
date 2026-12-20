@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when } = rubicoX;
+import { defaultsDeep, get, pick, pipe, tap, when } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -11,26 +8,26 @@ import { buildTagsObject } from "@grucloud/core/Common.js";
 import { Tagger } from "./AppIntegrationsCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("EventIntegrationArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Name }) => {
     assert(Name);
   }),
-  pick(["Name"]),
-]);
+  pick(["Name"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppIntegrations.html
 export const AppIntegrationsEventIntegration = () => ({
@@ -40,26 +37,26 @@ export const AppIntegrationsEventIntegration = () => ({
   propertiesDefault: {},
   omitProperties: ["EventIntegrationArn", "EventBridgeBus"],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("EventIntegrationArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     eventBus: {
@@ -79,18 +76,18 @@ export const AppIntegrationsEventIntegration = () => ({
   getList: {
     method: "listEventIntegrations",
     getParam: "EventIntegrations",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppIntegrations.html#createEventIntegration-property
   create: {
     method: "createEventIntegration",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppIntegrations.html#updateEventIntegration-property
   update: {
     method: "updateEventIntegration",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppIntegrations.html#deleteEventIntegration-property
   destroy: {
@@ -109,7 +106,7 @@ export const AppIntegrationsEventIntegration = () => ({
     dependencies: { eventBus },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
@@ -119,6 +116,6 @@ export const AppIntegrationsEventIntegration = () => ({
         defaultsDeep({
           EventBridgeBus: getField(eventBus, "Arn"),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

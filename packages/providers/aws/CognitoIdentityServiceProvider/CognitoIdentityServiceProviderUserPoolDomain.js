@@ -1,27 +1,24 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, or, not } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when } = rubicoX;
+import { defaultsDeep, get, not, or, pick, pipe, tap, when } from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const ignoreCodeMessages = ["No such domain or user pool exists."];
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ UserPoolId, Domain }) => {
     assert(UserPoolId);
     assert(Domain);
   }),
-  pick(["Domain", "UserPoolId"]),
-]);
+  pick(["Domain", "UserPoolId"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CognitoIdentityServiceProvider.html
 export const CognitoIdentityServiceProviderUserPoolDomain = () => ({
@@ -30,19 +27,19 @@ export const CognitoIdentityServiceProviderUserPoolDomain = () => ({
   client: "CognitoIdentityProvider",
   inferName: () => get("Domain"),
   findName: () =>
-    pipe([
+    pipe(
       get("Domain"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Domain"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   omitProperties: [
     "AWSAccountId",
     "CloudFrontDistribution",
@@ -73,25 +70,24 @@ export const CognitoIdentityServiceProviderUserPoolDomain = () => ({
   getById: {
     method: "describeUserPoolDomain",
     getField: "DomainDescription",
-    pickId: pipe([pick(["Domain"])]),
+    pickId: pipe(pick(["Domain"])),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CognitoIdentityServiceProvider.html#listUserPoolDomains-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "UserPool", group: "CognitoIdentityServiceProvider" },
-          pickKey: pipe([
-            ({ Domain, CustomDomain }) => ({ Domain: CustomDomain || Domain }),
-          ]),
-          filterParent: or([get("live.Domain"), get("live.CustomDomain")]),
-          method: "describeUserPoolDomain",
-          getParam: "DomainDescription",
-          config,
-          decorate: () => pipe([getById({})]),
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "UserPool", group: "CognitoIdentityServiceProvider" },
+        pickKey: pipe(({ Domain, CustomDomain }) => ({
+          Domain: CustomDomain || Domain,
+        })),
+        filterParent: or(get("live.Domain"), get("live.CustomDomain")),
+        method: "describeUserPoolDomain",
+        getParam: "DomainDescription",
+        config,
+        decorate: () => pipe(getById({})),
+      })
+    )(),
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CognitoIdentityServiceProvider.html#createUserPoolDomain-property
   create: {
@@ -106,13 +102,13 @@ export const CognitoIdentityServiceProviderUserPoolDomain = () => ({
       () =>
         payload,
     postCreate: ({ dependencies, lives }) =>
-      pipe([() => dependencies().userPool.getLive({ lives })]),
+      pipe(() => dependencies().userPool.getLive({ lives })),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CognitoIdentityServiceProvider.html#updateUserPoolDomain-property
   update: {
     method: "updateUserPoolDomain",
     filterParams: ({ payload, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CognitoIdentityServiceProvider.html#deleteUserPoolDomain-property
   destroy: {
@@ -121,7 +117,7 @@ export const CognitoIdentityServiceProviderUserPoolDomain = () => ({
     isInstanceDown: not(get("Status")),
   },
   getByName: ({ getById }) =>
-    pipe([({ name }) => ({ Domain: name }), getById({})]),
+    pipe(({ name }) => ({ Domain: name }), getById({})),
   configDefault: ({
     name,
     namespace,
@@ -129,7 +125,7 @@ export const CognitoIdentityServiceProviderUserPoolDomain = () => ({
     dependencies: { userPool, certificate },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(userPool);
       }),
@@ -145,6 +141,6 @@ export const CognitoIdentityServiceProviderUserPoolDomain = () => ({
             CertificateArn: getField(certificate, "CertificateArn"),
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

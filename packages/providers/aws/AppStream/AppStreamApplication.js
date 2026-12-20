@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
@@ -11,29 +8,29 @@ import { Tagger } from "./AppStreamCommon.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Name }) => {
     assert(Name);
   }),
-  pick(["Name"]),
-]);
+  pick(["Name"])
+);
 
 const decorate =
   ({ endpoint, config }) =>
   (live) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(endpoint);
       }),
-      () => live,
-    ])();
+      () => live
+    )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html
 export const AppStreamApplication = () => ({
@@ -42,38 +39,38 @@ export const AppStreamApplication = () => ({
   client: "AppStream",
   propertiesDefault: { Enabled: true },
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   omitProperties: ["AppBlockArn", "Arn", "CreatedTime"],
   dependencies: {
     appBlock: {
       type: "AppBlock",
       group: "AppStream",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("AppBlockArn"),
           tap((AppBlockArn) => {
             assert(AppBlockArn);
-          }),
-        ]),
+          })
+        ),
     },
     s3BucketIcon: {
       type: "Bucket",
@@ -86,12 +83,12 @@ export const AppStreamApplication = () => ({
   getById: {
     method: "describeApplications",
     getField: "Applications",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ Arn }) => {
         assert(Arn);
       }),
-      ({ Arn }) => ({ Arns: [Arn] }),
-    ]),
+      ({ Arn }) => ({ Arns: [Arn] })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html#describeApplications-property
@@ -103,7 +100,7 @@ export const AppStreamApplication = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html#createApplication-property
   create: {
     method: "createApplication",
-    pickCreated: ({ payload }) => pipe([get("Application")]),
+    pickCreated: ({ payload }) => pipe(get("Application")),
   },
   // No update
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html#deleteApplication-property
@@ -123,11 +120,11 @@ export const AppStreamApplication = () => ({
     dependencies: { appBlock },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
         AppBlockArn: getField(appBlock, "Arn"),
-      }),
-    ])(),
+      })
+    )(),
 });

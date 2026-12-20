@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, assign, get, tryCatch } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { first } = rubicoX;
+import { assign, first, get, pipe, tap, tryCatch } from "riocuru";
 
 import { createEndpoint } from "../AwsCommon.js";
 import { createTagger } from "../AwsTagger.js";
@@ -16,11 +13,11 @@ export const Tagger = createTagger({
 });
 
 export const setup = ({ config }) =>
-  pipe([
+  pipe(
     () => config,
     createEndpoint("mediaconvert", "MediaConvert"),
     (endpoint) =>
-      pipe([
+      pipe(
         () => ({
           Mode: "DEFAULT",
         }),
@@ -31,30 +28,30 @@ export const setup = ({ config }) =>
         tap((url) => {
           assert(url);
         }),
-        (endpoint) => ({ endpoint }),
-      ])(),
-  ])();
+        (endpoint) => ({ endpoint })
+      )()
+  )();
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaConvert.html#listTagsForResource-property
 export const assignTags = ({ buildArn, endpoint, endpointConfig }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpointConfig);
     }),
     assign({
       Tags: tryCatch(
-        pipe([
+        pipe(
           buildArn,
           (Arn) => ({ Arn }),
           endpoint(endpointConfig).listTagsForResource,
-          get("ResourceTags.Tags"),
-        ]),
+          get("ResourceTags.Tags")
+        ),
         (error) =>
-          pipe([
+          pipe(
             tap((params) => {
               assert(error);
             }),
-            () => [],
-          ])()
+            () => []
+          )()
       ),
-    }),
-  ]);
+    })
+  );

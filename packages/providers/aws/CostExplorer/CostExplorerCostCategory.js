@@ -1,8 +1,15 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, flatMap, assign, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, identity } = rubicoX;
+import {
+  assign,
+  defaultsDeep,
+  flatMap,
+  get,
+  identity,
+  map,
+  pick,
+  pipe,
+  tap,
+} from "riocuru";
 import { replaceWithName } from "@grucloud/core/Common.js";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -10,21 +17,21 @@ import { getByNameCore } from "@grucloud/core/Common.js";
 import { assignTags } from "./CostExplorerCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("CostCategoryArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ CostCategoryArn }) => {
     assert(CostCategoryArn);
   }),
-  pick(["CostCategoryArn"]),
-]);
+  pick(["CostCategoryArn"])
+);
 
-const decorate = ({ endpoint }) => pipe([assignTags({ buildArn, endpoint })]);
+const decorate = ({ endpoint }) => pipe(assignTags({ buildArn, endpoint }));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CostExplorer.html
 export const CostExplorerCostCategory = () => ({
@@ -39,26 +46,26 @@ export const CostExplorerCostCategory = () => ({
     "ProcessingStatus",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("CostCategoryArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     accounts: {
@@ -66,29 +73,29 @@ export const CostExplorerCostCategory = () => ({
       group: "Organisations",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("Rules"),
           flatMap(get("Rule.Dimensions.Values")),
           tap((params) => {
             assert(true);
-          }),
-        ]),
+          })
+        ),
     },
   },
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        Rules: pipe([
+        Rules: pipe(
           get("Rules"),
           map(
             assign({
-              Rule: pipe([
+              Rule: pipe(
                 get("Rule"),
                 assign({
-                  Dimensions: pipe([
+                  Dimensions: pipe(
                     get("Dimensions"),
                     assign({
-                      Values: pipe([
+                      Values: pipe(
                         get("Values"),
                         map(
                           replaceWithName({
@@ -97,17 +104,17 @@ export const CostExplorerCostCategory = () => ({
                             providerConfig,
                             lives,
                           })
-                        ),
-                      ]),
-                    }),
-                  ]),
-                }),
-              ]),
+                        )
+                      ),
+                    })
+                  ),
+                })
+              ),
             })
-          ),
-        ]),
-      }),
-    ]),
+          )
+        ),
+      })
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CostExplorer.html#getCostCategory-property
   getById: {
     method: "describeCostCategoryDefinition",
@@ -119,18 +126,18 @@ export const CostExplorerCostCategory = () => ({
   getList: {
     method: "listCostCategoryDefinitions",
     getParam: "CostCategoryReferences",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CostExplorer.html#createCostCategory-property
   create: {
     method: "createCostCategoryDefinition",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CostExplorer.html#updateCostCategory-property
   update: {
     method: "updateCostCategory",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CostExplorer.html#deleteCostCategory-property
   destroy: {
@@ -144,5 +151,5 @@ export const CostExplorerCostCategory = () => ({
     properties: { ...otherProps },
     dependencies: {},
     config,
-  }) => pipe([() => otherProps, defaultsDeep({})])(),
+  }) => pipe(() => otherProps, defaultsDeep({}))(),
 });

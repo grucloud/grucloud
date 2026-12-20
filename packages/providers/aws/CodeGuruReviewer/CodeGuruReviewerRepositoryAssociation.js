@@ -1,8 +1,17 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, assign, fork, switchCase } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, isIn, when } = rubicoX;
+import {
+  all,
+  assign,
+  defaultsDeep,
+  eq,
+  get,
+  isIn,
+  pick,
+  pipe,
+  switchCase,
+  tap,
+  when,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -11,50 +20,51 @@ import { buildTagsObject } from "@grucloud/core/Common.js";
 import { Tagger, assignTags } from "./CodeGuruReviewerCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("AssociationArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ AssociationArn }) => {
     assert(AssociationArn);
   }),
-  pick(["AssociationArn"]),
-]);
+  pick(["AssociationArn"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     assignTags({ buildArn: buildArn({ config }), endpoint }),
     assign({
-      Repository: switchCase([
+      Repository: switchCase(
         eq(get("ProviderType"), "CodeCommit"),
-        fork({ CodeCommit: pick(["Name"]) }),
+        all({ CodeCommit: pick(["Name"]) }),
         eq(get("ProviderType"), "GitHub"),
-        fork({
+        all({
           GitHubEnterpriseServer: pick(["ConnectionArn", "Name", "Owner"]),
         }),
         eq(get("ProviderType"), "Bitbucket"),
-        fork({ Bitbucket: pick(["ConnectionArn", "Name", "Owner"]) }),
+        all({ Bitbucket: pick(["ConnectionArn", "Name", "Owner"]) }),
         eq(get("ProviderType"), "GitHubEnterpriseServer"),
-        fork({
+        all({
           GitHubEnterpriseServer: pick(["ConnectionArn", "Name", "Owner"]),
         }),
         eq(get("ProviderType"), "S3Bucket"),
-        fork({
-          S3Bucket: fork({
+        all({
+          S3Bucket: all({
             Name: get("Name"),
             BucketName: get("S3RepositoryDetails.BucketName"),
           }),
         }),
-      ]),
-    }),
-  ]);
+        () => undefined
+      ),
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeGuruReviewer.html
 export const CodeGuruReviewerRepositoryAssociation = () => ({
@@ -79,45 +89,45 @@ export const CodeGuruReviewerRepositoryAssociation = () => ({
     "ProviderType",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("AssociationArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["NotFoundException"],
   dependencies: {
     bitbucketConnection: {
       type: "Connection",
       group: "CodeStarConnections",
       dependencyId: ({ lives, config }) =>
-        pipe([get("Repository.Bitbucket.ConnectionArn")]),
+        pipe(get("Repository.Bitbucket.ConnectionArn")),
     },
     codeCommitRepository: {
       type: "Repository",
       group: "CodeCommit",
       dependencyId: ({ lives, config }) =>
-        pipe([get("Repository.CodeCommit.Name")]),
+        pipe(get("Repository.CodeCommit.Name")),
     },
     gitHubEnterpriseServerConnection: {
       type: "Connection",
       group: "CodeStarConnections",
       dependencyId: ({ lives, config }) =>
-        pipe([get("Repository.GitHubEnterpriseServer.ConnectionArn")]),
+        pipe(get("Repository.GitHubEnterpriseServer.ConnectionArn")),
     },
     kmsKey: {
       type: "Key",
@@ -129,7 +139,7 @@ export const CodeGuruReviewerRepositoryAssociation = () => ({
       type: "Bucket",
       group: "S3",
       dependencyId: ({ lives, config }) =>
-        pipe([get("Repository.S3Bucket.BucketName")]),
+        pipe(get("Repository.S3Bucket.BucketName")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeGuruReviewer.html#getRepositoryAssociation-property
@@ -144,26 +154,26 @@ export const CodeGuruReviewerRepositoryAssociation = () => ({
     method: "listRepositoryAssociations",
     getParam: "RepositoryAssociationSummaries",
     decorate: ({ getById }) =>
-      pipe([
+      pipe(
         tap((name) => {
           assert(name);
         }),
-        getById,
-      ]),
+        getById
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeGuruReviewer.html#associateRepository-property
   create: {
     method: "associateRepository",
-    pickCreated: ({ payload }) => pipe([get("RepositoryAssociation")]),
-    isInstanceUp: pipe([get("State"), isIn(["Associated"])]),
-    isInstanceError: pipe([get("State"), isIn(["Failed"])]),
-    getErrorMessage: pipe([get("StateReason", "Failed")]),
+    pickCreated: ({ payload }) => pipe(get("RepositoryAssociation")),
+    isInstanceUp: pipe(get("State"), isIn(["Associated"])),
+    isInstanceError: pipe(get("State"), isIn(["Failed"])),
+    getErrorMessage: pipe(get("StateReason", "Failed")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeGuruReviewer.html#updateRepositoryAssociation-property
   update: {
     method: "updateRepositoryAssociation",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeGuruReviewer.html#disassociateRepository-property
   destroy: {
@@ -186,7 +196,7 @@ export const CodeGuruReviewerRepositoryAssociation = () => ({
     },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
@@ -219,6 +229,6 @@ export const CodeGuruReviewerRepositoryAssociation = () => ({
             },
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

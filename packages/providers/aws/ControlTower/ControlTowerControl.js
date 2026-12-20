@@ -1,8 +1,17 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, tryCatch } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, unless, isEmpty, find } = rubicoX;
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  isEmpty,
+  pick,
+  pipe,
+  tap,
+  tryCatch,
+  unless,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -10,22 +19,22 @@ import { replaceAccountAndRegion } from "../AwsCommon.js";
 
 // https://docs.aws.amazon.com/controltower/latest/userguide/controls.html
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ targetIdentifier, controlIdentifier }) => {
     assert(controlIdentifier);
     assert(targetIdentifier);
   }),
-  pick(["targetIdentifier", "controlIdentifier"]),
-]);
+  pick(["targetIdentifier", "controlIdentifier"])
+);
 
 const decorate = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(live);
       assert(live.Arn);
     }),
-    defaultsDeep({ targetIdentifier: live.Arn }),
-  ]);
+    defaultsDeep({ targetIdentifier: live.Arn })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ControlTower.html
 export const ControlTowerControl = () => ({
@@ -37,17 +46,17 @@ export const ControlTowerControl = () => ({
   inferName:
     ({ dependenciesSpec: { organisationalUnit } }) =>
     ({ controlIdentifier }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(organisationalUnit);
           assert(controlIdentifier);
         }),
-        () => `${organisationalUnit}::${controlIdentifier}`,
-      ])(),
+        () => `${organisationalUnit}::${controlIdentifier}`
+      )(),
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
+      pipe(
         () => live,
         get("targetIdentifier"),
         tap((id) => {
@@ -59,27 +68,27 @@ export const ControlTowerControl = () => ({
         }),
         get("name"),
         (organisationalUnit) =>
-          `${organisationalUnit}::${live.controlIdentifier}`,
-      ])(),
+          `${organisationalUnit}::${live.controlIdentifier}`
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       get("controlIdentifier"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     organisationalUnit: {
       type: "OrganisationalUnit",
       group: "Organisations",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("targetIdentifier"),
           tap((targetIdentifier) => {
             assert(targetIdentifier);
-          }),
-        ]),
+          })
+        ),
     },
   },
   ignoreErrorCodes: [
@@ -88,22 +97,22 @@ export const ControlTowerControl = () => ({
     "ValidationException",
   ],
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        controlIdentifier: pipe([
+        controlIdentifier: pipe(
           get("controlIdentifier"),
-          replaceAccountAndRegion({ lives, providerConfig }),
-        ]),
-      }),
-    ]),
+          replaceAccountAndRegion({ lives, providerConfig })
+        ),
+      })
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ControlTower.html#listEnabledControls-property
   getById:
     ({ client, endpoint }) =>
     ({}) =>
     (live) =>
-      pipe([
+      pipe(
         tryCatch(
-          pipe([
+          pipe(
             tap((params) => {
               assert(live);
               assert(live.targetIdentifier);
@@ -113,56 +122,55 @@ export const ControlTowerControl = () => ({
             endpoint().listEnabledControls,
             get("enabledControls"),
             find(eq(get("controlIdentifier"), live.controlIdentifier)),
-            unless(isEmpty, decorate({ endpoint, live })),
-          ]),
+            unless(isEmpty, decorate({ endpoint, live }))
+          ),
           //TODO  ResourceNotFoundException
           (error) =>
-            pipe([
+            pipe(
               tap(() => {
                 assert(error);
               }),
-              () => undefined,
-            ])()
-        ),
-      ])(),
+              () => undefined
+            )()
+        )
+      )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ControlTower.html#listEnabledControls-property
   getList: ({ client, endpoint, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "OrganisationalUnit", group: "Organisations" },
-          pickKey: pipe([
-            tap(({ Arn }) => {
-              assert(Arn);
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "OrganisationalUnit", group: "Organisations" },
+        pickKey: pipe(
+          tap(({ Arn }) => {
+            assert(Arn);
+          }),
+          ({ Arn }) => ({ targetIdentifier: Arn })
+        ),
+        method: "listEnabledControls",
+        getParam: "enabledControls",
+        config,
+        decorate: ({ parent }) =>
+          pipe(
+            tap((params) => {
+              assert(parent.Arn);
             }),
-            ({ Arn }) => ({ targetIdentifier: Arn }),
-          ]),
-          method: "listEnabledControls",
-          getParam: "enabledControls",
-          config,
-          decorate: ({ parent }) =>
-            pipe([
-              tap((params) => {
-                assert(parent.Arn);
-              }),
-              defaultsDeep({ targetIdentifier: parent.Arn }),
-            ]),
-        }),
-    ])(),
+            defaultsDeep({ targetIdentifier: parent.Arn })
+          ),
+      })
+    )(),
   create: {
     method: "enableControl",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
     isInstanceUp: () => true,
   },
   // Custom update
   update:
     ({ endpoint, getById }) =>
     async ({ payload, live, diff }) =>
-      pipe([
-        () => diff,
+      pipe(
+        () => diff
         // disableControl
         // enableControl
-      ])(),
+      )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ControlTower.html#deleteControl-property
   destroy: {
     method: "disableControl",
@@ -177,13 +185,13 @@ export const ControlTowerControl = () => ({
     dependencies: { organisationalUnit },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(organisationalUnit);
       }),
       () => otherProps,
       defaultsDeep({
         targetIdentifier: getField(organisationalUnit, "Arn"),
-      }),
-    ])(),
+      })
+    )(),
 });

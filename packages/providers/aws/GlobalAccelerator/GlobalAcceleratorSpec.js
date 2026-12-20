@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { tap, pipe, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, map, pipe, tap } from "riocuru";
 
 import { createAwsService } from "../AwsService.js";
 
@@ -19,7 +16,7 @@ const GROUP = "GlobalAccelerator";
 const tagsKey = "Tags";
 const compare = compareAws({ tagsKey, key: "Key" });
 
-export default pipe([
+export default pipe(
   () => [
     GlobalAcceleratorAccelerator({}),
     GlobalAcceleratorCustomRoutingAccelerator({}),
@@ -29,13 +26,13 @@ export default pipe([
     GlobalAcceleratorListener({}),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         compare: compare({}),
         tagsKey,
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

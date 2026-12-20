@@ -1,27 +1,24 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, eq } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, eq, get, pipe, tap } from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { ignoreErrorCodes } from "./SecurityHubCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ AccountId }) => {
     assert(AccountId);
   }),
-  ({ AccountId }) => ({ AccountIds: [AccountId] }),
-]);
+  ({ AccountId }) => ({ AccountIds: [AccountId] })
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 const ignoreErrorMessages = [
   "The request is rejected since no such resource found",
@@ -43,14 +40,14 @@ export const SecurityHubMember = () => ({
   inferName:
     ({ dependenciesSpec: { account } }) =>
     () =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(account);
         }),
-        () => account,
-      ])(),
+        () => account
+      )(),
   findName: ({ lives, config }) =>
-    pipe([
+    pipe(
       get("AccountId"),
       tap((id) => {
         assert(id);
@@ -62,21 +59,21 @@ export const SecurityHubMember = () => ({
       get("name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("AccountId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     account: {
       type: "Account",
       group: "Organisations",
       parent: true,
-      dependencyId: ({ lives, config }) => pipe([get("AccountId")]),
+      dependencyId: ({ lives, config }) => pipe(get("AccountId")),
     },
   },
   ignoreErrorCodes,
@@ -96,9 +93,9 @@ export const SecurityHubMember = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html#createMembers-property
   create: {
-    filterPayload: (payload) => pipe([() => ({ AccountDetails: [payload] })])(),
+    filterPayload: (payload) => pipe(() => ({ AccountDetails: [payload] }))(),
     method: "createMembers",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
     shouldRetryOnExceptionMessages: [
       "The request is rejected since no such resource found",
     ],
@@ -107,7 +104,7 @@ export const SecurityHubMember = () => ({
   destroy: {
     method: "disassociateMembers",
     pickId,
-    isInstanceDown: pipe([eq(get("MemberStatus"), "removed")]),
+    isInstanceDown: pipe(eq(get("MemberStatus"), "removed")),
     ignoreErrorMessages,
   },
   getByName: getByNameCore,
@@ -118,13 +115,13 @@ export const SecurityHubMember = () => ({
     dependencies: { account },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(account);
       }),
       () => otherProps,
       defaultsDeep({
         AccountId: getField(account, "Id"),
-      }),
-    ])(),
+      })
+    )(),
 });

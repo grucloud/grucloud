@@ -1,80 +1,79 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Pinpoint", async function () {
   it.skip("ApplicationSettings", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Pinpoint::ApplicationSettings",
         livesNotFound: ({ config }) => [{ ApplicationId: "a1234567" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("App", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Pinpoint::App",
         livesNotFound: ({ config }) => [{ ApplicationId: "a1234567" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it.skip("Campaign", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Pinpoint::Campaign",
         livesNotFound: ({ config }) => [{ ApplicationId: "a1234567" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("EmailChannel", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Pinpoint::EmailChannel",
         livesNotFound: ({ config }) => [{ ApplicationId: "a1234567" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it.skip("EmailTemplate", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Pinpoint::EmailTemplate",
         livesNotFound: ({ config }) => [{ ApplicationId: "a1234567" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("EventStream", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Pinpoint::EventStream",
         livesNotFound: ({ config }) => [{ ApplicationId: "a1234567" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it.skip("VoiceChannel", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Pinpoint::SMSTemplate",
         livesNotFound: ({ config }) => [{ ApplicationId: "a1234567" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it.skip("Segment", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Pinpoint::Segment",
         livesNotFound: ({ config }) => [{ ApplicationId: "a1234567" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it.skip("SMSTemplate", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Pinpoint::SMSTemplate",
         livesNotFound: ({ config }) => [{ ApplicationId: "a1234567" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

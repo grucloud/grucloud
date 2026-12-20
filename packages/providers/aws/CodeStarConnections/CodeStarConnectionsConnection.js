@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, map, tap, get, pick, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { assign, defaultsDeep, get, map, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
@@ -13,32 +10,32 @@ const pickId = pick(["ConnectionArn"]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeStarconnections.html#listTagsForResource-property
 const assignTags = ({ endpoint }) =>
-  pipe([
+  pipe(
     assign({
-      Tags: pipe([
+      Tags: pipe(
         ({ ConnectionArn }) => ({ ResourceArn: ConnectionArn }),
         endpoint().listTagsForResource,
-        get("Tags"),
-      ]),
-    }),
-  ]);
+        get("Tags")
+      ),
+    })
+  );
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("ConnectionArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeStarconnections.html
 export const CodeStarConnectionsConnection = ({}) => ({
   type: "Connection",
   package: "codestar-connections",
   client: "CodeStarConnections",
-  inferName: () => pipe([get("ConnectionName")]),
-  findName: () => pipe([get("ConnectionName")]),
-  findId: () => pipe([get("ConnectionArn")]),
+  inferName: () => pipe(get("ConnectionName")),
+  findName: () => pipe(get("ConnectionName")),
+  findId: () => pipe(get("ConnectionArn")),
   getByName: getByNameCore,
   ignoreErrorCodes: ["ResourceNotFoundException"],
   omitProperties: [
@@ -55,13 +52,13 @@ export const CodeStarConnectionsConnection = ({}) => ({
     method: "getConnection",
     pickId: pickId,
     getField: "Connection",
-    decorate: ({ endpoint }) => pipe([assignTags({ endpoint })]),
+    decorate: ({ endpoint }) => pipe(assignTags({ endpoint })),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeStarconnections.html#listConnections-property
   getList: {
     method: "listConnections",
     getParam: "Connections",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeStarconnections.html#createConnection-property
   create: {
@@ -70,13 +67,13 @@ export const CodeStarConnectionsConnection = ({}) => ({
     postCreate:
       ({ endpoint, payload: { Tags } }) =>
       ({ ConnectionArn }) =>
-        pipe([
+        pipe(
           tap((params) => {
             assert(ConnectionArn);
           }),
           () => ({ ResourceArn: ConnectionArn, Tags }),
-          endpoint().tagResource,
-        ])(),
+          endpoint().tagResource
+        )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeStarconnections.html#deleteConnection-property
   destroy: { method: "deleteConnection", pickId },
@@ -91,7 +88,7 @@ export const CodeStarConnectionsConnection = ({}) => ({
     dependencies: { host },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({
@@ -100,8 +97,8 @@ export const CodeStarConnectionsConnection = ({}) => ({
           namespace,
           UserTags: Tags,
         }),
-      }),
+      })
       //TODO
       //when(() => host, defaultsDeep({})),
-    ])(),
+    )(),
 });

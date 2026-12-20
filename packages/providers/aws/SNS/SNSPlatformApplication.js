@@ -1,25 +1,22 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when, identity } = rubicoX;
+import { defaultsDeep, get, identity, pick, pipe, tap, when } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ PlatformApplicationArn }) => {
     assert(PlatformApplicationArn);
   }),
-  pick(["PlatformApplicationArn"]),
-]);
+  pick(["PlatformApplicationArn"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SNS.html
 export const SNSPlatformApplication = () => ({
@@ -37,26 +34,26 @@ export const SNSPlatformApplication = () => ({
     "Attributes.EventDeliveryFailure",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("PlatformApplicationArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   environmentVariables: [
     {
       path: "Attributes.PlatformCredential",
@@ -69,37 +66,37 @@ export const SNSPlatformApplication = () => ({
       type: "Role",
       group: "IAM",
       dependencyId: ({ lives, config }) =>
-        pipe([get("Attributes.SuccessFeedbackRoleArn")]),
+        pipe(get("Attributes.SuccessFeedbackRoleArn")),
     },
     iamRoleFailureFeedback: {
       type: "Role",
       group: "IAM",
       dependencyId: ({ lives, config }) =>
-        pipe([get("Attributes.FailureFeedbackRoleArn")]),
+        pipe(get("Attributes.FailureFeedbackRoleArn")),
     },
     snsTopicCreated: {
       type: "Topic",
       group: "SNS",
       dependencyId: ({ lives, config }) =>
-        pipe([get("Attributes.EventEndpointCreated")]),
+        pipe(get("Attributes.EventEndpointCreated")),
     },
     snsTopicDeleted: {
       type: "Topic",
       group: "SNS",
       dependencyId: ({ lives, config }) =>
-        pipe([get("Attributes.EventEndpointDeleted")]),
+        pipe(get("Attributes.EventEndpointDeleted")),
     },
     snsTopicUpdated: {
       type: "Topic",
       group: "SNS",
       dependencyId: ({ lives, config }) =>
-        pipe([get("Attributes.EventEndpointUpdated")]),
+        pipe(get("Attributes.EventEndpointUpdated")),
     },
     snsTopicFailure: {
       type: "Topic",
       group: "SNS",
       dependencyId: ({ lives, config }) =>
-        pipe([get("Attributes.EventDeliveryFailure")]),
+        pipe(get("Attributes.EventDeliveryFailure")),
     },
   },
   ignoreErrorCodes: ["NotFoundException"],
@@ -107,7 +104,7 @@ export const SNSPlatformApplication = () => ({
   getById: {
     method: "getPlatformApplicationAttributes",
     pickId,
-    decorate: ({ live }) => pipe([defaultsDeep(pickId(live))]),
+    decorate: ({ live }) => pipe(defaultsDeep(pickId(live))),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SNS.html#listPlatformApplications-property
   getList: {
@@ -118,13 +115,13 @@ export const SNSPlatformApplication = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SNS.html#createPlatformApplication-property
   create: {
     method: "createPlatformApplication",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SNS.html#updatePlatformApplication-property
   update: {
     method: "setPlatformApplicationAttributes",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SNS.html#deletePlatformApplication-property
   destroy: {
@@ -142,10 +139,11 @@ export const SNSPlatformApplication = () => ({
       snsTopicCreated,
       snsTopicDeleted,
       snsTopicUpdated,
+      snsTopicFailure,
     },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({}), //
       when(
@@ -207,6 +205,6 @@ export const SNSPlatformApplication = () => ({
             ),
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

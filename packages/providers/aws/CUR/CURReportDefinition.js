@@ -1,32 +1,40 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, assign, pick, map, or, eq } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, find } = rubicoX;
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  map,
+  or,
+  pick,
+  pipe,
+  tap,
+} from "riocuru";
 import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   pick(["ReportName"]),
   tap(({ ReportName }) => {
     assert(ReportName);
-  }),
-]);
+  })
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(true);
     }),
-    omitIfEmpty(["AdditionalArtifacts"]),
-  ]);
+    omitIfEmpty(["AdditionalArtifacts"])
+  );
 
 export const CURReportDefinition = ({}) => ({
   type: "ReportDefinition",
   package: "cost-and-usage-report-service",
   client: "CostAndUsageReportService",
   inferName: () => get("ReportName"),
-  findName: () => pipe([get("ReportName")]),
-  findId: () => pipe([get("ReportName")]),
+  findName: () => pipe(get("ReportName")),
+  findId: () => pipe(get("ReportName")),
   ignoreErrorCodes: ["NotFoundException", "ValidationException"],
   propertiesDefault: {},
   omitProperties: [],
@@ -34,7 +42,7 @@ export const CURReportDefinition = ({}) => ({
     s3Bucket: {
       type: "Bucket",
       group: "S3",
-      dependencyId: () => pipe([get("S3Bucket")]),
+      dependencyId: () => pipe(get("S3Bucket")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CUR.html#describeCUR-property
@@ -46,14 +54,14 @@ export const CURReportDefinition = ({}) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CUR.html#putReportDefinition-property
   create: {
     method: "putReportDefinition",
-    filterPayload: pipe([(ReportDefinition) => ({ ReportDefinition })]),
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    filterPayload: pipe((ReportDefinition) => ({ ReportDefinition })),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CUR.html#modifyReportDefinition-property
   update: {
     method: "modifyReportDefinition",
     filterParams: ({ payload: { ReportName, ...ReportDefinition }, live }) =>
-      pipe([() => ({ ReportName, ReportDefinition })])(),
+      pipe(() => ({ ReportName, ReportDefinition }))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CUR.html#deleteReportDefinition-property
   destroy: {
@@ -65,7 +73,7 @@ export const CURReportDefinition = ({}) => ({
     ({ endpoint }) =>
     ({ lives }) =>
     (live) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(live);
         }),
@@ -75,8 +83,8 @@ export const CURReportDefinition = ({}) => ({
         find(eq(get("ReportName"), live.ReportName)),
         tap((params) => {
           assert(true);
-        }),
-      ])(),
+        })
+      )(),
   configDefault: ({
     name,
     namespace,
@@ -84,8 +92,5 @@ export const CURReportDefinition = ({}) => ({
     dependencies: { s3Bucket },
     config,
   }) =>
-    pipe([
-      () => otherProps,
-      defaultsDeep({ S3Bucket: s3Bucket.config.Name }),
-    ])(),
+    pipe(() => otherProps, defaultsDeep({ S3Bucket: s3Bucket.config.Name }))(),
 });

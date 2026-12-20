@@ -1,52 +1,51 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Amplify", async function () {
   it("App", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Amplify::App",
         livesNotFound: ({ config }) => [{ appId: "d123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("BackendEnvironment", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Amplify::BackendEnvironment",
         livesNotFound: ({ config }) => [
           { appId: "d123", environmentName: "e123" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Branch", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Amplify::Branch",
         livesNotFound: ({ config }) => [{ appId: "d123", branchName: "e123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("DomainAssociation", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Amplify::DomainAssociation",
         livesNotFound: ({ config }) => [
           { appId: "d123", domainName: "pets.com" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Webhook", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Amplify::Webhook",
         livesNotFound: ({ config }) => [{ webhookId: "11111111111111111111" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

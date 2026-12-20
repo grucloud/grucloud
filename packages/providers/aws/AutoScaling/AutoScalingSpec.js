@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, map, pipe } from "riocuru";
 
 import { createAwsService } from "../AwsService.js";
 
@@ -18,7 +15,7 @@ const GROUP = "AutoScaling";
 
 import { compare } from "./AutoScalingCommon.js";
 
-export default pipe([
+export default pipe(
   () => [
     AutoScalingAttachment({}),
     AutoScalingAutoScalingGroup({}),
@@ -29,9 +26,6 @@ export default pipe([
     //AutoScalingWarmPool({})
   ],
   map(
-    pipe([
-      createAwsService,
-      defaultsDeep({ group: GROUP, compare: compare({}) }),
-    ])
-  ),
-]);
+    pipe(createAwsService, defaultsDeep({ group: GROUP, compare: compare({}) }))
+  )
+);

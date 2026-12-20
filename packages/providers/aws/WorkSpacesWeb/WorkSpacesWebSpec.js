@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, map, pipe } from "riocuru";
 
 import { compareAws } from "../AwsCommon.js";
 import { createAwsService } from "../AwsService.js";
@@ -22,7 +19,7 @@ const tagsKey = "tags";
 // NOTE:  tags is lowercase and Key uppercase
 const compare = compareAws({ tagsKey, key: "Key" });
 
-export default pipe([
+export default pipe(
   () => [
     WorkSpacesWebBrowserSettings({}),
     WorkSpacesWebIdentityProvider({}),
@@ -33,13 +30,13 @@ export default pipe([
     WorkSpacesWebUserSettings({}),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         tagsKey,
         compare: compare({}),
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

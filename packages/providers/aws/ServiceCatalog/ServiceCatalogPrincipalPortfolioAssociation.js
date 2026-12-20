@@ -1,19 +1,28 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, fork, switchCase } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, find, isEmpty, unless } = rubicoX;
+import {
+  all,
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  isEmpty,
+  pick,
+  pipe,
+  switchCase,
+  tap,
+  unless,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ PortfolioId, PrincipalARN }) => {
     assert(PortfolioId);
     assert(PrincipalARN);
   }),
-  pick(["PortfolioId", "PrincipalARN"]),
-]);
+  pick(["PortfolioId", "PrincipalARN"])
+);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html
 export const ServiceCatalogPrincipalPortfolioAssociation = () => ({
@@ -28,23 +37,23 @@ export const ServiceCatalogPrincipalPortfolioAssociation = () => ({
       portfolio,
     },
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(portfolio);
       }),
       // TODO
-      () => `${portfolio}::${iamRole}`,
-    ]),
+      () => `${portfolio}::${iamRole}`
+    ),
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
+      pipe(
         () => live,
         tap((id) => {
           assert(id);
         }),
-        fork({
-          iamRole: pipe([
+        all({
+          iamRole: pipe(
             get("PrincipalARN"),
             tap((id) => {
               assert(id);
@@ -54,9 +63,9 @@ export const ServiceCatalogPrincipalPortfolioAssociation = () => ({
               group: "IAM",
               providerName: config.providerName,
             }),
-            get("name", live.PrincipalARN),
-          ]),
-          portfolio: pipe([
+            get("name", live.PrincipalARN)
+          ),
+          portfolio: pipe(
             get("PortfolioId"),
             tap((id) => {
               assert(id);
@@ -66,35 +75,35 @@ export const ServiceCatalogPrincipalPortfolioAssociation = () => ({
               group: "ServiceCatalog",
               providerName: config.providerName,
             }),
-            get("name", live.PortfolioId),
-          ]),
+            get("name", live.PortfolioId)
+          ),
         }),
         tap(({ portfolio }) => {
           assert(portfolio);
         }),
         // TODO other
-        ({ portfolio, iamRole }) => `${portfolio}::${iamRole}`,
-      ])(),
+        ({ portfolio, iamRole }) => `${portfolio}::${iamRole}`
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       tap(({ PortfolioId, PrincipalARN }) => {
         assert(PortfolioId);
         assert(PrincipalARN);
       }),
-      ({ PortfolioId, PrincipalARN }) => `${PortfolioId}::${PrincipalARN}`,
-    ]),
+      ({ PortfolioId, PrincipalARN }) => `${PortfolioId}::${PrincipalARN}`
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException", "InvalidParametersException"],
   dependencies: {
     iamRole: {
       type: "Role",
       group: "IAM",
-      dependencyId: ({ lives, config }) => pipe([get("PrincipalARN")]),
+      dependencyId: ({ lives, config }) => pipe(get("PrincipalARN")),
     },
     portfolio: {
       type: "Portfolio",
       group: "ServiceCatalog",
       parent: true,
-      dependencyId: ({ lives, config }) => pipe([get("PortfolioId")]),
+      dependencyId: ({ lives, config }) => pipe(get("PortfolioId")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#getPrincipalPortfolioAssociation-property
@@ -102,46 +111,42 @@ export const ServiceCatalogPrincipalPortfolioAssociation = () => ({
     method: "listPrincipalsForPortfolio",
     pickId,
     decorate: ({ live }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(live.PortfolioId);
         }),
         get("Principals"),
         find(eq(get("PrincipalARNs"), live.PrincipalARNs)),
-        unless(
-          isEmpty,
-          pipe([defaultsDeep({ PortfolioId: live.PortfolioId })])
-        ),
-      ]),
+        unless(isEmpty, pipe(defaultsDeep({ PortfolioId: live.PortfolioId })))
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#listPortfoliosForProduct-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Portfolio", group: "ServiceCatalog" },
-          pickKey: pipe([
-            tap(({ Id }) => {
-              assert(Id);
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "Portfolio", group: "ServiceCatalog" },
+        pickKey: pipe(
+          tap(({ Id }) => {
+            assert(Id);
+          }),
+          ({ Id }) => ({ PortfolioId: Id })
+        ),
+        method: "listPrincipalsForPortfolio",
+        getParam: "Principals",
+        config,
+        decorate: ({ parent }) =>
+          pipe(
+            tap((params) => {
+              assert(parent.Id);
             }),
-            ({ Id }) => ({ PortfolioId: Id }),
-          ]),
-          method: "listPrincipalsForPortfolio",
-          getParam: "Principals",
-          config,
-          decorate: ({ parent }) =>
-            pipe([
-              tap((params) => {
-                assert(parent.Id);
-              }),
-              defaultsDeep({ PortfolioId: parent.Id }),
-            ]),
-        }),
-    ])(),
+            defaultsDeep({ PortfolioId: parent.Id })
+          ),
+      })
+    )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#associatePrincipalWithPortfolio-property
   create: {
     method: "associatePrincipalWithPortfolio",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#disassociatePrincipalFromPortfolio-property
   destroy: {
@@ -154,7 +159,7 @@ export const ServiceCatalogPrincipalPortfolioAssociation = () => ({
     dependencies: { iamRole, portfolio },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(portfolio);
       }),
@@ -162,12 +167,12 @@ export const ServiceCatalogPrincipalPortfolioAssociation = () => ({
       defaultsDeep({
         PortfolioId: getField(portfolio, "Id"),
       }),
-      switchCase([
+      switchCase(
         () => iamRole,
         defaultsDeep({ PrincipalARN: getField(iamRole, "Arn") }),
         () => {
           assert(false, "missing principal");
-        },
-      ]),
-    ])(),
+        }
+      )
+    )(),
 });

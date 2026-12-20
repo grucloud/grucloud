@@ -1,12 +1,11 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("SSOAdmin", async function () {
   it("AccountAssignment", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "SSOAdmin::AccountAssignment",
         livesNotFound: ({ config }) => [{}],
@@ -14,10 +13,10 @@ describe("SSOAdmin", async function () {
         skipGetById: true,
         skipGetByName: true,
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Instance", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "SSOAdmin::Instance",
         livesNotFound: ({ config }) => [{}],
@@ -25,10 +24,10 @@ describe("SSOAdmin", async function () {
         skipGetById: true,
         skipGetByName: true,
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("InstanceAccessControlAttribute", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "SSOAdmin::InstanceAccessControlAttribute",
         livesNotFound: ({ config }) => [{}],
@@ -36,10 +35,10 @@ describe("SSOAdmin", async function () {
         skipGetById: true,
         skipGetByName: true,
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("PermissionSet", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "SSOAdmin::PermissionSet",
         livesNotFound: ({ config }) => [{}],
@@ -47,6 +46,6 @@ describe("SSOAdmin", async function () {
         skipGetById: true,
         skipGetByName: true,
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

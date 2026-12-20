@@ -1,8 +1,14 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, assign, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, append, identity } = rubicoX;
+import {
+  append,
+  assign,
+  defaultsDeep,
+  get,
+  identity,
+  pick,
+  pipe,
+  tap,
+} from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
@@ -11,18 +17,18 @@ import { buildTagsObject } from "@grucloud/core/Common.js";
 
 import { ignoreErrorMessages, Tagger } from "./GuardDutyCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ DetectorId, IpSetId }) => {
     assert(DetectorId);
     assert(IpSetId);
   }),
-  pick(["DetectorId", "IpSetId"]),
-]);
+  pick(["DetectorId", "IpSetId"])
+);
 
 const assignArn = ({ config }) =>
-  pipe([
+  pipe(
     assign({
-      Arn: pipe([
+      Arn: pipe(
         tap(({ DetectorId, IpSetId }) => {
           assert(DetectorId);
           assert(IpSetId);
@@ -30,26 +36,26 @@ const assignArn = ({ config }) =>
         ({ DetectorId, IpSetId }) =>
           `arn:${config.partition}:guardduty:${
             config.region
-          }:${config.accountId()}:detector/${DetectorId}/ipset/${IpSetId}`,
-      ]),
-    }),
-  ]);
+          }:${config.accountId()}:detector/${DetectorId}/ipset/${IpSetId}`
+      ),
+    })
+  );
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignArn({ config }),
-  ]);
+    assignArn({ config })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html
 export const GuardDutyIPSet = () => ({
@@ -61,17 +67,17 @@ export const GuardDutyIPSet = () => ({
   inferName:
     ({ dependenciesSpec: { detector } }) =>
     ({ Name }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(detector);
           assert(Name);
         }),
-        () => `${detector}::${Name}`,
-      ])(),
+        () => `${detector}::${Name}`
+      )(),
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(live.Name);
         }),
@@ -90,18 +96,18 @@ export const GuardDutyIPSet = () => ({
           assert(name);
         }),
         append("::"),
-        append(live.Name),
-      ])(),
+        append(live.Name)
+      )(),
   findId:
     () =>
     ({ DetectorId, Name }) =>
-      pipe([() => `${DetectorId}::${Name}`])(),
+      pipe(() => `${DetectorId}::${Name}`)(),
   dependencies: {
     detector: {
       type: "Detector",
       group: "GuardDuty",
       parent: true,
-      dependencyId: ({ lives, config }) => pipe([get("DetectorId")]),
+      dependencyId: ({ lives, config }) => pipe(get("DetectorId")),
     },
   },
   //ignoreErrorCodes,
@@ -119,25 +125,24 @@ export const GuardDutyIPSet = () => ({
     decorate,
   },
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Detector", group: "GuardDuty" },
-          pickKey: pipe([pick(["DetectorId"])]),
-          method: "listIPSets",
-          getParam: "IpSetIds",
-          config,
-          decorate: ({ parent }) =>
-            pipe([
-              (IpSetId) => ({ IpSetId, DetectorId: parent.DetectorId }),
-              getById({}),
-            ]),
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "Detector", group: "GuardDuty" },
+        pickKey: pipe(pick(["DetectorId"])),
+        method: "listIPSets",
+        getParam: "IpSetIds",
+        config,
+        decorate: ({ parent }) =>
+          pipe(
+            (IpSetId) => ({ IpSetId, DetectorId: parent.DetectorId }),
+            getById({})
+          ),
+      })
+    )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html#createIPSet-property
   create: {
     method: "createIPSet",
-    pickCreated: ({ payload }) => pipe([identity, defaultsDeep(payload)]),
+    pickCreated: ({ payload }) => pipe(identity, defaultsDeep(payload)),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html#deleteIPSet-property
   destroy: {
@@ -157,7 +162,7 @@ export const GuardDutyIPSet = () => ({
     dependencies: { detector },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(detector);
       }),
@@ -165,6 +170,6 @@ export const GuardDutyIPSet = () => ({
       defaultsDeep({
         DetectorId: getField(detector, "DetectorId"),
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { map, pipe, tap } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, map, pipe, tap } from "riocuru";
 import { compareAws } from "../AwsCommon.js";
 
 import { createAwsService } from "../AwsService.js";
@@ -17,7 +14,7 @@ import { CostExplorerCostCategory } from "./CostExplorerCostCategory.js";
 const GROUP = "CostExplorer";
 const compare = compareAws({});
 
-export default pipe([
+export default pipe(
   () => [
     CostExplorerAnomalyMonitor({}),
     CostExplorerAnomalySubscription({}),
@@ -25,12 +22,12 @@ export default pipe([
     CostExplorerCostCategory({}),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         compare: compare({}),
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { assign, defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
@@ -10,40 +7,40 @@ import { buildTags } from "../AwsCommon.js";
 import { Tagger, assignTags } from "./SSMContactsCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("ContactId"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ContactId }) => {
     assert(ContactId);
   }),
-  pick(["ContactId"]),
-]);
+  pick(["ContactId"])
+);
 
-const toContactId = pipe([
+const toContactId = pipe(
   tap(({ ContactArn }) => {
     assert(ContactArn);
   }),
   ({ ContactArn, ...other }) => ({
     ContactId: ContactArn,
     ...other,
-  }),
-]);
+  })
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     assignTags({ buildArn: buildArn({ config }), endpoint }),
-    toContactId,
-  ]);
+    toContactId
+  );
 
-const filterPayload = pipe([assign({ Plan: () => ({}) })]);
+const filterPayload = pipe(assign({ Plan: () => ({}) }));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSMContacts.html
 export const SSMContactsContact = () => ({
@@ -53,26 +50,26 @@ export const SSMContactsContact = () => ({
   propertiesDefault: {},
   omitProperties: ["ContactId", "Plan"],
   inferName: () =>
-    pipe([
+    pipe(
       get("Alias"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Alias"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("ContactId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException", "ValidationException"],
   dependencies: {},
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSMContacts.html#getContact-property
@@ -85,19 +82,19 @@ export const SSMContactsContact = () => ({
   getList: {
     method: "listContacts",
     getParam: "Contacts",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSMContacts.html#createContact-property
   create: {
     filterPayload,
     method: "createContact",
-    pickCreated: ({ payload }) => pipe([toContactId]),
+    pickCreated: ({ payload }) => pipe(toContactId),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSMContacts.html#updateContact-property
   update: {
     method: "updateContact",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, filterPayload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, filterPayload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSMContacts.html#deleteContact-property
   destroy: {
@@ -116,11 +113,11 @@ export const SSMContactsContact = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
         Plan: {},
-      }),
-    ])(),
+      })
+    )(),
 });

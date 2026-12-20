@@ -1,24 +1,21 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, eq, get, pick, pipe, tap } from "riocuru";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ staticIpName }) => {
     assert(staticIpName);
   }),
-  pick(["staticIpName"]),
-]);
+  pick(["staticIpName"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap(({ name }) => {
       assert(name);
       assert(endpoint);
     }),
-    ({ name, ...other }) => ({ staticIpName: name, ...other }),
-  ]);
+    ({ name, ...other }) => ({ staticIpName: name, ...other })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html
 export const LightsailStaticIp = () => ({
@@ -38,27 +35,27 @@ export const LightsailStaticIp = () => ({
   ],
   inferName: () => get("staticIpName"),
   findName: () =>
-    pipe([
+    pipe(
       get("staticIpName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("staticIpName"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   getByName: ({ getById }) =>
-    pipe([({ name }) => ({ staticIpName: name }), getById({})]),
+    pipe(({ name }) => ({ staticIpName: name }), getById({})),
   configDefault: ({
     name,
     namespace,
     properties: { ...otherProps },
     dependencies: {},
-  }) => pipe([() => otherProps])(),
+  }) => pipe(() => otherProps)(),
   ignoreErrorCodes: ["DoesNotExist"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html#getStaticIp-property
   getById: {
@@ -76,7 +73,7 @@ export const LightsailStaticIp = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html#allocateStaticIp-property
   create: {
     method: "allocateStaticIp",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html#deleteStaticIp-property
   destroy: {

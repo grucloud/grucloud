@@ -1,151 +1,149 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const {
-  pipe,
-  tap,
-  get,
+import {
   assign,
-  pick,
-  map,
-  or,
-  omit,
-  flatMap,
-  filter,
+  callProp,
+  defaultsDeep,
   eq,
+  filter,
+  flatMap,
+  get,
+  map,
+  omit,
+  or,
+  pick,
+  pipe,
+  pluck,
   switchCase,
-} = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, callProp, when, pluck } = rubicoX;
+  tap,
+  when,
+} from "riocuru";
 import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
 import { replaceWithName } from "@grucloud/core/Common.js";
 import { retryCall } from "@grucloud/core/Retry.js";
 
-const sortJson = pipe([
-  callProp("sort", (a, b) =>
-    JSON.stringify(a).localeCompare(JSON.stringify(b))
-  ),
-]);
+const sortJson = pipe(
+  callProp("sort", (a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)))
+);
 
-const pickId = pipe([
+const pickId = pipe(
   pick(["BudgetName", "AccountId"]),
   tap(({ BudgetName, AccountId }) => {
     assert(BudgetName);
     assert(AccountId);
-  }),
-]);
+  })
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     defaultsDeep({ AccountId: config.accountId() }),
     assign({
-      Actions: pipe([
+      Actions: pipe(
         pickId,
         endpoint().describeBudgetActionsForBudget,
         get("Actions"),
-        sortJson,
-      ]),
+        sortJson
+      ),
       Notifications: (live) =>
-        pipe([
+        pipe(
           () => live,
           pickId,
           endpoint().describeNotificationsForBudget,
           get("Notifications"),
           sortJson,
           map((Notification) =>
-            pipe([
+            pipe(
               () => ({ Notification }),
               defaultsDeep(pickId(live)),
               endpoint().describeSubscribersForNotification,
               get("Subscribers"),
               sortJson,
-              (Subscribers) => ({ ...Notification, Subscribers }),
-            ])()
-          ),
-        ])(),
+              (Subscribers) => ({ ...Notification, Subscribers })
+            )()
+          )
+        )(),
     }),
-    omitIfEmpty(["CostFilters", "Actions", "Notifications"]),
-  ]);
+    omitIfEmpty(["CostFilters", "Actions", "Notifications"])
+  );
 
 const createActions = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     get("Actions", []),
     map((Action) =>
-      pipe([
-        () =>
-          retryCall({
-            name: `createBudgetAction`,
-            fn: pipe([
-              () => live,
-              pickId,
-              defaultsDeep(Action),
-              endpoint().createBudgetAction,
-            ]),
-            // IAM not ready yet
-            shouldRetryOnException: pipe([
-              tap((params) => {
-                assert(true);
-              }),
-              () => true,
-            ]),
-          }),
-      ])()
-    ),
-  ]);
+      pipe(() =>
+        retryCall({
+          name: `createBudgetAction`,
+          fn: pipe(
+            () => live,
+            pickId,
+            defaultsDeep(Action),
+            endpoint().createBudgetAction
+          ),
+          // IAM not ready yet
+          shouldRetryOnException: pipe(
+            tap((params) => {
+              assert(true);
+            }),
+            () => true
+          ),
+        })
+      )()
+    )
+  );
 
 const deleteActions = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     get("Actions", []),
     map(({ ActionId }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(ActionId);
         }),
         () =>
           retryCall({
             name: `createBudgetAction`,
-            fn: pipe([
+            fn: pipe(
               () => live,
               pickId,
               defaultsDeep({ ActionId }),
-              endpoint().deleteBudgetAction,
-            ]),
+              endpoint().deleteBudgetAction
+            ),
             // ResourceLockedException: This method is not allowed during [ActionStatus: Execution_In_Progress]
-            shouldRetryOnException: pipe([
+            shouldRetryOnException: pipe(
               tap((params) => {
                 assert(true);
               }),
-              () => true,
-            ]),
-          }),
-      ])()
-    ),
-  ]);
+              () => true
+            ),
+          })
+      )()
+    )
+  );
 
 const createNotification = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     get("Notifications", []),
     map(({ Subscribers, ...Notification }) =>
-      pipe([
+      pipe(
         () => live,
         pickId,
         defaultsDeep({ Notification, Subscribers }),
-        endpoint().createNotification,
-      ])()
-    ),
-  ]);
+        endpoint().createNotification
+      )()
+    )
+  );
 
 const deleteNotification = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     get("Notifications"),
     map((Notification) =>
-      pipe([
+      pipe(
         () => live,
         pickId,
         defaultsDeep({ Notification }),
-        endpoint().deleteNotification,
-      ])()
-    ),
-  ]);
+        endpoint().deleteNotification
+      )()
+    )
+  );
 
 export const BudgetsBudget = ({ compare }) => ({
   type: "Budget",
@@ -153,14 +151,14 @@ export const BudgetsBudget = ({ compare }) => ({
   client: "Budgets",
   ignoreErrorCodes: ["NotFoundException"],
   inferName: () =>
-    pipe([
+    pipe(
       get("BudgetName"),
       tap((BudgetName) => {
         assert(BudgetName);
-      }),
-    ]),
-  findName: () => pipe([get("BudgetName")]),
-  findId: () => pipe([get("BudgetName")]),
+      })
+    ),
+  findName: () => pipe(get("BudgetName")),
+  findId: () => pipe(get("BudgetName")),
   propertiesDefault: {},
   omitProperties: [
     "AccountId",
@@ -173,71 +171,68 @@ export const BudgetsBudget = ({ compare }) => ({
     "Actions[].BudgetName",
     "Actions[].Status",
   ],
-  compare: compare({ filterAll: () => pipe([omit(["TimePeriod"])]) }),
+  compare: compare({ filterAll: () => pipe(omit(["TimePeriod"])) }),
   dependencies: {
     iamRolesExecution: {
       type: "Role",
       group: "IAM",
       list: true,
-      dependencyIds: () => pipe([get("Actions"), pluck("ExecutionRoleArn")]),
+      dependencyIds: () => pipe(get("Actions"), pluck("ExecutionRoleArn")),
     },
     organisationsPolicies: {
       type: "Policy",
       group: "Organisations",
       list: true,
       dependencyIds: () =>
-        pipe([
-          get("Actions"),
-          pluck("Definition.ScpActionDefinition.PolicyId"),
-        ]),
+        pipe(get("Actions"), pluck("Definition.ScpActionDefinition.PolicyId")),
     },
     snsTopics: {
       type: "Topic",
       group: "SNS",
       list: true,
       dependencyIds: () =>
-        pipe([
+        pipe(
           get("Notifications"),
           flatMap(
-            pipe([
+            pipe(
               get("Subscribers"),
               filter(eq(get("SubscriptionType"), "SNS")),
-              pluck("Address"),
-            ])
-          ),
-        ]),
+              pluck("Address")
+            )
+          )
+        ),
     },
   },
   filterLive: ({ providerConfig, lives }) =>
-    pipe([
+    pipe(
       assign({
-        Actions: pipe([
+        Actions: pipe(
           get("Actions"),
           map(
-            pipe([
+            pipe(
               assign({
-                Definition: pipe([
+                Definition: pipe(
                   get("Definition"),
                   when(
                     get("IamActionDefinition.PolicyArn"),
                     assign({
-                      IamActionDefinition: pipe([
+                      IamActionDefinition: pipe(
                         get("IamActionDefinition"),
                         assign({
-                          PolicyArn: pipe([
+                          PolicyArn: pipe(
                             get("PolicyArn"),
                             replaceWithName({
                               groupType: "IAM::Policy",
                               path: "id",
                               providerConfig,
                               lives,
-                            }),
-                          ]),
+                            })
+                          ),
                         }),
                         when(
                           get("Roles"),
                           assign({
-                            Roles: pipe([
+                            Roles: pipe(
                               get("Roles"),
                               map(
                                 replaceWithName({
@@ -246,14 +241,14 @@ export const BudgetsBudget = ({ compare }) => ({
                                   providerConfig,
                                   lives,
                                 })
-                              ),
-                            ]),
+                              )
+                            ),
                           })
                         ),
                         when(
                           get("Groups"),
                           assign({
-                            Groups: pipe([
+                            Groups: pipe(
                               get("Groups"),
                               map(
                                 replaceWithName({
@@ -262,14 +257,14 @@ export const BudgetsBudget = ({ compare }) => ({
                                   providerConfig,
                                   lives,
                                 })
-                              ),
-                            ]),
+                              )
+                            ),
                           })
                         ),
                         when(
                           get("Users"),
                           assign({
-                            Users: pipe([
+                            Users: pipe(
                               get("Users"),
                               map(
                                 replaceWithName({
@@ -278,136 +273,136 @@ export const BudgetsBudget = ({ compare }) => ({
                                   providerConfig,
                                   lives,
                                 })
-                              ),
-                            ]),
+                              )
+                            ),
                           })
-                        ),
-                      ]),
+                        )
+                      ),
                     })
                   ),
                   when(
                     get("ScpActionDefinition.PolicyId"),
                     assign({
-                      ScpActionDefinition: pipe([
+                      ScpActionDefinition: pipe(
                         get("ScpActionDefinition"),
                         assign({
-                          PolicyId: pipe([
+                          PolicyId: pipe(
                             get("PolicyId"),
                             replaceWithName({
                               groupType: "Organisations::Policy",
                               path: "id",
                               providerConfig,
                               lives,
-                            }),
-                          ]),
-                        }),
-                      ]),
+                            })
+                          ),
+                        })
+                      ),
                     })
                   ),
                   when(
                     get("SsmActionDefinition.InstanceIds"),
                     assign({
-                      SsmActionDefinition: pipe([
+                      SsmActionDefinition: pipe(
                         get("SsmActionDefinition"),
                         assign({
-                          InstanceIds: switchCase([
+                          InstanceIds: switchCase(
                             eq(get("ActionSubType"), "STOP_EC2_INSTANCES"),
-                            pipe([
+                            pipe(
                               get("InstanceIds"),
                               map(
-                                pipe([
+                                pipe(
                                   replaceWithName({
                                     groupType: "EC2::Instance",
                                     path: "id",
                                     providerConfig,
                                     lives,
-                                  }),
-                                ])
-                              ),
-                            ]),
+                                  })
+                                )
+                              )
+                            ),
                             eq(get("ActionSubType"), "STOP_RDS_INSTANCES"),
-                            pipe([
+                            pipe(
                               get("InstanceIds"),
                               map(
-                                pipe([
+                                pipe(
                                   replaceWithName({
                                     groupType: "RDS::Instance",
                                     path: "id",
                                     providerConfig,
                                     lives,
-                                  }),
-                                ])
-                              ),
-                            ]),
+                                  })
+                                )
+                              )
+                            ),
                             () => {
                               assert(false, "should be ec2 or rds");
-                            },
-                          ]),
-                        }),
-                      ]),
+                            }
+                          ),
+                        })
+                      ),
                     })
-                  ),
-                ]),
-                ExecutionRoleArn: pipe([
+                  )
+                ),
+                ExecutionRoleArn: pipe(
                   get("ExecutionRoleArn"),
                   replaceWithName({
                     groupType: "IAM::Role",
                     path: "id",
                     providerConfig,
                     lives,
-                  }),
-                ]),
-                Subscribers: pipe([
+                  })
+                ),
+                Subscribers: pipe(
                   get("Subscribers"),
                   map(
                     when(
                       eq(get("SubscriptionType"), "SNS"),
                       assign({
-                        Address: pipe([
+                        Address: pipe(
                           get("Address"),
                           replaceWithName({
                             groupType: "SNS::Topic",
                             path: "id",
                             providerConfig,
                             lives,
-                          }),
-                        ]),
+                          })
+                        ),
                       })
                     )
-                  ),
-                ]),
-              }),
-            ])
-          ),
-        ]),
-        Notifications: pipe([
+                  )
+                ),
+              })
+            )
+          )
+        ),
+        Notifications: pipe(
           get("Notifications"),
           map(
             assign({
-              Subscribers: pipe([
+              Subscribers: pipe(
                 get("Subscribers"),
                 map(
                   when(
                     eq(get("SubscriptionType"), "SNS"),
                     assign({
-                      Address: pipe([
+                      Address: pipe(
                         get("Address"),
                         replaceWithName({
                           groupType: "SNS::Topic",
                           path: "id",
                           providerConfig,
                           lives,
-                        }),
-                      ]),
+                        })
+                      ),
                     })
                   )
-                ),
-              ]),
+                )
+              ),
             })
-          ),
-        ]),
-      }),
-    ]),
+          )
+        ),
+      })
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Budgets.html#describeBudget-property
   getById: {
     pickId,
@@ -427,19 +422,20 @@ export const BudgetsBudget = ({ compare }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Budgets.html#createBudget-property
   create: {
     method: "createBudget",
-    filterPayload: pipe([
-      ({ AccountId, Notifications, ...Budget }) => ({ AccountId, Budget }),
-    ]),
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    filterPayload: pipe(({ AccountId, Notifications, ...Budget }) => ({
+      AccountId,
+      Budget,
+    })),
+    pickCreated: ({ payload }) => pipe(() => payload),
     postCreate:
       ({ endpoint, payload }) =>
       (live) =>
-        pipe([
+        pipe(
           () => payload,
           createNotification({ endpoint, live }),
           () => payload,
-          createActions({ endpoint, live }),
-        ])(),
+          createActions({ endpoint, live })
+        )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Budgets.html#deleteBudget-property
   destroy: {
@@ -451,44 +447,44 @@ export const BudgetsBudget = ({ compare }) => ({
   update:
     ({ endpoint }) =>
     ({ payload: { ...NewBudget }, live, diff }) =>
-      pipe([
+      pipe(
         () => diff,
         tap((params) => {
           assert(true);
         }),
         tap.if(
-          or([
+          or(
             get("liveDiff.added.Actions"),
             get("targetDiff.added.Actions"),
-            get("liveDiff.updated.Actions"),
-          ]),
-          pipe([
+            get("liveDiff.updated.Actions")
+          ),
+          pipe(
             // deleteAction
             () => live,
             deleteActions({ endpoint, live }),
             // createAction
             () => NewBudget,
-            createActions({ endpoint, live }),
-          ])
+            createActions({ endpoint, live })
+          )
         ),
         tap.if(
-          or([
+          or(
             get("liveDiff.added.Notifications"),
             get("targetDiff.added.Notifications"),
-            get("liveDiff.updated.Notifications"),
-          ]),
-          pipe([
+            get("liveDiff.updated.Notifications")
+          ),
+          pipe(
             // deleteNotification
             () => live,
             deleteNotification({ endpoint, live }),
             // createNotification
             () => NewBudget,
-            createNotification({ endpoint, live }),
-          ])
+            createNotification({ endpoint, live })
+          )
         ),
         () => ({ AccountId: live.AccountId, NewBudget }),
-        endpoint().updateBudget,
-      ])(),
+        endpoint().updateBudget
+      )(),
   configDefault: ({
     name,
     namespace,
@@ -496,5 +492,5 @@ export const BudgetsBudget = ({ compare }) => ({
     dependencies: {},
     config,
   }) =>
-    pipe([() => otherProps, defaultsDeep({ AccountId: config.accountId() })])(),
+    pipe(() => otherProps, defaultsDeep({ AccountId: config.accountId() }))(),
 });

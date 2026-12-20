@@ -1,21 +1,19 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when } = rubicoX;
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { defaultsDeep, get, pipe, tap, when } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 
 import { ignoreErrorCodes } from "./Macie2Common.js";
 
-const pickId = pipe([() => ({})]);
+const pickId = pipe(() => ({}));
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 const findName = () => () => "default";
 
@@ -34,7 +32,7 @@ export const Macie2ClassificationExportConfiguration = () => ({
     account: {
       type: "Account",
       group: "Macie2",
-      dependencyId: ({ lives, config }) => pipe([() => "default"]),
+      dependencyId: ({ lives, config }) => pipe(() => "default"),
     },
     kmsKey: {
       type: "Key",
@@ -64,17 +62,17 @@ export const Macie2ClassificationExportConfiguration = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Macie2.html#putClassificationExportConfiguration-property
   create: {
     method: "putClassificationExportConfiguration",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Macie2.html#putClassificationExportConfiguration-property
   update: {
     method: "putClassificationExportConfiguration",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Macie2.html#putClassificationExportConfiguration-property
   destroy: {
     method: "putClassificationExportConfiguration",
-    pickId: pipe([() => ({ configuration: {} })]),
+    pickId: pipe(() => ({ configuration: {} })),
   },
   getByName: getByNameCore,
   configDefault: ({
@@ -84,7 +82,7 @@ export const Macie2ClassificationExportConfiguration = () => ({
     dependencies: { kmsKey },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps, //
       defaultsDeep({}),
       when(
@@ -94,6 +92,6 @@ export const Macie2ClassificationExportConfiguration = () => ({
             s3Destination: { kmsKeyArn: getField(kmsKey, "Arn") },
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

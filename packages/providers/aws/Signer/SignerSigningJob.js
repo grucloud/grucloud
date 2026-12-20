@@ -1,24 +1,21 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, identity, isIn } = rubicoX;
+import { defaultsDeep, get, identity, isIn, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ jobId }) => {
     assert(jobId);
   }),
-  pick(["jobId"]),
-]);
+  pick(["jobId"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Signer.html
 export const SignerSigningJob = () => ({
@@ -45,42 +42,40 @@ export const SignerSigningJob = () => ({
   inferName:
     ({ dependenciesSpec: { signingProfile } }) =>
     ({ source }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(signingProfile);
         }),
-        () => `${signingProfile}::${source.s3.bucketName}::${source.s3.key}`,
-      ])(),
+        () => `${signingProfile}::${source.s3.bucketName}::${source.s3.key}`
+      )(),
   findName:
     () =>
     ({ profileName, source }) =>
-      pipe([
-        () => `${profileName}::${source.s3.bucketName}::${source.s3.key}`,
-      ])(),
+      pipe(() => `${profileName}::${source.s3.bucketName}::${source.s3.key}`)(),
   findId: () =>
-    pipe([
+    pipe(
       get("jobId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
 
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     signingProfile: {
       type: "SigningProfile",
       group: "Signer",
-      dependencyId: () => pipe([get("profileName")]),
+      dependencyId: () => pipe(get("profileName")),
     },
     s3BucketSource: {
       type: "Bucket",
       group: "S3",
-      dependencyId: () => pipe([get("source.s3.bucketName")]),
+      dependencyId: () => pipe(get("source.s3.bucketName")),
     },
     s3BucketDestination: {
       type: "Bucket",
       group: "S3",
-      dependencyId: () => pipe([get("destination.s3.bucketName")]),
+      dependencyId: () => pipe(get("destination.s3.bucketName")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Signer.html#describeSigningJob-property
@@ -93,21 +88,21 @@ export const SignerSigningJob = () => ({
   getList: {
     method: "listSigningJobs",
     getParam: "jobs",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Signer.html#startSigningJob-property
   create: {
     method: "startSigningJob",
-    pickCreated: ({ payload }) => pipe([identity]),
-    isInstanceUp: pipe([get("status"), isIn(["Succeeded"])]),
-    isInstanceError: pipe([get("status"), isIn(["Failed"])]),
-    getErrorMessage: pipe([get("statusReason", "Failed")]),
+    pickCreated: ({ payload }) => pipe(identity),
+    isInstanceUp: pipe(get("status"), isIn(["Succeeded"])),
+    isInstanceError: pipe(get("status"), isIn(["Failed"])),
+    getErrorMessage: pipe(get("statusReason", "Failed")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Signer.html#updateSigningJob-property
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Signer.html#deleteSigningJob-property
   destroy: {
     method: "revokeSignature",
-    pickId: pipe([pickId, defaultsDeep({ reason: "revoked by GruCloud" })]),
+    pickId: pipe(pickId, defaultsDeep({ reason: "revoked by GruCloud" })),
   },
   getByName: getByNameCore,
   configDefault: ({
@@ -117,11 +112,11 @@ export const SignerSigningJob = () => ({
     dependencies: { signingProfile },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((id) => {
         assert(signingProfile);
       }),
       () => otherProps,
-      defaultsDeep({ profileName: signingProfile.config.profileName }),
-    ])(),
+      defaultsDeep({ profileName: signingProfile.config.profileName })
+    )(),
 });

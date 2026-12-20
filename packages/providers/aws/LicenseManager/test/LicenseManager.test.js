@@ -1,12 +1,11 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("LicenseManager", async function () {
   it("Association", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "LicenseManager::Association",
         livesNotFound: ({ config }) => [
@@ -20,10 +19,10 @@ describe("LicenseManager", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Grant", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "LicenseManager::Grant",
         livesNotFound: ({ config }) => [
@@ -35,10 +34,10 @@ describe("LicenseManager", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("GrantAccepter", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "LicenseManager::GrantAccepter",
         livesNotFound: ({ config }) => [
@@ -49,10 +48,10 @@ describe("LicenseManager", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it.skip("License", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "LicenseManager::License",
         livesNotFound: ({ config }) => [
@@ -64,10 +63,10 @@ describe("LicenseManager", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("LicenseConfiguration", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "LicenseManager::LicenseConfiguration",
         livesNotFound: ({ config }) => [
@@ -78,6 +77,6 @@ describe("LicenseManager", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

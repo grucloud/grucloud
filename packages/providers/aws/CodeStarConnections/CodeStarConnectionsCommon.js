@@ -1,6 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, assign } = rubico;
+import { assign, get, pipe, tap } from "riocuru";
 
 import { createTagger } from "../AwsTagger.js";
 
@@ -17,23 +16,23 @@ export const tagResource =
   ({ property }) =>
   ({ endpoint }) =>
   ({ live }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(live[property]);
       }),
       (Tags) => ({ ResourceArn: live[property], Tags }),
-      endpoint().tagResource,
-    ]);
+      endpoint().tagResource
+    );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeStarconnections.html#untagResource-property
 export const untagResource =
   ({ property }) =>
   ({ endpoint }) =>
   ({ live }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(live[property]);
       }),
       (TagKeys) => ({ ResourceArn: live[property], TagKeys }),
-      endpoint().untagResource,
-    ]);
+      endpoint().untagResource
+    );

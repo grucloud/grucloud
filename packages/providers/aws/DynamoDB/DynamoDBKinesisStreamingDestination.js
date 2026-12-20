@@ -1,49 +1,56 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, map, pick, fork, flatMap } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, pluck } = rubicoX;
+import {
+  all,
+  defaultsDeep,
+  flatMap,
+  get,
+  map,
+  pick,
+  pipe,
+  pluck,
+  tap,
+} from "riocuru";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ StreamArn, TableName }) => {
     assert(StreamArn);
     assert(TableName);
   }),
-  pick(["StreamArn", "TableName"]),
-]);
+  pick(["StreamArn", "TableName"])
+);
 
 const findId = () =>
-  pipe([
+  pipe(
     tap(({ StreamArn, TableName }) => {
       assert(StreamArn);
       assert(TableName);
     }),
     ({ TableName, StreamArn }) =>
-      `table-kinesis-stream::${TableName}::${StreamArn}`,
-  ]);
+      `table-kinesis-stream::${TableName}::${StreamArn}`
+  );
 
 export const DynamoDBKinesisStreamingDestination = () => ({
   type: "KinesisStreamingDestination",
   package: "dynamodb",
   client: "DynamoDB",
   inferName: ({ dependenciesSpec: { table, kinesisStream } }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(table);
         assert(kinesisStream);
       }),
-      () => `table-kinesis-stream::${table}::${kinesisStream}`,
-    ]),
+      () => `table-kinesis-stream::${table}::${kinesisStream}`
+    ),
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
-        fork({
+      pipe(
+        all({
           table: () => live.TableName,
-          stream: pipe([
+          stream: pipe(
             () => live,
             get("StreamArn"),
             lives.getById({
@@ -51,11 +58,11 @@ export const DynamoDBKinesisStreamingDestination = () => ({
               group: "Kinesis",
               providerName: config.providerName,
             }),
-            get("name", live.StreamArn),
-          ]),
+            get("name", live.StreamArn)
+          ),
         }),
-        ({ table, stream }) => `table-kinesis-stream::${table}::${stream}`,
-      ])(),
+        ({ table, stream }) => `table-kinesis-stream::${table}::${stream}`
+      )(),
   findId,
   omitProperties: ["TableName", "StreamArn", "DestinationStatus"],
   dependencies: {
@@ -64,7 +71,7 @@ export const DynamoDBKinesisStreamingDestination = () => ({
       group: "DynamoDB",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("TableName"),
           lives.getByName({
             type: "Table",
@@ -74,8 +81,8 @@ export const DynamoDBKinesisStreamingDestination = () => ({
           get("id"),
           tap((id) => {
             assert(id);
-          }),
-        ]),
+          })
+        ),
     },
     kinesisStream: {
       type: "Stream",
@@ -97,7 +104,7 @@ export const DynamoDBKinesisStreamingDestination = () => ({
   getList:
     ({ endpoint }) =>
     ({ lives, config }) =>
-      pipe([
+      pipe(
         lives.getByType({
           providerName: config.providerName,
           type: "Table",
@@ -105,14 +112,14 @@ export const DynamoDBKinesisStreamingDestination = () => ({
         }),
         pluck("live"),
         flatMap(({ TableName }) =>
-          pipe([
+          pipe(
             () => ({ TableName }),
             endpoint().describeKinesisStreamingDestination,
             get("KinesisDataStreamDestinations"),
-            map(pipe([defaultsDeep({ TableName })])),
-          ])()
-        ),
-      ])(),
+            map(pipe(defaultsDeep({ TableName })))
+          )()
+        )
+      )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeVpcs-property
   getByName: getByNameCore,
   configDefault: ({
@@ -120,7 +127,7 @@ export const DynamoDBKinesisStreamingDestination = () => ({
     dependencies: { table, kinesisStream },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(table);
         assert(kinesisStream);
@@ -128,6 +135,6 @@ export const DynamoDBKinesisStreamingDestination = () => ({
       () => ({
         TableName: getField(table, "TableName"),
         StreamArn: getField(kinesisStream, "StreamARN"),
-      }),
-    ])(),
+      })
+    )(),
 });

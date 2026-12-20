@@ -1,12 +1,11 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("ElasticBeanstalk", async function () {
   it("Application", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "ElasticBeanstalk::Application",
         livesNotFound: ({ config }) => [
@@ -15,10 +14,10 @@ describe("ElasticBeanstalk", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("ApplicationVersion", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "ElasticBeanstalk::ApplicationVersion",
         livesNotFound: ({ config }) => [
@@ -28,10 +27,10 @@ describe("ElasticBeanstalk", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Environment", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "ElasticBeanstalk::Environment",
         livesNotFound: ({ config }) => [
@@ -42,6 +41,6 @@ describe("ElasticBeanstalk", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

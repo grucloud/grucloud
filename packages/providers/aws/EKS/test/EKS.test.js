@@ -1,12 +1,11 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("EKS", async function () {
   it("Addon", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "EKS::Addon",
         livesNotFound: ({ config }) => [
@@ -16,10 +15,10 @@ describe("EKS", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Cluster", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "EKS::Cluster",
         livesNotFound: ({ config }) => [
@@ -28,10 +27,10 @@ describe("EKS", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("FargateProfile", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "EKS::FargateProfile",
         livesNotFound: ({ config }) => [
@@ -41,21 +40,21 @@ describe("EKS", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("IdentityProviderConfig", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "EKS::IdentityProviderConfig",
         livesNotFound: ({ config }) => [
           { clusterName: "c123", oidc: { identityProviderConfigName: "i123" } },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   //
   it("NodeGroup", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "EKS::NodeGroup",
         livesNotFound: ({ config }) => [
@@ -65,6 +64,6 @@ describe("EKS", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

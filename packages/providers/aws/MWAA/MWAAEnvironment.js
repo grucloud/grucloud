@@ -1,8 +1,16 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, map, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, isIn, callProp, when } = rubicoX;
+import {
+  assign,
+  callProp,
+  defaultsDeep,
+  get,
+  isIn,
+  map,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -12,26 +20,26 @@ import { replaceAccountAndRegion } from "../AwsCommon.js";
 import { Tagger } from "./MWAACommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Name }) => {
     assert(Name);
   }),
-  pick(["Name"]),
-]);
+  pick(["Name"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MWAA.html
 export const MWAAEnvironment = () => ({
@@ -56,37 +64,37 @@ export const MWAAEnvironment = () => ({
     "WeeklyMaintenanceWindowStart",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     iamRoleExecution: {
       type: "Role",
       group: "IAM",
-      dependencyId: ({ lives, config }) => pipe([get("ExecutionRoleArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("ExecutionRoleArn")),
     },
     iamRoleService: {
       type: "Role",
       group: "IAM",
-      dependencyId: ({ lives, config }) => pipe([get("ServiceRoleArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("ServiceRoleArn")),
     },
     kmsKey: {
       type: "Key",
@@ -99,37 +107,34 @@ export const MWAAEnvironment = () => ({
       group: "EC2",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("NetworkConfiguration.SecurityGroupIds")]),
+        pipe(get("NetworkConfiguration.SecurityGroupIds")),
     },
     subnets: {
       type: "Subnet",
       group: "EC2",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("NetworkConfiguration.SubnetIds")]),
+        pipe(get("NetworkConfiguration.SubnetIds")),
     },
     s3BucketSource: {
       type: "Bucket",
       group: "S3",
       dependencyId: ({ lives, config }) =>
-        pipe([
-          get("SourceBucketArn"),
-          callProp("replace", "arn:aws:s3:::", ""),
-        ]),
+        pipe(get("SourceBucketArn"), callProp("replace", "arn:aws:s3:::", "")),
     },
   },
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        ServiceRoleArn: pipe([
+        ServiceRoleArn: pipe(
           get("ServiceRoleArn"),
           replaceAccountAndRegion({
             providerConfig,
             lives,
-          }),
-        ]),
-      }),
-    ]),
+          })
+        ),
+      })
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MWAA.html#getEnvironment-property
   getById: {
     method: "getEnvironment",
@@ -141,27 +146,27 @@ export const MWAAEnvironment = () => ({
   getList: {
     method: "listEnvironments",
     getParam: "Environments",
-    decorate: ({ getById }) => pipe([(Name) => ({ Name }), getById]),
+    decorate: ({ getById }) => pipe((Name) => ({ Name }), getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MWAA.html#createEnvironment-property
   create: {
     method: "createEnvironment",
-    pickCreated: ({ payload }) => pipe([() => payload]),
-    isInstanceUp: pipe([get("Status"), isIn(["AVAILABLE"])]),
-    isInstanceError: pipe([get("Status"), isIn(["CREATE_FAILED"])]),
+    pickCreated: ({ payload }) => pipe(() => payload),
+    isInstanceUp: pipe(get("Status"), isIn(["AVAILABLE"])),
+    isInstanceError: pipe(get("Status"), isIn(["CREATE_FAILED"])),
     configIsUp: { retryCount: 40 * 10, retryDelay: 5e3 },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MWAA.html#updateEnvironment-property
   update: {
     method: "updateEnvironment",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MWAA.html#deleteEnvironment-property
   destroy: {
     method: "deleteEnvironment",
     pickId,
-    isInstanceUp: pipe([get("Status"), isIn(["DELETED"])]),
+    isInstanceUp: pipe(get("Status"), isIn(["DELETED"])),
     shouldRetryOnExceptionMessages: [
       "Environments with CREATING status must complete previous operation before initiating a new operation",
       "Environments with DELETING status must complete previous operation before initiating a new operation",
@@ -180,20 +185,20 @@ export const MWAAEnvironment = () => ({
     dependencies: { iamRoleExecution, kmsKey, securityGroups, subnets },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
         ExecutionRoleArn: getField(iamRoleExecution, "Arn"),
         NetworkConfiguration: {
-          SecurityGroupIds: pipe([
+          SecurityGroupIds: pipe(
             () => securityGroups,
-            map((securityGroup) => getField(securityGroup, "GroupId")),
-          ])(),
-          SubnetIds: pipe([
+            map((securityGroup) => getField(securityGroup, "GroupId"))
+          )(),
+          SubnetIds: pipe(
             () => subnets,
-            map((subnet) => getField(subnet, "SubnetId")),
-          ])(),
+            map((subnet) => getField(subnet, "SubnetId"))
+          )(),
         },
       }),
       when(
@@ -201,6 +206,6 @@ export const MWAAEnvironment = () => ({
         defaultsDeep({
           KmsKey: getField(kmsKey, "Arn"),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

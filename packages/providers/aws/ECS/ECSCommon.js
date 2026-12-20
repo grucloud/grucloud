@@ -1,13 +1,21 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { pluck, unless, isEmpty, first, last, callProp } = rubicoX;
+import {
+  callProp,
+  first,
+  get,
+  isEmpty,
+  last,
+  pipe,
+  pluck,
+  tap,
+  unless,
+} from "riocuru";
 import { buildTags } from "../AwsCommon.js";
 
 import { createEndpoint } from "../AwsCommon.js";
 
 import { createTagger } from "../AwsTagger.js";
+import { createAwsResource } from "../AwsClient.js";
 import { AutoScalingAutoScalingGroup } from "../AutoScaling/AutoScalingAutoScalingGroup.js";
 
 export const Tagger = createTagger({
@@ -35,11 +43,11 @@ export const dependencyTargetGroups = {
   group: "ElasticLoadBalancingV2",
   list: true,
   dependencyIds: ({ lives, config }) =>
-    pipe([get("loadBalancers"), pluck("targetGroupArn")]),
+    pipe(get("loadBalancers"), pluck("targetGroupArn")),
 };
 
 export const destroyAutoScalingGroupById = ({ lives, config }) =>
-  pipe([
+  pipe(
     lives.getById({
       providerName: config.providerName,
       type: "AutoScalingGroup",
@@ -48,28 +56,29 @@ export const destroyAutoScalingGroupById = ({ lives, config }) =>
     get("name"),
     unless(
       isEmpty,
-      pipe([
+      pipe(
         (AutoScalingGroupName) => ({ live: { AutoScalingGroupName } }),
-        AutoScalingAutoScalingGroup({
+        createAwsResource({
+          model: AutoScalingAutoScalingGroup({ config }),
           spec: { type: "AutoScalingGroup", group: "AutoScaling" },
           config,
-        }).destroy,
-      ])
-    ),
-  ]);
+        }).destroy
+      )
+    )
+  );
 
 export const dependencyTaskDefinition = {
   type: "TaskDefinition",
   group: "ECS",
   dependencyId: ({ lives, config }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(true);
       }),
       get("taskDefinition"),
       unless(
         isEmpty,
-        pipe([
+        pipe(
           callProp("split", "/"),
           last,
           callProp("split", ":"),
@@ -82,8 +91,8 @@ export const dependencyTaskDefinition = {
             group: "ECS",
             providerName: config.config,
           }),
-          get("id"),
-        ])
-      ),
-    ]),
+          get("id")
+        )
+      )
+    ),
 };

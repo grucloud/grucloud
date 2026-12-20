@@ -1,28 +1,25 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, identity } = rubicoX;
+import { defaultsDeep, get, identity, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ IdentityStoreId, GroupId }) => {
     assert(IdentityStoreId);
     assert(GroupId);
   }),
-  pick(["IdentityStoreId", "GroupId"]),
-]);
+  pick(["IdentityStoreId", "GroupId"])
+);
 
 const decorate = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
       assert(live);
     }),
-    defaultsDeep({ InstanceArn: live.InstanceArn }),
-  ]);
+    defaultsDeep({ InstanceArn: live.InstanceArn })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IdentityStore.html
 export const IdentityStoreGroup = ({}) => ({
@@ -30,26 +27,26 @@ export const IdentityStoreGroup = ({}) => ({
   propertiesDefault: {},
   omitProperties: ["GroupId", "IdentityStoreId", "InstanceArn"],
   inferName: () =>
-    pipe([
+    pipe(
       get("DisplayName"),
       tap((GroupName) => {
         assert(GroupName);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("DisplayName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("GroupId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     identityStore: {
       type: "Instance",
@@ -57,12 +54,12 @@ export const IdentityStoreGroup = ({}) => ({
       parent: true,
       //excludeDefaultDependencies: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("InstanceArn"),
           tap((InstanceArn) => {
             assert(InstanceArn);
-          }),
-        ]),
+          })
+        ),
     },
   },
   package: "identitystore",
@@ -78,12 +75,12 @@ export const IdentityStoreGroup = ({}) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IdentityStore.html#createGroup-property
   create: {
     method: "createGroup",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IdentityStore.html#updateGroup-property
   update: {
     method: "updateGroup",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IdentityStore.html#deleteGroup-property
   destroy: {
@@ -92,41 +89,40 @@ export const IdentityStoreGroup = ({}) => ({
   },
   getByName: getByNameCore,
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Instance", group: "SSOAdmin" },
-          pickKey: pipe([
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "Instance", group: "SSOAdmin" },
+        pickKey: pipe(
+          tap((params) => {
+            assert(true);
+          }),
+          pick(["IdentityStoreId", "InstanceArn"])
+        ),
+        method: "listGroups",
+        getParam: "Groups",
+        config,
+        decorate: ({ parent }) =>
+          pipe(
             tap((params) => {
-              assert(true);
+              assert(parent);
             }),
-            pick(["IdentityStoreId", "InstanceArn"]),
-          ]),
-          method: "listGroups",
-          getParam: "Groups",
-          config,
-          decorate: ({ parent }) =>
-            pipe([
-              tap((params) => {
-                assert(parent);
-              }),
-              defaultsDeep({ InstanceArn: parent.InstanceArn }),
-            ]),
-        }),
-    ])(),
+            defaultsDeep({ InstanceArn: parent.InstanceArn })
+          ),
+      })
+    )(),
   configDefault: ({
     name,
     namespace,
     properties: { Tags, ...otherProps },
     dependencies: { identityStore },
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(identityStore);
       }),
       () => otherProps,
       defaultsDeep({
         IdentityStoreId: getField(identityStore, "IdentityStoreId"),
-      }),
-    ])(),
+      })
+    )(),
 });

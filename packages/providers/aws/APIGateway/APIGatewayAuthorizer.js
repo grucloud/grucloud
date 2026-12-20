@@ -1,8 +1,15 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { map, pipe, tap, get, eq, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when, find } = rubicoX;
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  map,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -10,36 +17,36 @@ import { ignoreErrorCodes } from "./APIGatewayCommon.js";
 import { replaceAccountAndRegion } from "../AwsCommon.js";
 
 const findId = () =>
-  pipe([
+  pipe(
     get("id"),
     tap((id) => {
       assert(id);
-    }),
-  ]);
+    })
+  );
 
 const findName = () =>
-  pipe([
+  pipe(
     get("name"),
     tap((name) => {
       assert(name);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ restApiId, id }) => {
     assert(restApiId);
     assert(id);
   }),
-  ({ restApiId, id }) => ({ restApiId, authorizerId: id }),
-]);
+  ({ restApiId, id }) => ({ restApiId, authorizerId: id })
+);
 
 const assignArn = ({ config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(config);
     }),
     assign({
-      arn: pipe([
+      arn: pipe(
         tap(({ id, restApiId }) => {
           assert(id);
           assert(restApiId);
@@ -47,20 +54,20 @@ const assignArn = ({ config }) =>
         ({ restApiId, id }) =>
           `arn:${config.partition}:execute-api:${
             config.region
-          }:${config.accountId()}:${restApiId}/authorizers/${id}`,
-      ]),
-    }),
-  ]);
+          }:${config.accountId()}:${restApiId}/authorizers/${id}`
+      ),
+    })
+  );
 
 const decorate = ({ live, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(live.restApiId);
       assert(config);
     }),
     defaultsDeep({ restApiId: live.restApiId }),
-    assignArn({ config }),
-  ]);
+    assignArn({ config })
+  );
 
 const managedByOther = () => () => true;
 
@@ -94,34 +101,34 @@ export const APIGatewayAuthorizer = ({}) => ({
       group: "CognitoIdentityServiceProvider",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("providerARNs"),
           map((Arn) =>
-            pipe([
+            pipe(
               lives.getByType({
                 type: "UserPool",
                 group: "CognitoIdentityServiceProvider",
                 providerName: config.providerName,
               }),
               find(eq(get("live.Arn"), Arn)),
-              get("id"),
-            ])()
-          ),
-        ]),
+              get("id")
+            )()
+          )
+        ),
     },
   },
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       when(
         get("authorizerUri"),
         assign({
-          authorizerUri: pipe([
+          authorizerUri: pipe(
             get("authorizerUri"),
-            replaceAccountAndRegion({ lives, providerConfig }),
-          ]),
+            replaceAccountAndRegion({ lives, providerConfig })
+          ),
         })
-      ),
-    ]),
+      )
+    ),
   getById: {
     method: "getAuthorizer",
     pickId,
@@ -129,7 +136,7 @@ export const APIGatewayAuthorizer = ({}) => ({
   },
   create: {
     method: "createAuthorizer",
-    pickCreated: ({ payload }) => pipe([defaultsDeep(payload)]),
+    pickCreated: ({ payload }) => pipe(defaultsDeep(payload)),
   },
   update: {
     pickId,
@@ -141,23 +148,22 @@ export const APIGatewayAuthorizer = ({}) => ({
     ignoreErrorMessages: ["not found"],
   },
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "RestApi", group: "APIGateway" },
-          pickKey: pipe([
-            tap(({ id }) => {
-              assert(id);
-            }),
-            ({ id }) => ({ restApiId: id }),
-          ]),
-          method: "getAuthorizers",
-          getParam: "items",
-          config,
-          decorate: ({ config, parent: { id: restApiId } }) =>
-            pipe([decorate({ config, live: { restApiId } })]),
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "RestApi", group: "APIGateway" },
+        pickKey: pipe(
+          tap(({ id }) => {
+            assert(id);
+          }),
+          ({ id }) => ({ restApiId: id })
+        ),
+        method: "getAuthorizers",
+        getParam: "items",
+        config,
+        decorate: ({ config, parent: { id: restApiId } }) =>
+          pipe(decorate({ config, live: { restApiId } })),
+      })
+    )(),
   configDefault: ({
     name,
     namespace,
@@ -165,7 +171,7 @@ export const APIGatewayAuthorizer = ({}) => ({
     dependencies: { restApi, userPools },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(restApi, "missing 'restApi' dependency");
       }),
@@ -177,11 +183,11 @@ export const APIGatewayAuthorizer = ({}) => ({
       when(
         () => userPools,
         defaultsDeep({
-          providerARNs: pipe([
+          providerARNs: pipe(
             () => userPools,
-            map((userPool) => getField(userPool, "Arn")),
-          ])(),
+            map((userPool) => getField(userPool, "Arn"))
+          )(),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

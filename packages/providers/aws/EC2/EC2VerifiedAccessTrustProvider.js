@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { assign, defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -12,19 +9,19 @@ import { findNameInTagsOrId } from "../AwsCommon.js";
 import { tagResource, untagResource } from "./EC2Common.js";
 
 const findId = () =>
-  pipe([
+  pipe(
     get("VerifiedAccessTrustProviderId"),
     tap((id) => {
       assert(id);
-    }),
-  ]);
+    })
+  );
 
 const decorate = ({ config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(true);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
 export const EC2VerifiedAccessTrustProvider = () => ({
@@ -48,14 +45,14 @@ export const EC2VerifiedAccessTrustProvider = () => ({
   getById: {
     method: "describeVerifiedAccessTrustProviders",
     getField: "VerifiedAccessTrustProviders",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ VerifiedAccessTrustProviderId }) => {
         assert(VerifiedAccessTrustProviderId);
       }),
       ({ VerifiedAccessTrustProviderId }) => ({
         VerifiedAccessTrustProviderIds: [VerifiedAccessTrustProviderId],
-      }),
-    ]),
+      })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeVerifiedAccessTrustProviders-property
@@ -67,13 +64,13 @@ export const EC2VerifiedAccessTrustProvider = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#createVerifiedAccessTrustProvider-property
   create: {
     method: "createVerifiedAccessTrustProvider",
-    pickCreated: ({ payload }) => pipe([get("VerifiedAccessTrustProvider")]),
+    pickCreated: ({ payload }) => pipe(get("VerifiedAccessTrustProvider")),
   },
   // TODO No update
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#deleteVerifiedAccessTrustProvider-property
   destroy: {
     method: "deleteVerifiedAccessTrustProvider",
-    pickId: pipe([pick(["VerifiedAccessTrustProviderId"])]),
+    pickId: pipe(pick(["VerifiedAccessTrustProviderId"])),
   },
   getByName: getByNameCore,
   tagger: () => ({ tagResource, untagResource }),
@@ -84,7 +81,7 @@ export const EC2VerifiedAccessTrustProvider = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(true);
       }),
@@ -96,6 +93,6 @@ export const EC2VerifiedAccessTrustProvider = () => ({
             Tags: buildTags({ config, namespace, name, UserTags: Tags }),
           },
         ],
-      }),
-    ])(),
+      })
+    )(),
 });

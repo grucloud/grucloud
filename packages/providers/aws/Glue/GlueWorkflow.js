@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { assign, defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
@@ -10,44 +7,44 @@ import { buildTagsObject } from "@grucloud/core/Common.js";
 import { Tagger, assignTags } from "./GlueCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Name }) => {
     assert(Name);
   }),
-  pick(["Name"]),
-]);
+  pick(["Name"])
+);
 
 const assignArn = ({ config }) =>
-  pipe([
+  pipe(
     tap(({ Name }) => {
       assert(Name);
       assert(config);
     }),
     assign({
-      Arn: pipe([
+      Arn: pipe(
         ({ Name }) =>
           `arn:${config.partition}:glue:${
             config.region
-          }:${config.accountId()}:workflow/${Name}`,
-      ]),
-    }),
-  ]);
+          }:${config.accountId()}:workflow/${Name}`
+      ),
+    })
+  );
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(config);
     }),
     assignArn({ config }),
-    assignTags({ endpoint, buildArn: buildArn() }),
-  ]);
+    assignTags({ endpoint, buildArn: buildArn() })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html
 export const GlueWorkflow = () => ({
@@ -63,26 +60,26 @@ export const GlueWorkflow = () => ({
     "BlueprintDetails",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["EntityNotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#getWorkflow-property
   getById: {
@@ -95,17 +92,17 @@ export const GlueWorkflow = () => ({
   getList: {
     method: "listWorkflows",
     getParam: "Workflows",
-    decorate: ({ getById }) => pipe([(Name) => ({ Name }), getById]),
+    decorate: ({ getById }) => pipe((Name) => ({ Name }), getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#createWorkflow-property
   create: {
     method: "createWorkflow",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#updateWorkflow-property
   update: {
     method: "updateWorkflow",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#deleteWorkflow-property
   destroy: {
@@ -124,10 +121,10 @@ export const GlueWorkflow = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

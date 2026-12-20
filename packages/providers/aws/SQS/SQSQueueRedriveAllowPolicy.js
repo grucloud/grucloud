@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, get, map, pipe, tap } from "riocuru";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
 import {
@@ -21,20 +18,20 @@ export const SQSQueueRedriveAllowPolicy = () => ({
   client: "SQS",
   ignoreErrorCodes,
   inferName: ({ dependenciesSpec: { sqsQueue } }) =>
-    pipe([
+    pipe(
       () => sqsQueue,
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("QueueName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
-  findId: () => pipe([get("QueueUrl")]),
+      })
+    ),
+  findId: () => pipe(get("QueueUrl")),
   propertiesDefault: {},
   dependencies: {
     sqsQueue: {
@@ -42,27 +39,27 @@ export const SQSQueueRedriveAllowPolicy = () => ({
       group: "SQS",
       parent: true,
       dependencyId: () =>
-        pipe([
+        pipe(
           get("Attributes.QueueArn"),
           tap((id) => {
             assert(id);
-          }),
-        ]),
+          })
+        ),
     },
     sqsSourceQueues: {
       type: "Queue",
       group: "SQS",
       list: true,
       dependencyIds: () =>
-        pipe([
+        pipe(
           tap((params) => {
             assert(true);
           }),
           get("Attributes.RedriveAllowPolicy.sourceQueueArns"),
           tap((id) => {
             assert(id);
-          }),
-        ]),
+          })
+        ),
     },
   },
   omitProperties: [
@@ -86,7 +83,7 @@ export const SQSQueueRedriveAllowPolicy = () => ({
     dependencies: { sqsQueue, sqsSourceQueues = [] },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(sqsQueue);
       }),
@@ -95,12 +92,12 @@ export const SQSQueueRedriveAllowPolicy = () => ({
         QueueUrl: getField(sqsQueue, "QueueUrl"),
         Attributes: {
           RedriveAllowPolicy: {
-            sourceQueueArns: pipe([
+            sourceQueueArns: pipe(
               () => sqsSourceQueues,
-              map((queue) => getField(queue, "Attributes.QueueArn")),
-            ])(),
+              map((queue) => getField(queue, "Attributes.QueueArn"))
+            )(),
           },
         },
-      }),
-    ])(),
+      })
+    )(),
 });

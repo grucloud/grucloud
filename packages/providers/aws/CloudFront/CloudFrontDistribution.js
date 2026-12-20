@@ -1,39 +1,35 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const {
-  pipe,
-  tap,
-  get,
-  map,
-  pick,
-  assign,
-  filter,
-  eq,
-  switchCase,
-  omit,
-  set,
-  flatMap,
-  not,
+import {
   and,
-} = rubico;
-import rubicoX from "rubico/x/index.js";
-const {
-  isString,
-  filterOut,
-  unless,
-  size,
-  defaultsDeep,
-  isEmpty,
-  find,
-  when,
-  first,
-  last,
-  pluck,
-  callProp,
-  includes,
-  isIn,
   append,
-} = rubicoX;
+  assign,
+  callProp,
+  defaultsDeep,
+  eq,
+  filter,
+  filterOut,
+  find,
+  first,
+  flatMap,
+  get,
+  includes,
+  isEmpty,
+  isIn,
+  isString,
+  last,
+  map,
+  not,
+  omit,
+  pick,
+  pipe,
+  pluck,
+  set,
+  size,
+  switchCase,
+  tap,
+  unless,
+  when,
+} from "riocuru";
 import {
   getByNameCore,
   buildGetId,
@@ -59,12 +55,12 @@ const logger = Logger({
 import { tagResource, untagResource } from "./CloudFrontCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("ARN"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 const replaceWithBucketName = ({ providerConfig, lives }) =>
   replaceWithName({
@@ -74,7 +70,7 @@ const replaceWithBucketName = ({ providerConfig, lives }) =>
   });
 
 const decorate = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(true);
     }),
@@ -84,44 +80,44 @@ const decorate = ({ endpoint, live }) =>
     ({ DistributionConfig, ...other }) => ({ ...DistributionConfig, ...other }),
     omitIfEmpty(["ContinuousDeploymentPolicyId"]),
     assign({
-      Tags: pipe([
+      Tags: pipe(
         ({ ARN }) => ({
           Resource: ARN,
         }),
         endpoint().listTagsForResource,
-        get("Tags.Items"),
-      ]),
+        get("Tags.Items")
+      ),
     }),
     assign({
-      ETag: pipe([endpoint().getDistributionConfig, get("ETag")]),
-    }),
-  ]);
+      ETag: pipe(endpoint().getDistributionConfig, get("ETag")),
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ETag, Id }) => {
     assert(ETag);
     assert(Id);
   }),
-  ({ ETag, Id }) => ({ IfMatch: ETag, Id }),
-]);
+  ({ ETag, Id }) => ({ IfMatch: ETag, Id })
+);
 
-const isInstanceUp = pipe([
+const isInstanceUp = pipe(
   tap(({ Status }) => {
     assert(Status);
   }),
-  eq(get("Status"), "Deployed"),
-]);
+  eq(get("Status"), "Deployed")
+);
 
 const findId = () =>
-  pipe([
+  pipe(
     get("ARN"),
     tap((id) => {
       assert(id);
-    }),
-  ]);
+    })
+  );
 
 const findName = () => (live) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(true);
     }),
@@ -133,21 +129,21 @@ const findName = () => (live) =>
       assert(Id);
       logger.debug(`Distribution findName ${Id}`);
     }),
-    when(() => live.Staging, append("::staging")),
-  ])();
+    when(() => live.Staging, append("::staging"))
+  )();
 
 const filterLiveCacheBehavior = ({ providerConfig, lives }) =>
-  pipe([
+  pipe(
     when(
       get("TrustedKeyGroups"),
       assign({
-        TrustedKeyGroups: pipe([
+        TrustedKeyGroups: pipe(
           get("TrustedKeyGroups"),
           omit(["Quantity"]),
           when(
             get("Items"),
             assign({
-              Items: pipe([
+              Items: pipe(
                 get("Items"),
                 map(
                   replaceWithName({
@@ -156,127 +152,127 @@ const filterLiveCacheBehavior = ({ providerConfig, lives }) =>
                     providerConfig,
                     lives,
                   })
-                ),
-              ]),
+                )
+              ),
             })
-          ),
-        ]),
+          )
+        ),
       })
     ),
     when(
       get("CachePolicyId"),
       assign({
-        CachePolicyId: pipe([
+        CachePolicyId: pipe(
           get("CachePolicyId"),
           replaceWithName({
             groupType: "CloudFront::CachePolicy",
             path: "id",
             providerConfig,
             lives,
-          }),
-        ]),
+          })
+        ),
       })
     ),
     when(
       get("OriginRequestPolicyId"),
       assign({
-        OriginRequestPolicyId: pipe([
+        OriginRequestPolicyId: pipe(
           get("OriginRequestPolicyId"),
           replaceWithName({
             groupType: "CloudFront::OriginRequestPolicy",
             path: "id",
             providerConfig,
             lives,
-          }),
-        ]),
+          })
+        ),
       })
     ),
     when(
       get("ResponseHeadersPolicyId"),
       assign({
-        ResponseHeadersPolicyId: pipe([
+        ResponseHeadersPolicyId: pipe(
           get("ResponseHeadersPolicyId"),
           replaceWithName({
             groupType: "CloudFront::ResponseHeadersPolicy",
             path: "id",
             providerConfig,
             lives,
-          }),
-        ]),
+          })
+        ),
       })
     ),
     when(
       get("FunctionAssociations"),
       assign({
-        FunctionAssociations: pipe([
+        FunctionAssociations: pipe(
           get("FunctionAssociations"),
           when(
             get("Items"),
             assign({
-              Items: pipe([
+              Items: pipe(
                 get("Items"),
                 map(
-                  pipe([
+                  pipe(
                     assign({
-                      FunctionARN: pipe([
+                      FunctionARN: pipe(
                         get("FunctionARN"),
-                        replaceAccountAndRegion({ providerConfig, lives }),
-                      ]),
-                    }),
-                  ])
-                ),
-              ]),
+                        replaceAccountAndRegion({ providerConfig, lives })
+                      ),
+                    })
+                  )
+                )
+              ),
             })
-          ),
-        ]),
+          )
+        ),
       })
     ),
     when(
       get("LambdaFunctionAssociations"),
       assign({
-        LambdaFunctionAssociations: pipe([
+        LambdaFunctionAssociations: pipe(
           get("LambdaFunctionAssociations"),
           when(
             get("Items"),
             assign({
-              Items: pipe([
+              Items: pipe(
                 get("Items"),
                 map(
-                  pipe([
+                  pipe(
                     assign({
-                      LambdaFunctionARN: pipe([
+                      LambdaFunctionARN: pipe(
                         get("LambdaFunctionARN"),
-                        replaceAccountAndRegion({ providerConfig, lives }),
-                      ]),
-                    }),
-                  ])
-                ),
-              ]),
+                        replaceAccountAndRegion({ providerConfig, lives })
+                      ),
+                    })
+                  )
+                )
+              ),
             })
-          ),
-        ]),
+          )
+        ),
       })
     ),
     assign({
-      TargetOriginId: pipe([
+      TargetOriginId: pipe(
         get("TargetOriginId"),
-        replaceRegion({ providerConfig }),
-      ]),
-    }),
-  ]);
+        replaceRegion({ providerConfig })
+      ),
+    })
+  );
 
 const setQuantity = (key) =>
-  set(`${key}.Quantity`, pipe([get(`${key}.Items`, []), size]));
+  set(`${key}.Quantity`, pipe(get(`${key}.Items`, []), size));
 
-const assignCacheBehaviourQuantity = pipe([
+const assignCacheBehaviourQuantity = pipe(
   setQuantity("TrustedKeyGroups"),
   setQuantity("TrustedSigners"),
   setQuantity("FunctionAssociations"),
-  setQuantity("LambdaFunctionAssociations"),
-]);
+  setQuantity("LambdaFunctionAssociations")
+);
 
 const replaceDomainName = ({ lives, providerConfig }) =>
-  pipe([
+  pipe(
     get("DomainName"),
     replaceWithName({
       groupType: "MediaPackage::OriginEndpoint",
@@ -316,8 +312,8 @@ const replaceDomainName = ({ lives, providerConfig }) =>
         lives,
       })
     ),
-    when(isString, replaceAccountAndRegion({ providerConfig, lives })),
-  ]);
+    when(isString, replaceAccountAndRegion({ providerConfig, lives }))
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFront.html
 export const CloudFrontDistribution = ({ compare }) => ({
@@ -338,63 +334,63 @@ export const CloudFrontDistribution = ({ compare }) => ({
       group: "APIGateway",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("Origins.Items"),
           pluck("DomainName"),
           map((DomainName) =>
-            pipe([
+            pipe(
               lives.getByType({
                 type: "RestApi",
                 group: "APIGateway",
                 providerName: config.providerName,
               }),
-              find(pipe([get("live.endpoint"), includes(DomainName)])),
-              get("id"),
-            ])()
-          ),
-        ]),
+              find(pipe(get("live.endpoint"), includes(DomainName))),
+              get("id")
+            )()
+          )
+        ),
     },
     apiGatewayV2Apis: {
       type: "Api",
       group: "ApiGatewayV2",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("Origins.Items"),
           pluck("DomainName"),
           map((DomainName) =>
-            pipe([
+            pipe(
               lives.getByType({
                 type: "Api",
                 group: "ApiGatewayV2",
                 providerName: config.providerName,
               }),
-              find(pipe([get("live.Endpoint"), includes(DomainName)])),
-              get("id"),
-            ])()
-          ),
-        ]),
+              find(pipe(get("live.Endpoint"), includes(DomainName))),
+              get("id")
+            )()
+          )
+        ),
     },
     buckets: {
       type: "Bucket",
       group: "S3",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("Origins.Items", []),
           pluck("DomainName"),
           map((domainName) =>
-            pipe([
+            pipe(
               lives.getByType({
                 type: "Bucket",
                 group: "S3",
                 providerName: config.providerName,
               }),
-              find(({ id }) => pipe([() => domainName, includes(id)])()),
-              get("id"),
-            ])()
-          ),
-        ]),
+              find(({ id }) => pipe(() => domainName, includes(id))()),
+              get("id")
+            )()
+          )
+        ),
     },
     cachePolicy: {
       type: "CachePolicy",
@@ -413,21 +409,21 @@ export const CloudFrontDistribution = ({ compare }) => ({
       group: "CloudFront",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("DefaultCacheBehavior.FunctionAssociations.Items", []),
-          pluck("FunctionARN"),
-        ]),
+          pluck("FunctionARN")
+        ),
     },
     lambdaFunctions: {
       type: "Function",
       group: "Lambda",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("DefaultCacheBehavior.LambdaFunctionAssociations.Items", []),
           pluck("LambdaFunctionARN"),
           map((LambdaFunctionARN) =>
-            pipe([
+            pipe(
               lives.getByType({
                 type: "Function",
                 group: "Lambda",
@@ -437,36 +433,36 @@ export const CloudFrontDistribution = ({ compare }) => ({
                 assert(LambdaFunctionARN);
               }),
               find(
-                pipe([
+                pipe(
                   get("live.Configuration.FunctionArn"),
-                  isIn(LambdaFunctionARN),
-                ])
+                  isIn(LambdaFunctionARN)
+                )
               ),
-              get("id"),
-            ])()
-          ),
-        ]),
+              get("id")
+            )()
+          )
+        ),
     },
     lambdaFunctionsOrigin: {
       type: "Function",
       group: "Lambda",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("Origins.Items", []),
           pluck("DomainName"),
           map((domainName) =>
-            pipe([
+            pipe(
               lives.getByType({
                 type: "Function",
                 group: "Lambda",
                 providerName: config.providerName,
               }),
               find(eq(get("live.FunctionUrlConfig.DomainName"), domainName)),
-              get("id"),
-            ])()
-          ),
-        ]),
+              get("id")
+            )()
+          )
+        ),
     },
     keyGroups: {
       type: "KeyGroup",
@@ -480,34 +476,34 @@ export const CloudFrontDistribution = ({ compare }) => ({
       group: "MediaPackage",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("Origins.Items"),
           pluck("DomainName"),
           map((DomainName) =>
-            pipe([
+            pipe(
               lives.getByType({
                 type: "OriginEndpoint",
                 group: "MediaPackage",
                 providerName: config.providerName,
               }),
-              find(pipe([get("live.DomainName"), includes(DomainName)])),
-              get("id"),
-            ])()
-          ),
-        ]),
+              find(pipe(get("live.DomainName"), includes(DomainName))),
+              get("id")
+            )()
+          )
+        ),
     },
     originAccessIdentities: {
       type: "OriginAccessIdentity",
       group: "CloudFront",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("Origins.Items", []),
           pluck("S3OriginConfig"),
           pluck("OriginAccessIdentity"),
           filterOut(isEmpty),
           map(
-            pipe([
+            pipe(
               callProp("split", "/"),
               last,
               lives.getById({
@@ -515,10 +511,10 @@ export const CloudFrontDistribution = ({ compare }) => ({
                 group: "CloudFront",
                 providerName: config.providerName,
               }),
-              get("id"),
-            ])
-          ),
-        ]),
+              get("id")
+            )
+          )
+        ),
     },
     originRequestPolicy: {
       type: "OriginRequestPolicy",
@@ -567,13 +563,13 @@ export const CloudFrontDistribution = ({ compare }) => ({
   },
   compare: compare({
     filterTarget: () =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(true);
         }),
-        omit(["CallerReference"]),
-      ]),
-    filterAll: () => pipe([omitIfEmpty(["WebACLId"])]),
+        omit(["CallerReference"])
+      ),
+    filterAll: () => pipe(omitIfEmpty(["WebACLId"])),
   }),
   omitProperties: [
     "Id",
@@ -602,84 +598,84 @@ export const CloudFrontDistribution = ({ compare }) => ({
     "ContinuousDeploymentPolicyId",
   ],
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(providerConfig);
       }),
-      switchCase([
+      switchCase(
         //
-        pipe([get("Aliases.Items"), isEmpty]),
+        pipe(get("Aliases.Items"), isEmpty),
         omit(["Aliases"]),
         assign({
-          Aliases: pipe([
+          Aliases: pipe(
             get("Aliases"),
             assign({
-              Items: pipe([
+              Items: pipe(
                 get("Items", []),
                 map((certificateName) =>
-                  pipe([
+                  pipe(
                     () => lives,
                     filter(eq(get("groupType"), "ACM::Certificate")),
                     find(eq(get("name"), certificateName)),
-                    switchCase([
+                    switchCase(
                       isEmpty,
                       () => certificateName,
                       (resource) =>
-                        pipe([
+                        pipe(
                           () => resource,
                           buildGetId({ path: "name", providerConfig }),
-                          (getId) => () => getId,
-                        ])(),
-                    ]),
-                  ])()
-                ),
-              ]),
-            }),
-          ]),
-        }),
-      ]),
+                          (getId) => () => getId
+                        )()
+                    )
+                  )()
+                )
+              ),
+            })
+          ),
+        })
+      ),
       assign({
-        Comment: pipe([
+        Comment: pipe(
           get("Comment"),
-          replaceWithBucketName({ providerConfig, lives }),
-        ]),
-        DefaultCacheBehavior: pipe([
+          replaceWithBucketName({ providerConfig, lives })
+        ),
+        DefaultCacheBehavior: pipe(
           get("DefaultCacheBehavior"),
-          filterLiveCacheBehavior({ providerConfig, lives }),
-        ]),
-        CacheBehaviors: pipe([
+          filterLiveCacheBehavior({ providerConfig, lives })
+        ),
+        CacheBehaviors: pipe(
           get("CacheBehaviors"),
           assign({
-            Items: pipe([
+            Items: pipe(
               get("Items"),
-              map(filterLiveCacheBehavior({ providerConfig, lives })),
-            ]),
-          }),
-        ]),
-        Origins: pipe([
+              map(filterLiveCacheBehavior({ providerConfig, lives }))
+            ),
+          })
+        ),
+        Origins: pipe(
           get("Origins"),
           assign({
-            Items: pipe([
+            Items: pipe(
               get("Items"),
               map(
-                pipe([
+                pipe(
                   assign({
-                    Id: pipe([get("Id"), replaceRegion({ providerConfig })]),
-                    CustomHeaders: pipe([
+                    Id: pipe(get("Id"), replaceRegion({ providerConfig })),
+                    CustomHeaders: pipe(
                       get("CustomHeaders"),
-                      omitIfEmpty(["Items"]),
-                    ]),
+                      omitIfEmpty(["Items"])
+                    ),
                     DomainName: replaceDomainName({ lives, providerConfig }),
                   }),
                   when(
                     get("S3OriginConfig"),
                     assign({
-                      S3OriginConfig: pipe([
+                      S3OriginConfig: pipe(
                         get("S3OriginConfig"),
                         when(
                           get("OriginAccessIdentity"),
                           assign({
-                            OriginAccessIdentity: pipe([
+                            OriginAccessIdentity: pipe(
                               get("OriginAccessIdentity"),
                               replaceWithName({
                                 groupType: "CloudFront::OriginAccessIdentity",
@@ -687,27 +683,27 @@ export const CloudFrontDistribution = ({ compare }) => ({
                                 providerConfig,
                                 lives,
                                 withSuffix: true,
-                              }),
-                            ]),
+                              })
+                            ),
                           })
-                        ),
-                      ]),
+                        )
+                      ),
                     })
-                  ),
-                ])
-              ),
-            ]),
-          }),
-        ]),
-      }),
-    ]),
+                  )
+                )
+              )
+            ),
+          })
+        ),
+      })
+    ),
   getById: {
-    pickId: pipe([
+    pickId: pipe(
       tap(({ Id }) => {
         assert(Id);
       }),
-      pick(["Id"]),
-    ]),
+      pick(["Id"])
+    ),
     method: "getDistribution",
     getField: "Distribution",
     decorate,
@@ -715,7 +711,7 @@ export const CloudFrontDistribution = ({ compare }) => ({
   getList: {
     method: "listDistributions",
     getParam: "DistributionList.Items",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFront.html#createDistributionWithTags-property
   create: {
@@ -732,17 +728,17 @@ export const CloudFrontDistribution = ({ compare }) => ({
       "The function execution role must be assumable with edgelambda.amazonaws.com as well as lambda.amazonaws.com principals",
     ],
     pickCreated: () =>
-      pipe([
+      pipe(
         get("Distribution"),
         tap(({ Id }) => {
           assert(Id);
-        }),
-      ]),
+        })
+      ),
   },
   update: {
     method: "updateDistribution",
     filterParams: ({ payload, diff, live }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(live.ETag);
         }),
@@ -752,8 +748,8 @@ export const CloudFrontDistribution = ({ compare }) => ({
           CallerReference: () => live.CallerReference,
         }),
         (DistributionConfig) => ({ DistributionConfig }),
-        defaultsDeep(pickId(live)),
-      ])(),
+        defaultsDeep(pickId(live))
+      )(),
     isInstanceUp,
   },
   destroy: {
@@ -761,7 +757,7 @@ export const CloudFrontDistribution = ({ compare }) => ({
     preDestroy:
       ({ endpoint, name, getById }) =>
       (live) =>
-        pipe([
+        pipe(
           tap((params) => {
             assert(getById);
             assert(live.Id);
@@ -770,7 +766,7 @@ export const CloudFrontDistribution = ({ compare }) => ({
           () => live,
           unless(
             eq(get("Enabled"), false),
-            pipe([
+            pipe(
               omit(["Origin"]),
               // Lambda was unable to delete arn:aws:lambda:us-east-1:0000000000:function:CloudfrontLeApigwCdkStack-LambdaEdge6A7A1843-sWx5QByO0zMJ:1 because it is a replicated function. Please see our documentation for Deleting Lambda@Edge Functions and Replicas.
               set(
@@ -789,15 +785,15 @@ export const CloudFrontDistribution = ({ compare }) => ({
               tap(() =>
                 retryCall({
                   name: `distribution isUpById`,
-                  fn: pipe([() => live, getById]),
+                  fn: pipe(() => live, getById),
                   config: { retryCount: 6 * 60, retryDelay: 10e3 },
                   isExpectedResult: isInstanceUp,
                 })
               ),
-              defaultsDeep({ Id: live.Id }),
-            ])
-          ),
-        ])(),
+              defaultsDeep({ Id: live.Id })
+            )
+          )
+        )(),
     method: "deleteDistribution",
     isExpectedResult: () => true,
     shouldRetryOnExceptionCodes: ["DistributionNotDisabled"],
@@ -814,7 +810,7 @@ export const CloudFrontDistribution = ({ compare }) => ({
     dependencies: { certificate, webAcl },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         CallerReference: getNewCallerReference(),
@@ -839,25 +835,25 @@ export const CloudFrontDistribution = ({ compare }) => ({
       when(
         get("CacheBehaviors"),
         assign({
-          CacheBehaviors: pipe([
+          CacheBehaviors: pipe(
             get("CacheBehaviors"),
             assign({
-              Items: pipe([get("Items"), map(assignCacheBehaviourQuantity)]),
-            }),
-          ]),
+              Items: pipe(get("Items"), map(assignCacheBehaviourQuantity)),
+            })
+          ),
         })
       ),
       assign({
-        DefaultCacheBehavior: pipe([
+        DefaultCacheBehavior: pipe(
           get("DefaultCacheBehavior"),
-          assignCacheBehaviourQuantity,
-        ]),
+          assignCacheBehaviourQuantity
+        ),
       }),
       setQuantity("Restrictions.GeoRestriction"),
-      when(() => webAcl, assign({ WebACLId: () => getField(webAcl, "ARN") })),
-    ])(),
+      when(() => webAcl, assign({ WebACLId: () => getField(webAcl, "ARN") }))
+    )(),
   onDeployed: ({ resultCreate, lives, config }) =>
-    pipe([
+    pipe(
       tap(() => {
         logger.info(`onDeployed`);
         //logger.debug(`onDeployed ${JSON.stringify({ resultCreate })}`);
@@ -874,7 +870,7 @@ export const CloudFrontDistribution = ({ compare }) => ({
         logger.info(`onDeployed ${JSON.stringify({ distributions })}`);
       }),
       map((distribution) =>
-        pipe([
+        pipe(
           () => distribution,
           get("live.Origins.Items"),
           flatMap(({ Id, OriginPath }) =>
@@ -885,7 +881,7 @@ export const CloudFrontDistribution = ({ compare }) => ({
           }),
           tap.if(
             not(isEmpty),
-            pipe([
+            pipe(
               (Items) => ({
                 DistributionId: distribution.Id,
                 InvalidationBatch: {
@@ -907,16 +903,16 @@ export const CloudFrontDistribution = ({ compare }) => ({
                 logger.info(
                   `createInvalidation done ${JSON.stringify({ result })}`
                 );
-              }),
-            ])
-          ),
-        ])()
-      ),
-    ])(),
+              })
+            )
+          )
+        )()
+      )
+    )(),
 });
 
 const findS3ObjectUpdated = ({ plans = [], Id, OriginPath }) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(Id, "Id");
       logger.debug(
@@ -929,15 +925,15 @@ const findS3ObjectUpdated = ({ plans = [], Id, OriginPath }) =>
     }),
     () => plans,
     filter(
-      and([
+      and(
         eq(get("resource.type"), "S3Object"),
         eq(get("action"), "UPDATE"),
-        eq((plan) => `S3-${plan.output.Bucket}`, Id),
-      ])
+        eq((plan) => `S3-${plan.output.Bucket}`, Id)
+      )
     ),
     pluck("live.Key"),
     map((key) => `${OriginPath}/${key}`),
     tap((results) => {
       logger.debug(`findS3ObjectUpdated ${JSON.stringify({ results })}`);
-    }),
-  ])();
+    })
+  )();

@@ -1,8 +1,16 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { assign, map, pipe, tap, get, eq, pick, omit, or } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  get,
+  map,
+  omit,
+  or,
+  pick,
+  pipe,
+  tap,
+} from "riocuru";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
@@ -11,26 +19,26 @@ import { Tagger } from "./RDSCommon.js";
 const ignoreErrorCodes = ["GlobalClusterNotFoundFault"];
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("GlobalClusterArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 const decorate = () =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(true);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   pick(["GlobalClusterIdentifier"]),
   tap(({ GlobalClusterIdentifier }) => {
     assert(GlobalClusterIdentifier);
-  }),
-]);
+  })
+);
 
 export const RDSGlobalCluster = ({ compare }) => ({
   type: "GlobalCluster",
@@ -63,11 +71,11 @@ export const RDSGlobalCluster = ({ compare }) => ({
   create: {
     pickCreated: () => get("GlobalCluster"),
     method: "createGlobalCluster",
-    isInstanceUp: pipe([eq(get("Status"), "available")]),
+    isInstanceUp: pipe(eq(get("Status"), "available")),
     configIsUp: { retryCount: 40 * 12, retryDelay: 5e3 },
   },
   destroy: {
-    pickId: pipe([pickId, defaultsDeep({ SkipFinalSnapshot: true })]),
+    pickId: pipe(pickId, defaultsDeep({ SkipFinalSnapshot: true })),
     method: "deleteGlobalCluster",
   },
   getByName: getByNameCore,
@@ -82,10 +90,10 @@ export const RDSGlobalCluster = ({ compare }) => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ config, namespace, name, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

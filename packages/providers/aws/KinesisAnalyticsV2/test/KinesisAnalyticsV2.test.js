@@ -1,12 +1,11 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("KinesisAnalyticsV2", async function () {
   it("Stream", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "KinesisAnalyticsV2::Application",
         livesNotFound: ({ config }) => [
@@ -16,14 +15,14 @@ describe("KinesisAnalyticsV2", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it.skip("StreamConsumer", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "KinesisAnalyticsV2::ApplicationSnapshot",
         livesNotFound: ({ config }) => [{}],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

@@ -1,24 +1,34 @@
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, omit, switchCase, eq } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, first, find, when, unless } = rubicoX;
+import {
+  defaultsDeep,
+  eq,
+  find,
+  first,
+  get,
+  omit,
+  pick,
+  pipe,
+  switchCase,
+  tap,
+  unless,
+  when,
+} from "riocuru";
 
-const pickId = pipe([
+const pickId = pipe(
   pick(["WindowId", "WindowTargetId"]),
   tap(({ WindowId, WindowTargetId }) => {
     assert(WindowId);
     assert(WindowTargetId);
-  }),
-]);
+  })
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(true);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSM.html
 export const SSMMaintenanceWindowTarget = () => ({
@@ -27,12 +37,12 @@ export const SSMMaintenanceWindowTarget = () => ({
   client: "SSM",
   findName: () => get("Name"),
   findId: () =>
-    pipe([
+    pipe(
       get("WindowTargetId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   inferName: () => get("Name"),
   propertiesDefault: { Enabled: true },
   omitProperties: ["WindowTargetId", "WindowId"],
@@ -46,7 +56,7 @@ export const SSMMaintenanceWindowTarget = () => ({
     },
   },
   getById: {
-    pickId: pipe([
+    pickId: pipe(
       tap(({ WindowTargetId, WindowId }) => {
         assert(WindowTargetId);
         assert(WindowId);
@@ -54,8 +64,8 @@ export const SSMMaintenanceWindowTarget = () => ({
       ({ WindowTargetId, WindowId }) => ({
         WindowId,
         Filters: [{ Key: "WindowTargetId", Values: [WindowTargetId] }],
-      }),
-    ]),
+      })
+    ),
     method: "describeMaintenanceWindowTargets",
     getField: "Targets",
     decorate,
@@ -66,31 +76,30 @@ export const SSMMaintenanceWindowTarget = () => ({
     decorate,
   },
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "MaintenanceWindow", group: "SSM" },
-          pickKey: pipe([
-            pick(["WindowId"]),
-            tap(({ WindowId }) => {
-              assert(WindowId);
-            }),
-          ]),
-          method: "describeMaintenanceWindowTargets",
-          getParam: "Targets",
-          config,
-          decorate,
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "MaintenanceWindow", group: "SSM" },
+        pickKey: pipe(
+          pick(["WindowId"]),
+          tap(({ WindowId }) => {
+            assert(WindowId);
+          })
+        ),
+        method: "describeMaintenanceWindowTargets",
+        getParam: "Targets",
+        config,
+        decorate,
+      })
+    )(),
   create: {
     method: "registerTargetWithMaintenanceWindow",
     pickCreated: ({ payload }) =>
-      pipe([defaultsDeep({ WindowId: payload.WindowId })]),
+      pipe(defaultsDeep({ WindowId: payload.WindowId })),
   },
   update: {
     method: "updateMaintenanceWindowTarget",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   destroy: {
     method: "deregisterTargetFromMaintenanceWindow",
@@ -99,14 +108,14 @@ export const SSMMaintenanceWindowTarget = () => ({
   getByName:
     ({ getById, endpoint }) =>
     ({ name, lives, config, resolvedDependencies: { maintenanceWindow } }) =>
-      pipe([
+      pipe(
         () => ({
           WindowId: maintenanceWindow.live.WindowId,
         }),
         endpoint().describeMaintenanceWindowTargets,
         get("Targets"),
-        find(eq(get("Name"), name)),
-      ])(),
+        find(eq(get("Name"), name))
+      )(),
   configDefault: ({
     name,
     namespace,
@@ -114,8 +123,8 @@ export const SSMMaintenanceWindowTarget = () => ({
     dependencies: { maintenanceWindow },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
-      defaultsDeep({ WindowId: getField(maintenanceWindow, "WindowId") }),
-    ])(),
+      defaultsDeep({ WindowId: getField(maintenanceWindow, "WindowId") })
+    )(),
 });

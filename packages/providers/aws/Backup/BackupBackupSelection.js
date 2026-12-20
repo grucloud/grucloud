@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, identity } = rubicoX;
+import { defaultsDeep, get, identity, pick, pipe, tap } from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
@@ -12,18 +9,18 @@ import { managedByEFS } from "./BackupCommon.js";
 const pickId = pick(["SelectionId", "BackupPlanId"]);
 
 const decorate = () =>
-  pipe([
+  pipe(
     omitIfEmpty([
       "Conditions.StringEquals",
       "Conditions.StringLike",
       "Conditions.StringNotEquals",
       "Conditions.StringNotLike",
     ]),
-    omitIfEmpty(["Conditions", "ListOfTags", "NotResources"]),
-  ]);
+    omitIfEmpty(["Conditions", "ListOfTags", "NotResources"])
+  );
 
 // EFS FileSystem
-const managedByOther = () => pipe([managedByEFS]);
+const managedByOther = () => pipe(managedByEFS);
 
 export const BackupBackupSelection = ({}) => ({
   type: "BackupSelection",
@@ -31,8 +28,8 @@ export const BackupBackupSelection = ({}) => ({
   client: "Backup",
   //TODO prefix with backup plan name
   inferName: () => get("SelectionName"),
-  findName: () => pipe([get("SelectionName")]),
-  findId: () => pipe([get("SelectionId")]),
+  findName: () => pipe(get("SelectionName")),
+  findId: () => pipe(get("SelectionId")),
   managedByOther,
   cannotBeDeleted: managedByOther,
   propertiesDefault: {},
@@ -48,40 +45,37 @@ export const BackupBackupSelection = ({}) => ({
       type: "BackupPlan",
       group: "Backup",
       parent: true,
-      dependencyId: ({ lives, config }) => pipe([get("BackupPlanId")]),
+      dependencyId: ({ lives, config }) => pipe(get("BackupPlanId")),
     },
     iamRole: {
       type: "Role",
       group: "IAM",
       parent: true,
-      dependencyId: ({ lives, config }) => pipe([get("IamRoleArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("IamRoleArn")),
     },
   },
   getByName: getByNameCore,
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Backup.html#listBackupSelections-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "BackupPlan", group: "Backup" },
-          pickKey: pipe([pick(["BackupPlanId"])]),
-          method: "listBackupSelections",
-          getParam: "BackupSelectionsList",
-          config,
-          decorate:
-            ({ parent }) =>
-            (live) =>
-              pipe([() => live, getById({}), defaultsDeep(live)])(),
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "BackupPlan", group: "Backup" },
+        pickKey: pipe(pick(["BackupPlanId"])),
+        method: "listBackupSelections",
+        getParam: "BackupSelectionsList",
+        config,
+        decorate:
+          ({ parent }) =>
+          (live) =>
+            pipe(() => live, getById({}), defaultsDeep(live))(),
+      })
+    )(),
   update:
     ({ endpoint }) =>
     async ({ pickId, payload, diff, live }) =>
-      pipe([
-        () => {
-          throw Error("No AWS API to update a BackupSelection");
-        },
-      ])(),
+      pipe(() => {
+        throw Error("No AWS API to update a BackupSelection");
+      })(),
   ignoreErrorCodes: [
     "ResourceNotFoundException",
     "InvalidParameterValueException",
@@ -97,8 +91,8 @@ export const BackupBackupSelection = ({}) => ({
   create: {
     method: "createBackupSelection",
     filterPayload: ({ BackupPlanId, ...other }) =>
-      pipe([() => ({ BackupPlanId, BackupSelection: other })])(),
-    pickCreated: ({ payload }) => pipe([identity]),
+      pipe(() => ({ BackupPlanId, BackupSelection: other }))(),
+    pickCreated: ({ payload }) => pipe(identity),
     shouldRetryOnExceptionMessages: [
       "cannot be assumed by AWS Backup",
       "is not authorized to call tag:GetResources",
@@ -117,7 +111,7 @@ export const BackupBackupSelection = ({}) => ({
     dependencies: { backupPlan, iamRole },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(backupPlan);
         assert(iamRole);
@@ -126,6 +120,6 @@ export const BackupBackupSelection = ({}) => ({
       defaultsDeep({
         BackupPlanId: getField(backupPlan, "BackupPlanId"),
         IamRoleArn: getField(iamRole, "Arn"),
-      }),
-    ])(),
+      })
+    )(),
 });

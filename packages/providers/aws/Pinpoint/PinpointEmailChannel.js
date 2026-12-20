@@ -1,35 +1,32 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, get, pick, pipe, tap, when } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ApplicationId }) => {
     assert(ApplicationId);
   }),
-  pick(["ApplicationId"]),
-]);
+  pick(["ApplicationId"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
-const filterPayload = pipe([
+const filterPayload = pipe(
   tap(({ ApplicationId }) => {
     assert(ApplicationId);
   }),
   ({ ApplicationId, ...EmailChannelRequest }) => ({
     ApplicationId,
     EmailChannelRequest,
-  }),
-]);
+  })
+);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Pinpoint.html
 export const PinpointEmailChannel = () => ({
@@ -52,16 +49,16 @@ export const PinpointEmailChannel = () => ({
     "RoleArn",
   ],
   inferName: ({ dependenciesSpec: { app } }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(app);
       }),
-      () => app,
-    ]),
+      () => app
+    ),
   findName:
     ({ lives, config }) =>
     ({ ApplicationId }) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(ApplicationId);
         }),
@@ -74,15 +71,15 @@ export const PinpointEmailChannel = () => ({
         get("name"),
         tap((name) => {
           assert(name);
-        }),
-      ])(),
+        })
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       get("ApplicationId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["NotFoundException"],
   dependencies: {
     app: {
@@ -90,12 +87,12 @@ export const PinpointEmailChannel = () => ({
       group: "Pinpoint",
       parent: true,
       dependencyId: () =>
-        pipe([
+        pipe(
           get("ApplicationId"),
           tap((ApplicationId) => {
             assert(ApplicationId);
-          }),
-        ]),
+          })
+        ),
     },
     iamRole: {
       type: "Role",
@@ -105,18 +102,18 @@ export const PinpointEmailChannel = () => ({
     sesv2ConfigurationSet: {
       type: "ConfigurationSet",
       group: "SESV2",
-      dependencyId: () => pipe([get("ConfigurationSet")]),
+      dependencyId: () => pipe(get("ConfigurationSet")),
     },
     sesv2Identity: {
       type: "Identity",
       group: "SESV2",
       dependencyId: () =>
-        pipe([
+        pipe(
           get("Identity"),
           tap((Identity) => {
             assert(Identity);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Pinpoint.html#getEmailChannel-property
@@ -128,34 +125,33 @@ export const PinpointEmailChannel = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Pinpoint.html#getEmailChannel-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "App", group: "Pinpoint" },
-          pickKey: pipe([
-            pick(["ApplicationId"]),
-            tap(({ ApplicationId }) => {
-              assert(ApplicationId);
-            }),
-          ]),
-          method: "getEmailChannel",
-          getParam: "EmailChannelResponse",
-          config,
-          decorate: ({ parent }) =>
-            pipe([decorate({ endpoint, config, live: parent })]),
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "App", group: "Pinpoint" },
+        pickKey: pipe(
+          pick(["ApplicationId"]),
+          tap(({ ApplicationId }) => {
+            assert(ApplicationId);
+          })
+        ),
+        method: "getEmailChannel",
+        getParam: "EmailChannelResponse",
+        config,
+        decorate: ({ parent }) =>
+          pipe(decorate({ endpoint, config, live: parent })),
+      })
+    )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Pinpoint.html#updateEmailChannel-property
   create: {
     filterPayload,
     method: "updateEmailChannel",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Pinpoint.html#updateEmailChannel-property
   update: {
     method: "updateEmailChannel",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, filterPayload])(),
+      pipe(() => payload, filterPayload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Pinpoint.html#deleteEmailChannel-property
   destroy: {
@@ -170,7 +166,7 @@ export const PinpointEmailChannel = () => ({
     dependencies: { app, iamRole, sesv2Identity, sesv2ConfigurationSet },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(app);
         assert(sesv2Identity);
@@ -191,6 +187,6 @@ export const PinpointEmailChannel = () => ({
         defaultsDeep({
           ConfigurationSet: getField(sesv2ConfigurationSet, "Arn"),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

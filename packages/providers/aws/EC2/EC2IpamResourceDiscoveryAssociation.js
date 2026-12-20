@@ -1,8 +1,18 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, switchCase, map, not } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, find, isEmpty } = rubicoX;
+import {
+  all,
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  isEmpty,
+  map,
+  not,
+  pick,
+  pipe,
+  switchCase,
+  tap,
+} from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 
 import { buildTags } from "../AwsCommon.js";
@@ -21,29 +31,29 @@ export const EC2IpamResourceDiscoveryAssociation = ({ compare }) => ({
   inferName:
     ({ dependenciesSpec: { ipam, ipamResourceDiscovery } }) =>
     ({}) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(ipam);
           assert(ipamResourceDiscovery);
         }),
-        () => `${ipam}::${ipamResourceDiscovery}`,
-      ])(),
+        () => `${ipam}::${ipamResourceDiscovery}`
+      )(),
   findName: ({ lives, config }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(true);
       }),
-      switchCase([
+      switchCase(
         get("IsDefault"),
         () => "default",
         (live) =>
-          pipe([
+          pipe(
             tap((params) => {
               assert(live.IpamId);
               assert(live.IpamResourceDiscoveryId);
             }),
-            fork({
-              ipamName: pipe([
+            all({
+              ipamName: pipe(
                 lives.getByType({
                   type: "Ipam",
                   group: "EC2",
@@ -53,9 +63,9 @@ export const EC2IpamResourceDiscoveryAssociation = ({ compare }) => ({
                 get("name", live.IpamId),
                 tap((name) => {
                   assert(name);
-                }),
-              ]),
-              ipamResourceDiscoveryName: pipe([
+                })
+              ),
+              ipamResourceDiscoveryName: pipe(
                 lives.getByType({
                   type: "IpamResourceDiscovery",
                   group: "EC2",
@@ -70,21 +80,21 @@ export const EC2IpamResourceDiscoveryAssociation = ({ compare }) => ({
                 get("name", live.IpamResourceDiscoveryId),
                 tap((name) => {
                   assert(name);
-                }),
-              ]),
+                })
+              ),
             }),
             ({ ipamName, ipamResourceDiscoveryName }) =>
-              `${ipamName}::${ipamResourceDiscoveryName}`,
-          ])(),
-      ]),
-    ]),
+              `${ipamName}::${ipamResourceDiscoveryName}`
+          )()
+      )
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("IpamResourceDiscoveryAssociationId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   cannotBeDeleted: managedByOther,
   managedByOther,
   omitProperties: [
@@ -100,12 +110,12 @@ export const EC2IpamResourceDiscoveryAssociation = ({ compare }) => ({
     "OwnerId",
   ],
   filterLive: ({ providerConfig }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(true);
-      }),
+      })
       //assignIpamRegion({ providerConfig }),
-    ]),
+    ),
   dependencies: {
     ipam: {
       type: "Ipam",
@@ -113,7 +123,7 @@ export const EC2IpamResourceDiscoveryAssociation = ({ compare }) => ({
       dependencyId:
         ({ lives, config }) =>
         (live) =>
-          pipe([
+          pipe(
             tap((params) => {
               assert(live.IpamId);
             }),
@@ -126,8 +136,8 @@ export const EC2IpamResourceDiscoveryAssociation = ({ compare }) => ({
             get("id"),
             tap((id) => {
               assert(id);
-            }),
-          ])(),
+            })
+          )(),
     },
     ipamResourceDiscovery: {
       type: "IpamResourceDiscovery",
@@ -135,7 +145,7 @@ export const EC2IpamResourceDiscoveryAssociation = ({ compare }) => ({
       dependencyId:
         ({ lives, config }) =>
         (live) =>
-          pipe([
+          pipe(
             tap((params) => {
               assert(live.IpamResourceDiscoveryId);
             }),
@@ -153,19 +163,15 @@ export const EC2IpamResourceDiscoveryAssociation = ({ compare }) => ({
             get("id"),
             tap((id) => {
               assert(id);
-            }),
-          ])(),
+            })
+          )(),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeIpamResourceDiscoveryAssociations-property
   getById: {
-    pickId: pipe([
-      ({ IpamResourceDiscoveryAssociationId }) => ({
-        IpamResourceDiscoveryAssociationIds: [
-          IpamResourceDiscoveryAssociationId,
-        ],
-      }),
-    ]),
+    pickId: pipe(({ IpamResourceDiscoveryAssociationId }) => ({
+      IpamResourceDiscoveryAssociationIds: [IpamResourceDiscoveryAssociationId],
+    })),
     method: "describeIpamResourceDiscoveryAssociations",
     getField: "IpamResourceDiscoveryAssociations",
   },
@@ -177,19 +183,18 @@ export const EC2IpamResourceDiscoveryAssociation = ({ compare }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#associateIpamResourceDiscovery-property
   create: {
     method: "associateIpamResourceDiscovery",
-    pickCreated: ({ payload }) =>
-      pipe([get("IpamResourceDiscoveryAssociation")]),
+    pickCreated: ({ payload }) => pipe(get("IpamResourceDiscoveryAssociation")),
     isInstanceUp: eq(get("State"), "associate-complete"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#disassociateIpamResourceDiscovery-property
   destroy: {
     method: "disassociateIpamResourceDiscovery",
-    pickId: pipe([
+    pickId: pipe(
       pick(["IpamResourceDiscoveryAssociationId"]),
       tap((IpamResourceDiscoveryAssociationId) => {
         assert(IpamResourceDiscoveryAssociationId);
-      }),
-    ]),
+      })
+    ),
   },
   getByName: getByNameCore,
   tagger: () => ({ tagResource: tagResource, untagResource: untagResource }),
@@ -200,7 +205,7 @@ export const EC2IpamResourceDiscoveryAssociation = ({ compare }) => ({
     dependencies: { ipam, ipamResourceDiscovery },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(ipam);
         assert(ipamResourceDiscovery);
@@ -215,6 +220,6 @@ export const EC2IpamResourceDiscoveryAssociation = ({ compare }) => ({
             Tags: buildTags({ config, namespace, name, UserTags: Tags }),
           },
         ],
-      }),
-    ])(),
+      })
+    )(),
 });

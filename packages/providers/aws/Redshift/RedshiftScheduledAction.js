@@ -1,31 +1,40 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, assign, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { prepend, append, filterOut, when, isEmpty } = rubicoX;
+import {
+  append,
+  assign,
+  filterOut,
+  get,
+  isEmpty,
+  map,
+  pick,
+  pipe,
+  prepend,
+  tap,
+  when,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ScheduledActionName }) => {
     assert(ScheduledActionName);
   }),
-  pick(["ScheduledActionName"]),
-]);
+  pick(["ScheduledActionName"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     when(
       get("TargetAction"),
       assign({
-        TargetAction: pipe([get("TargetAction"), JSON.parse]),
+        TargetAction: pipe(get("TargetAction"), JSON.parse),
       })
-    ),
-  ]);
+    )
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Redshift.html
 export const RedshiftScheduledAction = () => ({
@@ -35,26 +44,26 @@ export const RedshiftScheduledAction = () => ({
   propertiesDefault: {},
   omitProperties: ["NextInvocations", "StartTime"],
   inferName: () =>
-    pipe([
+    pipe(
       get("ScheduledActionName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("ScheduledActionName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("ScheduledActionName"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ScheduledActionNotFoundFault"],
   dependencies: {
     cluster: {
@@ -64,25 +73,25 @@ export const RedshiftScheduledAction = () => ({
       dependencyIds:
         ({ lives, config }) =>
         (live) =>
-          pipe([
+          pipe(
             () => ["PauseCluster", "ResizeCluster", "ResumeCluster"],
             map(
-              pipe([
+              pipe(
                 prepend("TargetAction"),
                 append("ClusterIdentifier"),
                 (ClusterIdentifier) =>
-                  pipe([() => live, get(ClusterIdentifier)])(),
-              ])
+                  pipe(() => live, get(ClusterIdentifier))()
+              )
             ),
-            filterOut(isEmpty),
-          ])(),
+            filterOut(isEmpty)
+          )(),
     },
     iamRole: {
       type: "Role",
       group: "IAM",
       pathId: "IamRole",
       optional: true,
-      dependencyId: ({ lives, config }) => pipe([get("IamRole")]),
+      dependencyId: ({ lives, config }) => pipe(get("IamRole")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Redshift.html#describeScheduledActions-property
@@ -101,12 +110,12 @@ export const RedshiftScheduledAction = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Redshift.html#createScheduledAction-property
   create: {
     method: "createScheduledAction",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Redshift.html#modifyScheduledAction-property
   update: {
     method: "modifyScheduledAction",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Redshift.html#deleteScheduledAction-property
   destroy: {
@@ -121,14 +130,14 @@ export const RedshiftScheduledAction = () => ({
     dependencies: { iamRole },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(iamRole);
       }),
       () => otherProps,
       when(() => iamRole, assign({ IamRole: () => getField(iamRole, "Arn") })),
       assign({
-        StartTime: pipe([() => new Date(Date.now() + 30 * 60e3)]),
-      }),
-    ])(),
+        StartTime: pipe(() => new Date(Date.now() + 30 * 60e3)),
+      })
+    )(),
 });

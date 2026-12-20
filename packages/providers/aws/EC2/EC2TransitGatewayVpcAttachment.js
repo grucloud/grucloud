@@ -1,27 +1,35 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, map, filter, not, fork } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import {
+  all,
+  defaultsDeep,
+  eq,
+  filter,
+  get,
+  map,
+  not,
+  pick,
+  pipe,
+  tap,
+} from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
 import { buildTags, findNameInTagsOrId } from "../AwsCommon.js";
 import { tagResource, untagResource } from "./EC2Common.js";
 
-const isInstanceDown = pipe([eq(get("State"), "deleted")]);
-const isInstanceError = pipe([eq(get("State"), "failed")]);
+const isInstanceDown = pipe(eq(get("State"), "deleted"));
+const isInstanceError = pipe(eq(get("State"), "failed"));
 
 const findNameInDependency =
   ({ lives, config }) =>
   (live) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(config);
       }),
       () => live,
-      fork({
-        tgwName: pipe([
+      all({
+        tgwName: pipe(
           get("TransitGatewayId"),
           tap((TransitGatewayId) => {
             assert(TransitGatewayId);
@@ -31,9 +39,9 @@ const findNameInDependency =
             group: "EC2",
             providerName: config.providerName,
           }),
-          get("name", live.TransitGatewayId),
-        ]),
-        vpcName: pipe([
+          get("name", live.TransitGatewayId)
+        ),
+        vpcName: pipe(
           get("VpcId"),
           tap((VpcId) => {
             assert(VpcId);
@@ -43,28 +51,28 @@ const findNameInDependency =
             group: "EC2",
             providerName: config.providerName,
           }),
-          get("name", live.VpcId),
-        ]),
+          get("name", live.VpcId)
+        ),
       }),
-      ({ tgwName, vpcName }) => `tgw-vpc-attach::${tgwName}::${vpcName}`,
-    ])();
+      ({ tgwName, vpcName }) => `tgw-vpc-attach::${tgwName}::${vpcName}`
+    )();
 
 const findId = () =>
-  pipe([
+  pipe(
     get("TransitGatewayAttachmentId"),
     tap((TransitGatewayAttachmentId) => {
       assert(TransitGatewayAttachmentId);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ TransitGatewayAttachmentId }) => {
     assert(TransitGatewayAttachmentId);
   }),
   ({ TransitGatewayAttachmentId }) => ({
     TransitGatewayAttachmentIds: [TransitGatewayAttachmentId],
-  }),
-]);
+  })
+);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
 export const EC2TransitGatewayVpcAttachment = ({ compare }) => ({
@@ -75,7 +83,7 @@ export const EC2TransitGatewayVpcAttachment = ({ compare }) => ({
   findName: findNameInTagsOrId({ findId: findNameInDependency }),
   pickId,
   // TODO remove this
-  ignoreResource: () => pipe([get("live"), eq(get("State"), "deleted")]),
+  ignoreResource: () => pipe(get("live"), eq(get("State"), "deleted")),
   omitProperties: [
     "TransitGatewayAttachmentId",
     "TransitGatewayId",
@@ -116,37 +124,35 @@ export const EC2TransitGatewayVpcAttachment = ({ compare }) => ({
   getById: {
     method: "describeTransitGatewayVpcAttachments",
     getField: "TransitGatewayVpcAttachments",
-    pickId: pipe([
-      ({ TransitGatewayAttachmentId }) => ({
-        TransitGatewayAttachmentIds: [TransitGatewayAttachmentId],
-      }),
-    ]),
+    pickId: pipe(({ TransitGatewayAttachmentId }) => ({
+      TransitGatewayAttachmentIds: [TransitGatewayAttachmentId],
+    })),
   },
   getList: {
     method: "describeTransitGatewayVpcAttachments",
     getParam: "TransitGatewayVpcAttachments",
-    transformListPre: () => pipe([filter(not(isInstanceDown))]),
+    transformListPre: () => pipe(filter(not(isInstanceDown))),
     decorate: ({ endpoint, getById }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(getById);
           assert(endpoint);
-        }),
-      ]),
+        })
+      ),
   },
   create: {
     method: "createTransitGatewayVpcAttachment",
-    pickCreated: ({ payload }) => pipe([get("TransitGatewayVpcAttachment")]),
-    isInstanceUp: pipe([eq(get("State"), "available")]),
+    pickCreated: ({ payload }) => pipe(get("TransitGatewayVpcAttachment")),
+    isInstanceUp: pipe(eq(get("State"), "available")),
   },
   destroy: {
     method: "deleteTransitGatewayVpcAttachment",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ TransitGatewayAttachmentId }) => {
         assert(TransitGatewayAttachmentId);
       }),
-      pick(["TransitGatewayAttachmentId"]),
-    ]),
+      pick(["TransitGatewayAttachmentId"])
+    ),
     isInstanceDown,
     isInstanceError,
   },
@@ -159,7 +165,7 @@ export const EC2TransitGatewayVpcAttachment = ({ compare }) => ({
     dependencies: { transitGateway, vpc, subnets },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(transitGateway);
         assert(vpc);
@@ -169,16 +175,16 @@ export const EC2TransitGatewayVpcAttachment = ({ compare }) => ({
       defaultsDeep({
         TransitGatewayId: getField(transitGateway, "TransitGatewayId"),
         VpcId: getField(vpc, "VpcId"),
-        SubnetIds: pipe([
+        SubnetIds: pipe(
           () => subnets,
-          map((subnet) => getField(subnet, "SubnetId")),
-        ])(),
+          map((subnet) => getField(subnet, "SubnetId"))
+        )(),
         TagSpecifications: [
           {
             ResourceType: "transit-gateway-attachment",
             Tags: buildTags({ config, namespace, name, UserTags: Tags }),
           },
         ],
-      }),
-    ])(),
+      })
+    )(),
 });

@@ -1,19 +1,16 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, eq } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when } = rubicoX;
+import { defaultsDeep, eq, get, pipe, tap, when } from "riocuru";
 
 const defaultName = "default";
 
 const decorate = ({ endpoint, index }) =>
-  pipe([
+  pipe(
     when(
       eq(() => index, 0),
       defaultsDeep({ Name: defaultName, IsDefault: true })
     ),
-    defaultsDeep({ Index: index }),
-  ]);
+    defaultsDeep({ Index: index })
+  );
 
 const cannotBeDeleted = () => () => true;
 
@@ -23,9 +20,9 @@ export const SSOAdminInstance = ({ compare }) => ({
   package: "sso-admin",
   client: "SSOAdmin",
   ignoreErrorCodes: [],
-  inferName: () => pipe([() => defaultName]),
-  findName: () => pipe([() => defaultName]),
-  findId: () => pipe([get("InstanceArn")]),
+  inferName: () => pipe(() => defaultName),
+  findName: () => pipe(() => defaultName),
+  findId: () => pipe(get("InstanceArn")),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSOAdmin.html#listInstances-property
   getList: {
     method: "listInstances",

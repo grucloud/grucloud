@@ -1,12 +1,11 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Kendra", async function () {
   it("DataSource", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Kendra::DataSource",
         livesNotFound: ({ config }) => [
@@ -16,10 +15,10 @@ describe("Kendra", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Experience", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Kendra::Experience",
         livesNotFound: ({ config }) => [
@@ -29,10 +28,10 @@ describe("Kendra", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Faq", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Kendra::Faq",
         livesNotFound: ({ config }) => [
@@ -42,10 +41,10 @@ describe("Kendra", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Index", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Kendra::Index",
         livesNotFound: ({ config }) => [
@@ -54,10 +53,10 @@ describe("Kendra", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("QuerySuggestionsBlockList", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Kendra::QuerySuggestionsBlockList",
         livesNotFound: ({ config }) => [
@@ -67,10 +66,10 @@ describe("Kendra", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Thesaurus", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Kendra::Thesaurus",
         livesNotFound: ({ config }) => [
@@ -80,6 +79,6 @@ describe("Kendra", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

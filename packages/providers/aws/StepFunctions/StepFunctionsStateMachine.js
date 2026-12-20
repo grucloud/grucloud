@@ -1,9 +1,24 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { map, pipe, tap, get, pick, assign, eq, switchCase, and, or } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when, callProp, isString, uniq, pluck, find, isIn } =
-  rubicoX;
+import {
+  and,
+  assign,
+  callProp,
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  isIn,
+  isString,
+  map,
+  or,
+  pick,
+  pipe,
+  pluck,
+  switchCase,
+  tap,
+  uniq,
+  when,
+} from "riocuru";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
 import { buildTags, replaceEnv } from "../AwsCommon.js";
@@ -18,20 +33,20 @@ import { Tagger, assignTags } from "./StepFunctionsCommon.js";
 const pickId = pick(["stateMachineArn"]);
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("stateMachineArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     assign({
-      definition: pipe([get("definition"), JSON.parse]),
+      definition: pipe(get("definition"), JSON.parse),
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/StepFunctions.html
 export const StepFunctionsStateMachine = () => ({
@@ -68,110 +83,110 @@ export const StepFunctionsStateMachine = () => ({
       group: "APIGateway",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("definition.States"),
           flattenObject({ filterKey: (key) => key === "ApiEndpoint" }),
           map((ApiEndpoint) =>
-            pipe([
+            pipe(
               lives.getByType({
                 type: "RestApi",
                 group: "APIGateway",
                 providerName: config.providerName,
               }),
-              find(pipe([get("live.endpoint"), isIn(ApiEndpoint)])),
-              get("id"),
-            ])()
+              find(pipe(get("live.endpoint"), isIn(ApiEndpoint))),
+              get("id")
+            )()
           ),
-          uniq,
-        ]),
+          uniq
+        ),
     },
     apiGatewayV2Apis: {
       type: "Api",
       group: "ApiGatewayV2",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("definition.States"),
           flattenObject({ filterKey: (key) => key === "ApiEndpoint" }),
           map((ApiEndpoint) =>
-            pipe([
+            pipe(
               lives.getByType({
                 type: "Api",
                 group: "ApiGatewayV2",
                 providerName: config.providerName,
               }),
-              find(pipe([get("live.ApiId"), isIn(ApiEndpoint)])),
-              get("id"),
-            ])()
+              find(pipe(get("live.ApiId"), isIn(ApiEndpoint))),
+              get("id")
+            )()
           ),
           //TODO move uniq to flattenObject
-          uniq,
-        ]),
+          uniq
+        ),
     },
     glueJob: {
       type: "Job",
       group: "Glue",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("definition.States"),
           flattenObject({ filterKey: (key) => key === "JobName" }),
           map(
-            pipe([
+            pipe(
               lives.getById({
                 type: "Job",
                 group: "Glue",
                 providerName: config.providerName,
               }),
-              get("id"),
-            ])
+              get("id")
+            )
           ),
           //TODO move uniq to flattenObject
-          uniq,
-        ]),
+          uniq
+        ),
     },
     logGroups: {
       type: "LogGroup",
       group: "CloudWatchLogs",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("loggingConfiguration.destinations"),
           pluck("cloudWatchLogsLogGroup"),
           pluck("logGroupArn"),
           map((logGroupArn) =>
-            pipe([
+            pipe(
               lives.getByType({
                 type: "LogGroup",
                 group: "CloudWatchLogs",
                 providerName: config.providerName,
               }),
               find(({ id }) => logGroupArn.includes(id)),
-              get("id"),
-            ])()
-          ),
-        ]),
+              get("id")
+            )()
+          )
+        ),
     },
     lambdaFunctions: {
       type: "Function",
       group: "Lambda",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("definition.States"),
           flattenObject({ filterKey: (key) => key === "FunctionName" }),
           map(
-            pipe([
+            pipe(
               lives.getById({
                 type: "Function",
                 group: "Lambda",
                 providerName: config.providerName,
               }),
-              get("id"),
-            ])
+              get("id")
+            )
           ),
           //TODO move uniq to flattenObject
-          uniq,
-        ]),
+          uniq
+        ),
     },
     //TODO
     // snsTopics: {
@@ -185,43 +200,43 @@ export const StepFunctionsStateMachine = () => ({
       group: "SQS",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("definition.States"),
           flattenObject({ filterKey: (key) => key === "QueueUrl" }),
           map((QueueUrl) =>
-            pipe([
+            pipe(
               lives.getByType({
                 type: "Queue",
                 group: "SQS",
                 providerName: config.providerName,
               }),
               find(eq(get("live.QueueUrl"), QueueUrl)),
-              get("id"),
-            ])()
+              get("id")
+            )()
           ),
           //TODO move uniq to flattenObject
-          uniq,
-        ]),
+          uniq
+        ),
     },
   },
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        definition: pipe([
+        definition: pipe(
           get("definition"),
           deepMap(([key, value]) =>
-            pipe([
+            pipe(
               () => value,
-              switchCase([
-                and([
+              switchCase(
+                and(
                   isString,
-                  or([
+                  or(
                     callProp("startsWith", "https://"),
                     callProp("startsWith", "arn:"),
-                    callProp("endsWith", ".amazonaws.com"),
-                  ]),
-                ]),
-                pipe([
+                    callProp("endsWith", ".amazonaws.com")
+                  )
+                ),
+                pipe(
                   replaceEnv({
                     providerConfig,
                     lives,
@@ -233,28 +248,28 @@ export const StepFunctionsStateMachine = () => ({
                       },
                     },
                   }),
-                  (newValue) => [key, newValue],
-                ]),
-                () => [key, value],
-              ]),
-            ])()
-          ),
-        ]),
+                  (newValue) => [key, newValue]
+                ),
+                () => [key, value]
+              )
+            )()
+          )
+        ),
       }),
       assign({
-        loggingConfiguration: pipe([
+        loggingConfiguration: pipe(
           get("loggingConfiguration"),
           when(
             get("destinations"),
             assign({
-              destinations: pipe([
+              destinations: pipe(
                 get("destinations"),
                 map(
                   assign({
-                    cloudWatchLogsLogGroup: pipe([
+                    cloudWatchLogsLogGroup: pipe(
                       get("cloudWatchLogsLogGroup"),
                       assign({
-                        logGroupArn: pipe([
+                        logGroupArn: pipe(
                           get("logGroupArn"),
                           replaceWithName({
                             groupType: "CloudWatchLogs::LogGroup",
@@ -262,18 +277,18 @@ export const StepFunctionsStateMachine = () => ({
                             providerConfig,
                             lives,
                             withSuffix: true,
-                          }),
-                        ]),
-                      }),
-                    ]),
+                          })
+                        ),
+                      })
+                    ),
                   })
-                ),
-              ]),
+                )
+              ),
             })
-          ),
-        ]),
-      }),
-    ]),
+          )
+        ),
+      })
+    ),
   getById: {
     method: "describeStateMachine",
     pickId,
@@ -287,11 +302,11 @@ export const StepFunctionsStateMachine = () => ({
   },
   create: {
     method: "createStateMachine",
-    filterPayload: pipe([
+    filterPayload: pipe(
       assign({
-        definition: pipe([get("definition"), JSON.stringify]),
-      }),
-    ]),
+        definition: pipe(get("definition"), JSON.stringify),
+      })
+    ),
     shouldRetryOnExceptionCodes: ["AccessDeniedException"],
   },
   update: { method: "updateStateMachine" },
@@ -308,7 +323,7 @@ export const StepFunctionsStateMachine = () => ({
     dependencies: { role },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(role);
       }),
@@ -324,6 +339,6 @@ export const StepFunctionsStateMachine = () => ({
           value: "value",
         }),
         roleArn: getField(role, "Arn"),
-      }),
-    ])(),
+      })
+    )(),
 });

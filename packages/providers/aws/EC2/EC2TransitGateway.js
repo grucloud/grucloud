@@ -1,19 +1,29 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, filter, not, or, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, isEmpty, first } = rubicoX;
+import {
+  defaultsDeep,
+  eq,
+  filter,
+  first,
+  get,
+  isEmpty,
+  map,
+  not,
+  or,
+  pick,
+  pipe,
+  tap,
+} from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { retryCall } from "@grucloud/core/Retry.js";
 
 import { buildTags, findNameInTagsOrId } from "../AwsCommon.js";
 import { tagResource, untagResource } from "./EC2Common.js";
 
-const isInstanceDown = pipe([eq(get("State"), "deleted")]);
+const isInstanceDown = pipe(eq(get("State"), "deleted"));
 
 const deleteTransitGatewayPeeringAttachment = ({ endpoint }) =>
   tap(
-    pipe([
+    pipe(
       tap(({ TransitGatewayId }) => {
         assert(TransitGatewayId);
       }),
@@ -28,14 +38,14 @@ const deleteTransitGatewayPeeringAttachment = ({ endpoint }) =>
       endpoint().describeTransitGatewayPeeringAttachments,
       get("TransitGatewayPeeringAttachments"),
       map((livePeeringAttachment) =>
-        pipe([
+        pipe(
           () => livePeeringAttachment,
           pick(["TransitGatewayAttachmentId"]),
           endpoint().deleteTransitGatewayPeeringAttachment,
           () =>
             retryCall({
               name: `destroy EC2TransitGatewayPeeringAttachment`,
-              fn: pipe([
+              fn: pipe(
                 () => livePeeringAttachment,
                 ({ TransitGatewayAttachmentId }) => ({
                   TransitGatewayAttachmentIds: [TransitGatewayAttachmentId],
@@ -43,21 +53,21 @@ const deleteTransitGatewayPeeringAttachment = ({ endpoint }) =>
                 endpoint().describeTransitGatewayPeeringAttachments,
                 get("TransitGatewayPeeringAttachments"),
                 first,
-                or([isEmpty, eq(get("State"), "deleted")]),
-              ]),
-            }),
-        ])()
-      ),
-    ])
+                or(isEmpty, eq(get("State"), "deleted"))
+              ),
+            })
+        )()
+      )
+    )
   );
 
 const findId = () =>
-  pipe([
+  pipe(
     get("TransitGatewayId"),
     tap((TransitGatewayId) => {
       assert(TransitGatewayId);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
 export const EC2TransitGateway = ({ compare }) => ({
@@ -80,40 +90,40 @@ export const EC2TransitGateway = ({ compare }) => ({
   getById: {
     method: "describeTransitGateways",
     getField: "TransitGateways",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ TransitGatewayId }) => {
         assert(TransitGatewayId);
       }),
-      ({ TransitGatewayId }) => ({ TransitGatewayIds: [TransitGatewayId] }),
-    ]),
+      ({ TransitGatewayId }) => ({ TransitGatewayIds: [TransitGatewayId] })
+    ),
   },
   getList: {
     method: "describeTransitGateways",
     getParam: "TransitGateways",
-    transformListPre: () => pipe([filter(not(isInstanceDown))]),
+    transformListPre: () => pipe(filter(not(isInstanceDown))),
     decorate: ({ endpoint, getById }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(getById);
           assert(endpoint);
-        }),
-      ]),
+        })
+      ),
   },
   create: {
     method: "createTransitGateway",
-    isInstanceUp: pipe([eq(get("State"), "available")]),
-    pickCreated: ({ payload }) => pipe([get("TransitGateway")]),
+    isInstanceUp: pipe(eq(get("State"), "available")),
+    pickCreated: ({ payload }) => pipe(get("TransitGateway")),
   },
   destroy: {
     method: "deleteTransitGateway",
     shouldRetryOnExceptionMessages: ["has non-deleted VPN Attachments"],
     isInstanceDown,
-    pickId: pipe([
+    pickId: pipe(
       tap(({ TransitGatewayId }) => {
         assert(TransitGatewayId);
       }),
-      pick(["TransitGatewayId"]),
-    ]),
+      pick(["TransitGatewayId"])
+    ),
     preDestroy: deleteTransitGatewayPeeringAttachment,
   },
   getByName: getByNameCore,
@@ -125,7 +135,7 @@ export const EC2TransitGateway = ({ compare }) => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         TagSpecifications: [
@@ -134,6 +144,6 @@ export const EC2TransitGateway = ({ compare }) => ({
             Tags: buildTags({ config, namespace, name, UserTags: Tags }),
           },
         ],
-      }),
-    ])(),
+      })
+    )(),
 });

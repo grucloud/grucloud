@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { tap, pipe, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, map, pipe, tap } from "riocuru";
 
 import { isOurMinion, compareAws } from "../AwsCommon.js";
 import { createAwsService } from "../AwsService.js";
@@ -27,7 +24,7 @@ const GROUP = "Route53Resolver";
 
 const compareRoute53Resolver = compareAws({});
 
-export default pipe([
+export default pipe(
   () => [
     Route53ResolverConfig({}),
     Route53ResolverDnssecConfig({}),
@@ -43,13 +40,13 @@ export default pipe([
     Route53ResolverRuleAssociation({}),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         isOurMinion,
         compare: compareRoute53Resolver({}),
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

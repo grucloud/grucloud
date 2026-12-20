@@ -1,9 +1,22 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, eq, assign, flatMap, map, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when, last, find, callProp, pluck, filterOut, isEmpty } =
-  rubicoX;
+import {
+  assign,
+  callProp,
+  defaultsDeep,
+  eq,
+  filterOut,
+  find,
+  flatMap,
+  get,
+  isEmpty,
+  last,
+  map,
+  pick,
+  pipe,
+  pluck,
+  tap,
+  when,
+} from "riocuru";
 
 import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -16,45 +29,45 @@ import {
   dependencyTaskDefinition,
 } from "./ECSCommon.js";
 
-const managedByOther = () => pipe([get("externalId"), isEmpty]);
+const managedByOther = () => pipe(get("externalId"), isEmpty);
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("taskSetArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const renameKeys = pipe([
+const renameKeys = pipe(
   assign({
-    service: pipe([get("serviceArn"), callProp("split", "service/"), last]),
+    service: pipe(get("serviceArn"), callProp("split", "service/"), last),
   }),
   ({ clusterArn, taskDefinitionArn, id, ...other }) => ({
     taskSet: id,
     cluster: clusterArn,
     taskDefinition: taskDefinitionArn,
     ...other,
-  }),
-]);
+  })
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     omitIfEmpty(["loadBalancers"]),
-    renameKeys,
-  ]);
+    renameKeys
+  );
 
 const findName = () => (live) =>
-  pipe([
+  pipe(
     () => live,
     get("externalId", live.taskSet),
     tap((name) => {
       assert(name);
-    }),
-  ])();
+    })
+  )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ECS.html
 export const ECSTaskSet = ({ compare }) => ({
@@ -64,12 +77,12 @@ export const ECSTaskSet = ({ compare }) => ({
   inferName: findName,
   findName,
   findId: () =>
-    pipe([
+    pipe(
       get("taskSet"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   findId: () => get("taskSet"),
   managedByOther,
   ignoreErrorCodes: ["ClusterNotFoundException", "InvalidParameterException"],
@@ -95,73 +108,73 @@ export const ECSTaskSet = ({ compare }) => ({
   ],
   propertiesDefault: { platformVersion: "LATEST" },
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       when(
         get("serviceRegistries"),
         assign({
-          serviceRegistries: pipe([
+          serviceRegistries: pipe(
             get("serviceRegistries"),
             map(
-              pipe([
+              pipe(
                 assign({
-                  registryArn: pipe([
+                  registryArn: pipe(
                     get("registryArn"),
                     replaceWithName({
                       groupType: "ServiceDiscovery::Service",
                       path: "id",
                       providerConfig,
                       lives,
-                    }),
-                  ]),
-                }),
-              ])
-            ),
-          ]),
+                    })
+                  ),
+                })
+              )
+            )
+          ),
         })
       ),
       when(
         get("loadBalancers"),
         assign({
-          loadBalancers: pipe([
+          loadBalancers: pipe(
             get("loadBalancers"),
             map(
-              pipe([
+              pipe(
                 assign({
-                  targetGroupArn: pipe([
+                  targetGroupArn: pipe(
                     get("targetGroupArn"),
                     replaceWithName({
                       groupType: "ElasticLoadBalancingV2::TargetGroup",
                       path: "id",
                       providerConfig,
                       lives,
-                    }),
-                  ]),
-                }),
-              ])
-            ),
-          ]),
+                    })
+                  ),
+                })
+              )
+            )
+          ),
         })
-      ),
-    ]),
+      )
+    ),
   dependencies: {
     capacityProviders: {
       type: "CapacityProvider",
       group: "ECS",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("capacityProviderStrategy"), pluck("capacityProvider")]),
+        pipe(get("capacityProviderStrategy"), pluck("capacityProvider")),
     },
     cluster: {
       type: "Cluster",
       group: "ECS",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("cluster"),
           tap((id) => {
             assert(id);
-          }),
-        ]),
+          })
+        ),
     },
     taskDefinition: dependencyTaskDefinition,
     service: {
@@ -169,7 +182,7 @@ export const ECSTaskSet = ({ compare }) => ({
       group: "ECS",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("service"),
           lives.getByName({
             type: "Service",
@@ -179,21 +192,21 @@ export const ECSTaskSet = ({ compare }) => ({
           get("id"),
           tap((id) => {
             assert(id);
-          }),
-        ]),
+          })
+        ),
     },
     serviceDiscoveryService: {
       type: "Service",
       group: "ServiceDiscovery",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("serviceRegistries"),
           pluck("registryArn"),
           tap((id) => {
             assert(id);
-          }),
-        ]),
+          })
+        ),
     },
     securityGroups: {
       type: "SecurityGroup",
@@ -213,7 +226,7 @@ export const ECSTaskSet = ({ compare }) => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ECS.html#describeTaskSets-property
   getById: {
-    pickId: pipe([
+    pickId: pipe(
       tap(({ taskSet }) => {
         assert(taskSet);
       }),
@@ -222,8 +235,8 @@ export const ECSTaskSet = ({ compare }) => ({
         service,
         taskSets: [taskSet],
         include: ["TAGS"],
-      }),
-    ]),
+      })
+    ),
     method: "describeTaskSets",
     getField: "taskSets",
     ignoreErrorCodes: ["ClusterNotFoundException", "InvalidParameterException"],
@@ -233,16 +246,16 @@ export const ECSTaskSet = ({ compare }) => ({
   getList:
     ({ lives, client, endpoint, getById, config }) =>
     ({ lives }) =>
-      pipe([
+      pipe(
         lives.getByType({
           type: "Service",
           group: "ECS",
           providerName: config.providerName,
         }),
-        flatMap(pipe([get("live.taskSets")])),
+        flatMap(pipe(get("live.taskSets"))),
         filterOut(isEmpty),
-        map(pipe([decorate({ endpoint }), getById({})])),
-      ])(),
+        map(pipe(decorate({ endpoint }), getById({})))
+      )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ECS.html#createTaskSet-property
   create: {
     method: "createTaskSet",
@@ -250,30 +263,30 @@ export const ECSTaskSet = ({ compare }) => ({
       "does not have an associated load balancer",
     ],
     pickCreated: ({ endpoint, name }) =>
-      pipe([get("taskSet"), decorate({ endpoint })]),
+      pipe(get("taskSet"), decorate({ endpoint })),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ECS.html#updateTaskSet-property
   update: {
-    filterParams: ({ payload, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, live }) => pipe(() => payload)(),
     method: "updateTaskSet",
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ECS.html#deleteTaskSet-property
   destroy: {
-    pickId: pipe([
+    pickId: pipe(
       tap(({ cluster, service, taskSet }) => {
         assert(cluster);
         assert(service);
         assert(taskSet);
       }),
       pick(["cluster", "service", "taskSet"]),
-      defaultsDeep({ force: true }),
-    ]),
+      defaultsDeep({ force: true })
+    ),
     method: "deleteTaskSet",
   },
   getByName:
     ({ endpoint }) =>
     ({ name, resolvedDependencies: { cluster, service } }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(name);
           assert(cluster.live.clusterName);
@@ -287,8 +300,8 @@ export const ECSTaskSet = ({ compare }) => ({
         get("services"),
         flatMap(get("taskSets")),
         find(eq(get("externalId"), name)),
-        decorate({ endpoint }),
-      ])(),
+        decorate({ endpoint })
+      )(),
   tagger: ({ config }) =>
     Tagger({
       buildArn: buildArn({ config }),
@@ -300,7 +313,7 @@ export const ECSTaskSet = ({ compare }) => ({
     dependencies: { cluster, taskDefinition, service, subnets, securityGroups },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(cluster, "missing 'cluster' dependency");
         assert(service, "missing 'service' dependency");
@@ -323,10 +336,10 @@ export const ECSTaskSet = ({ compare }) => ({
         defaultsDeep({
           networkConfiguration: {
             awsvpcConfiguration: {
-              subnets: pipe([
+              subnets: pipe(
                 () => subnets,
-                map((subnet) => getField(subnet, "SubnetId")),
-              ])(),
+                map((subnet) => getField(subnet, "SubnetId"))
+              )(),
             },
           },
         })
@@ -336,13 +349,13 @@ export const ECSTaskSet = ({ compare }) => ({
         defaultsDeep({
           networkConfiguration: {
             awsvpcConfiguration: {
-              securityGroups: pipe([
+              securityGroups: pipe(
                 () => securityGroups,
-                map((securityGroup) => getField(securityGroup, "GroupId")),
-              ])(),
+                map((securityGroup) => getField(securityGroup, "GroupId"))
+              )(),
             },
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

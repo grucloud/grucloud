@@ -1,8 +1,17 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, eq, pick, assign, map, omit } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when, callProp } = rubicoX;
+import {
+  assign,
+  callProp,
+  defaultsDeep,
+  eq,
+  get,
+  map,
+  omit,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildTags } from "../AwsCommon.js";
@@ -12,19 +21,19 @@ import { replaceWithName } from "@grucloud/core/Common.js";
 import { Tagger } from "./OpenSearchCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("ARN"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ DomainName }) => {
     assert(DomainName);
   }),
-  pick(["DomainName"]),
-]);
+  pick(["DomainName"])
+);
 
 const tagsToPayload = ({ Tags, ...other }) => ({
   ...other,
@@ -33,35 +42,35 @@ const tagsToPayload = ({ Tags, ...other }) => ({
 
 const assignTags = ({ endpoint }) =>
   assign({
-    Tags: pipe([pick(["ARN"]), endpoint().listTags, get("TagList")]),
+    Tags: pipe(pick(["ARN"]), endpoint().listTags, get("TagList")),
   });
 
 const accessPoliciesStringify = when(
   get("AccessPolicies"),
   assign({
-    AccessPolicies: pipe([get("AccessPolicies"), JSON.stringify]),
+    AccessPolicies: pipe(get("AccessPolicies"), JSON.stringify),
   })
 );
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     when(
       get("AccessPolicies"),
-      assign({ AccessPolicies: pipe([get("AccessPolicies"), JSON.parse]) })
+      assign({ AccessPolicies: pipe(get("AccessPolicies"), JSON.parse) })
     ),
     assignTags({ endpoint }),
     when(eq(get("CognitoOptions.Enabled"), false), omit(["CognitoOptions"])),
     when(
-      pipe([get("AutoTuneOptions.State"), callProp("startsWith", "ENABLE")]),
+      pipe(get("AutoTuneOptions.State"), callProp("startsWith", "ENABLE")),
       defaultsDeep({ AutoTuneOptions: { DesiredState: "ENABLED" } })
-    ),
-  ]);
+    )
+  );
 
 const rejectEnvironmentVariable = () =>
-  pipe([get("AdvancedSecurityOptions.MasterUserOptions.MasterUserARN")]);
+  pipe(get("AdvancedSecurityOptions.MasterUserOptions.MasterUserARN"));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearch.html
 export const OpenSearchDomain = ({ compare }) => ({
@@ -123,26 +132,26 @@ export const OpenSearchDomain = ({ compare }) => ({
     "AutoTuneOptions.State",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("DomainName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("DomainName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("ARN"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   environmentVariables: [
     {
       path: "AdvancedSecurityOptions.MasterUserOptions.MasterUserName",
@@ -160,23 +169,22 @@ export const OpenSearchDomain = ({ compare }) => ({
       type: "Certificate",
       group: "ACM",
       dependencyId: ({ lives, config }) =>
-        pipe([get("DomainEndpointOptions.CustomEndpointCertificateArn")]),
+        pipe(get("DomainEndpointOptions.CustomEndpointCertificateArn")),
     },
     cloudWatchLogGroups: {
       type: "LogGroup",
       group: "CloudWatchLogs",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("LogPublishingOptions"),
-          map(get("CloudWatchLogsLogGroupArn")),
-        ]),
+          map(get("CloudWatchLogsLogGroupArn"))
+        ),
     },
     cognitoRole: {
       type: "Role",
       group: "IAM",
-      dependencyId: ({ lives, config }) =>
-        pipe([get("CognitoOptions.RoleArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("CognitoOptions.RoleArn")),
     },
     cognitoIdentityPool: {
       type: "IdentityPool",
@@ -199,7 +207,7 @@ export const OpenSearchDomain = ({ compare }) => ({
       group: "KMS",
       excludeDefaultDependencies: true,
       dependencyId: ({ lives, config }) =>
-        pipe([get("EncryptionAtRestOptions.KmsKeyId")]),
+        pipe(get("EncryptionAtRestOptions.KmsKeyId")),
     },
     securityGroups: {
       type: "SecurityGroup",
@@ -232,21 +240,21 @@ export const OpenSearchDomain = ({ compare }) => ({
     enhanceParams: () => () => ({ EngineType: "OpenSearch" }),
     method: "listDomainNames",
     getParam: "DomainNames",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearch.html#createDomain-property
   create: {
-    filterPayload: pipe([tagsToPayload, accessPoliciesStringify]),
+    filterPayload: pipe(tagsToPayload, accessPoliciesStringify),
     method: "createDomain",
-    pickCreated: ({ payload }) => pipe([() => payload]),
-    isInstanceUp: pipe([eq(get("Processing"), false)]),
+    pickCreated: ({ payload }) => pipe(() => payload),
+    isInstanceUp: pipe(eq(get("Processing"), false)),
     configIsUp: { retryCount: 40 * 12, retryDelay: 5e3 },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearch.html#updateDomainConfig-property
   update: {
     method: "updateDomainConfig",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, accessPoliciesStringify])(),
+      pipe(() => payload, accessPoliciesStringify)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearch.html#deleteDomain-property
   destroy: {
@@ -254,40 +262,40 @@ export const OpenSearchDomain = ({ compare }) => ({
     pickId,
   },
   getByName: ({ getById }) =>
-    pipe([({ name }) => ({ DomainName: name }), getById({})]),
+    pipe(({ name }) => ({ DomainName: name }), getById({})),
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       when(
         get("AccessPolicies"),
         assign({
-          AccessPolicies: pipe([
+          AccessPolicies: pipe(
             get("AccessPolicies"),
-            assignPolicyAccountAndRegion({ providerConfig, lives }),
-          ]),
+            assignPolicyAccountAndRegion({ providerConfig, lives })
+          ),
         })
       ),
       when(
         get("LogPublishingOptions"),
         assign({
-          LogPublishingOptions: pipe([
+          LogPublishingOptions: pipe(
             get("LogPublishingOptions"),
             map(
               assign({
-                CloudWatchLogsLogGroupArn: pipe([
+                CloudWatchLogsLogGroupArn: pipe(
                   get("CloudWatchLogsLogGroupArn"),
                   replaceWithName({
                     groupType: "CloudWatchLogs::LogGroup",
                     path: "id",
                     providerConfig,
                     lives,
-                  }),
-                ]),
+                  })
+                ),
               })
-            ),
-          ]),
+            )
+          ),
         })
-      ),
-    ]),
+      )
+    ),
   tagger: ({ config }) =>
     Tagger({
       buildArn: buildArn({ config }),
@@ -308,7 +316,7 @@ export const OpenSearchDomain = ({ compare }) => ({
     },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
@@ -366,10 +374,10 @@ export const OpenSearchDomain = ({ compare }) => ({
         () => subnets,
         defaultsDeep({
           VPCOptions: {
-            SubnetIds: pipe([
+            SubnetIds: pipe(
               () => subnets,
-              map((subnet) => getField(subnet, "SubnetId")),
-            ])(),
+              map((subnet) => getField(subnet, "SubnetId"))
+            )(),
           },
         })
       ),
@@ -377,12 +385,12 @@ export const OpenSearchDomain = ({ compare }) => ({
         () => securityGroups,
         defaultsDeep({
           VPCOptions: {
-            SecurityGroupIds: pipe([
+            SecurityGroupIds: pipe(
               () => securityGroups,
-              map((sg) => getField(sg, "GroupId")),
-            ])(),
+              map((sg) => getField(sg, "GroupId"))
+            )(),
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

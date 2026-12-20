@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, omit, assign, pick, eq } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { assign, defaultsDeep, eq, get, omit, pick, pipe, tap } from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
@@ -11,49 +8,49 @@ import { buildTagsObject } from "@grucloud/core/Common.js";
 import { Tagger, assignTags } from "./GlueCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 const findId = () =>
-  pipe([
+  pipe(
     get("Name"),
     tap((id) => {
       assert(id);
-    }),
-  ]);
+    })
+  );
 
 const assignArn = ({ config }) =>
-  pipe([
+  pipe(
     tap(({ Name }) => {
       assert(Name);
     }),
     assign({
-      Arn: pipe([
+      Arn: pipe(
         ({ Name }) =>
           `arn:${config.partition}:glue:${
             config.region
-          }:${config.accountId()}:job/${Name}`,
-      ]),
-    }),
-  ]);
+          }:${config.accountId()}:job/${Name}`
+      ),
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap((params) => {
     assert(params);
   }),
-  ({ Name }) => ({ JobName: Name }),
-]);
+  ({ Name }) => ({ JobName: Name })
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     //
     assignArn({ config }),
-    assignTags({ endpoint, buildArn: buildArn() }),
-  ]);
+    assignTags({ endpoint, buildArn: buildArn() })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html
 export const GlueJob = () => ({
@@ -62,7 +59,7 @@ export const GlueJob = () => ({
   client: "Glue",
   ignoreErrorCodes: ["EntityNotFoundException"],
   inferName: () => get("Name"),
-  findName: () => pipe([get("Name")]),
+  findName: () => pipe(get("Name")),
   findId,
   omitProperties: [
     "CreatedOn",
@@ -77,11 +74,11 @@ export const GlueJob = () => ({
     role: {
       type: "Role",
       group: "IAM",
-      dependencyId: () => pipe([get("Role")]),
+      dependencyId: () => pipe(get("Role")),
     },
   },
   getByName: ({ getList, endpoint, getById }) =>
-    pipe([({ name }) => ({ Name: name }), getById({})]),
+    pipe(({ name }) => ({ Name: name }), getById({})),
   getById: {
     method: "getJob",
     pickId,
@@ -93,25 +90,24 @@ export const GlueJob = () => ({
     method: "listJobs",
     getParam: "JobNames",
     decorate: ({ getById }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(params);
         }),
         (name) => ({ Name: name }),
-        getById,
-      ]),
+        getById
+      ),
     noSortKey: true,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#createJob-property
   create: {
     method: "createJob",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#updateJob-property
   update: {
     method: "updateJob",
-    filterParams: ({ payload, live }) =>
-      pipe([() => payload, omit(["Tags"])])(),
+    filterParams: ({ payload, live }) => pipe(() => payload, omit(["Tags"]))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#deleteJob-property
   destroy: {
@@ -129,7 +125,7 @@ export const GlueJob = () => ({
     dependencies: { role },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(role);
       }),
@@ -137,6 +133,6 @@ export const GlueJob = () => ({
       defaultsDeep({
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
         Role: getField(role, "Arn"),
-      }),
-    ])(),
+      })
+    )(),
 });

@@ -1,28 +1,34 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, callProp, identity } = rubicoX;
+import {
+  assign,
+  callProp,
+  defaultsDeep,
+  get,
+  identity,
+  pick,
+  pipe,
+  tap,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { replaceAccountAndRegion } from "../AwsCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ResourceArn }) => {
     assert(ResourceArn);
   }),
-  pick(["ResourceArn"]),
-]);
+  pick(["ResourceArn"])
+);
 
 const decorate = ({ endpoint, live, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
       assert(live);
     }),
-    defaultsDeep(live),
-  ]);
+    defaultsDeep(live)
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/LakeFormation.html
 export const LakeFormationResource = () => ({
@@ -32,16 +38,16 @@ export const LakeFormationResource = () => ({
   propertiesDefault: {},
   omitProperties: ["ResourceArn", "LastModified"],
   inferName: ({ dependenciesSpec: { s3Bucket } }) =>
-    pipe([
+    pipe(
       tap((s3Bucket) => {
         assert(s3Bucket);
       }),
-      () => s3Bucket,
-    ]),
+      () => s3Bucket
+    ),
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
+      pipe(
         () => live,
         get("ResourceArn"),
         tap((id) => {
@@ -56,39 +62,39 @@ export const LakeFormationResource = () => ({
         get("name"),
         tap((name) => {
           assert(name);
-        }),
-      ])(),
+        })
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       get("ResourceArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   //   compare: compare({
   //     filterTarget: () => pipe([omit(["compare"])]),
   //   }),
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        RoleArn: pipe([
+        RoleArn: pipe(
           get("RoleArn"),
-          replaceAccountAndRegion({ lives, providerConfig }),
-        ]),
-      }),
-    ]),
+          replaceAccountAndRegion({ lives, providerConfig })
+        ),
+      })
+    ),
   dependencies: {
     iamRole: {
       type: "Role",
       group: "IAM",
-      dependencyId: ({ lives, config }) => pipe([get("RoleArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("RoleArn")),
     },
     s3Bucket: {
       type: "Bucket",
       group: "S3",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("ResourceArn"),
           callProp("replace", "arn:aws:s3:::", ""),
           lives.getById({
@@ -96,8 +102,8 @@ export const LakeFormationResource = () => ({
             group: "S3",
             providerName: config.providerName,
           }),
-          get("name"),
-        ]),
+          get("name")
+        ),
     },
   },
   ignoreErrorCodes: ["EntityNotFoundException"],
@@ -112,12 +118,12 @@ export const LakeFormationResource = () => ({
   getList: {
     method: "listResources",
     getParam: "ResourceInfoList",
-    decorate: ({ getById }) => pipe([identity]),
+    decorate: ({ getById }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/LakeFormation.html#registerResource-property
   create: {
     method: "registerResource",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/LakeFormation.html#deregisterResource-property
   destroy: {
@@ -135,7 +141,7 @@ export const LakeFormationResource = () => ({
     dependencies: { iamRole, s3Bucket },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       tap((params) => {
         assert(s3Bucket);
@@ -146,6 +152,6 @@ export const LakeFormationResource = () => ({
           "Name"
         )}`,
         RoleArn: getField(iamRole, "Arn"),
-      }),
-    ])(),
+      })
+    )(),
 });

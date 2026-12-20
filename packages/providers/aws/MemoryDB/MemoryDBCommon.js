@@ -1,6 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, assign, get, tryCatch } = rubico;
+import { assign, get, pipe, tap, tryCatch } from "riocuru";
 
 import { createTagger } from "../AwsTagger.js";
 
@@ -14,20 +13,20 @@ export const Tagger = createTagger({
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MemoryDB.html#listTags-property
 export const assignTags = ({ buildArn, endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(buildArn);
       assert(endpoint);
     }),
     assign({
       Tags: tryCatch(
-        pipe([
+        pipe(
           buildArn,
           (ResourceArn) => ({ ResourceArn }),
           endpoint().listTags,
-          get("TagList"),
-        ]),
+          get("TagList")
+        ),
         (error) => []
       ),
-    }),
-  ]);
+    })
+  );

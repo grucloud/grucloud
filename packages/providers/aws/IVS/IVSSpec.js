@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { map, pipe, tap } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, map, pipe, tap } from "riocuru";
 import { compareAws } from "../AwsCommon.js";
 
 import { createAwsService } from "../AwsService.js";
@@ -18,7 +15,7 @@ const tagsKey = "tags";
 
 const compare = compareAws({ tagsKey, key: "key" });
 
-export default pipe([
+export default pipe(
   () => [
     //
     IVSChannel({}),
@@ -26,12 +23,12 @@ export default pipe([
     IVSRecordingConfiguration({}),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         compare: compare({}),
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

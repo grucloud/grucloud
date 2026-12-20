@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, assign, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { assign, defaultsDeep, get, map, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
@@ -15,20 +12,20 @@ import {
 } from "./CloudWatchCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("AlarmArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatch.html
 export const CloudWatchCompositeAlarm = () => ({
@@ -53,26 +50,26 @@ export const CloudWatchCompositeAlarm = () => ({
     "ActionsSuppressedReason",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("AlarmName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("AlarmName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("AlarmArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     ...dependenciesSnsAlarms,
@@ -83,34 +80,34 @@ export const CloudWatchCompositeAlarm = () => ({
     },
   },
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        AlarmActions: pipe([
+        AlarmActions: pipe(
           get("AlarmActions"),
-          map(replaceAccountAndRegion({ providerConfig })),
-        ]),
-        OKActions: pipe([
+          map(replaceAccountAndRegion({ providerConfig }))
+        ),
+        OKActions: pipe(
           get("OKActions"),
-          map(replaceAccountAndRegion({ providerConfig })),
-        ]),
-        InsufficientDataActions: pipe([
+          map(replaceAccountAndRegion({ providerConfig }))
+        ),
+        InsufficientDataActions: pipe(
           get("InsufficientDataActions"),
-          map(replaceAccountAndRegion({ providerConfig })),
-        ]),
-      }),
-    ]),
+          map(replaceAccountAndRegion({ providerConfig }))
+        ),
+      })
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatch.html#describeAlarms-property
   getById: {
     method: "describeAlarms",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ AlarmName }) => {
         assert(AlarmName);
       }),
       ({ AlarmName }) => ({
         AlarmNames: [AlarmName],
         AlarmTypes: ["CompositeAlarm"],
-      }),
-    ]),
+      })
+    ),
     getField: "CompositeAlarms",
     decorate,
   },
@@ -124,17 +121,17 @@ export const CloudWatchCompositeAlarm = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatch.html#putCompositeAlarm-property
   create: {
     method: "putCompositeAlarm",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatch.html#putCompositeAlarm-property
   update: {
     method: "putCompositeAlarm",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatch.html#deleteAlarms-property
   destroy: {
     method: "deleteAlarms",
-    pickId: pipe([({ AlarmName }) => ({ AlarmNames: [AlarmName] })]),
+    pickId: pipe(({ AlarmName }) => ({ AlarmNames: [AlarmName] })),
   },
   getByName: getByNameCore,
   tagger: ({ config }) =>
@@ -148,10 +145,10 @@ export const CloudWatchCompositeAlarm = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

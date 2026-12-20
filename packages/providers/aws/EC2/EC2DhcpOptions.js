@@ -1,59 +1,71 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, and, switchCase, or, not, map, assign } =
-  rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, size, isDeepEqual, append, find, isEmpty } = rubicoX;
+import {
+  and,
+  append,
+  assign,
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  isDeepEqual,
+  isEmpty,
+  map,
+  not,
+  or,
+  pick,
+  pipe,
+  size,
+  switchCase,
+  tap,
+} from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 
 import { buildTags, findNameInTagsOrId } from "../AwsCommon.js";
 import { tagResource, untagResource } from "./EC2Common.js";
 
 const findId = () =>
-  pipe([
+  pipe(
     get("DhcpOptionsId"),
     tap((DhcpOptionsId) => {
       assert(DhcpOptionsId);
-    }),
-  ]);
+    })
+  );
 
-const domainNameByRegion = pipe([
+const domainNameByRegion = pipe(
   tap(({ region }) => {
     assert(region);
   }),
-  switchCase([
+  switchCase(
     eq(get("region"), "us-east-1"),
     () => "ec2.internal",
-    pipe([get("region"), append(".compute.internal")]),
-  ]),
-]);
+    pipe(get("region"), append(".compute.internal"))
+  )
+);
 
 const managedByOther = ({ config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(config);
     }),
-    or([
-      and([
-        pipe([get("Tags"), isEmpty]),
-        pipe([
+    or(
+      and(
+        pipe(get("Tags"), isEmpty),
+        pipe(
           get("DhcpConfigurations"),
-          and([
+          and(
             eq(size, 2),
-            pipe([
-              find(eq(get("Key"), "domain-name")),
-              ({ Values }) => isDeepEqual(Values, [domainNameByRegion(config)]),
-            ]),
-            pipe([
-              find(eq(get("Key"), "domain-name-servers")),
-              ({ Values }) => isDeepEqual(Values, ["AmazonProvidedDNS"]),
-            ]),
-          ]),
-        ]),
-      ]),
-      not(eq(get("OwnerId"), config.accountId())),
-    ]),
-  ]);
+            pipe(find(eq(get("Key"), "domain-name")), ({ Values }) =>
+              isDeepEqual(Values)([domainNameByRegion(config)])
+            ),
+            pipe(find(eq(get("Key"), "domain-name-servers")), ({ Values }) =>
+              isDeepEqual(Values)(["AmazonProvidedDNS"])
+            )
+          )
+        )
+      ),
+      not(eq(get("OwnerId"), config.accountId()))
+    )
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkDhcpOptions.html
 export const EC2DhcpOptions = ({ compare }) => ({
@@ -70,49 +82,49 @@ export const EC2DhcpOptions = ({ compare }) => ({
   cannotBeDeleted: managedByOther,
   managedByOther: managedByOther,
   getById: {
-    pickId: pipe([
+    pickId: pipe(
       tap(({ DhcpOptionsId }) => {
         assert(DhcpOptionsId);
       }),
-      ({ DhcpOptionsId }) => ({ DhcpOptionsIds: [DhcpOptionsId] }),
-    ]),
+      ({ DhcpOptionsId }) => ({ DhcpOptionsIds: [DhcpOptionsId] })
+    ),
     method: "describeDhcpOptions",
     decorate: ({ endpoint }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(endpoint);
-        }),
-      ]),
+        })
+      ),
   },
   getList: {
     method: "describeDhcpOptions",
     getParam: "DhcpOptions",
     decorate: ({ endpoint, getById }) =>
-      pipe([
+      pipe(
         assign({
-          DhcpConfigurations: pipe([
+          DhcpConfigurations: pipe(
             get("DhcpConfigurations"),
             map(
               assign({
-                Values: pipe([get("Values"), map(pipe([get("Value")]))]),
+                Values: pipe(get("Values"), map(pipe(get("Value")))),
               })
-            ),
-          ]),
-        }),
-      ]),
+            )
+          ),
+        })
+      ),
   },
   create: {
     method: "createDhcpOptions",
-    pickCreated: ({ payload }) => pipe([get("DhcpOptions")]),
+    pickCreated: ({ payload }) => pipe(get("DhcpOptions")),
   },
   destroy: {
     method: "deleteDhcpOptions",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ DhcpOptionsId }) => {
         assert(DhcpOptionsId);
       }),
-      pick(["DhcpOptionsId"]),
-    ]),
+      pick(["DhcpOptionsId"])
+    ),
   },
   getByName: getByNameCore,
   tagger: () => ({ tagResource: tagResource, untagResource: untagResource }),
@@ -124,7 +136,7 @@ export const EC2DhcpOptions = ({ compare }) => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(true);
       }),
@@ -139,6 +151,6 @@ export const EC2DhcpOptions = ({ compare }) => ({
       }),
       tap((params) => {
         assert(true);
-      }),
-    ])(),
+      })
+    )(),
 });

@@ -1,6 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, assign, get, tryCatch } = rubico;
+import { assign, get, pipe, tap, tryCatch } from "riocuru";
 
 import { createTagger } from "../AwsTagger.js";
 
@@ -14,16 +13,16 @@ export const Tagger = createTagger({
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WorkSpaces.html#describeTags-property
 export const assignTags = ({ buildArn, endpoint }) =>
-  pipe([
+  pipe(
     assign({
       Tags: tryCatch(
-        pipe([
+        pipe(
           buildArn,
           (ResourceId) => ({ ResourceId }),
           endpoint().describeTags,
-          get("TagList"),
-        ]),
+          get("TagList")
+        ),
         (error) => []
       ),
-    }),
-  ]);
+    })
+  );

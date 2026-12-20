@@ -1,28 +1,25 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, append } = rubicoX;
+import { append, assign, defaultsDeep, get, pick, pipe, tap } from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ appId, environmentName }) => {
     assert(appId);
     assert(environmentName);
   }),
-  pick(["appId", "environmentName"]),
-]);
+  pick(["appId", "environmentName"])
+);
 
 const decorate = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
       assert(live.appId);
     }),
-    defaultsDeep({ appId: live.appId }),
-  ]);
+    defaultsDeep({ appId: live.appId })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Amplify.html
 export const AmplifyBackendEnvironment = () => ({
@@ -39,17 +36,17 @@ export const AmplifyBackendEnvironment = () => ({
   inferName:
     ({ dependenciesSpec: { app } }) =>
     ({ environmentName }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(app);
           assert(environmentName);
         }),
-        () => `${app}::${environmentName}`,
-      ])(),
+        () => `${app}::${environmentName}`
+      )(),
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(live.environmentName);
         }),
@@ -67,27 +64,27 @@ export const AmplifyBackendEnvironment = () => ({
         tap((name) => {
           assert(name);
         }),
-        append(`::${live.environmentName}`),
-      ])(),
+        append(`::${live.environmentName}`)
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       get("backendEnvironmentArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     app: {
       type: "App",
       group: "Amplify",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("appId"),
           tap((appId) => {
             assert(appId);
-          }),
-        ]),
+          })
+        ),
     },
   },
   ignoreErrorCodes: ["NotFoundException"],
@@ -99,23 +96,22 @@ export const AmplifyBackendEnvironment = () => ({
     decorate,
   },
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "App", group: "Amplify" },
-          pickKey: pipe([pick(["appId"])]),
-          method: "listBackendEnvironments",
-          getParam: "backendEnvironments",
-          config,
-          decorate: ({ parent }) =>
-            pipe([defaultsDeep({ appId: parent.appId }), getById({})]),
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "App", group: "Amplify" },
+        pickKey: pipe(pick(["appId"])),
+        method: "listBackendEnvironments",
+        getParam: "backendEnvironments",
+        config,
+        decorate: ({ parent }) =>
+          pipe(defaultsDeep({ appId: parent.appId }), getById({})),
+      })
+    )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Amplify.html#createBackendEnvironment-property
   create: {
     method: "createBackendEnvironment",
     pickCreated: ({ payload }) =>
-      pipe([get("backendEnvironment"), defaultsDeep(payload)]),
+      pipe(get("backendEnvironment"), defaultsDeep(payload)),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Amplify.html#deleteBackendEnvironment-property
   destroy: {
@@ -130,13 +126,13 @@ export const AmplifyBackendEnvironment = () => ({
     dependencies: { app },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(app);
       }),
       () => otherProps,
       defaultsDeep({
         appId: getField(app, "appId"),
-      }),
-    ])(),
+      })
+    )(),
 });

@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, fork, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { all, defaultsDeep, get, map, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -14,19 +11,19 @@ import { findNameInTagsOrId } from "../AwsCommon.js";
 import { tagResource, untagResource } from "./EC2Common.js";
 
 const findId = () =>
-  pipe([
+  pipe(
     get("TrafficMirrorFilterId"),
     tap((id) => {
       assert(id);
-    }),
-  ]);
+    })
+  );
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 const createTrafficMirrorFilterRules = ({
   endpoint,
@@ -34,27 +31,27 @@ const createTrafficMirrorFilterRules = ({
   TrafficDirection,
   rules,
 }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
       assert(live.TrafficMirrorFilterId);
     }),
     get(rules),
     map(
-      pipe([
+      pipe(
         defaultsDeep({
           TrafficDirection,
           TrafficMirrorFilterId: live.TrafficMirrorFilterId,
         }),
-        endpoint().createTrafficMirrorFilterRule,
-      ])
-    ),
-  ]);
+        endpoint().createTrafficMirrorFilterRule
+      )
+    )
+  );
 
 const createTrafficMirrorFilterRule =
   ({ TrafficDirection }) =>
   ({ endpoint, live }) =>
-    pipe([
+    pipe(
       tap(({ RuleNumber }) => {
         assert(RuleNumber);
         assert(live.TrafficMirrorFilterId);
@@ -65,13 +62,13 @@ const createTrafficMirrorFilterRule =
         TrafficDirection,
         TrafficMirrorFilterId: live.TrafficMirrorFilterId,
       }),
-      endpoint().createTrafficMirrorFilterRule,
-    ]);
+      endpoint().createTrafficMirrorFilterRule
+    );
 
 const deleteTrafficMirrorFilterRule =
   () =>
   ({ endpoint, live }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(live.TrafficMirrorFilterId);
         assert(endpoint);
@@ -79,8 +76,8 @@ const deleteTrafficMirrorFilterRule =
       () => ({
         TrafficMirrorFilterId: live.TrafficMirrorFilterId,
       }),
-      endpoint().deleteTrafficMirrorFilterRule,
-    ]);
+      endpoint().deleteTrafficMirrorFilterRule
+    );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
 export const EC2TrafficMirrorFilter = () => ({
@@ -108,14 +105,14 @@ export const EC2TrafficMirrorFilter = () => ({
   getById: {
     method: "describeTrafficMirrorFilters",
     getField: "TrafficMirrorFilters",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ TrafficMirrorFilterId }) => {
         assert(TrafficMirrorFilterId);
       }),
       ({ TrafficMirrorFilterId }) => ({
         TrafficMirrorFilterIds: [TrafficMirrorFilterId],
-      }),
-    ]),
+      })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeTrafficMirrorFilters-property
@@ -127,13 +124,13 @@ export const EC2TrafficMirrorFilter = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#createTrafficMirrorFilter-property
   create: {
     method: "createTrafficMirrorFilter",
-    pickCreated: ({ payload }) => pipe([get("TrafficMirrorFilter")]),
+    pickCreated: ({ payload }) => pipe(get("TrafficMirrorFilter")),
     postCreate:
       ({ endpoint, payload, created }) =>
       (live) =>
-        pipe([
+        pipe(
           () => payload,
-          fork({
+          all({
             egress: createTrafficMirrorFilterRules({
               endpoint,
               live,
@@ -146,13 +143,13 @@ export const EC2TrafficMirrorFilter = () => ({
               TrafficDirection: "ingress",
               rules: "IngressFilterRules",
             }),
-          }),
-        ])(),
+          })
+        )(),
   },
   update:
     ({ endpoint }) =>
     ({ name, diff, payload, live }) =>
-      pipe([
+      pipe(
         () => ({ payload, live, diff }),
         updateResourceArray({
           endpoint,
@@ -166,17 +163,17 @@ export const EC2TrafficMirrorFilter = () => ({
           arrayPath: "IngressFilterRules",
           onAdd: createTrafficMirrorFilterRule({ TrafficDirection: "ingress" }),
           onRemove: deleteTrafficMirrorFilterRule({}),
-        }),
-      ])(),
+        })
+      )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#deleteTrafficMirrorFilter-property
   destroy: {
     method: "deleteTrafficMirrorFilter",
-    pickId: pipe([
+    pickId: pipe(
       pick(["TrafficMirrorFilterId"]),
       tap(({ TrafficMirrorFilterId }) => {
         assert(TrafficMirrorFilterId);
-      }),
-    ]),
+      })
+    ),
   },
   getByName: getByNameCore,
   tagger: () => ({ tagResource, untagResource }),
@@ -187,7 +184,7 @@ export const EC2TrafficMirrorFilter = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         TagSpecifications: [
@@ -196,6 +193,6 @@ export const EC2TrafficMirrorFilter = () => ({
             Tags: buildTags({ config, namespace, name, UserTags: Tags }),
           },
         ],
-      }),
-    ])(),
+      })
+    )(),
 });

@@ -1,8 +1,16 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, assign, tryCatch } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, includes, when } = rubicoX;
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  get,
+  includes,
+  pick,
+  pipe,
+  tap,
+  tryCatch,
+  when,
+} from "riocuru";
 import util from "node:util";
 
 import { retryCall } from "@grucloud/core/Retry.js";
@@ -15,101 +23,100 @@ import { buildTags, findNameInTagsOrId } from "../AwsCommon.js";
 import { Tagger } from "./NetworkManagerCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("CoreNetworkArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 const assignPolicyDocument = when(
   get("PolicyDocument"),
   assign({
-    PolicyDocument: pipe([get("PolicyDocument"), JSON.stringify]),
+    PolicyDocument: pipe(get("PolicyDocument"), JSON.stringify),
   })
 );
 
-const findId = () => pipe([get("CoreNetworkId")]);
+const findId = () => pipe(get("CoreNetworkId"));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html#updateCoreNetwork-property
 const updateCoreNetwork =
   ({ endpoint }) =>
   ({ payload, diff, live, lives }) =>
-    pipe([
+    pipe(
       () => live,
       pick(["CoreNetworkId"]),
       defaultsDeep({ Description: payload.Description }),
-      endpoint().updateCoreNetwork,
-    ])();
+      endpoint().updateCoreNetwork
+    )();
 
 const updateCoreNetworkPolicy =
   ({ endpoint }) =>
   ({ payload, diff, live, lives }) =>
-    pipe([
+    pipe(
       () => live,
       pick(["CoreNetworkId"]),
       assign({
-        PolicyDocument: pipe([
+        PolicyDocument: pipe(
           () => payload,
           get("PolicyDocument"),
-          JSON.stringify,
-        ]),
+          JSON.stringify
+        ),
       }),
-      tryCatch(pipe([endpoint().putCoreNetworkPolicy]), (error) =>
-        pipe([
+      tryCatch(pipe(endpoint().putCoreNetworkPolicy), (error) =>
+        pipe(
           tap((params) => {
             logger.error(`putCoreNetworkPolicy:${util.inspect(error)} `);
-          }),
-        ])()
+          })
+        )()
       ),
       () =>
         retryCall({
           name: `getCoreNetwork`,
-          fn: pipe([
+          fn: pipe(
             () => live,
             pick(["CoreNetworkId"]),
             defaultsDeep({ Alias: "LATEST" }),
             endpoint().getCoreNetworkPolicy,
-            get("CoreNetworkPolicy"),
-          ]),
+            get("CoreNetworkPolicy")
+          ),
           config: { retryCount: 40, retryDelay: 5e3 },
-          isExpectedResult: pipe([
-            ({ ChangeSetState }) =>
-              pipe([
-                () => ["EXECUTION_SUCCEEDED", "READY_TO_EXECUTE"],
-                includes(ChangeSetState),
-              ])(),
-          ]),
+          isExpectedResult: pipe(({ ChangeSetState }) =>
+            pipe(
+              () => ["EXECUTION_SUCCEEDED", "READY_TO_EXECUTE"],
+              includes(ChangeSetState)
+            )()
+          ),
         }),
       // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html#executeCoreNetworkChangeSet-property
       when(
         eq(get("ChangeSetState"), "READY_TO_EXECUTE"),
-        pipe([
+        pipe(
           pick(["CoreNetworkId", "PolicyVersionId"]),
           endpoint().executeCoreNetworkChangeSet,
           () =>
             retryCall({
               name: `getCoreNetwork`,
-              fn: pipe([
+              fn: pipe(
                 () => live,
                 pick(["CoreNetworkId"]),
                 defaultsDeep({ Alias: "LATEST" }),
                 endpoint().getCoreNetworkPolicy,
-                get("CoreNetworkPolicy"),
-              ]),
+                get("CoreNetworkPolicy")
+              ),
               config: { retryCount: 40, retryDelay: 5e3 },
-              isExpectedResult: pipe([
+              isExpectedResult: pipe(
                 tap(({ ChangeSetState }) => {
                   logger.info(
                     `putCoreNetworkPolicy: ChangeSetState: ${ChangeSetState} `
                   );
                 }),
-                eq(get("ChangeSetState"), "EXECUTION_SUCCEEDED"),
-              ]),
-            }),
-        ])
-      ),
-    ])();
+                eq(get("ChangeSetState"), "EXECUTION_SUCCEEDED")
+              ),
+            })
+        )
+      )
+    )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html
 export const NetworkManagerCoreNetwork = () => ({
@@ -119,7 +126,7 @@ export const NetworkManagerCoreNetwork = () => ({
   ignoreErrorCodes: ["ResourceNotFoundException"],
   findName: findNameInTagsOrId({ findId }),
   findId,
-  pickId: pipe([pick(["CoreNetworkArn"])]),
+  pickId: pipe(pick(["CoreNetworkArn"])),
   omitProperties: [
     "GlobalNetworkId",
     "CoreNetworkId",
@@ -139,50 +146,50 @@ export const NetworkManagerCoreNetwork = () => ({
   },
   getById: {
     method: "getCoreNetwork",
-    pickId: pipe([pick(["CoreNetworkId"])]),
+    pickId: pipe(pick(["CoreNetworkId"])),
     getField: "CoreNetwork",
     decorate:
       ({ endpoint }) =>
       (live) =>
-        pipe([
+        pipe(
           () => live,
           pick(["CoreNetworkId"]),
           tryCatch(
-            pipe([
+            pipe(
               endpoint().getCoreNetworkPolicy,
               get("CoreNetworkPolicy"),
               when(
                 get("PolicyDocument"),
                 assign({
-                  PolicyDocument: pipe([get("PolicyDocument"), JSON.parse]),
+                  PolicyDocument: pipe(get("PolicyDocument"), JSON.parse),
                 })
               ),
-              pick(["PolicyDocument", "PolicyVersionId"]),
-            ]),
+              pick(["PolicyDocument", "PolicyVersionId"])
+            ),
             // "ResourceNotFoundException"
             (error) =>
-              pipe([
+              pipe(
                 tap((params) => {
                   assert(error);
                 }),
-                () => ({}),
-              ])()
+                () => ({})
+              )()
           ),
-          defaultsDeep(live),
-        ])(),
+          defaultsDeep(live)
+        )(),
   },
   getList: {
     method: "listCoreNetworks",
     getParam: "CoreNetworks",
-    decorate: ({ endpoint, getById }) => pipe([getById]),
+    decorate: ({ endpoint, getById }) => pipe(getById),
     noSortKey: true,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html#createCoreNetwork-property
   create: {
     method: "createCoreNetwork",
-    pickCreated: ({ payload }) => pipe([get("CoreNetwork")]),
-    isInstanceUp: pipe([eq(get("State"), "AVAILABLE")]),
-    filterPayload: pipe([assignPolicyDocument]),
+    pickCreated: ({ payload }) => pipe(get("CoreNetwork")),
+    isInstanceUp: pipe(eq(get("State"), "AVAILABLE")),
+    filterPayload: pipe(assignPolicyDocument),
     configIsUp: { retryCount: 40 * 12, retryDelay: 5e3 },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html#deleteCoreNetwork-property
@@ -205,12 +212,12 @@ export const NetworkManagerCoreNetwork = () => ({
     //     endpoint().deleteCoreNetworkPolicyVersion,
     //   ])(),
     method: "deleteCoreNetwork",
-    pickId: pipe([pick(["CoreNetworkId"])]),
+    pickId: pipe(pick(["CoreNetworkId"])),
   },
   update:
     ({ endpoint }) =>
     ({ payload, name, namespace, diff, live, lives }) =>
-      pipe([
+      pipe(
         () => ({ payload, diff, live }),
         tap.if(
           get("diff.liveDiff.updated.Description"),
@@ -219,8 +226,8 @@ export const NetworkManagerCoreNetwork = () => ({
         tap.if(
           get("diff.liveDiff.updated.PolicyDocument"),
           updateCoreNetworkPolicy({ endpoint })
-        ),
-      ])(),
+        )
+      )(),
   getByName: getByNameCore,
   tagger: ({ config }) =>
     Tagger({
@@ -233,7 +240,7 @@ export const NetworkManagerCoreNetwork = () => ({
     dependencies: { globalNetwork },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(globalNetwork);
       }),
@@ -241,6 +248,6 @@ export const NetworkManagerCoreNetwork = () => ({
       defaultsDeep({
         GlobalNetworkId: getField(globalNetwork, "GlobalNetworkId"),
         Tags: buildTags({ config, namespace, name, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

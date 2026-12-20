@@ -1,20 +1,19 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("SecurityHub", async function () {
   it("Account", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "SecurityHub::Account",
         livesNotFound: ({ config }) => [{}],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("ActionTarget", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "SecurityHub::ActionTarget",
         livesNotFound: ({ config }) => [
@@ -25,10 +24,10 @@ describe("SecurityHub", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("FindingAggregator", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "SecurityHub::FindingAggregator",
         livesNotFound: ({ config }) => [
@@ -39,10 +38,10 @@ describe("SecurityHub", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Insight", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "SecurityHub::Insight",
         livesNotFound: ({ config }) => [
@@ -53,44 +52,44 @@ describe("SecurityHub", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("InviteAccepter", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "SecurityHub::InviteAccepter",
         livesNotFound: ({ config }) => [
           { InvitationId: "i12345678", AdministratorId: config.accountId() },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Member", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "SecurityHub::Member",
         livesNotFound: ({ config }) => [{ AccountId: config.accountId() }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("OrganizationAdminAccount", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "SecurityHub::OrganizationAdminAccount",
         livesNotFound: ({ config }) => [{ AdminAccountId: config.accountId() }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("OrganizationConfiguration", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "SecurityHub::OrganizationConfiguration",
         livesNotFound: ({ config }) => [{}],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("ProductSubscription", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "SecurityHub::ProductSubscription",
         livesNotFound: ({ config }) => [
@@ -102,10 +101,10 @@ describe("SecurityHub", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("StandardsControl", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "SecurityHub::StandardsControl",
         livesNotFound: ({ config }) => [
@@ -120,10 +119,10 @@ describe("SecurityHub", async function () {
         ],
         skipDelete: true,
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("StandardsSubscription", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "SecurityHub::StandardsSubscription",
         livesNotFound: ({ config }) => [
@@ -134,6 +133,6 @@ describe("SecurityHub", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

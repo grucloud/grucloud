@@ -1,17 +1,28 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, flatMap, map, fork, pick, eq } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, find, first, unless, isEmpty } = rubicoX;
+import {
+  all,
+  defaultsDeep,
+  eq,
+  find,
+  first,
+  flatMap,
+  get,
+  isEmpty,
+  map,
+  pick,
+  pipe,
+  tap,
+  unless,
+} from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const pickId = pick(["RouteTableId", "GatewayId"]);
 
 const findId = () =>
-  pipe([
-    ({ RouteTableId, GatewayId }) => `vpn-gw-rt::${GatewayId}::${RouteTableId}`,
-  ]);
+  pipe(
+    ({ RouteTableId, GatewayId }) => `vpn-gw-rt::${GatewayId}::${RouteTableId}`
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
 export const EC2VpnGatewayRoutePropagation = ({ compare }) => ({
@@ -21,19 +32,19 @@ export const EC2VpnGatewayRoutePropagation = ({ compare }) => ({
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
+      pipe(
         () => live,
-        fork({
-          routeTable: pipe([
+        all({
+          routeTable: pipe(
             get("RouteTableId"),
             lives.getById({
               type: "RouteTable",
               group: "EC2",
               providerName: config.providerName,
             }),
-            get("name", live.RouteTableId),
-          ]),
-          vpnGateway: pipe([
+            get("name", live.RouteTableId)
+          ),
+          vpnGateway: pipe(
             tap((params) => {
               assert(live.GatewayId);
             }),
@@ -43,16 +54,16 @@ export const EC2VpnGatewayRoutePropagation = ({ compare }) => ({
               group: "EC2",
               providerName: config.providerName,
             }),
-            get("name"),
-          ]),
+            get("name")
+          ),
         }),
         tap(({ routeTable, vpnGateway }) => {
           assert(routeTable);
           assert(vpnGateway);
         }),
         ({ routeTable, vpnGateway }) =>
-          `vpn-gw-rt::${vpnGateway}::${routeTable}`,
-      ])(),
+          `vpn-gw-rt::${vpnGateway}::${routeTable}`
+      )(),
   findId,
   pickId,
   omitProperties: ["GatewayId", "RouteTableId", "State"],
@@ -91,27 +102,22 @@ export const EC2VpnGatewayRoutePropagation = ({ compare }) => ({
   getList:
     ({ endpoint }) =>
     ({ lives, config }) =>
-      pipe([
+      pipe(
         lives.getByType({
           providerName: config.providerName,
           type: "RouteTable",
           group: "EC2",
         }),
         flatMap(
-          pipe([
-            get("live"),
-            ({ RouteTableId, PropagatingVgws = [] }) =>
-              pipe([
-                () => PropagatingVgws,
-                map(defaultsDeep({ RouteTableId })),
-              ])(),
-          ])
-        ),
-      ])(),
+          pipe(get("live"), ({ RouteTableId, PropagatingVgws = [] }) =>
+            pipe(() => PropagatingVgws, map(defaultsDeep({ RouteTableId })))()
+          )
+        )
+      )(),
   getByName:
     ({ getById, endpoint }) =>
     ({ resolvedDependencies: { routeTable, vpnGateway } }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(endpoint);
           assert(routeTable);
@@ -129,15 +135,15 @@ export const EC2VpnGatewayRoutePropagation = ({ compare }) => ({
         find(eq(get("GatewayId"), vpnGateway.live.VpnGatewayId)),
         unless(
           isEmpty,
-          pipe([defaultsDeep({ GatewayId: vpnGateway.live.VpnGatewayId })])
-        ),
-      ])(),
+          pipe(defaultsDeep({ GatewayId: vpnGateway.live.VpnGatewayId }))
+        )
+      )(),
   configDefault: ({
     properties,
     dependencies: { routeTable, vpnGateway },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(routeTable);
         assert(vpnGateway);
@@ -145,6 +151,6 @@ export const EC2VpnGatewayRoutePropagation = ({ compare }) => ({
       () => ({
         RouteTableId: getField(routeTable, "RouteTableId"),
         GatewayId: getField(vpnGateway, "VpnGatewayId"),
-      }),
-    ])(),
+      })
+    )(),
 });

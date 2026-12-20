@@ -1,25 +1,22 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, identity } = rubicoX;
+import { defaultsDeep, get, identity, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { ignoreErrorCodes } from "./FMSCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap((params) => {
     assert(true);
-  }),
-]);
+  })
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FMS.html
 export const FMSAdminAccount = () => ({
@@ -28,8 +25,8 @@ export const FMSAdminAccount = () => ({
   client: "FMS",
   propertiesDefault: {},
   omitProperties: [],
-  findName: () => pipe([() => "default"]),
-  findId: () => pipe([() => "default"]),
+  findName: () => pipe(() => "default"),
+  findId: () => pipe(() => "default"),
   inferName: () => () => "default",
   ignoreErrorCodes,
   dependencies: {
@@ -37,12 +34,12 @@ export const FMSAdminAccount = () => ({
       type: "Account",
       group: "Organisations",
       dependencyId: () =>
-        pipe([
+        pipe(
           get("AdminAccount"),
           tap((AdminAccount) => {
             assert(AdminAccount);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FMS.html#getAdminAccount-property
@@ -59,7 +56,7 @@ export const FMSAdminAccount = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FMS.html#associateAdminAccount-property
   create: {
     method: "associateAdminAccount",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FMS.html#deleteAdminAccount-property
   destroy: {
@@ -74,13 +71,13 @@ export const FMSAdminAccount = () => ({
     dependencies: { account },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(account);
       }),
       () => otherProps,
       defaultsDeep({
         AdminAccount: getField(account, "Id"),
-      }),
-    ])(),
+      })
+    )(),
 });

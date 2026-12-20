@@ -1,8 +1,17 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, assign, and } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when, identity, find } = rubicoX;
+import {
+  and,
+  assign,
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  identity,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -11,50 +20,50 @@ import { buildTags } from "../AwsCommon.js";
 import { Tagger } from "./Cloud9Common.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ environmentId }) => {
     assert(environmentId);
   }),
-  pick(["environmentId"]),
-]);
+  pick(["environmentId"])
+);
 
 const toEnvironmentId = ({ id, ...other }) => ({ environmentId: id, ...other });
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    toEnvironmentId,
-  ]);
+    toEnvironmentId
+  );
 
 const findEC2Instance =
   ({ lives }) =>
   ({ environmentId }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(environmentId);
         assert(lives);
       }),
       () => lives,
       find(
-        and([
+        and(
           eq(get("groupType"), "EC2::Instance"),
-          pipe([
+          pipe(
             get("live.Tags"),
             find(eq(get("Key"), "aws:cloud9:environment")),
-            eq(get("Value"), environmentId),
-          ]),
-        ])
-      ),
-    ])();
+            eq(get("Value"), environmentId)
+          )
+        )
+      )
+    )();
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Cloud9.html
 export const Cloud9Environment = () => ({
   type: "Environment",
@@ -71,76 +80,76 @@ export const Cloud9Environment = () => ({
     "managedCredentialsStatus",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     iamUser: {
       type: "User",
       group: "IAM",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("ownerArn"),
           tap((id) => {
             assert(id);
-          }),
-        ]),
+          })
+        ),
     },
     subnet: {
       type: "Subnet",
       group: "EC2",
       excludeDefaultDependencies: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("subnetId"),
           tap((id) => {
             //assert(id);
-          }),
-        ]),
+          })
+        ),
     },
   },
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       tap(({ environmentId }) => {
         assert(lives);
         assert(environmentId);
       }),
       assign({
-        instanceType: pipe([
+        instanceType: pipe(
           findEC2Instance({ lives }),
-          get("live.InstanceType", "t2.micro"),
-        ]),
-        subnetId: pipe([findEC2Instance({ lives }), get("live.SubnetId")]),
-      }),
-    ]),
+          get("live.InstanceType", "t2.micro")
+        ),
+        subnetId: pipe(findEC2Instance({ lives }), get("live.SubnetId")),
+      })
+    ),
   ignoreErrorCodes: [404],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Cloud9.html#describeEnvironments-property
   getById: {
     method: "describeEnvironments",
     getField: "environments",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ environmentId }) => {
         assert(environmentId);
       }),
-      ({ environmentId }) => ({ environmentIds: [environmentId] }),
-    ]),
+      ({ environmentId }) => ({ environmentIds: [environmentId] })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Cloud9.html#listEnvironments-property
@@ -148,12 +157,12 @@ export const Cloud9Environment = () => ({
     method: "listEnvironments",
     getParam: "environmentIds",
     decorate: ({ getById }) =>
-      pipe([(environmentId) => ({ environmentId }), getById]),
+      pipe((environmentId) => ({ environmentId }), getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Cloud9.html#createEnvironmentEC2-property
   create: {
     method: "createEnvironmentEC2",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
     isInstanceUp: eq(get("lifecycle.status"), "CREATED"),
     isInstanceError: eq(get("lifecycle.status"), "CREATE_FAILED"),
   },
@@ -161,7 +170,7 @@ export const Cloud9Environment = () => ({
   update: {
     method: "updateEnvironment",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Cloud9.html#deleteEnvironment-property
   destroy: {
@@ -180,7 +189,7 @@ export const Cloud9Environment = () => ({
     dependencies: { iamUser, subnet },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTags({ config, namespace, UserTags: tags }),
@@ -189,6 +198,6 @@ export const Cloud9Environment = () => ({
       when(
         () => subnet,
         defaultsDeep({ subnetId: getField(subnet, "SubnetId") })
-      ),
-    ])(),
+      )
+    )(),
 });

@@ -1,12 +1,11 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("DocDBElastic", async function () {
   it("Cluster", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "DocDBElastic::Cluster",
         livesNotFound: ({ config }) => [
@@ -17,6 +16,6 @@ describe("DocDBElastic", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

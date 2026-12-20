@@ -1,23 +1,31 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, fork } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, isEmpty, unless, find } = rubicoX;
+import {
+  all,
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  isEmpty,
+  pick,
+  pipe,
+  tap,
+  unless,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ProductId, ProvisioningArtifactId, ServiceActionId }) => {
     assert(ProductId);
     assert(ProvisioningArtifactId);
     assert(ServiceActionId);
   }),
-  pick(["ProductId", "ProvisioningArtifactId", "ServiceActionId"]),
-]);
+  pick(["ProductId", "ProvisioningArtifactId", "ServiceActionId"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap(({ ProductViewSummary, ProvisioningArtifact, ServiceActionId }) => {
       assert(ProductViewSummary.ProductId);
       assert(ProvisioningArtifact.Id);
@@ -27,8 +35,8 @@ const decorate = ({ endpoint, config }) =>
       ProductId: ProductViewSummary.ProductId,
       ProvisioningArtifactId: ProvisioningArtifact.Id,
       ServiceActionId,
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html
 export const ServiceCatalogServiceActionAssociation = () => ({
@@ -40,20 +48,20 @@ export const ServiceCatalogServiceActionAssociation = () => ({
   inferName: ({
     dependenciesSpec: { provisioningArtifact, product, serviceAction },
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(serviceAction);
         assert(provisioningArtifact);
       }),
-      () => `${serviceAction}::${provisioningArtifact}`,
-    ]),
+      () => `${serviceAction}::${provisioningArtifact}`
+    ),
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
+      pipe(
         () => live,
-        fork({
-          provisioningArtifact: pipe([
+        all({
+          provisioningArtifact: pipe(
             get("ProvisioningArtifactId"),
             tap((id) => {
               assert(id);
@@ -63,9 +71,9 @@ export const ServiceCatalogServiceActionAssociation = () => ({
               group: "ServiceCatalog",
               providerName: config.providerName,
             }),
-            get("name", live.ProvisioningArtifactId),
-          ]),
-          serviceAction: pipe([
+            get("name", live.ProvisioningArtifactId)
+          ),
+          serviceAction: pipe(
             get("ServiceActionId"),
             tap((id) => {
               assert(id);
@@ -75,43 +83,43 @@ export const ServiceCatalogServiceActionAssociation = () => ({
               group: "ServiceCatalog",
               providerName: config.providerName,
             }),
-            get("name", live.ServiceActionId),
-          ]),
+            get("name", live.ServiceActionId)
+          ),
         }),
         tap(({ provisioningArtifact, serviceAction }) => {
           assert(provisioningArtifact);
           assert(serviceAction);
         }),
         ({ provisioningArtifact, serviceAction }) =>
-          `${serviceAction}::${provisioningArtifact}`,
-      ])(),
+          `${serviceAction}::${provisioningArtifact}`
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       tap(({ ServiceActionId, ProvisioningArtifactId }) => {
         assert(ServiceActionId);
         assert(ProvisioningArtifactId);
       }),
       ({ ServiceActionId, ProvisioningArtifactId }) =>
-        `${ServiceActionId}::${ProvisioningArtifactId}`,
-    ]),
+        `${ServiceActionId}::${ProvisioningArtifactId}`
+    ),
   dependencies: {
     serviceAction: {
       type: "ServiceAction",
       group: "ServiceCatalog",
       parent: true,
-      dependencyId: ({ lives, config }) => pipe([get("ServiceActionId")]),
+      dependencyId: ({ lives, config }) => pipe(get("ServiceActionId")),
     },
     provisioningArtifact: {
       type: "ProvisioningArtifact",
       group: "ServiceCatalog",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("ProvisioningArtifactId"),
           tap((ProvisioningArtifactId) => {
             assert(ProvisioningArtifactId);
-          }),
-        ]),
+          })
+        ),
     },
   },
   ignoreErrorCodes: ["ResourceNotFoundException"],
@@ -119,7 +127,7 @@ export const ServiceCatalogServiceActionAssociation = () => ({
   getById: {
     method: "listProvisioningArtifactsForServiceAction",
     decorate: ({ endpoint, config, live }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(live.ServiceActionId);
           assert(live.ProvisioningArtifactId);
@@ -128,43 +136,42 @@ export const ServiceCatalogServiceActionAssociation = () => ({
         find(eq(get("ProvisioningArtifact.Id"), live.ProvisioningArtifactId)),
         unless(
           isEmpty,
-          pipe([
+          pipe(
             defaultsDeep({ ServiceActionId: live.ServiceActionId }),
-            decorate({ endpoint, config }),
-          ])
-        ),
-      ]),
+            decorate({ endpoint, config })
+          )
+        )
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#listProvisioningArtifactsForServiceAction-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "ServiceAction", group: "ServiceCatalog" },
-          pickKey: pipe([
-            tap(({ Id }) => {
-              assert(Id);
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "ServiceAction", group: "ServiceCatalog" },
+        pickKey: pipe(
+          tap(({ Id }) => {
+            assert(Id);
+          }),
+          ({ Id }) => ({ ServiceActionId: Id })
+        ),
+        method: "listProvisioningArtifactsForServiceAction",
+        getParam: "ProvisioningArtifactViews",
+        config,
+        decorate: ({ parent }) =>
+          pipe(
+            tap((params) => {
+              assert(parent.Id);
             }),
-            ({ Id }) => ({ ServiceActionId: Id }),
-          ]),
-          method: "listProvisioningArtifactsForServiceAction",
-          getParam: "ProvisioningArtifactViews",
-          config,
-          decorate: ({ parent }) =>
-            pipe([
-              tap((params) => {
-                assert(parent.Id);
-              }),
-              defaultsDeep({ ServiceActionId: parent.Id }),
-              decorate({ endpoint, config }),
-            ]),
-        }),
-    ])(),
+            defaultsDeep({ ServiceActionId: parent.Id }),
+            decorate({ endpoint, config })
+          ),
+      })
+    )(),
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#createServiceActionAssociation-property
   create: {
     method: "associateServiceActionWithProvisioningArtifact",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // TODO update
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#deleteServiceActionAssociation-property
@@ -180,7 +187,7 @@ export const ServiceCatalogServiceActionAssociation = () => ({
     dependencies: { serviceAction, provisioningArtifact },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       tap((params) => {
         assert(serviceAction);
@@ -193,6 +200,6 @@ export const ServiceCatalogServiceActionAssociation = () => ({
           "ProvisioningArtifactId"
         ),
         ServiceActionId: getField(serviceAction, "Id"),
-      }),
-    ])(),
+      })
+    )(),
 });

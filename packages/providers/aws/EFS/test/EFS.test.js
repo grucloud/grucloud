@@ -1,12 +1,11 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("EFS", async function () {
   it("FileSystem", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "EFS::FileSystem",
         livesNotFound: ({ config }) => [
@@ -17,10 +16,10 @@ describe("EFS", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("FileSystemPolicy", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "EFS::FileSystemPolicy",
         livesNotFound: ({ config }) => [
@@ -31,10 +30,10 @@ describe("EFS", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("AccessPoint", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "EFS::AccessPoint",
         livesNotFound: ({ config }) => [
@@ -45,10 +44,10 @@ describe("EFS", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("MountTarget", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "EFS::MountTarget",
         livesNotFound: ({ config }) => [
@@ -57,6 +56,6 @@ describe("EFS", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

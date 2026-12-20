@@ -1,50 +1,49 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("MediaLive", async function () {
   it("Channel", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "MediaLive::Channel",
         livesNotFound: ({ config }) => [{ ChannelId: "123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Input", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "MediaLive::Input",
         livesNotFound: ({ config }) => [{ InputId: "123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("InputSecurityGroup", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "MediaLive::InputSecurityGroup",
         livesNotFound: ({ config }) => [{ InputSecurityGroupId: "123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Multiplex", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "MediaLive::Multiplex",
         livesNotFound: ({ config }) => [{ MultiplexId: "123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("MultiplexProgram", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "MediaLive::MultiplexProgram",
         livesNotFound: ({ config }) => [
           { MultiplexId: "123", ProgramName: "p123" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

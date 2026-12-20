@@ -1,18 +1,15 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 
 import { buildTags } from "../AwsCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   pick(["AccountId"]),
   tap(({ AccountId }) => {
     assert(AccountId);
-  }),
-]);
+  })
+);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Organizations.html
 export const OrganisationsAccount = ({}) => ({
@@ -24,8 +21,8 @@ export const OrganisationsAccount = ({}) => ({
   cannotBeDeleted: () => () => true,
   omitProperties: ["Arn", "Id", "Status", "JoinedTimestamp", "JoinedMethod"],
   inferName: () => get("Name"),
-  findName: () => pipe([get("Name")]),
-  findId: () => pipe([get("Id")]),
+  findName: () => pipe(get("Name")),
+  findId: () => pipe(get("Id")),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Organizations.html#describeAccount-property
   getById: {
     method: "describeAccount",
@@ -40,17 +37,18 @@ export const OrganisationsAccount = ({}) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Organizations.html#createAccount-property
   create: {
     method: "createAccount",
-    filterPayload: pipe([
-      ({ Name, ...other }) => ({ AccountName: Name, ...other }),
-    ]),
+    filterPayload: pipe(({ Name, ...other }) => ({
+      AccountName: Name,
+      ...other,
+    })),
     pickCreated: ({ payload }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(true);
         }),
-        get("CreateAccountStatus"),
-      ]),
-    isInstanceUp: pipe([() => true]),
+        get("CreateAccountStatus")
+      ),
+    isInstanceUp: pipe(() => true),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Organizations.html#closeAccount-property
   destroy: {
@@ -66,7 +64,7 @@ export const OrganisationsAccount = ({}) => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({
@@ -75,6 +73,6 @@ export const OrganisationsAccount = ({}) => ({
           namespace,
           UserTags: Tags,
         }),
-      }),
-    ])(),
+      })
+    )(),
 });

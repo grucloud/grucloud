@@ -1,26 +1,23 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, fork } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, find } = rubicoX;
+import { all, defaultsDeep, eq, find, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ environmentId, userArn }) => {
     assert(environmentId);
     assert(userArn);
   }),
-  pick(["environmentId", "userArn"]),
-]);
+  pick(["environmentId", "userArn"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Cloud9.html
 export const Cloud9EnvironmentMembership = () => ({
@@ -32,20 +29,20 @@ export const Cloud9EnvironmentMembership = () => ({
   inferName:
     ({ dependenciesSpec: { environment, iamUser } }) =>
     ({}) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(environment);
           assert(iamUser);
         }),
-        () => `${environment}::${iamUser}`,
-      ])(),
+        () => `${environment}::${iamUser}`
+      )(),
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
+      pipe(
         () => live,
-        fork({
-          environment: pipe([
+        all({
+          environment: pipe(
             get("environmentId"),
             tap((id) => {
               assert(id);
@@ -55,9 +52,9 @@ export const Cloud9EnvironmentMembership = () => ({
               group: "Cloud9",
               providerName: config.providerName,
             }),
-            get("name", live.environmentId),
-          ]),
-          iamUser: pipe([
+            get("name", live.environmentId)
+          ),
+          iamUser: pipe(
             get("userArn"),
             tap((id) => {
               assert(id);
@@ -67,60 +64,60 @@ export const Cloud9EnvironmentMembership = () => ({
               group: "IAM",
               providerName: config.providerName,
             }),
-            get("name", live.userArn),
-          ]),
+            get("name", live.userArn)
+          ),
         }),
         tap(({ environment, iamUser }) => {
           assert(environment);
           assert(iamUser);
         }),
-        ({ environment, iamUser }) => `${environment}::${iamUser}`,
-      ])(),
+        ({ environment, iamUser }) => `${environment}::${iamUser}`
+      )(),
   findId:
     () =>
     ({ environmentId, userArn }) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(environmentId);
           assert(userArn);
         }),
-        () => `${environmentId}::${userArn}`,
-      ])(),
+        () => `${environmentId}::${userArn}`
+      )(),
   ignoreErrorCodes: [404],
   dependencies: {
     environment: {
       type: "Environment",
       group: "Cloud9",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("environmentId"),
           tap((id) => {
             assert(id);
-          }),
-        ]),
+          })
+        ),
     },
     iamUser: {
       type: "User",
       group: "IAM",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("userArn"),
           tap((id) => {
             assert(id);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Cloud9.html#describeEnvironmentMemberships-property
   getById: {
     method: "describeEnvironmentMemberships",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ environmentId }) => {
         assert(environmentId);
-      }),
-    ]),
+      })
+    ),
     decorate: ({ live }) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(live.userArn);
         }),
@@ -128,37 +125,36 @@ export const Cloud9EnvironmentMembership = () => ({
         find(eq(get("userArn"), live.userArn)),
         tap((params) => {
           assert(true);
-        }),
-      ]),
+        })
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Cloud9.html#listEnvironmentMemberships-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Environment", group: "Cloud9" },
-          pickKey: pipe([
-            pick(["environmentId"]),
-            tap(({ environmentId }) => {
-              assert(environmentId);
-            }),
-          ]),
-          method: "describeEnvironmentMemberships",
-          getParam: "memberships",
-          config,
-          decorate,
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "Environment", group: "Cloud9" },
+        pickKey: pipe(
+          pick(["environmentId"]),
+          tap(({ environmentId }) => {
+            assert(environmentId);
+          })
+        ),
+        method: "describeEnvironmentMemberships",
+        getParam: "memberships",
+        config,
+        decorate,
+      })
+    )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Cloud9.html#createEnvironmentMembership-property
   create: {
     method: "createEnvironmentMembership",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Cloud9.html#updateEnvironmentMembership-property
   update: {
     method: "updateEnvironmentMembership",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Cloud9.html#deleteEnvironmentMembership-property
   destroy: {
@@ -173,7 +169,7 @@ export const Cloud9EnvironmentMembership = () => ({
     dependencies: { environment, iamUser },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       tap(() => {
         assert(environment);
@@ -186,6 +182,6 @@ export const Cloud9EnvironmentMembership = () => ({
       tap(({ userArn, environmentId }) => {
         assert(userArn);
         assert(environmentId);
-      }),
-    ])(),
+      })
+    )(),
 });

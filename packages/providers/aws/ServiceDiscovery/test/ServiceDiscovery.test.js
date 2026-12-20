@@ -1,50 +1,49 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("ServiceDiscovery", async function () {
   it("HttpNamespace", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "ServiceDiscovery::HttpNamespace",
         livesNotFound: ({ config }) => [{ Id: "i123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Instance", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "ServiceDiscovery::Instance",
         livesNotFound: ({ config }) => [
           { InstanceId: "i123", ServiceId: "a1234" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("PrivateDnsNamespace", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "ServiceDiscovery::PrivateDnsNamespace",
         livesNotFound: ({ config }) => [{ Id: "i123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("PublicDnsNamespace", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "ServiceDiscovery::PublicDnsNamespace",
         livesNotFound: ({ config }) => [{ Id: "i123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Service", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "ServiceDiscovery::Service",
         livesNotFound: ({ config }) => [{ Id: "i123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

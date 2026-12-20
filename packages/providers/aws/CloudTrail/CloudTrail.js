@@ -1,9 +1,22 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, assign, tap, get, pick, omit, switchCase, not, and, lte } =
-  rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when, isEmpty, unless, first, size } = rubicoX;
+import {
+  and,
+  assign,
+  defaultsDeep,
+  first,
+  get,
+  isEmpty,
+  lte,
+  not,
+  omit,
+  pick,
+  pipe,
+  size,
+  switchCase,
+  tap,
+  unless,
+  when,
+} from "riocuru";
 
 import { buildTags, replaceRegionAll } from "../AwsCommon.js";
 import { Tagger } from "./CloudTrailCommon.js";
@@ -12,24 +25,24 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 const SELECTORS = ["EventSelectors", "AdvancedEventSelectors"];
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("TrailARN"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([pick(["Name"])]);
+const pickId = pipe(pick(["Name"]));
 
-const filterEventSelector = pipe([
+const filterEventSelector = pipe(
   when(
-    and([
-      pipe([get("EventSelectors"), lte(size, 1)]),
-      pipe([get("EventSelectors"), first, get("DataResources"), isEmpty]),
-    ]),
+    and(
+      pipe(get("EventSelectors"), lte(size, 1)),
+      pipe(get("EventSelectors"), first, get("DataResources"), isEmpty)
+    ),
     omit(["EventSelectors"])
-  ),
-]);
+  )
+);
 
 const tagsToPayload = ({ Tags, ...other }) => ({
   ...other,
@@ -39,30 +52,30 @@ const tagsToPayload = ({ Tags, ...other }) => ({
 const decorate =
   ({ endpoint }) =>
   (live) =>
-    pipe([
+    pipe(
       () => ({ TrailName: live.Name }),
       endpoint().getEventSelectors,
       pick(SELECTORS),
       defaultsDeep(live),
       assign({
-        Tags: pipe([
+        Tags: pipe(
           () => ({ ResourceIdList: [live.TrailARN] }),
           endpoint().listTags,
           get("ResourceTagList"),
           first,
-          get("TagsList"),
-        ]),
-      }),
-    ])();
+          get("TagsList")
+        ),
+      })
+    )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudTrail.html
 export const CloudTrail = ({ compare }) => ({
   type: "Trail",
   package: "cloudtrail",
   client: "CloudTrail",
-  inferName: () => pipe([get("Name")]),
+  inferName: () => pipe(get("Name")),
   findName: () => get("Name"),
-  findId: () => pipe([get("TrailARN")]),
+  findId: () => pipe(get("TrailARN")),
   omitProperties: [
     "S3BucketName",
     "SnsTopicARN",
@@ -75,18 +88,18 @@ export const CloudTrail = ({ compare }) => ({
     "HasInsightSelectors",
   ],
   compare: compare({
-    filterLive: () => pipe([filterEventSelector]),
+    filterLive: () => pipe(filterEventSelector),
   }),
   filterLive: ({ providerConfig }) =>
-    pipe([
+    pipe(
       filterEventSelector,
       assign({
-        HomeRegion: pipe([
+        HomeRegion: pipe(
           get("HomeRegion"),
-          replaceRegionAll({ providerConfig }),
-        ]),
-      }),
-    ]),
+          replaceRegionAll({ providerConfig })
+        ),
+      })
+    ),
   dependencies: {
     bucket: {
       type: "Bucket",
@@ -114,8 +127,7 @@ export const CloudTrail = ({ compare }) => ({
       dependencyId: ({ lives, config }) => get("SnsTopicARN"),
     },
   },
-  getByName: ({ getById }) =>
-    pipe([({ name }) => ({ Name: name }), getById({})]),
+  getByName: ({ getById }) => pipe(({ name }) => ({ Name: name }), getById({})),
   ignoreErrorCodes: ["TrailNotFoundException", "ResourceNotFoundException"],
   getById: {
     pickId,
@@ -126,19 +138,19 @@ export const CloudTrail = ({ compare }) => ({
   getList: {
     method: "listTrails",
     getParam: "Trails",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   create: {
     method: "createTrail",
-    filterPayload: pipe([omit(SELECTORS), tagsToPayload]),
+    filterPayload: pipe(omit(SELECTORS), tagsToPayload),
     pickCreated:
       ({ payload }) =>
       () =>
         payload,
     postCreate: ({ endpoint, payload }) =>
-      pipe([
+      pipe(
         () => payload,
-        switchCase([
+        switchCase(
           get("EventSelectors"),
           () => ({
             EventSelectors: payload.EventSelectors,
@@ -147,16 +159,16 @@ export const CloudTrail = ({ compare }) => ({
           () => ({
             AdvancedEventSelectors: payload.AdvancedEventSelectors,
           }),
-          () => undefined,
-        ]),
+          () => undefined
+        ),
         unless(
           isEmpty,
-          pipe([
+          pipe(
             defaultsDeep({ TrailName: payload.Name }),
-            endpoint().putEventSelectors,
-          ])
-        ),
-      ]),
+            endpoint().putEventSelectors
+          )
+        )
+      ),
   },
   destroy: { method: "deleteTrail", pickId },
   tagger: ({ config }) =>
@@ -166,36 +178,36 @@ export const CloudTrail = ({ compare }) => ({
   update:
     ({ endpoint }) =>
     async ({ pickId, payload, diff, live }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(endpoint);
         }),
         () => diff,
         tap.if(
           get("liveDiff.updated.EventSelectors"),
-          pipe([
+          pipe(
             () => payload,
             pick(["EventSelectors"]),
             defaultsDeep({ TrailName: payload.Name }),
-            endpoint().putEventSelectors,
-          ])
+            endpoint().putEventSelectors
+          )
         ),
         tap.if(
           get("liveDiff.updated.AdvancedEventSelectors"),
-          pipe([
+          pipe(
             () => payload,
             pick(["AdvancedEventSelectors"]),
             defaultsDeep({ TrailName: payload.Name }),
-            endpoint().putEventSelectors,
-          ])
+            endpoint().putEventSelectors
+          )
         ),
         omit([
           "liveDiff.updated.AdvancedEventSelectors",
           "liveDiff.updated.EventSelectors",
         ]),
         tap.if(
-          not(pipe([get("liveDiff.updated"), isEmpty])),
-          pipe([
+          not(pipe(get("liveDiff.updated"), isEmpty)),
+          pipe(
             tap((params) => {
               assert(true);
             }),
@@ -204,10 +216,10 @@ export const CloudTrail = ({ compare }) => ({
             endpoint().updateTrail,
             tap((params) => {
               assert(true);
-            }),
-          ])
-        ),
-      ])(),
+            })
+          )
+        )
+      )(),
   configDefault: ({
     name,
     namespace,
@@ -215,7 +227,7 @@ export const CloudTrail = ({ compare }) => ({
     dependencies: { bucket, kmsKey, snsTopic, logGroup, logGroupRole },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(bucket);
         assert(name);
@@ -244,6 +256,6 @@ export const CloudTrail = ({ compare }) => ({
         defaultsDeep({
           CloudWatchLogsRoleArn: getField(logGroupRole, "arn"),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

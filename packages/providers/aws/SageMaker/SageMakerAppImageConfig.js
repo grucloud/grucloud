@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
@@ -10,27 +7,27 @@ import { buildTags } from "../AwsCommon.js";
 import { Tagger, assignTags, ignoreErrorCodes } from "./SageMakerCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("AppImageConfigArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ AppImageConfigName }) => {
     assert(AppImageConfigName);
   }),
-  pick(["AppImageConfigName"]),
-]);
+  pick(["AppImageConfigName"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html
 export const SageMakerAppImageConfig = () => ({
@@ -40,26 +37,26 @@ export const SageMakerAppImageConfig = () => ({
   propertiesDefault: {},
   omitProperties: ["AppImageConfigArn", "CreationTime", "LastModifiedTime"],
   inferName: () =>
-    pipe([
+    pipe(
       get("AppImageConfigName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("AppImageConfigName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("AppImageConfigArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes,
   dependencies: {
     iamRole: {
@@ -78,17 +75,17 @@ export const SageMakerAppImageConfig = () => ({
   getList: {
     method: "listAppImageConfigs",
     getParam: "AppImageConfigs",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#createAppImageConfig-property
   create: {
     method: "createAppImageConfig",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#updateAppImageConfig-property
   update: {
     method: "updateAppImageConfig",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#deleteAppImageConfig-property
   destroy: {
@@ -107,10 +104,10 @@ export const SageMakerAppImageConfig = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

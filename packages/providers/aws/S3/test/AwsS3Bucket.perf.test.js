@@ -1,6 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { map, pipe } = rubico;
+import { map, pipe } from "riocuru";
 import { AwsProvider } from "../../AwsProvider.js";
 import { Cli } from "@grucloud/core/cli/cliCommands.js";
 

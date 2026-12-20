@@ -1,30 +1,27 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, and } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, find } = rubicoX;
+import { and, defaultsDeep, eq, find, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Source, Destination, Metric, Statistic }) => {
     assert(Source);
     assert(Destination);
     assert(Metric);
     assert(Statistic);
   }),
-  pick(["Source", "Destination", "Metric", "Statistic"]),
-]);
+  pick(["Source", "Destination", "Metric", "Statistic"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 const findId = () =>
-  pipe([
+  pipe(
     tap(({ Source, Destination }) => {
       assert(Source);
       assert(Destination);
@@ -34,8 +31,8 @@ const findId = () =>
       Destination,
       Metric = "aggregate-latency",
       Statistic = "p50",
-    }) => `${Source}::${Destination}::${Metric}::${Statistic}`,
-  ]);
+    }) => `${Source}::${Destination}::${Metric}::${Statistic}`
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
 export const EC2NetworkPerformanceMetricSubscription = () => ({
@@ -58,17 +55,17 @@ export const EC2NetworkPerformanceMetricSubscription = () => ({
     method: "describeAwsNetworkPerformanceMetricSubscriptions",
     pickId,
     decorate: ({ live }) =>
-      pipe([
+      pipe(
         get("Subscriptions"),
         find(
-          and([
+          and(
             eq(get("Source"), live.Source),
             eq(get("Destination"), live.Destination),
             eq(get("Metric"), live.Metric),
-            eq(get("Statistic"), live.Statistic),
-          ])
-        ),
-      ]),
+            eq(get("Statistic"), live.Statistic)
+          )
+        )
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeAwsNetworkPerformanceMetricSubscriptions-property
   getList: {
@@ -79,7 +76,7 @@ export const EC2NetworkPerformanceMetricSubscription = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#createNetworkPerformanceMetricSubscription-property
   create: {
     method: "enableAwsNetworkPerformanceMetricSubscription",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#updateNetworkPerformanceMetricSubscription-property
   //   update:
@@ -105,5 +102,5 @@ export const EC2NetworkPerformanceMetricSubscription = () => ({
     properties: { ...otherProps },
     dependencies: {},
     config,
-  }) => pipe([() => otherProps, defaultsDeep({})])(),
+  }) => pipe(() => otherProps, defaultsDeep({}))(),
 });

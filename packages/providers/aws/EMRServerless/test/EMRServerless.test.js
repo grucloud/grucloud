@@ -1,12 +1,11 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("EMRServerless", async function () {
   it("Application", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "EMRServerless::Application",
         livesNotFound: ({ config }) => [
@@ -15,6 +14,6 @@ describe("EMRServerless", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

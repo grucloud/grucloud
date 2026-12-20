@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { map, pipe, tap, get, omit } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, get, map, omit, pipe, tap } from "riocuru";
 
 import { compareAws } from "../AwsCommon.js";
 import { createAwsService } from "../AwsService.js";
@@ -20,7 +17,7 @@ const tagsKey = "Tags";
 
 const compare = compareAws({ tagsKey });
 
-export default pipe([
+export default pipe(
   () => [
     KendraDataSource({ compare }),
     KendraExperience({ compare }),
@@ -30,13 +27,13 @@ export default pipe([
     KendraThesaurus({ compare }),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         tagsKey,
         compare: compare({}),
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

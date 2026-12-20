@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
 import { AwsClient } from "../AwsClient.js";
 import { createRoute53Domains } from "./Route53DomainCommon.js";
@@ -27,10 +24,10 @@ export const AwsDomain = ({ spec, config }) => {
   const getList = client.getList({
     method: "listDomains",
     getParam: "Domains",
-    decorate: () => pipe([getById({})]),
+    decorate: () => pipe(getById({})),
   });
 
-  const getByName = pipe([({ name }) => ({ DomainName: name }), getById({})]);
+  const getByName = pipe(({ name }) => ({ DomainName: name }), getById({}));
 
   const configDefault = async ({ name, properties }) =>
     defaultsDeep({

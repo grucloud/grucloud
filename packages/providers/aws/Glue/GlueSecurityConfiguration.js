@@ -1,25 +1,22 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when } = rubicoX;
+import { defaultsDeep, get, pick, pipe, tap, when } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Name }) => {
     assert(Name);
   }),
-  pick(["Name"]),
-]);
+  pick(["Name"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html
 export const GlueSecurityConfiguration = () => ({
@@ -29,26 +26,26 @@ export const GlueSecurityConfiguration = () => ({
   propertiesDefault: {},
   omitProperties: ["CreatedTimeStamp"],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["EntityNotFoundException"],
   dependencies: {
     kmsKeyCloudWatch: {
@@ -84,12 +81,12 @@ export const GlueSecurityConfiguration = () => ({
   getList: {
     method: "getSecurityConfigurations",
     getParam: "SecurityConfigurations",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#createSecurityConfiguration-property
   create: {
     method: "createSecurityConfiguration",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#updateSecurityConfiguration-property
   // TODO no update
@@ -106,7 +103,7 @@ export const GlueSecurityConfiguration = () => ({
     dependencies: { kmsKeyCloudWatch, kmsKeyJobBookmark, kmsKeyS3 },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       when(
         () => kmsKeyCloudWatch,
@@ -137,6 +134,6 @@ export const GlueSecurityConfiguration = () => ({
             },
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

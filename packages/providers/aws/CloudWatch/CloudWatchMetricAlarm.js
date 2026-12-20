@@ -1,10 +1,24 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, or, get, omit, filter, eq, assign, switchCase, map } =
-  rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, pluck, callProp, find, unless, isEmpty, values, when } =
-  rubicoX;
+import {
+  assign,
+  callProp,
+  defaultsDeep,
+  eq,
+  filter,
+  find,
+  get,
+  isEmpty,
+  map,
+  omit,
+  or,
+  pipe,
+  pluck,
+  switchCase,
+  tap,
+  unless,
+  values,
+  when,
+} from "riocuru";
 
 import { buildTags, replaceAccountAndRegion } from "../AwsCommon.js";
 import {
@@ -14,16 +28,16 @@ import {
 } from "./CloudWatchCommon.js";
 import { replaceWithName, omitIfEmpty } from "@grucloud/core/Common.js";
 
-const buildArn = () => pipe([get("AlarmArn")]);
+const buildArn = () => pipe(get("AlarmArn"));
 
 const replaceDimension =
   ({ providerConfig, lives }) =>
   ({ Name, Value, ...other }) =>
-    pipe([
+    pipe(
       () => AlarmDependenciesDimensions,
       values,
       find(eq(get("dimensionId"), Name)),
-      switchCase([
+      switchCase(
         isEmpty,
         () => ({ Value }),
         ({ type, group }) => ({
@@ -33,30 +47,30 @@ const replaceDimension =
             lives,
             path: "id",
           })(Value),
-        }),
-      ]),
-      defaultsDeep({ Name, ...other }),
-    ])();
+        })
+      ),
+      defaultsDeep({ Name, ...other })
+    )();
 
 const findDependencyDimension =
   ({ type, group, dimensionId }) =>
   ({ lives, config }) =>
-    pipe([
+    pipe(
       get("Dimensions"),
       filter(eq(get("Name"), dimensionId)),
       pluck("Value"),
       unless(isEmpty, (id) =>
-        pipe([
+        pipe(
           lives.getByType({
             type,
             group,
             providerName: config.providerName,
           }),
-          find(pipe([get("id"), callProp("endsWith", id)])),
-          get("id"),
-        ])()
-      ),
-    ]);
+          find(pipe(get("id"), callProp("endsWith", id))),
+          get("id")
+        )()
+      )
+    );
 
 const AlarmDependenciesDimensions = {
   ec2Instance: {
@@ -92,27 +106,27 @@ const AlarmDependenciesDimensions = {
 };
 
 const managedByOther = () =>
-  pipe([
-    or([
-      pipe([
+  pipe(
+    or(
+      pipe(
         get("AlarmDescription", ""),
-        callProp("startsWith", "DO NOT EDIT OR DELETE"),
-      ]),
-      pipe([get("AlarmName", ""), callProp("startsWith", "awseb-")]),
-    ]),
-  ]);
+        callProp("startsWith", "DO NOT EDIT OR DELETE")
+      ),
+      pipe(get("AlarmName", ""), callProp("startsWith", "awseb-"))
+    )
+  );
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     assign({
-      AlarmActions: pipe([
+      AlarmActions: pipe(
         get("AlarmActions", []),
-        callProp("sort", (a, b) => a.localeCompare(b)),
-      ]),
+        callProp("sort", (a, b) => a.localeCompare(b))
+      ),
     }),
     assignTags({ buildArn: buildArn(config), endpoint }),
-    omitIfEmpty(["Dimensions"]),
-  ]);
+    omitIfEmpty(["Dimensions"])
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatch.html
 export const CloudWatchMetricAlarm = ({ spec, config }) => ({
@@ -120,8 +134,8 @@ export const CloudWatchMetricAlarm = ({ spec, config }) => ({
   package: "cloudwatch",
   client: "CloudWatch",
   inferName: () => get("AlarmName"),
-  findName: () => pipe([get("AlarmName")]),
-  findId: () => pipe([get("AlarmArn")]),
+  findName: () => pipe(get("AlarmName")),
+  findId: () => pipe(get("AlarmArn")),
   managedByOther,
   ignoreErrorCodes: ["ResourceNotFoundException"],
   omitProperties: [
@@ -144,31 +158,31 @@ export const CloudWatchMetricAlarm = ({ spec, config }) => ({
     AlarmActions: [],
   },
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        AlarmActions: pipe([
+        AlarmActions: pipe(
           get("AlarmActions"),
-          map(replaceAccountAndRegion({ providerConfig })),
-        ]),
-        OKActions: pipe([
+          map(replaceAccountAndRegion({ providerConfig }))
+        ),
+        OKActions: pipe(
           get("OKActions"),
-          map(replaceAccountAndRegion({ providerConfig })),
-        ]),
-        InsufficientDataActions: pipe([
+          map(replaceAccountAndRegion({ providerConfig }))
+        ),
+        InsufficientDataActions: pipe(
           get("InsufficientDataActions"),
-          map(replaceAccountAndRegion({ providerConfig })),
-        ]),
+          map(replaceAccountAndRegion({ providerConfig }))
+        ),
       }),
       when(
         get("Dimensions"),
         assign({
-          Dimensions: pipe([
+          Dimensions: pipe(
             get("Dimensions"),
-            map(pipe([replaceDimension({ providerConfig, lives })])),
-          ]),
+            map(pipe(replaceDimension({ providerConfig, lives })))
+          ),
         })
-      ),
-    ]),
+      )
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatch.html#describeAlarms-property
   getById: {
     method: "describeAlarms",
@@ -189,24 +203,23 @@ export const CloudWatchMetricAlarm = ({ spec, config }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatch.html#putMetricAlarm-property
   create: {
     method: "putMetricAlarm",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatch.html#putMetricAlarm-property
   update: {
     method: "putMetricAlarm",
-    filterParams: ({ payload, live }) =>
-      pipe([() => payload, omit(["Tags"])])(),
+    filterParams: ({ payload, live }) => pipe(() => payload, omit(["Tags"]))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatch.html#deleteAlarms-property
   destroy: {
     method: "deleteAlarms",
-    pickId: pipe([({ AlarmName }) => ({ AlarmNames: [AlarmName] })]),
+    pickId: pipe(({ AlarmName }) => ({ AlarmNames: [AlarmName] })),
     shouldRetryOnExceptionMessages: [
       "as there are composite alarm(s) depending on it",
     ],
   },
   getByName: ({ getList, endpoint, getById }) =>
-    pipe([({ name }) => ({ AlarmName: name }), getById({})]),
+    pipe(({ name }) => ({ AlarmName: name }), getById({})),
   tagger: ({ config }) =>
     Tagger({
       buildArn: buildArn({ config }),
@@ -217,10 +230,10 @@ export const CloudWatchMetricAlarm = ({ spec, config }) => ({
     properties: { Tags, ...otherProps },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

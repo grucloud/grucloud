@@ -1,12 +1,11 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Firehose", async function () {
   it("DeliveryStream", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Firehose::DeliveryStream",
         livesNotFound: ({ config }) => [
@@ -15,6 +14,6 @@ describe("Firehose", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

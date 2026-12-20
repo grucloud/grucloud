@@ -80,8 +80,6 @@ List of 810 resources in 166 services for provider aws:
 [RepositoryAssociation](./CodeGuruReviewer/RepositoryAssociation.md)
 * CodePipeline: 
 [CustomActionType](./CodePipeline/CustomActionType.md), [Pipeline](./CodePipeline/Pipeline.md), [Webhook](./CodePipeline/Webhook.md)
-* CodeStar: 
-[Project](./CodeStar/Project.md)
 * CodeStarConnections: 
 [Connection](./CodeStarConnections/Connection.md)
 * CodeStarNotifications: 
@@ -142,8 +140,6 @@ List of 810 resources in 166 services for provider aws:
 [Application](./EMRServerless/Application.md)
 * EventBridge: 
 [Endpoint](./EventBridge/Endpoint.md)
-* Evidently: 
-[Experiment](./Evidently/Experiment.md), [Feature](./Evidently/Feature.md), [Launch](./Evidently/Launch.md), [Project](./Evidently/Project.md), [Segment](./Evidently/Segment.md)
 * Firehose: 
 [DeliveryStream](./Firehose/DeliveryStream.md)
 * Fis: 

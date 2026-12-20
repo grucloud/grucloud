@@ -1,68 +1,69 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("ApiGatewayV2", async function () {
   it("Api", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "ApiGatewayV2::Api",
         livesNotFound: ({ config }) => [{ ApiId: "12345" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("ApiMapping", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "ApiGatewayV2::ApiMapping",
         livesNotFound: ({ config }) => [
           { ApiMappingId: "12345", DomainName: "12345" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Authorizer", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "ApiGatewayV2::Authorizer",
         livesNotFound: ({ config }) => [
           { ApiId: "12345", AuthorizerId: "12345" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Deployment", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "ApiGatewayV2::Deployment",
         livesNotFound: ({ config }) => [
           { ApiId: "12345", DeploymentId: "12345" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("DomainName", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "ApiGatewayV2::DomainName",
-        livesNotFound: ({ config }) => [{ DomainName: "12345" }],
+        livesNotFound: ({ config }) => [
+          { DomainName: "notfound.grucloud.org" },
+        ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Integration", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "ApiGatewayV2::Integration",
         livesNotFound: ({ config }) => [
           { ApiId: "12345", IntegrationId: "i123445" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("IntegrationResponse", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "ApiGatewayV2::IntegrationResponse",
         livesNotFound: ({ config }) => [
@@ -73,40 +74,40 @@ describe("ApiGatewayV2", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Route", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "ApiGatewayV2::Route",
         livesNotFound: ({ config }) => [{ ApiId: "12345", RouteId: "12345" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("RouteResponse", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "ApiGatewayV2::RouteResponse",
         livesNotFound: ({ config }) => [
           { ApiId: "12345", RouteId: "12345", RouteResponseId: "rs123" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Stage", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "ApiGatewayV2::Stage",
         livesNotFound: ({ config }) => [{ ApiId: "12345", StageName: "12345" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("VpcLink", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "ApiGatewayV2::VpcLink",
         livesNotFound: ({ config }) => [{ VpcLinkId: "12345" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

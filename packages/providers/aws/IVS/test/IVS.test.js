@@ -1,6 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
@@ -8,7 +7,7 @@ const config = () => ({ includeGroups: ["IVS"] });
 
 describe("IVS", async function () {
   it("Channel", () =>
-    pipe([
+    pipe(
       () => ({
         config,
         groupType: "IVS::Channel",
@@ -20,10 +19,10 @@ describe("IVS", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it.skip("PlaybackKeyPair", () =>
-    pipe([
+    pipe(
       () => ({
         config,
         groupType: "IVS::PlaybackKeyPair",
@@ -35,10 +34,10 @@ describe("IVS", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("RecordingConfiguration", () =>
-    pipe([
+    pipe(
       () => ({
         config,
         groupType: "IVS::RecordingConfiguration",
@@ -50,6 +49,6 @@ describe("IVS", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

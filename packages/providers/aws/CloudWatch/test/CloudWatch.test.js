@@ -1,40 +1,39 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("CloudWatch", async function () {
   it("CompositeAlarm", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "CloudWatch::CompositeAlarm",
         livesNotFound: ({ config }) => [{ AlarmName: "a123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Dashboard", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "CloudWatch::Dashboard",
         livesNotFound: ({ config }) => [{ DashboardName: "a123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("MetricAlarm", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "CloudWatch::MetricAlarm",
         livesNotFound: ({ config }) => [{ AlarmName: "api-12345" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("MetricStream", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "CloudWatch::MetricStream",
         livesNotFound: ({ config }) => [{ Name: "api-12345" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

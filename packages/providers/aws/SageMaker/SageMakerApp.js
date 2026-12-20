@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, isIn, when } = rubicoX;
+import { defaultsDeep, get, isIn, pick, pipe, tap, when } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -11,30 +8,30 @@ import { buildTags } from "../AwsCommon.js";
 import { Tagger, assignTags, ignoreErrorCodes } from "./SageMakerCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("AppArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ AppName, AppType, DomainId, SpaceName, UserProfileName }) => {
     assert(AppName);
     assert(AppType);
     assert(DomainId);
     assert(SpaceName || UserProfileName);
   }),
-  pick(["AppName", "AppType", "DomainId", "SpaceName", "UserProfileName"]),
-]);
+  pick(["AppName", "AppType", "DomainId", "SpaceName", "UserProfileName"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html
 export const SageMakerApp = () => ({
@@ -55,56 +52,56 @@ export const SageMakerApp = () => ({
     "UserProfileName",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("AppName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("AppName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("AppArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes,
   dependencies: {
     domain: {
       type: "Domain",
       group: "SageMaker",
-      dependencyId: ({ lives, config }) => pipe([get("DomainId")]),
+      dependencyId: ({ lives, config }) => pipe(get("DomainId")),
     },
     image: {
       type: "Image",
       group: "SageMaker",
       dependencyId: ({ lives, config }) =>
-        pipe([get("ResourceSpec.SageMakerImageArn")]),
+        pipe(get("ResourceSpec.SageMakerImageArn")),
     },
     imageVersion: {
       type: "ImageVersion",
       group: "SageMaker",
       dependencyId: ({ lives, config }) =>
-        pipe([get("ResourceSpec.SageMakerImageVersionArn")]),
+        pipe(get("ResourceSpec.SageMakerImageVersionArn")),
     },
     //TODO
     lifecycleConfig: {
       type: "NotebookInstanceLifecycleConfig",
       group: "SageMaker",
       dependencyId: ({ lives, config }) =>
-        pipe([get("ResourceSpec.LifecycleConfigArn")]),
+        pipe(get("ResourceSpec.LifecycleConfigArn")),
     },
     userProfile: {
       type: "UserProfile",
       group: "SageMaker",
-      dependencyId: ({ lives, config }) => pipe([get("UserProfileName")]),
+      dependencyId: ({ lives, config }) => pipe(get("UserProfileName")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#describeApp-property
@@ -117,21 +114,21 @@ export const SageMakerApp = () => ({
   getList: {
     method: "listApps",
     getParam: "Apps",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#createApp-property
   create: {
     method: "createApp",
-    pickCreated: ({ payload }) => pipe([() => payload]),
-    isInstanceUp: pipe([get("Status"), isIn(["InService"])]),
-    isInstanceError: pipe([get("Status"), isIn(["Failed"])]),
-    getErrorMessage: pipe([get("FailureReason", "Failed")]),
+    pickCreated: ({ payload }) => pipe(() => payload),
+    isInstanceUp: pipe(get("Status"), isIn(["InService"])),
+    isInstanceError: pipe(get("Status"), isIn(["Failed"])),
+    getErrorMessage: pipe(get("FailureReason", "Failed")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#updateApp-property
   update: {
     method: "updateApp",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#deleteApp-property
   destroy: {
@@ -150,7 +147,7 @@ export const SageMakerApp = () => ({
     dependencies: { domain, image, imageVersion, lifecycleConfig, userProfile },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(domain);
       }),
@@ -182,6 +179,6 @@ export const SageMakerApp = () => ({
         defaultsDeep({
           UserProfileName: get("config.UserProfileName")(userProfile),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

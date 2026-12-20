@@ -1,8 +1,15 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, map, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, callProp, last } = rubicoX;
+import {
+  assign,
+  callProp,
+  defaultsDeep,
+  get,
+  last,
+  map,
+  pick,
+  pipe,
+  tap,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
@@ -10,43 +17,43 @@ import { buildTags } from "../AwsCommon.js";
 import { Tagger } from "./ServiceQuotasCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("QuotaArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ QuotaCode, ServiceCode }) => {
     assert(QuotaCode);
     assert(ServiceCode);
   }),
-  pick(["QuotaCode", "ServiceCode"]),
-]);
+  pick(["QuotaCode", "ServiceCode"])
+);
 
 const assignTags = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(true);
-    }),
-  ]);
+    })
+  );
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignTags({ endpoint, config }),
-  ]);
+    assignTags({ endpoint, config })
+  );
 
-const filterPayload = pipe([
+const filterPayload = pipe(
   pick(["QuotaCode", "ServiceCode", "Value"]),
   ({ Value, ...other }) => ({ ...other, DesiredValue: Value }),
   tap((params) => {
     assert(true);
-  }),
-]);
+  })
+);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceQuotas.html
 export const ServiceQuotasServiceQuota = ({ compare }) => ({
@@ -65,70 +72,70 @@ export const ServiceQuotasServiceQuota = ({ compare }) => ({
     "RequestedQuotas",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("QuotaName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("QuotaName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("QuotaArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   compare: compare({
     filterLive: () =>
-      pipe([
+      pipe(
         assign({
-          Value: pipe([get("RequestedQuotas"), last, get("DesiredValue")]),
-        }),
-      ]),
+          Value: pipe(get("RequestedQuotas"), last, get("DesiredValue")),
+        })
+      ),
   }),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceQuotas.html#listServiceQuotas-property
   getList:
     ({ endpoint, resources }) =>
     ({ resources }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(resources);
         }),
         () => resources,
         map(
-          pipe([
+          pipe(
             callProp("properties", {}),
             endpoint().getServiceQuota,
             get("Quota"),
             assign({
-              RequestedQuotas: pipe([
+              RequestedQuotas: pipe(
                 endpoint().listRequestedServiceQuotaChangeHistoryByQuota,
-                get("RequestedQuotas"),
-              ]),
-            }),
-          ])
-        ),
-      ])(),
+                get("RequestedQuotas")
+              ),
+            })
+          )
+        )
+      )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceQuotas.html#createServiceQuota-property
   create: {
     filterPayload,
     method: "requestServiceQuotaIncrease",
-    pickCreated: ({ payload }) => pipe([get("RequestedQuota")]),
+    pickCreated: ({ payload }) => pipe(get("RequestedQuota")),
     isInstanceUp: () => true,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceQuotas.html#updateServiceQuota-property
   update: {
     method: "requestServiceQuotaIncrease",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, filterPayload])(),
+      pipe(() => payload, filterPayload)(),
     isInstanceUp: () => true,
   },
   getByName: getByNameCore,
@@ -143,11 +150,11 @@ export const ServiceQuotasServiceQuota = ({ compare }) => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         //TODO
         // Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

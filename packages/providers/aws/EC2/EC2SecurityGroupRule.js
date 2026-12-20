@@ -1,36 +1,32 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const {
-  get,
-  pipe,
-  eq,
+import {
   and,
-  tap,
-  switchCase,
-  tryCatch,
-  not,
-  or,
-  map,
-  lte,
-  pick,
-  flatMap,
-  omit,
+  append,
   assign,
-} = rubico;
-import rubicoX from "rubico/x/index.js";
-const {
   callProp,
-  size,
-  includes,
   defaultsDeep,
-  isEmpty,
+  eq,
   find,
   first,
+  flatMap,
+  get,
+  includes,
   isDeepEqual,
-  append,
+  isEmpty,
+  lte,
+  map,
+  not,
+  omit,
+  or,
+  pick,
+  pipe,
   pluck,
+  size,
+  switchCase,
+  tap,
+  tryCatch,
   when,
-} = rubicoX;
+} from "riocuru";
 import util from "node:util";
 import { omitIfEmpty } from "@grucloud/core/Common.js";
 
@@ -45,18 +41,17 @@ import { buildTags } from "../AwsCommon.js";
 
 const omitPort = ({ port }) => when(eq(get(port), -1), omit([port]));
 
-const securityGroupRulePickProperties = pipe([
-  ({ resource }) =>
-    pipe([
-      when(
-        () => hasDependency({ type: "SecurityGroup", group: "EC2" })(resource),
-        omit(["IpPermission.UserIdGroupPairs"])
-      ),
-      omit(["GroupId", "GroupName", "UserIdGroupPairs", "PrefixListIds"]),
-      omitPort({ port: "FromPort" }),
-      omitPort({ port: "ToPort" }),
-    ]),
-]);
+const securityGroupRulePickProperties = pipe(({ resource }) =>
+  pipe(
+    when(
+      () => hasDependency({ type: "SecurityGroup", group: "EC2" })(resource),
+      omit(["IpPermission.UserIdGroupPairs"])
+    ),
+    omit(["GroupId", "GroupName", "UserIdGroupPairs", "PrefixListIds"]),
+    omitPort({ port: "FromPort" }),
+    omitPort({ port: "ToPort" })
+  )
+);
 
 const securityGroupRuleDependencies = {
   securityGroup: {
@@ -72,28 +67,28 @@ const securityGroupRuleDependencies = {
     dependencyIds:
       ({ lives, config }) =>
       (live) =>
-        pipe([() => live, get("UserIdGroupPairs", []), pluck("GroupId")])(),
+        pipe(() => live, get("UserIdGroupPairs", []), pluck("GroupId"))(),
   },
   prefixLists: {
     type: "ManagedPrefixList",
     group: "EC2",
     list: true,
     dependencyIds: ({ lives, config }) =>
-      pipe([get("PrefixListIds"), pluck("PrefixListId")]),
+      pipe(get("PrefixListIds"), pluck("PrefixListId")),
   },
 };
 
 const protocolFromToPortToName = ({ IpProtocol, FromPort, ToPort }) =>
-  switchCase([
+  switchCase(
     () => includes(IpProtocol)(["tcp", "udp"]),
     () => `${IpProtocol}-${FromPort}${ToPort != FromPort ? `-${ToPort}` : ""}`,
     eq(() => IpProtocol, "-1"),
     () => "all",
-    () => IpProtocol,
-  ])();
+    () => IpProtocol
+  )();
 
 const groupNameFromId = ({ GroupId, lives, config }) =>
-  pipe([
+  pipe(
     () => GroupId,
     lives.getById({
       providerName: config.providerName,
@@ -115,13 +110,13 @@ const groupNameFromId = ({ GroupId, lives, config }) =>
         );
         assert(name, `cannot find ${GroupId}`);
       }
-    }),
-  ])();
+    })
+  )();
 
 const ruleDefaultToName =
   ({ kind, lives, config }) =>
   ({ GroupId, ...IpPermission }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(kind);
         assert(lives);
@@ -145,8 +140,8 @@ const ruleDefaultToName =
       // ),
       tap((name) => {
         //logger.debug(`rule name: ${name}`);
-      }),
-    ])();
+      })
+    )();
 
 const addIcmpPorts = when(
   eq(get("IpProtocol"), "icmp"),
@@ -159,7 +154,7 @@ const inferNameSecurityGroupRule =
   ({ kind }) =>
   ({ dependenciesSpec: { securityGroup, securityGroupFrom } }) =>
   ({ ...IpPermission }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(securityGroup);
         assert(IpPermission);
@@ -173,21 +168,21 @@ const inferNameSecurityGroupRule =
       //when(() => securityGroupFrom, append(`-from-${securityGroupFrom}`)),
       tap((params) => {
         assert(true);
-      }),
-    ])();
+      })
+    )();
 
 const findName =
   ({ kind }) =>
   ({ lives, config }) =>
   (live) =>
-    pipe([
+    pipe(
       tap(() => {
         //assert(live.IpPermission, `no IpPermission in ${tos(live)}`);
         assert(lives);
       }),
       //TODO
       () => {
-        for (fn of [/*findNameInTags({ findId })*/ ruleDefaultToName]) {
+        for (const fn of [/*findNameInTags({ findId })*/ ruleDefaultToName]) {
           const name = fn({ lives, kind, config })(live);
           if (!isEmpty(name)) {
             return name;
@@ -196,89 +191,87 @@ const findName =
       },
       tap((name) => {
         assert(true);
-      }),
-    ])();
+      })
+    )();
 
 const isDefault =
   ({ IsEgress }) =>
   ({ lives, config }) =>
   (live) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(live.GroupId);
         assert(lives.getById);
       }),
       () => live,
-      or([
+      or(
         // Elastic Beanstalk
-        pipe([get("GroupName"), callProp("startsWith", "awseb-")]),
+        pipe(get("GroupName"), callProp("startsWith", "awseb-")),
         // Directory Service
-        pipe([
+        pipe(
           get("GroupName"),
-          and([
+          and(
             callProp("startsWith", "d-"),
-            callProp("endsWith", "_controllers"),
-          ]),
-        ]),
-        pipe([get("GroupName"), callProp("startsWith", "cloudhsm-cluster-")]),
-        and([
-          pipe([
+            callProp("endsWith", "_controllers")
+          )
+        ),
+        pipe(get("GroupName"), callProp("startsWith", "cloudhsm-cluster-")),
+        and(
+          pipe(
             get("UserIdGroupPairs"),
-            and([
+            and(
               lte(size, 1),
-              pipe([first, or([isEmpty, eq(get("GroupId"), live.GroupId)])]),
-            ]),
-          ]),
-          or([
+              pipe(first, or(isEmpty, eq(get("GroupId"), live.GroupId)))
+            )
+          ),
+          or(
             () => IsEgress,
-            and([
-              pipe([
+            and(
+              pipe(
                 get("GroupId"),
                 lives.getById({
                   type: "SecurityGroup",
                   group: "EC2",
                   providerName: config.providerName,
                 }),
-                get("managedByOther"),
-              ]),
-            ]),
-          ]),
+                get("managedByOther")
+              )
+            )
+          ),
           // Ingress
-          pipe([
-            pick(["IpProtocol", "FromPort", "ToPort"]),
-            (IpPermission) =>
-              isDeepEqual(IpPermission, {
-                IpProtocol: "-1",
-              }),
-          ]),
-        ]),
-      ]),
+          pipe(pick(["IpProtocol", "FromPort", "ToPort"]), (IpPermission) =>
+            isDeepEqual(IpPermission)({
+              IpProtocol: "-1",
+            })
+          )
+        )
+      ),
       tap((result) => {
         // logger.debug(
         //   `securityGroupRule IsEgress: ${IsEgress}, ${tos(
         //     live
         //   )} isDefault ${result}`
         // );
-      }),
-    ])();
+      })
+    )();
 
 const managedByOther = isDefault;
 
 const SecurityGroupRuleBase = ({ config }) => {
   const securityFromConfig = ({ securityGroupFrom }) =>
-    pipe([
+    pipe(
       when(
         () => securityGroupFrom,
         defaultsDeep({
-          IpPermissions: pipe([
+          IpPermissions: pipe(
             () => securityGroupFrom,
             map((sg) => ({
               UserIdGroupPairs: [{ GroupId: getField(sg, "GroupId") }],
-            })),
-          ])(),
+            }))
+          )(),
         })
-      ),
-    ]);
+      )
+    );
 
   const configDefault = ({
     name,
@@ -287,7 +280,7 @@ const SecurityGroupRuleBase = ({ config }) => {
     dependencies: { securityGroup, securityGroupFrom, prefixLists },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(securityGroup, "missing securityGroup dependency");
       }),
@@ -296,14 +289,14 @@ const SecurityGroupRuleBase = ({ config }) => {
       when(
         () => prefixLists,
         assign({
-          PrefixListIds: pipe([
+          PrefixListIds: pipe(
             () => prefixLists,
-            map((pl) => ({ PrefixListId: getField(pl, "PrefixListId") })),
-          ]),
+            map((pl) => ({ PrefixListId: getField(pl, "PrefixListId") }))
+          ),
         })
       ),
       (IpPermissionWithPrefix) =>
-        pipe([
+        pipe(
           () => ({}),
           securityFromConfig({ securityGroupFrom }),
           defaultsDeep({
@@ -315,14 +308,14 @@ const SecurityGroupRuleBase = ({ config }) => {
                 Tags: buildTags({ config, namespace, UserTags: Tags }),
               },
             ],
-          }),
-        ])(),
-    ])();
+          })
+        )()
+    )();
 
   const findNamespace =
     ({ lives, config }) =>
     (live) =>
-      pipe([
+      pipe(
         () => live,
         get("GroupId"),
         lives.getById({
@@ -330,38 +323,38 @@ const SecurityGroupRuleBase = ({ config }) => {
           group: "EC2",
           providerName: config.providerName,
         }),
-        get("namespace"),
-      ])();
+        get("namespace")
+      )();
 
   const securityGroupToRules = ({ IsEgress }) =>
-    pipe([
+    pipe(
       flatMap(({ GroupId, GroupName, IpPermissions, IpPermissionsEgress }) =>
-        pipe([
-          switchCase([
+        pipe(
+          switchCase(
             () => IsEgress,
             () => IpPermissionsEgress,
-            () => IpPermissions,
-          ]),
+            () => IpPermissions
+          ),
           map(
-            pipe([
+            pipe(
               omitIfEmpty([
                 "UserIdGroupPairs",
                 "PrefixListIds",
                 "IpRanges",
                 "Ipv6Ranges",
               ]),
-              (IpPermission) => ({ GroupId, GroupName, ...IpPermission }),
-            ])
-          ),
-        ])()
-      ),
-    ]);
+              (IpPermission) => ({ GroupId, GroupName, ...IpPermission })
+            )
+          )
+        )()
+      )
+    );
 
   //TODO add common describeSecurityGroupRules
   const getList =
     ({ IsEgress = false }) =>
     ({ resources = [], lives, config } = {}) =>
-      pipe([
+      pipe(
         lives.getByType({
           type: "SecurityGroup",
           group: "EC2",
@@ -371,14 +364,14 @@ const SecurityGroupRuleBase = ({ config }) => {
         securityGroupToRules({ IsEgress }),
         tap((rules) => {
           assert(rules);
-        }),
-      ])();
+        })
+      )();
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeSecurityGroupRules-property
   const getByName =
     ({ endpoint, kind, IsEgress = false }) =>
     ({ name, lives, resolvedDependencies, config, ...otherProp }) =>
-      pipe([
+      pipe(
         tap(() => {
           logger.info(`getByName sgr ${kind} ${name}`);
           assert(endpoint);
@@ -414,19 +407,19 @@ const SecurityGroupRuleBase = ({ config }) => {
           assert(true);
         }),
         tap(
-          pipe([
+          pipe(
             map(ruleDefaultToName({ kind, lives, config })),
             tap((names) => {
               logger.debug(`getByName all names ${name}`);
               logger.debug(names.join("\n"));
-            }),
-          ])
+            })
+          )
         ),
-        find(eq(ruleDefaultToName({ kind, lives, config }), name)),
+        find(eq(ruleDefaultToName({ kind, lives, config }), name)()),
         tap((result) => {
           //logger.debug(`getByName ${name} result: ${tos(result)}`);
-        }),
-      ])();
+        })
+      )();
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#authorizeSecurityGroupIngress-property
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#authorizeSecurityGroupEgress-property
@@ -434,7 +427,7 @@ const SecurityGroupRuleBase = ({ config }) => {
     ({ kind, authorizeSecurityGroup }) =>
     ({ payload, name, namespace, dependencies, resolvedDependencies, lives }) =>
       tryCatch(
-        pipe([
+        pipe(
           tap(() => {
             logger.info(
               `create sg rule ${JSON.stringify({ kind, name, namespace })}`
@@ -458,15 +451,15 @@ const SecurityGroupRuleBase = ({ config }) => {
           ),
           tap((result) => {
             logger.info(`created sg rule ${kind}, ${name} ${tos({ result })}`);
-          }),
-        ]),
+          })
+        ),
         throwIfNotAwsError("InvalidPermission.Duplicate")
       )();
 
   const destroy =
     ({ kind, revokeSecurityGroup }) =>
     ({ name, live, lives, resource }) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(live);
           assert(live);
@@ -486,27 +479,27 @@ const SecurityGroupRuleBase = ({ config }) => {
           );
         }),
         tryCatch(revokeSecurityGroup(), (error, params) =>
-          pipe([
+          pipe(
             () => error,
-            switchCase([
+            switchCase(
               isAwsError("InvalidGroup.NotFound"),
               () => undefined,
               () => {
                 logger.error(`destroy sg rule error ${tos({ error, params })}`);
                 throw Error(error.message);
-              },
-            ]),
-          ])()
+              }
+            )
+          )()
         ),
         tap(() => {
           logger.debug(`destroyed sg rule ${JSON.stringify({ kind, name })}`);
-        }),
-      ])();
+        })
+      )();
 
   const update =
     ({ kind, authorizeSecurityGroup, revokeSecurityGroup }) =>
     ({ payload, name, namespace, diff, live, lives }) =>
-      pipe([
+      pipe(
         tap(() => {
           logger.info(
             `update sg rule ${JSON.stringify({ kind, name, namespace })}`
@@ -514,8 +507,8 @@ const SecurityGroupRuleBase = ({ config }) => {
         }),
         () => ({ name, payload, namespace, live, lives }),
         tap(destroy({ kind, revokeSecurityGroup })),
-        tap(create({ kind, authorizeSecurityGroup })),
-      ])();
+        tap(create({ kind, authorizeSecurityGroup }))
+      )();
 
   return {
     findNamespace,
@@ -549,10 +542,10 @@ export const EC2SecurityGroupRuleIngress = ({ spec, config }) => {
     package: "ec2",
     client: "EC2",
     findId: () =>
-      pipe([
+      pipe(
         ({ GroupId, ...IpPermission }) =>
-          `ingress::${GroupId}::${JSON.stringify(IpPermission)}`,
-      ]),
+          `ingress::${GroupId}::${JSON.stringify(IpPermission)}`
+      ),
     findName: findName({ kind: "ingress" }),
     findNamespace,
     omitProperties: [],
@@ -606,13 +599,13 @@ export const EC2SecurityGroupRuleEgress = ({ spec, config }) => {
     client: "EC2",
     findNamespace,
     findId: () =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(true);
         }),
         ({ GroupId, ...IpPermission }) =>
-          `egress::${GroupId}::${JSON.stringify(IpPermission)}`,
-      ]),
+          `egress::${GroupId}::${JSON.stringify(IpPermission)}`
+      ),
     omitProperties: [],
     findName: findName({ kind: "egress" }),
     compare: compareSecurityGroupRule,
@@ -649,14 +642,12 @@ const compareSecurityGroupRule = compareAws({
   getLiveTags: () => [],
 })({
   filterAll: () =>
-    pipe([omit(["UserIdGroupPairs", "SecurityGroupRuleId", "GroupName"])]),
+    pipe(omit(["UserIdGroupPairs", "SecurityGroupRuleId", "GroupName"])),
   filterTarget: () =>
-    pipe([
-      ({ GroupId, PrefixListIds, IpPermissions }) => ({
-        GroupId,
-        PrefixListIds,
-        ...IpPermissions[0],
-      }),
-    ]),
-  filterLive: () => pipe([omit(["UserIdGroupPairs", "Tags"])]),
+    pipe(({ GroupId, PrefixListIds, IpPermissions }) => ({
+      GroupId,
+      PrefixListIds,
+      ...IpPermissions[0],
+    })),
+  filterLive: () => pipe(omit(["UserIdGroupPairs", "Tags"])),
 });

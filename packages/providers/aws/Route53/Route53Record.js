@@ -1,40 +1,36 @@
 import assert from "node:assert";
 
-import rubico from "rubico";
-const {
+import {
+  and,
+  append,
+  assign,
+  callProp,
+  defaultsDeep,
+  eq,
+  filter,
+  find,
+  first,
+  flatMap,
+  get,
+  includes,
+  isDeepEqual,
+  isEmpty,
+  isIn,
   map,
+  not,
+  omit,
+  or,
+  pick,
   pipe,
+  pluck,
+  some,
+  switchCase,
   tap,
   tryCatch,
-  get,
-  switchCase,
-  pick,
-  filter,
-  assign,
-  not,
-  eq,
-  omit,
-  and,
-  flatMap,
-  any,
-  or,
-} = rubico;
-import rubicoX from "rubico/x/index.js";
-const {
-  find,
-  defaultsDeep,
-  isEmpty,
-  isDeepEqual,
-  callProp,
-  includes,
   unless,
-  when,
-  append,
   values,
-  first,
-  pluck,
-  isIn,
-} = rubicoX;
+  when,
+} from "riocuru";
 import { compareAws } from "../AwsCommon.js";
 
 import Logger from "@grucloud/core/logger.js";
@@ -47,31 +43,31 @@ import { createRoute53, buildRecordName } from "./Route53Common.js";
 
 const omitFieldRecord = omit(["HostedZoneId", "namespace"]);
 
-const liveToResourceSet = pipe([omitFieldRecord, filterEmptyResourceRecords]);
+const liveToResourceSet = pipe(omitFieldRecord, filterEmptyResourceRecords);
 
 const managedByOther = () =>
-  pipe([
-    or([
-      pipe([get("Type"), isIn(["SOA", "NS"])]),
-      pipe([get("Name"), callProp("endsWith", ".aoss.amazonaws.com.")]),
-    ]),
-  ]);
+  pipe(
+    or(
+      pipe(get("Type"), isIn(["SOA", "NS"])),
+      pipe(get("Name"), callProp("endsWith", ".aoss.amazonaws.com."))
+    )
+  );
 
-const findId = () => pipe([buildRecordName]);
+const findId = () => pipe(buildRecordName);
 
 const getHostedZone = ({
   resource: { name, dependencies },
   lives,
   resolvedDependencies,
 }) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(dependencies);
       assert(lives);
     }),
     () => dependencies(),
     get("hostedZone"),
-    switchCase([
+    switchCase(
       isEmpty,
       () => {
         throw {
@@ -79,14 +75,14 @@ const getHostedZone = ({
           message: `resource record '${name}' is missing the hostedZone dependency'`,
         };
       },
-      pipe([
+      pipe(
         (hostedZone) => hostedZone.getLive({ lives, resolvedDependencies }),
         tap((live) => {
           //logger.debug(`getHostedZone live ${tos(live)}`);
-        }),
-      ]),
-    ]),
-  ])();
+        })
+      )
+    )
+  )();
 
 const removeLastCharacter = callProp("slice", 0, -1);
 export { removeLastCharacter };
@@ -100,7 +96,7 @@ const Route53RecordDependencies = {
     dependencyId:
       ({ lives, config }) =>
       (live) =>
-        pipe([
+        pipe(
           tap((params) => {
             assert(live.Name);
           }),
@@ -110,13 +106,13 @@ const Route53RecordDependencies = {
             providerName: config.providerName,
           }),
           find(
-            and([
+            and(
               eq(get("live.CertificateValidationRecords[0].Name"), live.Name),
-              () => eq(get("Type"), "CNAME")(live),
-            ])
+              () => eq(get("Type"), "CNAME")(live)
+            )
           ),
-          pick(["id", "name"]),
-        ])(),
+          pick(["id", "name"])
+        )(),
   },
   appRunnerCustomDomain2: {
     type: "CustomDomain",
@@ -127,20 +123,20 @@ const Route53RecordDependencies = {
     dependencyId:
       ({ lives, config }) =>
       (live) =>
-        pipe([
+        pipe(
           lives.getByType({
             type: "CustomDomain",
             group: "AppRunner",
             providerName: config.providerName,
           }),
           find(
-            and([
+            and(
               eq(get("live.CertificateValidationRecords[1].Name"), live.Name),
-              () => eq(get("Type"), "CNAME")(live),
-            ])
+              () => eq(get("Type"), "CNAME")(live)
+            )
           ),
-          pick(["id", "name"]),
-        ])(),
+          pick(["id", "name"])
+        )(),
   },
   appRunnerService: {
     type: "Service",
@@ -148,26 +144,23 @@ const Route53RecordDependencies = {
     parent: true,
     parentForName: true,
     dependencyId: ({ lives, config }) =>
-      pipe([
-        switchCase([
+      pipe(
+        switchCase(
           eq(get("Type"), "CNAME"),
-          pipe([
-            get("ResourceRecords", []),
-            pluck("Value"),
-            (Values) =>
-              pipe([
-                lives.getByType({
-                  type: "Service",
-                  group: "AppRunner",
-                  providerName: config.providerName,
-                }),
-                find(pipe([get("live.ServiceUrl"), isIn(Values)])),
-                pick(["id", "name"]),
-              ])(),
-          ]),
-          () => undefined,
-        ]),
-      ]),
+          pipe(get("ResourceRecords", []), pluck("Value"), (Values) =>
+            pipe(
+              lives.getByType({
+                type: "Service",
+                group: "AppRunner",
+                providerName: config.providerName,
+              }),
+              find(pipe(get("live.ServiceUrl"), isIn(Values))),
+              pick(["id", "name"])
+            )()
+          ),
+          () => undefined
+        )
+      ),
   },
   elasticIpAddress: {
     type: "ElasticIpAddress",
@@ -175,22 +168,22 @@ const Route53RecordDependencies = {
     parent: true,
     parentForName: true,
     dependencyId: ({ lives, config }) =>
-      pipe([
+      pipe(
         get("ResourceRecords"),
         map(({ Value }) =>
-          pipe([
+          pipe(
             lives.getByType({
               type: "ElasticIpAddress",
               group: "EC2",
               providerName: config.providerName,
             }),
             find(eq(get("live.PublicIp"), Value)),
-            pick(["id", "name"]),
-          ])()
+            pick(["id", "name"])
+          )()
         ),
         filter(not(isEmpty)),
-        first,
-      ]),
+        first
+      ),
   },
   loadBalancer: {
     type: "LoadBalancer",
@@ -198,20 +191,17 @@ const Route53RecordDependencies = {
     parent: true,
     parentForName: true,
     dependencyId: ({ lives, config }) =>
-      pipe([
-        get("AliasTarget.DNSName", ""),
-        removeLastCharacter,
-        (DNSName) =>
-          pipe([
-            lives.getByType({
-              type: "LoadBalancer",
-              group: "ElasticLoadBalancingV2",
-              providerName: config.providerName,
-            }),
-            find(pipe([get("live.DNSName"), isIn(DNSName)])),
-            pick(["id", "name"]),
-          ])(),
-      ]),
+      pipe(get("AliasTarget.DNSName", ""), removeLastCharacter, (DNSName) =>
+        pipe(
+          lives.getByType({
+            type: "LoadBalancer",
+            group: "ElasticLoadBalancingV2",
+            providerName: config.providerName,
+          }),
+          find(pipe(get("live.DNSName"), isIn(DNSName))),
+          pick(["id", "name"])
+        )()
+      ),
   },
   certificate: {
     type: "Certificate",
@@ -221,23 +211,23 @@ const Route53RecordDependencies = {
     dependencyId:
       ({ lives, config }) =>
       (live) =>
-        pipe([
+        pipe(
           lives.getByType({
             type: "Certificate",
             group: "ACM",
             providerName: config.providerName,
           }),
           find(
-            and([
+            and(
               eq(
                 get("live.DomainValidationOptions[0].ResourceRecord.Name"),
                 get("Name")(live)
               ),
-              () => eq(get("Type"), "CNAME")(live),
-            ])
+              () => eq(get("Type"), "CNAME")(live)
+            )
           ),
-          pick(["id", "name"]),
-        ])(),
+          pick(["id", "name"])
+        )(),
   },
   distribution: {
     type: "Distribution",
@@ -245,20 +235,17 @@ const Route53RecordDependencies = {
     parent: true,
     parentForName: true,
     dependencyId: ({ lives, config }) =>
-      pipe([
-        get("AliasTarget.DNSName", ""),
-        removeLastCharacter,
-        (DNSName) =>
-          pipe([
-            lives.getByType({
-              type: "Distribution",
-              group: "CloudFront",
-              providerName: config.providerName,
-            }),
-            find(eq(get("live.DomainName"), DNSName)),
-            pick(["id", "name"]),
-          ])(),
-      ]),
+      pipe(get("AliasTarget.DNSName", ""), removeLastCharacter, (DNSName) =>
+        pipe(
+          lives.getByType({
+            type: "Distribution",
+            group: "CloudFront",
+            providerName: config.providerName,
+          }),
+          find(eq(get("live.DomainName"), DNSName)),
+          pick(["id", "name"])
+        )()
+      ),
   },
   userPoolDomain: {
     type: "UserPoolDomain",
@@ -266,26 +253,23 @@ const Route53RecordDependencies = {
     parent: true,
     parentForName: true,
     dependencyId: ({ lives, config }) =>
-      pipe([
-        get("AliasTarget.DNSName", ""),
-        removeLastCharacter,
-        (DNSName) =>
-          pipe([
-            lives.getByType({
-              type: "UserPoolDomain",
-              group: "CognitoIdentityServiceProvider",
-              providerName: config.providerName,
-            }),
-            find(({ live }) =>
-              pipe([
-                () => DNSName,
-                //TODO
-                includes(live.CloudFrontDistribution),
-              ])()
-            ),
-            pick(["id", "name"]),
-          ])(),
-      ]),
+      pipe(get("AliasTarget.DNSName", ""), removeLastCharacter, (DNSName) =>
+        pipe(
+          lives.getByType({
+            type: "UserPoolDomain",
+            group: "CognitoIdentityServiceProvider",
+            providerName: config.providerName,
+          }),
+          find(({ live }) =>
+            pipe(
+              () => DNSName,
+              //TODO
+              includes(live.CloudFrontDistribution)
+            )()
+          ),
+          pick(["id", "name"])
+        )()
+      ),
   },
   apiGatewayV2DomainName: {
     type: "DomainName",
@@ -293,25 +277,22 @@ const Route53RecordDependencies = {
     parent: true,
     parentForName: true,
     dependencyId: ({ lives, config }) =>
-      pipe([
-        get("AliasTarget.DNSName", ""),
-        removeLastCharacter,
-        (DNSName) =>
-          pipe([
-            lives.getByType({
-              type: "DomainName",
-              group: "ApiGatewayV2",
-              providerName: config.providerName,
-            }),
-            find(
-              eq(
-                get("live.DomainNameConfigurations[0].ApiGatewayDomainName"),
-                DNSName
-              )
-            ),
-            pick(["id", "name"]),
-          ])(),
-      ]),
+      pipe(get("AliasTarget.DNSName", ""), removeLastCharacter, (DNSName) =>
+        pipe(
+          lives.getByType({
+            type: "DomainName",
+            group: "ApiGatewayV2",
+            providerName: config.providerName,
+          }),
+          find(
+            eq(
+              get("live.DomainNameConfigurations[0].ApiGatewayDomainName"),
+              DNSName
+            )
+          ),
+          pick(["id", "name"])
+        )()
+      ),
   },
   transferServer: {
     type: "Server",
@@ -321,24 +302,22 @@ const Route53RecordDependencies = {
     dependencyId:
       ({ lives, config }) =>
       ({ ResourceRecords }) =>
-        pipe([
+        pipe(
           lives.getByType({
             type: "Server",
             group: "Transfer",
             providerName: config.providerName,
           }),
           find(
-            pipe([
-              get("live"),
-              ({ ServerId }) =>
-                pipe([
-                  () => ResourceRecords,
-                  any(pipe([get("Value"), callProp("startsWith", ServerId)])),
-                ]),
-            ])
+            pipe(get("live"), ({ ServerId }) =>
+              pipe(
+                () => ResourceRecords,
+                some(pipe(get("Value"), callProp("startsWith", ServerId)))
+              )
+            )
           ),
-          pick(["id", "name"]),
-        ])(),
+          pick(["id", "name"])
+        )(),
   },
   verifiedAccessEndpoint: {
     type: "VerifiedAccessEndpoint",
@@ -346,26 +325,23 @@ const Route53RecordDependencies = {
     parent: true,
     parentForName: true,
     dependencyId: ({ lives, config }) =>
-      pipe([
-        switchCase([
+      pipe(
+        switchCase(
           eq(get("Type"), "CNAME"),
-          pipe([
-            get("ResourceRecords", []),
-            pluck("Value"),
-            (Values) =>
-              pipe([
-                lives.getByType({
-                  type: "VerifiedAccessEndpoint",
-                  group: "EC2",
-                  providerName: config.providerName,
-                }),
-                find(pipe([get("live.EndpointDomain"), isIn(Values)])),
-                pick(["id", "name"]),
-              ])(),
-          ]),
-          () => undefined,
-        ]),
-      ]),
+          pipe(get("ResourceRecords", []), pluck("Value"), (Values) =>
+            pipe(
+              lives.getByType({
+                type: "VerifiedAccessEndpoint",
+                group: "EC2",
+                providerName: config.providerName,
+              }),
+              find(pipe(get("live.EndpointDomain"), isIn(Values))),
+              pick(["id", "name"])
+            )()
+          ),
+          () => undefined
+        )
+      ),
   },
   vpcEndpoint: {
     type: "VpcEndpoint",
@@ -373,27 +349,22 @@ const Route53RecordDependencies = {
     parent: true,
     parentForName: true,
     dependencyId: ({ lives, config }) =>
-      pipe([
-        get("AliasTarget.DNSName", ""),
-        removeLastCharacter,
-        (DNSName) =>
-          pipe([
-            lives.getByType({
-              type: "VpcEndpoint",
-              group: "EC2",
-              providerName: config.providerName,
-            }),
-            find(({ live: endpointLive }) =>
-              pipe([
-                () => DNSName,
-                includes(
-                  pipe([() => endpointLive, get("DnsEntries[0].DnsName")])()
-                ),
-              ])()
-            ),
-            pick(["id", "name"]),
-          ])(),
-      ]),
+      pipe(get("AliasTarget.DNSName", ""), removeLastCharacter, (DNSName) =>
+        pipe(
+          lives.getByType({
+            type: "VpcEndpoint",
+            group: "EC2",
+            providerName: config.providerName,
+          }),
+          find(({ live: endpointLive }) =>
+            pipe(
+              () => DNSName,
+              includes(pipe(() => endpointLive, get("DnsEntries[0].DnsName"))())
+            )()
+          ),
+          pick(["id", "name"])
+        )()
+      ),
   },
 };
 
@@ -407,7 +378,7 @@ export const Route53Record = ({ spec, config }) => {
   const findNameInDependencies =
     ({ lives, config }) =>
     (live) =>
-      pipe([
+      pipe(
         () => Route53RecordDependencies,
         values,
         tap((params) => {
@@ -415,74 +386,72 @@ export const Route53Record = ({ spec, config }) => {
         }),
         //TODO
         map(({ type, typeDisplay, group, dependencyId }) =>
-          pipe([
+          pipe(
             () => live,
             dependencyId({ lives, config }),
-            (id) => ({ type, group, id, typeDisplay }),
-          ])()
+            (id) => ({ type, group, id, typeDisplay })
+          )()
         ),
         tap((params) => {
           assert(true);
         }),
-        find(pipe([get("id"), not(isEmpty)])),
+        find(pipe(get("id"), not(isEmpty))),
         unless(
           isEmpty,
-          pipe([
+          pipe(
             tap(({ id }) => {
               assert(id);
             }),
-            switchCase([
-              pipe([
+            switchCase(
+              pipe(
                 get("type"),
-                isIn(["VpcEndpoint", "VerifiedAccessEndpoint"]),
-              ]),
+                isIn(["VpcEndpoint", "VerifiedAccessEndpoint"])
+              ),
               ({ group, type }) =>
                 `record::${group}::${type}::${live.Type}::${live.Name}`,
-              pipe([
+              pipe(
                 ({ group, type, typeDisplay = "", id }) =>
                   `record::${group}::${type}${typeDisplay}::${live.Type}::${id.name}`,
                 when(
                   () => live.SetIdentifier,
                   append(`::${live.SetIdentifier}`)
-                ),
-              ]),
-            ]),
-          ])
-        ),
-      ])();
+                )
+              )
+            )
+          )
+        )
+      )();
 
   const findName =
     ({ lives, config }) =>
     (live) =>
-      pipe([
-        () => {
-          for (fn of [findNameInDependencies, findId]) {
-            const name = fn({ lives, config })(live);
-            if (!isEmpty(name)) {
-              return name;
-            }
+      pipe(() => {
+        for (const fn of [findNameInDependencies, findId]) {
+          const name = fn({ lives, config })(live);
+          if (!isEmpty(name)) {
+            return name;
           }
-        },
-      ])();
+        }
+      })();
 
   const findNamespace = () => get("namespace", "");
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#listHostedZones-property
   const getList = ({ lives }) =>
-    pipe([
+    pipe(
       tap(() => {
         logger.info(`getList record`);
         assert(lives);
       }),
       lives.getByType({ providerName, type: "HostedZone", group: "Route53" }),
       flatMap((hostedZone) =>
-        pipe([
+        pipe(
           () => hostedZone,
           get("live.RecordSet"),
-          map(assign({ HostedZoneId: () => hostedZone.id })),
-        ])()
-      ),
-    ])();
+          map(assign({ HostedZoneId: () => hostedZone.id }))
+        )()
+      )
+    )();
 
   const getByName = ({
     name,
@@ -491,7 +460,7 @@ export const Route53Record = ({ spec, config }) => {
     lives,
     resolvedDependencies = {},
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         logger.info(`getByName ${name}`);
         assert(dependencies, "dependencies");
@@ -510,7 +479,7 @@ export const Route53Record = ({ spec, config }) => {
       }),
       buildRecordName,
       (targetRecordName) =>
-        pipe([
+        pipe(
           tap(() => {
             logger.debug(`getByName recordName ${targetRecordName}`);
           }),
@@ -529,21 +498,19 @@ export const Route53Record = ({ spec, config }) => {
             //   `getByName RecordSet ${JSON.stringify(RecordSet, null, 4)}`
             // );
           }),
-          find(
-            pipe([buildRecordName, callProp("startsWith", targetRecordName)])
-          ),
-        ])(),
+          find(pipe(buildRecordName, callProp("startsWith", targetRecordName)))
+        )(),
       tap((result) => {
         // logger.debug(`getByName result: ${tos(result)}`);
-      }),
-    ])();
+      })
+    )();
 
   const create = ({
     name,
     payload = {},
     resolvedDependencies: { hostedZone },
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(name);
         assert(payload);
@@ -570,12 +537,12 @@ export const Route53Record = ({ spec, config }) => {
       route53().changeResourceRecordSets,
       tap((result) => {
         logger.info(`record created: ${name}`);
-      }),
-    ])();
+      })
+    )();
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#deleteHostedZone-property
   const destroy = ({ name, live, lives }) =>
-    pipe([
+    pipe(
       tap(() => {
         logger.info(`destroy Route53Record ${name}, ${tos({ live })}`);
         assert(name, "destroy name");
@@ -584,10 +551,10 @@ export const Route53Record = ({ spec, config }) => {
         assert(live);
       }),
       () => live,
-      switchCase([
+      switchCase(
         not(isEmpty),
         tryCatch(
-          pipe([
+          pipe(
             (live) => ({
               HostedZoneId: live.HostedZoneId,
               ChangeBatch: {
@@ -599,33 +566,33 @@ export const Route53Record = ({ spec, config }) => {
                 ],
               },
             }),
-            route53().changeResourceRecordSets,
-          ]),
+            route53().changeResourceRecordSets
+          ),
           (error) =>
-            pipe([
+            pipe(
               tap(() => {
                 logger.error(
                   `error destroy Route53Record ${error}, live: ${tos(live)}`
                 );
               }),
               () => error,
-              switchCase([
-                pipe([get("message"), includes("but it was not found")]),
+              switchCase(
+                pipe(get("message"), includes("but it was not found")),
                 () => undefined,
                 () => {
                   throw error;
-                },
-              ]),
-            ])()
+                }
+              )
+            )()
         ),
         () => {
           logger.error(`no live record for ${name}`);
-        },
-      ]),
+        }
+      ),
       tap((result) => {
         logger.debug(`destroyed Route53Record, ${JSON.stringify({ name })}`);
-      }),
-    ])();
+      })
+    )();
 
   const update = ({
     name,
@@ -634,7 +601,7 @@ export const Route53Record = ({ spec, config }) => {
     diff,
     resolvedDependencies: { hostedZone },
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         logger.debug(
           `update ${name}, payload: ${tos(payload)}, live: ${tos(
@@ -645,12 +612,12 @@ export const Route53Record = ({ spec, config }) => {
         assert(hostedZone.live.Id, "hostedZone.live.Id");
       }),
       () => ({ createSet: payload, deleteSet: liveToResourceSet(live) }),
-      switchCase([
-        ({ createSet, deleteSet }) => isDeepEqual(createSet, deleteSet),
+      switchCase(
+        ({ createSet, deleteSet }) => isDeepEqual(createSet)(deleteSet),
         () => {
           logger.info(`update route53 ${name}, same create and delete`);
         },
-        pipe([
+        pipe(
           ({ createSet, deleteSet }) => ({
             HostedZoneId: hostedZone.live.Id,
             ChangeBatch: {
@@ -666,91 +633,85 @@ export const Route53Record = ({ spec, config }) => {
               ],
             },
           }),
-          route53().changeResourceRecordSets,
-        ]),
-      ]),
-    ])();
+          route53().changeResourceRecordSets
+        )
+      )
+    )();
 
   const appRunnerCustomDomainRecord = ({ appRunnerCustomDomain }) =>
-    pipe([
+    pipe(
       () => appRunnerCustomDomain,
       unless(
         isEmpty,
-        pipe([
-          () => ({
-            Name: getField(
-              appRunnerCustomDomain,
-              "CertificateValidationRecords[0].Name"
-            ),
-            ResourceRecords: [
-              {
-                Value: getField(
-                  appRunnerCustomDomain,
-                  "CertificateValidationRecords[0].Value"
-                ),
-              },
-            ],
-            TTL: 300,
-            Type: "CNAME",
-          }),
-        ])
-      ),
-    ])();
+        pipe(() => ({
+          Name: getField(
+            appRunnerCustomDomain,
+            "CertificateValidationRecords[0].Name"
+          ),
+          ResourceRecords: [
+            {
+              Value: getField(
+                appRunnerCustomDomain,
+                "CertificateValidationRecords[0].Value"
+              ),
+            },
+          ],
+          TTL: 300,
+          Type: "CNAME",
+        }))
+      )
+    )();
 
   const appRunnerCustomDomain2Record = ({ appRunnerCustomDomain2 }) =>
-    pipe([
+    pipe(
       () => appRunnerCustomDomain2,
       unless(
         isEmpty,
-        pipe([
-          () => ({
-            Name: getField(
-              appRunnerCustomDomain2,
-              "CertificateValidationRecords[1].Name"
-            ),
-            ResourceRecords: [
-              {
-                Value: getField(
-                  appRunnerCustomDomain2,
-                  "CertificateValidationRecords[1].Value"
-                ),
-              },
-            ],
-            TTL: 300,
-            Type: "CNAME",
-          }),
-        ])
-      ),
-    ])();
+        pipe(() => ({
+          Name: getField(
+            appRunnerCustomDomain2,
+            "CertificateValidationRecords[1].Name"
+          ),
+          ResourceRecords: [
+            {
+              Value: getField(
+                appRunnerCustomDomain2,
+                "CertificateValidationRecords[1].Value"
+              ),
+            },
+          ],
+          TTL: 300,
+          Type: "CNAME",
+        }))
+      )
+    )();
 
   const certificateRecord = ({ certificate }) =>
-    pipe([
+    pipe(
       () => certificate,
       unless(
         isEmpty,
-        pipe([
-          () => ({
-            Name: getField(
-              certificate,
-              "DomainValidationOptions[0].ResourceRecord.Name"
-            ),
-            ResourceRecords: [
-              {
-                Value: getField(
-                  certificate,
-                  "DomainValidationOptions[0].ResourceRecord.Value"
-                ),
-              },
-            ],
-            TTL: 300,
-            Type: "CNAME",
-          }),
-        ])
-      ),
-    ])();
+        pipe(() => ({
+          Name: getField(
+            certificate,
+            "DomainValidationOptions[0].ResourceRecord.Name"
+          ),
+          ResourceRecords: [
+            {
+              Value: getField(
+                certificate,
+                "DomainValidationOptions[0].ResourceRecord.Value"
+              ),
+            },
+          ],
+          TTL: 300,
+          Type: "CNAME",
+        }))
+      )
+    )();
 
   const loadBalancerRecord = ({ loadBalancer, hostedZone }) =>
-    pipe([
+    pipe(
       () => loadBalancer,
       unless(isEmpty, () => ({
         Name: hostedZone.config.Name,
@@ -760,11 +721,11 @@ export const Route53Record = ({ spec, config }) => {
           DNSName: `dualstack.${getField(loadBalancer, "DNSName")}.`,
           EvaluateTargetHealth: true,
         },
-      })),
-    ])();
+      }))
+    )();
 
   const apiGatewayV2Record = ({ apiGatewayV2DomainName, hostedZone }) =>
-    pipe([
+    pipe(
       () => apiGatewayV2DomainName,
       unless(isEmpty, () => ({
         Name: hostedZone.config.Name,
@@ -780,11 +741,11 @@ export const Route53Record = ({ spec, config }) => {
           )}.`,
           EvaluateTargetHealth: false,
         },
-      })),
-    ])();
+      }))
+    )();
 
   const distributionRecord = ({ distribution, hostedZone }) =>
-    pipe([
+    pipe(
       () => distribution,
       unless(isEmpty, () => ({
         Name: hostedZone.config.Name,
@@ -794,20 +755,20 @@ export const Route53Record = ({ spec, config }) => {
           DNSName: `${getField(distribution, "DomainName")}.`,
           EvaluateTargetHealth: false,
         },
-      })),
-    ])();
+      }))
+    )();
 
   const transferServerRecord = ({ transferServer, hostedZone, config }) =>
-    pipe([
+    pipe(
       () => transferServer,
       unless(isEmpty, () => ({
-        Name: pipe([
+        Name: pipe(
           () => transferServer,
           get("live.Tags", []),
           find(eq(get("Key"), "transfer:customHostname")),
           get("Value"),
-          unless(isEmpty, append(".")),
-        ])(),
+          unless(isEmpty, append("."))
+        )(),
         Type: "CNAME",
         TTL: 300,
         ResourceRecords: [
@@ -817,10 +778,10 @@ export const Route53Record = ({ spec, config }) => {
             }.amazonaws.com`,
           },
         ],
-      })),
-    ])();
+      }))
+    )();
   const userPoolDomainRecord = ({ userPoolDomain, hostedZone }) =>
-    pipe([
+    pipe(
       () => userPoolDomain,
       unless(isEmpty, () => ({
         Name: `${getField(userPoolDomain, "Domain")}.`,
@@ -830,11 +791,11 @@ export const Route53Record = ({ spec, config }) => {
           DNSName: `${getField(userPoolDomain, "CloudFrontDistribution")}.`,
           EvaluateTargetHealth: false,
         },
-      })),
-    ])();
+      }))
+    )();
 
   const vpcEndpointRecord = ({ vpcEndpoint, hostedZone }) =>
-    pipe([
+    pipe(
       () => vpcEndpoint,
       unless(isEmpty, () => ({
         Type: "A",
@@ -843,8 +804,8 @@ export const Route53Record = ({ spec, config }) => {
           HostedZoneId: getField(vpcEndpoint, "DnsEntries[0].HostedZoneId"),
           EvaluateTargetHealth: false,
         },
-      })),
-    ])();
+      }))
+    )();
 
   const configDefault = ({
     name,
@@ -863,7 +824,7 @@ export const Route53Record = ({ spec, config }) => {
       vpcEndpoint,
     },
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         //assert(hostedZone, "missing hostedZone dependencies");
       }),
@@ -883,22 +844,22 @@ export const Route53Record = ({ spec, config }) => {
       ),
       defaultsDeep(userPoolDomainRecord({ userPoolDomain, hostedZone })),
       defaultsDeep(vpcEndpointRecord({ vpcEndpoint })),
-      defaultsDeep({ Name: name }),
-    ])();
+      defaultsDeep({ Name: name })
+    )();
 
   const cannotBeDeleted = () =>
-    pipe([
+    pipe(
       get("Type"),
       tap((Type) => {
         assert(Type);
       }),
-      (Type) => pipe([() => ["SOA", "NS"], includes(Type)])(),
-    ]);
+      (Type) => pipe(() => ["SOA", "NS"], includes(Type))()
+    );
 
   const isOurMinion =
     ({ lives, config }) =>
     (live) =>
-      pipe([
+      pipe(
         () => live,
         tap((HostedZoneId) => {
           assert(HostedZoneId);
@@ -915,8 +876,8 @@ export const Route53Record = ({ spec, config }) => {
         get("managedByUs"),
         tap((params) => {
           assert(true);
-        }),
-      ])();
+        })
+      )();
 
   return {
     spec,
@@ -934,18 +895,18 @@ export const Route53Record = ({ spec, config }) => {
     isOurMinion,
   };
 };
-export const compareRoute53Record = pipe([
+export const compareRoute53Record = pipe(
   compareAws({ getTargetTags: () => [], getLiveTags: () => [] })({
-    filterTarget: () => pipe([defaultsDeep({})]),
+    filterTarget: () => pipe(defaultsDeep({})),
     //TODO remove
     filterAll: () =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(true);
-        }),
-      ]),
+        })
+      ),
   }),
   tap((diff) => {
     //logger.debug(`compareRoute53Record ${tos(diff)}`);
-  }),
-]);
+  })
+);

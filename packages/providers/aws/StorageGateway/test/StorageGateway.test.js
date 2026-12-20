@@ -1,12 +1,11 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("StorageGateway", async function () {
   it("Cache", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "StorageGateway::Cache",
         livesNotFound: ({ config }) => [
@@ -18,10 +17,10 @@ describe("StorageGateway", async function () {
         ],
         skipDelete: true,
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Gateway", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "StorageGateway::Gateway",
         livesNotFound: ({ config }) => [
@@ -32,10 +31,10 @@ describe("StorageGateway", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("TapePool", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "StorageGateway::TapePool",
         livesNotFound: ({ config }) => [
@@ -46,10 +45,10 @@ describe("StorageGateway", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Volume", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "StorageGateway::Volume",
         livesNotFound: ({ config }) => [
@@ -60,6 +59,6 @@ describe("StorageGateway", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

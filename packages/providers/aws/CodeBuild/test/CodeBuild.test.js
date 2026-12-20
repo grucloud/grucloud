@@ -1,12 +1,11 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("CodeBuild", async function () {
   it("Project", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "CodeBuild::Project",
         livesNotFound: ({ config }) => [
@@ -15,10 +14,10 @@ describe("CodeBuild", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("ReportGroup", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "CodeBuild::ReportGroup",
         livesNotFound: ({ config }) => [
@@ -29,10 +28,10 @@ describe("CodeBuild", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it.skip("ResourcePolicy", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "CodeBuild::ResourcePolicy",
         livesNotFound: ({ config }) => [
@@ -41,10 +40,10 @@ describe("CodeBuild", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it.skip("SourceCredential", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "CodeBuild::SourceCredential",
         livesNotFound: ({ config }) => [
@@ -53,10 +52,10 @@ describe("CodeBuild", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it.skip("Webhook", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "CodeBuild::Webhook",
         livesNotFound: ({ config }) => [
@@ -65,6 +64,6 @@ describe("CodeBuild", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

@@ -1,8 +1,18 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, eq, filter, assign, tryCatch } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, identity, pluck, when } = rubicoX;
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  filter,
+  get,
+  identity,
+  map,
+  pipe,
+  pluck,
+  tap,
+  tryCatch,
+  when,
+} from "riocuru";
 import { replaceWithName } from "@grucloud/core/Common.js";
 import { updateResourceObject } from "@grucloud/core/updateResourceObject.js";
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -11,49 +21,51 @@ import { buildTags } from "../AwsCommon.js";
 import { Tagger } from "./CloudTrailCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("ChannelArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ChannelArn }) => {
     assert(ChannelArn);
   }),
-  ({ ChannelArn }) => ({ Channel: ChannelArn }),
-  ,
-]);
+  ({ ChannelArn }) => ({ Channel: ChannelArn })
+);
 
 const assignResourcePolicy = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     tryCatch(
-      pipe([
+      pipe(
         tap(({ ChannelArn }) => {
           assert(ChannelArn);
         }),
-        ({ ChannelArn }) => ({ ResourceArn: ChannelArn }),
-        endpoint().getResourcePolicy,
-        get("ResourcePolicy"),
-        JSON.parse,
-        (ResourcePolicy) => ({ ...live, ResourcePolicy }),
-      ]),
+        assign({
+          ResourcePolicy: pipe(
+            ({ ChannelArn }) => ({ ResourceArn: ChannelArn }),
+            endpoint().getResourcePolicy,
+            get("ResourcePolicy"),
+            JSON.parse
+          ),
+        })
+      ),
       (error, live) => live
-    ),
-  ]);
+    )
+  );
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     //
-    assignResourcePolicy({ endpoint }),
-  ]);
+    assignResourcePolicy({ endpoint })
+  );
 
 const putResourcePolicy = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     tap(({ ResourcePolicy }) => {
       assert(ResourcePolicy);
       assert(live.ChannelArn);
@@ -62,19 +74,19 @@ const putResourcePolicy = ({ endpoint, live }) =>
       ResourceArn: live.ChannelArn,
       ResourcePolicy: JSON.stringify(ResourcePolicy),
     }),
-    endpoint().putResourcePolicy,
-  ]);
+    endpoint().putResourcePolicy
+  );
 
 const deleteResourcePolicy = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     tap(({}) => {
       assert(live.ChannelArn);
     }),
     ({}) => ({
       ResourceArn: live.ChannelArn,
     }),
-    endpoint().deleteResourcePolicy,
-  ]);
+    endpoint().deleteResourcePolicy
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudTrail.html
 export const CloudTrailChannel = ({}) => ({
@@ -82,26 +94,26 @@ export const CloudTrailChannel = ({}) => ({
   package: "cloudtrail",
   client: "CloudTrail",
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("ChannelArn"),
       tap((ChannelArn) => {
         assert(ChannelArn);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ChannelNotFoundException"],
   omitProperties: ["ChannelArn", "IngestionStatus", "Policy"],
   dependencies: {
@@ -110,37 +122,37 @@ export const CloudTrailChannel = ({}) => ({
       group: "CloudTrail",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("Destinations"),
           filter(eq(get("Type"), "EVENT_DATA_STORE")),
-          pluck("Location"),
-        ]),
+          pluck("Location")
+        ),
     },
   },
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        Destinations: pipe([
+        Destinations: pipe(
           get("Destinations"),
           map(
             when(
               eq(get("Type"), "EVENT_DATA_STORE"),
               assign({
-                Location: pipe([
+                Location: pipe(
                   get("Location"),
                   replaceWithName({
                     groupType: "CloudTrail::EventDataStore",
                     path: "id",
                     providerConfig,
                     lives,
-                  }),
-                ]),
+                  })
+                ),
               })
             )
-          ),
-        ]),
-      }),
-    ]),
+          )
+        ),
+      })
+    ),
   getById: {
     method: "getChannel",
     pickId,
@@ -149,25 +161,25 @@ export const CloudTrailChannel = ({}) => ({
   getList: {
     method: "listChannels",
     getParam: "Channels",
-    decorate: ({ endpoint, getById }) => pipe([getById]),
+    decorate: ({ endpoint, getById }) => pipe(getById),
   },
   create: {
     method: "createChannel",
-    pickCreated: ({}) => pipe([identity]),
+    pickCreated: ({}) => pipe(identity),
     postCreate:
       ({ endpoint, payload, created }) =>
       (live) =>
-        pipe([
+        pipe(
           () => payload,
           tap.if(
             get("ResourcePolicy"),
-            pipe([putResourcePolicy({ endpoint, live })])
-          ),
-        ])(),
+            pipe(putResourcePolicy({ endpoint, live }))
+          )
+        )(),
   },
   update: {
     preUpdate: ({ endpoint, payload, live, diff }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(endpoint);
           assert(payload);
@@ -180,11 +192,11 @@ export const CloudTrailChannel = ({}) => ({
           onDeleted: deleteResourcePolicy,
           onAdded: putResourcePolicy,
           onUpdated: putResourcePolicy,
-        }),
-      ]),
+        })
+      ),
     method: "updateChannel",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   destroy: {
     method: "deleteChannel",
@@ -202,10 +214,10 @@ export const CloudTrailChannel = ({}) => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

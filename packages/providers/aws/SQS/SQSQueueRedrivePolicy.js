@@ -1,9 +1,6 @@
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, tryCatch } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, get, pipe, tap, tryCatch } from "riocuru";
 
 import {
   createSNSAttribute,
@@ -21,26 +18,26 @@ export const SQSQueueRedrivePolicy = () => ({
   client: "SQS",
   ignoreErrorCodes,
   inferName: ({ dependenciesSpec: { sqsQueue } }) =>
-    pipe([
+    pipe(
       () => sqsQueue,
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("QueueName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("QueueUrl"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   propertiesDefault: {},
   dependencies: {
     sqsQueue: {
@@ -48,23 +45,23 @@ export const SQSQueueRedrivePolicy = () => ({
       group: "SQS",
       parent: true,
       dependencyId: () =>
-        pipe([
+        pipe(
           get("Attributes.QueueArn"),
           tap((id) => {
             assert(id);
-          }),
-        ]),
+          })
+        ),
     },
     sqsDeadLetterQueue: {
       type: "Queue",
       group: "SQS",
       dependencyId: () =>
-        pipe([
+        pipe(
           get("Attributes.RedrivePolicy.deadLetterTargetArn"),
           tap((id) => {
             assert(id);
-          }),
-        ]),
+          })
+        ),
     },
   },
   omitProperties: [
@@ -90,7 +87,7 @@ export const SQSQueueRedrivePolicy = () => ({
     dependencies: { sqsQueue, sqsDeadLetterQueue },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(sqsQueue);
       }),
@@ -105,6 +102,6 @@ export const SQSQueueRedrivePolicy = () => ({
             ),
           },
         },
-      }),
-    ])(),
+      })
+    )(),
 });

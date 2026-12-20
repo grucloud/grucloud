@@ -1,8 +1,21 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, eq, pick, assign, map, omit, not, tryCatch } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when, first, pluck, size } = rubicoX;
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  first,
+  get,
+  map,
+  not,
+  omit,
+  pick,
+  pipe,
+  pluck,
+  size,
+  tap,
+  tryCatch,
+  when,
+} from "riocuru";
 import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
@@ -18,18 +31,18 @@ import {
 
 const omitIfFalse = (prop) => when(eq(get(prop), false), omit([prop]));
 
-const pickId = pipe([
+const pickId = pipe(
   pick(["ReplicationGroupId"]),
   tap(({ ReplicationGroupId }) => {
     assert(ReplicationGroupId);
-  }),
-]);
-const buildArn = () => pipe([get("ARN")]);
+  })
+);
+const buildArn = () => pipe(get("ARN"));
 
 const decorate =
   ({ endpoint }) =>
   (live) =>
-    pipe([
+    pipe(
       () => live,
       get("MemberClusters"),
       first,
@@ -38,28 +51,28 @@ const decorate =
       get("CacheClusters"),
       first,
       (cluster) =>
-        pipe([
+        pipe(
           () => live,
           assign({
-            CacheParameterGroupName: pipe([
+            CacheParameterGroupName: pipe(
               () => cluster,
-              get("CacheParameterGroup.CacheParameterGroupName"),
-            ]),
-            CacheSubnetGroupName: pipe([
+              get("CacheParameterGroup.CacheParameterGroupName")
+            ),
+            CacheSubnetGroupName: pipe(
               () => cluster,
-              get("CacheSubnetGroupName"),
-            ]),
-            SecurityGroupIds: pipe([
+              get("CacheSubnetGroupName")
+            ),
+            SecurityGroupIds: pipe(
               () => cluster,
               get("SecurityGroups"),
-              pluck("SecurityGroupId"),
-            ]),
+              pluck("SecurityGroupId")
+            ),
           }),
           assign({
-            NotificationTopicArn: pipe([
+            NotificationTopicArn: pipe(
               () => cluster,
-              get("NotificationConfiguration.TopicArn"),
-            ]),
+              get("NotificationConfiguration.TopicArn")
+            ),
           }),
           ({ Description, GlobalReplicationGroupInfo, ...other }) => ({
             ReplicationGroupDescription: Description.trim(),
@@ -76,17 +89,17 @@ const decorate =
           assignTags({ endpoint, buildArn: buildArn() }),
           omitIfFalse("AtRestEncryptionEnabled"),
           omitIfFalse("AuthTokenEnabled"),
-          omitIfFalse("TransitEncryptionEnabled"),
-        ])(),
-    ])();
+          omitIfFalse("TransitEncryptionEnabled")
+        )()
+    )();
 
 export const ElastiCacheReplicationGroup = () => ({
   type: "ReplicationGroup",
   package: "elasticache",
   client: "ElastiCache",
   ignoreErrorCodes: ["ReplicationGroupNotFoundFault"],
-  findName: () => pipe([get("ReplicationGroupId")]),
-  findId: () => pipe([get("ReplicationGroupId")]),
+  findName: () => pipe(get("ReplicationGroupId")),
+  findId: () => pipe(get("ReplicationGroupId")),
   propertiesDefault: {
     DataTiering: "disabled",
     IpDiscovery: "ipv4",
@@ -124,35 +137,35 @@ export const ElastiCacheReplicationGroup = () => ({
       type: "GlobalReplicationGroup",
       group: "ElastiCache",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           when(
             eq(get("GlobalReplicationGroupMemberRole"), "SECONDARY"),
             get("GlobalReplicationGroupId")
-          ),
-        ]),
+          )
+        ),
     },
     kmsKey: {
       type: "Key",
       group: "KMS",
-      dependencyId: ({ lives, config }) => pipe([get("KmsKeyId")]),
+      dependencyId: ({ lives, config }) => pipe(get("KmsKeyId")),
     },
     parameterGroup: {
       type: "CacheParameterGroup",
       group: "ElastiCache",
       excludeDefaultDependencies: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           when(
             not(eq(get("GlobalReplicationGroupMemberRole"), "SECONDARY")),
             get("CacheParameterGroupName")
-          ),
-        ]),
+          )
+        ),
     },
     securityGroups: {
       type: "SecurityGroup",
       group: "EC2",
       list: true,
-      dependencyIds: ({ lives, config }) => pipe([get("SecurityGroupIds")]),
+      dependencyIds: ({ lives, config }) => pipe(get("SecurityGroupIds")),
     },
     snsTopic: {
       type: "Topic",
@@ -172,10 +185,10 @@ export const ElastiCacheReplicationGroup = () => ({
     },
   },
   compare: compare({
-    filterTarget: () => pipe([omit(["NumCacheClusters"])]),
+    filterTarget: () => pipe(omit(["NumCacheClusters"])),
   }),
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       when(
         eq(get("SnapshotRetentionLimit"), 0),
         omit(["SnapshotRetentionLimit"])
@@ -188,8 +201,8 @@ export const ElastiCacheReplicationGroup = () => ({
           "AutoMinorVersionUpgrade",
         ])
       ),
-      assign({ NumCacheClusters: pipe([get("MemberClusters"), size]) }),
-    ]),
+      assign({ NumCacheClusters: pipe(get("MemberClusters"), size) })
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElastiCache.html#describeReplicationGroups-property
   getById: {
     method: "describeReplicationGroups",
@@ -206,14 +219,14 @@ export const ElastiCacheReplicationGroup = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElastiCache.html#createReplicationGroup-property
   create: {
     method: "createReplicationGroup",
-    pickCreated: ({ payload }) => pipe([get("ReplicationGroup")]),
-    isInstanceUp: pipe([eq(get("Status"), "available")]),
+    pickCreated: ({ payload }) => pipe(get("ReplicationGroup")),
+    isInstanceUp: pipe(eq(get("Status"), "available")),
     postCreate: ({ endpoint, payload: { Tags } }) =>
-      pipe([
+      pipe(
         buildArn(),
         (ResourceName) => ({ ResourceName, Tags }),
-        endpoint().addTagsToResource,
-      ]),
+        endpoint().addTagsToResource
+      ),
     configIsUp: { retryCount: 40 * 12, retryDelay: 5e3 },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElastiCache.html#modifyReplicationGroup-property
@@ -221,7 +234,7 @@ export const ElastiCacheReplicationGroup = () => ({
     method: "modifyReplicationGroup",
     // TODO
     filterParams: ({ payload }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(true);
         }),
@@ -231,17 +244,17 @@ export const ElastiCacheReplicationGroup = () => ({
         defaultsDeep({ ApplyImmediately: true }),
         tap((params) => {
           assert(true);
-        }),
-      ])(),
+        })
+      )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElastiCache.html#deleteReplicationGroup-property
   destroy: {
     preDestroy: ({ endpoint, config }) =>
       tap(
-        pipe([
+        pipe(
           when(
             eq(get("GlobalReplicationGroupMemberRole"), "SECONDARY"),
-            pipe([
+            pipe(
               pick(["ReplicationGroupId", "GlobalReplicationGroupId"]),
               defaultsDeep({
                 ReplicationGroupRegion: config.region,
@@ -251,10 +264,10 @@ export const ElastiCacheReplicationGroup = () => ({
                 (error) => {
                   assert(true);
                 }
-              ),
-            ])
-          ),
-        ])
+              )
+            )
+          )
+        )
       ),
     method: "deleteReplicationGroup",
     pickId,
@@ -276,7 +289,7 @@ export const ElastiCacheReplicationGroup = () => ({
     dependencies: { globalReplicationGroup, kmsKey, securityGroups, snsTopic },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       tap((params) => {
         assert(true);
@@ -292,33 +305,33 @@ export const ElastiCacheReplicationGroup = () => ({
       when(
         () => globalReplicationGroup,
         assign({
-          GlobalReplicationGroupId: pipe([
-            () => getField(globalReplicationGroup, "GlobalReplicationGroupId"),
-          ]),
+          GlobalReplicationGroupId: pipe(() =>
+            getField(globalReplicationGroup, "GlobalReplicationGroupId")
+          ),
         })
       ),
       when(
         () => kmsKey,
         assign({
-          KmsKeyId: pipe([() => getField(kmsKey, "Arn")]),
+          KmsKeyId: pipe(() => getField(kmsKey, "Arn")),
         })
       ),
       when(
         () => snsTopic,
         assign({
-          NotificationTopicArn: pipe([
-            () => getField(snsTopic, "Attributes.TopicArn"),
-          ]),
+          NotificationTopicArn: pipe(() =>
+            getField(snsTopic, "Attributes.TopicArn")
+          ),
         })
       ),
       when(
         () => securityGroups,
         assign({
-          SecurityGroupIds: pipe([
+          SecurityGroupIds: pipe(
             () => securityGroups,
-            map((sg) => getField(sg, "GroupId")),
-          ]),
+            map((sg) => getField(sg, "GroupId"))
+          ),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

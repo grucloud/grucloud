@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, identity } = rubicoX;
+import { defaultsDeep, get, identity, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
@@ -10,26 +7,26 @@ import { buildTags } from "../AwsCommon.js";
 import { Tagger } from "./TransferCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ WorkflowId }) => {
     assert(WorkflowId);
   }),
-  pick(["WorkflowId"]),
-]);
+  pick(["WorkflowId"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Transfer.html
 export const TransferWorkflow = () => ({
@@ -39,26 +36,26 @@ export const TransferWorkflow = () => ({
   propertiesDefault: {},
   omitProperties: ["WorkflowId", "Arn"],
   inferName: () =>
-    pipe([
+    pipe(
       get("Description"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Description"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("WorkflowId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   // compare: compare({
   //   filterTarget: () => pipe([omit(["compare"])]),
   // }),
@@ -78,12 +75,12 @@ export const TransferWorkflow = () => ({
   getList: {
     method: "listWorkflows",
     getParam: "Workflows",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Transfer.html#createWorkflow-property
   create: {
     method: "createWorkflow",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Transfer.html#deleteWorkflow-property
   destroy: {
@@ -103,10 +100,10 @@ export const TransferWorkflow = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, WorkflowTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

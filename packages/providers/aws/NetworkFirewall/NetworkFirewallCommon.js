@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { tap, pipe, eq, get, omit } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { when } = rubicoX;
+import { eq, get, omit, pipe, tap, when } from "riocuru";
 
 import { createTagger } from "../AwsTagger.js";
 
@@ -18,22 +15,19 @@ export const Tagger = createTagger({
 export const tagResource =
   ({ endpoint }) =>
   ({ id }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(true);
       }),
       (Tags) => ({ ResourceArn: id, Tags }),
-      endpoint().tagResource,
-    ]);
+      endpoint().tagResource
+    );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkFirewall.html#untagResource-property
 export const untagResource =
   ({ endpoint }) =>
   ({ id }) =>
-    pipe([
-      (TagKeys) => ({ ResourceArn: id, TagKeys }),
-      endpoint().untagResource,
-    ]);
+    pipe((TagKeys) => ({ ResourceArn: id, TagKeys }), endpoint().untagResource);
 
 // put it in decorate
 export const omitEncryptionConfiguration = when(

@@ -114,7 +114,6 @@ const IncludeList = [
   // "ElasticBeanstalk"
   "ElasticLoadBalancingV2",
   "Elemental",
-  "Evidently",
   //"FSx", $$$
   "Firehose",
   "Glacier",

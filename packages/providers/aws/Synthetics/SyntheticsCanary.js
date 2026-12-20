@@ -1,8 +1,23 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, assign, map, tryCatch, set, omit } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when, prepend, callProp, first, isIn, find } = rubicoX;
+import {
+  assign,
+  callProp,
+  defaultsDeep,
+  eq,
+  find,
+  first,
+  get,
+  isIn,
+  map,
+  omit,
+  pick,
+  pipe,
+  prepend,
+  set,
+  tap,
+  tryCatch,
+  when,
+} from "riocuru";
 import path from "node:path";
 
 import AdmZip from "adm-zip";
@@ -16,48 +31,48 @@ import { Tagger } from "./SyntheticsCommon.js";
 import { replaceAccountAndRegion } from "../AwsCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 const assignArn = ({ config }) =>
-  pipe([
+  pipe(
     assign({
-      Arn: pipe([
+      Arn: pipe(
         tap(({ Name }) => {
           assert({ Name });
         }),
         ({ Name }) =>
           `arn:${config.partition}:synthetics:${
             config.region
-          }:${config.accountId()}:canary:${Name}`,
-      ]),
-    }),
-  ]);
+          }:${config.accountId()}:canary:${Name}`
+      ),
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Name }) => {
     assert(Name);
   }),
-  pick(["Name"]),
-]);
+  pick(["Name"])
+);
 
 const decorate = ({ endpoint, lives, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(config);
     }),
     assignArn({ config }),
     assign({
-      ArtifactS3Location: pipe([get("ArtifactS3Location"), prepend("s3://")]),
+      ArtifactS3Location: pipe(get("ArtifactS3Location"), prepend("s3://")),
     }),
     when(
       get("EngineArn"),
       set("Code.Data", ({ EngineArn }) =>
-        pipe([
+        pipe(
           tap(() => {
             assert(EngineArn);
           }),
@@ -66,22 +81,22 @@ const decorate = ({ endpoint, lives, config }) =>
             group: "Lambda",
             providerName: config.providerName,
           }),
-          find(pipe([get("live.Configuration.FunctionArn"), isIn(EngineArn)])),
+          find(pipe(get("live.Configuration.FunctionArn"), isIn(EngineArn))),
           get("live.Code.Data"),
           tap((Data) => {
             // assert(Data);
-          }),
-        ])()
+          })
+        )()
       )
-    ),
-  ]);
+    )
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Synthetics.html
 export const SyntheticsCanary = () => ({
   type: "Canary",
   package: "synthetics",
   client: "Synthetics",
-  displayResource: () => pipe([omit(["Code.ZipFile", "Code.Data"])]),
+  displayResource: () => pipe(omit(["Code.ZipFile", "Code.Data"])),
   propertiesDefault: {},
   omitProperties: [
     "Arn",
@@ -95,38 +110,38 @@ export const SyntheticsCanary = () => ({
     "Code.Data",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     iamRole: {
       type: "Role",
       group: "IAM",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("ExecutionRoleArn"),
           tap((ExecutionRoleArn) => {
             assert(ExecutionRoleArn);
-          }),
-        ]),
+          })
+        ),
     },
     kmsKey: {
       type: "Key",
@@ -173,39 +188,39 @@ export const SyntheticsCanary = () => ({
       type: "Bucket",
       group: "S3",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("ArtifactS3Location"),
           callProp("replace", "s3://", ""),
           callProp("split", "/"),
           first,
           tap((ArtifactS3Location) => {
             assert(ArtifactS3Location);
-          }),
-        ]),
+          })
+        ),
     },
   },
   filterLive: ({ lives, providerConfig, programOptions }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(programOptions);
       }),
       assign({
-        ArtifactS3Location: pipe([
+        ArtifactS3Location: pipe(
           get("ArtifactS3Location"),
-          replaceAccountAndRegion({ lives, providerConfig }),
-        ]),
+          replaceAccountAndRegion({ lives, providerConfig })
+        ),
       }),
       tap(({ Code, Name }) =>
-        pipe([
+        pipe(
           () => new AdmZip(Buffer.from(Code.Data, "base64")),
           (zip) =>
             zip.extractAllTo(
               path.resolve(programOptions.workingDirectory, Name),
               true
-            ),
-        ])()
-      ),
-    ]),
+            )
+        )()
+      )
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Synthetics.html#getCanary-property
   getById: {
     method: "getCanary",
@@ -217,12 +232,12 @@ export const SyntheticsCanary = () => ({
   getList: {
     method: "describeCanaries",
     getParam: "Canaries",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Synthetics.html#createCanary-property
   create: {
     method: "createCanary",
-    pickCreated: ({ payload }) => pipe([get("Canary")]),
+    pickCreated: ({ payload }) => pipe(get("Canary")),
     isInstanceUp: eq(get("Status.State"), "READY"),
     isInstanceError: eq(get("Status.State"), "ERROR"),
     getErrorMessage: get("Status.StateReason", "failed"),
@@ -231,12 +246,17 @@ export const SyntheticsCanary = () => ({
   update: {
     method: "updateCanary",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Synthetics.html#deleteCanary-property
   destroy: {
     preDestroy: ({ endpoint }) =>
-      tap(pipe([pickId, tryCatch(endpoint().stopCanary, () => undefined)])),
+      tap(
+        pipe(
+          pickId,
+          tryCatch(endpoint().stopCanary, () => undefined)
+        )
+      ),
     method: "deleteCanary",
     pickId,
     shouldRetryOnExceptionMessages: [
@@ -256,7 +276,7 @@ export const SyntheticsCanary = () => ({
     config,
     programOptions,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(true);
       }),
@@ -265,7 +285,7 @@ export const SyntheticsCanary = () => ({
       }),
       createZipBuffer,
       (ZipFile) =>
-        pipe([
+        pipe(
           () => otherProps,
           defaultsDeep({
             Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
@@ -291,10 +311,10 @@ export const SyntheticsCanary = () => ({
             () => securityGroups,
             defaultsDeep({
               VpcConfig: {
-                SecurityGroupIds: pipe([
+                SecurityGroupIds: pipe(
                   () => securityGroups,
-                  map((sg) => getField(sg, "GroupId")),
-                ])(),
+                  map((sg) => getField(sg, "GroupId"))
+                )(),
               },
             })
           ),
@@ -302,13 +322,13 @@ export const SyntheticsCanary = () => ({
             () => subnets,
             defaultsDeep({
               VpcConfig: {
-                SubnetIds: pipe([
+                SubnetIds: pipe(
                   () => subnets,
-                  map((subnet) => getField(subnet, "SubnetId")),
-                ])(),
+                  map((subnet) => getField(subnet, "SubnetId"))
+                )(),
               },
             })
-          ),
-        ])(),
-    ])(),
+          )
+        )()
+    )(),
 });

@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, isIn } = rubicoX;
+import { assign, defaultsDeep, get, isIn, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -13,56 +10,56 @@ import { Tagger } from "./RedshiftCommon.js";
 // TODO CustomerAwsId managedByOther
 
 const assignArn = ({ config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(config);
     }),
     assign({
-      Arn: pipe([
+      Arn: pipe(
         tap(({ SubscriptionName }) => {
           assert(SubscriptionName);
         }),
         ({ SubscriptionName }) =>
           `arn:${config.partition}:redshift:${
             config.region
-          }:${config.accountId()}:eventsubscription:${SubscriptionName}`,
-      ]),
-    }),
-  ]);
+          }:${config.accountId()}:eventsubscription:${SubscriptionName}`
+      ),
+    })
+  );
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ SubscriptionName }) => {
     assert(SubscriptionName);
   }),
-  pick(["SubscriptionName"]),
-]);
+  pick(["SubscriptionName"])
+);
 
-const toServiceIdentifier = pipe([
+const toServiceIdentifier = pipe(
   tap(({ CustSubscriptionId }) => {
     assert(CustSubscriptionId);
   }),
   ({ CustSubscriptionId, ...other }) => ({
     SubscriptionName: CustSubscriptionId,
     ...other,
-  }),
-]);
+  })
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     toServiceIdentifier,
-    assignArn({ config }),
-  ]);
+    assignArn({ config })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Redshift.html
 export const RedshiftEventSubscription = () => ({
@@ -77,26 +74,26 @@ export const RedshiftEventSubscription = () => ({
     "SubscriptionCreationTime",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("SubscriptionName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("SubscriptionName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("SubscriptionName"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["SubscriptionNotFoundFault"],
   dependencies: {
     cluster: {
@@ -104,7 +101,7 @@ export const RedshiftEventSubscription = () => ({
       group: "Redshift",
       pathId: "SourceIds",
       list: true,
-      dependencyIds: ({ lives, config }) => pipe([get("SourceIds")]),
+      dependencyIds: ({ lives, config }) => pipe(get("SourceIds")),
     },
     snsTopic: {
       type: "Topic",
@@ -112,12 +109,12 @@ export const RedshiftEventSubscription = () => ({
       pathId: "SnsTopicArn",
       required: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("SnsTopicArn"),
           tap((SnsTopicArn) => {
             assert(SnsTopicArn);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Redshift.html#describeEventSubscriptions-property
@@ -136,17 +133,17 @@ export const RedshiftEventSubscription = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Redshift.html#createEventSubscription-property
   create: {
     method: "createEventSubscription",
-    pickCreated: ({ payload }) => pipe([() => payload]),
-    isInstanceUp: pipe([get("Status"), isIn(["active"])]),
-    isInstanceError: pipe([
+    pickCreated: ({ payload }) => pipe(() => payload),
+    isInstanceUp: pipe(get("Status"), isIn(["active"])),
+    isInstanceError: pipe(
       get("Status"),
-      isIn(["no-permission", "topic-not-exist"]),
-    ]),
+      isIn(["no-permission", "topic-not-exist"])
+    ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Redshift.html#updateEventSubscription-property
   update: {
     method: "updateEventSubscription",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Redshift.html#deleteEventSubscription-property
   destroy: {
@@ -165,7 +162,7 @@ export const RedshiftEventSubscription = () => ({
     dependencies: { snsTopic },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(snsTopic);
       }),
@@ -173,6 +170,6 @@ export const RedshiftEventSubscription = () => ({
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
         SnsTopicArn: getField(snsTopic, "Attributes.TopicArn"),
-      }),
-    ])(),
+      })
+    )(),
 });

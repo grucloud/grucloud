@@ -1,8 +1,23 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, eq, assign, map, and, not, filter, fork } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, first, pluck, callProp, when, isEmpty, unless } = rubicoX;
+import {
+  all,
+  and,
+  assign,
+  callProp,
+  defaultsDeep,
+  eq,
+  filter,
+  first,
+  get,
+  isEmpty,
+  map,
+  not,
+  pipe,
+  pluck,
+  tap,
+  unless,
+  when,
+} from "riocuru";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { ipToInt32 } from "@grucloud/core/ipUtils.js";
 import { replaceWithName } from "@grucloud/core/Common.js";
@@ -10,32 +25,30 @@ import { replaceWithName } from "@grucloud/core/Common.js";
 import { buildTags, getNewCallerReference } from "../AwsCommon.js";
 import { Tagger, assignTags } from "./Route53ResolverCommon.js";
 
-const pickId = pipe([({ Id }) => ({ ResolverEndpointId: Id })]);
+const pickId = pipe(({ Id }) => ({ ResolverEndpointId: Id }));
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html#listResolverEndpointIpAddresses-property
     assign({
-      IpAddresses: pipe([
+      IpAddresses: pipe(
         pickId,
         endpoint().listResolverEndpointIpAddresses,
         get("IpAddresses", []),
         filter(get("Ip")),
-        callProp("sort", (a, b) =>
-          ipToInt32(a.Ip) > ipToInt32(b.Ip) ? 1 : -1
-        ),
-      ]),
+        callProp("sort", (a, b) => (ipToInt32(a.Ip) > ipToInt32(b.Ip) ? 1 : -1))
+      ),
     }),
-    assignTags({ endpoint }),
-  ]);
+    assignTags({ endpoint })
+  );
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html
 export const Route53ResolverEndpoint = ({}) => ({
@@ -43,16 +56,16 @@ export const Route53ResolverEndpoint = ({}) => ({
   package: "route53resolver",
   client: "Route53Resolver",
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
-  findName: () => pipe([get("Name")]),
-  findId: () => pipe([get("Arn")]),
+      })
+    ),
+  findName: () => pipe(get("Name")),
+  findId: () => pipe(get("Arn")),
   getByName: ({ getList, endpoint }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(true);
       }),
@@ -67,8 +80,8 @@ export const Route53ResolverEndpoint = ({}) => ({
       unless(isEmpty, decorate({ endpoint })),
       tap((params) => {
         assert(true);
-      }),
-    ]),
+      })
+    ),
   propertiesDefault: { ResolverEndpointType: "IPV4" },
   omitProperties: [
     "Id",
@@ -100,20 +113,20 @@ export const Route53ResolverEndpoint = ({}) => ({
       group: "EC2",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("IpAddresses"), pluck("SubnetId")]),
+        pipe(get("IpAddresses"), pluck("SubnetId")),
     },
   },
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(true);
       }),
       assign({
-        IpAddresses: pipe([
+        IpAddresses: pipe(
           get("IpAddresses"),
           map(
-            fork({
-              SubnetId: pipe([
+            all({
+              SubnetId: pipe(
                 get("SubnetId"),
                 replaceWithName({
                   type: "Subnet",
@@ -122,13 +135,13 @@ export const Route53ResolverEndpoint = ({}) => ({
                   path: "id",
                   lives,
                   providerConfig,
-                }),
-              ]),
+                })
+              ),
             })
-          ),
-        ]),
-      }),
-    ]),
+          )
+        ),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html#getResolverEndpoint-property
   getById: {
@@ -146,14 +159,14 @@ export const Route53ResolverEndpoint = ({}) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html#createResolverEndpoint-property
   create: {
     method: "createResolverEndpoint",
-    pickCreated: ({ payload }) => pipe([get("ResolverEndpoint")]),
-    isInstanceUp: pipe([
-      and([
+    pickCreated: ({ payload }) => pipe(get("ResolverEndpoint")),
+    isInstanceUp: pipe(
+      and(
         eq(get("Status"), "OPERATIONAL"),
-        pipe([get("IpAddresses"), pluck("Ip"), not(isEmpty)]),
-      ]),
-    ]),
-    isInstanceError: pipe([eq(get("Status"), "ACTION_NEEDED")]),
+        pipe(get("IpAddresses"), pluck("Ip"), not(isEmpty))
+      )
+    ),
+    isInstanceError: pipe(eq(get("Status"), "ACTION_NEEDED")),
     getErrorMessage: get("StatusMessage", "error"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html#updateResolverEndpoint-property
@@ -174,7 +187,7 @@ export const Route53ResolverEndpoint = ({}) => ({
     dependencies: { securityGroups },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         CreatorRequestId: getNewCallerReference(),
@@ -183,11 +196,11 @@ export const Route53ResolverEndpoint = ({}) => ({
       when(
         () => securityGroups,
         defaultsDeep({
-          SecurityGroupIds: pipe([
+          SecurityGroupIds: pipe(
             () => securityGroups,
-            map((sg) => getField(sg, "GroupId")),
-          ])(),
+            map((sg) => getField(sg, "GroupId"))
+          )(),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

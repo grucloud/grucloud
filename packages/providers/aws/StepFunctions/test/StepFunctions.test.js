@@ -1,12 +1,11 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("StepFunctions", async function () {
   it("Activity", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "StepFunctions::Activity",
         livesNotFound: ({ config }) => [
@@ -17,10 +16,10 @@ describe("StepFunctions", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("StateMachine", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "StepFunctions::StateMachine",
         livesNotFound: ({ config }) => [
@@ -31,6 +30,6 @@ describe("StepFunctions", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

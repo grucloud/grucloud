@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { map, pipe, tap, get } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, get, map, pipe, tap } from "riocuru";
 
 import { compareAws } from "../AwsCommon.js";
 import { WAFV2IPSet } from "./WAFV2IPSet.js";
@@ -22,7 +19,7 @@ const compare = compareAws({ tagsKey });
 
 import { createAwsService } from "../AwsService.js";
 
-export default pipe([
+export default pipe(
   () => [
     WAFV2IPSet({ compare }),
     WAFV2LoggingConfiguration({ compare }),
@@ -33,13 +30,13 @@ export default pipe([
     WAFV2WebACLAssociation({ compare }),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         tagsKey,
         compare: compare({}),
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

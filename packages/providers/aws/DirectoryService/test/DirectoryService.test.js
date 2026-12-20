@@ -1,38 +1,37 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("DirectoryService", async function () {
   it("ConditionalForwarder", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "DirectoryService::ConditionalForwarder",
         livesNotFound: ({ config }) => [
           { DirectoryId: "d-1234567890", RemoteDomainName: "corp.pippo.com" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Directory", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "DirectoryService::Directory",
         livesNotFound: ({ config }) => [{ DirectoryId: "d-1234567890" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Region", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "DirectoryService::Region",
         livesNotFound: ({ config }) => [{ DirectoryId: "d-1234567890" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("SharedDirectory", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "DirectoryService::SharedDirectory",
         livesNotFound: ({ config }) => [
@@ -43,24 +42,24 @@ describe("DirectoryService", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it.skip("SharedDirectoryAccepter", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "DirectoryService::SharedDirectoryAccepter",
         livesNotFound: ({ config }) => [{ DirectoryId: "d-1234567890" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Trust", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "DirectoryService::Trust",
         livesNotFound: ({ config }) => [
           { TrustId: "t-1234567890", DirectoryId: "d-1234567890" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

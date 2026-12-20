@@ -1,8 +1,16 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, map, eq, omit } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, isIn, when } = rubicoX;
+import {
+  defaultsDeep,
+  eq,
+  get,
+  isIn,
+  map,
+  omit,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -11,22 +19,22 @@ import { buildTagsObject } from "@grucloud/core/Common.js";
 import { Tagger, assignTags } from "./DocDBElasticCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("clusterArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ clusterArn }) => {
     assert(clusterArn);
   }),
-  pick(["clusterArn"]),
-]);
+  pick(["clusterArn"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
@@ -35,8 +43,8 @@ const decorate = ({ endpoint, config }) =>
       //
       eq(get("kmsKeyId"), "AWS_OWNED_KMS_KEY"),
       omit(["kmsKeyId"])
-    ),
-  ]);
+    )
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DocDBElastic.html
 export const DocDBElasticCluster = () => ({
@@ -52,26 +60,26 @@ export const DocDBElasticCluster = () => ({
     "shards",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("clusterName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("clusterName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("clusterArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException", "ValidationException"],
   environmentVariables: [
     { path: "adminUserPassword", suffix: "ADMIN_USER_PASSWORD" },
@@ -110,14 +118,14 @@ export const DocDBElasticCluster = () => ({
   getList: {
     method: "listClusters",
     getParam: "clusters",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DocDBElastic.html#createCluster-property
   create: {
     method: "createCluster",
-    pickCreated: ({ payload }) => pipe([get("cluster")]),
-    isInstanceUp: pipe([get("status"), isIn(["ACTIVE"])]),
-    isInstanceError: pipe([
+    pickCreated: ({ payload }) => pipe(get("cluster")),
+    isInstanceUp: pipe(get("status"), isIn(["ACTIVE"])),
+    isInstanceError: pipe(
       get("status"),
       isIn([
         "VPC_ENDPOINT_LIMIT_EXCEEDED",
@@ -125,14 +133,14 @@ export const DocDBElasticCluster = () => ({
         "INVALID_SECURITY_GROUP_ID",
         "INVALID_SUBNET_ID",
         "INACCESSIBLE_ENCRYPTION_CREDS",
-      ]),
-    ]),
+      ])
+    ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DocDBElastic.html#updateCluster-property
   update: {
     method: "updateCluster",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DocDBElastic.html#deleteCluster-property
   destroy: {
@@ -151,7 +159,7 @@ export const DocDBElasticCluster = () => ({
     dependencies: { kmsKey, securityGroups, subnets },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTagsObject({ name, config, namespace, userTags: tags }),
@@ -165,20 +173,20 @@ export const DocDBElasticCluster = () => ({
       when(
         () => subnets,
         defaultsDeep({
-          subnetIds: pipe([
+          subnetIds: pipe(
             () => subnets,
-            map((subnet) => getField(subnet, "SubnetId")),
-          ])(),
+            map((subnet) => getField(subnet, "SubnetId"))
+          )(),
         })
       ),
       when(
         () => securityGroups,
         defaultsDeep({
-          vpcSecurityGroupIds: pipe([
+          vpcSecurityGroupIds: pipe(
             () => securityGroups,
-            map((sg) => getField(sg, "GroupId")),
-          ])(),
+            map((sg) => getField(sg, "GroupId"))
+          )(),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

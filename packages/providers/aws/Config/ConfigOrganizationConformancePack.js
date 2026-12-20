@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when } = rubicoX;
+import { defaultsDeep, get, map, pick, pipe, tap, when } from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -15,19 +12,19 @@ import {
 } from "./ConfigServiceCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("OrganizationConformancePackArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ OrganizationConformancePackName }) => {
     assert(OrganizationConformancePackName);
   }),
-  pick(["OrganizationConformancePackName"]),
-]);
+  pick(["OrganizationConformancePackName"])
+);
 
 const decorate = conformanceDecorate({
   describeConformancePackStatus: "describeOrganizationConformancePackStatus",
@@ -46,33 +43,33 @@ export const ConfigOrganizationConformancePack = () => ({
     "LastUpdateTime",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("OrganizationConformancePackName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("OrganizationConformancePackName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("OrganizationConformancePackArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["NoSuchOrganizationConformancePackException"],
   dependencies: {
     accountsExcluded: {
       type: "Account",
       group: "Organisations",
       list: true,
-      dependencyIds: ({ lives, config }) => pipe([get("ExcludedAccounts")]),
+      dependencyIds: ({ lives, config }) => pipe(get("ExcludedAccounts")),
     },
     ...conformancePackdependencies,
   },
@@ -80,14 +77,14 @@ export const ConfigOrganizationConformancePack = () => ({
   getById: {
     method: "describeOrganizationConformancePacks",
     getField: "OrganizationConformancePack",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ OrganizationConformancePackName }) => {
         assert(OrganizationConformancePackName);
       }),
       ({ OrganizationConformancePackName }) => ({
         OrganizationConformancePackNames: [OrganizationConformancePackName],
-      }),
-    ]),
+      })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ConfigService.html#describeOrganizationConformancePacks-property
@@ -104,7 +101,7 @@ export const ConfigOrganizationConformancePack = () => ({
   update: {
     method: "putOrganizationConformancePack",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ConfigService.html#deleteOrganizationConformancePack-property
   destroy: {
@@ -115,11 +112,11 @@ export const ConfigOrganizationConformancePack = () => ({
   configDefault: ({
     name,
     namespace,
-    properties: { ...otherProps },
+    properties: { Tags, ...otherProps },
     dependencies: { accountsExcluded },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
@@ -127,11 +124,11 @@ export const ConfigOrganizationConformancePack = () => ({
       when(
         () => accountsExcluded,
         defaultsDeep({
-          ExcludedAccounts: pipe([
+          ExcludedAccounts: pipe(
             () => accountsExcluded,
-            map((account) => getField(account, "Id")),
-          ])(),
+            map((account) => getField(account, "Id"))
+          )(),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

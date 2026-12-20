@@ -1,9 +1,24 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, assign, or, and, eq, omit, any } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, first, callProp, when, isEmpty, unless, keys, find } =
-  rubicoX;
+import {
+  and,
+  assign,
+  callProp,
+  defaultsDeep,
+  eq,
+  find,
+  first,
+  get,
+  isEmpty,
+  keys,
+  omit,
+  or,
+  pick,
+  pipe,
+  some,
+  tap,
+  unless,
+  when,
+} from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
@@ -18,11 +33,12 @@ const ignoreArns = [
 ];
 
 const managedByOther = () =>
-  pipe([
-    get("Arn"),
-    (arn) =>
-      pipe([() => ignoreArns, any((ignoreArn) => arn.startsWith(ignoreArn))])(),
-  ]);
+  pipe(get("Arn"), (arn) =>
+    pipe(
+      () => ignoreArns,
+      some((ignoreArn) => arn.startsWith(ignoreArn))
+    )()
+  );
 
 //TODO
 // Batch job queue
@@ -42,7 +58,7 @@ const managedByOther = () =>
 const findTargetDependency =
   ({ type, group }) =>
   ({ config, lives }) =>
-    pipe([
+    pipe(
       get("Arn"),
       tap((Arn) => {
         assert(Arn);
@@ -54,8 +70,8 @@ const findTargetDependency =
       }),
       tap((params) => {
         assert(true);
-      }),
-    ]);
+      })
+    );
 
 const EventTargetDependencies = {
   // rule: {
@@ -88,17 +104,17 @@ const EventTargetDependencies = {
   logGroup: {
     type: "LogGroup",
     group: "CloudWatchLogs",
-    buildArn: () => pipe([get("arn", ""), callProp("replace", ":*", "")]),
+    buildArn: () => pipe(get("arn", ""), callProp("replace", ":*", "")),
     dependencyId: ({ config, lives }) =>
-      pipe([
+      pipe(
         get("Arn"),
         callProp("replace", ":*", ""),
         lives.getById({
           type: "LogGroup",
           group: "CloudWatchLogs",
           providerName: config.providerName,
-        }),
-      ]),
+        })
+      ),
   },
   sqsQueue: {
     type: "Queue",
@@ -121,12 +137,12 @@ const EventTargetDependencies = {
   apiGatewayRest: {
     type: "RestApi",
     group: "APIGateway",
-    buildArn: () =>
-      pipe([
+    buildArn: ({ config }) =>
+      pipe(
         get("id"),
         (id) =>
-          `arn:${config.partition}:apigateway:${config.region}::/restapis/${id}`,
-      ]),
+          `arn:${config.partition}:apigateway:${config.region}::/restapis/${id}`
+      ),
     dependencyId: findTargetDependency({
       type: "RestApi",
       group: "APIGateway",
@@ -135,7 +151,7 @@ const EventTargetDependencies = {
   eventBus: {
     type: "EventBus",
     group: "CloudWatchEvents",
-    buildArn: ({ config }) => pipe([get("Arn")]),
+    buildArn: ({ config }) => pipe(get("Arn")),
     dependencyId: findTargetDependency({
       type: "EventBus",
       group: "CloudWatchEvents",
@@ -189,28 +205,28 @@ const EventTargetDependencies = {
 };
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 const decorate = ({ endpoint, parent }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
       assert(parent);
     }),
-    defaultsDeep({ Rule: parent.Name, EventBusName: parent.EventBusName }),
-  ]);
+    defaultsDeep({ Rule: parent.Name, EventBusName: parent.EventBusName })
+  );
 
-const findName = () => pipe([({ Id, Rule }) => `target::${Rule}::${Id}`]);
+const findName = () => pipe(({ Id, Rule }) => `target::${Rule}::${Id}`);
 
 const assignArnTarget = ({ dependencies, config }) =>
-  pipe([
+  pipe(
     assign({
-      Arn: pipe([
+      Arn: pipe(
         () => dependencies,
         keys,
         first,
@@ -218,17 +234,17 @@ const assignArnTarget = ({ dependencies, config }) =>
           assert(key);
         }),
         (key) =>
-          pipe([
+          pipe(
             () => dependencies[key].live,
             tap((live) => {
               assert(EventTargetDependencies[key]);
             }),
             EventTargetDependencies[key].buildArn({ config }),
-            when(isEmpty, () => `Arn of ${key} not available yet`),
-          ])(),
-      ]),
-    }),
-  ]);
+            when(isEmpty, () => `Arn of ${key} not available yet`)
+          )()
+      ),
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchEvents.html
 export const CloudWatchEventTarget = () => ({
@@ -238,51 +254,51 @@ export const CloudWatchEventTarget = () => ({
   inferName:
     ({ dependenciesSpec: { rule } }) =>
     ({ Id }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(Id);
           assert(rule);
         }),
-        () => `target::${rule}::${Id}`,
-      ])(),
+        () => `target::${rule}::${Id}`
+      )(),
   findName,
   findId: () =>
-    pipe([
+    pipe(
       get("Arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   managedByOther: managedByOther,
   cannotBeDeleted: managedByOther,
   ignoreErrorCodes,
   propertiesDefault: {},
   omitProperties: ["EventBusName", "Rule", "RoleArn", "Arn"],
   filterLive: () =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(true);
       }),
       unless(
-        pipe([get("Arn"), callProp("startsWith", "arn:aws:autoscaling")]),
+        pipe(get("Arn"), callProp("startsWith", "arn:aws:autoscaling")),
         omit(["Arn"])
-      ),
-    ]),
+      )
+    ),
   dependencies: {
     rule: {
       type: "Rule",
       group: "CloudWatchEvents",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("Rule"),
           lives.getByName({
             type: "Rule",
             group: "CloudWatchEvents",
             providerName: config.providerName,
           }),
-          get("id"),
-        ]),
+          get("id")
+        ),
     },
     role: {
       type: "Role",
@@ -295,91 +311,88 @@ export const CloudWatchEventTarget = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchEvents.html#listTargetsByRule-property
   getById: {
     method: "listTargetsByRule",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ Rule, EventBusName }) => {
         assert(Rule);
         assert(EventBusName);
       }),
-      pick(["Rule", "EventBusName"]),
-    ]),
+      pick(["Rule", "EventBusName"])
+    ),
     decorate: ({ live: { Id } }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(Id);
         }),
         get("Targets"),
-        find(and([eq(get("Id"), Id)])),
-      ]),
+        find(and(eq(get("Id"), Id)))
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchEvents.html#listTargets-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Rule", group: "CloudWatchEvents" },
-          pickKey: pipe([
-            tap(({ Name, EventBusName }) => {
-              assert(Name);
-              assert(EventBusName);
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "Rule", group: "CloudWatchEvents" },
+        pickKey: pipe(
+          tap(({ Name, EventBusName }) => {
+            assert(Name);
+            assert(EventBusName);
+          }),
+          ({ Name, EventBusName }) => ({ Rule: Name, EventBusName })
+        ),
+        method: "listTargetsByRule",
+        getParam: "Targets",
+        config,
+        decorate: ({ endpoint, parent }) =>
+          pipe(
+            tap((params) => {
+              assert(endpoint);
+              assert(parent.Name);
+              assert(parent.EventBusName);
             }),
-            ({ Name, EventBusName }) => ({ Rule: Name, EventBusName }),
-          ]),
-          method: "listTargetsByRule",
-          getParam: "Targets",
-          config,
-          decorate: ({ endpoint, parent }) =>
-            pipe([
-              tap((params) => {
-                assert(endpoint);
-                assert(parent.Name);
-                assert(parent.EventBusName);
-              }),
-              defaultsDeep({
-                Rule: parent.Name,
-                EventBusName: parent.EventBusName,
-              }),
-            ]),
-        }),
-    ])(),
+            defaultsDeep({
+              Rule: parent.Name,
+              EventBusName: parent.EventBusName,
+            })
+          ),
+      })
+    )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchEvents.html#putTargets-property
   create: {
     method: "putTargets",
-    filterPayload: pipe([
-      ({ Rule, EventBusName, ...otherProps }) => ({
-        Rule,
-        EventBusName,
-        Targets: [otherProps],
-      }),
-    ]),
+    filterPayload: pipe(({ Rule, EventBusName, ...otherProps }) => ({
+      Rule,
+      EventBusName,
+      Targets: [otherProps],
+    })),
     pickCreated: ({ payload }) =>
-      pipe([
+      pipe(
         () => payload,
         tap((params) => {
           assert(true);
-        }),
-      ]),
+        })
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchEvents.html#updateTarget-property
   update: {
     method: "putTargets",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchEvents.html#deleteTarget-property
   destroy: {
-    pickId: pipe([
+    pickId: pipe(
       tap(({ Rule, EventBusName, Id }) => {
         assert(Rule);
         assert(EventBusName);
         assert(Id);
       }),
-      ({ Rule, EventBusName, Id }) => ({ Ids: [Id], Rule, EventBusName }),
-    ]),
+      ({ Rule, EventBusName, Id }) => ({ Ids: [Id], Rule, EventBusName })
+    ),
     method: "removeTargets",
   },
   getByName:
     ({ getById }) =>
     ({ name, lives, config, resolvedDependencies: { rule } }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(rule);
         }),
@@ -394,8 +407,8 @@ export const CloudWatchEventTarget = () => ({
           Rule,
           Id,
         }),
-        getById({ lives, config }),
-      ])(),
+        getById({ lives, config })
+      )(),
   configDefault: ({
     name,
     namespace,
@@ -403,7 +416,7 @@ export const CloudWatchEventTarget = () => ({
     dependencies: { rule, role, ...otherDeps },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(rule);
       }),
@@ -421,6 +434,6 @@ export const CloudWatchEventTarget = () => ({
       unless(
         () => isEmpty(otherDeps),
         assignArnTarget({ dependencies: otherDeps, config })
-      ),
-    ])(),
+      )
+    )(),
 });

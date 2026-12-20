@@ -20,7 +20,6 @@
 // - a callback of filter, filterOut, find, findIndex, some, every or forEach that takes the
 //   index: rubico does not pass it (rubico 2.x passes it to filter and filterOut), riocuru does;
 // - flatten and flatMap: rubico also spreads strings, objects and sets;
-// - get with a default: rubico uses it for null too, riocuru for undefined only;
 // - has, maxBy with a function, transform, and the rubico functions riocuru does not have,
 //   which keep their rubico import.
 import { readFile, readdir, stat, writeFile } from "node:fs/promises";
@@ -28,7 +27,7 @@ import path from "node:path";
 import * as espree from "espree";
 import * as eslintScope from "eslint-scope";
 
-// The functions of riocuru 0.3.0.
+// The functions of riocuru 0.6.0, but transform and Transducer, whose rubico 1.x signature differs.
 const RIOCURU = new Set(
   `all and append applyTo assign callProp compose defaultsDeep differenceWith eq every filter
   filterOut find findIndex first flatMap flatten forEach get groupBy gt gte has identity includes
@@ -410,7 +409,6 @@ const migrate = ({ file, source, major = 1 }) => {
       if (name === "flatMap" && !(isFunction && callback.body.type === "ArrayExpression")) {
         note({ node, kind: "flatten", message: `flatMap: does the callback always return an array? ${call}` });
       }
-      if (name === "get" && args.length > 1) note({ node, kind: "get-default", message: `null no longer gets the default: ${call}` });
       if (name === "has") note({ node, kind: "check", message: `has: rubico tests for a value that is not null: ${call}` });
       if (name === "maxBy" && isFunction) note({ node, kind: "check", message: `maxBy: rubico takes a path: ${call}` });
     },

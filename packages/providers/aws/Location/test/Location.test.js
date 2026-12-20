@@ -1,12 +1,11 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Location", async function () {
   it("GeoFenceCollection", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Location::GeofenceCollection",
         livesNotFound: ({ config }) => [
@@ -15,10 +14,10 @@ describe("Location", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Map", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Location::Map",
         livesNotFound: ({ config }) => [
@@ -27,34 +26,34 @@ describe("Location", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("PlaceIndex", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Location::PlaceIndex",
         livesNotFound: ({ config }) => [{ IndexName: "a123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("RouteCalculator", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Location::RouteCalculator",
         livesNotFound: ({ config }) => [{ CalculatorName: "c123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Tracker", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Location::Tracker",
         livesNotFound: ({ config }) => [{ TrackerName: "t123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("TrackerAssociation", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Location::TrackerAssociation",
         livesNotFound: ({ config }) => [
@@ -66,6 +65,6 @@ describe("Location", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

@@ -1,8 +1,16 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, map, tap, get, pick, assign, flatMap } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when, callProp } = rubicoX;
+import {
+  assign,
+  callProp,
+  defaultsDeep,
+  flatMap,
+  get,
+  map,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { omitIfEmpty } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -11,13 +19,13 @@ import { replaceWithName } from "@grucloud/core/Common.js";
 
 import { Tagger } from "./CodeDeployCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ applicationName, deploymentGroupName }) => {
     assert(applicationName);
     assert(deploymentGroupName);
   }),
-  pick(["applicationName", "deploymentGroupName"]),
-]);
+  pick(["applicationName", "deploymentGroupName"])
+);
 
 const omitDeploymentGroupProperties = omitIfEmpty([
   "ec2TagFilters",
@@ -26,15 +34,15 @@ const omitDeploymentGroupProperties = omitIfEmpty([
 ]);
 
 const sortAutoRollbackConfigurationEvents = assign({
-  autoRollbackConfiguration: pipe([
+  autoRollbackConfiguration: pipe(
     get("autoRollbackConfiguration"),
     assign({
-      events: pipe([
+      events: pipe(
         get("events"),
-        callProp("sort", (a, b) => a.localeCompare(b)),
-      ]),
-    }),
-  ]),
+        callProp("sort", (a, b) => a.localeCompare(b))
+      ),
+    })
+  ),
 });
 
 const buildArn =
@@ -46,16 +54,16 @@ const buildArn =
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeDeploy.html#listTagsForResource-property
 const assignTags = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     assign({
-      tags: pipe([
+      tags: pipe(
         buildArn({ config }),
         (ResourceArn) => ({ ResourceArn }),
         endpoint().listTagsForResource,
-        get("Tags"),
-      ]),
-    }),
-  ]);
+        get("Tags")
+      ),
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeDeploy.html
 export const CodeDeployDeploymentGroup = ({ compare }) => ({
@@ -63,37 +71,37 @@ export const CodeDeployDeploymentGroup = ({ compare }) => ({
   package: "codedeploy",
   client: "CodeDeploy",
   inferName: () =>
-    pipe([
+    pipe(
       ({ applicationName, deploymentGroupName }) =>
-        `${applicationName}::${deploymentGroupName}`,
-    ]),
+        `${applicationName}::${deploymentGroupName}`
+    ),
   findName: () =>
-    pipe([
+    pipe(
       ({ applicationName, deploymentGroupName }) =>
-        `${applicationName}::${deploymentGroupName}`,
-    ]),
+        `${applicationName}::${deploymentGroupName}`
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("deploymentGroupId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     application: {
       type: "Application",
       group: "CodeDeploy",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("applicationName"),
           lives.getByName({
             type: "Application",
             group: "CodeDeploy",
             providerName: config.providerName,
           }),
-          get("id"),
-        ]),
+          get("id")
+        ),
     },
     serviceRole: {
       type: "Role",
@@ -110,83 +118,83 @@ export const CodeDeployDeploymentGroup = ({ compare }) => ({
       group: "AutoScaling",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("autoScalingGroups", []),
           map(
-            pipe([
+            pipe(
               lives.getByName({
                 type: "AutoScalingGroup",
                 group: "AutoScaling",
                 providerName: config.providerName,
               }),
-              get("id"),
-            ])
-          ),
-        ]),
+              get("id")
+            )
+          )
+        ),
     },
     ecsServices: {
       type: "Service",
       group: "ECS",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("ecsServices", []),
           map(
-            pipe([
+            pipe(
               get("serviceName"),
               lives.getByName({
                 type: "Service",
                 group: "ECS",
                 providerName: config.providerName,
               }),
-              get("id"),
-            ])
-          ),
-        ]),
+              get("id")
+            )
+          )
+        ),
     },
     ecsClusters: {
       type: "Cluster",
       group: "ECS",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("ecsServices", []),
           map(
-            pipe([
+            pipe(
               get("clusterName"),
               lives.getByName({
                 type: "Cluster",
                 group: "ECS",
                 providerName: config.providerName,
               }),
-              get("id"),
-            ])
-          ),
-        ]),
+              get("id")
+            )
+          )
+        ),
     },
     targetGroups: {
       type: "TargetGroup",
       group: "ElasticLoadBalancingV2",
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("loadBalancerInfo.targetGroupPairInfoList", []),
           flatMap(
-            pipe([
+            pipe(
               get("targetGroups"),
               map(
-                pipe([
+                pipe(
                   get("name"),
                   lives.getByName({
                     type: "TargetGroup",
                     group: "ElasticLoadBalancingV2",
                     providerName: config.providerName,
                   }),
-                  get("id"),
-                ])
-              ),
-            ])
-          ),
-        ]),
+                  get("id")
+                )
+              )
+            )
+          )
+        ),
       list: true,
     },
     listeners: {
@@ -194,45 +202,45 @@ export const CodeDeployDeploymentGroup = ({ compare }) => ({
       group: "ElasticLoadBalancingV2",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("loadBalancerInfo.targetGroupPairInfoList", []),
           flatMap(
-            pipe([
+            pipe(
               get("prodTrafficRoute.listenerArns"),
               map(
-                pipe([
+                pipe(
                   lives.getById({
                     type: "Listener",
                     group: "ElasticLoadBalancingV2",
                     providerName: config.providerName,
                   }),
-                  get("id"),
-                ])
-              ),
-            ])
-          ),
-        ]),
+                  get("id")
+                )
+              )
+            )
+          )
+        ),
     },
     // SNS
   },
   //compare: compare({ filterLive: () => pipe([]) }),
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(true);
       }),
       assign({
-        loadBalancerInfo: pipe([
+        loadBalancerInfo: pipe(
           get("loadBalancerInfo"),
           assign({
-            targetGroupPairInfoList: pipe([
+            targetGroupPairInfoList: pipe(
               get("targetGroupPairInfoList", []),
               map(
                 assign({
-                  prodTrafficRoute: pipe([
+                  prodTrafficRoute: pipe(
                     get("prodTrafficRoute"),
                     assign({
-                      listenerArns: pipe([
+                      listenerArns: pipe(
                         get("listenerArns", []),
                         map(
                           replaceWithName({
@@ -242,15 +250,15 @@ export const CodeDeployDeploymentGroup = ({ compare }) => ({
                             providerConfig,
                             lives,
                           })
-                        ),
-                      ]),
-                    }),
-                  ]),
-                  targetGroups: pipe([
+                        )
+                      ),
+                    })
+                  ),
+                  targetGroups: pipe(
                     get("targetGroups", []),
                     map(
                       assign({
-                        name: pipe([
+                        name: pipe(
                           get("name"),
                           replaceWithName({
                             groupType: "ElasticLoadBalancingV2::TargetGroup",
@@ -258,36 +266,36 @@ export const CodeDeployDeploymentGroup = ({ compare }) => ({
                             pathLive: "name",
                             providerConfig,
                             lives,
-                          }),
-                        ]),
+                          })
+                        ),
                       })
-                    ),
-                  ]),
+                    )
+                  ),
                 })
-              ),
-            ]),
-          }),
-        ]),
+              )
+            ),
+          })
+        ),
       }),
       when(
         get("triggerConfigurations"),
         assign({
-          triggerConfigurations: pipe([
+          triggerConfigurations: pipe(
             get("triggerConfigurations"),
             map(
               assign({
-                triggerTargetArn: pipe([
+                triggerTargetArn: pipe(
                   get("triggerTargetArn"),
                   tap((params) => {
                     assert(true);
-                  }),
-                ]),
+                  })
+                ),
               })
-            ),
-          ]),
+            )
+          ),
         })
-      ),
-    ]),
+      )
+    ),
   omitProperties: ["deploymentGroupId", "serviceRoleArn"],
   propertiesDefault: {
     outdatedInstancesStrategy: "UPDATE",
@@ -295,24 +303,23 @@ export const CodeDeployDeploymentGroup = ({ compare }) => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeDeploy.html#listDeploymentGroups-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Application", group: "CodeDeploy" },
-          pickKey: pipe([pick(["applicationName"])]),
-          method: "listDeploymentGroups",
-          getParam: "deploymentGroups",
-          decorate: ({ lives, parent }) =>
-            pipe([
-              (deploymentGroupName) => ({
-                applicationName: parent.applicationName,
-                deploymentGroupName,
-              }),
-              getById({}),
-            ]),
-          config,
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "Application", group: "CodeDeploy" },
+        pickKey: pipe(pick(["applicationName"])),
+        method: "listDeploymentGroups",
+        getParam: "deploymentGroups",
+        decorate: ({ lives, parent }) =>
+          pipe(
+            (deploymentGroupName) => ({
+              applicationName: parent.applicationName,
+              deploymentGroupName,
+            }),
+            getById({})
+          ),
+        config,
+      })
+    )(),
   ignoreErrorCodes: [
     "ApplicationDoesNotExistException",
     "DeploymentGroupDoesNotExistException",
@@ -323,11 +330,11 @@ export const CodeDeployDeploymentGroup = ({ compare }) => ({
     pickId,
     getField: "deploymentGroupInfo",
     decorate: ({ endpoint, config }) =>
-      pipe([
+      pipe(
         assignTags({ endpoint, config }),
         sortAutoRollbackConfigurationEvents,
-        omitDeploymentGroupProperties,
-      ]),
+        omitDeploymentGroupProperties
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeDeploy.html#createDeploymentGroup-property
   create: {
@@ -343,7 +350,7 @@ export const CodeDeployDeploymentGroup = ({ compare }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeDeploy.html#updateDeploymentGroup-property
   update: {
     method: "updateDeploymentGroup",
-    filterParams: ({ payload, live }) => pipe([() => payload]),
+    filterParams: ({ payload, live }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeDeploy.html#deleteDeploymentGroup-property
   destroy: {
@@ -363,7 +370,7 @@ export const CodeDeployDeploymentGroup = ({ compare }) => ({
     dependencies: { autoScalingGroups, deploymentConfig, serviceRole },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(serviceRole);
       }),
@@ -380,13 +387,13 @@ export const CodeDeployDeploymentGroup = ({ compare }) => ({
       when(
         () => autoScalingGroups,
         defaultsDeep({
-          autoScalingGroups: pipe([
+          autoScalingGroups: pipe(
             () => autoScalingGroups,
             // TODO AutoScalingGroupName or AutoScalingGroupARN ?
             map((autoScalingGroup) =>
               getField(autoScalingGroup, "AutoScalingGroupName")
-            ),
-          ]),
+            )
+          ),
         })
       ),
       when(
@@ -397,6 +404,6 @@ export const CodeDeployDeploymentGroup = ({ compare }) => ({
             "deploymentConfigName"
           ),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

@@ -1,51 +1,56 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, not, map, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, callProp } = rubicoX;
+import {
+  assign,
+  callProp,
+  defaultsDeep,
+  get,
+  map,
+  not,
+  pick,
+  pipe,
+  tap,
+} from "riocuru";
 import { omitIfEmpty } from "@grucloud/core/Common.js";
 
 import { buildTags } from "../AwsCommon.js";
 
 import { Tagger } from "./RedshiftCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ParameterGroupName }) => {
     assert(ParameterGroupName);
   }),
-  pick(["ParameterGroupName"]),
-]);
+  pick(["ParameterGroupName"])
+);
 
-const isDefaultParameterGroup = pipe([
+const isDefaultParameterGroup = pipe(
   get("ParameterGroupName"),
-  callProp("startsWith", "default"),
-]);
+  callProp("startsWith", "default")
+);
 
-const managedByOther = () => pipe([isDefaultParameterGroup]);
+const managedByOther = () => pipe(isDefaultParameterGroup);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Redshift.html#describeClusterParameters-property
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     assign({
-      Parameters: pipe([
+      Parameters: pipe(
         pickId,
         defaultsDeep({ Source: "user" }),
         endpoint().describeClusterParameters,
         get("Parameters"),
-        map(pick(["ParameterName", "ParameterValue"])),
-      ]),
+        map(pick(["ParameterName", "ParameterValue"]))
+      ),
     }),
-    omitIfEmpty(["Parameters"]),
-  ]);
+    omitIfEmpty(["Parameters"])
+  );
 
 // arn:aws:redshift:region:account-id:parametergroup:parameter-group-name
-const buildArn = ({ accountId, region }) =>
-  pipe([
+const buildArn = ({ config: { accountId, region, partition } }) =>
+  pipe(
     ({ ParameterGroupName }) =>
-      `arn:${
-        config.partition
-      }:redshift:${region}:${accountId()}:parametergroup:${ParameterGroupName}`,
-  ]);
+      `arn:${partition}:redshift:${region}:${accountId()}:parametergroup:${ParameterGroupName}`
+  );
 
 export const RedshiftClusterParameterGroup = ({ compare }) => ({
   type: "ClusterParameterGroup",
@@ -56,8 +61,8 @@ export const RedshiftClusterParameterGroup = ({ compare }) => ({
     "ClusterParameterGroupNotFoundFault",
   ],
   inferName: () => get("ParameterGroupName"),
-  findName: () => pipe([get("ParameterGroupName")]),
-  findId: () => pipe([get("ParameterGroupName")]),
+  findName: () => pipe(get("ParameterGroupName")),
+  findId: () => pipe(get("ParameterGroupName")),
   managedByOther,
   cannotBeDeleted: managedByOther,
   omitProperties: [],
@@ -71,14 +76,14 @@ export const RedshiftClusterParameterGroup = ({ compare }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Redshift.html#describeClusterParameterGroups-property
   getList: {
     method: "describeClusterParameterGroups",
-    filterResource: pipe([not(isDefaultParameterGroup)]),
+    filterResource: pipe(not(isDefaultParameterGroup)),
     getParam: "ParameterGroups",
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Redshift.html#createClusterParameterGroup-property
   create: {
     method: "createClusterParameterGroup",
-    pickCreated: ({ payload }) => pipe([get("ClusterParameterGroup")]),
+    pickCreated: ({ payload }) => pipe(get("ClusterParameterGroup")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Redshift.html#modifyClusterParameterGroup-property
   update: {
@@ -91,12 +96,12 @@ export const RedshiftClusterParameterGroup = ({ compare }) => ({
     pickId,
   },
   getByName: ({ getList, endpoint, getById }) =>
-    pipe([
+    pipe(
       ({ name }) => ({
         ParameterGroupName: name,
       }),
-      getById({}),
-    ]),
+      getById({})
+    ),
   tagger: ({ config }) =>
     Tagger({
       buildArn: buildArn({ config }),
@@ -108,7 +113,7 @@ export const RedshiftClusterParameterGroup = ({ compare }) => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({
@@ -117,6 +122,6 @@ export const RedshiftClusterParameterGroup = ({ compare }) => ({
           namespace,
           userTags: Tags,
         }),
-      }),
-    ])(),
+      })
+    )(),
 });

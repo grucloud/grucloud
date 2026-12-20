@@ -1,48 +1,55 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, map, eq, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, pluck } = rubicoX;
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  get,
+  map,
+  pick,
+  pipe,
+  pluck,
+  tap,
+} from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildTags } from "../AwsCommon.js";
 
 import { Tagger } from "./RDSCommon.js";
 
-const managedByOther = () => pipe([eq(get("DBSubnetGroupName"), "default")]);
+const managedByOther = () => pipe(eq(get("DBSubnetGroupName"), "default"));
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("DBSubnetGroupArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ DBSubnetGroupName }) => {
     assert(DBSubnetGroupName);
   }),
-  pick(["DBSubnetGroupName"]),
-]);
+  pick(["DBSubnetGroupName"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     ({ Subnets, ...other }) => ({
-      SubnetIds: pipe([() => Subnets, pluck("SubnetIdentifier")])(),
+      SubnetIds: pipe(() => Subnets, pluck("SubnetIdentifier"))(),
       ...other,
     }),
     assign({
-      Tags: pipe([
+      Tags: pipe(
         ({ DBSubnetGroupArn }) => ({ ResourceName: DBSubnetGroupArn }),
         endpoint().listTagsForResource,
-        get("TagList"),
-      ]),
-    }),
-  ]);
+        get("TagList")
+      ),
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html
 export const RDSDBSubnetGroup = ({ compare }) => ({
@@ -58,12 +65,12 @@ export const RDSDBSubnetGroup = ({ compare }) => ({
     "SubnetIds",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("DBSubnetGroupName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   // compare: compare({
   //   filterTarget: () => pipe([omit(["compare"])]),
   // }),
@@ -72,7 +79,7 @@ export const RDSDBSubnetGroup = ({ compare }) => ({
       type: "Subnet",
       group: "EC2",
       list: true,
-      dependencyIds: ({ lives, config }) => pipe([get("SubnetIds")]),
+      dependencyIds: ({ lives, config }) => pipe(get("SubnetIds")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html#getDBSubnetGroup-property
@@ -91,13 +98,13 @@ export const RDSDBSubnetGroup = ({ compare }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html#createDBSubnetGroup-property
   create: {
     method: "createDBSubnetGroup",
-    pickCreated: ({ payload }) => pipe([() => payload]),
-    isInstanceUp: pipe([eq(get("SubnetGroupStatus"), "Complete")]),
+    pickCreated: ({ payload }) => pipe(() => payload),
+    isInstanceUp: pipe(eq(get("SubnetGroupStatus"), "Complete")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html#modifyDBSubnetGroup-property
   update: {
     method: "modifyDBSubnetGroup",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html#deleteDBSubnetGroup-property
   destroy: {
@@ -107,21 +114,21 @@ export const RDSDBSubnetGroup = ({ compare }) => ({
   managedByOther,
   cannotBeDeleted: managedByOther,
   findName: () =>
-    pipe([
+    pipe(
       get("DBSubnetGroupName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("DBSubnetGroupName"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   getByName: ({ getById }) =>
-    pipe([({ name }) => ({ DBSubnetGroupName: name }), getById({})]),
+    pipe(({ name }) => ({ DBSubnetGroupName: name }), getById({})),
   tagger: ({ config }) =>
     Tagger({
       buildArn: buildArn({ config }),
@@ -133,17 +140,17 @@ export const RDSDBSubnetGroup = ({ compare }) => ({
     dependencies: { subnets },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(subnets);
       }),
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-        SubnetIds: pipe([
+        SubnetIds: pipe(
           () => subnets,
-          map((subnet) => getField(subnet, "SubnetId")),
-        ])(),
-      }),
-    ])(),
+          map((subnet) => getField(subnet, "SubnetId"))
+        )(),
+      })
+    )(),
 });

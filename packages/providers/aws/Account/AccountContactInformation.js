@@ -1,8 +1,16 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, tryCatch, pick, map, filter, not } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { isEmpty, defaultsDeep } = rubicoX;
+import {
+  defaultsDeep,
+  filter,
+  get,
+  isEmpty,
+  map,
+  not,
+  pick,
+  pipe,
+  tap,
+  tryCatch,
+} from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 
 // TODO all sub account has the same contact information, the admin account receive an exception when invoking getContactInformation/
@@ -13,12 +21,12 @@ import { getByNameCore } from "@grucloud/core/Common.js";
 
 // aws organizations enable-aws-service-access --service-principal account.amazonaws.com
 
-const pickId = pipe([
+const pickId = pipe(
   pick(["AccountId"]),
   tap(({ AccountId }) => {
     assert(AccountId);
-  }),
-]);
+  })
+);
 
 const cannotBeDeleted = () => () => true;
 const managedByOther = () => () => true;
@@ -33,38 +41,38 @@ export const AccountContactInformation = () => ({
   managedByOther,
   cannotBeDeleted,
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(true);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("AccountId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     account: {
       type: "Account",
       group: "Organisations",
       parent: true,
       dependencyId: () =>
-        pipe([
+        pipe(
           get("AccountId"),
           tap((params) => {
             assert(true);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Account.html#getContactInformation-property
@@ -76,23 +84,23 @@ export const AccountContactInformation = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AccessAnalyzer.html#putContactInformation-property
   create: {
     method: "putContactInformation",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AccessAnalyzer.html#putContactInformation-property
   update: {
     method: "putContactInformation",
     filterParams: ({ payload }) =>
-      pipe([
+      pipe(
         () => payload,
         tap((params) => {
           assert(true);
-        }),
-      ])(),
+        })
+      )(),
   },
   getList:
     ({ endpoint, config }) =>
     ({ lives }) =>
-      pipe([
+      pipe(
         lives.getByType({
           type: "Account",
           group: "Organisations",
@@ -101,7 +109,7 @@ export const AccountContactInformation = () => ({
         map(
           tryCatch(
             ({ live }) =>
-              pipe([
+              pipe(
                 tap((params) => {
                   assert(config);
                 }),
@@ -113,32 +121,32 @@ export const AccountContactInformation = () => ({
                 tap((params) => {
                   assert(true);
                 }),
-                defaultsDeep({ AccountId: live.Id, Name: live.Name }),
-              ])(),
+                defaultsDeep({ AccountId: live.Id, Name: live.Name })
+              )(),
             // is not authorized to perform: account:GetContactInformation
             // Your organization must first enable trusted access with AWS Account Management.
             // OR
             // 'User: arn:aws:iam::12345677:root is not authorized to perform: account:GetContactInformation
             //  (The management account can only be managed using the standalone context from the management account.)'
             (error) =>
-              pipe([
+              pipe(
                 tap((params) => {
                   assert(error);
                 }),
-                () => undefined,
-              ])()
+                () => undefined
+              )()
           )
         ),
         filter(not(isEmpty)),
         tap((params) => {
           assert(true);
-        }),
-      ])(),
+        })
+      )(),
   getByName: getByNameCore,
   configDefault: ({
     name,
     namespace,
     properties: { ...otherProps },
     dependencies: {},
-  }) => pipe([() => otherProps])(),
+  }) => pipe(() => otherProps)(),
 });

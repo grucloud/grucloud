@@ -1,66 +1,77 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, assign, eq, or, switchCase } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, callProp, first, when, append, prepend } = rubicoX;
+import {
+  append,
+  assign,
+  callProp,
+  defaultsDeep,
+  eq,
+  first,
+  get,
+  or,
+  pick,
+  pipe,
+  prepend,
+  switchCase,
+  tap,
+  when,
+} from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 
 const managedByOther = () =>
-  pipe([eq(get("FunctionMetadata.Stage"), "DEVELOPMENT")]);
+  pipe(eq(get("FunctionMetadata.Stage"), "DEVELOPMENT"));
 
 const decorate = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(true);
     }),
     assign({
       FunctionCode: ({ FunctionCode }) =>
-        pipe([
+        pipe(
           tap((params) => {
             assert(FunctionCode);
           }),
           () => Buffer.from(FunctionCode, "base64"),
-          callProp("toString"),
-        ])(),
+          callProp("toString")
+        )(),
     }),
-    defaultsDeep(live),
-  ]);
+    defaultsDeep(live)
+  );
 
-const filterPayload = pipe([
+const filterPayload = pipe(
   tap(({ FunctionCode }) => {
     assert(FunctionCode);
   }),
   assign({
     FunctionCode: ({ FunctionCode }) => Buffer.from(FunctionCode, "utf8"),
-    FunctionConfig: pipe([
+    FunctionConfig: pipe(
       get("FunctionConfig"),
       assign({
         Comment: ({ Comment = "" }) => Comment,
-      }),
-    ]),
-  }),
-]);
+      })
+    ),
+  })
+);
 
 const findName = () =>
-  pipe([
-    ({ Name, FunctionMetadata }) =>
-      pipe([
-        tap((params) => {
-          assert(Name);
-        }),
-        () => FunctionMetadata,
-        get("Stage", "LIVE"),
-        switchCase([
-          (Stage) => Stage === "DEVELOPMENT",
-          () => "::DEVELOPMENT",
-          () => "",
-        ]),
-        prepend(Name),
-        tap((params) => {
-          assert(true);
-        }),
-      ])(),
-  ]);
+  pipe(({ Name, FunctionMetadata }) =>
+    pipe(
+      tap((params) => {
+        assert(Name);
+      }),
+      () => FunctionMetadata,
+      get("Stage", "LIVE"),
+      switchCase(
+        (Stage) => Stage === "DEVELOPMENT",
+        () => "::DEVELOPMENT",
+        () => ""
+      ),
+      prepend(Name),
+      tap((params) => {
+        assert(true);
+      })
+    )()
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFront.html
 export const CloudFrontFunction = ({ compare }) => ({
@@ -71,7 +82,7 @@ export const CloudFrontFunction = ({ compare }) => ({
   inferName: findName,
   findName,
   findId: () =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(true);
       }),
@@ -80,21 +91,21 @@ export const CloudFrontFunction = ({ compare }) => ({
       }),
       get("FunctionMetadata"),
       ({ FunctionARN, Stage }) =>
-        pipe([
+        pipe(
           () => FunctionARN,
-          when(() => Stage === "DEVELOPMENT", append("::DEVELOPMENT")),
-        ])(),
+          when(() => Stage === "DEVELOPMENT", append("::DEVELOPMENT"))
+        )(),
       tap((FunctionARN) => {
         assert(FunctionARN);
-      }),
-    ]),
+      })
+    ),
   omitProperties: ["ContentType", "ETag", "FunctionMetadata"],
   //compare: compare,
   //cannotBeDeleted,
   managedByOther,
   getById: {
     method: "getFunction",
-    pickId: pipe([
+    pickId: pipe(
       tap((params) => {
         assert(true);
       }),
@@ -102,29 +113,29 @@ export const CloudFrontFunction = ({ compare }) => ({
       tap(({ Name, Stage }) => {
         assert(Name);
         assert(Stage);
-      }),
-    ]),
+      })
+    ),
     decorate,
   },
   getList: {
     method: "listFunctions",
     getParam: "FunctionList.Items",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   create: {
     filterPayload,
     method: "createFunction",
     pickCreated: ({ payload }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(true);
         }),
-        get("FunctionSummary"),
-      ]),
+        get("FunctionSummary")
+      ),
     postCreate:
       ({ endpoint, payload, created }) =>
       (live) =>
-        pipe([
+        pipe(
           tap((params) => {
             assert(created.ETag);
             assert(payload.Name);
@@ -135,20 +146,20 @@ export const CloudFrontFunction = ({ compare }) => ({
           endpoint().publishFunction,
           tap((params) => {
             assert(true);
-          }),
-        ])(),
+          })
+        )(),
   },
   update:
     ({ endpoint, getById }) =>
     async ({ payload, live, diff }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(live.ETag);
         }),
         () => diff,
         tap.if(
-          or([get("liveDiff.updated.FunctionCode")]),
-          pipe([
+          or(get("liveDiff.updated.FunctionCode")),
+          pipe(
             () => payload,
             filterPayload,
             defaultsDeep({ IfMatch: live.ETag }),
@@ -160,14 +171,14 @@ export const CloudFrontFunction = ({ compare }) => ({
             endpoint().publishFunction,
             tap((params) => {
               assert(true);
-            }),
-          ])
-        ),
-      ])(),
+            })
+          )
+        )
+      )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFront.html#deleteFunction-property
   destroy: {
     method: "deleteFunction",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ Name, ETag }) => {
         assert(Name);
         assert(ETag);
@@ -176,8 +187,8 @@ export const CloudFrontFunction = ({ compare }) => ({
       tap(({ Name, IfMatch }) => {
         assert(Name);
         assert(IfMatch);
-      }),
-    ]),
+      })
+    ),
   },
   getByName: getByNameCore,
   configDefault: ({
@@ -189,7 +200,7 @@ export const CloudFrontFunction = ({ compare }) => ({
     },
     config,
   }) =>
-    pipe([
+    pipe(
       () => name,
       callProp("split", "::"),
       first,
@@ -197,6 +208,6 @@ export const CloudFrontFunction = ({ compare }) => ({
         Name,
         FunctionCode,
         FunctionConfig: { Runtime, Comment },
-      }),
-    ])(),
+      })
+    )(),
 });

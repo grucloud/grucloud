@@ -1,31 +1,26 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when } = rubicoX;
+import { defaultsDeep, get, pick, pipe, tap, when } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ConfigRuleName }) => {
     assert(ConfigRuleName);
   }),
-  ({ ConfigRuleName }) => ({ ConfigRuleNames: [ConfigRuleName] }),
-]);
+  ({ ConfigRuleName }) => ({ ConfigRuleNames: [ConfigRuleName] })
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
-const filterPayload = pipe([
-  (RemediationConfiguration) => ({
-    RemediationConfigurations: [RemediationConfiguration],
-  }),
-]);
+const filterPayload = pipe((RemediationConfiguration) => ({
+  RemediationConfigurations: [RemediationConfiguration],
+}));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ConfigService.html
 export const ConfigRemediationConfiguration = () => ({
@@ -37,28 +32,28 @@ export const ConfigRemediationConfiguration = () => ({
   inferName:
     ({ dependenciesSpec: { configRule } }) =>
     ({}) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(configRule);
         }),
-        () => `${configRule}`,
-      ])(),
+        () => `${configRule}`
+      )(),
   findName:
     ({ lives, config }) =>
     ({ ConfigRuleName }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(ConfigRuleName);
         }),
-        () => `${ConfigRuleName}`,
-      ])(),
+        () => `${ConfigRuleName}`
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       get("Arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["NoSuchRemediationConfigurationException"],
   dependencies: {
     configRule: {
@@ -67,12 +62,12 @@ export const ConfigRemediationConfiguration = () => ({
       parent: true,
       required: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("ConfigRuleName"),
           tap((ConfigRuleName) => {
             assert(ConfigRuleName);
-          }),
-        ]),
+          })
+        ),
     },
     ssmDocument: {
       type: "Document",
@@ -80,12 +75,12 @@ export const ConfigRemediationConfiguration = () => ({
       parent: true,
       required: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("TargetId"),
           tap((TargetId) => {
             assert(TargetId);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ConfigService.html#describeRemediationConfigurations-property
@@ -97,38 +92,37 @@ export const ConfigRemediationConfiguration = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ConfigService.html#describeRemediationConfigurations-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "ConfigRule", group: "Config" },
-          pickKey: pipe([pickId]),
-          method: "describeRemediationConfigurations",
-          getParam: "RemediationConfigurations",
-          config,
-          decorate: ({ parent }) => pipe([decorate({ endpoint, config })]),
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "ConfigRule", group: "Config" },
+        pickKey: pipe(pickId),
+        method: "describeRemediationConfigurations",
+        getParam: "RemediationConfigurations",
+        config,
+        decorate: ({ parent }) => pipe(decorate({ endpoint, config })),
+      })
+    )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ConfigService.html#putRemediationConfigurations-property
   create: {
     filterPayload,
     method: "putRemediationConfigurations",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ConfigService.html#putRemediationConfigurations-property
   update: {
     method: "putRemediationConfigurations",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, filterPayload])(),
+      pipe(() => payload, filterPayload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ConfigService.html#deleteRemediationConfiguration-property
   destroy: {
     method: "deleteRemediationConfiguration",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ ConfigRuleName }) => {
         assert(ConfigRuleName);
       }),
-      pick(["ConfigRuleName", "ResourceType"]),
-    ]),
+      pick(["ConfigRuleName", "ResourceType"])
+    ),
   },
   getByName: getByNameCore,
   configDefault: ({
@@ -138,7 +132,7 @@ export const ConfigRemediationConfiguration = () => ({
     dependencies: { ssmDocument },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(true);
       }),
@@ -146,6 +140,6 @@ export const ConfigRemediationConfiguration = () => ({
       when(
         () => ssmDocument,
         defaultsDeep({ TargetId: getField(ssmDocument, "Name") })
-      ),
-    ])(),
+      )
+    )(),
 });

@@ -1,23 +1,26 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const {
+import {
+  all,
+  assign,
+  defaultsDeep,
+  filter,
+  flatMap,
+  get,
+  gte,
+  includes,
+  isEmpty,
+  last,
   map,
+  not,
+  or,
+  pick,
   pipe,
+  size,
+  some,
   tap,
   tryCatch,
-  get,
-  filter,
-  fork,
-  assign,
-  pick,
-  or,
-  not,
-  gte,
-  any,
-  flatMap,
-} = rubico;
-import rubicoX from "rubico/x/index.js";
-const { includes, defaultsDeep, size, isEmpty, last, when } = rubicoX;
+  when,
+} from "riocuru";
 import Logger from "@grucloud/core/logger.js";
 const logger = Logger({ prefix: "IamPolicy" });
 import { tos } from "@grucloud/core/tos.js";
@@ -47,7 +50,7 @@ const untagResource = untagResourceIam({
   method: "untagPolicy",
 });
 
-const pickId = pipe([({ Arn }) => ({ PolicyArn: Arn })]);
+const pickId = pipe(({ Arn }) => ({ PolicyArn: Arn }));
 const findId = () => get("Arn");
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html
@@ -57,7 +60,7 @@ export const IAMPolicy = ({ spec, config }) => {
   const fetchPolicyDocument = createFetchPolicyDocument({ iam });
 
   const findName = () => (live) =>
-    pipe([
+    pipe(
       () => live,
       get("name"),
       when(isEmpty, () => live.PolicyName),
@@ -65,13 +68,13 @@ export const IAMPolicy = ({ spec, config }) => {
         if (!name) {
           assert(name, `no name in ${JSON.stringify(live)}`);
         }
-      }),
-    ])();
+      })
+    )();
 
   const findNamespace =
     ({ config }) =>
     (live) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(live);
         }),
@@ -80,11 +83,11 @@ export const IAMPolicy = ({ spec, config }) => {
         when(isEmpty, () => findNamespaceInTags({ config })({ live })),
         tap((namespace) => {
           logger.debug(`findNamespace ${namespace}`);
-        }),
-      ])();
+        })
+      )();
 
   const addTargets = ({ resources = [], policies } = {}) =>
-    pipe([
+    pipe(
       tap(() => {
         logger.info(
           `addTargets #policies: ${size(policies)}, #resources: ${size(
@@ -95,35 +98,35 @@ export const IAMPolicy = ({ spec, config }) => {
       () => resources,
       filter(get("readOnly")),
       map(
-        pipe([
+        pipe(
           ({ name, namespace, properties }) => ({
             name,
             ...(namespace && { namespace }),
             ...properties({ config }),
           }),
           assign({
-            PolicyDocument: pipe([
+            PolicyDocument: pipe(
               assign({ Versions: fetchPolicyVersion }),
               ({ Arn, Versions }) =>
-                fetchPolicyDocument({ PolicyArn: Arn, Versions }),
-            ]),
-          }),
-        ])
+                fetchPolicyDocument({ PolicyArn: Arn, Versions })
+            ),
+          })
+        )
       ),
       (readOnlyResources) => [...policies, ...readOnlyResources],
       tap((policiesAll) => {
         logger.info(`addTargets #policies  ${size(policiesAll)}`);
-      }),
-    ])();
+      })
+    )();
 
-  const fetchPolicyVersion = pipe([
+  const fetchPolicyVersion = pipe(
     ({ Arn }) => iam().listPolicyVersions({ PolicyArn: Arn }),
-    get("Versions"),
-  ]);
+    get("Versions")
+  );
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#listPolicies-property
   const getList = ({ params, resources } = {}) =>
-    pipe([
+    pipe(
       tap(() => {
         logger.debug(`getList iam policy`);
       }),
@@ -138,7 +141,7 @@ export const IAMPolicy = ({ spec, config }) => {
       map.pool(
         mapPoolSize,
         tryCatch(getById({}), (error, policy) =>
-          pipe([
+          pipe(
             tap(() => {
               logger.error(
                 `getList policy error: ${tos({
@@ -147,15 +150,15 @@ export const IAMPolicy = ({ spec, config }) => {
                 })}`
               );
             }),
-            () => ({ error, policy }),
-          ])()
+            () => ({ error, policy })
+          )()
         )
       ),
       tap((policies) => {
         //logger.debug(`getList policy managed: ${tos(policies)}`);
       }),
-      (policies) => addTargets({ policies, resources }),
-    ])();
+      (policies) => addTargets({ policies, resources })
+    )();
 
   const getByName = getByNameCore({ getList, findName });
 
@@ -165,26 +168,26 @@ export const IAMPolicy = ({ spec, config }) => {
     getField: "Policy",
     ignoreErrorCodes,
     decorate: () =>
-      pipe([
+      pipe(
         assign({
           Versions: fetchPolicyVersion,
         }),
         assign({
           PolicyDocument: ({ Arn, Versions }) =>
             fetchPolicyDocument({ PolicyArn: Arn, Versions }),
-          EntitiesForPolicy: pipe([
+          EntitiesForPolicy: pipe(
             ({ Arn }) =>
               iam().listEntitiesForPolicy({
                 PolicyArn: Arn,
               }),
-            pick(["PolicyGroups", "PolicyUsers", "PolicyRoles"]),
-          ]),
-        }),
-      ]),
+            pick(["PolicyGroups", "PolicyUsers", "PolicyRoles"])
+          ),
+        })
+      ),
   });
 
   const filterPayload = assign({
-    PolicyDocument: pipe([get("PolicyDocument"), JSON.stringify]),
+    PolicyDocument: pipe(get("PolicyDocument"), JSON.stringify),
   });
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#createPolicy-property
@@ -200,24 +203,24 @@ export const IAMPolicy = ({ spec, config }) => {
     preUpdate:
       ({ endpoint }) =>
       ({ Arn, Versions }) =>
-        pipe([
+        pipe(
           () => Versions,
           filter(not(get("IsDefaultVersion"))),
           tap.if(
             gte(size, 4),
-            pipe([last, deletePolicyVersion({ endpoint, PolicyArn: Arn })])
-          ),
-        ]),
+            pipe(last, deletePolicyVersion({ endpoint, PolicyArn: Arn }))
+          )
+        ),
     pickId,
     method: "createPolicyVersion",
     filterParams: ({ payload, live }) =>
-      pipe([
+      pipe(
         () => payload,
         pick(["PolicyDocument"]),
         filterPayload,
         defaultsDeep({ SetAsDefault: true }),
-        defaultsDeep(pickId(live)),
-      ])(),
+        defaultsDeep(pickId(live))
+      )(),
     getById,
     config,
   });
@@ -226,7 +229,7 @@ export const IAMPolicy = ({ spec, config }) => {
   const detatchPolicy =
     ({ endpoint }) =>
     ({ Arn: PolicyArn }) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(PolicyArn);
         }),
@@ -237,8 +240,8 @@ export const IAMPolicy = ({ spec, config }) => {
         tap((result) => {
           //logger.debug(`listEntitiesForPolicy ${tos(result)}`);
         }),
-        fork({
-          PolicyUsers: pipe([
+        all({
+          PolicyUsers: pipe(
             get("PolicyUsers"),
             tap((policyUsers) => {
               //logger.debug(`destroy detachUserPolicy ${tos(policyUsers)}`);
@@ -248,9 +251,9 @@ export const IAMPolicy = ({ spec, config }) => {
                 PolicyArn,
                 UserName,
               })
-            ),
-          ]),
-          PolicyGroups: pipe([
+            )
+          ),
+          PolicyGroups: pipe(
             get("PolicyGroups"),
             tap((policyGroups) => {
               //logger.debug(`destroy detachGroupPolicy ${tos(policyGroups)}`);
@@ -260,9 +263,9 @@ export const IAMPolicy = ({ spec, config }) => {
                 PolicyArn,
                 GroupName,
               })
-            ),
-          ]),
-          PolicyRoles: pipe([
+            )
+          ),
+          PolicyRoles: pipe(
             get("PolicyRoles"),
             tap((policyRoles) => {
               //logger.debug(`destroy detachRolePolicy ${tos(policyRoles)}`);
@@ -272,47 +275,47 @@ export const IAMPolicy = ({ spec, config }) => {
                 PolicyArn,
                 RoleName,
               })
-            ),
-          ]),
-        }),
-      ])();
+            )
+          ),
+        })
+      )();
 
   const deletePolicyVersion = ({ PolicyArn }) =>
     tryCatch(
-      pipe([
+      pipe(
         tap(({ VersionId }) => {
           assert(PolicyArn);
           assert(VersionId);
         }),
         ({ VersionId }) => ({ PolicyArn, VersionId }),
-        iam().deletePolicyVersion,
-      ]),
-      pipe([
+        iam().deletePolicyVersion
+      ),
+      pipe(
         tap((error) => {
           logger.error(`error in deletePolicyVersion ${PolicyArn}`);
           logger.error(error);
-        }),
-      ])
+        })
+      )
     );
 
   const detatchPolicyVersions =
     ({ endpoint }) =>
     ({ Arn: PolicyArn, Versions = [] }) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(PolicyArn);
         }),
         () => Versions,
         filter(not(get("IsDefaultVersion"))),
-        map(deletePolicyVersion({ endpoint, PolicyArn })),
-      ])();
+        map(deletePolicyVersion({ endpoint, PolicyArn }))
+      )();
 
   const destroy = client.destroy({
     preDestroy: ({ endpoint }) =>
-      pipe([
+      pipe(
         tap(detatchPolicy({ endpoint })),
-        tap(detatchPolicyVersions({ endpoint })),
-      ]),
+        tap(detatchPolicyVersions({ endpoint }))
+      ),
     pickId,
     method: "deletePolicy",
     getById,
@@ -326,26 +329,26 @@ export const IAMPolicy = ({ spec, config }) => {
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         PolicyName: name,
         Tags: buildTags({ name, namespace, config, UserTags: Tags }),
-      }),
-    ])();
+      })
+    )();
 
   const cannotBeDeleted = () =>
-    pipe([
+    pipe(
       get("name"),
       tap((name) => {
         //assert(name);
       }),
       (name) =>
-        pipe([
+        pipe(
           () => ["Amazon", "AWS"],
-          any((prefix) => includes(prefix)(name)),
-        ])(),
-    ]);
+          some((prefix) => includes(prefix)(name))
+        )()
+    );
 
   return {
     spec,
@@ -368,13 +371,13 @@ export const IAMPolicy = ({ spec, config }) => {
 };
 
 export const isOurMinionIamPolicy = (item) =>
-  pipe([
+  pipe(
     () => item,
     tap(({ live }) => {
       assert(live);
     }),
-    or([get("resource.readOnly"), isOurMinion]),
+    or(get("resource.readOnly"), isOurMinion),
     tap((isOurMinion) => {
       //logger.debug(`isOurMinionIamPolicy '${item.live.name}' ${isOurMinion}`);
-    }),
-  ])();
+    })
+  )();

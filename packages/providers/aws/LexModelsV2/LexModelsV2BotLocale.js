@@ -1,27 +1,33 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, isIn, identity, append } = rubicoX;
+import {
+  append,
+  defaultsDeep,
+  get,
+  identity,
+  isIn,
+  pick,
+  pipe,
+  tap,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ botVersion, botId, localeId }) => {
     assert(botVersion);
     assert(botId);
     assert(localeId);
   }),
-  pick(["botId", "botVersion", "localeId"]),
-]);
+  pick(["botId", "botVersion", "localeId"])
+);
 
 const decorate = ({ endpoint, config, live }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/LexModelsV2.html
 export const LexModelsV2BotLocale = () => ({
@@ -45,17 +51,17 @@ export const LexModelsV2BotLocale = () => ({
   inferName:
     ({ dependenciesSpec: { bot } }) =>
     ({ localeId }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(bot);
           assert(localeId);
         }),
-        () => `${bot}::${localeId}`,
-      ])(),
+        () => `${bot}::${localeId}`
+      )(),
   findName:
     ({ lives, config }) =>
     ({ botId, localeId }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(botId);
           assert(localeId);
@@ -70,12 +76,12 @@ export const LexModelsV2BotLocale = () => ({
         tap((name) => {
           assert(name);
         }),
-        append(`::${localeId}`),
-      ])(),
+        append(`::${localeId}`)
+      )(),
   findId:
     () =>
     ({ botId, localeId }) =>
-      pipe([() => `${botId}::${localeId}`])(),
+      pipe(() => `${botId}::${localeId}`)(),
   ignoreErrorCodes: ["ResourceNotFoundException", "AccessDeniedException"],
   dependencies: {
     bot: {
@@ -83,12 +89,12 @@ export const LexModelsV2BotLocale = () => ({
       group: "LexModelsV2",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("botId"),
           tap((botId) => {
             assert(botId);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/LexModelsV2.html#describeBotLocale-property
@@ -99,37 +105,36 @@ export const LexModelsV2BotLocale = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/LexModelsV2.html#listBotLocales-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Bot", group: "LexModelsV2" },
-          pickKey: pipe([
-            tap(({ botId }) => {
-              assert(botId);
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "Bot", group: "LexModelsV2" },
+        pickKey: pipe(
+          tap(({ botId }) => {
+            assert(botId);
+          }),
+          pick(["botId"]),
+          defaultsDeep({ botVersion: "DRAFT" })
+        ),
+        method: "listBotLocales",
+        getParam: "botLocaleSummaries",
+        config,
+        decorate: ({ parent }) =>
+          pipe(
+            tap(({}) => {
+              assert(parent.botId);
             }),
-            pick(["botId"]),
+            defaultsDeep(pick(["botId"])(parent)),
             defaultsDeep({ botVersion: "DRAFT" }),
-          ]),
-          method: "listBotLocales",
-          getParam: "botLocaleSummaries",
-          config,
-          decorate: ({ parent }) =>
-            pipe([
-              tap(({}) => {
-                assert(parent.botId);
-              }),
-              defaultsDeep(pick(["botId"])(parent)),
-              defaultsDeep({ botVersion: "DRAFT" }),
-              getById({}),
-            ]),
-        }),
-    ])(),
+            getById({})
+          ),
+      })
+    )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/LexModelsV2.html#createBotLocale-property
   create: {
     method: "createBotLocale",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
     //isInstanceUp: pipe([get("botLocaleStatus"), isIn(["Available"])]),
-    isInstanceError: pipe([get("botLocaleStatus"), isIn(["Failed"])]),
+    isInstanceError: pipe(get("botLocaleStatus"), isIn(["Failed"])),
     // failureReasons
     // TODO postCreate buildBotLocale
   },
@@ -137,7 +142,7 @@ export const LexModelsV2BotLocale = () => ({
   update: {
     method: "updateBotLocale",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/LexModelsV2.html#deleteBotLocale-property
   destroy: {
@@ -152,11 +157,11 @@ export const LexModelsV2BotLocale = () => ({
     dependencies: { bot },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(bot);
       }),
       () => otherProps,
-      defaultsDeep({ botId: getField(bot, "botId") }),
-    ])(),
+      defaultsDeep({ botId: getField(bot, "botId") })
+    )(),
 });

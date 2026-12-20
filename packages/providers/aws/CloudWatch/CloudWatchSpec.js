@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { tap, pipe, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, map, pipe, tap } from "riocuru";
 
 import { createAwsService } from "../AwsService.js";
 
@@ -16,7 +13,7 @@ const GROUP = "CloudWatch";
 
 const compareCloudWatch = compareAws({});
 
-export default pipe([
+export default pipe(
   () => [
     //
     CloudWatchCompositeAlarm({}),
@@ -25,12 +22,12 @@ export default pipe([
     CloudWatchMetricStream({}),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         compare: compareCloudWatch({}),
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

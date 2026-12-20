@@ -1,12 +1,11 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("ECR", async function () {
   it("Registry", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "ECR::Registry",
         livesNotFound: ({ config }) => [{}],
@@ -15,14 +14,14 @@ describe("ECR", async function () {
         skipGetById: true,
         skipGetByName: true,
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Repository", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "ECR::Repository",
         livesNotFound: ({ config }) => [{ repositoryName: "12345" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

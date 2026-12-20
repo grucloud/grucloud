@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, map, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when } = rubicoX;
+import { defaultsDeep, get, map, pick, pipe, tap, when } from "riocuru";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildTags } from "../AwsCommon.js";
 
@@ -11,9 +8,9 @@ export const CodeBuildProject = ({}) => ({
   type: "Project",
   package: "codebuild",
   client: "CodeBuild",
-  inferName: () => pipe([get("name")]),
-  findName: () => pipe([get("name")]),
-  findId: () => pipe([get("arn")]),
+  inferName: () => pipe(get("name")),
+  findName: () => pipe(get("name")),
+  findId: () => pipe(get("arn")),
   dependencies: {
     serviceRole: {
       type: "Role",
@@ -75,7 +72,7 @@ export const CodeBuildProject = ({}) => ({
   getList: {
     method: "listProjects",
     getParam: "projects",
-    decorate: ({ getById }) => pipe([(name) => ({ name }), getById]),
+    decorate: ({ getById }) => pipe((name) => ({ name }), getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeBuild.html#createProject-property
   create: {
@@ -89,11 +86,11 @@ export const CodeBuildProject = ({}) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeBuild.html#updateProject-property
   update: {
     method: "updateProject",
-    filterParams: ({ payload, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeBuild.html#deleteProject-property
   destroy: { method: "deleteProject", pickId: pick(["name"]) },
-  getByName: ({ getById }) => pipe([getById({})]),
+  getByName: ({ getById }) => pipe(getById({})),
   configDefault: ({
     name,
     namespace,
@@ -101,7 +98,7 @@ export const CodeBuildProject = ({}) => ({
     dependencies: { serviceRole, vpc, subnets, securityGroups },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         serviceRole: getField(serviceRole, "Arn"),
@@ -122,10 +119,10 @@ export const CodeBuildProject = ({}) => ({
         () => subnets,
         defaultsDeep({
           VpcConfig: {
-            subnets: pipe([
+            subnets: pipe(
               () => subnets,
-              map((subnet) => getField(subnet, "SubnetId")),
-            ])(),
+              map((subnet) => getField(subnet, "SubnetId"))
+            )(),
           },
         })
       ),
@@ -133,12 +130,12 @@ export const CodeBuildProject = ({}) => ({
         () => securityGroups,
         defaultsDeep({
           VpcConfig: {
-            securityGroupIds: pipe([
+            securityGroupIds: pipe(
               () => securityGroups,
-              map((securityGroup) => getField(securityGroup, "GroupId")),
-            ])(),
+              map((securityGroup) => getField(securityGroup, "GroupId"))
+            )(),
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

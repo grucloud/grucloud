@@ -1,12 +1,11 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Batch", async function () {
   it("ComputeEnvironment", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Batch::ComputeEnvironment",
         livesNotFound: ({ config }) => [
@@ -15,10 +14,10 @@ describe("Batch", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("JobDefinition", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Batch::JobDefinition",
         livesNotFound: ({ config }) => [
@@ -31,10 +30,10 @@ describe("Batch", async function () {
         skipDelete: true,
         skipGetById: true,
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("JobQueue", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Batch::JobQueue",
         livesNotFound: ({ config }) => [
@@ -43,10 +42,10 @@ describe("Batch", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("SchedulingPolicy", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Batch::SchedulingPolicy",
         livesNotFound: ({ config }) => [
@@ -57,6 +56,6 @@ describe("Batch", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

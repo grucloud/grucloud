@@ -1,8 +1,18 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, switchCase, fork, not, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { prepend, append, find, isEmpty, unless } = rubicoX;
+import {
+  all,
+  append,
+  find,
+  get,
+  isEmpty,
+  map,
+  not,
+  pipe,
+  prepend,
+  switchCase,
+  tap,
+  unless,
+} from "riocuru";
 
 export const findDependenciesTransitGateway = ({ live }) => ({
   type: "TransitGateway",
@@ -18,10 +28,10 @@ const TgwAttachmentDependencies = [
 ];
 
 export const findDependenciesTgwAttachment = ({ live, lives, config }) =>
-  pipe([
+  pipe(
     () => TgwAttachmentDependencies,
     map((type) =>
-      pipe([
+      pipe(
         () => live,
         get("TransitGatewayAttachmentId"),
         lives.getById({
@@ -30,64 +40,64 @@ export const findDependenciesTgwAttachment = ({ live, lives, config }) =>
           providerName: config.providerName,
         }),
         get("id"),
-        unless(isEmpty, (id) => ({ type, group: "EC2", ids: [id] })),
-      ])()
+        unless(isEmpty, (id) => ({ type, group: "EC2", ids: [id] }))
+      )()
     ),
-    find(not(isEmpty)),
-  ])();
+    find(not(isEmpty))
+  )();
 
 export const findNameRouteTableArm =
   ({ prefix }) =>
   ({ lives, config }) =>
   (live) =>
-    pipe([
+    pipe(
       () => live,
-      fork({
-        transitGatewayPeeringAttachment: pipe([
+      all({
+        transitGatewayPeeringAttachment: pipe(
           get("TransitGatewayAttachmentId"),
           lives.getById({
             type: "TransitGatewayPeeringAttachment",
             group: "EC2",
             providerName: config.providerName,
           }),
-          get("name"),
-        ]),
-        transitGatewayVpcAttachment: pipe([
+          get("name")
+        ),
+        transitGatewayVpcAttachment: pipe(
           get("TransitGatewayAttachmentId"),
           lives.getById({
             type: "TransitGatewayVpcAttachment",
             group: "EC2",
             providerName: config.providerName,
           }),
-          get("name"),
-        ]),
-        transitGatewayVpnAttachment: pipe([
+          get("name")
+        ),
+        transitGatewayVpnAttachment: pipe(
           get("TransitGatewayAttachmentId"),
           lives.getById({
             type: "TransitGatewayVpnAttachment",
             group: "EC2",
             providerName: config.providerName,
           }),
-          get("name"),
-        ]),
-        transitGatewayAttachment: pipe([
+          get("name")
+        ),
+        transitGatewayAttachment: pipe(
           get("TransitGatewayAttachmentId"),
           lives.getById({
             type: "TransitGatewayAttachment",
             group: "EC2",
             providerName: config.providerName,
           }),
-          get("name"),
-        ]),
-        transitGatewayRouteTable: pipe([
+          get("name")
+        ),
+        transitGatewayRouteTable: pipe(
           get("TransitGatewayRouteTableId"),
           lives.getById({
             type: "TransitGatewayRouteTable",
             group: "EC2",
             providerName: config.providerName,
           }),
-          get("name"),
-        ]),
+          get("name")
+        ),
       }),
       ({
         transitGatewayVpcAttachment,
@@ -96,7 +106,7 @@ export const findNameRouteTableArm =
         transitGatewayAttachment,
         transitGatewayRouteTable,
       }) =>
-        pipe([
+        pipe(
           tap((params) => {
             assert(
               transitGatewayVpcAttachment ||
@@ -106,7 +116,7 @@ export const findNameRouteTableArm =
             );
             assert(transitGatewayRouteTable);
           }),
-          switchCase([
+          switchCase(
             () => transitGatewayVpcAttachment,
             () => transitGatewayVpcAttachment,
             () => transitGatewayVpnAttachment,
@@ -117,15 +127,15 @@ export const findNameRouteTableArm =
             () => transitGatewayAttachment,
             () => {
               assert(false, "findNameRouteTableArm");
-            },
-          ]),
+            }
+          ),
           append(`::${transitGatewayRouteTable}`),
-          prepend(`${prefix}::`),
-        ])(),
+          prepend(`${prefix}::`)
+        )(),
       tap((params) => {
         assert(true);
-      }),
-    ])();
+      })
+    )();
 
 export const inferNameRouteTableArm =
   ({ prefix }) =>
@@ -139,7 +149,7 @@ export const inferNameRouteTableArm =
     },
   }) =>
   () =>
-    pipe([
+    pipe(
       tap(() => {
         assert(
           transitGatewayVpcAttachment ||
@@ -149,7 +159,7 @@ export const inferNameRouteTableArm =
         );
         assert(transitGatewayRouteTable);
       }),
-      switchCase([
+      switchCase(
         () => transitGatewayVpcAttachment,
         () => transitGatewayVpcAttachment,
         () => transitGatewayVpnAttachment,
@@ -160,11 +170,11 @@ export const inferNameRouteTableArm =
         () => transitGatewayAttachment,
         () => {
           assert(false, "inferNameRouteTableArm");
-        },
-      ]),
+        }
+      ),
       prepend(`${prefix}::`),
-      append(`::${transitGatewayRouteTable}`),
-    ])();
+      append(`::${transitGatewayRouteTable}`)
+    )();
 
 export const transitGatewayAttachmentDependencies = {
   transitGatewayVpcAttachment: {

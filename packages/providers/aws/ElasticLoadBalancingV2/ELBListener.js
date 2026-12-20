@@ -1,8 +1,20 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, map, assign, or, omit } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, first, isEmpty, unless, pluck, when } = rubicoX;
+import {
+  assign,
+  defaultsDeep,
+  first,
+  get,
+  isEmpty,
+  map,
+  omit,
+  or,
+  pick,
+  pipe,
+  pluck,
+  tap,
+  unless,
+  when,
+} from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 
 import { omitIfEmpty } from "@grucloud/core/Common.js";
@@ -13,12 +25,12 @@ import { buildTags, hasKeyInTags } from "../AwsCommon.js";
 
 import { tagResource, untagResource } from "./ELBCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ListenerArn }) => {
     assert(ListenerArn);
   }),
-  pick(["ListenerArn"]),
-]);
+  pick(["ListenerArn"])
+);
 
 const certificateProperties = ({ certificate }) =>
   when(
@@ -33,36 +45,36 @@ const certificateProperties = ({ certificate }) =>
   )();
 
 const assignTags = ({ endpoint }) =>
-  pipe([
+  pipe(
     assign({
-      Tags: pipe([
+      Tags: pipe(
         ({ ListenerArn }) => ({ ResourceArns: [ListenerArn] }),
         endpoint().describeTags,
         get("TagDescriptions"),
         first,
-        get("Tags"),
-      ]),
-    }),
-  ]);
+        get("Tags")
+      ),
+    })
+  );
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     assignTags({ endpoint }),
-    omitIfEmpty(["AlpnPolicy", "Certificates"]),
-  ]);
+    omitIfEmpty(["AlpnPolicy", "Certificates"])
+  );
 
 const managedByOther = () =>
-  or([
+  or(
     hasKeyInTags({
       key: "elbv2.k8s.aws/cluster",
     }),
     hasKeyInTags({
       key: "elasticbeanstalk:environment-id",
-    }),
-  ]);
+    })
+  );
 
 const ignoreErrorCodes = ["ListenerNotFound", "ListenerNotFoundException"];
 
@@ -74,18 +86,18 @@ export const ElasticLoadBalancingV2Listener = ({ compare }) => ({
   inferName:
     ({ dependenciesSpec: { loadBalancer } }) =>
     ({ Protocol, Port }) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(loadBalancer);
           assert(Protocol);
           assert(Port);
         }),
-        () => `listener::${loadBalancer}::${Protocol}::${Port}`,
-      ])(),
+        () => `listener::${loadBalancer}::${Protocol}::${Port}`
+      )(),
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(lives);
         }),
@@ -100,15 +112,15 @@ export const ElasticLoadBalancingV2Listener = ({ compare }) => ({
         tap((name) => {
           assert(name);
         }),
-        (name) => `listener::${name}::${live.Protocol}::${live.Port}`,
-      ])(),
+        (name) => `listener::${name}::${live.Protocol}::${live.Port}`
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       get("ListenerArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes,
   managedByOther,
   dependencies: {
@@ -123,13 +135,13 @@ export const ElasticLoadBalancingV2Listener = ({ compare }) => ({
       group: "ElasticLoadBalancingV2",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("DefaultActions"), pluck("TargetGroupArn")]),
+        pipe(get("DefaultActions"), pluck("TargetGroupArn")),
     },
     certificate: {
       type: "Certificate",
       group: "ACM",
       dependencyIds: ({ lives, config }) =>
-        pipe([get("Certificates"), pluck("CertificateArn")]),
+        pipe(get("Certificates"), pluck("CertificateArn")),
     },
   },
   omitProperties: [
@@ -139,111 +151,108 @@ export const ElasticLoadBalancingV2Listener = ({ compare }) => ({
     "Certificates",
   ],
   managedByOther: ({ lives, config }) =>
-    pipe([
+    pipe(
       get("LoadBalancerArn"),
       lives.getById({
         type: "LoadBalancer",
         group: "ElasticLoadBalancingV2",
         providerName: config.providerName,
       }),
-      get("managedByOther"),
-    ]),
-  filterLive: pipe([
-    ({ providerConfig, lives }) =>
-      pipe([
-        assign({
-          DefaultActions: pipe([
-            get("DefaultActions"),
-            map(
-              pipe([
-                when(
-                  get("ForwardConfig.TargetGroups"),
-                  assign({
-                    ForwardConfig: pipe([
-                      get("ForwardConfig"),
-                      assign({
-                        TargetGroups: pipe([
-                          get("TargetGroups"),
-                          map(
-                            assign({
-                              TargetGroupArn: pipe([
-                                get("TargetGroupArn"),
-                                replaceWithName({
-                                  groupType:
-                                    "ElasticLoadBalancingV2::TargetGroup",
-                                  path: "id",
-                                  providerConfig,
-                                  lives,
-                                }),
-                              ]),
-                            })
-                          ),
-                        ]),
-                      }),
-                    ]),
+      get("managedByOther")
+    ),
+  filterLive: pipe(({ providerConfig, lives }) =>
+    pipe(
+      assign({
+        DefaultActions: pipe(
+          get("DefaultActions"),
+          map(
+            pipe(
+              when(
+                get("ForwardConfig.TargetGroups"),
+                assign({
+                  ForwardConfig: pipe(
+                    get("ForwardConfig"),
+                    assign({
+                      TargetGroups: pipe(
+                        get("TargetGroups"),
+                        map(
+                          assign({
+                            TargetGroupArn: pipe(
+                              get("TargetGroupArn"),
+                              replaceWithName({
+                                groupType:
+                                  "ElasticLoadBalancingV2::TargetGroup",
+                                path: "id",
+                                providerConfig,
+                                lives,
+                              })
+                            ),
+                          })
+                        )
+                      ),
+                    })
+                  ),
+                })
+              ),
+              assign({
+                TargetGroupArn: pipe(
+                  get("TargetGroupArn"),
+                  replaceWithName({
+                    groupType: "ElasticLoadBalancingV2::TargetGroup",
+                    path: "id",
+                    providerConfig,
+                    lives,
                   })
                 ),
-                assign({
-                  TargetGroupArn: pipe([
-                    get("TargetGroupArn"),
-                    replaceWithName({
-                      groupType: "ElasticLoadBalancingV2::TargetGroup",
-                      path: "id",
-                      providerConfig,
-                      lives,
-                    }),
-                  ]),
-                }),
-              ])
-            ),
-          ]),
-        }),
-      ]),
-  ]),
+              })
+            )
+          )
+        ),
+      })
+    )
+  ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElasticLoadBalancingV2.html#getListener-property
   getById: {
-    pickId: pipe([
+    pickId: pipe(
       tap(({ ListenerArn }) => {
         assert(ListenerArn);
       }),
-      ({ ListenerArn }) => ({ ListenerArns: [ListenerArn] }),
-    ]),
+      ({ ListenerArn }) => ({ ListenerArns: [ListenerArn] })
+    ),
     method: "describeListeners",
     getField: "Listeners",
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElasticLoadBalancingV2.html#listListeners-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "LoadBalancer", group: "ElasticLoadBalancingV2" },
-          pickKey: pipe([
-            tap(({ LoadBalancerArn }) => {
-              assert(LoadBalancerArn);
-            }),
-            pick(["LoadBalancerArn"]),
-          ]),
-          method: "describeListeners",
-          getParam: "Listeners",
-          decorate: ({ lives, parent }) =>
-            pipe([decorate({ endpoint, config })]),
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "LoadBalancer", group: "ElasticLoadBalancingV2" },
+        pickKey: pipe(
+          tap(({ LoadBalancerArn }) => {
+            assert(LoadBalancerArn);
+          }),
+          pick(["LoadBalancerArn"])
+        ),
+        method: "describeListeners",
+        getParam: "Listeners",
+        decorate: ({ lives, parent }) => pipe(decorate({ endpoint, config })),
+      })
+    )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElasticLoadBalancingV2.html#createListener-property
   create: {
     method: "createListener",
-    pickCreated: ({ payload }) => pipe([get("Listeners"), first]),
+    pickCreated: ({ payload }) => pipe(get("Listeners"), first),
     config: { retryCount: 60 * 10, retryDelay: 10e3 },
   },
   update: {
     method: "modifyListener",
     filterParams: ({ payload, live }) =>
-      pipe([
+      pipe(
         () => payload,
         defaultsDeep({ ListenerArn: live.ListenerArn }),
-        omit(["Tags"]),
-      ])(),
+        omit(["Tags"])
+      )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElasticLoadBalancingV2.html#deleteListener-property
   destroy: {
@@ -259,7 +268,7 @@ export const ElasticLoadBalancingV2Listener = ({ compare }) => ({
     dependencies: { loadBalancer, certificate },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(loadBalancer);
       }),
@@ -269,6 +278,6 @@ export const ElasticLoadBalancingV2Listener = ({ compare }) => ({
       defaultsDeep({
         LoadBalancerArn: getField(loadBalancer, "LoadBalancerArn"),
         Tags: buildTags({ name, namespace, config, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

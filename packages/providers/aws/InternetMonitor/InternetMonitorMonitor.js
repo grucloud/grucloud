@@ -1,8 +1,18 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, switchCase, assign, map, eq } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, isIn, callProp, find } = rubicoX;
+import {
+  assign,
+  callProp,
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  isIn,
+  map,
+  pick,
+  pipe,
+  switchCase,
+  tap,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
@@ -11,26 +21,26 @@ import { replaceWithName } from "@grucloud/core/Common.js";
 import { Tagger } from "./InternetMonitorCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("MonitorArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ MonitorName }) => {
     assert(MonitorName);
   }),
-  pick(["MonitorName"]),
-]);
+  pick(["MonitorName"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/InternetMonitor.html
 export const InternetMonitorMonitor = () => ({
@@ -47,78 +57,78 @@ export const InternetMonitorMonitor = () => ({
     "ProcessingStatusInfo",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("MonitorName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("MonitorName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("MonitorArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException", "AccessDeniedException"],
   dependencies: {
     s3Bucket: {
       type: "Bucket",
       group: "S3",
       dependencyId: ({ lives, config }) =>
-        pipe([get("InternetMeasurementsLogDelivery.S3Config.BucketName")]),
+        pipe(get("InternetMeasurementsLogDelivery.S3Config.BucketName")),
     },
     cloudFrontDistributions: {
       type: "Distribution",
       group: "CloudFront",
       list: true,
-      dependencyIds: ({ lives, config }) => pipe([get("Resources")]),
+      dependencyIds: ({ lives, config }) => pipe(get("Resources")),
     },
     vpcs: {
       type: "Vpc",
       group: "EC2",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("Resources"),
           map((Arn) =>
-            pipe([
+            pipe(
               lives.getByType({
                 type: "Vpc",
                 group: "EC2",
                 providerName: config.providerName,
               }),
               find(eq(get("live.VpcArn"), Arn)),
-              get("id"),
-            ])()
-          ),
-        ]),
+              get("id")
+            )()
+          )
+        ),
     },
     workspaces: {
       type: "Workspace",
       group: "Workspaces",
       list: true,
-      dependencyIds: ({ lives, config }) => pipe([get("Resources")]),
+      dependencyIds: ({ lives, config }) => pipe(get("Resources")),
     },
   },
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(true);
       }),
       assign({
-        Resources: pipe([
+        Resources: pipe(
           get("Resources"),
           map(
-            pipe([
-              switchCase([
+            pipe(
+              switchCase(
                 callProp("startsWith", "arn:aws:cloudfront"),
                 replaceWithName({
                   groupType: "CloudFront::Distribution",
@@ -144,16 +154,16 @@ export const InternetMonitorMonitor = () => ({
                 }),
                 () => {
                   assert(false);
-                },
-              ]),
-            ])
-          ),
-        ]),
+                }
+              )
+            )
+          )
+        ),
       }),
       tap((params) => {
         assert(true);
-      }),
-    ]),
+      })
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/InternetMonitor.html#getMonitor-property
   getById: {
     method: "getMonitor",
@@ -164,31 +174,31 @@ export const InternetMonitorMonitor = () => ({
   getList: {
     method: "listMonitors",
     getParam: "Monitors",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/InternetMonitor.html#createMonitor-property
   create: {
     method: "createMonitor",
-    pickCreated: ({ payload }) => pipe([() => payload]),
-    isInstanceUp: pipe([get("Status"), isIn(["ACTIVE"])]),
-    isInstanceError: pipe([get("Status"), isIn(["ERROR"])]),
+    pickCreated: ({ payload }) => pipe(() => payload),
+    isInstanceUp: pipe(get("Status"), isIn(["ACTIVE"])),
+    isInstanceError: pipe(get("Status"), isIn(["ERROR"])),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/InternetMonitor.html#updateMonitor-property
   // TODO ResourcesToAdd ResourcesToRemove
   update: {
     method: "updateMonitor",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/InternetMonitor.html#deleteMonitor-property
   destroy: {
     preDestroy: ({ endpoint }) =>
       tap(
-        pipe([
+        pipe(
           pick(["MonitorName"]),
           assign({ Status: () => "INACTIVE" }),
-          endpoint().updateMonitor,
-        ])
+          endpoint().updateMonitor
+        )
       ),
     method: "deleteMonitor",
     pickId,
@@ -208,10 +218,10 @@ export const InternetMonitorMonitor = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

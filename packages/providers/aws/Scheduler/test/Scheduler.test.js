@@ -1,26 +1,25 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Scheduler", async function () {
   it("Schedule", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Scheduler::Schedule",
         livesNotFound: ({ config }) => [
           { Name: "c123", ClientToken: "9cd3d11e-6054-4c6b-86f3-f9ab016087fa" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("ScheduleGroup", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Scheduler::ScheduleGroup",
         livesNotFound: ({ config }) => [{ Name: "c123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

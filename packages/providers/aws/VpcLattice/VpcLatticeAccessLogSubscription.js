@@ -1,21 +1,23 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const {
-  pipe,
-  tap,
-  get,
-  pick,
+import {
+  all,
+  callProp,
+  defaultsDeep,
+  filter,
+  first,
   flatMap,
+  get,
+  isEmpty,
   map,
   not,
-  filter,
-  switchCase,
-  tryCatch,
-  fork,
   omit,
-} = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, isEmpty, unless, callProp, first } = rubicoX;
+  pick,
+  pipe,
+  switchCase,
+  tap,
+  tryCatch,
+  unless,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -23,7 +25,7 @@ import { buildTagsObject } from "@grucloud/core/Common.js";
 
 import { Tagger, assignTags } from "./VpcLatticeCommon.js";
 
-const toAccessLogSubscriptionId = pipe([
+const toAccessLogSubscriptionId = pipe(
   tap(({ id, resourceId }) => {
     assert(id);
     assert(resourceId);
@@ -32,32 +34,32 @@ const toAccessLogSubscriptionId = pipe([
     accessLogSubscriptionIdentifier: id,
     resourceIdentifier: resourceId,
     ...other,
-  }),
-]);
+  })
+);
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ accessLogSubscriptionIdentifier }) => {
     assert(accessLogSubscriptionIdentifier);
   }),
-  pick(["accessLogSubscriptionIdentifier"]),
-]);
+  pick(["accessLogSubscriptionIdentifier"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     toAccessLogSubscriptionId,
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/VPCLattice.html
 export const VpcLatticeAccessLogSubscription = () => ({
@@ -75,64 +77,64 @@ export const VpcLatticeAccessLogSubscription = () => ({
   inferName:
     ({ dependenciesSpec: { service, serviceNetwork } }) =>
     ({}) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(service || serviceNetwork);
         }),
-        () => service || serviceNetwork,
-      ])(),
+        () => service || serviceNetwork
+      )(),
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
+      pipe(
         () => live,
         get("resourceArn"),
         tap((resourceArn) => {
           assert(resourceArn);
         }),
-        fork({
-          service: pipe([
+        all({
+          service: pipe(
             lives.getById({
               type: "Service",
               group: "VpcLattice",
               providerName: config.providerName,
             }),
-            get("name"),
-          ]),
-          serviceNetwork: pipe([
+            get("name")
+          ),
+          serviceNetwork: pipe(
             lives.getById({
               type: "ServiceNetwork",
               group: "VpcLattice",
               providerName: config.providerName,
             }),
-            get("name"),
-          ]),
+            get("name")
+          ),
         }),
         tap(({ service, serviceNetwork }) => {
           assert(service || serviceNetwork);
         }),
-        ({ service, serviceNetwork }) => service || serviceNetwork,
-      ])(),
+        ({ service, serviceNetwork }) => service || serviceNetwork
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       get("arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     service: {
       type: "Service",
       group: "VpcLattice",
       parent: true,
-      dependencyId: ({ lives, config }) => pipe([get("resourceArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("resourceArn")),
     },
     serviceNetwork: {
       type: "ServiceNetwork",
       group: "VpcLattice",
       parent: true,
-      dependencyId: ({ lives, config }) => pipe([get("resourceArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("resourceArn")),
     },
     cloudWatchLogGroup: {
       type: "LogGroup",
@@ -142,27 +144,27 @@ export const VpcLatticeAccessLogSubscription = () => ({
     firehoseDeliveryStream: {
       type: "DeliveryStream",
       group: "Firehose",
-      dependencyId: ({ lives, config }) => pipe([get("destinationArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("destinationArn")),
     },
     s3Bucket: {
       type: "Bucket",
       group: "S3",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("destinationArn", ""),
           callProp("replace", "arn:aws:s3:::", ""),
           callProp("split", "/"),
-          first,
-        ]),
+          first
+        ),
     },
   },
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       unless(
-        pipe([get("destinationArn"), callProp("startsWith", "arn:aws:s3:::")]),
+        pipe(get("destinationArn"), callProp("startsWith", "arn:aws:s3:::")),
         omit(["destinationArn"])
-      ),
-    ]),
+      )
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/VPCLattice.html#getAccessLogSubscription-property
   getById: {
     method: "getAccessLogSubscription",
@@ -173,7 +175,7 @@ export const VpcLatticeAccessLogSubscription = () => ({
   getList:
     ({ endpoint }) =>
     ({ lives, config }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(config);
         }),
@@ -181,14 +183,14 @@ export const VpcLatticeAccessLogSubscription = () => ({
         flatMap(
           tryCatch(
             (type) =>
-              pipe([
+              pipe(
                 lives.getByType({
                   type,
                   group: "VpcLattice",
                   providerName: config.providerName,
                 }),
                 map(
-                  pipe([
+                  pipe(
                     tap((params) => {
                       assert(true);
                     }),
@@ -198,41 +200,41 @@ export const VpcLatticeAccessLogSubscription = () => ({
                     get("items"),
                     tap((params) => {
                       assert(true);
-                    }),
-                  ])
+                    })
+                  )
                 ),
                 tap((params) => {
                   assert(true);
-                }),
-              ])(),
+                })
+              )(),
             (error) =>
-              pipe([
+              pipe(
                 tap((params) => {
                   assert(error);
                 }),
-                () => undefined,
-              ])()
+                () => undefined
+              )()
           )
         ),
         tap((params) => {
           assert(true);
         }),
-        filter(not(isEmpty)),
-      ])(),
+        filter(not(isEmpty))
+      )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/VPCLattice.html#createAccessLogSubscription-property
   create: {
     method: "createAccessLogSubscription",
-    pickCreated: ({ payload }) => pipe([toAccessLogSubscriptionId]),
+    pickCreated: ({ payload }) => pipe(toAccessLogSubscriptionId),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/VPCLattice.html#updateAccessLogSubscription-property
   update: {
     method: "updateAccessLogSubscription",
     filterParams: ({ payload, diff, live }) =>
-      pipe([
+      pipe(
         () => payload,
         toAccessLogSubscriptionId,
-        defaultsDeep(pickId(live)),
-      ])(),
+        defaultsDeep(pickId(live))
+      )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/VPCLattice.html#deleteAccessLogSubscription-property
   destroy: {
@@ -257,12 +259,12 @@ export const VpcLatticeAccessLogSubscription = () => ({
     },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTagsObject({ name, config, namespace, userTags: tags }),
       }),
-      switchCase([
+      switchCase(
         () => service,
         defaultsDeep({
           resourceIdentifier: getField(service, "serviceIdentifier"),
@@ -276,9 +278,9 @@ export const VpcLatticeAccessLogSubscription = () => ({
         }),
         () => {
           assert(false, "missing service or serviceNetwork dependency");
-        },
-      ]),
-      switchCase([
+        }
+      ),
+      switchCase(
         () => cloudWatchLogGroup,
         defaultsDeep({
           destinationArn: getField(cloudWatchLogGroup, "arn"),
@@ -294,7 +296,7 @@ export const VpcLatticeAccessLogSubscription = () => ({
             false,
             "missing cloudWatchLogGroup, firehoseDeliveryStream or s3Bucket dependency"
           );
-        },
-      ]),
-    ])(),
+        }
+      )
+    )(),
 });

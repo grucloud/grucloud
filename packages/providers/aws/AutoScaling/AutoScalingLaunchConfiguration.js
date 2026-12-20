@@ -1,8 +1,17 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, map, assign, omit, switchCase } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, isEmpty, callProp } = rubicoX;
+import {
+  assign,
+  callProp,
+  defaultsDeep,
+  get,
+  isEmpty,
+  map,
+  omit,
+  pick,
+  pipe,
+  switchCase,
+  tap,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { omitIfEmpty } from "@grucloud/core/Common.js";
@@ -20,37 +29,37 @@ const ignoreErrorMessages = ["Launch configuration name not found"];
 const ResourceType = "launch-configuration";
 
 const findName = () =>
-  pipe([
+  pipe(
     get("LaunchConfigurationName"),
     tap((LaunchConfigurationName) => {
       assert(LaunchConfigurationName);
-    }),
-  ]);
+    })
+  );
 
 const findId = () =>
-  pipe([
+  pipe(
     get("LaunchConfigurationARN"),
     tap((LaunchConfigurationARN) => {
       assert(LaunchConfigurationARN);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   pick(["LaunchConfigurationName"]),
   tap(({ LaunchConfigurationName }) => {
     assert(LaunchConfigurationName);
-  }),
-]);
+  })
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(config);
     }),
     assign({
       Image: imageDescriptionFromId({ config }),
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AutoScaling.html
 export const AutoScalingLaunchConfiguration = ({}) => ({
@@ -60,12 +69,12 @@ export const AutoScalingLaunchConfiguration = ({}) => ({
   propertiesDefault: {},
   omitProperties: [],
   inferName: () =>
-    pipe([
+    pipe(
       get("LaunchConfigurationName"),
       tap((LaunchConfigurationName) => {
         assert(LaunchConfigurationName);
-      }),
-    ]),
+      })
+    ),
   findName,
   findId,
   ignoreErrorCodes: ["ResourceNotFoundException"],
@@ -81,7 +90,7 @@ export const AutoScalingLaunchConfiguration = ({}) => ({
     "IamInstanceProfile",
   ],
   compare: compare({
-    filterLive: () => pipe([omit(["Image"])]),
+    filterLive: () => pipe(omit(["Image"])),
   }),
   // propertiesDefault: {
   //   EbsOptimized: false,
@@ -91,36 +100,36 @@ export const AutoScalingLaunchConfiguration = ({}) => ({
   //   },
   // },
   filterLive: () =>
-    pipe([omitIfEmpty(["KernelId", "RamdiskId"]), DecodeUserData]),
+    pipe(omitIfEmpty(["KernelId", "RamdiskId"]), DecodeUserData),
   dependencies: {
     instanceProfile: {
       type: "InstanceProfile",
       group: "IAM",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("IamInstanceProfile"),
-          switchCase([
+          switchCase(
             isEmpty,
             () => undefined,
             callProp("startsWith", "arn"),
-            pipe([
+            pipe(
               lives.getById({
                 type: "InstanceProfile",
                 group: "IAM",
                 providerName: config.providerName,
               }),
-              get("id"),
-            ]),
-            pipe([
+              get("id")
+            ),
+            pipe(
               lives.getByName({
                 type: "InstanceProfile",
                 group: "IAM",
                 providerName: config.providerName,
               }),
-              get("id"),
-            ]),
-          ]),
-        ]),
+              get("id")
+            )
+          )
+        ),
     },
     keyPair: {
       type: "KeyPair",
@@ -163,7 +172,7 @@ export const AutoScalingLaunchConfiguration = ({}) => ({
   update: {
     method: "updateMyResource",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MyModule.html#deleteMyResource-property
   destroy: {
@@ -189,11 +198,11 @@ export const AutoScalingLaunchConfiguration = ({}) => ({
     dependencies: { instanceProfile, securityGroups = [], keyPair },
     config,
   }) =>
-    pipe([
+    pipe(
       () => Image,
       fetchImageIdFromDescription({ config }),
       (ImageId) =>
-        pipe([
+        pipe(
           () => otherProps,
           defaultsDeep({
             ImageId,
@@ -204,15 +213,15 @@ export const AutoScalingLaunchConfiguration = ({}) => ({
               ),
             }),
             ...(keyPair && { KeyName: keyPair.resource.name }),
-            SecurityGroups: pipe([
+            SecurityGroups: pipe(
               () => securityGroups,
-              map((securityGroup) => getField(securityGroup, "GroupId")),
-            ])(),
+              map((securityGroup) => getField(securityGroup, "GroupId"))
+            )(),
           }),
           assign({
             UserData: ({ UserData }) =>
               Buffer.from(UserData, "utf-8").toString("base64"),
-          }),
-        ])(),
-    ])(),
+          })
+        )()
+    )(),
 });

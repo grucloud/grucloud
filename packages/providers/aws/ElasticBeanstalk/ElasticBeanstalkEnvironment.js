@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, eq, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 
@@ -14,10 +11,10 @@ import {
 } from "./ElasticBeanstalkCommon.js";
 import { buildTags } from "../AwsCommon.js";
 
-const buildArn = () => pipe([get("EnvironmentArn")]);
+const buildArn = () => pipe(get("EnvironmentArn"));
 
 const decorate = ({ endpoint }) =>
-  pipe([assignTags({ endpoint, buildArn: buildArn() })]);
+  pipe(assignTags({ endpoint, buildArn: buildArn() }));
 
 const model = ({ config }) => ({
   package: "elastic-beanstalk",
@@ -27,7 +24,7 @@ const model = ({ config }) => ({
   getById: {
     method: "describeEnvironments",
     getField: "Environments",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ EnvironmentName, ApplicationName }) => {
         assert(EnvironmentName);
         assert(ApplicationName);
@@ -35,31 +32,31 @@ const model = ({ config }) => ({
       ({ EnvironmentName, ApplicationName }) => ({
         EnvironmentNames: [EnvironmentName],
         ApplicationName,
-      }),
-    ]),
+      })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMRServerless.html#createEnvironment-property
   create: {
     method: "createEnvironment",
-    pickCreated: ({ payload }) => pipe([() => payload]),
-    isInstanceUp: pipe([eq(get("Status"), "Ready")]),
+    pickCreated: ({ payload }) => pipe(() => payload),
+    isInstanceUp: pipe(eq(get("Status"), "Ready")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMRServerless.html#updateEnvironment-property
   update: {
     method: "updateEnvironment",
-    filterParams: ({ payload, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMRServerless.html#terminateEnvironment-property
   destroy: {
     method: "terminateEnvironment",
-    pickId: pipe([
+    pickId: pipe(
       pick(["EnvironmentId"]),
       tap(({ EnvironmentId }) => {
         assert(EnvironmentId);
-      }),
-    ]),
-    isInstanceDown: pipe([eq(get("Status"), "Terminated")]),
+      })
+    ),
+    isInstanceDown: pipe(eq(get("Status"), "Terminated")),
   },
 });
 
@@ -69,32 +66,31 @@ export const ElasticBeanstalkEnvironment = ({ spec, config }) =>
     spec,
     config,
     findName: () =>
-      pipe([
+      pipe(
         ({ ApplicationName, EnvironmentName }) =>
           `${ApplicationName}::${EnvironmentName}`,
         tap((params) => {
           assert(true);
-        }),
-      ]),
-    findId: () => pipe([get("EnvironmentArn")]),
+        })
+      ),
+    findId: () => pipe(get("EnvironmentArn")),
     // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMRServerless.html#describeEnvironments-property
     getList: ({ client, endpoint, getById, config }) =>
-      pipe([
-        () =>
-          client.getListWithParent({
-            parent: { type: "Application", group: "ElasticBeanstalk" },
-            pickKey: pipe([
-              pick(["ApplicationName"]),
-              tap((params) => {
-                assert(true);
-              }),
-            ]),
-            method: "describeEnvironments",
-            getParam: "Environments",
-            config,
-            decorate,
-          }),
-      ])(),
+      pipe(() =>
+        client.getListWithParent({
+          parent: { type: "Application", group: "ElasticBeanstalk" },
+          pickKey: pipe(
+            pick(["ApplicationName"]),
+            tap((params) => {
+              assert(true);
+            })
+          ),
+          method: "describeEnvironments",
+          getParam: "Environments",
+          config,
+          decorate,
+        })
+      )(),
     getByName: getByNameCore,
     tagResource: tagResource({
       buildArn: buildArn(config),
@@ -109,7 +105,7 @@ export const ElasticBeanstalkEnvironment = ({ spec, config }) =>
       dependencies: { application },
       config,
     }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(application);
         }),
@@ -122,6 +118,6 @@ export const ElasticBeanstalkEnvironment = ({ spec, config }) =>
             namespace,
             UserTags: Tags,
           }),
-        }),
-      ])(),
+        })
+      )(),
   });

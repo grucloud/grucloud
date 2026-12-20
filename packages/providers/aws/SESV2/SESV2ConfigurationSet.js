@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { assign, defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
@@ -10,15 +7,15 @@ import { buildTags } from "../AwsCommon.js";
 import { Tagger } from "./SESV2Common.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 const assignArn = ({ config }) =>
-  pipe([
+  pipe(
     tap(({ ConfigurationSetName }) => {
       assert(ConfigurationSetName);
       assert(config);
@@ -28,23 +25,23 @@ const assignArn = ({ config }) =>
         `arn:${config.partition}:ses:${
           config.region
         }:${config.accountId()}:configuration-set/${ConfigurationSetName}`,
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ConfigurationSetName }) => {
     assert(ConfigurationSetName);
   }),
-  pick(["ConfigurationSetName"]),
-]);
+  pick(["ConfigurationSetName"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(config);
     }),
-    assignArn({ config }),
-  ]);
+    assignArn({ config })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SESV2.html
 export const SESV2ConfigurationSet = ({ compare }) => ({
@@ -54,26 +51,26 @@ export const SESV2ConfigurationSet = ({ compare }) => ({
   propertiesDefault: {},
   omitProperties: ["Arn"],
   inferName: () =>
-    pipe([
+    pipe(
       get("ConfigurationSetName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("ConfigurationSetName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("ConfigurationSetName"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["NotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SESV2.html#getConfigurationSet-property
   getById: {
@@ -87,11 +84,11 @@ export const SESV2ConfigurationSet = ({ compare }) => ({
     getParam: "ConfigurationSets",
     decorate,
     decorate: ({ getById }) =>
-      pipe([(ConfigurationSetName) => ({ ConfigurationSetName }), getById]),
+      pipe((ConfigurationSetName) => ({ ConfigurationSetName }), getById),
   },
   create: {
     method: "createConfigurationSet",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SESV2.html#updateConfigurationSet-property
   // update: {
@@ -113,7 +110,7 @@ export const SESV2ConfigurationSet = ({ compare }) => ({
   tagger: ({ config }) =>
     Tagger({
       buildArn: buildArn({ config }),
-      additionalParams: pipe([pick(["InstanceArn"])]),
+      additionalParams: pipe(pick(["InstanceArn"])),
     }),
   configDefault: ({
     name,
@@ -122,10 +119,10 @@ export const SESV2ConfigurationSet = ({ compare }) => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

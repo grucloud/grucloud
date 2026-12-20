@@ -1,20 +1,19 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("ACMPCA", async function () {
   it.skip("Certificate", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "ACMPCA::Certificate",
         livesNotFound: ({ config }) => [{}],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("CertificateAuthority", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "ACMPCA::CertificateAuthority",
         livesNotFound: ({ config }) => [
@@ -25,18 +24,18 @@ describe("ACMPCA", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it.skip("CertificateAuthorityCertificate", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "ACMPCA::CertificateAuthorityCertificate",
         livesNotFound: ({ config }) => [{}],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Permission", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "ACMPCA::Permission",
         livesNotFound: ({ config }) => [
@@ -48,10 +47,10 @@ describe("ACMPCA", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Policy", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "ACMPCA::Policy",
         livesNotFound: ({ config }) => [
@@ -62,6 +61,6 @@ describe("ACMPCA", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

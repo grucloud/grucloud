@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, isIn } = rubicoX;
+import { defaultsDeep, get, isIn, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
@@ -11,27 +8,27 @@ import { Tagger, assignTags, ignoreErrorCodes } from "./SageMakerCommon.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("FlowDefinitionArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ FlowDefinitionName }) => {
     assert(FlowDefinitionName);
   }),
-  pick(["FlowDefinitionName"]),
-]);
+  pick(["FlowDefinitionName"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html
 export const SageMakerFlowDefinition = () => ({
@@ -50,60 +47,60 @@ export const SageMakerFlowDefinition = () => ({
     "HumanLoopConfig.WorkteamArn",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("FlowDefinitionName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("FlowDefinitionName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("FlowDefinitionName"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes,
   dependencies: {
     iamRole: {
       type: "Role",
       group: "IAM",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("RoleArn"),
           tap((RoleArn) => {
             assert(RoleArn);
-          }),
-        ]),
+          })
+        ),
     },
     humanTaskUi: {
       type: "HumanTaskUi",
       group: "SageMaker",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("HumanLoopConfig.HumanTaskUiArn"),
           tap((HumanTaskUiArn) => {
             assert(HumanTaskUiArn);
-          }),
-        ]),
+          })
+        ),
     },
     workteam: {
       type: "WorkTeam",
       group: "SageMaker",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("HumanLoopConfig.WorkteamArn"),
           tap((WorkteamArn) => {
             assert(WorkteamArn);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#describeFlowDefinition-property
@@ -116,20 +113,20 @@ export const SageMakerFlowDefinition = () => ({
   getList: {
     method: "listFlowDefinitions",
     getParam: "FlowDefinitionSummaries",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#createFlowDefinition-property
   create: {
     method: "createFlowDefinition",
-    pickCreated: ({ payload }) => pipe([() => payload]),
-    isInstanceUp: pipe([get("FlowDefinitionStatus"), isIn(["Active"])]),
-    isInstanceError: pipe([get("FlowDefinitionStatus"), isIn(["Failed"])]),
-    getErrorMessage: pipe([get("FailureReason", "Failed")]),
+    pickCreated: ({ payload }) => pipe(() => payload),
+    isInstanceUp: pipe(get("FlowDefinitionStatus"), isIn(["Active"])),
+    isInstanceError: pipe(get("FlowDefinitionStatus"), isIn(["Failed"])),
+    getErrorMessage: pipe(get("FailureReason", "Failed")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#updateFlowDefinition-property
   update: {
     method: "updateFlowDefinition",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#deleteFlowDefinition-property
   destroy: {
@@ -148,7 +145,7 @@ export const SageMakerFlowDefinition = () => ({
     dependencies: { iamRole, humanTaskUi, workteam },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(iamRole);
         assert(humanTaskUi);
@@ -162,6 +159,6 @@ export const SageMakerFlowDefinition = () => ({
           HumanTaskUiArn: getField(humanTaskUi, "HumanTaskUiArn"),
           WorkteamArn: getField(workteam, "WorkteamArn"),
         },
-      }),
-    ])(),
+      })
+    )(),
 });

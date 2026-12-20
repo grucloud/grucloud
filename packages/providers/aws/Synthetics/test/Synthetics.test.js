@@ -1,12 +1,11 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Synthetics", async function () {
   it("Canary", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Synthetics::Canary",
         livesNotFound: ({ config }) => [
@@ -15,10 +14,10 @@ describe("Synthetics", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Group", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Synthetics::Group",
         livesNotFound: ({ config }) => [
@@ -27,6 +26,6 @@ describe("Synthetics", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

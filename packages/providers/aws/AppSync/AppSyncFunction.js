@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, find, append } = rubicoX;
+import { append, defaultsDeep, eq, find, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -11,23 +8,23 @@ import { findDependenciesGraphqlId } from "./AppSyncCommon.js";
 import { Tagger } from "./AppSyncCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("functionArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ apiId, functionId }) => {
     assert(apiId);
     assert(functionId);
   }),
-  pick(["apiId", "functionId"]),
-]);
+  pick(["apiId", "functionId"])
+);
 
 const decorate = ({ endpoint, config, live }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(live.apiId);
     }),
@@ -39,8 +36,8 @@ const decorate = ({ endpoint, config, live }) =>
       "cachingConfig",
       "functionVersion",
       "syncConfig",
-    ]),
-  ]);
+    ])
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppSync.html
 export const AppSyncFunction = ({ compare }) => ({
@@ -52,17 +49,17 @@ export const AppSyncFunction = ({ compare }) => ({
   inferName:
     ({ dependenciesSpec: { graphqlApi } }) =>
     ({ name }) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(graphqlApi);
           assert(name);
         }),
-        () => `${graphqlApi}::${name}`,
-      ])(),
+        () => `${graphqlApi}::${name}`
+      )(),
   findName:
     ({ lives, config }) =>
     ({ name, apiId }) =>
-      pipe([
+      pipe(
         lives.getByType({
           type: "GraphqlApi",
           group: "AppSync",
@@ -73,15 +70,15 @@ export const AppSyncFunction = ({ compare }) => ({
         tap((name) => {
           assert(name);
         }),
-        append(`::${name}`),
-      ])(),
+        append(`::${name}`)
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       get("functionId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     graphqlApi: {
       type: "GraphqlApi",
@@ -93,15 +90,15 @@ export const AppSyncFunction = ({ compare }) => ({
       type: "DataSource",
       group: "AppSync",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("dataSourceName"),
           lives.getByName({
             type: "DataSource",
             group: "AppSync",
             providerName: config.providerName,
           }),
-          get("id"),
-        ]),
+          get("id")
+        ),
     },
   },
   ignoreErrorCodes: ["NotFoundException"],
@@ -114,30 +111,29 @@ export const AppSyncFunction = ({ compare }) => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppSync.html#listFunctions-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "GraphqlApi", group: "AppSync" },
-          pickKey: pipe([pick(["apiId"])]),
-          method: "listFunctions",
-          getParam: "functions",
-          config,
-          decorate: ({ parent, endpoint }) =>
-            pipe([decorate({ live: parent, endpoint })]),
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "GraphqlApi", group: "AppSync" },
+        pickKey: pipe(pick(["apiId"])),
+        method: "listFunctions",
+        getParam: "functions",
+        config,
+        decorate: ({ parent, endpoint }) =>
+          pipe(decorate({ live: parent, endpoint })),
+      })
+    )(),
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppSync.html#createFunction-property
   create: {
     method: "createFunction",
     pickCreated: ({ payload }) =>
-      pipe([get("functionConfiguration"), defaultsDeep(payload)]),
+      pipe(get("functionConfiguration"), defaultsDeep(payload)),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppSync.html#updateFunction-property
   update: {
     method: "updateFunction",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppSync.html#deleteFunction-property
   destroy: {
@@ -156,7 +152,7 @@ export const AppSyncFunction = ({ compare }) => ({
     dependencies: { graphqlApi, dataSource },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(graphqlApi);
         assert(dataSource);
@@ -165,6 +161,6 @@ export const AppSyncFunction = ({ compare }) => ({
       defaultsDeep({
         apiId: getField(graphqlApi, "apiId"),
         dataSourceName: getField(dataSource, "name"),
-      }),
-    ])(),
+      })
+    )(),
 });

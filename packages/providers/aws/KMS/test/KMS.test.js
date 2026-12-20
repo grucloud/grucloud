@@ -1,12 +1,11 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("KMS", async function () {
   it.skip("CustomKeyStore", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "KMS::CustomKeyStore",
         livesNotFound: ({ config }) => [
@@ -15,10 +14,10 @@ describe("KMS", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Key", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "KMS::Key",
         livesNotFound: ({ config }) => [
@@ -27,10 +26,10 @@ describe("KMS", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("ReplicaKey", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "KMS::ReplicaKey",
         livesNotFound: ({ config }) => [
@@ -39,6 +38,6 @@ describe("KMS", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

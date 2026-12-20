@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, eq } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { find } = rubicoX;
+import { eq, find, get, pipe, tap } from "riocuru";
 
 import { createTagger } from "../AwsTagger.js";
 
@@ -17,14 +14,14 @@ export const Tagger = createTagger({
 export const dependencyIdFileSystem =
   ({ lives, config }) =>
   (live) =>
-    pipe([
+    pipe(
       lives.getByType({
         type: "FileSystem",
         group: "EFS",
         providerName: config.providerName,
       }),
       find(eq(get("live.FileSystemId"), live.FileSystemId)),
-      get("id"),
-    ])();
+      get("id")
+    )();
 
 export const ignoreErrorCodes = ["FileSystemNotFound"];

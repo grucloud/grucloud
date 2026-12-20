@@ -1,8 +1,15 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, map, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, unless, isEmpty, callProp } = rubicoX;
+import {
+  assign,
+  callProp,
+  defaultsDeep,
+  get,
+  isEmpty,
+  map,
+  pipe,
+  tap,
+  unless,
+} from "riocuru";
 
 import { Tagger } from "./APIGatewayCommon.js";
 import { buildTagsObject, getByNameCore } from "@grucloud/core/Common.js";
@@ -14,7 +21,7 @@ const buildArn =
   ({ id }) =>
     `arn:${config.partition}:apigateway:${config.region}::/usageplans/${id}`;
 
-const pickId = pipe([({ id }) => ({ usagePlanId: id })]);
+const pickId = pipe(({ id }) => ({ usagePlanId: id }));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/APIGateway.html
 export const UsagePlan = ({ compare }) => ({
@@ -22,29 +29,29 @@ export const UsagePlan = ({ compare }) => ({
   package: "api-gateway",
   client: "APIGateway",
   inferName: () => get("name"),
-  findName: () => pipe([get("name")]),
-  findId: () => pipe([get("id")]),
+  findName: () => pipe(get("name")),
+  findId: () => pipe(get("id")),
   omitProperties: ["id"],
   propertiesDefault: {},
   compare: compare({
     filterAll: () =>
-      pipe([
+      pipe(
         assign({
-          apiStages: pipe([
+          apiStages: pipe(
             get("apiStages"),
-            callProp("sort", (a, b) => a.apiId.localeCompare(b.apiId)),
-          ]),
-        }),
-      ]),
+            callProp("sort", (a, b) => a.apiId.localeCompare(b.apiId))
+          ),
+        })
+      ),
   }),
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        apiStages: pipe([
+        apiStages: pipe(
           get("apiStages"),
           map(
             assign({
-              apiId: pipe([
+              apiId: pipe(
                 get("apiId"),
                 replaceWithName({
                   groupType: "APIGateway::RestApi",
@@ -52,23 +59,23 @@ export const UsagePlan = ({ compare }) => ({
                   pathLive: "live.id",
                   providerConfig,
                   lives,
-                }),
-              ]),
+                })
+              ),
             })
-          ),
-        ]),
-      }),
-    ]),
+          )
+        ),
+      })
+    ),
   dependencies: {
     stages: {
       type: "Stage",
       group: "APIGateway",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("apiStages"),
           map(({ apiId, stage }) =>
-            pipe([
+            pipe(
               () =>
                 `arn:${config.partition}:apigateway:${config.region}::/restapis/${apiId}/stages/${stage}`,
               lives.getById({
@@ -76,10 +83,10 @@ export const UsagePlan = ({ compare }) => ({
                 group: "APIGateway",
                 providerName: config.providerName,
               }),
-              get("id"),
-            ])()
-          ),
-        ]),
+              get("id")
+            )()
+          )
+        ),
     },
   },
   ignoreErrorCodes: ["NotFoundException"],
@@ -97,24 +104,24 @@ export const UsagePlan = ({ compare }) => ({
   create: {
     method: "createUsagePlan",
     pickCreated: ({ payload }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(params);
-        }),
-      ]),
+        })
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/APIGateway.html#updateUsagePlan-property
   update: {
     method: "updateUsagePlan",
     // TODO build patchOperations
     filterParams: ({ payload, live }) =>
-      pipe([() => payload, defaultsDeep({ usagePlanId: live.id })])(),
+      pipe(() => payload, defaultsDeep({ usagePlanId: live.id }))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/APIGateway.html#deleteUsagePlan-property
   destroy: {
     preDestroy: ({ endpoint }) =>
       tap((live) =>
-        pipe([
+        pipe(
           () => live,
           get("apiStages"),
           map(({ apiId, stage }) => ({
@@ -124,15 +131,15 @@ export const UsagePlan = ({ compare }) => ({
           })),
           unless(
             isEmpty,
-            pipe([
+            pipe(
               (patchOperations) => ({
                 usagePlanId: live.id,
                 patchOperations,
               }),
-              endpoint().updateUsagePlan,
-            ])
-          ),
-        ])()
+              endpoint().updateUsagePlan
+            )
+          )
+        )()
       ),
     method: "deleteUsagePlan",
     pickId,
@@ -149,10 +156,10 @@ export const UsagePlan = ({ compare }) => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTagsObject({ name, config, namespace, userTags: tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

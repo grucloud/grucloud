@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, get, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
@@ -10,26 +7,26 @@ import { buildTagsObject } from "@grucloud/core/Common.js";
 import { Tagger, ignoreErrorCodes } from "./AuditManagerCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ id }) => {
     assert(id);
   }),
-  ({ id, ...other }) => ({ ...other, controlId: id }),
-]);
+  ({ id, ...other }) => ({ ...other, controlId: id })
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AuditManager.html
 export const AuditManagerControl = () => ({
@@ -48,32 +45,32 @@ export const AuditManagerControl = () => ({
     "type",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes,
   dependencies: {
     auditManagerAccount: {
       type: "AccountRegistration",
       group: "AuditManager",
-      dependencyId: ({ lives, config }) => pipe([() => "default"]),
+      dependencyId: ({ lives, config }) => pipe(() => "default"),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AuditManager.html#getControl-property
@@ -88,18 +85,18 @@ export const AuditManagerControl = () => ({
     enhanceParams: () => () => ({ controlType: "Custom" }),
     method: "listControls",
     getParam: "controlMetadataList",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AuditManager.html#createControl-property
   create: {
     method: "createControl",
-    pickCreated: ({ payload }) => pipe([get("control")]),
+    pickCreated: ({ payload }) => pipe(get("control")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AuditManager.html#updateControl-property
   update: {
     method: "updateControl",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AuditManager.html#deleteControl-property
   destroy: {
@@ -118,10 +115,10 @@ export const AuditManagerControl = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

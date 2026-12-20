@@ -1,25 +1,20 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, switchCase } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, eq, get, pick, pipe, switchCase, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ConfigurationRecorderName }) => {
     assert(ConfigurationRecorderName);
   }),
-  pick(["ConfigurationRecorderName"]),
-]);
+  pick(["ConfigurationRecorderName"])
+);
 
 const decorate = ({ parent }) =>
-  pipe([
-    ({ name, ...other }) => ({
-      ConfigurationRecorderName: name,
-      ...other,
-    }),
-  ]);
+  pipe(({ name, ...other }) => ({
+    ConfigurationRecorderName: name,
+    ...other,
+  }));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ConfigService.html#startConfigurationRecorder-property
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ConfigService.html#stopConfigurationRecorder-property
@@ -27,31 +22,31 @@ const decorate = ({ parent }) =>
 const updateOrCreate =
   ({ endpoint, getById }) =>
   ({ payload }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(getById);
       }),
       () => payload,
-      switchCase([
+      switchCase(
         get("recording"),
-        pipe([pickId, endpoint().startConfigurationRecorder]),
-        pipe([pickId, endpoint().stopConfigurationRecorder]),
-      ]),
-    ])();
+        pipe(pickId, endpoint().startConfigurationRecorder),
+        pipe(pickId, endpoint().stopConfigurationRecorder)
+      )
+    )();
 
 export const ConfigConfigurationRecorderStatus = ({}) => ({
   type: "ConfigurationRecorderStatus",
   package: "config-service",
   client: "ConfigService",
   inferName: ({ dependenciesSpec: { deliveryChannel } }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(deliveryChannel);
       }),
-      () => deliveryChannel,
-    ]),
-  findName: () => pipe([get("ConfigurationRecorderName")]),
-  findId: () => pipe([get("ConfigurationRecorderName")]),
+      () => deliveryChannel
+    ),
+  findName: () => pipe(get("ConfigurationRecorderName")),
+  findId: () => pipe(get("ConfigurationRecorderName")),
   ignoreErrorCodes: ["NoSuchConfigurationRecorderException"],
   propertiesDefault: {},
   omitProperties: [
@@ -69,19 +64,19 @@ export const ConfigConfigurationRecorderStatus = ({}) => ({
       group: "Config",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([get("ConfigurationRecorderName")]),
+        pipe(get("ConfigurationRecorderName")),
     },
   },
   getById: {
     method: "describeConfigurationRecorderStatus",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ ConfigurationRecorderName }) => {
         assert(ConfigurationRecorderName);
       }),
       ({ ConfigurationRecorderName }) => ({
         ConfigurationRecorderNames: [ConfigurationRecorderName],
-      }),
-    ]),
+      })
+    ),
     getField: "ConfigurationRecordersStatus",
     decorate,
   },
@@ -94,7 +89,7 @@ export const ConfigConfigurationRecorderStatus = ({}) => ({
   destroy: {
     method: "stopConfigurationRecorder",
     pickId,
-    isInstanceDown: pipe([eq(get("recording"), false)]),
+    isInstanceDown: pipe(eq(get("recording"), false)),
   },
   getByName: getByNameCore,
   create: updateOrCreate,
@@ -106,10 +101,8 @@ export const ConfigConfigurationRecorderStatus = ({}) => ({
     dependencies: { deliveryChannel },
     config,
   }) =>
-    pipe([
-      () => ({
-        ...otherProps,
-        ConfigurationRecorderName: deliveryChannel.config.name,
-      }),
-    ])(),
+    pipe(() => ({
+      ...otherProps,
+      ConfigurationRecorderName: deliveryChannel.config.name,
+    }))(),
 });

@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when } = rubicoX;
+import { defaultsDeep, eq, get, pick, pipe, tap, when } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -11,14 +8,14 @@ import { buildTags, findNameInTagsOrId } from "../AwsCommon.js";
 import { Tagger } from "./NetworkManagerCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("LinkArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const findId = () => pipe([get("LinkId")]);
+const findId = () => pipe(get("LinkId"));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html
 export const NetworkManagerLink = () => ({
@@ -28,7 +25,7 @@ export const NetworkManagerLink = () => ({
   ignoreErrorCodes: ["ResourceNotFoundException", "ValidationException"],
   findName: findNameInTagsOrId({ findId }),
   findId,
-  pickId: pipe([pick(["LinkArn"])]),
+  pickId: pipe(pick(["LinkArn"])),
   omitProperties: [
     "GlobalNetworkId",
     "SiteId",
@@ -55,37 +52,33 @@ export const NetworkManagerLink = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html#getLinks-property
   getById: {
     method: "getLinks",
-    pickId: pipe([
-      ({ GlobalNetworkId, SiteId, LinkId }) => ({
-        GlobalNetworkId,
-        SiteId,
-        LinkIds: [LinkId],
-      }),
-    ]),
+    pickId: pipe(({ GlobalNetworkId, SiteId, LinkId }) => ({
+      GlobalNetworkId,
+      SiteId,
+      LinkIds: [LinkId],
+    })),
     getField: "Links",
   },
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html#createLink-property
   create: {
     method: "createLink",
-    pickCreated: ({ payload }) => pipe([get("Link")]),
-    isInstanceUp: pipe([eq(get("State"), "AVAILABLE")]),
+    pickCreated: ({ payload }) => pipe(get("Link")),
+    isInstanceUp: pipe(eq(get("State"), "AVAILABLE")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html#updateLink-property
   update: {
     method: "updateLink",
-    filterParams: ({ payload }) =>
-      pipe([
-        () => payload,
-        defaultsDeep(
-          pipe([() => live, pick(["LinkId", "SiteId", "GlobalNetworkId"])])()
-        ),
-      ]),
+    filterParams: ({ payload, live }) =>
+      pipe(
+        payload,
+        defaultsDeep(pipe(live, pick(["LinkId", "SiteId", "GlobalNetworkId"])))
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html#deleteLink-property
   destroy: {
     method: "deleteLink",
-    pickId: pipe([pick(["GlobalNetworkId", "SiteId", "LinkId"])]),
+    pickId: pipe(pick(["GlobalNetworkId", "SiteId", "LinkId"])),
   },
   tagger: ({ config }) =>
     Tagger({
@@ -93,16 +86,15 @@ export const NetworkManagerLink = () => ({
     }),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html#getLinks-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "GlobalNetwork", group: "NetworkManager" },
-          pickKey: pipe([pick(["GlobalNetworkId"])]),
-          method: "getLinks",
-          getParam: "Links",
-          config,
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "GlobalNetwork", group: "NetworkManager" },
+        pickKey: pipe(pick(["GlobalNetworkId"])),
+        method: "getLinks",
+        getParam: "Links",
+        config,
+      })
+    )(),
   configDefault: ({
     name,
     namespace,
@@ -110,7 +102,7 @@ export const NetworkManagerLink = () => ({
     dependencies: { globalNetwork, site },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(globalNetwork);
       }),
@@ -124,6 +116,6 @@ export const NetworkManagerLink = () => ({
         defaultsDeep({
           SiteId: getField(site, "SiteId"),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

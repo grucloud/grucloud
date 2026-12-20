@@ -1,24 +1,21 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, omit } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, get, omit, pick, pipe, tap } from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
 import { buildTags, findNameInTagsOrId } from "../AwsCommon.js";
 import { Tagger, dependencyIdFileSystem } from "./EFSCommon.js";
 
-const pickId = pipe([pick(["AccessPointId"])]);
-const findId = () => pipe([get("AccessPointArn")]);
+const pickId = pipe(pick(["AccessPointId"]));
+const findId = () => pipe(get("AccessPointArn"));
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("AccessPointId"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EFS.html
 export const EFSAccessPoint = ({ compare }) => ({
@@ -45,7 +42,7 @@ export const EFSAccessPoint = ({ compare }) => ({
     "Name",
   ],
   compare: compare({
-    filterAll: () => pipe([omit([])]),
+    filterAll: () => pipe(omit([])),
   }),
   getById: {
     method: "describeAccessPoints",
@@ -59,7 +56,7 @@ export const EFSAccessPoint = ({ compare }) => ({
   create: { method: "createAccessPoint" },
   update: {
     method: "updateAccessPoint",
-    filterParams: ({ payload }) => pipe([() => payload]),
+    filterParams: ({ payload }) => pipe(() => payload),
   },
   destroy: { method: "deleteAccessPoint", pickId },
   getByName: getByNameCore,
@@ -74,7 +71,7 @@ export const EFSAccessPoint = ({ compare }) => ({
     dependencies: { fileSystem },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(fileSystem);
       }),
@@ -82,6 +79,6 @@ export const EFSAccessPoint = ({ compare }) => ({
       defaultsDeep({
         FileSystemId: getField(fileSystem, "FileSystemId"),
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

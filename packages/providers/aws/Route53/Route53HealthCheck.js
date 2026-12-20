@@ -1,8 +1,17 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, eq, switchCase, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, prepend, includes, when } = rubicoX;
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  get,
+  includes,
+  omit,
+  pipe,
+  prepend,
+  switchCase,
+  tap,
+  when,
+} from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
@@ -12,38 +21,38 @@ import { Tagger } from "./Route53Common.js";
 const ResourceType = "healthcheck";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Id"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 const assignArn = ({ config }) =>
-  pipe([
+  pipe(
     assign({
-      Arn: pipe([
+      Arn: pipe(
         tap(({ Id }) => {
           assert(Id);
         }),
-        ({ Id }) => `arn:${config.partition}:route53:::healthcheck/${Id}`,
-      ]),
-    }),
-  ]);
-const pickId = pipe([({ Id }) => ({ HealthCheckId: Id })]);
+        ({ Id }) => `arn:${config.partition}:route53:::healthcheck/${Id}`
+      ),
+    })
+  );
+const pickId = pipe(({ Id }) => ({ HealthCheckId: Id }));
 
 const decorate = ({ endpoint, config, getById }) =>
-  pipe([
+  pipe(
     getById,
     assign({
-      Tags: pipe([
+      Tags: pipe(
         ({ Id }) => ({ ResourceId: Id, ResourceType: "healthcheck" }),
         endpoint().listTagsForResource,
-        get("ResourceTagSet.Tags"),
-      ]),
+        get("ResourceTagSet.Tags")
+      ),
     }),
-    assignArn({ config }),
-  ]);
+    assignArn({ config })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html
 export const Route53HealthCheck = ({ compare }) => ({
@@ -53,12 +62,12 @@ export const Route53HealthCheck = ({ compare }) => ({
   inferName:
     ({ dependenciesSpec: { routingControl } }) =>
     (properties) =>
-      pipe([
+      pipe(
         () => properties,
         get("HealthCheckConfig"),
-        switchCase([
+        switchCase(
           ({ Type }) =>
-            pipe([
+            pipe(
               () => [
                 "HTTP",
                 "HTTPS",
@@ -66,31 +75,32 @@ export const Route53HealthCheck = ({ compare }) => ({
                 "HTTPS_STR_MATCH",
                 "TCP",
               ],
-              includes(Type),
-            ])(),
+              includes(Type)
+            )(),
           ({ Type, FullyQualifiedDomainName, IPAddress }) =>
             `heathcheck::${Type}::${FullyQualifiedDomainName || IPAddress}`,
           //TODO
           eq(get("Type"), "CALCULATED"),
-          pipe([get("ResourcePath"), prepend("heathcheck::CALCULATED::")]),
+          pipe(get("ResourcePath"), prepend("heathcheck::CALCULATED::")),
           eq(get("Type"), "CLOUDWATCH_METRIC"),
-          pipe([
+          pipe(
             get("AlarmIdentifier.Name"),
-            prepend("heathcheck::CLOUDWATCH_METRIC::"),
-          ]),
+            prepend("heathcheck::CLOUDWATCH_METRIC::")
+          ),
           eq(get("Type"), "RECOVERY_CONTROL"),
           () => `heathcheck::RECOVERY_CONTROL::${routingControl}`,
-        ]),
-      ])(),
+          () => undefined
+        )
+      )(),
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
+      pipe(
         () => live,
         get("HealthCheckConfig"),
-        switchCase([
+        switchCase(
           ({ Type }) =>
-            pipe([
+            pipe(
               () => [
                 "HTTP",
                 "HTTPS",
@@ -98,20 +108,20 @@ export const Route53HealthCheck = ({ compare }) => ({
                 "HTTPS_STR_MATCH",
                 "TCP",
               ],
-              includes(Type),
-            ])(),
+              includes(Type)
+            )(),
           ({ Type, FullyQualifiedDomainName, IPAddress }) =>
             `heathcheck::${Type}::${FullyQualifiedDomainName || IPAddress}`,
           //TODO
           eq(get("Type"), "CALCULATED"),
-          pipe([get("ResourcePath"), prepend("heathcheck::CALCULATED::")]),
+          pipe(get("ResourcePath"), prepend("heathcheck::CALCULATED::")),
           eq(get("Type"), "CLOUDWATCH_METRIC"),
-          pipe([
+          pipe(
             get("AlarmIdentifier.Name"),
-            prepend("heathcheck::CLOUDWATCH_METRIC::"),
-          ]),
+            prepend("heathcheck::CLOUDWATCH_METRIC::")
+          ),
           eq(get("Type"), "RECOVERY_CONTROL"),
-          pipe([
+          pipe(
             get("RoutingControlArn"),
             lives.getById({
               type: "RoutingControl",
@@ -119,28 +129,29 @@ export const Route53HealthCheck = ({ compare }) => ({
               config: config.providerName,
             }),
             get("name"),
-            prepend("heathcheck::RECOVERY_CONTROL::"),
-          ]),
-        ]),
+            prepend("heathcheck::RECOVERY_CONTROL::")
+          ),
+          () => undefined
+        ),
         tap((params) => {
           assert(true);
-        }),
-      ])(),
-  findId: () => pipe([get("Id")]),
+        })
+      )(),
+  findId: () => pipe(get("Id")),
   dependencies: {
     cloudWatchAlarm: {
       type: "MetricAlarm",
       group: "CloudWatch",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("HealthCheckConfig.AlarmIdentifier.Name"),
           lives.getByName({
             type: "MetricAlarm",
             group: "CloudWatch",
             config: config.providerName,
           }),
-          get("id"),
-        ]),
+          get("id")
+        ),
     },
     routingControl: {
       type: "RoutingControl",
@@ -150,8 +161,8 @@ export const Route53HealthCheck = ({ compare }) => ({
     },
   },
   compare: compare({
-    filterTarget: () => pipe([() => ({})]),
-    filterLive: () => pipe([() => ({})]),
+    filterTarget: () => pipe(() => ({})),
+    filterLive: () => pipe(() => ({})),
   }),
   propertiesDefault: {
     HealthCheckConfig: {
@@ -183,18 +194,18 @@ export const Route53HealthCheck = ({ compare }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#createHealthCheck-property
   create: {
     method: "createHealthCheck",
-    pickCreated: ({ payload }) => pipe([get("HealthCheck")]),
+    pickCreated: ({ payload }) => pipe(get("HealthCheck")),
     postCreate: ({ endpoint, payload: { Tags } }) =>
-      pipe([
+      pipe(
         ({ Id }) => ({ ResourceId: Id, AddTags: Tags, ResourceType }),
-        endpoint().changeTagsForResource,
-      ]),
+        endpoint().changeTagsForResource
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#updateHealthCheck-property
   update: {
     method: "updateHealthCheck",
     filterParams: ({ payload, live }) =>
-      pipe([() => payload, omit(["Tags"]), defaultsDeep(pickId(live))])(),
+      pipe(() => payload, omit(["Tags"]), defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#deleteHealthCheck-property
   destroy: { method: "deleteHealthCheck", pickId },
@@ -202,7 +213,7 @@ export const Route53HealthCheck = ({ compare }) => ({
   tagger: ({ config }) =>
     Tagger({
       buildArn: buildArn({ config }),
-      additionalParams: pipe([() => ({ ResourceType })]),
+      additionalParams: pipe(() => ({ ResourceType })),
     }),
   configDefault: ({
     name,
@@ -211,7 +222,7 @@ export const Route53HealthCheck = ({ compare }) => ({
     dependencies: { routingControl },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         CallerReference: getNewCallerReference(),
@@ -224,6 +235,6 @@ export const Route53HealthCheck = ({ compare }) => ({
             RoutingControlArn: getField(routingControl, "RoutingControlArn"),
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

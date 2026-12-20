@@ -1,27 +1,35 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, flatMap, assign, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, pluck, when } = rubicoX;
+import {
+  assign,
+  defaultsDeep,
+  flatMap,
+  get,
+  map,
+  pick,
+  pipe,
+  pluck,
+  tap,
+  when,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { replaceWithName } from "@grucloud/core/Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ContactId }) => {
     assert(ContactId);
   }),
-  pick(["ContactId"]),
-]);
+  pick(["ContactId"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(true);
     }),
-    pick(["ContactId", "Plan"]),
-  ]);
+    pick(["ContactId", "Plan"])
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSMContacts.html
 export const SSMContactsPlan = () => ({
@@ -33,16 +41,16 @@ export const SSMContactsPlan = () => ({
   inferName:
     ({ dependenciesSpec: { contact } }) =>
     ({}) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(contact);
         }),
-        () => `${contact}`,
-      ])(),
+        () => `${contact}`
+      )(),
   findName:
     ({ lives, config }) =>
     ({ ContactId }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(ContactId);
         }),
@@ -55,15 +63,15 @@ export const SSMContactsPlan = () => ({
         get("name"),
         tap((name) => {
           assert(name);
-        }),
-      ])(),
+        })
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       get("ContactId"),
       tap((ContactId) => {
         assert(ContactId);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException", "ValidationException"],
   dependencies: {
     contact: {
@@ -71,33 +79,33 @@ export const SSMContactsPlan = () => ({
       group: "SSMContacts",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("ContactId"),
           tap((ContactId) => {
             assert(ContactId);
-          }),
-        ]),
+          })
+        ),
     },
     contactsTarget: {
       type: "Contact",
       group: "SSMContacts",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("Pan.Stages"),
-          flatMap(pipe([get("Targets"), pluck("ContactTargetInfo.ContactId")])),
-        ]),
+          flatMap(pipe(get("Targets"), pluck("ContactTargetInfo.ContactId")))
+        ),
     },
     contactChannelsTarget: {
       type: "ContactChannel",
       group: "SSMContacts",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("Plan.Stages"),
           pluck("Targets"),
-          pluck("ChannelTargetInfo.ContactChannelId"),
-        ]),
+          pluck("ChannelTargetInfo.ContactChannelId")
+        ),
     },
     // TODO
     // rotations: {
@@ -108,57 +116,57 @@ export const SSMContactsPlan = () => ({
     // },
   },
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        Plan: pipe([
+        Plan: pipe(
           get("Plan"),
           assign({
-            Stages: pipe([
+            Stages: pipe(
               get("Stages"),
               map(
                 assign({
-                  Targets: pipe([
+                  Targets: pipe(
                     get("Targets"),
                     map(
                       assign({
-                        ContactTargetInfo: pipe([
+                        ContactTargetInfo: pipe(
                           get("ContactTargetInfo"),
                           assign({
-                            ContactId: pipe([
+                            ContactId: pipe(
                               get("ContactId"),
                               replaceWithName({
                                 groupType: "SSMContacts::Contact",
                                 path: "id",
                                 providerConfig,
                                 lives,
-                              }),
-                            ]),
-                          }),
-                        ]),
-                        ChannelTargetInfo: pipe([
+                              })
+                            ),
+                          })
+                        ),
+                        ChannelTargetInfo: pipe(
                           get("ChannelTargetInfo"),
                           assign({
-                            ContactChannelId: pipe([
+                            ContactChannelId: pipe(
                               get("ContactChannelId"),
                               replaceWithName({
                                 groupType: "SSMContacts::ContactChannel",
                                 path: "id",
                                 providerConfig,
                                 lives,
-                              }),
-                            ]),
-                          }),
-                        ]),
+                              })
+                            ),
+                          })
+                        ),
                       })
-                    ),
-                  ]),
+                    )
+                  ),
                 })
-              ),
-            ]),
-          }),
-        ]),
-      }),
-    ]),
+              )
+            ),
+          })
+        ),
+      })
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSMContacts.html#getContact-property
   getById: {
     method: "getContact",
@@ -168,28 +176,28 @@ export const SSMContactsPlan = () => ({
   getList:
     ({ lives, client, endpoint, getById, config }) =>
     ({ lives }) =>
-      pipe([
+      pipe(
         lives.getByType({
           type: "Contact",
           group: "SSMContacts",
           providerName: config.providerName,
         }),
-        map(pipe([get("live"), decorate({})])),
-      ])(),
+        map(pipe(get("live"), decorate({})))
+      )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSMContacts.html#createPlan-property
   create: {
     method: "updateContact",
-    pickCreated: ({ payload }) => pipe([() => ({ payload })]),
+    pickCreated: ({ payload }) => pipe(() => ({ payload })),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSMContacts.html#updatePlan-property
   update: {
     method: "updateContact",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSMContacts.html#deletePlan-property
   destroy: {
     method: "updateContact",
-    pickId: pipe([pickId, defaultsDeep({ Plan: {} })]),
+    pickId: pipe(pickId, defaultsDeep({ Plan: {} })),
   },
   getByName: getByNameCore,
   configDefault: ({
@@ -199,7 +207,7 @@ export const SSMContactsPlan = () => ({
     dependencies: { contact, rotations },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       tap(() => {
         assert(contact);
@@ -211,12 +219,12 @@ export const SSMContactsPlan = () => ({
         () => rotations,
         defaultsDeep({
           Plan: {
-            RotationIds: pipe([
+            RotationIds: pipe(
               () => rotations,
-              map((rotation) => getField(rotation, "RotationIds")),
-            ])(),
+              map((rotation) => getField(rotation, "RotationIds"))
+            )(),
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

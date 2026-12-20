@@ -1,8 +1,6 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, isIn } = rubicoX;
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { defaultsDeep, get, isIn, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
@@ -15,28 +13,28 @@ import {
 } from "./SageMakerCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("SpaceArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ DomainId, SpaceName }) => {
     assert(DomainId);
     assert(SpaceName);
   }),
-  pick(["DomainId", "SpaceName"]),
-]);
+  pick(["DomainId", "SpaceName"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html
 export const SageMakerSpace = () => ({
@@ -54,26 +52,26 @@ export const SageMakerSpace = () => ({
     "LastModifiedBy",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("SpaceName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("SpaceName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("SpaceId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes,
   dependencies: {
     domain: {
@@ -81,42 +79,42 @@ export const SageMakerSpace = () => ({
       group: "SageMaker",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("DomainId"),
           tap((DomainId) => {
             assert(DomainId);
-          }),
-        ]),
+          })
+        ),
     },
     imageJupyter: {
       type: "Image",
       group: "SageMaker",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get(
             "SpaceSettings.JupyterServerAppSettings.DefaultResourceSpec.SageMakerImageArn"
-          ),
-        ]),
+          )
+        ),
     },
     imageVersionJupyter: {
       type: "ImageVersion",
       group: "SageMaker",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get(
             "SpaceSettings.JupyterServerAppSettings.DefaultResourceSpec.SageMakerImageVersionArn"
-          ),
-        ]),
+          )
+        ),
     },
     lifecycleJupyter: {
       type: "ImageVersion",
       group: "SageMaker",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get(
             "SpaceSettings.JupyterServerAppSettings.DefaultResourceSpec.LifecycleConfigArn"
-          ),
-        ]),
+          )
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#describeSpace-property
@@ -129,20 +127,20 @@ export const SageMakerSpace = () => ({
   getList: {
     method: "listSpaces",
     getParam: "Spaces",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#createSpace-property
   create: {
     method: "createSpace",
-    pickCreated: ({ payload }) => pipe([defaultsDeep(payload), arnToId("")]),
-    isInstanceUp: pipe([get("Status"), isIn(["InService"])]),
-    isInstanceError: pipe([get("Status"), isIn(["Failed"])]),
-    getErrorMessage: pipe([get("FailureReason", "Failed")]),
+    pickCreated: ({ payload }) => pipe(defaultsDeep(payload), arnToId("")),
+    isInstanceUp: pipe(get("Status"), isIn(["InService"])),
+    isInstanceError: pipe(get("Status"), isIn(["Failed"])),
+    getErrorMessage: pipe(get("FailureReason", "Failed")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#updateSpace-property
   update: {
     method: "updateSpace",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#deleteSpace-property
   destroy: {
@@ -161,7 +159,7 @@ export const SageMakerSpace = () => ({
     dependencies: { domain },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(domain);
       }),
@@ -169,6 +167,6 @@ export const SageMakerSpace = () => ({
       defaultsDeep({
         DomainId: getField(domain, "DomainId"),
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

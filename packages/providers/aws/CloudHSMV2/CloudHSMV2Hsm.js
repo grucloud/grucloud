@@ -1,28 +1,39 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, flatMap, map, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, find, isEmpty, first, unless } = rubicoX;
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  find,
+  first,
+  flatMap,
+  get,
+  isEmpty,
+  map,
+  pick,
+  pipe,
+  tap,
+  unless,
+} from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { replaceAccountAndRegion } from "../AwsCommon.js";
 
 import { decorateCluster } from "./CloudHSMV2Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ HsmId, ClusterId }) => {
     assert(HsmId);
     assert(ClusterId);
   }),
-  pick(["ClusterId", "HsmId"]),
-]);
+  pick(["ClusterId", "HsmId"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudHSMV2.html
 export const CloudHSMV2Hsm = () => ({
@@ -42,19 +53,19 @@ export const CloudHSMV2Hsm = () => ({
     "ClusterName",
   ],
   inferName: ({ dependenciesSpec: { cluster } }) =>
-    pipe([({ AvailabilityZone }) => `${cluster}::${AvailabilityZone}`]),
+    pipe(({ AvailabilityZone }) => `${cluster}::${AvailabilityZone}`),
   findName: () =>
-    pipe([
+    pipe(
       ({ ClusterName, AvailabilityZone }) =>
-        `${ClusterName}::${AvailabilityZone}`,
-    ]),
+        `${ClusterName}::${AvailabilityZone}`
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("HsmId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     cluster: {
       type: "Cluster",
@@ -68,22 +79,22 @@ export const CloudHSMV2Hsm = () => ({
     "ResourceNotFoundException",
   ],
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        AvailabilityZone: pipe([
+        AvailabilityZone: pipe(
           get("AvailabilityZone"),
           replaceAccountAndRegion({
             providerConfig,
             lives,
-          }),
-        ]),
-      }),
-    ]),
+          })
+        ),
+      })
+    ),
   getById:
     ({ endpoint }) =>
     ({ lives, config }) =>
     (live) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(endpoint);
           assert(live);
@@ -103,36 +114,34 @@ export const CloudHSMV2Hsm = () => ({
         find(eq(get("HsmId"), live.HsmId)),
         tap((params) => {
           assert(true);
-        }),
-      ])(),
+        })
+      )(),
   getList:
     ({ client, endpoint, getById, config }) =>
     ({ lives }) =>
-      pipe([
+      pipe(
         lives.getByType({
           type: "Cluster",
           group: "CloudHSMV2",
           providerName: config.providerName,
         }),
         flatMap(
-          pipe([
-            get("live"),
-            ({ Hsms, ClusterName }) =>
-              pipe([() => Hsms, map(defaultsDeep({ ClusterName }))])(),
-          ])
-        ),
-      ])(),
+          pipe(get("live"), ({ Hsms, ClusterName }) =>
+            pipe(() => Hsms, map(defaultsDeep({ ClusterName })))()
+          )
+        )
+      )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudHSMV2.html#createHsm-property
   create: {
     method: "createHsm",
-    pickCreated: ({ payload }) => pipe([get("Hsm")]),
-    isInstanceUp: pipe([eq(get("State"), "ACTIVE")]),
+    pickCreated: ({ payload }) => pipe(get("Hsm")),
+    isInstanceUp: pipe(eq(get("State"), "ACTIVE")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudHSMV2.html#updateHsm-property
   update: {
     method: "updateHsm",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudHSMV2.html#deleteHsm-property
   destroy: {
@@ -142,7 +151,7 @@ export const CloudHSMV2Hsm = () => ({
   getByName:
     ({ getList, endpoint }) =>
     ({ name, resolvedDependencies: { cluster }, lives, config }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(cluster);
           assert(lives);
@@ -159,8 +168,8 @@ export const CloudHSMV2Hsm = () => ({
         decorateCluster({ lives, config }),
         get("Hsms"),
         find(eq(get("HsmName"), name)),
-        unless(isEmpty, decorate({ endpoint, lives, config })),
-      ])(),
+        unless(isEmpty, decorate({ endpoint, lives, config }))
+      )(),
 
   configDefault: ({
     name,
@@ -169,10 +178,10 @@ export const CloudHSMV2Hsm = () => ({
     dependencies: { cluster },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         ClusterId: getField(cluster, "ClusterId"),
-      }),
-    ])(),
+      })
+    )(),
 });

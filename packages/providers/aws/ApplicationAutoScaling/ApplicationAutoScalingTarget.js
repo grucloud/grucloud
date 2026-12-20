@@ -1,8 +1,18 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, eq, flatMap, pick, switchCase, map, omit } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, callProp, last } = rubicoX;
+import {
+  callProp,
+  defaultsDeep,
+  eq,
+  flatMap,
+  get,
+  last,
+  map,
+  omit,
+  pick,
+  pipe,
+  switchCase,
+  tap,
+} from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
 
@@ -12,49 +22,48 @@ import {
   assignTags,
 } from "./ApplicationAutoScalingCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   pick(["ResourceId", "ScalableDimension", "ServiceNamespace"]),
   tap(({ ServiceNamespace, ResourceId, ScalableDimension }) => {
     assert(ServiceNamespace);
     assert(ResourceId);
     assert(ScalableDimension);
-  }),
-]);
+  })
+);
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("ScalableTargetARN"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 const decorate = ({ config, endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(config);
       assert(endpoint);
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 const findName = () =>
-  pipe([
+  pipe(
     tap(({ ResourceId, ScalableDimension }) => {
       assert(ResourceId);
       assert(ScalableDimension);
     }),
-    ({ ResourceId, ScalableDimension }) =>
-      `${ResourceId}::${ScalableDimension}`,
-  ]);
+    ({ ResourceId, ScalableDimension }) => `${ResourceId}::${ScalableDimension}`
+  );
 
 const findDependencyId =
   ({ type, group, ServiceNamespace }) =>
   ({ lives, config }) =>
-    pipe([
-      switchCase([
+    pipe(
+      switchCase(
         eq(get("ServiceNamespace"), ServiceNamespace),
-        pipe([
+        pipe(
           get("ResourceId"),
           callProp("split", "/"),
           last,
@@ -64,11 +73,11 @@ const findDependencyId =
             group,
             providerName: config.providerName,
           }),
-          get("id"),
-        ]),
-        () => undefined,
-      ]),
-    ]);
+          get("id")
+        ),
+        () => undefined
+      )
+    );
 
 export const ApplicationAutoScalingTarget = ({}) => ({
   type: "Target",
@@ -121,30 +130,30 @@ export const ApplicationAutoScalingTarget = ({}) => ({
   getByName: getByNameCore,
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApplicationAutoScaling.html#describeScalableTargets-property
   getList: ({ endpoint, config }) =>
-    pipe([
+    pipe(
       //TODO
       () => ServiceList,
       flatMap(
-        pipe([
+        pipe(
           (ServiceNamespace) => ({ ServiceNamespace }),
           endpoint().describeScalableTargets,
           get("ScalableTargets"),
-          map(decorate({ endpoint, config })),
-        ])
-      ),
-    ]),
+          map(decorate({ endpoint, config }))
+        )
+      )
+    ),
   ignoreErrorCodes: ["ObjectNotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApplicationAutoScaling.html#describeScalableTargets-property
   getById: {
-    pickId: pipe([
+    pickId: pipe(
       tap((params) => {
         assert(true);
       }),
       ({ ServiceNamespace, ResourceId }) => ({
         ServiceNamespace,
         ResourceIds: [ResourceId],
-      }),
-    ]),
+      })
+    ),
     method: "describeScalableTargets",
     getField: "ScalableTargets",
     decorate,
@@ -152,7 +161,7 @@ export const ApplicationAutoScalingTarget = ({}) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApplicationAutoScaling.html#registerScalableTarget-property
   create: {
     method: "registerScalableTarget",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
     shouldRetryOnExceptionMessages: [
       "Unable to assume IAM role",
       "ECS service doesn't exist",
@@ -160,7 +169,7 @@ export const ApplicationAutoScalingTarget = ({}) => ({
   },
   update: {
     method: "registerScalableTarget",
-    filterParams: ({ payload }) => pipe([() => payload, omit(["Tags"])])(),
+    filterParams: ({ payload }) => pipe(() => payload, omit(["Tags"]))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApplicationAutoScaling.html#deregisterScalableTarget-property
   destroy: {
@@ -178,10 +187,10 @@ export const ApplicationAutoScalingTarget = ({}) => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

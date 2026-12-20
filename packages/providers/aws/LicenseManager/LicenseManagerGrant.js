@@ -1,31 +1,37 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, assign, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, identity } = rubicoX;
+import {
+  assign,
+  defaultsDeep,
+  get,
+  identity,
+  map,
+  pick,
+  pipe,
+  tap,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { replaceAccountAndRegion } from "../AwsCommon.js";
 import { ignoreErrorCodes } from "./LicenseManagerCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ GrantArn }) => {
     assert(GrantArn);
   }),
-  pick(["GrantArn", "Version"]),
-]);
+  pick(["GrantArn", "Version"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     ({ GranteePrincipalArn, ...other }) => ({
       ...other,
       Principals: [GranteePrincipalArn],
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/LicenseManager.html
 export const LicenseManagerGrant = () => ({
@@ -43,26 +49,26 @@ export const LicenseManagerGrant = () => ({
     "GrantedOperations",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("GrantName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("GrantName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("GrantArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes,
   dependencies: {
     license: {
@@ -70,24 +76,24 @@ export const LicenseManagerGrant = () => ({
       group: "LicenseManager",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("LicenseArn"),
           tap((LicenseArn) => {
             assert(LicenseArn);
-          }),
-        ]),
+          })
+        ),
     },
   },
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
         HomeRegion: replaceAccountAndRegion({ lives, providerConfig }),
-        Principals: pipe([
+        Principals: pipe(
           get("Principals"),
-          map(replaceAccountAndRegion({ lives, providerConfig })),
-        ]),
-      }),
-    ]),
+          map(replaceAccountAndRegion({ lives, providerConfig }))
+        ),
+      })
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/LicenseManager.html#getGrant-property
   getById: {
     method: "getGrant",
@@ -99,12 +105,12 @@ export const LicenseManagerGrant = () => ({
   getList: {
     method: "listDistributedGrants",
     getParam: "Grants",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/LicenseManager.html#createGrant-property
   create: {
     method: "createGrant",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/LicenseManager.html#updateGrant-property
   // TODO update
@@ -121,11 +127,11 @@ export const LicenseManagerGrant = () => ({
     dependencies: { license },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(license);
       }),
       () => otherProps,
-      defaultsDeep({ LicenseArn: getField(license, "LicenseArn") }),
-    ])(),
+      defaultsDeep({ LicenseArn: getField(license, "LicenseArn") })
+    )(),
 });

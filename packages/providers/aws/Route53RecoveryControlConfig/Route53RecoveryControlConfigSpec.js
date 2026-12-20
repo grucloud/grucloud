@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { tap, pipe, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, map, pipe, tap } from "riocuru";
 import { createAwsService } from "../AwsService.js";
 
 import { compareAws } from "../AwsCommon.js";
@@ -16,7 +13,7 @@ import { Route53RecoveryControlConfigSafetyRule } from "./Route53RecoveryControl
 
 const compare = compareAws({});
 
-export default pipe([
+export default pipe(
   () => [
     Route53RecoveryControlConfigCluster({}),
     Route53RecoveryControlConfigControlPanel({}),
@@ -24,12 +21,12 @@ export default pipe([
     Route53RecoveryControlConfigSafetyRule({}),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: "Route53RecoveryControlConfig",
         compare: compare({}),
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

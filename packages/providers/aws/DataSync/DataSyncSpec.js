@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { map, pipe, tap } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, map, pipe, tap } from "riocuru";
 import { compareAws } from "../AwsCommon.js";
 
 import { createAwsService } from "../AwsService.js";
@@ -20,7 +17,7 @@ const GROUP = "DataSync";
 
 const compare = compareAws({});
 
-export default pipe([
+export default pipe(
   () => [
     DataSyncLocationEfs({}),
     DataSyncLocationFsxLustre({}),
@@ -30,12 +27,12 @@ export default pipe([
     DataSyncTask({}),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         compare: compare({}),
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

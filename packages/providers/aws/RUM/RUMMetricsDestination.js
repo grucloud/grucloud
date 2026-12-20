@@ -1,65 +1,60 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, switchCase } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, eq, get, pick, pipe, switchCase, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
 // TODO test
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ AppMonitorName }) => {
     assert(AppMonitorName);
   }),
-  pick(["AppMonitorName", "Destination", "DestinationArn"]),
-]);
+  pick(["AppMonitorName", "Destination", "DestinationArn"])
+);
 
 const decorate = ({ endpoint, config, live }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
       assert(live);
-    }),
-  ]);
+    })
+  );
 
 const getDestinationName = ({ lives, config }) =>
-  pipe([
-    tap((params) => {
+  pipe(
+    tap(({ Destination }) => {
       assert(lives);
       assert(config);
-      assert(appMonitor);
       assert(Destination);
-      assert(DestinationArn);
     }),
-    switchCase([
+    switchCase(
       eq(get("Destination"), "CloudWatch"),
-      pipe([get("Destination")]),
+      pipe(get("Destination")),
       //TODO
       eq(get("Destination"), "Evidently"),
-      pipe([
+      pipe(
         get("DestinationArn"),
         lives.getById({ type: "Experiment", group: "Evidently" }),
-        get("name"),
-      ]),
+        get("name")
+      ),
       () => {
         assert(false, "Destination should be either CloudWatch or Evidently");
-      },
-    ]),
+      }
+    ),
     tap((name) => {
       assert(name);
-    }),
-  ]);
+    })
+  );
 
 const findName =
   ({ lives, config }) =>
   ({ AppMonitorName, ...other }) =>
-    pipe([
+    pipe(
       () => other,
       getDestinationName({ lives, config }),
-      (name) => `${AppMonitorName}::${name}`,
-    ])();
+      (name) => `${AppMonitorName}::${name}`
+    )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RUM.html
 export const RUMMetricsDestination = () => ({
@@ -69,16 +64,16 @@ export const RUMMetricsDestination = () => ({
   propertiesDefault: {},
   omitProperties: ["IamRoleArn", "DestinationArn"],
   inferName: ({ dependenciesSpec: { appMonitor }, lives, config }) =>
-    pipe([
-      tap((params) => {
+    pipe(
+      tap(({ Destination }) => {
         assert(lives);
         assert(config);
         assert(appMonitor);
         assert(Destination);
       }),
       getDestinationName({ lives, config }),
-      (name) => `${appMonitor}::${name}`,
-    ]),
+      (name) => `${appMonitor}::${name}`
+    ),
   findName,
   findId: findName,
   ignoreErrorCodes: ["ResourceNotFoundException"],
@@ -88,12 +83,12 @@ export const RUMMetricsDestination = () => ({
       group: "RUM",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("AppMonitorName"),
           tap((AppMonitorName) => {
             assert(AppMonitorName);
-          }),
-        ]),
+          })
+        ),
     },
     //TODO
     // evidentlyExperiment: {
@@ -104,7 +99,7 @@ export const RUMMetricsDestination = () => ({
     iamRole: {
       type: "Role",
       group: "IAM",
-      dependencyId: ({ lives, config }) => pipe([get("IamRoleArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("IamRoleArn")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RUM.html#batchGetRumMetricDefinitions-property
@@ -116,32 +111,31 @@ export const RUMMetricsDestination = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RUM.html#listRumMetricsDestinations-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "AppMonitor", group: "RUM" },
-          pickKey: pipe([
-            tap(({ Name }) => {
-              assert(Name);
-            }),
-            ({ Name }) => ({ AppMonitorName: Name }),
-          ]),
-          method: "listRumMetricsDestinations",
-          getParam: "Destinations",
-          config,
-          decorate: ({ parent }) =>
-            pipe([() => ({ AppMonitorName: parent.Name }), getById({})]),
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "AppMonitor", group: "RUM" },
+        pickKey: pipe(
+          tap(({ Name }) => {
+            assert(Name);
+          }),
+          ({ Name }) => ({ AppMonitorName: Name })
+        ),
+        method: "listRumMetricsDestinations",
+        getParam: "Destinations",
+        config,
+        decorate: ({ parent }) =>
+          pipe(() => ({ AppMonitorName: parent.Name }), getById({})),
+      })
+    )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RUM.html#putRumMetricsDestination-property
   create: {
     method: "putRumMetricsDestination",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RUM.html#putRumMetricsDestination-property
   update: {
     method: "putRumMetricsDestination",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RUM.html#deleteRumMetricsDestination-property
   destroy: {
@@ -156,11 +150,11 @@ export const RUMMetricsDestination = () => ({
     dependencies: { iamRole },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(iamRole);
       }),
       () => otherProps,
-      defaultsDeep({ IamRoleArn: getField(iamRole, "Arn") }),
-    ])(),
+      defaultsDeep({ IamRoleArn: getField(iamRole, "Arn") })
+    )(),
 });

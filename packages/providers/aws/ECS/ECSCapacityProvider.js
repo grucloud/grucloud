@@ -1,8 +1,15 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, eq, pick, omit } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when, isIn } = rubicoX;
+import {
+  defaultsDeep,
+  eq,
+  get,
+  isIn,
+  omit,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
 import {
@@ -12,49 +19,49 @@ import {
 } from "./ECSCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("capacityProviderArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 const findId = () =>
-  pipe([
+  pipe(
     get("name"),
     tap((id) => {
       assert(id);
-    }),
-  ]);
+    })
+  );
 
 const findName = () =>
-  pipe([
+  pipe(
     get("name"),
     tap((name) => {
       assert(name);
-    }),
-  ]);
+    })
+  );
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 const cannotBeDeleted = () =>
-  pipe([get("name"), isIn(["FARGATE", "FARGATE_SPOT"])]);
+  pipe(get("name"), isIn(["FARGATE", "FARGATE_SPOT"]));
 
 const deleteAutoScalingGroup = ({ lives, config }) =>
   tap(
-    pipe([
+    pipe(
       tap((params) => {
         assert(lives);
         assert(config);
       }),
       get("autoScalingGroupProvider.autoScalingGroupArn"),
-      destroyAutoScalingGroupById({ lives, config }),
-    ])
+      destroyAutoScalingGroupById({ lives, config })
+    )
   );
 
 export const ECSCapacityProvider = ({ compare }) => ({
@@ -75,10 +82,10 @@ export const ECSCapacityProvider = ({ compare }) => ({
   managedByOther: cannotBeDeleted,
   compare: compare({}),
   filterLive: () =>
-    pipe([
+    pipe(
       pick(["name", "autoScalingGroupProvider"]),
-      omit(["autoScalingGroupProvider.autoScalingGroupArn"]),
-    ]),
+      omit(["autoScalingGroupProvider.autoScalingGroupArn"])
+    ),
   dependencies: {
     autoScalingGroup: {
       type: "AutoScalingGroup",
@@ -112,10 +119,10 @@ export const ECSCapacityProvider = ({ compare }) => ({
   update: {
     pickId: pick(["name", "autoScalingGroupProvider"]),
     filterParams: ({ payload, diff }) =>
-      pipe([
+      pipe(
         () => payload,
-        omit(["autoScalingGroupProvider.autoScalingGroupArn", "tags"]),
-      ])(),
+        omit(["autoScalingGroupProvider.autoScalingGroupArn", "tags"])
+      )(),
     method: "updateCapacityProvider",
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ECS.html#deleteCapacityProvider-property
@@ -128,10 +135,10 @@ export const ECSCapacityProvider = ({ compare }) => ({
     getErrorMessage: get("updateStatusReason", "error"),
     ignoreErrorMessages: [
       "The specified capacity provider does not exist. Specify a valid name or ARN and try again.",
+      "Failed to get info for provided CapacityProvider",
     ],
   },
-  getByName: ({ getById }) =>
-    pipe([({ name }) => ({ name: name }), getById({})]),
+  getByName: ({ getById }) => pipe(({ name }) => ({ name: name }), getById({})),
   tagger: ({ config }) =>
     Tagger({
       buildArn: buildArn({ config }),
@@ -143,7 +150,7 @@ export const ECSCapacityProvider = ({ compare }) => ({
     dependencies: { autoScalingGroup },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         name,
@@ -164,6 +171,6 @@ export const ECSCapacityProvider = ({ compare }) => ({
             ),
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

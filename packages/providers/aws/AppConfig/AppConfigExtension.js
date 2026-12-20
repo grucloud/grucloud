@@ -1,8 +1,19 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, assign, map, flatMap, switchCase } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, pluck, when, callProp, values } = rubicoX;
+import {
+  assign,
+  callProp,
+  defaultsDeep,
+  flatMap,
+  get,
+  map,
+  pick,
+  pipe,
+  pluck,
+  switchCase,
+  tap,
+  values,
+  when,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
@@ -11,23 +22,23 @@ import { replaceWithName } from "@grucloud/core/Common.js";
 import { Tagger, assignTags } from "./AppConfigCommon.js";
 
 const managedByOther = () =>
-  pipe([get("ExtensionIdentifier"), callProp("startsWith", "AWS.")]);
+  pipe(get("ExtensionIdentifier"), callProp("startsWith", "AWS."));
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ExtensionIdentifier, VersionNumber }) => {
     assert(ExtensionIdentifier);
     assert(VersionNumber);
   }),
-  pick(["ExtensionIdentifier"]),
-]);
+  pick(["ExtensionIdentifier"])
+);
 
 const idToExtensionIdentifier = ({ Id, ...other }) => ({
   ExtensionIdentifier: Id,
@@ -35,28 +46,27 @@ const idToExtensionIdentifier = ({ Id, ...other }) => ({
 });
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     idToExtensionIdentifier,
-    when(get("Arn"), assignTags({ buildArn: buildArn(config), endpoint })),
-  ]);
+    when(get("Arn"), assignTags({ buildArn: buildArn(config), endpoint }))
+  );
 
-const isOfArn = (arnType) =>
-  pipe([get("Uri"), callProp("startsWith", arnType)]);
+const isOfArn = (arnType) => pipe(get("Uri"), callProp("startsWith", arnType));
 
 const assignUri = ({ groupType, providerConfig, lives }) =>
   assign({
-    Uri: pipe([
+    Uri: pipe(
       get("Uri"),
       replaceWithName({
         groupType,
         path: "id",
         providerConfig,
         lives,
-      }),
-    ]),
+      })
+    ),
   });
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppConfig.html
 export const AppConfigExtension = () => ({
@@ -68,54 +78,54 @@ export const AppConfigExtension = () => ({
   managedByOther,
   cannotBeDeleted: managedByOther,
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     iamRoles: {
       type: "Role",
       group: "IAM",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("Actions"), values, flatMap(pipe([pluck("RoleArn")]))]),
+        pipe(get("Actions"), values, flatMap(pipe(pluck("RoleArn")))),
     },
     lambdaFunctions: {
       type: "Function",
       group: "Lambda",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("Actions"), values, flatMap(pipe([pluck("Uri")]))]),
+        pipe(get("Actions"), values, flatMap(pipe(pluck("Uri")))),
     },
     snsTopics: {
       type: "Topic",
       group: "SNS",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("Actions"), values, flatMap(pipe([pluck("Uri")]))]),
+        pipe(get("Actions"), values, flatMap(pipe(pluck("Uri")))),
     },
     sqsQueues: {
       type: "Queue",
       group: "SQS",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("Actions"), values, flatMap(pipe([pluck("Uri")]))]),
+        pipe(get("Actions"), values, flatMap(pipe(pluck("Uri")))),
     },
   },
   ignoreErrorCodes: ["ResourceNotFoundException"],
@@ -129,24 +139,24 @@ export const AppConfigExtension = () => ({
   getList: {
     method: "listExtensions",
     getParam: "Items",
-    filterResource: pipe([
+    filterResource: pipe(
       tap((params) => {
         assert(true);
       }),
-      get("Arn"),
-    ]),
-    decorate: ({ getById }) => pipe([idToExtensionIdentifier, getById]),
+      get("Arn")
+    ),
+    decorate: ({ getById }) => pipe(idToExtensionIdentifier, getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppConfig.html#createExtension-property
   create: {
     method: "createExtension",
-    pickCreated: ({ payload }) => pipe([idToExtensionIdentifier]),
+    pickCreated: ({ payload }) => pipe(idToExtensionIdentifier),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppConfig.html#updateExtension-property
   update: {
     method: "updateExtension",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppConfig.html#deleteExtension-property
   destroy: {
@@ -155,28 +165,28 @@ export const AppConfigExtension = () => ({
   },
   getByName: getByNameCore,
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        Actions: pipe([
+        Actions: pipe(
           get("Actions"),
           map(
-            pipe([
+            pipe(
               map(
-                pipe([
+                pipe(
                   assign({
-                    RoleArn: pipe([
+                    RoleArn: pipe(
                       get("RoleArn"),
                       replaceWithName({
                         groupType: "IAM::Role",
                         path: "id",
                         providerConfig,
                         lives,
-                      }),
-                    ]),
+                      })
+                    ),
                   }),
                   when(
                     get("Uri"),
-                    switchCase([
+                    switchCase(
                       isOfArn("arn:aws:sqs"),
                       assignUri({
                         groupType: "SQS::Queue",
@@ -197,16 +207,16 @@ export const AppConfigExtension = () => ({
                       }),
                       (arn) => {
                         assert(false, `should be sqs, sns or lambda: "${arn}"`);
-                      },
-                    ])
-                  ),
-                ])
-              ),
-            ])
-          ),
-        ]),
-      }),
-    ]),
+                      }
+                    )
+                  )
+                )
+              )
+            )
+          )
+        ),
+      })
+    ),
   tagger: ({ config }) =>
     Tagger({
       buildArn: buildArn({ config }),
@@ -218,10 +228,10 @@ export const AppConfigExtension = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

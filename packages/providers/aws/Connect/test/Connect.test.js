@@ -1,72 +1,71 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Connect", async function () {
   it.skip("BotAssociation", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Connect::BotAssociation",
         livesNotFound: ({ config }) => [{}],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it.skip("ContactFlow", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Connect::ContactFlow",
         livesNotFound: ({ config }) => [{}],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it.skip("ContactFlowModule", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Connect::ContactFlowModule",
         livesNotFound: ({ config }) => [{}],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it.skip("HoursOfOperations", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Connect::HoursOfOperations",
         livesNotFound: ({ config }) => [{}],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it.skip("Instance", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Connect::Instance",
         livesNotFound: ({ config }) => [{}],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it.skip("Instance", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Connect::Instance",
         livesNotFound: ({ config }) => [{}],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it.skip("InstanceStorageConfig", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Connect::InstanceStorageConfig",
         livesNotFound: ({ config }) => [{}],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it.skip("PhoneNumber", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Connect::PhoneNumber",
         livesNotFound: ({ config }) => [{}],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

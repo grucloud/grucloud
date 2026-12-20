@@ -1,42 +1,36 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, set, pick, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when } = rubicoX;
+import { assign, defaultsDeep, get, pick, pipe, set, tap, when } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Id }) => {
     assert(Id);
   }),
-  pick(["Id"]),
-]);
+  pick(["Id"])
+);
 
-const filterPayload = pipe([
+const filterPayload = pipe(
   when(
     get("Definition.Parameters"),
     set(
       "Definition.Parameters",
-      pipe([get("Definition.Parameters"), JSON.stringify])
+      pipe(get("Definition.Parameters"), JSON.stringify)
     )
-  ),
-]);
+  )
+);
 
-const parseParameter = pipe([
+const parseParameter = pipe(
   when(
     get("Definition.Parameters"),
-    set(
-      "Definition.Parameters",
-      pipe([get("Definition.Parameters"), JSON.parse])
-    )
-  ),
-]);
+    set("Definition.Parameters", pipe(get("Definition.Parameters"), JSON.parse))
+  )
+);
 
 const decorate =
   ({ endpoint, config }) =>
   ({ ServiceActionSummary, Definition, ...other }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(endpoint);
         assert(other);
@@ -45,8 +39,8 @@ const decorate =
       parseParameter,
       tap((params) => {
         assert(true);
-      }),
-    ])();
+      })
+    )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html
 export const ServiceCatalogServiceAction = () => ({
@@ -56,29 +50,29 @@ export const ServiceCatalogServiceAction = () => ({
   propertiesDefault: {},
   omitProperties: ["Id", "Version"],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       tap((name) => {
         assert(name);
       }),
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Id"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#describeServiceAction-property
   getById: {
@@ -91,20 +85,20 @@ export const ServiceCatalogServiceAction = () => ({
   getList: {
     method: "listServiceActions",
     getParam: "ServiceActionSummaries",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#createServiceAction-property
   create: {
     filterPayload,
     method: "createServiceAction",
     pickCreated: ({ payload }) =>
-      pipe([get("ServiceActionDetail.ServiceActionSummary")]),
+      pipe(get("ServiceActionDetail.ServiceActionSummary")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#updateServiceAction-property
   update: {
     method: "updateServiceAction",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, filterPayload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, filterPayload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#deleteServiceAction-property
   destroy: {
@@ -118,5 +112,5 @@ export const ServiceCatalogServiceAction = () => ({
     properties: { ...otherProps },
     dependencies: {},
     config,
-  }) => pipe([() => otherProps, defaultsDeep({})])(),
+  }) => pipe(() => otherProps, defaultsDeep({}))(),
 });

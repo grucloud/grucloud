@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when } = rubicoX;
+import { defaultsDeep, get, map, pick, pipe, tap, when } from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -11,27 +8,27 @@ import { buildTags } from "../AwsCommon.js";
 import { Tagger, assignTags } from "./SageMakerCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("ModelArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ModelName }) => {
     assert(ModelName);
   }),
-  pick(["ModelName"]),
-]);
+  pick(["ModelName"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html
 export const SageMakerModel = () => ({
@@ -48,32 +45,32 @@ export const SageMakerModel = () => ({
     "ExecutionRoleArn",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("ModelName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("ModelName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("ModelArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ValidationException"],
   dependencies: {
     iamRole: {
       type: "Role",
       group: "IAM",
-      dependencyId: ({ lives, config }) => pipe([get("ExecutionRoleArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("ExecutionRoleArn")),
     },
     subnets: {
       type: "Subnet",
@@ -98,17 +95,17 @@ export const SageMakerModel = () => ({
   getList: {
     method: "listModels",
     getParam: "Models",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#createModel-property
   create: {
     method: "createModel",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#updateModel-property
   update: {
     method: "updateModel",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#deleteModel-property
   destroy: {
@@ -127,7 +124,7 @@ export const SageMakerModel = () => ({
     dependencies: { iamRole, subnets, securityGroups },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(iamRole);
       }),
@@ -140,10 +137,10 @@ export const SageMakerModel = () => ({
         () => subnets,
         defaultsDeep({
           VpcConfig: {
-            Subnets: pipe([
+            Subnets: pipe(
               () => subnets,
-              map((subnet) => getField(subnet, "SubnetId")),
-            ])(),
+              map((subnet) => getField(subnet, "SubnetId"))
+            )(),
           },
         })
       ),
@@ -151,12 +148,12 @@ export const SageMakerModel = () => ({
         () => securityGroups,
         defaultsDeep({
           VpcConfig: {
-            SecurityGroupIds: pipe([
+            SecurityGroupIds: pipe(
               () => securityGroups,
-              map((securityGroup) => getField(securityGroup, "GroupId")),
-            ])(),
+              map((securityGroup) => getField(securityGroup, "GroupId"))
+            )(),
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

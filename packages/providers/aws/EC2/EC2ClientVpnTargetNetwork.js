@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, eq, pick, fork } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { all, defaultsDeep, eq, get, pick, pipe, tap } from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
@@ -11,7 +8,7 @@ const logger = Logger({
   prefix: "ClientVpnEndpoint",
 });
 
-const findId = () => pipe([get("AssociationId")]);
+const findId = () => pipe(get("AssociationId"));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
 export const EC2ClientVpnTargetNetwork = ({ compare }) => ({
@@ -22,9 +19,9 @@ export const EC2ClientVpnTargetNetwork = ({ compare }) => ({
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
-        fork({
-          clientVpnEndpoint: pipe([
+      pipe(
+        all({
+          clientVpnEndpoint: pipe(
             tap(() => {
               assert(live.ClientVpnEndpointId);
             }),
@@ -35,9 +32,9 @@ export const EC2ClientVpnTargetNetwork = ({ compare }) => ({
               group: "EC2",
               providerName: config.providerName,
             }),
-            get("name", live.ClientVpnEndpointId),
-          ]),
-          subnet: pipe([
+            get("name", live.ClientVpnEndpointId)
+          ),
+          subnet: pipe(
             tap(() => {
               assert(live.SubnetId);
             }),
@@ -48,16 +45,16 @@ export const EC2ClientVpnTargetNetwork = ({ compare }) => ({
               group: "EC2",
               providerName: config.providerName,
             }),
-            get("name", live.SubnetId),
-          ]),
+            get("name", live.SubnetId)
+          ),
         }),
         tap(({ clientVpnEndpoint, subnet }) => {
           assert(clientVpnEndpoint);
           assert(subnet);
         }),
         ({ clientVpnEndpoint, subnet }) =>
-          `client-vpn-target-assoc::${clientVpnEndpoint}::${subnet}`,
-      ])(),
+          `client-vpn-target-assoc::${clientVpnEndpoint}::${subnet}`
+      )(),
   findId,
   omitProperties: [
     "ClientVpnEndpointId",
@@ -68,13 +65,13 @@ export const EC2ClientVpnTargetNetwork = ({ compare }) => ({
     "SecurityGroups",
   ],
   inferName: ({ dependenciesSpec: { clientVpnEndpoint, subnet } }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(clientVpnEndpoint);
         assert(subnet);
       }),
-      () => `client-vpn-target-assoc::${clientVpnEndpoint}::${subnet}`,
-    ]),
+      () => `client-vpn-target-assoc::${clientVpnEndpoint}::${subnet}`
+    ),
   propertiesDefault: {},
   compare: compare({ filterAll: () => pick([]) }),
   dependencies: {
@@ -93,64 +90,57 @@ export const EC2ClientVpnTargetNetwork = ({ compare }) => ({
     },
   },
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "ClientVpnEndpoint", group: "EC2" },
-          pickKey: pipe([pick(["ClientVpnEndpointId"])]),
-          method: "describeClientVpnTargetNetworks",
-          getParam: "ClientVpnTargetNetworks",
-          config,
-          decorate: () =>
-            pipe([
-              ({ TargetNetworkId, ...other }) => ({
-                SubnetId: TargetNetworkId,
-                ...other,
-              }),
-            ]),
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "ClientVpnEndpoint", group: "EC2" },
+        pickKey: pipe(pick(["ClientVpnEndpointId"])),
+        method: "describeClientVpnTargetNetworks",
+        getParam: "ClientVpnTargetNetworks",
+        config,
+        decorate: () =>
+          pipe(({ TargetNetworkId, ...other }) => ({
+            SubnetId: TargetNetworkId,
+            ...other,
+          })),
+      })
+    )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeClientVpnTargetNetworks-property
   getById: {
     method: "describeClientVpnTargetNetworks",
     getField: "ClientVpnTargetNetworks",
-    pickId: pipe([
-      ({ AssociationId, ClientVpnEndpointId }) => ({
-        AssociationIds: [AssociationId],
-        ClientVpnEndpointId,
-      }),
-    ]),
+    pickId: pipe(({ AssociationId, ClientVpnEndpointId }) => ({
+      AssociationIds: [AssociationId],
+      ClientVpnEndpointId,
+    })),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#associateClientVpnTargetNetwork-property
   create: {
     method: "associateClientVpnTargetNetwork",
     pickCreated: ({ payload }) =>
-      pipe([
-        ({ AssociationId }) => ({
-          AssociationId,
-          ClientVpnEndpointId: payload.ClientVpnEndpointId,
-        }),
-      ]),
-    isInstanceUp: pipe([
+      pipe(({ AssociationId }) => ({
+        AssociationId,
+        ClientVpnEndpointId: payload.ClientVpnEndpointId,
+      })),
+    isInstanceUp: pipe(
       tap(({ Status }) => {
         logger.debug(`associateClientVpnTargetNetwork state: ${Status.Code}`);
       }),
-      eq(get("Status.Code"), "associated"),
-    ]),
+      eq(get("Status.Code"), "associated")
+    ),
     // configIsUp: { retryCount: 20 * 10, retryDelay: 5e3 },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#disassociateClientVpnTargetNetwork-property
   destroy: {
     method: "disassociateClientVpnTargetNetwork",
-    pickId: pipe([pick(["ClientVpnEndpointId", "AssociationId"])]),
-    isInstanceDown: pipe([
+    pickId: pipe(pick(["ClientVpnEndpointId", "AssociationId"])),
+    isInstanceDown: pipe(
       tap(({ Status }) => {
         logger.debug(
           `disassociateClientVpnTargetNetwork state: ${Status.Code}`
         );
       }),
-      eq(get("Status.Code"), "disassociated"),
-    ]),
+      eq(get("Status.Code"), "disassociated")
+    ),
   },
   getByName: getByNameCore,
   configDefault: ({
@@ -160,7 +150,7 @@ export const EC2ClientVpnTargetNetwork = ({ compare }) => ({
     dependencies: { clientVpnEndpoint, subnet },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(clientVpnEndpoint);
         assert(subnet);
@@ -169,6 +159,6 @@ export const EC2ClientVpnTargetNetwork = ({ compare }) => ({
       defaultsDeep({
         ClientVpnEndpointId: getField(clientVpnEndpoint, "ClientVpnEndpointId"),
         SubnetId: getField(subnet, "SubnetId"),
-      }),
-    ])(),
+      })
+    )(),
 });

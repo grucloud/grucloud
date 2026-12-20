@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { map, pipe, tap } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, map, pipe, tap } from "riocuru";
 import { compareAws } from "../AwsCommon.js";
 
 import { createAwsService } from "../AwsService.js";
@@ -24,7 +21,7 @@ const tagsKey = "Tags";
 
 const compare = compareAws({ tagsKey, key: "Key" });
 
-export default pipe([
+export default pipe(
   () => [
     AppStreamAppBlock({ compare }),
     AppStreamApplication({ compare }),
@@ -38,13 +35,13 @@ export default pipe([
     AppStreamUserStackAssociation({}),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         compare: compare({}),
         tagsKey,
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

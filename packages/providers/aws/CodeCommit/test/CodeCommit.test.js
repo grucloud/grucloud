@@ -1,44 +1,43 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("CodeCommit", async function () {
   it("ApprovalRuleTemplate", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "CodeCommit::ApprovalRuleTemplate",
         livesNotFound: ({ config }) => [{ approvalRuleTemplateName: "a123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("ApprovalRuleTemplateAssociation", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "CodeCommit::ApprovalRuleTemplateAssociation",
         livesNotFound: ({ config }) => [
           { approvalRuleTemplateName: "a123", repositoryName: "r123" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Repository", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "CodeCommit::Repository",
         livesNotFound: ({ config }) => [{ repositoryName: "r123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("RepositoryTriggers", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "CodeCommit::RepositoryTriggers",
         livesNotFound: ({ config }) => [
           { repositoryName: "r123", triggers: [] },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

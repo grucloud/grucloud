@@ -1,8 +1,15 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, assign, any } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, first } = rubicoX;
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  first,
+  get,
+  pick,
+  pipe,
+  some,
+  tap,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -11,32 +18,32 @@ import { buildTags } from "../AwsCommon.js";
 import { Tagger, assignTags } from "./ServiceDiscoveryCommon.js";
 
 const managedByOther = () =>
-  pipe([get("Tags"), any(eq(get("Key"), "AmazonECSManaged"))]);
+  pipe(get("Tags"), some(eq(get("Key"), "AmazonECSManaged")));
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Id }) => {
     assert(Id);
   }),
-  pick(["Id"]),
-]);
+  pick(["Id"])
+);
 
 const decorate = ({ endpoint, lives, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
       assert(lives);
     }),
     assignTags({ buildArn: buildArn(config), endpoint }),
     assign({
-      Vpc: pipe([
+      Vpc: pipe(
         get("Properties.DnsProperties.HostedZoneId", ""),
         lives.getById({
           type: "HostedZone",
@@ -45,10 +52,10 @@ const decorate = ({ endpoint, lives, config }) =>
         }),
         get("live.VpcAssociations"),
         first,
-        get("VPCId"),
-      ]),
-    }),
-  ]);
+        get("VPCId")
+      ),
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceDiscovery.html
 export const ServiceDiscoveryPrivateDnsNamespace = () => ({
@@ -67,26 +74,26 @@ export const ServiceDiscoveryPrivateDnsNamespace = () => ({
     "Type",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Id"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   managedByOther,
   cannotBeDeleted: managedByOther,
   ignoreErrorCodes: ["NamespaceNotFound"],
@@ -96,12 +103,12 @@ export const ServiceDiscoveryPrivateDnsNamespace = () => ({
       group: "EC2",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           tap((params) => {
             assert(true);
           }),
-          get("Vpc"),
-        ]),
+          get("Vpc")
+        ),
     },
     hostedZone: {
       type: "HostedZone",
@@ -137,18 +144,18 @@ export const ServiceDiscoveryPrivateDnsNamespace = () => ({
   create: {
     method: "createPrivateDnsNamespace",
     pickCreated: ({ payload, endpoint }) =>
-      pipe([
+      pipe(
         pick(["OperationId"]),
         endpoint().getOperation,
         get("Operation.Targets.NAMESPACE"),
-        (Id) => ({ Id }),
-      ]),
+        (Id) => ({ Id })
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceDiscovery.html#updatePrivateDnsNamespace-property
   update: {
     method: "updatePrivateDnsNamespace",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceDiscovery.html#deleteNamespace-property
   destroy: {
@@ -167,7 +174,7 @@ export const ServiceDiscoveryPrivateDnsNamespace = () => ({
     dependencies: { vpc },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       tap((params) => {
         assert(vpc);
@@ -175,6 +182,6 @@ export const ServiceDiscoveryPrivateDnsNamespace = () => ({
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
         Vpc: getField(vpc, "VpcId"),
-      }),
-    ])(),
+      })
+    )(),
 });

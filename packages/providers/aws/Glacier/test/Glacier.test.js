@@ -1,24 +1,23 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Glacier", async function () {
   it("Vault", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Glacier::Vault",
         livesNotFound: ({ config }) => [{ accountId: "-", vaultName: "123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it.skip("VaultLock", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Glacier::VaultLock",
         livesNotFound: ({ config }) => [{}],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

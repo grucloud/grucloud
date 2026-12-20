@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -12,19 +9,19 @@ import { findNameInTagsOrId } from "../AwsCommon.js";
 import { tagResource, untagResource } from "./EC2Common.js";
 
 const findId = () =>
-  pipe([
+  pipe(
     get("NetworkInsightsAnalysisId"),
     tap((id) => {
       assert(id);
-    }),
-  ]);
+    })
+  );
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
 export const EC2NetworkInsightsAnalysis = () => ({
@@ -54,14 +51,14 @@ export const EC2NetworkInsightsAnalysis = () => ({
   getById: {
     method: "describeNetworkInsightsAnalyses",
     getField: "NetworkInsightsAnalyses",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ NetworkInsightsAnalysisId }) => {
         assert(NetworkInsightsAnalysisId);
       }),
       ({ NetworkInsightsAnalysisId }) => ({
         NetworkInsightsAnalysisIds: [NetworkInsightsAnalysisId],
-      }),
-    ]),
+      })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeNetworkInsightsAnalyses-property
@@ -73,13 +70,13 @@ export const EC2NetworkInsightsAnalysis = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#createNetworkInsightsAnalysis-property
   create: {
     method: "createNetworkInsightsAnalysis",
-    pickCreated: ({ payload }) => pipe([get("NetworkInsightsAnalysis")]),
+    pickCreated: ({ payload }) => pipe(get("NetworkInsightsAnalysis")),
   },
   // TODO No update
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#deleteNetworkInsightsAnalysis-property
   destroy: {
     method: "deleteNetworkInsightsAnalysis",
-    pickId: pipe([pick(["NetworkInsightsAnalysisId"])]),
+    pickId: pipe(pick(["NetworkInsightsAnalysisId"])),
   },
   getByName: getByNameCore,
   tagger: () => ({ tagResource, untagResource }),
@@ -90,7 +87,7 @@ export const EC2NetworkInsightsAnalysis = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         TagSpecifications: [
@@ -99,6 +96,6 @@ export const EC2NetworkInsightsAnalysis = () => ({
             Tags: buildTags({ config, namespace, name, UserTags: Tags }),
           },
         ],
-      }),
-    ])(),
+      })
+    )(),
 });

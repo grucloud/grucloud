@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, switchCase } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, get, pick, pipe, switchCase, tap } from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
@@ -17,23 +14,23 @@ import {
 
 // https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-ec2-transitgatewayroutetablepropagation.html
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ TransitGatewayRouteTableId, TransitGatewayAttachmentId }) => {
     assert(TransitGatewayRouteTableId);
     assert(TransitGatewayAttachmentId);
   }),
-  pick(["TransitGatewayAttachmentId", "TransitGatewayRouteTableId"]),
-]);
+  pick(["TransitGatewayAttachmentId", "TransitGatewayRouteTableId"])
+);
 
 const findId = () =>
-  pipe([
+  pipe(
     tap(({ TransitGatewayRouteTableId, TransitGatewayAttachmentId }) => {
       assert(TransitGatewayRouteTableId);
       assert(TransitGatewayAttachmentId);
     }),
     ({ TransitGatewayRouteTableId, TransitGatewayAttachmentId }) =>
-      `${TransitGatewayRouteTableId}::${TransitGatewayAttachmentId}`,
-  ]);
+      `${TransitGatewayRouteTableId}::${TransitGatewayAttachmentId}`
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
 export const EC2TransitGatewayRouteTablePropagation = ({ compare }) => ({
@@ -61,8 +58,8 @@ export const EC2TransitGatewayRouteTablePropagation = ({ compare }) => ({
     "State",
   ],
   compare: compareAws({
-    filterTarget: () => pipe([pick([])]),
-    filterLive: () => pipe([pick([])]),
+    filterTarget: () => pipe(pick([])),
+    filterLive: () => pipe(pick([])),
   }),
   dependencies: {
     transitGatewayRouteTable: {
@@ -75,17 +72,17 @@ export const EC2TransitGatewayRouteTablePropagation = ({ compare }) => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#getTransitGatewayRouteTablePropagations-property
   getList: ({ client, config }) =>
-    pipe([
+    pipe(
       client.getListWithParent({
         parent: { type: "TransitGatewayRouteTable", group: "EC2" },
-        pickKey: pipe([pick(["TransitGatewayRouteTableId"])]),
+        pickKey: pipe(pick(["TransitGatewayRouteTableId"])),
         method: "getTransitGatewayRouteTablePropagations",
         getParam: "TransitGatewayRouteTablePropagations",
         config,
         decorate: ({ lives, parent: { TransitGatewayRouteTableId } }) =>
-          pipe([defaultsDeep({ TransitGatewayRouteTableId })]),
-      }),
-    ]),
+          pipe(defaultsDeep({ TransitGatewayRouteTableId })),
+      })
+    ),
   ignoreErrorCodes: ["InvalidRouteTableID.NotFound"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#enableTransitGatewayRouteTablePropagation-property
   create: {
@@ -109,7 +106,7 @@ export const EC2TransitGatewayRouteTablePropagation = ({ compare }) => ({
     },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(transitGatewayRouteTable);
       }),
@@ -121,7 +118,7 @@ export const EC2TransitGatewayRouteTablePropagation = ({ compare }) => ({
         ),
       }),
       //TODO common with route and route table association
-      switchCase([
+      switchCase(
         () => transitGatewayVpcAttachment,
         defaultsDeep({
           TransitGatewayAttachmentId: getField(
@@ -146,10 +143,10 @@ export const EC2TransitGatewayRouteTablePropagation = ({ compare }) => ({
         //TODO other attachment type
         () => {
           assert(false, "missing attachment dependency");
-        },
-      ]),
+        }
+      ),
       tap((params) => {
         assert(true);
-      }),
-    ])(),
+      })
+    )(),
 });

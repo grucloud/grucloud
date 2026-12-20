@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { tap, pipe, map, get } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, get, map, pipe, tap } from "riocuru";
 
 import { compareAws } from "../AwsCommon.js";
 import { createAwsService } from "../AwsService.js";
@@ -33,7 +30,7 @@ import { LightsailLoadBalancerAttachment } from "./LightsailLoadBalancerAttachme
 import { LightsailStaticIp } from "./LightsailStaticIp.js";
 import { LightsailStaticIpAttachment } from "./LightsailStaticIpAttachment.js";
 
-export default pipe([
+export default pipe(
   () => [
     LightsailBucket({}),
     LightsailCertificate({ compare }),
@@ -54,13 +51,13 @@ export default pipe([
     LightsailStaticIpAttachment({ compare }),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         compare: compare({}),
         tagsKey,
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

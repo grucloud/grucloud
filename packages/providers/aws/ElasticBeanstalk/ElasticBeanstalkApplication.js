@@ -1,8 +1,14 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, omit } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, unless, when } = rubicoX;
+import {
+  defaultsDeep,
+  get,
+  omit,
+  pick,
+  pipe,
+  tap,
+  unless,
+  when,
+} from "riocuru";
 import { omitIfEmpty } from "@grucloud/core/Common.js";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -17,16 +23,16 @@ import {
 } from "./ElasticBeanstalkCommon.js";
 import { buildTags } from "../AwsCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   pick(["ApplicationName"]),
   tap(({ ApplicationName }) => {
     assert(ApplicationName);
-  }),
-]);
-const buildArn = () => pipe([get("ApplicationArn")]);
+  })
+);
+const buildArn = () => pipe(get("ApplicationArn"));
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     unless(
       get(
         "ResourceLifecycleConfig.VersionLifecycleConfig.MaxCountRule.Enabled"
@@ -43,8 +49,8 @@ const decorate = ({ endpoint }) =>
       "ResourceLifecycleConfig.ServiceRole",
       "ResourceLifecycleConfig",
     ]),
-    assignTags({ endpoint, buildArn: buildArn() }),
-  ]);
+    assignTags({ endpoint, buildArn: buildArn() })
+  );
 
 const model = ({ config }) => ({
   package: "elastic-beanstalk",
@@ -54,12 +60,12 @@ const model = ({ config }) => ({
   getById: {
     method: "describeApplications",
     getField: "Applications",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ ApplicationName }) => {
         assert(ApplicationName);
       }),
-      ({ ApplicationName }) => ({ ApplicationNames: [ApplicationName] }),
-    ]),
+      ({ ApplicationName }) => ({ ApplicationNames: [ApplicationName] })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMRServerless.html#describeApplications-property
@@ -71,12 +77,12 @@ const model = ({ config }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMRServerless.html#createApplication-property
   create: {
     method: "createApplication",
-    pickCreated: ({ payload }) => pipe([get("Application")]),
+    pickCreated: ({ payload }) => pipe(get("Application")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMRServerless.html#updateApplication-property
   update: {
     method: "updateApplication",
-    filterParams: ({ payload, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMRServerless.html#deleteApplication-property
   destroy: {
@@ -90,8 +96,8 @@ export const ElasticBeanstalkApplication = ({ spec, config }) =>
     model: model({ config }),
     spec,
     config,
-    findName: () => pipe([get("ApplicationName")]),
-    findId: () => pipe([get("ApplicationName")]),
+    findName: () => pipe(get("ApplicationName")),
+    findId: () => pipe(get("ApplicationName")),
     getByName: getByNameCore,
     tagResource: tagResource({
       buildArn: buildArn(config),
@@ -106,7 +112,7 @@ export const ElasticBeanstalkApplication = ({ spec, config }) =>
       dependencies: { serviceRole },
       config,
     }) =>
-      pipe([
+      pipe(
         () => otherProps,
         defaultsDeep({
           Tags: buildTags({
@@ -123,6 +129,6 @@ export const ElasticBeanstalkApplication = ({ spec, config }) =>
               ServiceRole: getField(serviceRole, "Arn"),
             },
           })
-        ),
-      ])(),
+        )
+      )(),
   });

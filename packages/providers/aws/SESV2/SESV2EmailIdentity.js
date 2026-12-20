@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when } = rubicoX;
+import { defaultsDeep, get, pick, pipe, tap, when } from "riocuru";
 import { updateResourceObject } from "@grucloud/core/updateResourceObject.js";
 
 import { buildTags } from "../AwsCommon.js";
@@ -16,25 +13,25 @@ const buildArn =
       config.region
     }:${config.accountId()}:identity/${EmailIdentity}`;
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ EmailIdentity }) => {
     assert(EmailIdentity);
   }),
-  pick(["EmailIdentity"]),
-]);
+  pick(["EmailIdentity"])
+);
 
 const decorate = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
       assert(live.EmailIdentity);
     }),
-    defaultsDeep({ EmailIdentity: live.EmailIdentity }),
-  ]);
+    defaultsDeep({ EmailIdentity: live.EmailIdentity })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SESV2.html#putEmailIdentityFeedbackAttributes-property
 const putEmailIdentityFeedbackAttributes = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap(({ EmailIdentity }) => {
       assert(endpoint);
       assert(EmailIdentity);
@@ -43,12 +40,12 @@ const putEmailIdentityFeedbackAttributes = ({ endpoint }) =>
       EmailIdentity,
       EmailForwardingEnabled: FeedbackForwardingStatus,
     }),
-    endpoint().putEmailIdentityFeedbackAttributes,
-  ]);
+    endpoint().putEmailIdentityFeedbackAttributes
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SESV2.html#putEmailIdentityMailFromAttributes-property
 const putEmailIdentityMailFromAttributes = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap(({ EmailIdentity }) => {
       assert(endpoint);
       assert(EmailIdentity);
@@ -57,8 +54,8 @@ const putEmailIdentityMailFromAttributes = ({ endpoint }) =>
       EmailIdentity,
       ...MailFromAttributes,
     }),
-    endpoint().putEmailIdentityMailFromAttributes,
-  ]);
+    endpoint().putEmailIdentityMailFromAttributes
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SESV2.html
 export const SESV2EmailIdentity = ({ compare }) => ({
@@ -73,37 +70,37 @@ export const SESV2EmailIdentity = ({ compare }) => ({
     "MailFromAttributes.MailFromDomainStatus",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("EmailIdentity"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("EmailIdentity"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("EmailIdentity"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     configurationSet: {
       type: "ConfigurationSet",
       group: "SESV2",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("ConfigurationSetName"),
           tap((ConfigurationSetName) => {
             assert(ConfigurationSetName);
-          }),
-        ]),
+          })
+        ),
     },
   },
   ignoreErrorCodes: ["NotFoundException"],
@@ -120,30 +117,30 @@ export const SESV2EmailIdentity = ({ compare }) => ({
     decorate:
       ({ getById }) =>
       ({ IdentityName }) =>
-        pipe([
+        pipe(
           () => ({ EmailIdentity: IdentityName }),
           getById,
-          defaultsDeep({ EmailIdentity: IdentityName }),
-        ])(),
+          defaultsDeep({ EmailIdentity: IdentityName })
+        )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SESV2.html#createEmailIdentity-property
   create: {
     method: "createEmailIdentity",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
     postCreate:
       ({ endpoint, payload, created }) =>
       (live) =>
-        pipe([
+        pipe(
           () => payload,
           putEmailIdentityFeedbackAttributes({ endpoint }),
           () => payload,
-          putEmailIdentityMailFromAttributes({ endpoint }),
-        ])(),
+          putEmailIdentityMailFromAttributes({ endpoint })
+        )(),
   },
   update:
     ({ endpoint, getById }) =>
     ({ payload, live, diff }) =>
-      pipe([
+      pipe(
         () => ({ payload, live, diff, endpoint }),
         updateResourceObject({
           path: "FeedbackForwardingStatus",
@@ -156,8 +153,8 @@ export const SESV2EmailIdentity = ({ compare }) => ({
           onDeleted: putEmailIdentityFeedbackAttributes({ endpoint }),
           onAdded: putEmailIdentityFeedbackAttributes({ endpoint }),
           onUpdated: putEmailIdentityFeedbackAttributes({ endpoint }),
-        }),
-      ])(),
+        })
+      )(),
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SESV2.html#deleteEmailIdentity-property
   destroy: {
@@ -165,7 +162,7 @@ export const SESV2EmailIdentity = ({ compare }) => ({
     pickId,
   },
   getByName: ({ getById }) =>
-    pipe([({ name }) => ({ EmailIdentity: name }), getById({})]),
+    pipe(({ name }) => ({ EmailIdentity: name }), getById({})),
   tagger: ({ config }) =>
     Tagger({
       buildArn: buildArn({ config }),
@@ -177,7 +174,7 @@ export const SESV2EmailIdentity = ({ compare }) => ({
     dependencies: { configurationSet },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(configurationSet);
       }),
@@ -190,6 +187,6 @@ export const SESV2EmailIdentity = ({ compare }) => ({
         defaultsDeep({
           ConfigurationSetName: configurationSet.config.ConfigurationSetName,
         })
-      ),
-    ])(),
+      )
+    )(),
 });

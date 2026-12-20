@@ -1,8 +1,15 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when, find, append } = rubicoX;
+import {
+  append,
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { omitIfEmpty } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -16,19 +23,19 @@ import {
 } from "./ApiGatewayV2Common.js";
 
 const buildArn = ({ config }) =>
-  pipe([
+  pipe(
     tap(({ ApiId, StageName }) => {
       assert(ApiId);
       assert(StageName);
     }),
     ({ ApiId, StageName }) =>
-      `arn:${config.partition}:apigateway:${config.region}::/apis/${ApiId}/stages/${StageName}`,
-  ]);
+      `arn:${config.partition}:apigateway:${config.region}::/apis/${ApiId}/stages/${StageName}`
+  );
 
 const findName =
   ({ lives, config }) =>
   (live) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(live.ApiId);
         assert(live.StageName);
@@ -43,24 +50,24 @@ const findName =
       tap((name) => {
         assert(name);
       }),
-      append(`::${live.StageName}`),
-    ])();
+      append(`::${live.StageName}`)
+    )();
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ApiId, StageName }) => {
     assert(ApiId);
     assert(StageName);
   }),
-  pick(["ApiId", "StageName"]),
-]);
+  pick(["ApiId", "StageName"])
+);
 
 const decorate = ({ endpoint, config, live }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(live.ApiId);
     }),
-    defaultsDeep({ ApiId: live.ApiId }),
-  ]);
+    defaultsDeep({ ApiId: live.ApiId })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html
 export const ApiGatewayV2Stage = () => ({
@@ -70,13 +77,13 @@ export const ApiGatewayV2Stage = () => ({
   inferName:
     ({ dependenciesSpec: { api } }) =>
     ({ StageName }) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(StageName);
           assert(api);
         }),
-        () => `${api}::${StageName}`,
-      ])(),
+        () => `${api}::${StageName}`
+      )(),
   findName,
   findId: buildArn,
   ignoreErrorCodes,
@@ -98,7 +105,7 @@ export const ApiGatewayV2Stage = () => ({
     "ApiId",
     "ApiGatewayManaged",
   ],
-  filterLive: () => pipe([omitIfEmpty(["StageVariables"])]),
+  filterLive: () => pipe(omitIfEmpty(["StageVariables"])),
   dependencies: {
     api: {
       type: "Api",
@@ -121,18 +128,17 @@ export const ApiGatewayV2Stage = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html#getStages-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Api", group: "ApiGatewayV2" },
-          pickKey: pipe([pick(["ApiId"])]),
-          method: "getStages",
-          getParam: "Items",
-          config,
-          decorate: ({ parent: { ApiId } }) =>
-            pipe([defaultsDeep({ ApiId }), getById({})]),
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "Api", group: "ApiGatewayV2" },
+        pickKey: pipe(pick(["ApiId"])),
+        method: "getStages",
+        getParam: "Items",
+        config,
+        decorate: ({ parent: { ApiId } }) =>
+          pipe(defaultsDeep({ ApiId }), getById({})),
+      })
+    )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html#createStage-property
   create: {
     method: "createStage",
@@ -144,7 +150,7 @@ export const ApiGatewayV2Stage = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html#updateStage-property
   update: {
     method: "updateStage",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html#deleteStage-property
   destroy: {
@@ -163,7 +169,7 @@ export const ApiGatewayV2Stage = () => ({
     dependencies: { api, logGroup },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(api, "missing 'api' dependency");
       }),
@@ -182,6 +188,6 @@ export const ApiGatewayV2Stage = () => ({
               '$context.identity.sourceIp - - [$context.requestTime] "$context.httpMethod $context.routeKey $context.protocol" $context.status $context.responseLength $context.requestId',
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

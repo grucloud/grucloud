@@ -1,6 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { tryCatch, pipe, tap } = rubico;
+import { pipe, tap, tryCatch } from "riocuru";
 
 import {
   fetchServiceAvailability,
@@ -10,10 +9,10 @@ import {
 describe("AWS Service Availibility", async function () {
   it("ok", async function () {
     await tryCatch(
-      pipe([
+      pipe(
         fetchServiceAvailability,
-        saveFile({ filename: "AwsServicesAvailability.json" }),
-      ]),
+        saveFile({ filename: "AwsServicesAvailability.json" })
+      ),
       (error) => {
         throw error;
       }

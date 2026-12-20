@@ -1,38 +1,35 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, eq, get, map, pick, pipe, tap } from "riocuru";
 
 import { buildTags } from "../AwsCommon.js";
 
 import { Tagger } from "./LightsailCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("serviceName"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ serviceName }) => {
     assert(serviceName);
   }),
-  pick(["serviceName"]),
-]);
+  pick(["serviceName"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     ({ containerServiceName, ...other }) => ({
       serviceName: containerServiceName,
       ...other,
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html
 export const LightsailContainerService = () => ({
@@ -60,10 +57,10 @@ export const LightsailContainerService = () => ({
       type: "Certificate",
       group: "Lightsail",
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("publicDomainNames"),
           map(
-            pipe([
+            pipe(
               lives.getByName({
                 type: "Certificate",
                 group: "Lightsail",
@@ -72,28 +69,28 @@ export const LightsailContainerService = () => ({
               get("id"),
               tap((id) => {
                 assert(id);
-              }),
-            ])
-          ),
-        ]),
+              })
+            )
+          )
+        ),
     },
   },
   findName: () =>
-    pipe([
+    pipe(
       get("serviceName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("serviceName"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   getByName: ({ getById }) =>
-    pipe([({ name }) => ({ serviceName: name }), getById({})]),
+    pipe(({ name }) => ({ serviceName: name }), getById({})),
   tagger: ({ config }) =>
     Tagger({
       buildArn: buildArn({ config }),
@@ -105,7 +102,7 @@ export const LightsailContainerService = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTags({
@@ -116,8 +113,8 @@ export const LightsailContainerService = () => ({
           key: "key",
           value: "value",
         }),
-      }),
-    ])(),
+      })
+    )(),
 
   ignoreErrorCodes: ["NotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html#getContainerServices-property
@@ -136,16 +133,16 @@ export const LightsailContainerService = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html#createContainerService-property
   create: {
     method: "createContainerService",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
     //pickCreated: ({ payload }) => pipe([get("containerService")]),
-    isInstanceUp: pipe([eq(get("state"), "RUNNING")]),
+    isInstanceUp: pipe(eq(get("state"), "RUNNING")),
     // isInstanceError: pipe([eq(get("Status"), "ACTION_NEEDED")]),
     // getErrorMessage: get("stateDetail.message", "error"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html#updateContainerService-property
   update: {
     method: "updateContainerService",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html#deleteContainerService-property
   destroy: {

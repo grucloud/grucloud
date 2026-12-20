@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, eq, map, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { assign, defaultsDeep, eq, get, map, pipe, tap } from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
@@ -10,27 +7,27 @@ import { buildTags } from "../AwsCommon.js";
 
 import { Tagger, assignTags } from "./MemoryDBCommon.js";
 
-const pickId = pipe([({ Name }) => ({ ACLName: Name })]);
+const pickId = pipe(({ Name }) => ({ ACLName: Name }));
 
-const managedByOther = () => pipe([eq(get("Name"), "open-access")]);
+const managedByOther = () => pipe(eq(get("Name"), "open-access"));
 
-const buildArn = () => pipe([get("ARN")]);
+const buildArn = () => pipe(get("ARN"));
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(true);
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 export const MemoryDBACL = ({}) => ({
   package: "memorydb",
   client: "MemoryDB",
   type: "ACL",
   inferName: () => get("Name"),
-  findName: () => pipe([get("Name")]),
-  findId: () => pipe([get("Name")]),
+  findName: () => pipe(get("Name")),
+  findId: () => pipe(get("Name")),
   managedByOther,
   cannotBeDeleted: managedByOther,
   omitProperties: [
@@ -46,12 +43,12 @@ export const MemoryDBACL = ({}) => ({
       group: "MemoryDB",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("UserNames"),
           tap((params) => {
             assert(true);
-          }),
-        ]),
+          })
+        ),
     },
   },
   ignoreErrorCodes: ["ACLNotFoundFault"],
@@ -71,14 +68,12 @@ export const MemoryDBACL = ({}) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MemoryDB.html#createACL-property
   create: {
     method: "createACL",
-    filterPayload: pipe([
-      ({ Name, ...other }) => ({
-        ACLName: Name,
-        ...other,
-      }),
-    ]),
-    pickCreated: ({ payload }) => pipe([get("ACL")]),
-    isInstanceUp: pipe([eq(get("Status"), "active")]),
+    filterPayload: pipe(({ Name, ...other }) => ({
+      ACLName: Name,
+      ...other,
+    })),
+    pickCreated: ({ payload }) => pipe(get("ACL")),
+    isInstanceUp: pipe(eq(get("Status"), "active")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MemoryDB.html#updateACL-property
   update: {
@@ -91,12 +86,12 @@ export const MemoryDBACL = ({}) => ({
     pickId,
   },
   getByName: ({ getList, endpoint, getById }) =>
-    pipe([
+    pipe(
       ({ name }) => ({
         Name: name,
       }),
-      getById({}),
-    ]),
+      getById({})
+    ),
   tagger: ({ config }) =>
     Tagger({
       buildArn: buildArn({ config }),
@@ -108,7 +103,7 @@ export const MemoryDBACL = ({}) => ({
     dependencies: { users },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({
@@ -119,7 +114,10 @@ export const MemoryDBACL = ({}) => ({
         }),
       }),
       assign({
-        UserNames: pipe([() => users, map((user) => getField(user, "Name"))]),
-      }),
-    ])(),
+        UserNames: pipe(
+          () => users,
+          map((user) => getField(user, "Name"))
+        ),
+      })
+    )(),
 });

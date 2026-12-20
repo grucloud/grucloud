@@ -1,6 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, assign, get } = rubico;
+import { assign, get, pipe, tap } from "riocuru";
 
 import { createTagger } from "../AwsTagger.js";
 
@@ -17,31 +16,31 @@ export const tagResource =
   ({ buildArn }) =>
   ({ endpoint }) =>
   ({ live }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(live);
       }),
       (Tags) => ({ ResourceArn: buildArn(live), Tags }),
-      endpoint().createTags,
-    ]);
+      endpoint().createTags
+    );
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MQ.html#deleteTags-property
 export const untagResource =
   ({ buildArn }) =>
   ({ endpoint }) =>
   ({ live }) =>
-    pipe([
+    pipe(
       (TagKeys) => ({ ResourceArn: buildArn(live), TagKeys }),
-      endpoint().deleteTags,
-    ]);
+      endpoint().deleteTags
+    );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MQ.html#listTags-property
 export const assignTags = ({ endpoint }) =>
-  pipe([
+  pipe(
     assign({
-      Tags: pipe([
+      Tags: pipe(
         ({ ARN }) => ({ ResourceArn: ARN }),
         endpoint().listTags,
-        get("Tags"),
-      ]),
-    }),
-  ]);
+        get("Tags")
+      ),
+    })
+  );

@@ -1,5 +1,4 @@
-import rubico from "rubico";
-const { pipe, assign, map, pick } = rubico;
+import { assign, map, pick, pipe } from "riocuru";
 import { isOurMinion } from "../AwsCommon.js";
 import { AwsDomain } from "./AwsDomain.js";
 

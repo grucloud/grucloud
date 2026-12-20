@@ -1,28 +1,36 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, pluck, when, identity } = rubicoX;
+import {
+  defaultsDeep,
+  eq,
+  get,
+  identity,
+  map,
+  pick,
+  pipe,
+  pluck,
+  tap,
+  when,
+} from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ EndpointName }) => {
     assert(EndpointName);
   }),
-  pick(["EndpointName"]),
-]);
+  pick(["EndpointName"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     ({ VpcSecurityGroups, ...other }) => ({
       ...other,
       VpcSecurityGroupIds: pluck("VpcSecurityGroupId")(VpcSecurityGroups),
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Redshift.html
 export const RedshiftEndpointAccess = () => ({
@@ -39,42 +47,42 @@ export const RedshiftEndpointAccess = () => ({
     "VpcEndpoint",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("EndpointName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("EndpointName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("EndpointName"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     cluster: {
       type: "Cluster",
       group: "Redshift",
-      dependencyId: ({ lives, config }) => pipe([get("ClusterIdentifier")]),
+      dependencyId: ({ lives, config }) => pipe(get("ClusterIdentifier")),
     },
     securityGroups: {
       type: "SecurityGroup",
       group: "EC2",
       list: true,
-      dependencyIds: ({ lives, config }) => pipe([get("VpcSecurityGroupIds")]),
+      dependencyIds: ({ lives, config }) => pipe(get("VpcSecurityGroupIds")),
     },
     subnetGroup: {
       type: "SubnetGroup",
       group: "Redshift",
-      dependencyId: ({ lives, config }) => pipe([get("SubnetGroupName")]),
+      dependencyId: ({ lives, config }) => pipe(get("SubnetGroupName")),
     },
   },
   ignoreErrorCodes: ["ResourceNotFoundException", "EndpointNotFoundFault"],
@@ -94,13 +102,13 @@ export const RedshiftEndpointAccess = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Redshift.html#createEndpointAccess-property
   create: {
     method: "createEndpointAccess",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
     //isInstanceUp: pipe([eq(get("EndpointStatus"), "AVAILABLE")]),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Redshift.html#updateEndpointAccess-property
   update: {
     method: "modifyEndpointAccess",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Redshift.html#deleteEndpointAccess-property
   destroy: {
@@ -108,14 +116,14 @@ export const RedshiftEndpointAccess = () => ({
     pickId,
   },
   getByName: ({ getById }) =>
-    pipe([({ name }) => ({ EndpointName: name }), getById({})]),
+    pipe(({ name }) => ({ EndpointName: name }), getById({})),
   configDefault: ({
     name,
     properties: { ...otherProps },
     dependencies: { cluster, subnetGroup, securityGroups },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(cluster);
         assert(subnetGroup);
@@ -128,11 +136,11 @@ export const RedshiftEndpointAccess = () => ({
       when(
         () => securityGroups,
         defaultsDeep({
-          VpcSecurityGroupIds: pipe([
+          VpcSecurityGroupIds: pipe(
             () => securityGroups,
-            map((sg) => getField(sg, "GroupId")),
-          ])(),
+            map((sg) => getField(sg, "GroupId"))
+          )(),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

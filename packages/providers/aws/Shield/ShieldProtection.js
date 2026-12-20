@@ -1,8 +1,17 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, assign, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when, identity, keys, first } = rubicoX;
+import {
+  assign,
+  defaultsDeep,
+  first,
+  get,
+  identity,
+  keys,
+  map,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -10,55 +19,55 @@ import { buildTags } from "../AwsCommon.js";
 
 import { Tagger, shieldDependencies } from "./ShieldCommon.js";
 
-const buildShieldDependencies = pipe([
+const buildShieldDependencies = pipe(
   () => shieldDependencies,
   map(({ type, group }) => ({
     type,
     group,
     dependencyId: ({ lives, config }) =>
-      pipe([
+      pipe(
         get("ResourceArn"),
         tap((ResourceArn) => {
           assert(ResourceArn);
         }),
         lives.getById({ type, group, providerName: config.providerName }),
-        get("id"),
-      ]),
-  })),
-]);
+        get("id")
+      ),
+  }))
+);
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("ProtectionArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ProtectionId }) => {
     assert(ProtectionId);
   }),
-  pick(["ProtectionId"]),
-]);
+  pick(["ProtectionId"])
+);
 
-const toProtectionId = pipe([
+const toProtectionId = pipe(
   tap(({ Id }) => {
     assert(Id);
   }),
-  ({ Id, ...other }) => ({ ProtectionId: Id, ...other }),
-]);
+  ({ Id, ...other }) => ({ ProtectionId: Id, ...other })
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    toProtectionId,
-  ]);
+    toProtectionId
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Shield.html
-export const ShieldProtection = pipe([
+export const ShieldProtection = pipe(
   () => ({
     type: "Protection",
     package: "shield",
@@ -72,26 +81,26 @@ export const ShieldProtection = pipe([
       "HealthCheckIds",
     ],
     inferName: () =>
-      pipe([
+      pipe(
         get("Name"),
         tap((Name) => {
           assert(Name);
-        }),
-      ]),
+        })
+      ),
     findName: () =>
-      pipe([
+      pipe(
         get("Name"),
         tap((name) => {
           assert(name);
-        }),
-      ]),
+        })
+      ),
     findId: () =>
-      pipe([
+      pipe(
         get("ProtectionId"),
         tap((id) => {
           assert(id);
-        }),
-      ]),
+        })
+      ),
     dependencies: {
       ...buildShieldDependencies(),
     },
@@ -107,12 +116,12 @@ export const ShieldProtection = pipe([
     getList: {
       method: "listProtections",
       getParam: "Protections",
-      decorate: ({ getById }) => pipe([toProtectionId, getById]),
+      decorate: ({ getById }) => pipe(toProtectionId, getById),
     },
     // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Shield.html#createProtection-property
     create: {
       method: "createProtection",
-      pickCreated: ({ payload }) => pipe([identity]),
+      pickCreated: ({ payload }) => pipe(identity),
     },
     // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Shield.html#deleteProtection-property
     destroy: {
@@ -131,13 +140,13 @@ export const ShieldProtection = pipe([
       dependencies: { ...otherDependencies },
       config,
     }) =>
-      pipe([
+      pipe(
         () => otherProps,
         defaultsDeep({
           Tags: buildTags({ name, config, namespace, UserTags: Tags }),
         }),
         assign({
-          ResourceArn: pipe([
+          ResourceArn: pipe(
             tap((params) => {
               assert(true);
             }),
@@ -148,12 +157,12 @@ export const ShieldProtection = pipe([
               getField(
                 otherDependencies[depKey],
                 shieldDependencies[depKey].arnKey || "Arn"
-              ),
-          ]),
-        }),
-      ])(),
+              )
+          ),
+        })
+      )(),
   }),
   tap((params) => {
     assert(true);
-  }),
-]);
+  })
+);

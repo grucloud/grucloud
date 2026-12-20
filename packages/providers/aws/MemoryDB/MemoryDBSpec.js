@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { tap, pipe, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, map, pipe, tap } from "riocuru";
 
 import { compareAws } from "../AwsCommon.js";
 
@@ -17,7 +14,7 @@ import { MemoryDBParameterGroup } from "./MemoryDBParameterGroup.js";
 import { MemoryDBSubnetGroup } from "./MemoryDBSubnetGroup.js";
 import { MemoryDBUser } from "./MemoryDBUser.js";
 
-export default pipe([
+export default pipe(
   () => [
     MemoryDBACL({ compare }),
     MemoryDBCluster({ compare }),
@@ -26,12 +23,12 @@ export default pipe([
     MemoryDBUser({ compare }),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         compare: compare({}),
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

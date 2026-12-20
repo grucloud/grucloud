@@ -1,39 +1,36 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, find } = rubicoX;
+import { assign, defaultsDeep, eq, find, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags, replaceAccountAndRegion } from "../AwsCommon.js";
 
 import { Tagger, assignTags } from "./XRayCommon.js";
 
-const managedByOther = () => pipe([eq(get("RuleName"), "Default")]);
+const managedByOther = () => pipe(eq(get("RuleName"), "Default"));
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("RuleARN"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ RuleARN }) => {
     assert(RuleARN);
   }),
-  pick(["RuleARN"]),
-]);
+  pick(["RuleARN"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     get("SamplingRule"),
-    assignTags({ endpoint, buildArn: buildArn() }),
-  ]);
+    assignTags({ endpoint, buildArn: buildArn() })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/XRay.html
 export const XRaySamplingRule = () => ({
@@ -43,48 +40,48 @@ export const XRaySamplingRule = () => ({
   propertiesDefault: {},
   omitProperties: ["RuleARN"],
   inferName: () =>
-    pipe([
+    pipe(
       get("RuleName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("RuleName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("RuleARN"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   managedByOther,
   cannotBeDeleted: managedByOther,
   ignoreErrorCodes: ["ResourceNotFoundException", "InvalidRequestException"],
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        ResourceARN: pipe([
+        ResourceARN: pipe(
           get("ResourceARN"),
-          replaceAccountAndRegion({ lives, providerConfig }),
-        ]),
-      }),
-    ]),
+          replaceAccountAndRegion({ lives, providerConfig })
+        ),
+      })
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/XRay.html#getSamplingRule-property
   getById: {
     method: "getSamplingRules",
     pickId,
     decorate: ({ live }) =>
-      pipe([
+      pipe(
         get("SamplingRuleRecords"),
         find(eq(get("SamplingRule.RuleARN"), live.RuleARN)),
-        get("SamplingRule"),
-      ]),
+        get("SamplingRule")
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/XRay.html#listSamplingRules-property
   getList: {
@@ -96,17 +93,16 @@ export const XRaySamplingRule = () => ({
   create: {
     method: "createSamplingRule",
     filterPayload: ({ Tags, ...SamplingRule }) => ({ SamplingRule, Tags }),
-    pickCreated: ({ payload }) =>
-      pipe([get("SamplingRuleRecord.SamplingRule")]),
+    pickCreated: ({ payload }) => pipe(get("SamplingRuleRecord.SamplingRule")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/XRay.html#updateSamplingRule-property
   update: {
     method: "updateSamplingRule",
     filterParams: ({ payload, diff, live }) =>
-      pipe([
-        () => ({ SamplingRuleUpdate: paylaod }),
-        defaultsDeep(pickId(live)),
-      ])(),
+      pipe(
+        () => ({ SamplingRuleUpdate: payload }),
+        defaultsDeep(pickId(live))
+      )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/XRay.html#deleteSamplingRule-property
   destroy: {
@@ -125,10 +121,10 @@ export const XRaySamplingRule = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

@@ -1,24 +1,21 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, eq, pick, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, eq, get, map, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ id }) => {
     assert(id);
   }),
-  pick(["id"]),
-]);
+  pick(["id"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearchServerless.html
 export const OpenSearchServerlessSecurityConfig = ({ compare }) => ({
@@ -27,15 +24,15 @@ export const OpenSearchServerlessSecurityConfig = ({ compare }) => ({
   client: "OpenSearchServerless",
   propertiesDefault: {},
   omitProperties: ["id", "createdDate", "lastModifiedDate"],
-  inferName: () => pipe([get("name")]),
-  findName: () => pipe([get("name")]),
+  inferName: () => pipe(get("name")),
+  findName: () => pipe(get("name")),
   findId: () =>
-    pipe([
+    pipe(
       get("id"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {},
   ignoreErrorCodes: ["ResourceNotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearchServerless.html#getSecurityConfig-property
@@ -51,18 +48,18 @@ export const OpenSearchServerlessSecurityConfig = ({ compare }) => ({
     method: "listSecurityConfigs",
     getParam: "securityConfigSummaries",
     decorate,
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearchServerless.html#createSecurityConfig-property
   create: {
     method: "createSecurityConfig",
-    pickCreated: ({ payload }) => pipe([get("securityConfigDetail")]),
+    pickCreated: ({ payload }) => pipe(get("securityConfigDetail")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearchServerless.html#updateSecurityConfig-property
   update: {
     method: "updateSecurityConfig",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearchServerless.html#deleteSecurityConfig-property
   destroy: {
@@ -77,10 +74,10 @@ export const OpenSearchServerlessSecurityConfig = ({ compare }) => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(true);
       }),
-      () => otherProps,
-    ])(),
+      () => otherProps
+    )(),
 });

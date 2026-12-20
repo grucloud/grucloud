@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, identity } = rubicoX;
+import { defaultsDeep, get, identity, pick, pipe, tap } from "riocuru";
 import { buildTagsObject } from "@grucloud/core/Common.js";
 import { getByNameCore } from "@grucloud/core/Common.js";
 
@@ -15,22 +12,22 @@ export const BatchSchedulingPolicy = ({}) => ({
   package: "batch",
   client: "Batch",
   inferName: () => get("name"),
-  findName: () => pipe([get("name")]),
-  findId: () => pipe([get("arn")]),
+  findName: () => pipe(get("name")),
+  findId: () => pipe(get("arn")),
   getByName: getByNameCore,
   omitProperties: ["arn"],
   ignoreErrorCodes: ["ResourceNotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Batch.html#describeSchedulingPolicies-property
   getById: {
     method: "describeSchedulingPolicies",
-    pickId: pipe([
+    pickId: pipe(
       tap((params) => {
         assert(true);
       }),
       ({ arn }) => ({
         arns: [arn],
-      }),
-    ]),
+      })
+    ),
     getField: "schedulingPolicies",
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Batch.html#listSchedulingPolicies-property
@@ -48,7 +45,7 @@ export const BatchSchedulingPolicy = ({}) => ({
   update: {
     method: "updateSchedulingPolicy",
     filterParams: ({ payload, live }) =>
-      pipe([() => payload, defaultsDeep({ arn: live.arn })])(),
+      pipe(() => payload, defaultsDeep({ arn: live.arn }))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Batch.html#deleteSchedulingPolicy-property
   destroy: {
@@ -66,10 +63,10 @@ export const BatchSchedulingPolicy = ({}) => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTagsObject({ name, config, namespace, userTags: tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

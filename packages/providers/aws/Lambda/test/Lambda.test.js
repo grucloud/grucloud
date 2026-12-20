@@ -1,54 +1,53 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Lambda", async function () {
   it("Alias", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Lambda::Alias",
         livesNotFound: ({ config }) => [
           { FunctionName: "a12345", Name: "n123" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it.skip("CodeSigningConfig", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Lambda::CodeSigningConfig",
         livesNotFound: ({ config }) => [{}],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("EventSourceMapping", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Lambda::EventSourceMapping",
         livesNotFound: ({ config }) => [
           { UUID: "6593e837-c99d-4b4e-a743-68f45fa54e9f" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Function", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Lambda::Function",
         livesNotFound: ({ config }) => [
           { Configuration: { FunctionArn: "a12345" } },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Layer", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Lambda::Layer",
         livesNotFound: ({ config }) => [{ LayerName: "aa", Version: "1" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

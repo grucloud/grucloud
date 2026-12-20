@@ -1,26 +1,32 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, assign, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, values } = rubicoX;
+import {
+  assign,
+  defaultsDeep,
+  get,
+  map,
+  pick,
+  pipe,
+  tap,
+  values,
+} from "riocuru";
 import { replaceWithName } from "@grucloud/core/Common.js";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ IdentityPoolId }) => {
     assert(IdentityPoolId);
   }),
-  pick(["IdentityPoolId"]),
-]);
+  pick(["IdentityPoolId"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 const cannotBeDeleted = () => () => true;
 
@@ -32,16 +38,16 @@ export const CognitoIdentityIdentityPoolRolesAttachments = ({ compare }) => ({
   propertiesDefault: {},
   omitProperties: ["IdentityPoolId"],
   inferName: ({ dependenciesSpec: { identityPool } }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(identityPool);
       }),
-      () => identityPool,
-    ]),
+      () => identityPool
+    ),
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
+      pipe(
         () => live,
         get("IdentityPoolId"),
         tap((id) => {
@@ -55,27 +61,27 @@ export const CognitoIdentityIdentityPoolRolesAttachments = ({ compare }) => ({
         get("name"),
         tap((name) => {
           assert(name);
-        }),
-      ])(),
+        })
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       get("IdentityPoolId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     identityPool: {
       type: "IdentityPool",
       group: "Cognito",
       parent: true,
-      dependencyId: ({ lives, config }) => pipe([get("IdentityPoolId")]),
+      dependencyId: ({ lives, config }) => pipe(get("IdentityPoolId")),
     },
     iamRoles: {
       type: "Role",
       group: "IAM",
       list: true,
-      dependencyIds: ({ lives, config }) => pipe([get("Roles"), values]),
+      dependencyIds: ({ lives, config }) => pipe(get("Roles"), values),
     },
   },
   ignoreErrorCodes: ["ResourceNotFoundException"],
@@ -88,26 +94,25 @@ export const CognitoIdentityIdentityPoolRolesAttachments = ({ compare }) => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CognitoIdentity.html#listIdentityPoolRolesAttachmentss-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "IdentityPool", group: "Cognito" },
-          pickKey: pipe([pick(["IdentityPoolId"])]),
-          method: "getIdentityPoolRoles",
-          config,
-          decorate,
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "IdentityPool", group: "Cognito" },
+        pickKey: pipe(pick(["IdentityPoolId"])),
+        method: "getIdentityPoolRoles",
+        config,
+        decorate,
+      })
+    )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CognitoIdentity.html#setIdentityPoolRoles-property
   create: {
     method: "setIdentityPoolRoles",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CognitoIdentity.html#setIdentityPoolRoles-property
   update: {
     method: "setIdentityPoolRoles",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CognitoIdentity.html#deleteIdentityPoolRolesAttachments-property
   destroy: {
@@ -116,23 +121,23 @@ export const CognitoIdentityIdentityPoolRolesAttachments = ({ compare }) => ({
   },
   getByName: getByNameCore,
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        Roles: pipe([
+        Roles: pipe(
           get("Roles"),
           map(
-            pipe([
+            pipe(
               replaceWithName({
                 groupType: "IAM::Role",
                 path: "id",
                 providerConfig,
                 lives,
-              }),
-            ])
-          ),
-        ]),
-      }),
-    ]),
+              })
+            )
+          )
+        ),
+      })
+    ),
   configDefault: ({
     name,
     namespace,
@@ -140,13 +145,13 @@ export const CognitoIdentityIdentityPoolRolesAttachments = ({ compare }) => ({
     dependencies: { identityPool },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(identityPool);
       }),
       () => otherProps,
       defaultsDeep({
         IdentityPoolId: getField(identityPool, "IdentityPoolId"),
-      }),
-    ])(),
+      })
+    )(),
 });

@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, get, identity, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
@@ -11,19 +8,19 @@ import { findNameInTagsOrId } from "../AwsCommon.js";
 import { tagResource, untagResource } from "./EC2Common.js";
 
 const findId = () =>
-  pipe([
+  pipe(
     get("PoolId"),
     tap((id) => {
       assert(id);
-    }),
-  ]);
+    })
+  );
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
 export const EC2PublicIpv4Pool = () => ({
@@ -51,14 +48,14 @@ export const EC2PublicIpv4Pool = () => ({
   getById: {
     method: "describePublicIpv4Pools",
     getField: "PublicIpv4Pools",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ PoolId }) => {
         assert(PoolId);
       }),
       ({ PoolId }) => ({
         PoolIds: [PoolId],
-      }),
-    ]),
+      })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describePublicIpv4Pools-property
@@ -70,18 +67,18 @@ export const EC2PublicIpv4Pool = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#createPublicIpv4Pool-property
   create: {
     method: "createPublicIpv4Pool",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // TODO No update
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#deletePublicIpv4Pool-property
   destroy: {
     method: "deletePublicIpv4Pool",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ PoolId }) => {
         assert(PoolId);
       }),
-      pick(["PoolId"]),
-    ]),
+      pick(["PoolId"])
+    ),
   },
   getByName: getByNameCore,
   tagger: () => ({ tagResource, untagResource }),
@@ -92,7 +89,7 @@ export const EC2PublicIpv4Pool = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         TagSpecifications: [
@@ -101,6 +98,6 @@ export const EC2PublicIpv4Pool = () => ({
             Tags: buildTags({ config, namespace, name, UserTags: Tags }),
           },
         ],
-      }),
-    ])(),
+      })
+    )(),
 });

@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, pluck, first } = rubicoX;
+import { defaultsDeep, first, get, pick, pipe, pluck, tap } from "riocuru";
 
 import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
@@ -16,35 +13,35 @@ const toDomain = ({ domainName, name, ...other }) => ({
 });
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ domain, repository }) => {
     assert(repository);
     assert(domain);
   }),
-  pick(["domain", "repository"]),
-]);
+  pick(["domain", "repository"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     toDomain,
     omitIfEmpty(["externalConnections", "upstreams"]),
-    assignTags({ buildArn: buildArn({ config }), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn({ config }), endpoint })
+  );
 
 const associateExternalConnection =
   ({ endpoint, live }) =>
   ({ externalConnections, domain, repository, domainOwner }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(endpoint);
         assert(domain);
@@ -64,8 +61,8 @@ const associateExternalConnection =
       endpoint().associateExternalConnection,
       tap((params) => {
         assert(true);
-      }),
-    ])();
+      })
+    )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeArtifact.html
 export const CodeArtifactRepository = () => ({
@@ -82,45 +79,45 @@ export const CodeArtifactRepository = () => ({
     "createdTime",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("repository"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("repository"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("repository"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     domain: {
       type: "Domain",
       group: "CodeArtifact",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("domain"),
           tap((domain) => {
             assert(domain);
-          }),
-        ]),
+          })
+        ),
     },
     upsteamRepositories: {
       type: "Repository",
       group: "CodeArtifact",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("upstreams"), pluck("repositoryName")]),
+        pipe(get("upstreams"), pluck("repositoryName")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeArtifact.html#describeRepository-property
@@ -134,27 +131,27 @@ export const CodeArtifactRepository = () => ({
   getList: {
     method: "listRepositories",
     getParam: "repositories",
-    decorate: ({ getById }) => pipe([toDomain, getById]),
+    decorate: ({ getById }) => pipe(toDomain, getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeArtifact.html#createRepository-property
   create: {
     method: "createRepository",
-    pickCreated: ({ payload }) => pipe([get("repository"), toDomain]),
+    pickCreated: ({ payload }) => pipe(get("repository"), toDomain),
     postCreate:
       ({ endpoint, payload, created }) =>
       (live) =>
-        pipe([
+        pipe(
           () => payload,
           tap.if(
             get("externalConnections"),
-            pipe([associateExternalConnection({ endpoint, live })])
-          ),
-        ])(),
+            pipe(associateExternalConnection({ endpoint, live }))
+          )
+        )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeArtifact.html#updateRepository-property
   update: {
     method: "updateRepository",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeArtifact.html#deleteRepository-property
   destroy: {
@@ -173,7 +170,7 @@ export const CodeArtifactRepository = () => ({
     dependencies: { domain },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(domain);
       }),
@@ -188,6 +185,6 @@ export const CodeArtifactRepository = () => ({
           key: "key",
           value: "value",
         }),
-      }),
-    ])(),
+      })
+    )(),
 });

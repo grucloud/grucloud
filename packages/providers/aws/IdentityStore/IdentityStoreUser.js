@@ -1,28 +1,25 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, identity } = rubicoX;
+import { assign, defaultsDeep, get, identity, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ IdentityStoreId, UserId }) => {
     assert(IdentityStoreId);
     assert(UserId);
   }),
-  pick(["IdentityStoreId", "UserId"]),
-]);
+  pick(["IdentityStoreId", "UserId"])
+);
 
 const decorate = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
       assert(live);
     }),
-    defaultsDeep({ InstanceArn: live.InstanceArn }),
-  ]);
+    defaultsDeep({ InstanceArn: live.InstanceArn })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IdentityStore.html
 export const IdentityStoreUser = () => ({
@@ -33,12 +30,12 @@ export const IdentityStoreUser = () => ({
   omitProperties: ["UserId", "IdentityStoreId", "InstanceArn"],
   // TODO prefix with store name ?
   inferName: () =>
-    pipe([
+    pipe(
       get("UserName"),
       tap((UserName) => {
         assert(UserName);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     identityStore: {
       type: "Instance",
@@ -46,12 +43,12 @@ export const IdentityStoreUser = () => ({
       parent: true,
       //excludeDefaultDependencies: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("InstanceArn"),
           tap((InstanceArn) => {
             assert(InstanceArn);
-          }),
-        ]),
+          })
+        ),
     },
   },
 
@@ -66,14 +63,14 @@ export const IdentityStoreUser = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IdentityStore.html#createUser-property
   create: {
     method: "createUser",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IdentityStore.html#updateUser-property
   update: {
     pickId,
     method: "updateUser",
     filterParams: ({ payload, diff, live }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(live);
           assert(pickId);
@@ -83,7 +80,7 @@ export const IdentityStoreUser = () => ({
         () => live,
         pickId,
         assign({
-          Operations: pipe([
+          Operations: pipe(
             tap((params) => {
               assert(true);
             }),
@@ -93,13 +90,13 @@ export const IdentityStoreUser = () => ({
               assert(true);
             }),
 
-            () => [],
-          ]),
+            () => []
+          ),
         }),
         tap((params) => {
           assert(true);
-        }),
-      ])(),
+        })
+      )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IdentityStore.html#deleteUser-property
   destroy: {
@@ -108,53 +105,52 @@ export const IdentityStoreUser = () => ({
   },
   // TODO prefix with store name ?
   findName: () =>
-    pipe([
+    pipe(
       get("UserName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   // TODO prefix with store id ?
   findId: () =>
-    pipe([
+    pipe(
       get("UserId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   getByName: getByNameCore,
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IdentityStore.html#listUsers-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Instance", group: "SSOAdmin" },
-          pickKey: pipe([pick(["IdentityStoreId"])]),
-          method: "listUsers",
-          getParam: "Users",
-          config,
-          decorate: ({ parent }) =>
-            pipe([
-              tap((params) => {
-                assert(parent);
-              }),
-              defaultsDeep({ InstanceArn: parent.InstanceArn }),
-            ]),
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "Instance", group: "SSOAdmin" },
+        pickKey: pipe(pick(["IdentityStoreId"])),
+        method: "listUsers",
+        getParam: "Users",
+        config,
+        decorate: ({ parent }) =>
+          pipe(
+            tap((params) => {
+              assert(parent);
+            }),
+            defaultsDeep({ InstanceArn: parent.InstanceArn })
+          ),
+      })
+    )(),
   configDefault: ({
     name,
     namespace,
     properties: { Tags, ...otherProps },
     dependencies: { identityStore },
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(identityStore);
       }),
       () => otherProps,
       defaultsDeep({
         IdentityStoreId: getField(identityStore, "IdentityStoreId"),
-      }),
-    ])(),
+      })
+    )(),
 });

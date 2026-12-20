@@ -1,50 +1,49 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("OpenSearchServerless", async function () {
   it("AccessPolicy", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "OpenSearchServerless::AccessPolicy",
         livesNotFound: ({ config }) => [{ name: "p123", type: "data" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Collection", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "OpenSearchServerless::Collection",
         livesNotFound: ({ config }) => [{ id: "123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("SecurityConfig", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "OpenSearchServerless::SecurityConfig",
         livesNotFound: ({ config }) => [
           { id: "saml/840541460064/mysamlprovider" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("SecurityPolicy", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "OpenSearchServerless::SecurityPolicy",
         livesNotFound: ({ config }) => [{ name: "s123", type: "encryption" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("VpcEndpoint", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "OpenSearchServerless::VpcEndpoint",
         livesNotFound: ({ config }) => [{ id: "vpce-12345" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

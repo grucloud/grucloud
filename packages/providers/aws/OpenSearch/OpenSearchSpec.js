@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { tap, pipe, map, get } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, get, map, pipe, tap } from "riocuru";
 
 import { createAwsService } from "../AwsService.js";
 import { compareAws } from "../AwsCommon.js";
@@ -16,7 +13,7 @@ import { OpenSearchDomain } from "./OpenSearchDomain.js";
 import { OpenSearchOutboundConnection } from "./OpenSearchOutboundConnection.js";
 import { OpenSearchVpcEndpoint } from "./OpenSearchVpcEndpoint.js";
 
-export default pipe([
+export default pipe(
   () => [
     OpenSearchDomain({ compare }),
     // OpenSearchInboundConnectionAccepter({})
@@ -29,5 +26,5 @@ export default pipe([
       group: GROUP,
       compare: compare({}),
     })
-  ),
-]);
+  )
+);

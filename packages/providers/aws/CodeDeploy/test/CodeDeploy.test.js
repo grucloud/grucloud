@@ -1,34 +1,33 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("CodeDeploy", async function () {
   it("Application", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "CodeDeploy::Application",
         livesNotFound: ({ config }) => [{ applicationName: "my-project" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("DeploymentConfig", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "CodeDeploy::DeploymentConfig",
         livesNotFound: ({ config }) => [{ deploymentConfigName: "aaaa" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("DeploymentGroup", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "CodeDeploy::DeploymentGroup",
         livesNotFound: ({ config }) => [
           { applicationName: "my-app", deploymentGroupName: "aaaa" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

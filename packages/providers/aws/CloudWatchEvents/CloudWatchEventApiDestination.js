@@ -1,21 +1,18 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchEvents.html
-const pickId = pipe([pick(["Name"])]);
+const pickId = pipe(pick(["Name"]));
 
 export const CloudWatchEventApiDestination = ({}) => ({
   type: "ApiDestination",
   package: "cloudwatch-events",
   client: "CloudWatchEvents",
   inferName: () => get("Name"),
-  findName: () => pipe([get("Name")]),
+  findName: () => pipe(get("Name")),
   findId: () => get("ApiDestinationArn"),
   dependencies: {
     connection: {
@@ -34,7 +31,7 @@ export const CloudWatchEventApiDestination = ({}) => ({
   ],
   getByName: getByNameCore,
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(client);
         assert(endpoint);
@@ -44,12 +41,12 @@ export const CloudWatchEventApiDestination = ({}) => ({
       () =>
         client.getListWithParent({
           parent: { type: "Connection", group: "CloudWatchEvents" },
-          pickKey: pipe([pick(["ConnectionArn"])]),
+          pickKey: pipe(pick(["ConnectionArn"])),
           method: "listApiDestinations",
           getParam: "ApiDestinations",
           config,
-        }),
-    ])(),
+        })
+    )(),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   getById: {
     method: "describeApiDestination",
@@ -75,7 +72,7 @@ export const CloudWatchEventApiDestination = ({}) => ({
     dependencies: { connection },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(connection);
       }),
@@ -83,6 +80,6 @@ export const CloudWatchEventApiDestination = ({}) => ({
       defaultsDeep({
         Name: name,
         ConnectionArn: getField(connection, "ConnectionArn"),
-      }),
-    ])(),
+      })
+    )(),
 });

@@ -1,17 +1,24 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { map, pipe, tap, get, eq, not, pick, assign, or, omit } = rubico;
-import rubicoX from "rubico/x/index.js";
-const {
-  defaultsDeep,
-  isEmpty,
-  forEach,
-  find,
-  pluck,
+import {
+  assign,
   callProp,
-  unless,
+  defaultsDeep,
+  eq,
+  find,
+  forEach,
+  get,
+  isEmpty,
+  map,
+  not,
+  omit,
+  or,
+  pick,
+  pipe,
+  pluck,
   prepend,
-} = rubicoX;
+  tap,
+  unless,
+} from "riocuru";
 
 import Logger from "@grucloud/core/logger.js";
 const logger = Logger({
@@ -46,7 +53,7 @@ const pickId = pick(["InstanceProfileName"]);
 const findNameEks =
   ({ lives, config }) =>
   (live) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(lives);
         assert(live.InstanceProfileName);
@@ -58,12 +65,12 @@ const findNameEks =
       }),
       find(eq(get("live.LaunchTemplateName"), live.InstanceProfileName)),
       get("name"),
-      unless(isEmpty, prepend("instance-profile-")),
-    ])();
+      unless(isEmpty, prepend("instance-profile-"))
+    )();
 
 const findName = (params) => (live) => {
   const fns = [findNameEks(params), get("InstanceProfileName")];
-  for (fn of fns) {
+  for (const fn of fns) {
     const name = fn(live);
     if (!isEmpty(name)) {
       return name;
@@ -74,35 +81,35 @@ const findName = (params) => (live) => {
 const managedByOther =
   ({ lives }) =>
   (live) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(live.InstanceProfileName);
       }),
       () => live,
       get("InstanceProfileName"),
-      or([
+      or(
         //
         callProp("startsWith", "eks-"),
-        callProp("startsWith", "AWSCloud9"),
-      ]),
+        callProp("startsWith", "AWSCloud9")
+      ),
       tap((params) => {
         assert(true);
-      }),
-    ])();
+      })
+    )();
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     assign({
-      Tags: pipe([
+      Tags: pipe(
         pick(["InstanceProfileName"]),
         endpoint().listInstanceProfileTags,
-        get("Tags"),
-      ]),
-    }),
-  ]);
+        get("Tags")
+      ),
+    })
+  );
 
 export const IAMInstanceProfile = ({ compare }) => ({
   type: "InstanceProfile",
@@ -116,8 +123,8 @@ export const IAMInstanceProfile = ({ compare }) => ({
   ignoreErrorCodes,
   compare: compare({
     //TODO remove
-    filterAll: () => pipe([omit(["Tags"])]),
-    filterLive: () => pipe([omit(["Path"])]),
+    filterAll: () => pipe(omit(["Tags"])),
+    filterLive: () => pipe(omit(["Path"])),
   }),
   filterLive: () => pick([]),
   dependencies: {
@@ -125,7 +132,7 @@ export const IAMInstanceProfile = ({ compare }) => ({
       type: "Role",
       group: "IAM",
       list: true,
-      dependencyIds: () => pipe([get("Roles"), pluck("Arn")]),
+      dependencyIds: () => pipe(get("Roles"), pluck("Arn")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#getInstanceProfile-property
@@ -144,7 +151,7 @@ export const IAMInstanceProfile = ({ compare }) => ({
   create:
     ({ endpoint, getById }) =>
     ({ name, payload = {}, dependencies }) =>
-      pipe([
+      pipe(
         tap(() => {
           logger.info(`create iam instance profile ${name}`);
           logger.debug(`payload: ${tos(payload)}`);
@@ -166,8 +173,8 @@ export const IAMInstanceProfile = ({ compare }) => ({
         () =>
           retryCall({
             name: `create instance profile, getById: ${name}`,
-            fn: pipe([() => ({ InstanceProfileName: name }), getById({})]),
-            isExpectedResult: pipe([get("Roles"), not(isEmpty)]),
+            fn: pipe(() => ({ InstanceProfileName: name }), getById({})),
+            isExpectedResult: pipe(get("Roles"), not(isEmpty)),
             config: { retryDelay: 2e3 },
           }),
         tap((instance) => {
@@ -175,8 +182,8 @@ export const IAMInstanceProfile = ({ compare }) => ({
           logger.debug(
             `created iam instance profile ${tos({ name, instance })}`
           );
-        }),
-      ])(),
+        })
+      )(),
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#updateInstanceProfile-property
 
@@ -185,19 +192,18 @@ export const IAMInstanceProfile = ({ compare }) => ({
     pickId,
     preDestroy: ({ endpoint }) =>
       tap(
-        pipe([
-          ({ Roles, InstanceProfileName }) =>
-            pipe([
-              () => Roles,
-              //TODO
-              forEach(({ RoleName }) =>
-                removeRoleFromInstanceProfile({ endpoint })({
-                  RoleName,
-                  InstanceProfileName,
-                })
-              ),
-            ])(),
-        ])
+        pipe(({ Roles, InstanceProfileName }) =>
+          pipe(
+            () => Roles,
+            //TODO
+            forEach(({ RoleName }) =>
+              removeRoleFromInstanceProfile({ endpoint })({
+                RoleName,
+                InstanceProfileName,
+              })
+            )
+          )()
+        )
       ),
     method: "deleteInstanceProfile",
     ignoreErrorCodes,
@@ -214,7 +220,7 @@ export const IAMInstanceProfile = ({ compare }) => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         InstanceProfileName: name,
@@ -224,6 +230,6 @@ export const IAMInstanceProfile = ({ compare }) => ({
           namespace,
           UserTags: Tags,
         }),
-      }),
-    ])(),
+      })
+    )(),
 });

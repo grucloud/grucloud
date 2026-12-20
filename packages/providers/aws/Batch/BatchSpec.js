@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { tap, pipe, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, map, pipe, tap } from "riocuru";
 
 import { createAwsService } from "../AwsService.js";
 
@@ -16,7 +13,7 @@ import { BatchJobDefinition } from "./BatchJobDefinition.js";
 import { BatchJobQueue } from "./BatchJobQueue.js";
 import { BatchSchedulingPolicy } from "./BatchSchedulingPolicy.js";
 
-export default pipe([
+export default pipe(
   () => [
     BatchComputeEnvironment({}),
     BatchJobDefinition({}),
@@ -24,13 +21,13 @@ export default pipe([
     BatchSchedulingPolicy({}),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: "Batch",
         compare: compare({}),
         tagsKey,
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

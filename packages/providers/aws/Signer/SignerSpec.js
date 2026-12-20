@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, map, tap } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, map, pipe, tap } from "riocuru";
 
 import { compareAws } from "../AwsCommon.js";
 import { createAwsService } from "../AwsService.js";
@@ -16,7 +13,7 @@ const GROUP = "Signer";
 const tagsKey = "tags";
 const compare = compareAws({ tagsKey, key: "key" });
 
-export default pipe([
+export default pipe(
   () => [
     //
     SignerSigningJob({}),
@@ -24,13 +21,13 @@ export default pipe([
     SignerSigningProfilePermission({}),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         tagsKey,
         compare: compare({}),
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

@@ -1,8 +1,15 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, eq, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, isIn, identity, when } = rubicoX;
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  get,
+  identity,
+  isIn,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
@@ -11,25 +18,25 @@ import { Tagger, assignTags } from "./GlueCommon.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("SchemaArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ RegistryName, SchemaName }) => {
     assert(RegistryName);
     assert(SchemaName);
   }),
   ({ RegistryName, SchemaName }) => ({
     SchemaId: { RegistryName, SchemaName },
-  }),
-]);
+  })
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
@@ -38,12 +45,12 @@ const decorate = ({ endpoint, config }) =>
     when(
       eq(get("DataFormat"), "JSON"),
       assign({
-        SchemaDefinition: pipe([get("SchemaDefinition"), JSON.parse]),
+        SchemaDefinition: pipe(get("SchemaDefinition"), JSON.parse),
       })
-    ),
-  ]);
+    )
+  );
 
-const filterPayload = pipe([
+const filterPayload = pipe(
   ({ RegistryArn, RegistryName, ...other }) => ({
     ...other,
     RegistryId: { RegistryArn },
@@ -51,10 +58,10 @@ const filterPayload = pipe([
   when(
     eq(get("DataFormat"), "JSON"),
     assign({
-      SchemaDefinition: pipe([get("SchemaDefinition"), JSON.stringify]),
+      SchemaDefinition: pipe(get("SchemaDefinition"), JSON.stringify),
     })
-  ),
-]);
+  )
+);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html
 export const GlueSchema = () => ({
@@ -76,30 +83,30 @@ export const GlueSchema = () => ({
   inferName:
     ({ dependenciesSpec: { registry } }) =>
     ({ SchemaName }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(registry);
           assert(SchemaName);
         }),
-        () => `${registry}::${SchemaName}`,
-      ])(),
+        () => `${registry}::${SchemaName}`
+      )(),
   findName:
     ({ lives, config }) =>
     ({ SchemaName, RegistryName }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(RegistryName);
           assert(SchemaName);
         }),
-        () => `${RegistryName}::${SchemaName}`,
-      ])(),
+        () => `${RegistryName}::${SchemaName}`
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       get("SchemaArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["EntityNotFoundException"],
   dependencies: {
     analyzer: {
@@ -107,12 +114,12 @@ export const GlueSchema = () => ({
       group: "Glue",
       parent: true,
       dependencyId: () =>
-        pipe([
+        pipe(
           get("RegistryArn"),
           tap((RegistryArn) => {
             assert(RegistryArn);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#getSchema-property
@@ -123,35 +130,32 @@ export const GlueSchema = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#listSchemas-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Registry", group: "Glue" },
-          pickKey: pipe([
-            ({ RegistryArn }) => ({ RegistryId: { RegistryArn } }),
-          ]),
-          method: "listSchemas",
-          getParam: "Schemas",
-          config,
-          decorate: ({ parent }) => pipe([getById({})]),
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "Registry", group: "Glue" },
+        pickKey: pipe(({ RegistryArn }) => ({ RegistryId: { RegistryArn } })),
+        method: "listSchemas",
+        getParam: "Schemas",
+        config,
+        decorate: ({ parent }) => pipe(getById({})),
+      })
+    )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#createSchema-property
   create: {
     filterPayload,
     method: "createSchema",
-    pickCreated: ({ payload }) => pipe([identity]),
-    isInstanceUp: pipe([get("SchemaStatus"), isIn(["AVAILABLE"])]),
+    pickCreated: ({ payload }) => pipe(identity),
+    isInstanceUp: pipe(get("SchemaStatus"), isIn(["AVAILABLE"])),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#updateSchema-property
   update: {
     method: "updateSchema",
     filterParams: ({ payload, diff, live }) =>
-      pipe([
+      pipe(
         () => payload,
         defaultsDeep(pickId(live)),
-        defaultsDeep({ SchemaVersionNumber: { LatestVersion: true } }),
-      ])(),
+        defaultsDeep({ SchemaVersionNumber: { LatestVersion: true } })
+      )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#deleteSchema-property
   destroy: {
@@ -170,7 +174,7 @@ export const GlueSchema = () => ({
     dependencies: { registry },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(registry);
       }),
@@ -178,6 +182,6 @@ export const GlueSchema = () => ({
       defaultsDeep({
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
         RegistryArn: getField(registry, "RegistryArn"),
-      }),
-    ])(),
+      })
+    )(),
 });

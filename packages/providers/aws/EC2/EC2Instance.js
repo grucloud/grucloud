@@ -1,37 +1,33 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const {
-  map,
-  get,
-  tap,
-  pipe,
-  filter,
-  eq,
-  not,
-  or,
+import {
+  all,
   and,
-  switchCase,
-  omit,
   assign,
-  pick,
-  any,
-  fork,
-} = rubico;
-import rubicoX from "rubico/x/index.js";
-const {
   defaultsDeep,
-  isEmpty,
-  first,
-  pluck,
-  flatten,
-  unless,
-  includes,
-  when,
-  keys,
-  forEach,
+  eq,
+  filter,
   find,
+  first,
+  flatten,
+  forEach,
+  get,
+  includes,
+  isEmpty,
+  keys,
+  map,
+  not,
+  omit,
+  or,
+  pick,
+  pipe,
+  pluck,
   size,
-} = rubicoX;
+  some,
+  switchCase,
+  tap,
+  unless,
+  when,
+} from "riocuru";
 
 import Logger from "@grucloud/core/logger.js";
 const logger = Logger({ prefix: "AwsEc2" });
@@ -78,10 +74,10 @@ const StateStopped = "stopped";
 const getByIdFromLives =
   ({ lives, groupType }) =>
   (id) =>
-    pipe([
+    pipe(
       () => lives,
-      find(and([eq(get("groupType"), groupType), eq(get("id"), id)])),
-    ])();
+      find(and(eq(get("groupType"), groupType), eq(get("id"), id)))
+    )();
 
 const configDefault =
   ({}) =>
@@ -99,14 +95,14 @@ const configDefault =
     },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(config);
       }),
       () => Image,
       fetchImageIdFromDescription({ config }),
       (ImageId) =>
-        pipe([
+        pipe(
           () => otherProperties,
           defaultsDeep({
             ImageId,
@@ -137,17 +133,17 @@ const configDefault =
           ),
           // Subnet
           when(
-            and([
+            and(
               () => subnets,
-              pipe([
+              pipe(
                 () => launchTemplate,
-                switchCase([
+                switchCase(
                   isEmpty,
                   () => false,
-                  pipe([get("live.LaunchTemplateData.SecurityGroupIds")]),
-                ]),
-              ]),
-            ]),
+                  pipe(get("live.LaunchTemplateData.SecurityGroupIds"))
+                )
+              )
+            ),
             assign({
               SubnetId: () => getField(subnets[0], "SubnetId"),
             })
@@ -160,24 +156,24 @@ const configDefault =
           ),
           tap((params) => {
             assert(true);
-          }),
-        ])(),
-    ])();
+          })
+        )()
+    )();
 
 export { configDefault };
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ InstanceId }) => {
     assert(InstanceId);
   }),
   ({ InstanceId }) => ({ InstanceIds: [InstanceId] }),
   tap((params) => {
     assert(true);
-  }),
-]);
+  })
+);
 
 const managedByOther = ({ lives, config }) =>
-  or([
+  or(
     // TODO refactor
     hasKeyInTags({
       key: "aws:cloud9:environment",
@@ -188,8 +184,8 @@ const managedByOther = ({ lives, config }) =>
     hasKeyInTags({
       key: "aws:autoscaling:groupName",
     }),
-    get("SpotInstanceRequestId"),
-  ]);
+    get("SpotInstanceRequestId")
+  );
 
 // const findNamespace = findNamespaceInTagsOrEksCluster({
 //   config,
@@ -197,15 +193,15 @@ const managedByOther = ({ lives, config }) =>
 // });
 
 const findEksName = (live) =>
-  pipe([
+  pipe(
     () => live,
     findValueInTags({ key: "eks:nodegroup-name" }),
-    switchCase([
+    switchCase(
       isEmpty,
       () => undefined,
-      (nodegroupName) => `${nodegroupName}::${live.InstanceId}`,
-    ]),
-  ])();
+      (nodegroupName) => `${nodegroupName}::${live.InstanceId}`
+    )
+  )();
 
 const findId = () => get("InstanceId");
 
@@ -214,7 +210,7 @@ const findName = (params) => (live) => {
   assert(params.lives);
 
   const fns = [findNameInTags(), findEksName, findId(params)];
-  for (fn of fns) {
+  for (const fn of fns) {
     const name = fn(live);
     if (!isEmpty(name)) {
       return name;
@@ -225,31 +221,31 @@ const findName = (params) => (live) => {
 const getStateName = get("State.Name");
 const isInstanceUp = eq(getStateName, StateRunning);
 const isInstanceTerminated = (instance) =>
-  pipe([() => [StateTerminated], includes(getStateName(instance))])();
+  pipe(() => [StateTerminated], includes(getStateName(instance)))();
 const isInstanceDown = (instance) =>
-  pipe([
+  pipe(
     () => [StateTerminated, StateStopped],
-    includes(getStateName(instance)),
-  ])();
+    includes(getStateName(instance))
+  )();
 
 const assignArn = ({ config }) =>
-  pipe([
+  pipe(
     assign({
-      Arn: pipe([
+      Arn: pipe(
         tap(({ InstanceId }) => {
           assert(InstanceId);
         }),
         ({ InstanceId }) =>
           `arn:${config.partition}:ec2:${
             config.region
-          }:${config.accountId()}:instance/${InstanceId}`,
-      ]),
-    }),
-  ]);
+          }:${config.accountId()}:instance/${InstanceId}`
+      ),
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeInstances-property
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
@@ -258,7 +254,7 @@ const decorate = ({ endpoint, config }) =>
       Image: imageDescriptionFromId({ config }),
     }),
     assign({
-      UserData: pipe([
+      UserData: pipe(
         ({ InstanceId }) => ({
           Attribute: "userData",
           InstanceId,
@@ -267,42 +263,42 @@ const decorate = ({ endpoint, config }) =>
         get("UserData.Value"),
         unless(isEmpty, (UserData) =>
           Buffer.from(UserData, "base64").toString()
-        ),
-      ]),
-      DisableApiStop: pipe([
+        )
+      ),
+      DisableApiStop: pipe(
         ({ InstanceId }) => ({
           Attribute: "disableApiStop",
           InstanceId,
         }),
         endpoint().describeInstanceAttribute,
-        get("DisableApiStop.Value"),
-      ]),
-      DisableApiTermination: pipe([
+        get("DisableApiStop.Value")
+      ),
+      DisableApiTermination: pipe(
         ({ InstanceId }) => ({
           Attribute: "disableApiTermination",
           InstanceId,
         }),
         endpoint().describeInstanceAttribute,
-        get("DisableApiTermination.Value"),
-      ]),
+        get("DisableApiTermination.Value")
+      ),
       // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeInstanceCreditSpecifications-property
     }),
     when(
       ({ InstanceType }) =>
-        pipe([
+        pipe(
           () => ["t2", "t3"],
-          any((type) => InstanceType.startsWith(type)),
-        ])(),
+          some((type) => InstanceType.startsWith(type))
+        )(),
       assign({
-        CreditSpecification: pipe([
+        CreditSpecification: pipe(
           ({ InstanceId }) => ({
             InstanceIds: [InstanceId],
           }),
           endpoint().describeInstanceCreditSpecifications,
           get("InstanceCreditSpecifications"),
           first,
-          pick(["CpuCredits"]),
-        ]),
+          pick(["CpuCredits"])
+        ),
       })
     ),
     when(
@@ -312,26 +308,26 @@ const decorate = ({ endpoint, config }) =>
 
     tap((params) => {
       assert(true);
-    }),
-  ]);
+    })
+  );
 
 const updateAttributes =
   ({ endpoint }) =>
   ({ InstanceId, updated, added }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(endpoint);
       }),
       () => ({ ...updated, ...added }),
       Object.entries,
       filter(([key]) =>
-        pipe([
+        pipe(
           () => [...AttributesNeedRestart, ...AttributesNoRestart],
-          includes(key),
-        ])()
+          includes(key)
+        )()
       ),
       forEach(([key, Value]) =>
-        pipe([
+        pipe(
           () => Value,
           when(
             () => key === "UserData",
@@ -341,18 +337,18 @@ const updateAttributes =
           endpoint().modifyInstanceAttribute,
           tap((params) => {
             assert(true);
-          }),
-        ])()
+          })
+        )()
       ),
       tap((params) => {
         assert(true);
-      }),
-    ])();
+      })
+    )();
 
 const instanceStart =
   ({ endpoint, getById }) =>
   ({ InstanceId }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(endpoint);
         logger.info(`instanceStart ${tos(InstanceId)}`);
@@ -362,14 +358,14 @@ const instanceStart =
       () =>
         retryCall({
           name: `startInstances: ${InstanceId}`,
-          fn: pipe([() => ({ InstanceId }), getById({}), isInstanceUp]),
-        }),
-    ])();
+          fn: pipe(() => ({ InstanceId }), getById({}), isInstanceUp),
+        })
+    )();
 
 const instanceStop =
   ({ endpoint, getById }) =>
   ({ InstanceId }) =>
-    pipe([
+    pipe(
       tap(() => {
         logger.info(`instanceStop ${tos(InstanceId)}`);
         assert(endpoint);
@@ -378,41 +374,39 @@ const instanceStop =
       () =>
         retryCall({
           name: `stopInstances: ${InstanceId}`,
-          fn: pipe([() => ({ InstanceId }), getById({}), isInstanceDown]),
-        }),
-    ])();
+          fn: pipe(() => ({ InstanceId }), getById({}), isInstanceDown),
+        })
+    )();
 
 const isInOurCluster = ({ config, lives }) =>
-  pipe([
+  pipe(
     findEksCluster({ lives, config, key: "eks:cluster-name" }),
     tap((cluster) => {
       assert(true);
-    }),
-  ]);
+    })
+  );
 
 export const isOurMinionEC2Instance =
   ({ lives, config }) =>
   (live) =>
-    pipe([
+    pipe(
       () => live,
-      or([
-        isInOurCluster({ lives, config }) /*isOurMinion({ lives, config })*/,
-      ]),
+      or(isInOurCluster({ lives, config }) /*isOurMinion({ lives, config })*/),
       tap((isOurMinion) => {
         //logger.debug(`isOurMinionEC2Instance ${isOurMinion}`);
-      }),
-    ])();
+      })
+    )();
 
-const compare = pipe([
+const compare = pipe(
   tap((params) => {
     assert(true);
   }),
   compareAws({
-    getTargetTags: pipe([get("TagSpecifications"), first, get("Tags")]),
+    getTargetTags: pipe(get("TagSpecifications"), first, get("Tags")),
     omitTargetKey: "TagSpecifications",
   })({
     filterAll: () =>
-      pipe([
+      pipe(
         omit([
           "Tags",
           "NetworkInterfaces",
@@ -420,13 +414,13 @@ const compare = pipe([
           "SubnetId",
           "SecurityGroupIds",
           "Image",
-        ]),
-      ]),
+        ])
+      ),
     //TODO
     filterTarget: ({ propertiesDefault }) =>
-      pipe([defaultsDeep(propertiesDefault), omit(["LaunchTemplate"])]),
+      pipe(defaultsDeep(propertiesDefault), omit(["LaunchTemplate"])),
     filterLive: ({ propertiesDefault, lives, config }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(propertiesDefault);
           assert(lives);
@@ -435,7 +429,7 @@ const compare = pipe([
         omit(["StateReason"]),
         defaultsDeep(propertiesDefault),
         when(getLaunchTemplateIdFromTags, (live) =>
-          pipe([
+          pipe(
             () => live,
             getLaunchTemplateIdFromTags,
             lives.getById({
@@ -446,86 +440,86 @@ const compare = pipe([
             get("live.LaunchTemplateData"),
             pick(["InstanceType", "UserData", "KeyName", "ImageId"]),
             keys,
-            (omitProps) => pipe([() => live, omit(omitProps)])(),
-          ])()
+            (omitProps) => pipe(() => live, omit(omitProps))()
+          )()
         ),
         omitIfEmpty(["UserData"]),
         tap((params) => {
           assert(true);
-        }),
-      ]),
+        })
+      ),
   }),
   tap((diff) => {
     //logger.debug(`compareEC2Instance ${tos(diff)}`);
   }),
   assign({
-    updateNeedDestroy: pipe([
+    updateNeedDestroy: pipe(
       get("liveDiff.updated"),
       keys,
       //TODO
-      any((key) => pipe([() => ["ImageId"], includes(key)])()),
-    ]),
-    updateNeedRestart: pipe([
+      some((key) => pipe(() => ["ImageId"], includes(key))())
+    ),
+    updateNeedRestart: pipe(
       get("liveDiff"),
       ({ updated, added }) => ({ ...updated, ...added }),
       keys,
-      any((key) => pipe([() => AttributesNeedRestart, includes(key)])()),
-    ]),
-    updateNoRestart: pipe([
+      some((key) => pipe(() => AttributesNeedRestart, includes(key))())
+    ),
+    updateNoRestart: pipe(
       get("liveDiff"),
       ({ updated, added }) => ({ ...updated, ...added }),
       keys,
-      any((key) => pipe([() => AttributesNoRestart, includes(key)])()),
-    ]),
+      some((key) => pipe(() => AttributesNoRestart, includes(key))())
+    ),
   }),
   tap((diff) => {
     assert(true);
-  }),
-]);
+  })
+);
 
 const omitNetworkInterfacesForDefaultSubnetAndSecurityGroup = ({ lives }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(lives);
     }),
     get("NetworkInterfaces"),
-    and([
+    and(
       eq(size, 1),
-      pipe([
+      pipe(
         first,
-        and([
+        and(
           // default subnet ?
-          pipe([
+          pipe(
             get("SubnetId"),
             getByIdFromLives({ lives, groupType: "EC2::Subnet" }),
             tap((params) => {
               assert(true);
             }),
-            get("isDefault"),
-          ]),
+            get("isDefault")
+          ),
           // only one default security group ?
-          pipe([
+          pipe(
             get("Groups"),
-            and([
+            and(
               eq(size, 1),
-              pipe([
+              pipe(
                 first,
                 get("GroupId"),
                 getByIdFromLives({ lives, groupType: "EC2::SecurityGroup" }),
-                get("isDefault"),
-              ]),
-            ]),
-          ]),
-        ]),
-      ]),
-    ]),
-  ]);
+                get("isDefault")
+              )
+            )
+          )
+        )
+      )
+    )
+  );
 
-const getLaunchTemplateVersionFromTags = pipe([
+const getLaunchTemplateVersionFromTags = pipe(
   get("Tags"),
   find(eq(get("Key"), "aws:ec2launchtemplate:version")),
-  get("Value"),
-]);
+  get("Value")
+);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
 export const EC2Instance = () => ({
@@ -613,103 +607,103 @@ export const EC2Instance = () => ({
   filterLive:
     ({ lives, providerConfig }) =>
     (live) =>
-      pipe([
+      pipe(
         () => live,
         differenceObject(
-          pipe([
+          pipe(
             () => live,
             getLaunchTemplateIdFromTags,
             getByIdFromLives({ lives, groupType: "EC2::LaunchTemplate" }),
-            get("live.LaunchTemplateData"),
-          ])()
+            get("live.LaunchTemplateData")
+          )()
         ),
         tap((params) => {
           assert(true);
         }),
-        switchCase([
-          or([
-            pipe([
+        switchCase(
+          or(
+            pipe(
               getLaunchTemplateIdFromTags,
               getByIdFromLives({ lives, groupType: "EC2::LaunchTemplate" }),
-              get("live.LaunchTemplateData.SecurityGroupIds"),
-            ]),
+              get("live.LaunchTemplateData.SecurityGroupIds")
+            ),
             omitNetworkInterfacesForDefaultSubnetAndSecurityGroup({
               lives,
-            }),
-          ]),
+            })
+          ),
           omit(["NetworkInterfaces"]),
           assign({
-            NetworkInterfaces: pipe([
+            NetworkInterfaces: pipe(
               get("NetworkInterfaces"),
               map((networkInterface) =>
-                pipe([
+                pipe(
                   () => networkInterface,
                   when(
                     get("Description"),
                     assign({ Description: get("Description") })
                   ),
-                  fork({
+                  all({
                     DeviceIndex: get("Attachment.DeviceIndex"),
-                    Groups: pipe([
+                    Groups: pipe(
                       get("Groups"),
                       map(
-                        pipe([
+                        pipe(
                           get("GroupId"),
                           replaceWithName({
                             groupType: "EC2::SecurityGroup",
                             path: "id",
                             providerConfig,
                             lives,
-                          }),
-                        ])
-                      ),
-                    ]),
-                    SubnetId: pipe([
+                          })
+                        )
+                      )
+                    ),
+                    SubnetId: pipe(
                       get("SubnetId"),
                       replaceWithName({
                         groupType: "EC2::Subnet",
                         path: "id",
                         providerConfig,
                         lives,
-                      }),
-                    ]),
-                  }),
-                ])()
-              ),
-            ]),
-          }),
-        ]),
+                      })
+                    ),
+                  })
+                )()
+              )
+            ),
+          })
+        ),
         when(
           getLaunchTemplateIdFromTags,
           assign({
-            LaunchTemplate: pipe([
-              fork({
-                LaunchTemplateId: pipe([
+            LaunchTemplate: pipe(
+              all({
+                LaunchTemplateId: pipe(
                   getLaunchTemplateIdFromTags,
                   replaceWithName({
                     groupType: "EC2::LaunchTemplate",
                     path: "id",
                     providerConfig,
                     lives,
-                  }),
-                ]),
+                  })
+                ),
                 Version: getLaunchTemplateVersionFromTags,
-              }),
-            ]),
+              })
+            ),
           })
         ),
         assign({
-          Placement: pipe([
+          Placement: pipe(
             get("Placement"),
             assign({
               AvailabilityZone: buildAvailabilityZone,
-            }),
-          ]),
+            })
+          ),
         }),
         tap((params) => {
           assert(true);
-        }),
-      ])(),
+        })
+      )(),
   compare,
   dependencies: {
     subnets: {
@@ -723,15 +717,15 @@ export const EC2Instance = () => ({
       type: "KeyPair",
       group: "EC2",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("KeyName"),
           lives.getByName({
             type: "KeyPair",
             group: "EC2",
             providerName: config.providerName,
           }),
-          get("id"),
-        ]),
+          get("id")
+        ),
     },
     iamInstanceProfile: {
       type: "InstanceProfile",
@@ -743,7 +737,7 @@ export const EC2Instance = () => ({
       group: "EC2",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("SecurityGroups"), pluck("GroupId")]),
+        pipe(get("SecurityGroups"), pluck("GroupId")),
     },
     launchTemplate: {
       type: "LaunchTemplate",
@@ -754,15 +748,15 @@ export const EC2Instance = () => ({
       type: "PlacementGroup",
       group: "EC2",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("Placement.GroupName"),
           lives.getByName({
             type: "PlacementGroup",
             group: "EC2",
             providerName: config.providerName,
           }),
-          get("id"),
-        ]),
+          get("id")
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#getInstance-property
@@ -771,30 +765,30 @@ export const EC2Instance = () => ({
     getField: "Reservations",
     pickId,
     decorate: ({ endpoint, config }) =>
-      pipe([get("Instances"), first, decorate({ endpoint, config })]),
+      pipe(get("Instances"), first, decorate({ endpoint, config })),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#listInstances-property
   getList: {
     method: "describeInstances",
     getParam: "Reservations",
     transformListPre: () =>
-      pipe([pluck("Instances"), flatten, filter(not(isInstanceTerminated))]),
+      pipe(pluck("Instances"), flatten, filter(not(isInstanceTerminated))),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#createInstance-property
   create: {
     method: "runInstances",
     shouldRetryOnExceptionMessages: ["Invalid IAM Instance Profile ARN"],
-    filterPayload: pipe([assignUserDataToBase64]),
+    filterPayload: pipe(assignUserDataToBase64),
     isInstanceUp,
     pickCreated: () =>
-      pipe([
+      pipe(
         tap(({ Instances }) => {
           assert(Instances);
         }),
         get("Instances"),
-        first,
-      ]),
+        first
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#updateInstance-property
   update:
@@ -807,26 +801,26 @@ export const EC2Instance = () => ({
       dependencies,
       resolvedDependencies,
     }) =>
-      pipe([
+      pipe(
         tap(() => {
           logger.info(`update ec2 ${tos({ name, InstanceId, diff })}`);
           assert(create);
           assert(destroy);
         }),
         () => diff,
-        switchCase([
+        switchCase(
           get("updateNeedDestroy"),
-          pipe([
+          pipe(
             tap(() => {
               logger.info(`ec2 updateNeedDestroy ${name}`);
             }),
             () => ({ live: { InstanceId } }),
             destroy,
             () => ({ name, payload, resolvedDependencies }),
-            create,
-          ]),
+            create
+          ),
           get("updateNeedRestart"),
-          pipe([
+          pipe(
             () => ({ InstanceId }),
             instanceStop({ endpoint, getById }),
             () => ({
@@ -836,10 +830,10 @@ export const EC2Instance = () => ({
             }),
             updateAttributes({ endpoint }),
             () => ({ InstanceId }),
-            instanceStart({ endpoint, getById }),
-          ]),
+            instanceStart({ endpoint, getById })
+          ),
           get("updateNoRestart"),
-          pipe([
+          pipe(
             tap(() => {
               logger.info(`ec2 updateNoRestart ${name}`);
             }),
@@ -848,18 +842,18 @@ export const EC2Instance = () => ({
               updated: diff.liveDiff.updated,
               added: diff.liveDiff.added,
             }),
-            updateAttributes({ endpoint }),
-          ]),
+            updateAttributes({ endpoint })
+          ),
           () => {
             throw Error(
               `Either updateNeedDestroy or updateNeedRestart or updateNoRestart is required`
             );
-          },
-        ]),
+          }
+        ),
         tap(() => {
           logger.info(`ec2 updated ${name}`);
-        }),
-      ])(),
+        })
+      )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#deleteInstance-property
   destroy: {
     pickId,

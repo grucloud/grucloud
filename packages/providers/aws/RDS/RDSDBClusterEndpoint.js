@@ -1,8 +1,14 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, switchCase, not } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import {
+  defaultsDeep,
+  eq,
+  get,
+  not,
+  pick,
+  pipe,
+  switchCase,
+  tap,
+} from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildTags } from "../AwsCommon.js";
@@ -10,42 +16,42 @@ import { buildTags } from "../AwsCommon.js";
 import { Tagger } from "./RDSCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("DBClusterEndpointArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ DBClusterEndpointIdentifier }) => {
     assert(DBClusterEndpointIdentifier);
   }),
-  pick(["DBClusterEndpointIdentifier"]),
-]);
+  pick(["DBClusterEndpointIdentifier"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
-const managedByOther = () => pipe([not(get("DBClusterEndpointIdentifier"))]);
+const managedByOther = () => pipe(not(get("DBClusterEndpointIdentifier")));
 
-const findNameClusterEndpoint = pipe([
-  switchCase([
+const findNameClusterEndpoint = pipe(
+  switchCase(
     get("DBClusterEndpointIdentifier"),
     get("DBClusterEndpointIdentifier"),
-    pipe([
+    pipe(
       tap((params) => {
         assert(true);
       }),
       ({ DBClusterIdentifier, EndpointType }) =>
-        `${DBClusterIdentifier}::${EndpointType}`,
-    ]),
-  ]),
-]);
+        `${DBClusterIdentifier}::${EndpointType}`
+    )
+  )
+);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html
 export const RDSDBClusterEndpoint = ({ compare }) => ({
@@ -70,7 +76,7 @@ export const RDSDBClusterEndpoint = ({ compare }) => ({
     cluster: {
       type: "DBCluster",
       group: "RDS",
-      dependencyId: ({ lives, config }) => pipe([get("DBClusterIdentifier")]),
+      dependencyId: ({ lives, config }) => pipe(get("DBClusterIdentifier")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html#getDBClusterEndpoint-property
@@ -89,13 +95,13 @@ export const RDSDBClusterEndpoint = ({ compare }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html#createDBClusterEndpoint-property
   create: {
     method: "createDBClusterEndpoint",
-    pickCreated: ({ payload }) => pipe([() => payload]),
-    isInstanceUp: pipe([eq(get("Status"), "available")]),
+    pickCreated: ({ payload }) => pipe(() => payload),
+    isInstanceUp: pipe(eq(get("Status"), "available")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html#modifyDBClusterEndpoint-property
   update: {
     method: "modifyDBClusterEndpoint",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html#deleteDBClusterEndpoint-property
   destroy: {
@@ -104,16 +110,16 @@ export const RDSDBClusterEndpoint = ({ compare }) => ({
   },
   managedByOther,
   cannotBeDeleted: managedByOther,
-  findName: () => pipe([findNameClusterEndpoint]),
+  findName: () => pipe(findNameClusterEndpoint),
   findId: () =>
-    pipe([
+    pipe(
       findNameClusterEndpoint,
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   getByName: ({ getById }) =>
-    pipe([({ name }) => ({ DBClusterEndpointIdentifier: name }), getById({})]),
+    pipe(({ name }) => ({ DBClusterEndpointIdentifier: name }), getById({})),
   tagger: ({ config }) =>
     Tagger({
       buildArn: buildArn({ config }),
@@ -125,7 +131,7 @@ export const RDSDBClusterEndpoint = ({ compare }) => ({
     dependencies: { cluster },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(cluster);
       }),
@@ -133,6 +139,6 @@ export const RDSDBClusterEndpoint = ({ compare }) => ({
       defaultsDeep({
         DBClusterIdentifier: getField(cluster, "DBClusterIdentifier"),
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

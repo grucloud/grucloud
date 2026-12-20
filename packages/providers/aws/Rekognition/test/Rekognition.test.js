@@ -1,20 +1,19 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Rekognition", async function () {
   it("Collection", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Rekognition::Collection",
         livesNotFound: ({ config }) => [{ CollectionId: "c1234567" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Project", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Rekognition::Project",
         livesNotFound: ({ config }) => [
@@ -26,10 +25,10 @@ describe("Rekognition", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("StreamProcessor", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Rekognition::StreamProcessor",
         livesNotFound: ({ config }) => [
@@ -38,6 +37,6 @@ describe("Rekognition", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

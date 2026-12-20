@@ -1,20 +1,22 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const {
-  tap,
-  get,
-  pipe,
-  filter,
-  map,
+import {
+  all,
+  callProp,
+  defaultsDeep,
   eq,
-  any,
-  tryCatch,
-  switchCase,
+  filter,
+  first,
+  get,
+  last,
+  map,
   pick,
-  fork,
-} = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, first, callProp, last, prepend } = rubicoX;
+  pipe,
+  prepend,
+  some,
+  switchCase,
+  tap,
+  tryCatch,
+} from "riocuru";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
 import Logger from "@grucloud/core/logger.js";
@@ -33,18 +35,18 @@ import {
   findDefaultWithVpcDependency,
 } from "./EC2Common.js";
 
-const extractRouteTableName = pipe([callProp("split", "::"), last]);
+const extractRouteTableName = pipe(callProp("split", "::"), last);
 
 const findId = () => get("RouteTableId");
 const pickId = pick(["RouteTableId"]);
 
-const isDefault = () => pipe([get("Associations"), any(get("Main"))]);
+const isDefault = () => pipe(get("Associations"), some(get("Main")));
 
 const findName = ({ lives, config }) =>
-  pipe([
-    fork({
+  pipe(
+    all({
       vpcName: (live) =>
-        pipe([
+        pipe(
           () => live,
           get("VpcId"),
           lives.getById({
@@ -58,26 +60,26 @@ const findName = ({ lives, config }) =>
               name,
               `no vpc name in route table id ${live.RouteTableId}, VpcId: ${live.VpcId}`
             );
-          }),
-        ])(),
-      rtbName: switchCase([
+          })
+        )(),
+      rtbName: switchCase(
         isDefault({ lives, config }),
-        pipe([() => "rt-default"]),
-        findNameInTagsOrId({ findId })({ lives, config }),
-      ]),
+        pipe(() => "rt-default"),
+        findNameInTagsOrId({ findId })({ lives, config })
+      ),
     }),
-    ({ vpcName, rtbName }) => `${vpcName}::${rtbName}`,
-  ]);
+    ({ vpcName, rtbName }) => `${vpcName}::${rtbName}`
+  );
 
 const routesDelete = ({ endpoint }) =>
   tap((live) =>
-    pipe([
+    pipe(
       () => live,
       get("Routes"),
       filter(eq(get("State"), "blackhole")),
       map(
         tryCatch(
-          pipe([
+          pipe(
             tap((Route) => {
               assert(Route);
             }),
@@ -86,21 +88,21 @@ const routesDelete = ({ endpoint }) =>
             tryCatch(
               endpoint().deleteRoute,
               throwIfNotAwsError("InvalidRoute.NotFound")
-            ),
-          ]),
+            )
+          ),
           (error, Route) =>
-            pipe([
+            pipe(
               tap(() => {
                 logger.error(`error deleteRoute ${tos({ Route, error })}`);
               }),
-              () => ({ error, Route }),
-            ])()
+              () => ({ error, Route })
+            )()
         )
       ),
-      tap.if(any(get("error")), (result) => {
+      tap.if(some(get("error")), (result) => {
         throw result;
-      }),
-    ])()
+      })
+    )()
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
@@ -111,7 +113,7 @@ export const EC2RouteTable = ({ compare }) => ({
   inferName:
     ({ resourceName, dependenciesSpec: { vpc } }) =>
     () =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(vpc);
           assert(resourceName);
@@ -120,8 +122,8 @@ export const EC2RouteTable = ({ compare }) => ({
         callProp("split", "::"),
         last,
         prepend("::"),
-        prepend(vpc),
-      ])(),
+        prepend(vpc)
+      )(),
   findName,
   findId,
   ignoreErrorCodes: ["InvalidRouteTableID.NotFound"],
@@ -129,16 +131,16 @@ export const EC2RouteTable = ({ compare }) => ({
   managedByOther: isDefault,
   cannotBeDeleted: isDefault,
   getResourceName: () =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(true);
       }),
-      switchCase([
-        pipe([get("Associations"), any(get("Main"))]),
-        pipe([() => "rt-default"]),
-        getResourceNameFromTag(),
-      ]),
-    ]),
+      switchCase(
+        pipe(get("Associations"), some(get("Main"))),
+        pipe(() => "rt-default"),
+        getResourceNameFromTag()
+      )
+    ),
   omitProperties: [
     "VpcId",
     "Associations",
@@ -159,12 +161,12 @@ export const EC2RouteTable = ({ compare }) => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeRouteTables-property
   getById: {
-    pickId: pipe([
+    pickId: pipe(
       tap(({ RouteTableId }) => {
         assert(RouteTableId);
       }),
-      ({ RouteTableId }) => ({ RouteTableIds: [RouteTableId] }),
-    ]),
+      ({ RouteTableId }) => ({ RouteTableIds: [RouteTableId] })
+    ),
     method: "describeRouteTables",
     getParam: "RouteTables",
   },
@@ -187,30 +189,30 @@ export const EC2RouteTable = ({ compare }) => ({
   getByName:
     ({ endpoint }) =>
     ({ name, isDefault, resolvedDependencies }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(resolvedDependencies);
         }),
         () => resolvedDependencies,
-        switchCase([
+        switchCase(
           get("vpc"),
           get("vpc.live.VpcId"),
           get("routeTable"),
           get("routeTable.live.VpcId"),
           () => {
             assert(false, "no vpc or route table dependencies");
-          },
-        ]),
+          }
+        ),
         tap((VpcId) => {
           assert(VpcId);
         }),
         // TODO also check for cloud formation name
-        fork({
-          filterName: switchCase([
+        all({
+          filterName: switchCase(
             () => isDefault,
             () => ({ Name: "association.main", Values: [true] }),
-            () => ({ Name: "tag:Name", Values: [extractRouteTableName(name)] }),
-          ]),
+            () => ({ Name: "tag:Name", Values: [extractRouteTableName(name)] })
+          ),
           filterVpc: (VpcId) => ({
             Name: "vpc-id",
             Values: [VpcId],
@@ -219,8 +221,8 @@ export const EC2RouteTable = ({ compare }) => ({
         ({ filterName, filterVpc }) => ({ Filters: [filterName, filterVpc] }),
         endpoint().describeRouteTables,
         get("RouteTables"),
-        first,
-      ])(),
+        first
+      )(),
   tagger: () => ({ tagResource: tagResource, untagResource: untagResource }),
   configDefault: ({
     name,
@@ -229,7 +231,7 @@ export const EC2RouteTable = ({ compare }) => ({
     dependencies: { vpc },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(vpc, "RouteTable is missing the dependency 'vpc'");
       }),
@@ -247,6 +249,6 @@ export const EC2RouteTable = ({ compare }) => ({
             }),
           },
         ],
-      }),
-    ])(),
+      })
+    )(),
 });

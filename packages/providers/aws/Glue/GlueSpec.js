@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { map, pipe, get, tap } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, get, map, pipe, tap } from "riocuru";
 
 import { createAwsService } from "../AwsService.js";
 
@@ -31,7 +28,7 @@ const tagsKey = "Tags";
 
 const compare = compareAws({ tagsKey });
 
-export default pipe([
+export default pipe(
   () => [
     GlueClassifier({ compare }),
     GlueConnection({ compare }),
@@ -51,13 +48,13 @@ export default pipe([
     GlueWorkflow({ compare }),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         tagsKey,
         compare: compare({}),
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

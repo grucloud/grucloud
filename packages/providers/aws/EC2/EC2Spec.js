@@ -1,8 +1,18 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, get, assign, map, omit, tap, pick, fork } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { pluck, defaultsDeep, when, flatten } = rubicoX;
+import {
+  all,
+  assign,
+  defaultsDeep,
+  flatten,
+  get,
+  map,
+  omit,
+  pick,
+  pipe,
+  pluck,
+  tap,
+  when,
+} from "riocuru";
 import { omitIfEmpty, replaceWithName } from "@grucloud/core/Common.js";
 import { isOurMinion } from "../AwsCommon.js";
 
@@ -93,7 +103,7 @@ import { EC2VpnConnectionRoute } from "./EC2VpnConnectionRoute.js";
 
 const GROUP = "EC2";
 
-export default pipe([
+export default pipe(
   () => [
     createAwsService(EC2ClientVpnAuthorizationRule({ compare: compareEC2 })),
     createAwsService(EC2ClientVpnEndpoint({ compare: compareEC2 })),
@@ -124,9 +134,9 @@ export default pipe([
       type: "LaunchTemplate",
       Client: EC2LaunchTemplate,
       compare: compareEC2({
-        filterTarget: () => pipe([omit(["LaunchTemplateData"])]),
+        filterTarget: () => pipe(omit(["LaunchTemplateData"])),
         filterLive: () =>
-          pipe([
+          pipe(
             omit([
               "LaunchTemplateId",
               "VersionNumber",
@@ -136,17 +146,17 @@ export default pipe([
               "DefaultVersionNumber",
               "LatestVersionNumber",
               "LaunchTemplateData", //TODO
-            ]),
-          ]),
+            ])
+          ),
       }),
       propertiesDefault: {
         LaunchTemplateData: { EbsOptimized: false },
       },
       filterLive: ({ lives, providerConfig }) =>
-        pipe([
+        pipe(
           pick(["LaunchTemplateData"]),
           assign({
-            LaunchTemplateData: pipe([
+            LaunchTemplateData: pipe(
               get("LaunchTemplateData"),
               omitIfEmpty([
                 "BlockDeviceMappings",
@@ -165,66 +175,66 @@ export default pipe([
               when(
                 get("NetworkInterfaces"),
                 assign({
-                  NetworkInterfaces: pipe([
+                  NetworkInterfaces: pipe(
                     get("NetworkInterfaces"),
                     map(
-                      pipe([
+                      pipe(
                         assign({
-                          Groups: pipe([
+                          Groups: pipe(
                             get("Groups"),
                             map(
-                              pipe([
+                              pipe(
                                 replaceWithName({
                                   groupType: "EC2::SecurityGroup",
                                   path: "id",
                                   providerConfig,
                                   lives,
-                                }),
-                              ])
-                            ),
-                          ]),
-                          SubnetId: pipe([
+                                })
+                              )
+                            )
+                          ),
+                          SubnetId: pipe(
                             get("SubnetId"),
                             replaceWithName({
                               groupType: "EC2::Subnet",
                               path: "id",
                               providerConfig,
                               lives,
-                            }),
-                          ]),
-                        }),
-                      ])
-                    ),
-                  ]),
+                            })
+                          ),
+                        })
+                      )
+                    )
+                  ),
                 })
-              ),
-            ]),
-          }),
-        ]),
+              )
+            ),
+          })
+        ),
       dependencies: {
         subnets: {
           type: "Subnet",
           group: "EC2",
           list: true,
           dependencyIds: ({ lives, config }) =>
-            pipe([
+            pipe(
               get("LaunchTemplateData.NetworkInterfaces", []),
-              pluck("SubnetId"),
-            ]),
+              pluck("SubnetId")
+            ),
         },
         keyPair: {
           type: "KeyPair",
           group: "EC2",
           dependencyId: ({ lives, config }) =>
-            pipe([
+            pipe(
               get("LaunchTemplateData.KeyName"),
               lives.getByName({
                 type: "KeyPair",
                 group: "EC2",
                 providerName: config.providerName,
               }),
-              get("id"),
-            ]),
+              get("id")
+            ),
         },
         iamInstanceProfile: {
           type: "InstanceProfile",
@@ -233,11 +243,11 @@ export default pipe([
             ({ lives, config }) =>
             (live) =>
               [
-                pipe([
+                pipe(
                   () => live,
-                  get("LaunchTemplateData.IamInstanceProfile.Arn"),
-                ])(),
-                pipe([
+                  get("LaunchTemplateData.IamInstanceProfile.Arn")
+                )(),
+                pipe(
                   () => live,
                   get("LaunchTemplateData.IamInstanceProfile.Name"),
                   lives.getByName({
@@ -245,8 +255,8 @@ export default pipe([
                     group: "IAM",
                     providerName: config.providerName,
                   }),
-                  get("id"),
-                ])(),
+                  get("id")
+                )(),
               ],
         },
         securityGroups: {
@@ -254,34 +264,34 @@ export default pipe([
           group: "EC2",
           list: true,
           dependencyIds: ({ lives, config }) =>
-            pipe([
-              fork({
+            pipe(
+              all({
                 fromMain: get("LaunchTemplateData.SecurityGroupIds"),
-                fromInterfaces: pipe([
+                fromInterfaces: pipe(
                   get("LaunchTemplateData.NetworkInterfaces"),
                   pluck("Groups"),
-                  flatten,
-                ]),
+                  flatten
+                ),
               }),
               ({ fromMain = [], fromInterfaces = [] }) => [
                 ...fromMain,
                 ...fromInterfaces,
-              ],
-            ]),
+              ]
+            ),
         },
         placementGroup: {
           type: "PlacementGroup",
           group: "EC2",
           dependencyId: ({ lives, config }) =>
-            pipe([
+            pipe(
               get("LaunchTemplateData.Placement.GroupName"),
               lives.getByName({
                 type: "PlacementGroup",
                 group: "EC2",
                 providerName: config.providerName,
               }),
-              get("id"),
-            ]),
+              get("id")
+            ),
         },
       },
     },
@@ -292,14 +302,14 @@ export default pipe([
       type: "NetworkAcl",
       Client: EC2NetworkAcl,
       listOnly: true,
-      ignoreResource: () => pipe([() => true]),
+      ignoreResource: () => pipe(() => true),
       dependencies: {
         vpc: { type: "Vpc", group: "EC2", dependencyId: () => get("VpcId") },
         subnets: {
           type: "Subnet",
           group: "EC2",
           excludeDefaultDependencies: true,
-          dependencyIds: () => pipe([get("Associations"), pluck("SubnetId")]),
+          dependencyIds: () => pipe(get("Associations"), pluck("SubnetId")),
         },
       },
     },
@@ -360,5 +370,5 @@ export default pipe([
     createAwsService(EC2VpnGatewayAttachment({ compare: compareEC2 })),
     createAwsService(EC2VpnGatewayRoutePropagation({ compare: compareEC2 })),
   ],
-  map(defaultsDeep({ group: GROUP, compare: compareEC2({}), isOurMinion })),
-]);
+  map(defaultsDeep({ group: GROUP, compare: compareEC2({}), isOurMinion }))
+);

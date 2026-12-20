@@ -1,40 +1,37 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, get, map, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const findId = () => pipe([get("id")]);
+const findId = () => pipe(get("id"));
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ usagePlanId, keyId }) => {
     assert(usagePlanId);
     assert(keyId);
   }),
-  ({ usagePlanId, keyId }) => ({ usagePlanId: usagePlanId, keyId: keyId }),
-]);
+  ({ usagePlanId, keyId }) => ({ usagePlanId: usagePlanId, keyId: keyId })
+);
 
 const decorate = () =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(true);
     }),
-    ({ value, ...other }) => ({ keyId: value, ...other }),
-  ]);
+    ({ value, ...other }) => ({ keyId: value, ...other })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/APIGateway.html
 export const UsagePlanKey = ({}) => ({
   type: "UsagePlanKey",
   package: "api-gateway",
   client: "APIGateway",
-  findName: () => pipe([get("name")]),
+  findName: () => pipe(get("name")),
   findId,
   getByName: getByNameCore,
   omitProperties: ["id", "keyId", "usagePlanId"],
-  inferName: () => pipe([get("name")]),
+  inferName: () => pipe(get("name")),
   propertiesDefault: { keyType: "API_KEY" },
   dependencies: {
     usagePlan: {
@@ -59,13 +56,13 @@ export const UsagePlanKey = ({}) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/APIGateway.html#createUsagePlanKey-property
   create: {
     method: "createUsagePlanKey",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/APIGateway.html#updateUsagePlanKey-property
   update: {
     method: "updateUsagePlanKey",
     filterParams: ({ payload, live }) =>
-      pipe([() => payload, defaultsDeep({ usagePlanId: live.usagePlanId })])(),
+      pipe(() => payload, defaultsDeep({ usagePlanId: live.usagePlanId }))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/APIGateway.html#deleteUsagePlanKey-property
   destroy: {
@@ -73,17 +70,17 @@ export const UsagePlanKey = ({}) => ({
     pickId,
   },
   getList: ({ client, config }) =>
-    pipe([
+    pipe(
       client.getListWithParent({
         parent: { type: "UsagePlan", group: "APIGateway" },
         config,
-        pickKey: pipe([({ id }) => ({ usagePlanId: id })]),
+        pickKey: pipe(({ id }) => ({ usagePlanId: id })),
         method: "getUsagePlanKeys",
         getParam: "items",
         decorate:
           ({ lives, parent: { id } }) =>
           (live) =>
-            pipe([
+            pipe(
               () => live,
               defaultsDeep({
                 usagePlanId: id,
@@ -93,16 +90,16 @@ export const UsagePlanKey = ({}) => ({
                 keyType: type,
                 id: value,
                 ...other,
-              }),
-            ])(),
-      }),
-    ]),
+              })
+            )(),
+      })
+    ),
   configDefault: ({
     properties,
     dependencies: { usagePlan, apiKey },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(usagePlan);
         assert(apiKey);
@@ -111,6 +108,6 @@ export const UsagePlanKey = ({}) => ({
       defaultsDeep({
         usagePlanId: getField(usagePlan, "id"),
         keyId: getField(apiKey, "id"),
-      }),
-    ])(),
+      })
+    )(),
 });

@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { tap, pipe, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, map, pipe, tap } from "riocuru";
 
 import { createAwsService } from "../AwsService.js";
 
@@ -22,7 +19,7 @@ import { BackupReportPlan } from "./BackupReportPlan.js";
 const tagsKey = "Tags";
 const compare = compareAws({ tagsKey, key: "Key" });
 
-export default pipe([
+export default pipe(
   () => [
     BackupBackupPlan({}),
     BackupBackupSelection({}),
@@ -37,13 +34,13 @@ export default pipe([
     BackupReportPlan({}),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: "Backup",
         compare: compare({}),
         tagsKey,
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

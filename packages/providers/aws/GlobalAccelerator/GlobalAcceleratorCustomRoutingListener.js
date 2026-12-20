@@ -1,18 +1,15 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { getByNameCore } from "@grucloud/core/Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   pick(["ListenerArn"]),
   tap(({ ListenerArn }) => {
     assert(ListenerArn);
-  }),
-]);
+  })
+);
 
 export const GlobalAcceleratorCustomRoutingListener = () => ({
   type: "CustomRoutingListener",
@@ -23,32 +20,32 @@ export const GlobalAcceleratorCustomRoutingListener = () => ({
   inferName:
     ({ dependenciesSpec: { accelerator } }) =>
     ({ Protocol, PortRanges }) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(accelerator);
           assert(Protocol);
           assert(PortRanges);
         }),
         () =>
-          `${accelerator}::${Protocol}::${PortRanges[0].FromPort}::${PortRanges[0].ToPort}`,
-      ])(),
+          `${accelerator}::${Protocol}::${PortRanges[0].FromPort}::${PortRanges[0].ToPort}`
+      )(),
   findName: () =>
-    pipe([
+    pipe(
       tap(({ AcceleratorName, Protocol, PortRanges }) => {
         assert(AcceleratorName);
         assert(Protocol);
         assert(PortRanges);
       }),
       ({ AcceleratorName, Protocol, PortRanges }) =>
-        `${AcceleratorName}::${Protocol}::${PortRanges[0].FromPort}::${PortRanges[0].ToPort}`,
-    ]),
+        `${AcceleratorName}::${Protocol}::${PortRanges[0].FromPort}::${PortRanges[0].ToPort}`
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("ListenerArn"),
       tap((ListenerArn) => {
         assert(ListenerArn);
-      }),
-    ]),
+      })
+    ),
   propertiesDefault: { ClientAffinity: "NONE" },
   omitProperties: ["AcceleratorArn", "ListenerArn"],
   dependencies: {
@@ -57,52 +54,51 @@ export const GlobalAcceleratorCustomRoutingListener = () => ({
       group: "GlobalAccelerator",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("AcceleratorArn"),
           tap((AcceleratorArn) => {
             assert(AcceleratorArn);
-          }),
-        ]),
+          })
+        ),
     },
   },
   getByName: getByNameCore,
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GlobalAccelerator.html#listListeners-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: {
-            type: "CustomRoutingAccelerator",
-            group: "GlobalAccelerator",
-          },
-          pickKey: pipe([pick(["AcceleratorArn"])]),
-          method: "listCustomRoutingListeners",
-          getParam: "Listeners",
-          config,
-          decorate: ({ parent }) =>
-            pipe([
-              tap((params) => {
-                assert(parent.Name);
-                assert(parent.AcceleratorArn);
-              }),
-              defaultsDeep({
-                AcceleratorArn: parent.AcceleratorArn,
-                AcceleratorName: parent.Name,
-              }),
-            ]),
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: {
+          type: "CustomRoutingAccelerator",
+          group: "GlobalAccelerator",
+        },
+        pickKey: pipe(pick(["AcceleratorArn"])),
+        method: "listCustomRoutingListeners",
+        getParam: "Listeners",
+        config,
+        decorate: ({ parent }) =>
+          pipe(
+            tap((params) => {
+              assert(parent.Name);
+              assert(parent.AcceleratorArn);
+            }),
+            defaultsDeep({
+              AcceleratorArn: parent.AcceleratorArn,
+              AcceleratorName: parent.Name,
+            })
+          ),
+      })
+    )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GlobalAccelerator.html#updateAccelerator-property
   //TODO
   update:
     ({ endpoint }) =>
     async ({ pickId, payload, diff, live }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(endpoint);
         }),
-        () => diff,
-      ])(),
+        () => diff
+      )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GlobalAccelerator.html#describeCustomRoutingListener-property
   getById: {
     method: "describeCustomRoutingListener",
@@ -112,7 +108,7 @@ export const GlobalAcceleratorCustomRoutingListener = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GlobalAccelerator.html#createCustomRoutingListener-property
   create: {
     method: "createCustomRoutingListener",
-    pickCreated: ({ payload }) => pipe([get("Listener")]),
+    pickCreated: ({ payload }) => pipe(get("Listener")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GlobalAccelerator.html#deleteCustomRoutingListener-property
   destroy: {
@@ -125,13 +121,13 @@ export const GlobalAcceleratorCustomRoutingListener = () => ({
     properties: { ...otherProps },
     dependencies: { accelerator },
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(accelerator);
       }),
       () => otherProps,
       defaultsDeep({
         AcceleratorArn: getField(accelerator, "AcceleratorArn"),
-      }),
-    ])(),
+      })
+    )(),
 });

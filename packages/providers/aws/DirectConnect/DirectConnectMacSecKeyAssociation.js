@@ -1,57 +1,70 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, flatMap, eq, map, switchCase, omit } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, first, find, unless, isEmpty, callProp } = rubicoX;
+import {
+  callProp,
+  defaultsDeep,
+  eq,
+  find,
+  first,
+  flatMap,
+  get,
+  isEmpty,
+  map,
+  omit,
+  pick,
+  pipe,
+  switchCase,
+  tap,
+  unless,
+} from "riocuru";
 
 import { deleteSecret } from "./DirectConnectCommon.js";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ connectionId, secretARN }) => {
     assert(connectionId);
     assert(secretARN);
   }),
-  pick(["connectionId", "secretARN"]),
-]);
+  pick(["connectionId", "secretARN"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 const fetchLagOrConnection = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap(({ connectionId }) => {
       assert(connectionId);
     }),
-    switchCase([
-      pipe([get("connectionId"), callProp("startsWith", "dxcon-")]),
-      pipe([
+    switchCase(
+      pipe(get("connectionId"), callProp("startsWith", "dxcon-")),
+      pipe(
         pick(["connectionId"]),
         endpoint().describeConnections,
-        get("connections"),
-      ]),
-      pipe([get("connectionId"), callProp("startsWith", "dxlag-")]),
-      pipe([
+        get("connections")
+      ),
+      pipe(get("connectionId"), callProp("startsWith", "dxlag-")),
+      pipe(
         ({ connectionId }) => ({ lagId: connectionId }),
         endpoint().describeLags,
-        get("lags"),
-      ]),
+        get("lags")
+      ),
       () => {
         assert(false, "should be connection or a lag");
-      },
-    ]),
+      }
+    ),
     first,
     tap((params) => {
       assert(true);
-    }),
-  ]);
+    })
+  );
 
-const isInstanceDisassociated = pipe([eq(get("state"), "disassociated")]);
+const isInstanceDisassociated = pipe(eq(get("state"), "disassociated"));
 
 const cannotBeDeleted = () => isInstanceDisassociated;
 
@@ -72,18 +85,18 @@ export const DirectConnectMacSecKeyAssociation = ({ compare }) => ({
       type: "Connection",
       group: "DirectConnect",
       parent: true,
-      dependencyId: () => pipe([get("connectionId")]),
+      dependencyId: () => pipe(get("connectionId")),
     },
     lag: {
       type: "Lag",
       group: "DirectConnect",
       parent: true,
-      dependencyId: () => pipe([get("connectionId")]),
+      dependencyId: () => pipe(get("connectionId")),
     },
   },
   ignoreErrorCodes: ["DirectConnectClientException"],
   compare: compare({
-    filterAll: () => pipe([omit(["cak"])]),
+    filterAll: () => pipe(omit(["cak"])),
   }),
   environmentVariables: [
     {
@@ -96,7 +109,7 @@ export const DirectConnectMacSecKeyAssociation = ({ compare }) => ({
     ({ endpoint, config }) =>
     ({ lives }) =>
     (live) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(live.connectionId);
           assert(live.secretARN);
@@ -105,12 +118,12 @@ export const DirectConnectMacSecKeyAssociation = ({ compare }) => ({
         fetchLagOrConnection({ endpoint }),
         get("macSecKeys"),
         find(eq(get("secretARN"), live.secretARN)),
-        unless(isEmpty, decorate({ endpoint })),
-      ])(),
+        unless(isEmpty, decorate({ endpoint }))
+      )(),
   getList:
     ({ endpoint, config }) =>
     ({ lives }) =>
-      pipe([
+      pipe(
         //TODO list Connection
         tap((params) => {
           assert(lives);
@@ -121,21 +134,16 @@ export const DirectConnectMacSecKeyAssociation = ({ compare }) => ({
           providerName: config.providerName,
         }),
         flatMap(
-          pipe([
-            get("live"),
-            ({ lagId, macSecKeys }) =>
-              pipe([
-                () => macSecKeys,
-                map(defaultsDeep({ connectionId: lagId })),
-              ])(),
-          ])
-        ),
-      ])(),
+          pipe(get("live"), ({ lagId, macSecKeys }) =>
+            pipe(() => macSecKeys, map(defaultsDeep({ connectionId: lagId })))()
+          )
+        )
+      )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectConnect.html#associateMacSecKey-property
   create: {
     method: "associateMacSecKey",
     pickCreated: ({ payload: { ckn, connectionId } }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(ckn);
           assert(connectionId);
@@ -145,9 +153,9 @@ export const DirectConnectMacSecKeyAssociation = ({ compare }) => ({
         defaultsDeep({ connectionId }),
         tap((params) => {
           assert(true);
-        }),
-      ]),
-    isInstanceUp: pipe([eq(get("state"), "associated")]),
+        })
+      ),
+    isInstanceUp: pipe(eq(get("state"), "associated")),
   },
   //TODO update
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectConnect.html#disassociateMacSecKey-property
@@ -160,7 +168,7 @@ export const DirectConnectMacSecKeyAssociation = ({ compare }) => ({
   getByName:
     ({ getList, endpoint }) =>
     ({ name, resolvedDependencies: { connection, lag } }) =>
-      pipe([
+      pipe(
         // TODO add connection
         tap((params) => {
           assert(name);
@@ -179,17 +187,17 @@ export const DirectConnectMacSecKeyAssociation = ({ compare }) => ({
         unless(isEmpty, decorate({ endpoint })),
         tap((params) => {
           assert(true);
-        }),
-      ])(),
+        })
+      )(),
   configDefault: ({
     name,
     properties: { ...otherProps },
     dependencies: { connection, lag },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
-      switchCase([
+      switchCase(
         () => connection,
         defaultsDeep({
           connectionId: getField(connection, "connectionId"),
@@ -200,7 +208,7 @@ export const DirectConnectMacSecKeyAssociation = ({ compare }) => ({
         }),
         () => {
           assert(false, "connection or lag missing");
-        },
-      ]),
-    ])(),
+        }
+      )
+    )(),
 });

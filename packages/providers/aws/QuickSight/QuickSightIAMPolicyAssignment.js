@@ -1,28 +1,25 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, get, pick, pipe, tap, when } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ AssignmentName, AwsAccountId, Namespace }) => {
     assert(AssignmentName);
     assert(AwsAccountId);
     assert(Namespace);
   }),
-  pick(["AssignmentName", "AwsAccountId", "Namespace"]),
-]);
+  pick(["AssignmentName", "AwsAccountId", "Namespace"])
+);
 
 const decorate = ({ config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(config);
     }),
-    defaultsDeep({ AwsAccountId: config.accountId(), Namespace: "default" }),
-  ]);
+    defaultsDeep({ AwsAccountId: config.accountId(), Namespace: "default" })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html
 export const QuickSightIAMPolicyAssignment = () => ({
@@ -37,38 +34,38 @@ export const QuickSightIAMPolicyAssignment = () => ({
     "PolicyArn",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("AssignmentName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("AssignmentName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("AssignmentId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     iamPolicy: {
       type: "Policy",
       group: "IAM",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("PolicyArn"),
           tap((PolicyArn) => {
             assert(true);
-          }),
-        ]),
+          })
+        ),
     },
     namespace: {
       type: "Namespace",
@@ -76,12 +73,12 @@ export const QuickSightIAMPolicyAssignment = () => ({
       parent: true,
       excludeDefaultDependencies: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("Namespace"),
           tap((Namespace) => {
             assert(true);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#describeIAMPolicyAssignment-property
@@ -99,19 +96,19 @@ export const QuickSightIAMPolicyAssignment = () => ({
       () => ({ AwsAccountId: config.accountId(), Namespace: "default" }),
     method: "listIAMPolicyAssignments",
     getParam: "IAMPolicyAssignments",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#createIAMPolicyAssignment-property
   create: {
     method: "createIAMPolicyAssignment",
     pickCreated: ({ payload }) =>
-      pipe([get("IAMPolicyAssignment"), defaultsDeep(payload)]),
+      pipe(get("IAMPolicyAssignment"), defaultsDeep(payload)),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#updateIAMPolicyAssignment-property
   update: {
     method: "updateIAMPolicyAssignment",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#deleteIAMPolicyAssignment-property
   destroy: {
@@ -125,7 +122,7 @@ export const QuickSightIAMPolicyAssignment = () => ({
     dependencies: { iamPolicy, namespace },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         AwsAccountId: config.accountId(),
@@ -138,6 +135,6 @@ export const QuickSightIAMPolicyAssignment = () => ({
       when(
         () => namespace,
         defaultsDeep({ Namespace: namespace.config.Namespace })
-      ),
-    ])(),
+      )
+    )(),
 });

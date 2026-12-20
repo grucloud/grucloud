@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, map, pipe } from "riocuru";
 import { compareAws, isOurMinion } from "../AwsCommon.js";
 import { createAwsService } from "../AwsService.js";
 
@@ -17,7 +14,7 @@ const GROUP = "ElasticLoadBalancingV2";
 
 const compare = compareAws({});
 
-export default pipe([
+export default pipe(
   () => [
     ElasticLoadBalancingV2Listener({ compare }),
     ElasticLoadBalancingV2LoadBalancer({ compare }),
@@ -26,9 +23,9 @@ export default pipe([
     ElasticLoadBalancingV2TargetGroupAttachments({ compare }),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
-      defaultsDeep({ group: GROUP, compare: compare({}), isOurMinion }),
-    ])
-  ),
-]);
+      defaultsDeep({ group: GROUP, compare: compare({}), isOurMinion })
+    )
+  )
+);

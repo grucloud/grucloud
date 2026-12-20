@@ -1,12 +1,11 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("ResourceExplorer2", async function () {
   it("Index", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "ResourceExplorer2::Index",
         livesNotFound: ({ config }) => [
@@ -19,10 +18,10 @@ describe("ResourceExplorer2", async function () {
         skipGetById: true,
         skipGetByName: true,
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("View", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "ResourceExplorer2::View",
         livesNotFound: ({ config }) => [
@@ -33,6 +32,6 @@ describe("ResourceExplorer2", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

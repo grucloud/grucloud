@@ -1,6 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, assign, get } = rubico;
+import { assign, get, pipe, tap } from "riocuru";
 import { replaceAccountAndRegion } from "../AwsCommon.js";
 
 import { createTagger } from "../AwsTagger.js";
@@ -14,11 +13,11 @@ export const Tagger = createTagger({
 });
 
 export const filterLiveDefault = ({ lives, providerConfig }) =>
-  pipe([
+  pipe(
     assign({
-      availabilityZone: pipe([
+      availabilityZone: pipe(
         get("availabilityZone"),
-        replaceAccountAndRegion({ lives, providerConfig }),
-      ]),
-    }),
-  ]);
+        replaceAccountAndRegion({ lives, providerConfig })
+      ),
+    })
+  );

@@ -1,8 +1,16 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, tryCatch, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when, identity } = rubicoX;
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  get,
+  identity,
+  pick,
+  pipe,
+  tap,
+  tryCatch,
+  when,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -19,37 +27,37 @@ const Tagger = createTagger({
 });
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("StreamARN"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ StreamARN }) => {
     assert(StreamARN);
   }),
-  pick(["StreamARN"]),
-]);
+  pick(["StreamARN"])
+);
 
 const assignTags = ({ buildArn, endpoint }) =>
-  pipe([
+  pipe(
     assign({
       Tags: tryCatch(
-        pipe([pickId, endpoint().listTagsForStream, get("Tags")]),
+        pipe(pickId, endpoint().listTagsForStream, get("Tags")),
         (error) => []
       ),
-    }),
-  ]);
+    })
+  );
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/KinesisVideo.html
 export const KinesisVideoStream = () => ({
@@ -65,26 +73,26 @@ export const KinesisVideoStream = () => ({
     "Version",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("StreamName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("StreamName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("StreamARN"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     kmsKey: {
@@ -105,20 +113,20 @@ export const KinesisVideoStream = () => ({
   getList: {
     method: "listStreams",
     getParam: "StreamInfoList",
-    decorate: ({ getById }) => pipe([pickId, getById]),
+    decorate: ({ getById }) => pipe(pickId, getById),
     //decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/KinesisVideo.html#createStream-property
   create: {
     method: "createStream",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
     isInstanceUp: eq(get("Status"), "ACTIVE"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/KinesisVideo.html#updateStream-property
   update: {
     method: "updateStream",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/KinesisVideo.html#deleteStream-property
   destroy: {
@@ -137,7 +145,7 @@ export const KinesisVideoStream = () => ({
     dependencies: { kmsKey },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
@@ -147,6 +155,6 @@ export const KinesisVideoStream = () => ({
         defaultsDeep({
           KmsKeyId: getField(kmsKey, "Arn"),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

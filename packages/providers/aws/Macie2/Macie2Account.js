@@ -1,20 +1,17 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { ignoreErrorCodes } from "./Macie2Common.js";
 
-const pickId = pipe([() => ({})]);
+const pickId = pipe(() => ({}));
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 const findName = () => () => "default";
 
@@ -44,11 +41,11 @@ export const Macie2Account = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Macie2.html#enableMacie-property
   create: {
     method: "enableMacie",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   update: {
     method: "enableMacie",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Macie2.html#disableMacie-property
   destroy: {
@@ -62,5 +59,5 @@ export const Macie2Account = () => ({
     properties: { ...otherProps },
     dependencies: {},
     config,
-  }) => pipe([() => otherProps, defaultsDeep({})])(),
+  }) => pipe(() => otherProps, defaultsDeep({}))(),
 });

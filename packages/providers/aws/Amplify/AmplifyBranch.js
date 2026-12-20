@@ -1,39 +1,46 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, assign, eq } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, append, when } = rubicoX;
+import {
+  append,
+  assign,
+  defaultsDeep,
+  eq,
+  get,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
 import { Tagger } from "./AmplifyCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ appId, branchName }) => {
     assert(appId);
     assert(branchName);
   }),
-  pick(["appId", "branchName"]),
-]);
+  pick(["appId", "branchName"])
+);
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("branchArn"),
     tap((branchArn) => {
       assert(branchArn);
-    }),
-  ]);
+    })
+  );
 
 const decorate = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
       assert(live.appId);
     }),
     defaultsDeep({ appId: live.appId }),
-    when(eq(get("stage"), "NONE"), assign({ stage: () => "DEVELOPMENT" })),
-  ]);
+    when(eq(get("stage"), "NONE"), assign({ stage: () => "DEVELOPMENT" }))
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Amplify.html
 export const AmplifyBranch = () => ({
@@ -61,17 +68,17 @@ export const AmplifyBranch = () => ({
   inferName:
     ({ dependenciesSpec: { app } }) =>
     ({ branchName }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(app);
           assert(branchName);
         }),
-        () => `${app}::${branchName}`,
-      ])(),
+        () => `${app}::${branchName}`
+      )(),
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(live.branchName);
         }),
@@ -88,27 +95,27 @@ export const AmplifyBranch = () => ({
         tap((name) => {
           assert(name);
         }),
-        append(`::${live.branchName}`),
-      ])(),
+        append(`::${live.branchName}`)
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       get("branchArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     app: {
       type: "App",
       group: "Amplify",
       parent: true,
-      dependencyId: ({ lives, config }) => pipe([get("appId")]),
+      dependencyId: ({ lives, config }) => pipe(get("appId")),
     },
     backendEnvironment: {
       type: "BackendEnvironment",
       group: "Amplify",
       parent: true,
-      dependencyId: ({ lives, config }) => pipe([get("backendEnvironmentArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("backendEnvironmentArn")),
     },
   },
   ignoreErrorCodes: ["NotFoundException"],
@@ -120,28 +127,27 @@ export const AmplifyBranch = () => ({
     decorate,
   },
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "App", group: "Amplify" },
-          pickKey: pipe([pick(["appId"])]),
-          method: "listBranches",
-          getParam: "branches",
-          config,
-          decorate: ({ parent }) =>
-            pipe([defaultsDeep({ appId: parent.appId }), getById({})]),
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "App", group: "Amplify" },
+        pickKey: pipe(pick(["appId"])),
+        method: "listBranches",
+        getParam: "branches",
+        config,
+        decorate: ({ parent }) =>
+          pipe(defaultsDeep({ appId: parent.appId }), getById({})),
+      })
+    )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Amplify.html#createBranch-property
   create: {
     method: "createBranch",
-    pickCreated: ({ payload }) => pipe([get("branch"), defaultsDeep(payload)]),
+    pickCreated: ({ payload }) => pipe(get("branch"), defaultsDeep(payload)),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Amplify.html#updateBranch-property
   update: {
     method: "updateBranch",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Amplify.html#deleteBranch-property
   destroy: {
@@ -160,7 +166,7 @@ export const AmplifyBranch = () => ({
     dependencies: { app, backendEnvironment },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(app);
       }),
@@ -175,6 +181,6 @@ export const AmplifyBranch = () => ({
           backendEnvironmentArn: () =>
             getField(backendEnvironment, "backendEnvironmentArn"),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

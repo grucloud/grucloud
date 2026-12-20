@@ -1,31 +1,30 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("AuditManager", async function () {
   it("AccountRegistration", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "AuditManager::AccountRegistration",
         livesNotFound: ({ config }) => [{}],
         skipDelete: true,
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Assessment", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "AuditManager::Assessment",
         livesNotFound: ({ config }) => [
           { assessmentId: "5af4b834-7168-4ce3-8538-8fdb21300141" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("AssessmentDelegation", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "AuditManager::AssessmentDelegation",
         livesNotFound: ({ config }) => [
@@ -35,30 +34,30 @@ describe("AuditManager", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("AssessmentFramework", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "AuditManager::AssessmentFramework",
         livesNotFound: ({ config }) => [
           { id: "5af4b834-7168-4ce3-8538-8fdb21300141" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("AssessmentFrameworkShare", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "AuditManager::AssessmentFrameworkShare",
         livesNotFound: ({ config }) => [
           { requestId: "5af4b834-7168-4ce3-8538-8fdb21300141" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("AssessmentReport", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "AuditManager::AssessmentReport",
         livesNotFound: ({ config }) => [
@@ -68,20 +67,20 @@ describe("AuditManager", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Control", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "AuditManager::Control",
         livesNotFound: ({ config }) => [
           { id: "5af4b834-7168-4ce3-8538-8fdb21300141" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Settings", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "AuditManager::Settings",
         livesNotFound: ({ config }) => [{}],
@@ -89,14 +88,14 @@ describe("AuditManager", async function () {
         skipGetById: true,
         skipGetByName: true,
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("OrganizationAdminAccount", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "AuditManager::OrganizationAdminAccount",
         livesNotFound: ({ config }) => [{ adminAccountId: "123456789012" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

@@ -1,8 +1,15 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, eq, map, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when, identity } = rubicoX;
+import {
+  defaultsDeep,
+  eq,
+  get,
+  identity,
+  map,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
@@ -11,22 +18,22 @@ import { getByNameCore } from "@grucloud/core/Common.js";
 import { Tagger } from "./EMRServerlessCommon.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   pick(["applicationId"]),
   tap(({ applicationId }) => {
     assert(applicationId);
-  }),
-]);
+  })
+);
 
-const buildArn = () => pipe([get("arn")]);
+const buildArn = () => pipe(get("arn"));
 
 export const EMRServerlessApplication = ({}) => ({
   type: "Application",
   package: "emr-serverless",
   client: "EMRServerless",
   inferName: () => get("name"),
-  findName: () => pipe([get("name")]),
-  findId: () => pipe([get("applicationId")]),
+  findName: () => pipe(get("name")),
+  findId: () => pipe(get("applicationId")),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   omitProperties: [
     "arn",
@@ -95,28 +102,28 @@ export const EMRServerlessApplication = ({}) => ({
     method: "listApplications",
     getParam: "applications",
     decorate: ({ getById }) =>
-      pipe([({ id }) => ({ applicationId: id }), getById]),
+      pipe(({ id }) => ({ applicationId: id }), getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMRServerless.html#createApplication-property
   create: {
     method: "createApplication",
-    pickCreated: ({ payload }) => pipe([identity]),
-    isInstanceUp: pipe([eq(get("state"), "CREATED")]),
+    pickCreated: ({ payload }) => pipe(identity),
+    isInstanceUp: pipe(eq(get("state"), "CREATED")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMRServerless.html#updateApplication-property
   update: {
     method: "updateApplication",
     filterParams: ({ payload, live }) =>
-      pipe([
+      pipe(
         () => payload,
-        defaultsDeep({ applicationId: live.applicationId }),
-      ])(),
+        defaultsDeep({ applicationId: live.applicationId })
+      )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMRServerless.html#deleteApplication-property
   destroy: {
     method: "deleteApplication",
     pickId,
-    isInstanceDown: pipe([eq(get("state"), "TERMINATED")]),
+    isInstanceDown: pipe(eq(get("state"), "TERMINATED")),
   },
   getByName: getByNameCore,
   tagger: ({ config }) =>
@@ -130,7 +137,7 @@ export const EMRServerlessApplication = ({}) => ({
     dependencies: { subnets, securityGroups },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTagsObject({
@@ -144,10 +151,10 @@ export const EMRServerlessApplication = ({}) => ({
         () => subnets,
         defaultsDeep({
           networkConfiguration: {
-            subnetIds: pipe([
+            subnetIds: pipe(
               () => subnets,
-              map((subnet) => getField(subnet, "SubnetId")),
-            ])(),
+              map((subnet) => getField(subnet, "SubnetId"))
+            )(),
           },
         })
       ),
@@ -155,12 +162,12 @@ export const EMRServerlessApplication = ({}) => ({
         () => securityGroups,
         defaultsDeep({
           networkConfiguration: {
-            securityGroupIds: pipe([
+            securityGroupIds: pipe(
               () => securityGroups,
-              map((sg) => getField(sg, "GroupId")),
-            ])(),
+              map((sg) => getField(sg, "GroupId"))
+            )(),
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

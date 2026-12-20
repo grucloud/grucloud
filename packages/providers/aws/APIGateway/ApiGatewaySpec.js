@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, map, pipe } from "riocuru";
 
 import { compareAws } from "../AwsCommon.js";
 
@@ -24,7 +21,7 @@ const GROUP = "APIGateway";
 const tagsKey = "tags";
 const compare = compareAws({ tagsKey });
 
-export default pipe([
+export default pipe(
   () => [
     Account({}),
     ApiKey({}),
@@ -38,13 +35,13 @@ export default pipe([
     UsagePlanKey({ compare }),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         tagsKey,
         compare: compare({}),
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, append, identity } = rubicoX;
+import { append, defaultsDeep, get, identity, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -16,21 +13,21 @@ const toRequestValidatorId = ({ id, ...other }) => ({
 });
 
 const decorate = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(live.restApiId);
     }),
     defaultsDeep({ restApiId: live.restApiId }),
-    toRequestValidatorId,
-  ]);
+    toRequestValidatorId
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   pick(["restApiId", "requestValidatorId"]),
   tap(({ restApiId, requestValidatorId }) => {
     assert(restApiId);
     assert(requestValidatorId);
-  }),
-]);
+  })
+);
 
 export const APIGatewayRequestValidator = ({ compare }) => ({
   type: "RequestValidator",
@@ -39,17 +36,17 @@ export const APIGatewayRequestValidator = ({ compare }) => ({
   inferName:
     ({ dependenciesSpec: { restApi } }) =>
     ({ name }) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(name);
           assert(restApi);
         }),
-        () => `${restApi}::${name}`,
-      ])(),
+        () => `${restApi}::${name}`
+      )(),
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(live.restApiId);
           assert(live.name);
@@ -65,9 +62,9 @@ export const APIGatewayRequestValidator = ({ compare }) => ({
         tap((name) => {
           assert(name);
         }),
-        append(`::${live.name}`),
-      ])(),
-  findId: ({ config }) => pipe([get("requestValidatorId")]),
+        append(`::${live.name}`)
+      )(),
+  findId: ({ config }) => pipe(get("requestValidatorId")),
   omitProperties: ["restApiId", "requestValidatorId"],
   propertiesDefault: {},
   dependencies: {
@@ -80,18 +77,17 @@ export const APIGatewayRequestValidator = ({ compare }) => ({
   },
   getByName: getByNameCore,
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "RestApi", group: "APIGateway" },
-          pickKey: pipe([({ id }) => ({ restApiId: id })]),
-          method: "getRequestValidators",
-          getParam: "items",
-          config,
-          decorate: ({ parent }) =>
-            decorate({ endpoint, live: { restApiId: parent.id } }),
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "RestApi", group: "APIGateway" },
+        pickKey: pipe(({ id }) => ({ restApiId: id })),
+        method: "getRequestValidators",
+        getParam: "items",
+        config,
+        decorate: ({ parent }) =>
+          decorate({ endpoint, live: { restApiId: parent.id } }),
+      })
+    )(),
   ignoreErrorCodes,
   getById: {
     method: "getRequestValidator",
@@ -101,7 +97,7 @@ export const APIGatewayRequestValidator = ({ compare }) => ({
   create: {
     method: "createRequestValidator",
     pickCreated: ({ payload }) =>
-      pipe([toRequestValidatorId, defaultsDeep(payload)]),
+      pipe(toRequestValidatorId, defaultsDeep(payload)),
   },
   destroy: {
     pickId,
@@ -115,13 +111,13 @@ export const APIGatewayRequestValidator = ({ compare }) => ({
     dependencies: { restApi },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(restApi, "missing 'restApi' dependency");
       }),
       () => otherProps,
       defaultsDeep({
         restApiId: getField(restApi, "id"),
-      }),
-    ])(),
+      })
+    )(),
 });

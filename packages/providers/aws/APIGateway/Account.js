@@ -1,8 +1,14 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, not, omit } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, isEmpty, when } = rubicoX;
+import {
+  defaultsDeep,
+  get,
+  isEmpty,
+  not,
+  omit,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
@@ -14,10 +20,10 @@ const findId = findName;
 
 const pickId = () => ({});
 
-const isDefault = () => pipe([not(get("cloudwatchRoleArn"))]);
+const isDefault = () => pipe(not(get("cloudwatchRoleArn")));
 
 const cannotBeDeleted = () =>
-  pipe([
+  pipe(
     differenceObject({
       apiKeyVersion: "4",
       cloudwatchRoleArn: undefined,
@@ -27,8 +33,8 @@ const cannotBeDeleted = () =>
         rateLimit: 10000,
       },
     }),
-    isEmpty,
-  ]);
+    isEmpty
+  );
 
 export const Account = ({}) => ({
   type: "Account",
@@ -44,7 +50,7 @@ export const Account = ({}) => ({
   propertiesDefault: {
     features: ["UsagePlans"],
   },
-  filterLive: () => pipe([omit(["features", "cloudwatchRoleArn"])]),
+  filterLive: () => pipe(omit(["features", "cloudwatchRoleArn"])),
   dependencies: {
     cloudwatchRole: {
       type: "Role",
@@ -63,13 +69,13 @@ export const Account = ({}) => ({
   update: {
     pickId: () => ({}),
     filterParams: ({ payload, live, diff }) =>
-      pipe([
+      pipe(
         () => ({ diff }),
         diffToPatch,
         (patchOperations) => ({
           patchOperations,
-        }),
-      ])(),
+        })
+      )(),
     method: "updateAccount",
     shouldRetryOnExceptionMessages: [
       "The role ARN does not have required permissions configured. Please grant trust permission for API Gateway and add the required role policy.",
@@ -85,7 +91,7 @@ export const Account = ({}) => ({
     isInstanceDown: () => true,
   },
   getByName: ({ getById }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(getById);
       }),
@@ -93,21 +99,21 @@ export const Account = ({}) => ({
       getById({}),
       tap((params) => {
         assert(true);
-      }),
-    ]),
+      })
+    ),
   configDefault: ({
     name,
     namespace,
     properties,
     dependencies: { cloudwatchRole },
   }) =>
-    pipe([
+    pipe(
       () => properties,
       when(
         () => cloudwatchRole,
         defaultsDeep({
           cloudwatchRoleArn: getField(cloudwatchRole, "Arn"),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

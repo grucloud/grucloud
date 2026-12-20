@@ -1,6 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, assign, get } = rubico;
+import { assign, get, pipe, tap } from "riocuru";
 
 import { createTagger } from "../AwsTagger.js";
 
@@ -14,12 +13,12 @@ export const Tagger = createTagger({
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMRServerless.html#listTagsForResource-property
 export const assignTags = ({ endpoint }) =>
-  pipe([
+  pipe(
     assign({
-      Tags: pipe([
+      Tags: pipe(
         ({ ARN }) => ({ resourceArn: ARN }),
         endpoint().listTagsForResource,
-        get("tags"),
-      ]),
-    }),
-  ]);
+        get("tags")
+      ),
+    })
+  );

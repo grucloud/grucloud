@@ -1,8 +1,14 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, assign, map, flatMap } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when } = rubicoX;
+import {
+  assign,
+  defaultsDeep,
+  flatMap,
+  get,
+  map,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
@@ -12,26 +18,26 @@ import { Tagger } from "./ImagebuilderCommon.js";
 import { replaceAccountAndRegion } from "../AwsCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ arn }) => {
     assert(arn);
   }),
-  ({ arn }) => ({ distributionConfigurationArn: arn }),
-]);
+  ({ arn }) => ({ distributionConfigurationArn: arn })
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Imagebuilder.html
 export const ImagebuilderDistributionConfiguration = () => ({
@@ -40,26 +46,26 @@ export const ImagebuilderDistributionConfiguration = () => ({
   client: "Imagebuilder",
   propertiesDefault: {},
   inferName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   omitProperties: [
     "owner",
     "arn",
@@ -74,10 +80,7 @@ export const ImagebuilderDistributionConfiguration = () => ({
       group: "IAM",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
-          get("distributions"),
-          map(get("s3ExportConfiguration.roleName")),
-        ]),
+        pipe(get("distributions"), map(get("s3ExportConfiguration.roleName"))),
     },
     kmsKeys: {
       type: "Key",
@@ -85,10 +88,10 @@ export const ImagebuilderDistributionConfiguration = () => ({
       list: true,
       excludeDefaultDependencies: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("distributions"),
-          map(get("amiDistributionConfiguration.kmsKeyId")),
-        ]),
+          map(get("amiDistributionConfiguration.kmsKeyId"))
+        ),
     },
     // TODO licenseConfigurationArns
     targetAccounts: {
@@ -96,63 +99,60 @@ export const ImagebuilderDistributionConfiguration = () => ({
       group: "Organisations",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("distributions"),
-          flatMap(get("amiDistributionConfiguration.targetAccountIds")),
-        ]),
+          flatMap(get("amiDistributionConfiguration.targetAccountIds"))
+        ),
     },
     s3Buckets: {
       type: "Bucket",
       group: "S3",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
-          get("distributions"),
-          map(get("s3ExportConfiguration.s3Bucket")),
-        ]),
+        pipe(get("distributions"), map(get("s3ExportConfiguration.s3Bucket"))),
     },
   },
   ignoreErrorCodes: ["ResourceNotFoundException"],
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        distributions: pipe([
+        distributions: pipe(
           get("distributions"),
           map(
-            pipe([
+            pipe(
               assign({
-                region: pipe([
+                region: pipe(
                   get("region"),
-                  replaceAccountAndRegion({ lives, providerConfig }),
-                ]),
+                  replaceAccountAndRegion({ lives, providerConfig })
+                ),
               }),
               when(
                 get("licenseConfigurationArns"),
                 assign({
-                  licenseConfigurationArns: pipe([
+                  licenseConfigurationArns: pipe(
                     get("licenseConfigurationArns"),
                     map(
-                      pipe([
+                      pipe(
                         replaceWithName({
                           groupType: "licenseManager::licenseConfiguration",
                           path: "id",
                           pathLive: "live.id",
                           providerConfig,
                           lives,
-                        }),
-                      ])
-                    ),
-                  ]),
+                        })
+                      )
+                    )
+                  ),
                 })
               ),
               when(
                 get("launchTemplateConfigurations"),
                 assign({
-                  launchTemplateConfigurations: pipe([
+                  launchTemplateConfigurations: pipe(
                     get("launchTemplateConfigurations"),
                     map(
                       assign({
-                        launchTemplateId: pipe([
+                        launchTemplateId: pipe(
                           get("launchTemplateId"),
                           replaceWithName({
                             groupType: "EC2::LaunchTemplate",
@@ -160,23 +160,23 @@ export const ImagebuilderDistributionConfiguration = () => ({
                             pathLive: "live.id",
                             providerConfig,
                             lives,
-                          }),
-                        ]),
+                          })
+                        ),
                       })
-                    ),
-                  ]),
+                    )
+                  ),
                 })
               ),
 
               when(
                 get("amiDistributionConfiguration"),
                 assign({
-                  amiDistributionConfiguration: pipe([
+                  amiDistributionConfiguration: pipe(
                     get("amiDistributionConfiguration"),
                     when(
                       get("targetAccountIds"),
                       assign({
-                        targetAccountIds: pipe([
+                        targetAccountIds: pipe(
                           get("targetAccountIds"),
                           map(
                             replaceWithName({
@@ -186,14 +186,14 @@ export const ImagebuilderDistributionConfiguration = () => ({
                               providerConfig,
                               lives,
                             })
-                          ),
-                        ]),
+                          )
+                        ),
                       })
                     ),
                     when(
                       get("kmsKeyId"),
                       assign({
-                        kmsKeyId: pipe([
+                        kmsKeyId: pipe(
                           get("kmsKeyId"),
                           replaceWithName({
                             groupType: "KMS::Key",
@@ -201,18 +201,18 @@ export const ImagebuilderDistributionConfiguration = () => ({
                             pathLive: "live.id",
                             providerConfig,
                             lives,
-                          }),
-                        ]),
+                          })
+                        ),
                       })
-                    ),
-                  ]),
+                    )
+                  ),
                 })
-              ),
-            ])
-          ),
-        ]),
-      }),
-    ]),
+              )
+            )
+          )
+        ),
+      })
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Imagebuilder.html#getDistributionConfiguration-property
   getById: {
     method: "getDistributionConfiguration",
@@ -224,23 +224,21 @@ export const ImagebuilderDistributionConfiguration = () => ({
   getList: {
     method: "listDistributionConfigurations",
     getParam: "distributionConfigurationSummaryList",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Imagebuilder.html#createDistributionConfiguration-property
   create: {
     method: "createDistributionConfiguration",
     pickCreated: ({ payload }) =>
-      pipe([
-        ({ distributionConfigurationArn }) => ({
-          arn: distributionConfigurationArn,
-        }),
-      ]),
+      pipe(({ distributionConfigurationArn }) => ({
+        arn: distributionConfigurationArn,
+      })),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Imagebuilder.html#updateDistributionConfiguration-property
   update: {
     method: "updateDistributionConfiguration",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Imagebuilder.html#deleteDistributionConfiguration-property
   destroy: {
@@ -259,10 +257,10 @@ export const ImagebuilderDistributionConfiguration = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTagsObject({ name, config, namespace, userTags: tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

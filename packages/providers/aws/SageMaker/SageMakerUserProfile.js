@@ -1,8 +1,6 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, append } = rubicoX;
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { append, defaultsDeep, get, pick, pipe, tap, when } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
@@ -10,28 +8,28 @@ import { buildTags } from "../AwsCommon.js";
 import { Tagger, assignTags, ignoreErrorCodes } from "./SageMakerCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("UserProfileArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ UserProfileName, DomainId }) => {
     assert(UserProfileName);
     assert(DomainId);
   }),
-  pick(["DomainId", "UserProfileName"]),
-]);
+  pick(["DomainId", "UserProfileName"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html
 export const SageMakerUserProfile = () => ({
@@ -51,17 +49,17 @@ export const SageMakerUserProfile = () => ({
   inferName:
     ({ dependenciesSpec: { domain } }) =>
     ({ UserProfileName }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(domain);
           assert(UserProfileName);
         }),
-        () => `${domain}::${UserProfileName}`,
-      ])(),
+        () => `${domain}::${UserProfileName}`
+      )(),
   findName:
     ({ lives, config }) =>
     ({ UserProfileName, DomainId }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(DomainId);
           assert(UserProfileName);
@@ -76,15 +74,15 @@ export const SageMakerUserProfile = () => ({
         tap((name) => {
           assert(name);
         }),
-        append(`::${UserProfileName}`),
-      ])(),
+        append(`::${UserProfileName}`)
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       get("UserProfileName"),
       tap((UserProfileName) => {
         assert(UserProfileName);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes,
   dependencies: {
     domain: {
@@ -92,12 +90,12 @@ export const SageMakerUserProfile = () => ({
       group: "SageMaker",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("DomainId"),
           tap((DomainId) => {
             assert(DomainId);
-          }),
-        ]),
+          })
+        ),
     },
     executionRoleUser: {
       type: "Role",
@@ -113,31 +111,30 @@ export const SageMakerUserProfile = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#listUserProfiles-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Domain", group: "SageMaker" },
-          pickKey: pipe([
-            pick(["DomainId"]),
-            tap(({ DomainId }) => {
-              assert(DomainId);
-            }),
-          ]),
-          method: "listUserProfiles",
-          getParam: "UserProfiles",
-          config,
-          decorate: () => pipe([getById({})]),
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "Domain", group: "SageMaker" },
+        pickKey: pipe(
+          pick(["DomainId"]),
+          tap(({ DomainId }) => {
+            assert(DomainId);
+          })
+        ),
+        method: "listUserProfiles",
+        getParam: "UserProfiles",
+        config,
+        decorate: () => pipe(getById({})),
+      })
+    )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#createUserProfile-property
   create: {
     method: "createUserProfile",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#updateUserProfile-property
   update: {
     method: "updateUserProfile",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#deleteUserProfile-property
   destroy: {
@@ -156,7 +153,7 @@ export const SageMakerUserProfile = () => ({
     dependencies: { domain, executionRoleUser },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(domain);
       }),
@@ -166,12 +163,12 @@ export const SageMakerUserProfile = () => ({
         DomainId: getField(domain, "DomainId"),
       }),
       when(
-        () => executionRoleSpace,
+        () => executionRoleUser,
         defaultsDeep({
           UserSettings: {
             ExecutionRole: getField(executionRoleUser, "Arn"),
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

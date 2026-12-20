@@ -1,20 +1,17 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, first } = rubicoX;
+import { defaultsDeep, first, get, pipe, tap } from "riocuru";
 
 import { buildTagsObject } from "@grucloud/core/Common.js";
 import { ignoreErrorCodes, Tagger } from "./APIGatewayCommon.js";
 
 const findName = () => get("name");
 const findId = () => get("id");
-const pickId = pipe([
+const pickId = pipe(
   tap(({ id }) => {
     assert(id);
   }),
-  ({ id }) => ({ apiKey: id }),
-]);
+  ({ id }) => ({ apiKey: id })
+);
 
 const buildArn =
   ({ config }) =>
@@ -54,14 +51,14 @@ export const ApiKey = ({}) => ({
     method: "deleteApiKey",
   },
   getByName: ({ getList }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(true);
       }),
       ({ name }) => ({ params: { nameQuery: name } }),
       getList,
-      first,
-    ]),
+      first
+    ),
   tagger: ({ config }) =>
     Tagger({
       buildArn: buildArn({ config }),
@@ -73,12 +70,12 @@ export const ApiKey = ({}) => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         name: name,
         enabled: true,
         tags: buildTagsObject({ name, config, namespace, userTags: tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

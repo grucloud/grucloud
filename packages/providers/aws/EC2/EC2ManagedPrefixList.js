@@ -1,8 +1,17 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, assign, fork, switchCase } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, first, values } = rubicoX;
+import {
+  all,
+  assign,
+  defaultsDeep,
+  eq,
+  first,
+  get,
+  pick,
+  pipe,
+  switchCase,
+  tap,
+  values,
+} from "riocuru";
 
 import { buildTags, replaceRegion } from "../AwsCommon.js";
 import { tagResource, untagResource } from "./EC2Common.js";
@@ -17,16 +26,16 @@ const cannotBeDeleted = () => eq(get("OwnerId"), "AWS");
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#getManagedPrefixListEntries-property
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     assign({
-      Entries: pipe([
+      Entries: pipe(
         pickId,
         pick(["PrefixListId"]),
         endpoint().getManagedPrefixListEntries,
-        get("Entries"),
-      ]),
-    }),
-  ]);
+        get("Entries")
+      ),
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
 export const EC2ManagedPrefixList = ({ compare }) => ({
@@ -39,7 +48,7 @@ export const EC2ManagedPrefixList = ({ compare }) => ({
   findName,
   findId,
   compare: compare({
-    filterAll: () => pipe([pick(["Entries", "MaxEntries"])]),
+    filterAll: () => pipe(pick(["Entries", "MaxEntries"])),
   }),
   omitProperties: [
     "PrefixListId",
@@ -49,19 +58,19 @@ export const EC2ManagedPrefixList = ({ compare }) => ({
     "OwnerId",
   ],
   filterLive: ({ providerConfig, lives }) =>
-    pipe([
+    pipe(
       pick(["PrefixListName", "AddressFamily", "MaxEntries", "Entries"]),
       assign({
-        PrefixListName: pipe([
+        PrefixListName: pipe(
           get("PrefixListName"),
-          replaceRegion({ providerConfig }),
-        ]),
-      }),
-    ]),
+          replaceRegion({ providerConfig })
+        ),
+      })
+    ),
   ignoreErrorCodes,
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeManagedPrefixLists-property
   getById: {
-    pickId: pipe([({ PrefixListId }) => ({ PrefixListIds: [PrefixListId] })]),
+    pickId: pipe(({ PrefixListId }) => ({ PrefixListIds: [PrefixListId] })),
     method: "describeManagedPrefixLists",
     getField: "PrefixLists",
     ignoreErrorCodes,
@@ -76,7 +85,7 @@ export const EC2ManagedPrefixList = ({ compare }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#createManagedPrefixList-property
   create: {
     method: "createManagedPrefixList",
-    pickCreated: () => pipe([get("PrefixList")]),
+    pickCreated: () => pipe(get("PrefixList")),
     isInstanceUp: eq(get("State"), "create-complete"),
     isInstanceError: eq(get("State"), "create-failed"),
     getErrorMessage: get("StateMessage", "create-failed"),
@@ -85,22 +94,19 @@ export const EC2ManagedPrefixList = ({ compare }) => ({
   update: {
     method: "modifyManagedPrefixList",
     filterParams: ({ payload, live, diff }) =>
-      pipe([
+      pipe(
         () => diff,
-        switchCase([
+        switchCase(
           get("liveDiff.updated.MaxEntries"),
-          fork({ MaxEntries: () => payload.MaxEntries }),
-          fork({
+          all({ MaxEntries: () => payload.MaxEntries }),
+          all({
             CurrentVersion: () => live.Version,
-            AddEntries: pipe([get("liveDiff.updated.Entries", {}), values]),
-            RemoveEntries: pipe([
-              get("targetDiff.updated.Entries", {}),
-              values,
-            ]),
-          }),
-        ]),
-        assign({ PrefixListId: () => live.PrefixListId }),
-      ])(),
+            AddEntries: pipe(get("liveDiff.updated.Entries", {}), values),
+            RemoveEntries: pipe(get("targetDiff.updated.Entries", {}), values),
+          })
+        ),
+        assign({ PrefixListId: () => live.PrefixListId })
+      )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#deleteManagedPrefixList-property
   destroy: {
@@ -114,7 +120,7 @@ export const EC2ManagedPrefixList = ({ compare }) => ({
     ],
   },
   getByName: ({ endpoint }) =>
-    pipe([
+    pipe(
       ({ name }) => ({
         Filters: [
           {
@@ -125,8 +131,8 @@ export const EC2ManagedPrefixList = ({ compare }) => ({
       }),
       endpoint().describeManagedPrefixLists,
       get("PrefixLists"),
-      first,
-    ]),
+      first
+    ),
   tagger: () => ({ tagResource: tagResource, untagResource: untagResource }),
   configDefault: ({
     name,
@@ -135,7 +141,7 @@ export const EC2ManagedPrefixList = ({ compare }) => ({
     dependencies,
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         TagSpecifications: [
@@ -144,6 +150,6 @@ export const EC2ManagedPrefixList = ({ compare }) => ({
             Tags: buildTags({ config, namespace, name, UserTags: Tags }),
           },
         ],
-      }),
-    ])(),
+      })
+    )(),
 });

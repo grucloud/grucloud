@@ -1,8 +1,15 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, set, pick, flatMap, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when } = rubicoX;
+import {
+  defaultsDeep,
+  flatMap,
+  get,
+  map,
+  pick,
+  pipe,
+  set,
+  tap,
+  when,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -12,27 +19,27 @@ import { replaceAccountAndRegion } from "../AwsCommon.js";
 import { Tagger, assignTags } from "./ConfigServiceCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("ConfigurationAggregatorArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ConfigurationAggregatorName }) => {
     assert(ConfigurationAggregatorName);
   }),
-  pick(["ConfigurationAggregatorName"]),
-]);
+  pick(["ConfigurationAggregatorName"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignTags({ buildArn: buildArn({ config }), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn({ config }), endpoint })
+  );
 
 //TODO
 //   const managedByOther = () =>
@@ -57,26 +64,26 @@ export const ConfigConfigurationAggregator = () => ({
     "AccountAggregationSources.AccountIds",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("ConfigurationAggregatorName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("ConfigurationAggregatorName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("ConfigurationAggregatorArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["NoSuchConfigurationAggregatorException"],
   dependencies: {
     accounts: {
@@ -84,36 +91,36 @@ export const ConfigConfigurationAggregator = () => ({
       group: "Organisations",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("AccountAggregationSources"), flatMap(get("AccountIds"))]),
+        pipe(get("AccountAggregationSources"), flatMap(get("AccountIds"))),
     },
     iamRole: {
       type: "Role",
       group: "IAM",
-      dependencyId: () => pipe([get("OrganizationAggregationSource.RoleArn")]),
+      dependencyId: () => pipe(get("OrganizationAggregationSource.RoleArn")),
     },
   },
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       set(
         "OrganizationAggregationSource.RoleArn",
-        pipe([
+        pipe(
           get("OrganizationAggregationSource.RoleArn"),
-          replaceAccountAndRegion({ lives, providerConfig }),
-        ])
-      ),
-    ]),
+          replaceAccountAndRegion({ lives, providerConfig })
+        )
+      )
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ConfigService.html#describeConfigurationAggregators-property
   getById: {
     method: "describeConfigurationAggregators",
     getField: "ConfigurationAggregators",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ ConfigurationAggregatorName }) => {
         assert(ConfigurationAggregatorName);
       }),
       ({ ConfigurationAggregatorName }) => ({
         ConfigurationAggregatorNames: [ConfigurationAggregatorName],
-      }),
-    ]),
+      })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ConfigService.html#describeConfigurationAggregators-property
@@ -125,12 +132,12 @@ export const ConfigConfigurationAggregator = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ConfigService.html#putConfigurationAggregator-property
   create: {
     method: "putConfigurationAggregator",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ConfigService.html#putConfigurationAggregator-property
   update: {
     method: "putConfigurationAggregator",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ConfigService.html#deleteConfigurationAggregator-property
   destroy: {
@@ -149,7 +156,7 @@ export const ConfigConfigurationAggregator = () => ({
     dependencies: { accounts, iamRole },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
@@ -158,10 +165,10 @@ export const ConfigConfigurationAggregator = () => ({
         () => accounts,
         defaultsDeep({
           AccountAggregationSources: {
-            AccountIds: pipe([
+            AccountIds: pipe(
               () => accounts,
-              map((account) => getField(account, "Id")),
-            ])(),
+              map((account) => getField(account, "Id"))
+            )(),
           },
         })
       ),
@@ -172,6 +179,6 @@ export const ConfigConfigurationAggregator = () => ({
             RoleArn: getField(iamRole, "Arn"),
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

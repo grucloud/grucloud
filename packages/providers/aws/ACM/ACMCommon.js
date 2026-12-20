@@ -1,6 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { map, pipe, tap, get } = rubico;
+import { get, map, pipe, tap } from "riocuru";
 
 import { createTagger } from "../AwsTagger.js";
 
@@ -16,20 +15,20 @@ export const Tagger = createTagger({
 export const tagResource =
   ({ endpoint }) =>
   ({ id }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(true);
       }),
       (Tags) => ({ CertificateArn: id, Tags }),
-      endpoint().addTagsToCertificate,
-    ]);
+      endpoint().addTagsToCertificate
+    );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ACM.html#removeTagsFromCertificate-property
 export const untagResource =
   ({ endpoint }) =>
   ({ id }) =>
-    pipe([
+    pipe(
       map((Key) => ({ Key })),
       (Tags) => ({ CertificateArn: id, Tags }),
-      endpoint().removeTagsFromCertificate,
-    ]);
+      endpoint().removeTagsFromCertificate
+    );

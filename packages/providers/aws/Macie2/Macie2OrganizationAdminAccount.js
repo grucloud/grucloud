@@ -1,28 +1,35 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, isEmpty, unless, find } = rubicoX;
+import {
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  isEmpty,
+  pick,
+  pipe,
+  tap,
+  unless,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { ignoreErrorCodes } from "./Macie2Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ adminAccountId }) => {
     assert(adminAccountId);
   }),
-  pick(["adminAccountId"]),
-]);
+  pick(["adminAccountId"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap(({ accountId }) => {
       assert(endpoint);
       assert(accountId);
     }),
-    ({ accountId, ...other }) => ({ adminAccountId: accountId, ...other }),
-  ]);
+    ({ accountId, ...other }) => ({ adminAccountId: accountId, ...other })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Macie2.html
 export const Macie2OrganizationAdminAccount = () => ({
@@ -34,14 +41,14 @@ export const Macie2OrganizationAdminAccount = () => ({
   inferName:
     ({ dependenciesSpec: { accountDelegated } }) =>
     () =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(accountDelegated);
         }),
-        () => accountDelegated,
-      ])(),
+        () => accountDelegated
+      )(),
   findName: ({ lives, config }) =>
-    pipe([
+    pipe(
       get("adminAccountId"),
       tap((id) => {
         assert(id);
@@ -53,27 +60,27 @@ export const Macie2OrganizationAdminAccount = () => ({
       get("name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("adminAccountId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     accountDelegated: {
       type: "Account",
       group: "Organisations",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("adminAccountId"),
           tap((id) => {
             assert(id);
-          }),
-        ]),
+          })
+        ),
     },
   },
   ignoreErrorCodes,
@@ -82,14 +89,14 @@ export const Macie2OrganizationAdminAccount = () => ({
     method: "listOrganizationAdminAccounts",
     pickId,
     decorate: ({ endpoint, live }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(live.adminAccountId);
         }),
         get("adminAccounts"),
         find(eq(get("accountId"), live.adminAccountId)),
-        unless(isEmpty, decorate({ endpoint, live })),
-      ]),
+        unless(isEmpty, decorate({ endpoint, live }))
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Macie2.html#listOrganizationAdminAccounts-property
   getList: {
@@ -100,13 +107,13 @@ export const Macie2OrganizationAdminAccount = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Macie2.html#enableOrganizationAdminAccount -property
   create: {
     method: "enableOrganizationAdminAccount",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // TODO
   update:
     ({ endpoint, getById }) =>
     async ({ payload, live, diff }) =>
-      pipe([() => diff])(),
+      pipe(() => diff)(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Macie2.html#disableOrganizationAdminAccount-property
   destroy: {
     method: "disableOrganizationAdminAccount",
@@ -120,13 +127,13 @@ export const Macie2OrganizationAdminAccount = () => ({
     dependencies: { accountDelegated },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(accountDelegated);
       }),
       () => otherProps,
       defaultsDeep({
         adminAccountId: getField(accountDelegated, "Id"),
-      }),
-    ])(),
+      })
+    )(),
 });

@@ -1,12 +1,11 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("CodeStarConnections", async function () {
   it("Connection", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "CodeStarConnections::Connection",
         livesNotFound: ({ config }) => [
@@ -17,10 +16,10 @@ describe("CodeStarConnections", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it.skip("Host", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "CodeStarConnections::Host",
         livesNotFound: ({ config }) => [
@@ -31,6 +30,6 @@ describe("CodeStarConnections", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

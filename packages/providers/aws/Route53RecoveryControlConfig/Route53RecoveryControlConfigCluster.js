@@ -1,34 +1,31 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, omit, pick, eq } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, eq, get, omit, pick, pipe, tap } from "riocuru";
 import { buildTagsObject, getByNameCore } from "@grucloud/core/Common.js";
 
 import { Tagger, assignTags } from "./Route53RecoveryControlConfigCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("ClusterArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const findId = () => pipe([get("ClusterArn")]);
+const findId = () => pipe(get("ClusterArn"));
 
-const pickId = pipe([
+const pickId = pipe(
   pick(["ClusterArn"]),
   tap(({ ClusterArn }) => {
     assert(ClusterArn);
-  }),
-]);
+  })
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
-    assignTags({ endpoint, findId: findId() }),
-    ({ Name, ...other }) => ({ ClusterName: Name, ...other }),
-  ]);
+  pipe(assignTags({ endpoint, findId: findId() }), ({ Name, ...other }) => ({
+    ClusterName: Name,
+    ...other,
+  }));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryControlConfig.html
 export const Route53RecoveryControlConfigCluster = ({ spec, config }) => ({
@@ -36,8 +33,8 @@ export const Route53RecoveryControlConfigCluster = ({ spec, config }) => ({
   package: "route53-recovery-control-config",
   client: "Route53RecoveryControlConfig",
   region: "us-west-2",
-  inferName: () => pipe([get("ClusterName")]),
-  findName: () => pipe([get("ClusterName")]),
+  inferName: () => pipe(get("ClusterName")),
+  findName: () => pipe(get("ClusterName")),
   findId,
   omitProperties: ["ClusterArn", "Status", "ClusterEndpoints"],
   ignoreErrorCodes: ["ResourceNotFoundException"],
@@ -57,14 +54,13 @@ export const Route53RecoveryControlConfigCluster = ({ spec, config }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryControlConfig.html#createCluster-property
   create: {
     method: "createCluster",
-    pickCreated: ({ payload }) => pipe([get("Cluster"), pickId]),
+    pickCreated: ({ payload }) => pipe(get("Cluster"), pickId),
     isInstanceUp: eq(get("Status"), "DEPLOYED"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryControlConfig.html#updateCluster-property
   update: {
     method: "updateCluster",
-    filterParams: ({ payload, live }) =>
-      pipe([() => payload, omit(["Tags"])])(),
+    filterParams: ({ payload, live }) => pipe(() => payload, omit(["Tags"]))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryControlConfig.html#deleteCluster-property
   destroy: { method: "deleteCluster", pickId },
@@ -79,10 +75,10 @@ export const Route53RecoveryControlConfigCluster = ({ spec, config }) => ({
     properties: { Tags, ...otherProps },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

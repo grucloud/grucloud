@@ -1,12 +1,11 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("CodeGuruReviewer", async function () {
   it("RepositoryAssociation", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "CodeGuruReviewer::RepositoryAssociation",
         livesNotFound: ({ config }) => [
@@ -17,6 +16,6 @@ describe("CodeGuruReviewer", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

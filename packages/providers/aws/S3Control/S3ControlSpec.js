@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { tap, pipe, map, get } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, get, map, pipe, tap } from "riocuru";
 
 import { compareAws } from "../AwsCommon.js";
 
@@ -19,7 +16,7 @@ import { S3ControlMultiRegionAccessPoint } from "./S3ControlMultiRegionAccessPoi
 import { S3ControlObjectLambdaAccessPoint } from "./S3ControlObjectLambdaAccessPoint.js";
 import { S3ControlStorageLensConfiguration } from "./S3ControlStorageLensConfiguration.js";
 
-export default pipe([
+export default pipe(
   () => [
     //
     S3ControlAccessPoint({ compare }),
@@ -28,13 +25,13 @@ export default pipe([
     S3ControlStorageLensConfiguration({ compare }),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         compare: compare({}),
         tagsKey,
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

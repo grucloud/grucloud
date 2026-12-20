@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { tap, pipe, map, get } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, get, map, pipe, tap } from "riocuru";
 
 import { createAwsService } from "../AwsService.js";
 import { compareAws } from "../AwsCommon.js";
@@ -15,7 +12,7 @@ import { AmpAlertManagerDefinition } from "./AmpAlertManagerDefinition.js";
 import { AmpRuleGroupsNamespace } from "./AmpRuleGroupsNamespace.js";
 import { AmpWorkspace } from "./AmpWorkspace.js";
 
-export default pipe([
+export default pipe(
   () => [
     //
     AmpAlertManagerDefinition({}),
@@ -23,13 +20,13 @@ export default pipe([
     AmpWorkspace({}),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         compare: compare({}),
         tagsKey,
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

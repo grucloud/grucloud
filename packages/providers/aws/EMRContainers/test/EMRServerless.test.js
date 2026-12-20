@@ -1,12 +1,11 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("EMRContainers", async function () {
   it("VirtualCluster", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "EMRContainers::VirtualCluster",
         livesNotFound: ({ config }) => [
@@ -15,6 +14,6 @@ describe("EMRContainers", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

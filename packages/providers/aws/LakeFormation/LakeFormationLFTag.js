@@ -1,26 +1,32 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, callProp, identity } = rubicoX;
+import {
+  assign,
+  callProp,
+  defaultsDeep,
+  get,
+  identity,
+  pick,
+  pipe,
+  tap,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ TagKey }) => {
     assert(TagKey);
   }),
-  pick(["TagKey"]),
-]);
+  pick(["TagKey"])
+);
 
 const decorate = ({ endpoint, live, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
       assert(live);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/LakeFormation.html
 export const LakeFormationLFTag = () => ({
@@ -29,21 +35,21 @@ export const LakeFormationLFTag = () => ({
   client: "LakeFormation",
   propertiesDefault: {},
   omitProperties: ["CatalogId"],
-  inferName: ({}) => pipe([get("TagKey")]),
+  inferName: ({}) => pipe(get("TagKey")),
   findName: ({ lives, config }) =>
-    pipe([
+    pipe(
       get("TagKey"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("TagKey"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   //   compare: compare({
   //     filterTarget: () => pipe([omit(["compare"])]),
   //   }),
@@ -68,12 +74,12 @@ export const LakeFormationLFTag = () => ({
   getList: {
     method: "listLFTags",
     getParam: "LFTags",
-    decorate: ({ getById }) => pipe([identity]),
+    decorate: ({ getById }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/LakeFormation.html#createLFTag-property
   create: {
     method: "createLFTag",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/LakeFormation.html#deleteLFTag-property
   destroy: {
@@ -89,10 +95,10 @@ export const LakeFormationLFTag = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       tap((params) => {
         assert(true);
-      }),
-    ])(),
+      })
+    )(),
 });

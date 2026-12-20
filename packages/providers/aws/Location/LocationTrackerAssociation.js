@@ -1,26 +1,34 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, find, unless, isEmpty, identity } = rubicoX;
+import {
+  append,
+  defaultsDeep,
+  find,
+  get,
+  identity,
+  isEmpty,
+  pick,
+  pipe,
+  tap,
+  unless,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ TrackerName, ConsumerArn }) => {
     assert(TrackerName);
     assert(ConsumerArn);
   }),
-  pick(["TrackerName", "ConsumerArn"]),
-]);
+  pick(["TrackerName", "ConsumerArn"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Location.html
 export const LocationTrackerAssociation = () => ({
@@ -32,17 +40,17 @@ export const LocationTrackerAssociation = () => ({
   inferName:
     ({ dependenciesSpec: { geofenceCollection } }) =>
     ({ TrackerName }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(geofenceCollection);
           assert(TrackerName);
         }),
-        () => `${geofenceCollection}::${TrackerName}`,
-      ])(),
+        () => `${geofenceCollection}::${TrackerName}`
+      )(),
   findName:
     ({ lives, config }) =>
     ({ TrackerName, CollectionArn }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(CollectionArn);
           assert(TrackerName);
@@ -57,40 +65,40 @@ export const LocationTrackerAssociation = () => ({
         tap((name) => {
           assert(name);
         }),
-        append(`::${TrackerName}`),
-      ])(),
+        append(`::${TrackerName}`)
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       tap(({ TrackerName, CollectionArn }) => {
         assert(TrackerName);
         assert(CollectionArn);
       }),
-      ({ CollectionArn, TrackerName }) => `${CollectionArn}::${TrackerName}`,
-    ]),
+      ({ CollectionArn, TrackerName }) => `${CollectionArn}::${TrackerName}`
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     geofenceCollection: {
       type: "GeofenceCollection",
       group: "Location",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("CollectionArn"),
           tap((CollectionArn) => {
             assert(CollectionArn);
-          }),
-        ]),
+          })
+        ),
     },
     tracker: {
       type: "Tracker",
       group: "Location",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("TrackerName"),
           tap((TrackerName) => {
             assert(TrackerName);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Location.html#describeTracker-property
@@ -98,41 +106,38 @@ export const LocationTrackerAssociation = () => ({
     method: "listTrackerConsumers",
     pickId,
     decorate: ({ live, endpoint, config }) =>
-      pipe([
+      pipe(
         get("ConsumerArns"),
         find(identity, live.ConsumerArn),
         unless(
           isEmpty,
-          pipe([
+          pipe(
             defaultsDeep({ TrackerName: live.TrackerName }),
-            decorate({ endpoint, config }),
-          ])
-        ),
-      ]),
+            decorate({ endpoint, config })
+          )
+        )
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Location.html#listTrackerConsumers-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Tracker", group: "Location" },
-          pickKey: pipe([pick(["TrackerName"])]),
-          method: "listTrackerConsumers",
-          getParam: "ConsumerArns",
-          config,
-          decorate: ({ parent }) =>
-            pipe([
-              (ConsumerArn) => ({
-                ConsumerArn,
-                TrackerName: parent.TrackerName,
-              }),
-            ]),
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "Tracker", group: "Location" },
+        pickKey: pipe(pick(["TrackerName"])),
+        method: "listTrackerConsumers",
+        getParam: "ConsumerArns",
+        config,
+        decorate: ({ parent }) =>
+          pipe((ConsumerArn) => ({
+            ConsumerArn,
+            TrackerName: parent.TrackerName,
+          })),
+      })
+    )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Location.html#associateTrackerConsumer-property
   create: {
     method: "associateTrackerConsumer",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Location.html#disassociateTrackerConsumer-property
   destroy: {
@@ -147,7 +152,7 @@ export const LocationTrackerAssociation = () => ({
     dependencies: { geofenceCollection, tracker },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(geofenceCollection);
         assert(tracker);
@@ -156,6 +161,6 @@ export const LocationTrackerAssociation = () => ({
       defaultsDeep({
         ConsumerArn: getField(geofenceCollection, "CollectionArn"),
         TrackerName: getField(tracker, "TrackerName"),
-      }),
-    ])(),
+      })
+    )(),
 });

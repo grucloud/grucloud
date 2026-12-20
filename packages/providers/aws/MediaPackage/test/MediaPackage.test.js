@@ -1,6 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
@@ -8,21 +7,21 @@ const config = () => ({ includeGroups: ["MediaPackage"] });
 
 describe("MediaPackage", async function () {
   it("Channel", () =>
-    pipe([
+    pipe(
       () => ({
         config,
         groupType: "MediaPackage::Channel",
         livesNotFound: ({ config }) => [{ Id: "n123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("OriginEndpoint", () =>
-    pipe([
+    pipe(
       () => ({
         config,
         groupType: "MediaPackage::OriginEndpoint",
         livesNotFound: ({ config }) => [{ Id: "n123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

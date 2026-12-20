@@ -1,20 +1,22 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const {
-  pipe,
-  tap,
-  get,
+import {
   assign,
-  tryCatch,
-  switchCase,
-  pick,
+  defaultsDeep,
+  get,
+  isObject,
   map,
+  not,
   omit,
   or,
-  not,
-} = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when, size, pluck, isObject } = rubicoX;
+  pick,
+  pipe,
+  pluck,
+  size,
+  switchCase,
+  tap,
+  tryCatch,
+  when,
+} from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { replaceWithName } from "@grucloud/core/Common.js";
 
@@ -27,19 +29,19 @@ const ignoreErrorMessages = [
 
 const buildArn = () => get("ARN");
 
-const pickId = pipe([({ Name }) => ({ SecretId: Name })]);
+const pickId = pipe(({ Name }) => ({ SecretId: Name }));
 
 const managedByOther = () =>
-  pipe([
-    or([
+  pipe(
+    or(
       // Direct Connect MacSecKey
-      get("OwningService"),
-    ]),
-  ]);
+      get("OwningService")
+    )
+  );
 
 const getSecretValue = ({ endpoint }) =>
   tryCatch(
-    pipe([
+    pipe(
       tap(({ Name }) => {
         assert(Name);
         assert(endpoint);
@@ -51,19 +53,19 @@ const getSecretValue = ({ endpoint }) =>
         get("SecretString"),
         assign({
           SecretString: tryCatch(
-            pipe([get("SecretString"), JSON.parse]),
+            pipe(get("SecretString"), JSON.parse),
             (error, input) => input
           ),
         })
-      ),
-    ]),
-    (error) => pipe([() => ({})])()
+      )
+    ),
+    (error) => pipe(() => ({}))()
   );
 
 const decorate =
   ({ endpoint }) =>
   (live) =>
-    pipe([
+    pipe(
       () => live,
       getSecretValue({ endpoint }),
       defaultsDeep(live),
@@ -71,41 +73,41 @@ const decorate =
         Name,
         AddReplicaRegions: ReplicationStatus,
         ...other,
-      }),
-    ])();
+      })
+    )();
 
 const assignGeneratePassword = (path) =>
-  pipe([
+  pipe(
     when(
       get(path),
       assign({
-        [path]: pipe([
+        [path]: pipe(
           get(path),
-          (password) => () => `generatePassword({length:${size(password)}})`,
-        ]),
+          (password) => () => `generatePassword({length:${size(password)}})`
+        ),
       })
-    ),
-  ]);
+    )
+  );
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecretsManager.html
 export const SecretsManagerSecret = ({ compare }) => ({
   type: "Secret",
   package: "secrets-manager",
   client: "SecretsManager",
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
-  findId: () => pipe([get("ARN")]),
+      })
+    ),
+  findId: () => pipe(get("ARN")),
   managedByOther,
   //cannotBeDeleted: managedByOther,
   ignoreErrorCodes: ["ResourceNotFoundException", "InvalidRequestException"],
@@ -121,7 +123,7 @@ export const SecretsManagerSecret = ({ compare }) => ({
       group: "KMS",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("AddReplicaRegions"), pluck("KmsKeyId")]),
+        pipe(get("AddReplicaRegions"), pluck("KmsKeyId")),
     },
   },
   omitProperties: [
@@ -144,53 +146,53 @@ export const SecretsManagerSecret = ({ compare }) => ({
     "CertificateDetails",
   ],
   compare: compare({
-    filterAll: () => pipe([omit(["SecretString", "SecretBinary"])]),
+    filterAll: () => pipe(omit(["SecretString", "SecretBinary"])),
   }),
   environmentVariables: [
     {
       path: "SecretString",
       suffix: "SECRET_STRING",
-      rejectEnvironmentVariable: () => pipe([get("SecretString"), isObject]),
+      rejectEnvironmentVariable: () => pipe(get("SecretString"), isObject),
     },
   ],
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       when(
-        pipe([get("SecretString"), isObject]),
+        pipe(get("SecretString"), isObject),
         omit(["SecretString.DBClusterIdentifier", "SecretString.host"])
       ),
       when(
         get("AddReplicaRegions"),
         assign({
-          AddReplicaRegions: pipe([
+          AddReplicaRegions: pipe(
             get("AddReplicaRegions"),
             map(
-              pipe([
+              pipe(
                 pick(["KmsKeyId", "Region"]),
                 assign({
-                  KmsKeyId: pipe([
+                  KmsKeyId: pipe(
                     get("KmsKeyId"),
                     replaceWithName({
                       groupType: "KMS::Key",
                       path: "id",
                       providerConfig,
                       lives,
-                    }),
-                  ]),
-                }),
-              ])
-            ),
-          ]),
+                    })
+                  ),
+                })
+              )
+            )
+          ),
         })
       ),
       assign({
-        SecretString: pipe([
+        SecretString: pipe(
           get("SecretString"),
           assignGeneratePassword("SecretString"),
-          assignGeneratePassword("password"),
-        ]),
-      }),
-    ]),
+          assignGeneratePassword("password")
+        ),
+      })
+    ),
   getById: {
     method: "describeSecret",
     pickId,
@@ -207,53 +209,53 @@ export const SecretsManagerSecret = ({ compare }) => ({
     ({ endpoint, getById }) =>
     ({ payload }) =>
       tryCatch(
-        pipe([
+        pipe(
           () => payload,
           when(
             get("SecretString"),
             assign({
-              SecretString: pipe([get("SecretString"), JSON.stringify]),
+              SecretString: pipe(get("SecretString"), JSON.stringify),
             })
           ),
-          endpoint().createSecret,
-        ]),
-        switchCase([
+          endpoint().createSecret
+        ),
+        switchCase(
           isAwsError("InvalidRequestException"),
-          pipe([
+          pipe(
             () => ({ SecretId: payload.Name }),
             endpoint().restoreSecret,
             ({ Name }) => ({
               SecretId: Name,
             }),
             defaultsDeep(
-              pipe([
+              pipe(
                 () => payload,
                 pick(["SecretString", "SecretBinary"]),
                 assign({
-                  SecretString: pipe([get("SecretString"), JSON.stringify]),
-                }),
-              ])()
+                  SecretString: pipe(get("SecretString"), JSON.stringify),
+                })
+              )()
             ),
             endpoint().putSecretValue,
             //Tag
             () => ({ SecretId: payload.Name, Tags: payload.Tags }),
-            endpoint().tagResource,
-          ]),
+            endpoint().tagResource
+          ),
           (error) => {
             throw error;
-          },
-        ])
+          }
+        )
       )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecretsManager.html#putSecretValue-property
   update: {
     method: "putSecretValue",
-    filterParams: ({ payload }) => pipe([() => payload]),
+    filterParams: ({ payload }) => pipe(() => payload),
   },
   destroy: {
     method: "deleteSecret",
     pickId,
     ignoreErrorMessages,
-    isInstanceDown: pipe([() => true]),
+    isInstanceDown: pipe(() => true),
   },
   getByName: getByNameCore,
   tagger: ({ config }) =>
@@ -267,12 +269,12 @@ export const SecretsManagerSecret = ({ compare }) => ({
     dependencies: { kmsKey },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Name: name,
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
       }),
-      when(() => kmsKey, defaultsDeep({ KmsKeyId: getField(kmsKey, "Arn") })),
-    ])(),
+      when(() => kmsKey, defaultsDeep({ KmsKeyId: getField(kmsKey, "Arn") }))
+    )(),
 });

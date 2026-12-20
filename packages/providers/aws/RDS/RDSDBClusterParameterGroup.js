@@ -1,35 +1,42 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, assign, map, not } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, callProp } = rubicoX;
+import {
+  assign,
+  callProp,
+  defaultsDeep,
+  get,
+  map,
+  not,
+  pick,
+  pipe,
+  tap,
+} from "riocuru";
 
 import { buildTags } from "../AwsCommon.js";
 
 import { Tagger } from "./RDSCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("DBClusterParameterGroupArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ DBClusterParameterGroupName }) => {
     assert(DBClusterParameterGroupName);
   }),
-  pick(["DBClusterParameterGroupName"]),
-]);
+  pick(["DBClusterParameterGroupName"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     assign({
-      Parameters: pipe([
+      Parameters: pipe(
         pickId,
         defaultsDeep({ Source: "user" }),
         endpoint().describeDBClusterParameters,
@@ -37,20 +44,20 @@ const decorate = ({ endpoint }) =>
         tap((params) => {
           assert(true);
         }),
-        map(pick(["ParameterName", "ParameterValue"])),
-      ]),
+        map(pick(["ParameterName", "ParameterValue"]))
+      ),
     }),
     tap((params) => {
       assert(true);
-    }),
-  ]);
+    })
+  );
 
-const isDefaultParameterGroup = pipe([
+const isDefaultParameterGroup = pipe(
   get("DBClusterParameterGroupName"),
-  callProp("startsWith", "default."),
-]);
+  callProp("startsWith", "default.")
+);
 
-const managedByOther = () => pipe([isDefaultParameterGroup]);
+const managedByOther = () => pipe(isDefaultParameterGroup);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html
 export const RDSDBClusterParameterGroup = ({ compare }) => ({
@@ -80,24 +87,24 @@ export const RDSDBClusterParameterGroup = ({ compare }) => ({
   getList: {
     method: "describeDBClusterParameterGroups",
     getParam: "DBClusterParameterGroups",
-    filterResource: pipe([not(isDefaultParameterGroup)]),
+    filterResource: pipe(not(isDefaultParameterGroup)),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html#createDBClusterParameterGroup-property
   create: {
     method: "createDBClusterParameterGroup",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html#modifyDBClusterParameterGroup-property
   update: {
     method: "modifyDBClusterParameterGroup",
     filterParams: ({ payload, diff, live }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(true);
         }),
-        () => payload,
-      ])(),
+        () => payload
+      )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html#deleteDBClusterParameterGroup-property
   destroy: {
@@ -107,21 +114,21 @@ export const RDSDBClusterParameterGroup = ({ compare }) => ({
   managedByOther,
   cannotBeDeleted: managedByOther,
   findName: () =>
-    pipe([
+    pipe(
       get("DBClusterParameterGroupName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("DBClusterParameterGroupName"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   getByName: ({ getById }) =>
-    pipe([({ name }) => ({ DBClusterParameterGroupName: name }), getById({})]),
+    pipe(({ name }) => ({ DBClusterParameterGroupName: name }), getById({})),
   tagger: ({ config }) =>
     Tagger({
       buildArn: buildArn({ config }),
@@ -133,10 +140,10 @@ export const RDSDBClusterParameterGroup = ({ compare }) => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

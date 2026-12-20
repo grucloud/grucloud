@@ -1,43 +1,44 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const {
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  filter,
+  find,
+  flatMap,
+  get,
+  isEmpty,
+  map,
+  not,
+  pick,
   pipe,
   tap,
-  get,
-  assign,
-  map,
-  pick,
-  flatMap,
   tryCatch,
-  filter,
-  not,
-  eq,
-} = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when, isEmpty, find } = rubicoX;
+  when,
+} from "riocuru";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ UserName }) => {
     assert(UserName);
   }),
-  pick(["UserName", "AuthenticationType"]),
-]);
+  pick(["UserName", "AuthenticationType"])
+);
 
 const decorate =
   ({ endpoint, config }) =>
   (live) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(endpoint);
       }),
       () => live,
       JSON.stringify,
-      JSON.parse,
+      JSON.parse
       //omitIfEmpty(["instanceMetadataOptions", "logging.s3Logs", "logging"]),
-    ])();
+    )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html
 export const AppStreamUser = () => ({
@@ -46,41 +47,41 @@ export const AppStreamUser = () => ({
   client: "AppStream",
   propertiesDefault: { Enabled: true, AuthenticationType: "USERPOOL" },
   inferName: () =>
-    pipe([
+    pipe(
       get("UserName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("UserName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("UserName"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   omitProperties: ["Arn", "CreatedTime", "Status"],
   dependencies: {},
   ignoreErrorCodes: ["ResourceNotFoundException"],
-  filterLive: ({ lives, providerConfig }) => pipe([assign({})]),
+  filterLive: ({ lives, providerConfig }) => pipe(assign({})),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html#describeUsers-property
   getById: {
     method: "describeUsers",
     decorate: ({ live }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(live.UserName);
         }),
         get("Users"),
-        find(eq(get("UserName"), live.UserName)),
-      ]),
+        find(eq(get("UserName"), live.UserName))
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html#describeUsers-property
   getList: {
@@ -120,13 +121,13 @@ export const AppStreamUser = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html#createUser-property
   create: {
     method: "createUser",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html#updateUser-property
   update: {
     method: "updateUser",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html#deleteUser-property
   destroy: {
@@ -142,7 +143,7 @@ export const AppStreamUser = () => ({
     dependencies: { iamRole, securityGroups, subnets },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       when(
         () => iamRole,
@@ -154,10 +155,10 @@ export const AppStreamUser = () => ({
         () => securityGroups,
         defaultsDeep({
           VpcConfig: {
-            SecurityGroupIds: pipe([
+            SecurityGroupIds: pipe(
               () => securityGroups,
-              map((sg) => getField(sg, "GroupId")),
-            ])(),
+              map((sg) => getField(sg, "GroupId"))
+            )(),
           },
         })
       ),
@@ -165,12 +166,12 @@ export const AppStreamUser = () => ({
         () => subnets,
         defaultsDeep({
           VpcConfig: {
-            SubnetIds: pipe([
+            SubnetIds: pipe(
               () => subnets,
-              map((subnet) => getField(subnet, "SubnetId")),
-            ])(),
+              map((subnet) => getField(subnet, "SubnetId"))
+            )(),
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

@@ -1,26 +1,25 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("AccessAnalyzer", async function () {
   it("Analyzer", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "AccessAnalyzer::Analyzer",
         livesNotFound: ({ config }) => [{ analyzerName: "idonotexist" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("ArchiveRule", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "AccessAnalyzer::ArchiveRule",
         livesNotFound: ({ config }) => [
           { analyzerName: "idonotexist", ruleName: "idonotexist" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

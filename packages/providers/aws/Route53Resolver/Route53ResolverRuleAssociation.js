@@ -1,34 +1,29 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, fork, or } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, find } = rubicoX;
+import { all, defaultsDeep, eq, find, get, or, pick, pipe, tap } from "riocuru";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { getByNameCore } from "@grucloud/core/Common.js";
 
 const cannotBeDeleted = ({ config, lives }) =>
-  or([
-    eq(get("Name"), "System Rule Association"),
-    (live) =>
-      pipe([
-        tap((params) => {
-          assert(live.ResolverRuleId);
-        }),
-        lives.getByType({
-          type: "Rule",
-          group: "Route53Resolver",
-          providerName: config.providerName,
-        }),
-        tap((params) => {
-          assert(live.ResolverRuleId);
-        }),
-        find(eq(get("live.Id"), live.ResolverRuleId)),
-        get("cannotBeDeleted"),
-        tap((params) => {
-          assert(live.ResolverRuleId);
-        }),
-      ])(),
-  ]);
+  or(eq(get("Name"), "System Rule Association"), (live) =>
+    pipe(
+      tap((params) => {
+        assert(live.ResolverRuleId);
+      }),
+      lives.getByType({
+        type: "Rule",
+        group: "Route53Resolver",
+        providerName: config.providerName,
+      }),
+      tap((params) => {
+        assert(live.ResolverRuleId);
+      }),
+      find(eq(get("live.Id"), live.ResolverRuleId)),
+      get("cannotBeDeleted"),
+      tap((params) => {
+        assert(live.ResolverRuleId);
+      })
+    )()
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html
 export const Route53ResolverRuleAssociation = ({}) => ({
@@ -40,44 +35,44 @@ export const Route53ResolverRuleAssociation = ({}) => ({
   inferName:
     ({ dependenciesSpec: { resolverRule, vpc } }) =>
     () =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(resolverRule);
           assert(vpc);
         }),
-        () => `rule-assoc::${resolverRule}::${vpc}`,
-      ])(),
+        () => `rule-assoc::${resolverRule}::${vpc}`
+      )(),
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
+      pipe(
         () => live,
-        fork({
-          vpcName: pipe([
+        all({
+          vpcName: pipe(
             get("VPCId"),
             lives.getById({
               type: "Vpc",
               group: "EC2",
               providerName: config.providerName,
             }),
-            get("name", live.VPCId),
-          ]),
-          ruleName: pipe([
+            get("name", live.VPCId)
+          ),
+          ruleName: pipe(
             lives.getByType({
               type: "Rule",
               group: "Route53Resolver",
               providerName: config.providerName,
             }),
             find(eq(get("live.Id"), live.ResolverRuleId)),
-            get("name", live.ResolverRuleId),
-          ]),
+            get("name", live.ResolverRuleId)
+          ),
         }),
         ({ vpcName, ruleName }) => `rule-assoc::${ruleName}::${vpcName}`,
         tap((Name) => {
           assert(Name);
-        }),
-      ])(),
-  findId: () => pipe([get("Id")]),
+        })
+      )(),
+  findId: () => pipe(get("Id")),
   dependencies: {
     resolverRule: {
       type: "Rule",
@@ -86,15 +81,15 @@ export const Route53ResolverRuleAssociation = ({}) => ({
       dependencyId:
         ({ lives, config }) =>
         (live) =>
-          pipe([
+          pipe(
             lives.getByType({
               type: "Rule",
               group: "Route53Resolver",
               providerName: config.providerName,
             }),
             find(eq(get("live.Id"), live.ResolverRuleId)),
-            get("id"),
-          ])(),
+            get("id")
+          )(),
     },
     vpc: {
       type: "Vpc",
@@ -110,12 +105,12 @@ export const Route53ResolverRuleAssociation = ({}) => ({
   getById: {
     method: "getResolverRuleAssociation",
     getField: "ResolverRuleAssociation",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ Id }) => {
         assert(Id);
       }),
-      ({ Id }) => ({ ResolverRuleAssociationId: Id }),
-    ]),
+      ({ Id }) => ({ ResolverRuleAssociationId: Id })
+    ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html#listResolverRuleAssociations-property
   getList: {
@@ -125,21 +120,21 @@ export const Route53ResolverRuleAssociation = ({}) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html#associateResolverRule-property
   create: {
     method: "associateResolverRule",
-    pickCreated: ({ payload }) => pipe([get("ResolverRuleAssociation")]),
-    isInstanceUp: pipe([eq(get("Status"), "COMPLETE")]),
-    isInstanceError: pipe([eq(get("Status"), "FAILED")]),
+    pickCreated: ({ payload }) => pipe(get("ResolverRuleAssociation")),
+    isInstanceUp: pipe(eq(get("Status"), "COMPLETE")),
+    isInstanceError: pipe(eq(get("Status"), "FAILED")),
     getErrorMessage: get("StatusMessage", "error"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html#disassociateResolverRule-property
   destroy: {
     method: "disassociateResolverRule",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ VPCId, ResolverRuleId }) => {
         assert(VPCId);
         assert(ResolverRuleId);
       }),
-      pick(["VPCId", "ResolverRuleId"]),
-    ]),
+      pick(["VPCId", "ResolverRuleId"])
+    ),
   },
   getByName: getByNameCore,
   configDefault: ({
@@ -149,7 +144,7 @@ export const Route53ResolverRuleAssociation = ({}) => ({
     dependencies: { resolverRule, vpc },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(resolverRule);
         assert(vpc);
@@ -159,6 +154,6 @@ export const Route53ResolverRuleAssociation = ({}) => ({
         //Name: name,
         ResolverRuleId: getField(resolverRule, "Id"),
         VPCId: getField(vpc, "VpcId"),
-      }),
-    ])(),
+      })
+    )(),
 });

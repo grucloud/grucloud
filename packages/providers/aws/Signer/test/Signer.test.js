@@ -1,6 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
@@ -8,7 +7,7 @@ const config = () => ({ includeGroups: ["Signer"] });
 
 describe("Signer", async function () {
   it("SigningJob", () =>
-    pipe([
+    pipe(
       () => ({
         config,
         groupType: "Signer::SigningJob",
@@ -16,10 +15,10 @@ describe("Signer", async function () {
           { jobId: "6593e837-c99d-4b4e-a743-68f45fa54e9f" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("SigningProfile", () =>
-    pipe([
+    pipe(
       () => ({
         config,
         groupType: "Signer::SigningProfile",
@@ -27,10 +26,10 @@ describe("Signer", async function () {
           { profileName: "pr123", profileVersion: "1", reason: "r" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("SigningProfilePermission", () =>
-    pipe([
+    pipe(
       () => ({
         config,
         groupType: "Signer::SigningProfilePermission",
@@ -38,6 +37,6 @@ describe("Signer", async function () {
           { profileName: "p1234", revisionId: "v1", statementId: "stmt" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

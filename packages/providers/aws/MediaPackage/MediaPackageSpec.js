@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { tap, pipe, map, get } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, get, map, pipe, tap } from "riocuru";
 
 import { compareAws } from "../AwsCommon.js";
 import { createAwsService } from "../AwsService.js";
@@ -15,20 +12,20 @@ const compare = compareAws({ tagsKey, key: "Key" });
 import { MediaPackageChannel } from "./MediaPackageChannel.js";
 import { MediaPackageOriginEndpoint } from "./MediaPackageOriginEndpoint.js";
 
-export default pipe([
+export default pipe(
   () => [
     //
     MediaPackageChannel({}),
     MediaPackageOriginEndpoint({}),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         compare: compare({}),
         tagsKey,
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { tap, pipe, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, map, pipe, tap } from "riocuru";
 
 import { createAwsService } from "../AwsService.js";
 
@@ -16,19 +13,19 @@ import { MQBroker } from "./MQBroker.js";
 import { MQConfiguration } from "./MQConfiguration.js";
 
 // TODO MQUser
-export default pipe([
+export default pipe(
   () => [
     //
     MQBroker({ compare }),
     MQConfiguration({ compare }),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         compare: compare({}),
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

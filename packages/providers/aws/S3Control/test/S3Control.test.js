@@ -1,20 +1,19 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("S3Control", async function () {
   it("AccessPoint", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "S3Control::AccessPoint",
         livesNotFound: ({ config }) => [
           { AccountId: config.accountId(), Name: "gc-n123" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   // TODO only for Outpost
   // it.skip("BucketReplication", () =>
   //   pipe([
@@ -27,43 +26,43 @@ describe("S3Control", async function () {
   //     awsResourceTest,
   //   ])());
   it("MultiRegionAccessPoint", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "S3Control::MultiRegionAccessPoint",
         livesNotFound: ({ config }) => [
           { AccountId: config.accountId(), Name: "gc-n123" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("ObjectLambdaAccessPoint", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "S3Control::ObjectLambdaAccessPoint",
         livesNotFound: ({ config }) => [
           { Name: "aaaaaaa", AccountId: config.accountId() },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it.skip("PublicAccessBlock", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "S3Control::PublicAccessBlock",
         livesNotFound: ({ config }) => [{}],
         skipGetByName: true,
         skipGetById: true,
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("StorageLensConfiguration", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "S3Control::StorageLensConfiguration",
         livesNotFound: ({ config }) => [
           { ConfigId: "c123", AccountId: config.accountId() },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

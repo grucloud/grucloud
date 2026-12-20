@@ -1,8 +1,21 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, assign, map, filter, eq } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, pluck, when, values, find, unless, isEmpty } = rubicoX;
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  filter,
+  find,
+  get,
+  isEmpty,
+  map,
+  pick,
+  pipe,
+  pluck,
+  tap,
+  unless,
+  values,
+  when,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -83,27 +96,27 @@ const targetDependencies = {
 };
 
 const assignArn = ({ config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(config);
     }),
     assign({
-      arn: pipe([
+      arn: pipe(
         tap(({ id }) => {
           assert(id);
         }),
         ({ id }) =>
           `arn:${config.partition}:fis:${
             config.region
-          }:${config.accountId()}:experiment-template/${id}`,
-      ]),
-    }),
-  ]);
+          }:${config.accountId()}:experiment-template/${id}`
+      ),
+    })
+  );
 
 const buildDependencyIds =
   ({ resourceType, arnKey, type, group }) =>
   ({ lives, config }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(arnKey);
       }),
@@ -112,10 +125,10 @@ const buildDependencyIds =
       filter(eq(get("resourceType"), resourceType)),
       pluck("resourceArns"),
       map(
-        pipe([
+        pipe(
           get("resourceArns"),
           map((resourceArn) =>
-            pipe([
+            pipe(
               //
               lives.getByType({
                 type,
@@ -123,48 +136,48 @@ const buildDependencyIds =
                 providerName: config.providerName,
               }),
               find(eq(get(`live.${arnKey}`), resourceArn)),
-              get("id"),
-            ])()
-          ),
-        ])
-      ),
-    ]);
+              get("id")
+            )()
+          )
+        )
+      )
+    );
 
-const buildargetDependencies = pipe([
+const buildargetDependencies = pipe(
   () => targetDependencies,
-  map(assign({ list: () => true, dependencyIds: buildDependencyIds })),
-]);
+  map(assign({ list: () => true, dependencyIds: buildDependencyIds }))
+);
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ id }) => {
     assert(id);
   }),
-  pick(["id"]),
-]);
+  pick(["id"])
+);
 
 const findId = () =>
-  pipe([
+  pipe(
     get("id"),
     tap((id) => {
       assert(id);
-    }),
-  ]);
+    })
+  );
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignArn({ config }),
-  ]);
+    assignArn({ config })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Fis.html
 export const FisExperimentTemplate = () => ({
@@ -181,19 +194,19 @@ export const FisExperimentTemplate = () => ({
     "roleArn",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("description"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("description"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId,
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
@@ -202,22 +215,22 @@ export const FisExperimentTemplate = () => ({
       group: "CloudWatch",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("stopConditions"),
           filter(eq(get("source"), "aws:cloudwatch:alarm")),
-          pluck("value"),
-        ]),
+          pluck("value")
+        ),
     },
     iamRole: {
       type: "Role",
       group: "IAM",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("roleArn"),
           tap((roleArn) => {
             assert(roleArn);
-          }),
-        ]),
+          })
+        ),
     },
     cloudWatchLogGroup: {
       type: "LogGroup",
@@ -229,27 +242,27 @@ export const FisExperimentTemplate = () => ({
       type: "Bucket",
       group: "S3",
       dependencyId: ({ lives, config }) =>
-        pipe([get("logConfiguration.s3Configuration.bucketName")]),
+        pipe(get("logConfiguration.s3Configuration.bucketName")),
     },
     ...buildargetDependencies(),
   },
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        targets: pipe([
+        targets: pipe(
           get("targets"),
           when(
             get("resourceArns"),
             assign({
               resourceArns: ({ resourceType, resourceArns }) =>
-                pipe([
+                pipe(
                   tap(() => {
                     assert(resourceType);
                   }),
                   () => targetDependencies,
                   find(eq(get("resourceType"), resourceType)),
                   unless(isEmpty, ({ type, group, arnKey }) =>
-                    pipe([
+                    pipe(
                       tap(() => {
                         assert(arnKey);
                         assert(type);
@@ -264,34 +277,34 @@ export const FisExperimentTemplate = () => ({
                           providerConfig,
                           lives,
                         })
-                      ),
-                    ])()
-                  ),
-                ])(),
+                      )
+                    )()
+                  )
+                )(),
             })
-          ),
-        ]),
-        stopConditions: pipe([
+          )
+        ),
+        stopConditions: pipe(
           get("stopConditions"),
           map(
             when(
               eq(get("source"), "aws:cloudwatch:alarm"),
               assign({
-                value: pipe([
+                value: pipe(
                   get("value"),
                   replaceWithName({
                     groupType: "CloudWatch::MetricAlarm",
                     path: "id",
                     providerConfig,
                     lives,
-                  }),
-                ]),
+                  })
+                ),
               })
             )
-          ),
-        ]),
-      }),
-    ]),
+          )
+        ),
+      })
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Fis.html#getExperimentTemplate-property
   getById: {
     method: "getExperimentTemplate",
@@ -303,18 +316,18 @@ export const FisExperimentTemplate = () => ({
   getList: {
     method: "listExperimentTemplates",
     getParam: "experimentTemplates",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Fis.html#createExperimentTemplate-property
   create: {
     method: "createExperimentTemplate",
-    pickCreated: ({ payload }) => pipe([get("experimentTemplate")]),
+    pickCreated: ({ payload }) => pipe(get("experimentTemplate")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Fis.html#updateExperimentTemplate-property
   update: {
     method: "updateExperimentTemplate",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Fis.html#deleteExperimentTemplate-property
   destroy: {
@@ -333,7 +346,7 @@ export const FisExperimentTemplate = () => ({
     dependencies: { iamRole, cloudWatchLogGroup },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(iamRole);
       }),
@@ -351,6 +364,6 @@ export const FisExperimentTemplate = () => ({
             },
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

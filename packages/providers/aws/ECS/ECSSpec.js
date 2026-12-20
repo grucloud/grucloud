@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { map, pipe, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, get, map, pick, pipe } from "riocuru";
 import { compareAws } from "../AwsCommon.js";
 
 import { createAwsService } from "../AwsService.js";
@@ -21,7 +18,7 @@ const tagsKey = "tags";
 
 const compare = compareAws({ tagsKey, key: "key" });
 
-export default pipe([
+export default pipe(
   () => [
     ECSCapacityProvider({ compare }),
     ECSCluster({ compare }),
@@ -43,9 +40,9 @@ export default pipe([
     // },
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
-      defaultsDeep({ group: GROUP, tagsKey, compare: compare({}) }),
-    ])
-  ),
-]);
+      defaultsDeep({ group: GROUP, tagsKey, compare: compare({}) })
+    )
+  )
+);

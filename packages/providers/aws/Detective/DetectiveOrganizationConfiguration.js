@@ -1,26 +1,23 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   pick(["GraphArn"]),
   tap(({ GraphArn }) => {
     assert(GraphArn);
-  }),
-]);
+  })
+);
 
 const decorate = ({ endpoint, config, live }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(live.GraphArn);
     }),
-    defaultsDeep({ GraphArn: live.GraphArn }),
-  ]);
+    defaultsDeep({ GraphArn: live.GraphArn })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Detective.html
 export const DetectiveOrganizationConfiguration = () => ({
@@ -29,15 +26,15 @@ export const DetectiveOrganizationConfiguration = () => ({
   client: "Detective",
   propertiesDefault: {},
   omitProperties: ["GraphArn"],
-  inferName: () => pipe([() => "default"]),
-  findName: () => pipe([() => "default"]),
+  inferName: () => pipe(() => "default"),
+  findName: () => pipe(() => "default"),
   findId: () =>
-    pipe([
+    pipe(
       get("GraphArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   cannotBeDeleted: () => () => true,
   managedByOther: () => () => true,
   ignoreErrorCodes: ["ResourceNotFoundException", "AccessDeniedException"],
@@ -47,12 +44,12 @@ export const DetectiveOrganizationConfiguration = () => ({
       group: "Detective",
       parent: true,
       dependencyId: () =>
-        pipe([
+        pipe(
           get("GraphArn"),
           tap((GraphArn) => {
             assert(GraphArn);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Detective.html#describeOrganizationConfiguration-property
@@ -63,32 +60,31 @@ export const DetectiveOrganizationConfiguration = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Detective.html#describeOrganizationConfiguration-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Graph", group: "Detective" },
-          pickKey: pipe([
-            pick(["GraphArn"]),
-            tap(({ GraphArn }) => {
-              assert(GraphArn);
-            }),
-          ]),
-          method: "describeOrganizationConfiguration",
-          config,
-          decorate: ({ live }) =>
-            pipe([decorate({ endpoint, config, live: parent })]),
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "Graph", group: "Detective" },
+        pickKey: pipe(
+          pick(["GraphArn"]),
+          tap(({ GraphArn }) => {
+            assert(GraphArn);
+          })
+        ),
+        method: "describeOrganizationConfiguration",
+        config,
+        decorate: ({ parent }) =>
+          pipe(decorate({ endpoint, config, live: parent })),
+      })
+    )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Detective.html#updateOrganizationConfiguration-property
   create: {
     method: "updateOrganizationConfiguration",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Detective.html#updateOrganizationConfiguration-property
   update: {
     method: "updateOrganizationConfiguration",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Detective.html#deleteOrganizationConfiguration-property
   getByName: getByNameCore,
@@ -99,13 +95,13 @@ export const DetectiveOrganizationConfiguration = () => ({
     dependencies: { graph },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(graph);
       }),
       () => otherProps,
       defaultsDeep({
         GraphArn: getField(graph, "GraphArn"),
-      }),
-    ])(),
+      })
+    )(),
 });

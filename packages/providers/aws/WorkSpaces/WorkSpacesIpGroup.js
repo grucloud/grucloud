@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, identity } = rubicoX;
+import { defaultsDeep, get, identity, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
@@ -10,22 +7,22 @@ import { buildTags } from "../AwsCommon.js";
 import { Tagger, assignTags } from "./WorkSpacesCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("GroupId"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ GroupId }) => {
     assert(GroupId);
   }),
-  pick(["GroupId"]),
-]);
+  pick(["GroupId"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
@@ -35,8 +32,8 @@ const decorate = ({ endpoint, config }) =>
       GroupDesc: groupDesc,
       UserRules: userRules,
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WorkSpaces.html
 export const WorkSpacesIpGroup = () => ({
@@ -46,37 +43,37 @@ export const WorkSpacesIpGroup = () => ({
   propertiesDefault: {},
   omitProperties: ["GroupId"],
   inferName: () =>
-    pipe([
+    pipe(
       get("GroupName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("GroupName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("GroupId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WorkSpaces.html#describeIpGroups-property
   getById: {
     method: "describeIpGroups",
     getField: "Result",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ GroupId }) => {
         assert(GroupId);
       }),
-      ({ GroupId }) => ({ GroupIds: [GroupId] }),
-    ]),
+      ({ GroupId }) => ({ GroupIds: [GroupId] })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WorkSpaces.html#describeIpGroups-property
@@ -88,13 +85,13 @@ export const WorkSpacesIpGroup = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WorkSpaces.html#createIpGroup-property
   create: {
     method: "createIpGroup",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WorkSpaces.html#updateRulesOfIpGroup-property
   update: {
     method: "updateRulesOfIpGroup",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WorkSpaces.html#deleteIpGroup-property
   destroy: {
@@ -113,10 +110,10 @@ export const WorkSpacesIpGroup = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

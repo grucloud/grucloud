@@ -1,27 +1,34 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, assign, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, callProp, identity } = rubicoX;
+import {
+  assign,
+  callProp,
+  defaultsDeep,
+  get,
+  identity,
+  map,
+  pick,
+  pipe,
+  tap,
+} from "riocuru";
 
 import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { replaceAccountAndRegion } from "../AwsCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap((params) => {
     assert(true);
   }),
-  () => ({}),
-]);
+  () => ({})
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    omitIfEmpty(["ExternalDataFilteringAllowList", "TrustedResourceOwners"]),
-  ]);
+    omitIfEmpty(["ExternalDataFilteringAllowList", "TrustedResourceOwners"])
+  );
 
 const cannotBeDeleted = () => () => true;
 
@@ -39,29 +46,29 @@ export const LakeFormationDataLakeSettings = () => ({
   omitProperties: [],
   cannotBeDeleted,
   managedByOther: cannotBeDeleted,
-  inferName: ({}) => pipe([() => "default"]),
-  findName: ({ lives, config }) => pipe([() => "default"]),
-  findId: () => pipe([() => "default"]),
+  inferName: ({}) => pipe(() => "default"),
+  findName: ({ lives, config }) => pipe(() => "default"),
+  findId: () => pipe(() => "default"),
   // dependencies: {
   //   accountAdmins: { type: "Account", group: "Organisations", list: true },
   // },
   ignoreErrorCodes: ["EntityNotFoundException"],
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        DataLakeAdmins: pipe([
+        DataLakeAdmins: pipe(
           get("DataLakeAdmins"),
           map(
             assign({
-              DataLakePrincipalIdentifier: pipe([
+              DataLakePrincipalIdentifier: pipe(
                 get("DataLakePrincipalIdentifier"),
-                replaceAccountAndRegion({ lives, providerConfig }),
-              ]),
+                replaceAccountAndRegion({ lives, providerConfig })
+              ),
             })
-          ),
-        ]),
-      }),
-    ]),
+          )
+        ),
+      })
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/LakeFormation.html#getDataLakeSettings-property
   getById: {
     method: "getDataLakeSettings",
@@ -79,12 +86,12 @@ export const LakeFormationDataLakeSettings = () => ({
   update: {
     method: "putDataLakeSettings",
     filterParams: ({ payload, diff, live }) =>
-      pipe([
+      pipe(
         () => ({ DataLakeSettings: payload }),
         tap((params) => {
           assert(true);
-        }),
-      ])(),
+        })
+      )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/LakeFormation.html#deleteDataLakeSettings-property
   getByName: getByNameCore,
@@ -95,10 +102,10 @@ export const LakeFormationDataLakeSettings = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       tap((params) => {
         assert(true);
-      }),
-    ])(),
+      })
+    )(),
 });

@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { tap, pipe, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, map, pipe, tap } from "riocuru";
 
 import { compareAws } from "../AwsCommon.js";
 import { createAwsService } from "../AwsService.js";
@@ -17,7 +14,7 @@ import { LexModelsV2BotAlias } from "./LexModelsV2BotAlias.js";
 import { LexModelsV2BotLocale } from "./LexModelsV2BotLocale.js";
 import { LexModelsV2Intent } from "./LexModelsV2Intent.js";
 
-export default pipe([
+export default pipe(
   () => [
     //
     LexModelsV2Bot({}),
@@ -26,13 +23,13 @@ export default pipe([
     LexModelsV2Intent({}),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         compare: compare({}),
         tagsKey,
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

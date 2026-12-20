@@ -1,34 +1,43 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, eq, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, find, unless, isEmpty } = rubicoX;
+import {
+  all,
+  assign,
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  isEmpty,
+  pipe,
+  tap,
+  unless,
+  when,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { ignoreErrorCodes } from "./AuditManagerCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ requestId }) => {
     assert(requestId);
-  }),
-]);
+  })
+);
 
-const toRequestId = pipe([
+const toRequestId = pipe(
   tap(({ id }) => {
     assert(id);
   }),
-  ({ id, ...other }) => ({ ...other, requestId: id }),
-]);
+  ({ id, ...other }) => ({ ...other, requestId: id })
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap(({ id }) => {
       assert(id);
     }),
-    toRequestId,
-  ]);
+    toRequestId
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AuditManager.html
 export const AuditManagerAssessmentFrameworkShare = () => ({
@@ -52,20 +61,20 @@ export const AuditManagerAssessmentFrameworkShare = () => ({
   inferName:
     ({ dependenciesSpec: { assesmentFramework, accountDestination } }) =>
     ({}) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(assesmentFramework);
           assert(accountDestination);
         }),
-        () => `${assesmentFramework}::${accountDestination}`,
-      ])(),
+        () => `${assesmentFramework}::${accountDestination}`
+      )(),
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
+      pipe(
         () => live,
-        fork({
-          assesmentFramework: pipe([
+        all({
+          assesmentFramework: pipe(
             get("frameworkId"),
             tap((frameworkId) => {
               assert(frameworkId);
@@ -75,11 +84,11 @@ export const AuditManagerAssessmentFrameworkShare = () => ({
               group: "AuditManager",
               providerName: config.providerName,
             }),
-            get("name"),
-          ]),
-          accountDestination: pipe([
+            get("name")
+          ),
+          accountDestination: pipe(
             get("destinationAccount"),
-            tap((params) => {
+            tap((destinationAccount) => {
               assert(destinationAccount);
             }),
             lives.getById({
@@ -87,32 +96,32 @@ export const AuditManagerAssessmentFrameworkShare = () => ({
               group: "Organisations",
               providerName: config.providerName,
             }),
-            get("name", live.destinationAccount),
-          ]),
+            get("name", live.destinationAccount)
+          ),
         }),
         ({ assesmentFramework, accountDestination }) =>
-          `${assesmentFramework}::${accountDestination}`,
-      ])(),
+          `${assesmentFramework}::${accountDestination}`
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       get("requestId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
-  filterLive: ({ lives, providerConfig }) => pipe([assign({})]),
+      })
+    ),
+  filterLive: ({ lives, providerConfig }) => pipe(assign({})),
   ignoreErrorCodes,
   dependencies: {
     assesmentFramework: {
       type: "AssesmentFramework",
       group: "AuditManager",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("frameworkId"),
           tap((id) => {
             assert(id);
-          }),
-        ]),
+          })
+        ),
     },
     accountDestination: {
       type: "Account",
@@ -126,14 +135,14 @@ export const AuditManagerAssessmentFrameworkShare = () => ({
     getField: "framework",
     pickId: () => ({ requestType: "RECEIVED" }),
     decorate: ({ endpoint, live }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(live.requestId);
         }),
         get("assessmentFrameworkShareRequests"),
         find(eq(get("id"), live.requestId)),
-        unless(isEmpty, decorate({ endpoint, live })),
-      ]),
+        unless(isEmpty, decorate({ endpoint, live }))
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AuditManager.html#listAssessmentFrameworkShares-property
   getList: {
@@ -145,12 +154,12 @@ export const AuditManagerAssessmentFrameworkShare = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AuditManager.html#startAssessmentFrameworkShare-property
   create: {
     method: "startAssessmentFrameworkShare",
-    pickCreated: ({ payload }) => pipe([get("framework"), toRequestId]),
+    pickCreated: ({ payload }) => pipe(get("framework"), toRequestId),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AuditManager.html#deleteAssessmentFrameworkShare-property
   destroy: {
     method: "deleteAssessmentFrameworkShare",
-    pickId: pipe([pickId, defaultsDeep({ requestType: "RECEIVED" })]),
+    pickId: pipe(pickId, defaultsDeep({ requestType: "RECEIVED" })),
   },
   getByName: getByNameCore,
   configDefault: ({
@@ -160,7 +169,7 @@ export const AuditManagerAssessmentFrameworkShare = () => ({
     dependencies: { accountDestination, framework },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(framework);
       }),
@@ -173,6 +182,6 @@ export const AuditManagerAssessmentFrameworkShare = () => ({
         defaultsDeep({
           destinationAccount: getField(accountDestination, "Id"),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

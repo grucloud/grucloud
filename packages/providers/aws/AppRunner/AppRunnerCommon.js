@@ -1,5 +1,4 @@
-import rubico from "rubico";
-const { pipe, get, tryCatch, assign } = rubico;
+import { assign, get, pipe, tryCatch } from "riocuru";
 
 import { createTagger } from "../AwsTagger.js";
 
@@ -18,34 +17,34 @@ export const tagResource =
   ({ buildArn }) =>
   ({ endpoint }) =>
   ({ live }) =>
-    pipe([
+    pipe(
       (Tags) => ({ ResourceArn: buildArn(live), Tags }),
-      endpoint().tagResource,
-    ]);
+      endpoint().tagResource
+    );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppRunner.html#untagResource-property
 export const untagResource =
   ({ buildArn }) =>
   ({ endpoint }) =>
   ({ live }) =>
-    pipe([
+    pipe(
       (TagKeys) => ({ ResourceArn: buildArn(live), TagKeys }),
-      endpoint().untagResource,
-    ]);
+      endpoint().untagResource
+    );
 
 export const assignTags = ({ endpoint, buildArn }) =>
-  pipe([
+  pipe(
     assign({
       Tags: tryCatch(
-        pipe([
+        pipe(
           buildArn,
           (ResourceArn) => ({
             ResourceArn,
           }),
           endpoint().listTagsForResource,
-          get("Tags"),
-        ]),
+          get("Tags")
+        ),
         (error) => undefined
       ),
-    }),
-  ]);
+    })
+  );

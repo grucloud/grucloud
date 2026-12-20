@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import { AwsProvider } from "../AwsProvider.js";
-import rubico from "rubico";
-const { get } = rubico;
+import { get } from "riocuru";
 import { loadConfig } from "@aws-sdk/node-config-provider";
 
 describe("AwsProvider Corner case", async function () {

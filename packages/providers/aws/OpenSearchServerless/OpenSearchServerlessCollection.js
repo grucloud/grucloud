@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, eq, pick, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when } = rubicoX;
+import { defaultsDeep, eq, get, map, pick, pipe, tap, when } from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -12,26 +9,26 @@ import { buildTags } from "../AwsCommon.js";
 import { Tagger } from "./OpenSearchServerlessCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ id }) => {
     assert(id);
   }),
-  pick(["id"]),
-]);
+  pick(["id"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearchServerless.html
 export const OpenSearchServerlessCollection = ({ compare }) => ({
@@ -49,15 +46,15 @@ export const OpenSearchServerlessCollection = ({ compare }) => ({
     "collectionEndpoint",
     "dashboardEndpoint",
   ],
-  inferName: () => pipe([get("name")]),
-  findName: () => pipe([get("name")]),
+  inferName: () => pipe(get("name")),
+  findName: () => pipe(get("name")),
   findId: () =>
-    pipe([
+    pipe(
       get("id"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {},
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
@@ -72,12 +69,12 @@ export const OpenSearchServerlessCollection = ({ compare }) => ({
   getById: {
     method: "batchGetCollection",
     getField: "collectionDetails",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ id }) => {
         assert(id);
       }),
-      ({ id }) => ({ ids: [id] }),
-    ]),
+      ({ id }) => ({ ids: [id] })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearchServerless.html#listCollections-property
@@ -85,21 +82,21 @@ export const OpenSearchServerlessCollection = ({ compare }) => ({
     method: "listCollections",
     getParam: "collectionSummaries",
     decorate,
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearchServerless.html#createCollection-property
   create: {
     method: "createCollection",
-    pickCreated: ({ payload }) => pipe([get("createCollectionDetail")]),
-    isInstanceUp: pipe([eq(get("status"), "ACTIVE")]),
-    isInstanceError: pipe([eq(get("status"), "FAILED")]),
+    pickCreated: ({ payload }) => pipe(get("createCollectionDetail")),
+    isInstanceUp: pipe(eq(get("status"), "ACTIVE")),
+    isInstanceError: pipe(eq(get("status"), "FAILED")),
     getErrorMessage: get("collectionErrorDetails", "errorMessage"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearchServerless.html#updateCollection-property
   update: {
     method: "updateCollection",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearchServerless.html#deleteCollection-property
   destroy: {
@@ -118,7 +115,7 @@ export const OpenSearchServerlessCollection = ({ compare }) => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTags({
@@ -129,6 +126,6 @@ export const OpenSearchServerlessCollection = ({ compare }) => ({
           key: "key",
           value: "value",
         }),
-      }),
-    ])(),
+      })
+    )(),
 });

@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, prepend } = rubicoX;
+import { assign, defaultsDeep, get, pipe, prepend, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
@@ -10,19 +7,19 @@ import { buildTagsObject } from "@grucloud/core/Common.js";
 import { Tagger } from "./CognitoIdentityServiceProviderCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Id }) => {
     assert(Id);
   }),
-  ({ Id }) => ({ UserPoolId: Id }),
-]);
+  ({ Id }) => ({ UserPoolId: Id })
+);
 
 const liveToTags = ({ UserPoolTags, ...other }) => ({
   ...other,
@@ -35,21 +32,21 @@ const tagsToPayload = ({ Tags, ...other }) => ({
 });
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     assign({
-      ProviderName: pipe([
+      ProviderName: pipe(
         get("Id"),
-        prepend(`cognito-idp.${config.region}.amazonaws.com/`),
-      ]),
+        prepend(`cognito-idp.${config.region}.amazonaws.com/`)
+      ),
     }),
     ({ Name, ...other }) => ({
       PoolName: Name,
       ...other,
     }),
-    liveToTags,
+    liveToTags
     // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CognitoIdentityServiceProvider.html#describeRiskConfiguration-property
     // describeRiskConfiguration in {UserPoolId} returns RiskConfiguration
-  ]);
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CognitoIdentityServiceProvider.html
 export const CognitoIdentityServiceProviderUserPool = () => ({
@@ -57,26 +54,26 @@ export const CognitoIdentityServiceProviderUserPool = () => ({
   package: "cognito-identity-provider",
   client: "CognitoIdentityProvider",
   inferName: () =>
-    pipe([
+    pipe(
       get("PoolName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("PoolName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Id"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   omitProperties: [
     "Arn",
     "ProviderName",
@@ -146,13 +143,13 @@ export const CognitoIdentityServiceProviderUserPool = () => ({
     enhanceParams: () => () => ({ MaxResults: 10 }),
     method: "listUserPools",
     getParam: "UserPools",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CognitoIdentityServiceProvider.html#createUserPool-property
   create: {
-    filterPayload: pipe([tagsToPayload]),
+    filterPayload: pipe(tagsToPayload),
     method: "createUserPool",
-    pickCreated: ({ payload }) => pipe([get("UserPool")]),
+    pickCreated: ({ payload }) => pipe(get("UserPool")),
     // TODO postCreate
     // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CognitoIdentityServiceProvider.html#setRiskConfiguration-property
   },
@@ -160,7 +157,7 @@ export const CognitoIdentityServiceProviderUserPool = () => ({
   update: {
     method: "updateUserPool",
     filterParams: ({ payload, live }) =>
-      pipe([() => payload, tagsToPayload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, tagsToPayload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CognitoIdentityServiceProvider.html#deleteUserPool-property
   destroy: {
@@ -179,7 +176,7 @@ export const CognitoIdentityServiceProviderUserPool = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTagsObject({
@@ -188,6 +185,6 @@ export const CognitoIdentityServiceProviderUserPool = () => ({
           name,
           userTags: Tags,
         }),
-      }),
-    ])(),
+      })
+    )(),
 });

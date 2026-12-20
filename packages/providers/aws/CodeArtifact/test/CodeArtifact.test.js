@@ -1,12 +1,11 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("CodeArtifact", async function () {
   it("Domain", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "CodeArtifact::Domain",
         livesNotFound: ({ config }) => [
@@ -15,10 +14,10 @@ describe("CodeArtifact", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("DomainPermissionsPolicy", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "CodeArtifact::DomainPermissionsPolicy",
         livesNotFound: ({ config }) => [
@@ -27,10 +26,10 @@ describe("CodeArtifact", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Repository", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "CodeArtifact::Repository",
         livesNotFound: ({ config }) => [
@@ -40,10 +39,10 @@ describe("CodeArtifact", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("RepositoryPermissionsPolicy", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "CodeArtifact::RepositoryPermissionsPolicy",
         livesNotFound: ({ config }) => [
@@ -53,6 +52,6 @@ describe("CodeArtifact", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

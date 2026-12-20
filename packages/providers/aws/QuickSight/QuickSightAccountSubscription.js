@@ -1,29 +1,27 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when } = rubicoX;
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { defaultsDeep, get, pick, pipe, tap, when } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ AwsAccountId }) => {
     assert(AwsAccountId);
   }),
-  pick(["AwsAccountId"]),
-]);
+  pick(["AwsAccountId"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    defaultsDeep({ AwsAccountId: config.accountId() }),
+    defaultsDeep({ AwsAccountId: config.accountId() })
     //TODO
     // describeAccountSettings  AccountSettings
-  ]);
+  );
 
-const findName = () => pipe([() => "default"]);
+const findName = () => pipe(() => "default");
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html
 export const QuickSightAccountSubscription = () => ({
@@ -41,7 +39,7 @@ export const QuickSightAccountSubscription = () => ({
     directory: {
       type: "Directory",
       group: "DirectoryService",
-      dependencyId: ({ lives, config }) => pipe([get("DirectoryId")]),
+      dependencyId: ({ lives, config }) => pipe(get("DirectoryId")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#getAccountSubscription-property
@@ -63,24 +61,24 @@ export const QuickSightAccountSubscription = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#createAccountSubscription-property
   create: {
     method: "createAccountSubscription",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#updateAccountSubscription-property
   update: {
     method: "updateAccountSettings",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#deleteAccountSubscription-property
   destroy: {
     method: "deleteAccountSubscription",
     pickId,
-    isInstanceDown: pipe([
+    isInstanceDown: pipe(
       tap((params) => {
         assert(true);
       }),
-      () => true,
-    ]),
+      () => true
+    ),
   },
   getByName: getByNameCore,
   configDefault: ({
@@ -90,7 +88,7 @@ export const QuickSightAccountSubscription = () => ({
     dependencies: { directory },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({ AwsAccountId: config.accountId() }),
       when(
@@ -98,6 +96,6 @@ export const QuickSightAccountSubscription = () => ({
         defaultsDeep({
           DirectoryId: getField(directory, "DirectoryId"),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

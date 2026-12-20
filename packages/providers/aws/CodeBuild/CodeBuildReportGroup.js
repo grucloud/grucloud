@@ -1,27 +1,24 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, set, eq } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when } = rubicoX;
+import { defaultsDeep, eq, get, pick, pipe, set, tap, when } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ arn }) => {
     assert(arn);
   }),
-  pick(["arn"]),
-]);
+  pick(["arn"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
+    })
     //when(pipe([]))
-  ]);
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeBuild.html
 export const CodeBuildReportGroup = () => ({
@@ -31,28 +28,28 @@ export const CodeBuildReportGroup = () => ({
   propertiesDefault: {},
   omitProperties: ["status", "arn", "created", "lastModified"],
   inferName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       when(
         eq(
           get("exportConfig.s3Destination.bucketOwner"),
@@ -62,8 +59,8 @@ export const CodeBuildReportGroup = () => ({
           "exportConfig.s3Destination.bucketOwner",
           () => () => "config.accountId()"
         )
-      ),
-    ]),
+      )
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     s3Bucket: {
@@ -85,35 +82,35 @@ export const CodeBuildReportGroup = () => ({
   getById: {
     method: "batchGetReportGroups",
     getField: "reportGroups",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ arn }) => {
         assert(arn);
       }),
-      ({ arn }) => ({ reportGroupArns: [arn] }),
-    ]),
+      ({ arn }) => ({ reportGroupArns: [arn] })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeBuild.html#listReportGroups-property
   getList: {
     method: "listReportGroups",
     getParam: "reportGroups",
-    decorate: ({ getById }) => pipe([(arn) => ({ arn }), getById]),
+    decorate: ({ getById }) => pipe((arn) => ({ arn }), getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeBuild.html#createReportGroup-property
   create: {
     method: "createReportGroup",
-    pickCreated: ({ payload }) => pipe([get("reportGroup")]),
+    pickCreated: ({ payload }) => pipe(get("reportGroup")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeBuild.html#updateReportGroup-property
   update: {
     method: "updateReportGroup",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeBuild.html#deleteReportGroup-property
   destroy: {
     method: "deleteReportGroup",
-    pickId: pipe([pickId, defaultsDeep({ deleteReports: true })]),
+    pickId: pipe(pickId, defaultsDeep({ deleteReports: true })),
   },
   getByName: getByNameCore,
   configDefault: ({
@@ -123,7 +120,7 @@ export const CodeBuildReportGroup = () => ({
     dependencies: { kmsKey },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTags({
@@ -140,6 +137,6 @@ export const CodeBuildReportGroup = () => ({
         set("exportConfig.s3Destination.encryptionKey", () =>
           getField(kmsKey, "Arn")
         )
-      ),
-    ])(),
+      )
+    )(),
 });

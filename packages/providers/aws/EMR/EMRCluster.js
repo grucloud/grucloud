@@ -1,8 +1,16 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, eq, not, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when, identity, isIn } = rubicoX;
+import {
+  defaultsDeep,
+  eq,
+  get,
+  identity,
+  isIn,
+  not,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
@@ -11,35 +19,35 @@ import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
 import { Tagger } from "./EMRCommon.js";
 import { buildTags } from "../AwsCommon.js";
 
-const isInstanceDown = pipe([
+const isInstanceDown = pipe(
   get("Status.State"),
-  isIn(["TERMINATED", "TERMINATED_WITH_ERRORS"]),
-]);
+  isIn(["TERMINATED", "TERMINATED_WITH_ERRORS"])
+);
 
-const pickId = pipe([
+const pickId = pipe(
   pick(["ClusterId"]),
   tap(({ ClusterId }) => {
     assert(ClusterId);
-  }),
-]);
+  })
+);
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("ClusterId"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const toClusterId = pipe([
+const toClusterId = pipe(
   ({ Id, ...other }) => ({ ClusterId: Id, ...other }),
   tap(({ ClusterId }) => {
     assert(ClusterId);
-  }),
-]);
+  })
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     toClusterId,
     when(
       get("Ec2InstanceAttributes"),
@@ -58,22 +66,22 @@ const decorate = ({ endpoint }) =>
       "PlacementGroupConfigs",
       "KerberosAttributes",
       "Configurations",
-    ]),
-  ]);
+    ])
+  );
 
 export const EMRCluster = ({}) => ({
   type: "Cluster",
   package: "emr",
   client: "EMR",
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
-  findName: () => pipe([get("Name")]),
-  findId: () => pipe([get("ClusterId")]),
+      })
+    ),
+  findName: () => pipe(get("Name")),
+  findId: () => pipe(get("ClusterId")),
   ignoreErrorCodes: [
     "ResourceNotFoundException",
     "ValidationException",
@@ -104,44 +112,44 @@ export const EMRCluster = ({}) => ({
       type: "KeyPair",
       group: "EC2",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("Instances.Ec2KeyName"),
           lives.getByName({
             type: "KeyPair",
             group: "EC2",
             providerName: config.providerName,
           }),
-          get("id"),
-        ]),
+          get("id")
+        ),
     },
     iamInstanceProfile: {
       type: "InstanceProfile",
       group: "IAM",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("Instances.IamInstanceProfile"),
           lives.getByName({
             type: "InstanceProfile",
             group: "IAM",
             providerName: config.providerName,
           }),
-          get("id"),
-        ]),
+          get("id")
+        ),
     },
     iamAutoScalingRole: {
       type: "Role",
       group: "IAM",
-      dependencyId: ({ lives, config }) => pipe([get("AutoScalingRole")]),
+      dependencyId: ({ lives, config }) => pipe(get("AutoScalingRole")),
     },
     iamJobFlowRole: {
       type: "Role",
       group: "IAM",
-      dependencyId: ({ lives, config }) => pipe([get("JobFlowRole")]),
+      dependencyId: ({ lives, config }) => pipe(get("JobFlowRole")),
     },
     iamServiceRole: {
       type: "Role",
       group: "IAM",
-      dependencyId: ({ lives, config }) => pipe([get("ServiceRole")]),
+      dependencyId: ({ lives, config }) => pipe(get("ServiceRole")),
     },
     kmsKey: {
       type: "Key",
@@ -185,29 +193,29 @@ export const EMRCluster = ({}) => ({
     method: "listClusters",
     getParam: "Clusters",
     filterResource: not(isInstanceDown),
-    decorate: ({ getById }) => pipe([toClusterId, getById]),
+    decorate: ({ getById }) => pipe(toClusterId, getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMR.html#runJobFlow-property
   create: {
     method: "runJobFlow",
-    pickCreated: ({ payload }) => pipe([identity]),
-    isInstanceUp: pipe([eq(get("Status.State"), "RUNNING")]),
+    pickCreated: ({ payload }) => pipe(identity),
+    isInstanceUp: pipe(eq(get("Status.State"), "RUNNING")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMR.html#modifyCluster-property
   update: {
     method: "modifyCluster",
     filterParams: ({ payload, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMR.html#terminateJobFlows-property
   destroy: {
     method: "terminateJobFlows",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ ClusterId }) => {
         assert(ClusterId);
       }),
-      ({ ClusterId }) => ({ JobFlowIds: [ClusterId] }),
-    ]),
+      ({ ClusterId }) => ({ JobFlowIds: [ClusterId] })
+    ),
     isInstanceDown,
   },
   getByName: getByNameCore,
@@ -231,7 +239,7 @@ export const EMRCluster = ({}) => ({
     },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({
@@ -305,6 +313,6 @@ export const EMRCluster = ({}) => ({
             ),
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

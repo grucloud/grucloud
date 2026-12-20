@@ -1,28 +1,27 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("ECS", async function () {
   it("CapacityProvider", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "ECS::CapacityProvider",
         livesNotFound: ({ config }) => [{ name: "12345" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Cluster", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "ECS::Cluster",
         livesNotFound: ({ config }) => [{ clusterName: "12345" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("TaskDefinition", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "ECS::TaskDefinition",
         livesNotFound: ({ config }) => [
@@ -33,10 +32,10 @@ describe("ECS", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Service", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "ECS::Service",
         livesNotFound: ({ config }) => [
@@ -48,10 +47,10 @@ describe("ECS", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Task", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "ECS::Task",
         livesNotFound: ({ config }) => [
@@ -65,10 +64,10 @@ describe("ECS", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("TaskSet", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "ECS::TaskSet",
         livesNotFound: ({ config }) => [
@@ -89,6 +88,6 @@ describe("ECS", async function () {
         ],
         skipGetByName: true,
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, isIn } = rubicoX;
+import { defaultsDeep, get, isIn, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -11,27 +8,27 @@ import { buildTags } from "../AwsCommon.js";
 import { Tagger, assignTags } from "./CloudWatchCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Name }) => {
     assert(Name);
   }),
-  pick(["Name"]),
-]);
+  pick(["Name"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatch.html
 export const CloudWatchMetricStream = () => ({
@@ -48,26 +45,26 @@ export const CloudWatchMetricStream = () => ({
     "LastUpdateDate",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     iamRole: {
@@ -78,7 +75,7 @@ export const CloudWatchMetricStream = () => ({
     firehoseDeliveryStream: {
       type: "DeliveryStream",
       group: "Firehose",
-      dependencyId: ({ lives, config }) => pipe([get("FirehoseArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("FirehoseArn")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatch.html#getMetricStream-property
@@ -91,18 +88,18 @@ export const CloudWatchMetricStream = () => ({
   getList: {
     method: "listMetricStreams",
     getParam: "Entries",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatch.html#putMetricStream-property
   create: {
     method: "putMetricStream",
-    pickCreated: ({ payload }) => pipe([() => payload]),
-    isInstanceUp: pipe([get("State"), isIn(["running"])]),
+    pickCreated: ({ payload }) => pipe(() => payload),
+    isInstanceUp: pipe(get("State"), isIn(["running"])),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatch.html#putMetricStream-property
   update: {
     method: "putMetricStream",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatch.html#deleteMetricStream-property
   destroy: {
@@ -121,12 +118,12 @@ export const CloudWatchMetricStream = () => ({
     dependencies: { firehoseDeliveryStream, iamRole },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
         FirehoseArn: getField(firehoseDeliveryStream, "DeliveryStreamARN"),
         RoleArn: getField(iamRole, "Arn"),
-      }),
-    ])(),
+      })
+    )(),
 });

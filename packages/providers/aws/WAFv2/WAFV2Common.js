@@ -1,8 +1,16 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, assign, pick, omit, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, pluck, when } = rubicoX;
+import {
+  assign,
+  defaultsDeep,
+  get,
+  map,
+  omit,
+  pick,
+  pipe,
+  pluck,
+  tap,
+  when,
+} from "riocuru";
 import { omitIfEmpty } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
 import { replaceWithName } from "@grucloud/core/Common.js";
@@ -26,36 +34,36 @@ const Tagger = createTagger({
 export { Tagger };
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("ARN"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WAFV2.html#listTagsForResource-property
 const assignTags = ({ findId, endpoint }) =>
-  pipe([
+  pipe(
     assign({
-      Tags: pipe([
+      Tags: pipe(
         findId(),
         (ResourceARN) => ({ ResourceARN }),
         endpoint().listTagsForResource,
-        get("TagInfoForResource.TagList"),
-      ]),
-    }),
-  ]);
+        get("TagInfoForResource.TagList")
+      ),
+    })
+  );
 
 export { assignTags };
 
-const findId = () => pipe([get("ARN")]);
+const findId = () => pipe(get("ARN"));
 
 const pickId = pick(["Id", "LockToken", "Name", "Scope"]);
 
 const decorate =
   ({ Scope }) =>
   ({ endpoint }) =>
-    pipe([assignTags({ endpoint, findId }), defaultsDeep({ Scope })]);
+    pipe(assignTags({ endpoint, findId }), defaultsDeep({ Scope }));
 
 const dependenciesRuleGroup = {
   ipSets: {
@@ -64,7 +72,7 @@ const dependenciesRuleGroup = {
     list: true,
     optional: true,
     dependencyIds: ({ lives, config }) =>
-      pipe([get("Rules"), pluck("Statement.IPSetReferenceStatement.ARN")]),
+      pipe(get("Rules"), pluck("Statement.IPSetReferenceStatement.ARN")),
   },
   regexPatternSet: {
     type: "RegexPatternSet",
@@ -72,56 +80,56 @@ const dependenciesRuleGroup = {
     list: true,
     optional: true,
     dependencyIds: ({ lives, config }) =>
-      pipe([
+      pipe(
         get("Rules"),
-        pluck("Statement.RegexPatternSetReferenceStatement.ARN"),
-      ]),
+        pluck("Statement.RegexPatternSetReferenceStatement.ARN")
+      ),
   },
 };
 
 export { dependenciesRuleGroup };
 
 const filterLiveRuleGroup = ({ providerConfig, lives }) =>
-  pipe([
+  pipe(
     when(
       get("IPSetReferenceStatement"),
       assign({
-        IPSetReferenceStatement: pipe([
+        IPSetReferenceStatement: pipe(
           get("IPSetReferenceStatement"),
           assign({
-            ARN: pipe([
+            ARN: pipe(
               get("ARN"),
               replaceWithName({
                 groupType: "WAFv2::IPSet",
                 path: "id",
                 providerConfig,
                 lives,
-              }),
-            ]),
-          }),
-        ]),
+              })
+            ),
+          })
+        ),
       })
     ),
     when(
       get("RegexPatternSetReferenceStatement"),
       assign({
-        RegexPatternSetReferenceStatement: pipe([
+        RegexPatternSetReferenceStatement: pipe(
           get("RegexPatternSetReferenceStatement"),
           assign({
-            ARN: pipe([
+            ARN: pipe(
               get("ARN"),
               replaceWithName({
                 groupType: "WAFv2::RegexPatternSet",
                 path: "id",
                 providerConfig,
                 lives,
-              }),
-            ]),
-          }),
-        ]),
+              })
+            ),
+          })
+        ),
       })
-    ),
-  ]);
+    )
+  );
 
 export { filterLiveRuleGroup };
 
@@ -130,72 +138,69 @@ export const createModelWebAcls = ({ compare, type, region, Scope }) => ({
   package: "wafv2",
   client: "WAFV2",
   region,
-  findName: () => pipe([get("Name")]),
+  findName: () => pipe(get("Name")),
   findId,
   inferName: () => get("Name"),
   omitProperties: omitPropertiesWebACL,
   compare: compare({
-    filterLive: () => pipe([filterDescription]),
+    filterLive: () => pipe(filterDescription),
   }),
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       filterDescription,
       assign({
-        Rules: pipe([
+        Rules: pipe(
           get("Rules"),
           map(
             assign({
-              Statement: pipe([
+              Statement: pipe(
                 get("Statement"),
                 filterLiveRuleGroup({ providerConfig, lives }),
                 when(
                   get("RuleGroupReferenceStatement"),
                   assign({
-                    RuleGroupReferenceStatement: pipe([
+                    RuleGroupReferenceStatement: pipe(
                       get("RuleGroupReferenceStatement"),
                       assign({
-                        ARN: pipe([
+                        ARN: pipe(
                           get("ARN"),
                           replaceWithName({
                             groupType: "WAFv2::RuleGroup",
                             path: "id",
                             providerConfig,
                             lives,
-                          }),
-                        ]),
-                      }),
-                    ]),
+                          })
+                        ),
+                      })
+                    ),
                   })
-                ),
-              ]),
+                )
+              ),
             })
-          ),
-        ]),
-      }),
-    ]),
+          )
+        ),
+      })
+    ),
   ignoreErrorCodes: ["WAFNonexistentItemException"],
   dependencies: {
     ruleGroups: {
       type: "RuleGroup",
       group: "WAFv2",
       dependencyIds: ({ lives, config }) =>
-        pipe([
-          get("Rules"),
-          pluck("Statement.RuleGroupReferenceStatement.ARN"),
-        ]),
+        pipe(get("Rules"), pluck("Statement.RuleGroupReferenceStatement.ARN")),
     },
     ...dependenciesRuleGroup,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WAFV2.html#getWebACL-property
   getById: {
     method: "getWebACL",
-    pickId: pipe([
+    pickId: pipe(
       pick(["Id", "LockToken", "Name", "Scope"]),
       tap(({ Id, Scope }) => {
         assert(Id);
         assert(Scope);
-      }),
-    ]),
+      })
+    ),
     getField: "WebACL",
     decorate: decorate({ Scope }),
   },
@@ -207,29 +212,28 @@ export const createModelWebAcls = ({ compare, type, region, Scope }) => ({
     decorate:
       ({ getById }) =>
       (live) =>
-        pipe([
+        pipe(
           () => live,
           defaultsDeep({ Scope }),
           getById,
-          defaultsDeep(live),
-        ])(),
+          defaultsDeep(live)
+        )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WAFV2.html#createWebACL-property
   create: {
     method: "createWebACL",
-    pickCreated: ({ payload }) =>
-      pipe([get("Summary"), defaultsDeep({ Scope })]),
+    pickCreated: ({ payload }) => pipe(get("Summary"), defaultsDeep({ Scope })),
     //isInstanceUp: eq(get("Status"), "DEPLOYED"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WAFV2.html#updateWebACL-property
   update: {
     method: "updateWebACL",
     filterParams: ({ payload, live }) =>
-      pipe([
+      pipe(
         () => payload,
-        defaultsDeep(pipe([() => live, pickId])()),
-        omit(["Tags"]),
-      ])(),
+        defaultsDeep(pipe(() => live, pickId)()),
+        omit(["Tags"])
+      )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WAFV2.html#deleteWebACL-property
   destroy: {
@@ -247,10 +251,10 @@ export const createModelWebAcls = ({ compare, type, region, Scope }) => ({
     properties: { Tags, ...otherProps },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

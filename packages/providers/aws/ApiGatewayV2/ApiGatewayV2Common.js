@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, omit, tap, assign, get } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { callProp } = rubicoX;
+import { assign, callProp, get, omit, pipe, tap } from "riocuru";
 
 import { createTagger } from "../AwsTagger.js";
 
@@ -15,53 +12,53 @@ export const Tagger = createTagger({
 });
 
 export const managedByOther = () =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(true);
     }),
-    get("ApiGatewayManaged"),
-  ]);
+    get("ApiGatewayManaged")
+  );
 
 export const dependencyIdApi = ({ lives, config }) =>
-  pipe([
+  pipe(
     get("ApiId"),
     tap((ApiId) => {
       assert(ApiId);
-    }),
-  ]);
+    })
+  );
 
 export const ignoreErrorCodes = ["NotFoundException"];
 
-export const buildPayloadDescriptionTags = pipe([
+export const buildPayloadDescriptionTags = pipe(
   tap((params) => {
     assert(true);
   }),
   assign({
-    Description: pipe([
+    Description: pipe(
       ({ Description = "", Tags }) =>
         `${Description} tags:${JSON.stringify(Tags)}`,
-      callProp("trim"),
-    ]),
+      callProp("trim")
+    ),
   }),
-  omit(["Tags"]),
-]);
+  omit(["Tags"])
+);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html#tagResource-property
 export const tagResource =
   ({ buildResourceArn }) =>
   ({ endpoint }) =>
   ({ live }) =>
-    pipe([
+    pipe(
       (Tags) => ({ ResourceArn: buildResourceArn(live), Tags }),
-      endpoint().tagResource,
-    ]);
+      endpoint().tagResource
+    );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html#untagResource-property
 export const untagResource =
   ({ buildResourceArn }) =>
   ({ endpoint }) =>
   ({ live }) =>
-    pipe([
+    pipe(
       (TagKeys) => ({ ResourceArn: buildResourceArn(live), TagKeys }),
-      endpoint().untagResource,
-    ]);
+      endpoint().untagResource
+    );

@@ -1,24 +1,21 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, identity } = rubicoX;
+import { defaultsDeep, get, identity, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ LicenseArn }) => {
     assert(LicenseArn);
   }),
-  pick(["LicenseArn", "SourceVersion"]),
-]);
+  pick(["LicenseArn", "SourceVersion"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/LicenseManager.html
 export const LicenseManagerLicense = () => ({
@@ -28,26 +25,26 @@ export const LicenseManagerLicense = () => ({
   propertiesDefault: {},
   omitProperties: ["Issuer", "Status", "CreateTime", "Version"],
   inferName: () =>
-    pipe([
+    pipe(
       get("LicenseName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("LicenseName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("LicenseArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/LicenseManager.html#getLicense-property
   getById: {
@@ -61,20 +58,20 @@ export const LicenseManagerLicense = () => ({
     method: "listLicenses",
     getParam: "Licenses",
     decorate: ({ getById }) =>
-      pipe([
+      pipe(
         tap((id) => {
           assert(id);
         }),
         getById,
         tap((id) => {
           assert(id);
-        }),
-      ]),
+        })
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/LicenseManager.html#createLicense-property
   create: {
     method: "createLicense",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/LicenseManager.html#updateLicense-property
   // TODO update
@@ -90,5 +87,5 @@ export const LicenseManagerLicense = () => ({
     properties: { ...otherProps },
     dependencies: {},
     config,
-  }) => pipe([() => otherProps, defaultsDeep({})])(),
+  }) => pipe(() => otherProps, defaultsDeep({}))(),
 });

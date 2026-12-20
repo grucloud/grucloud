@@ -1,28 +1,25 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, first } = rubicoX;
+import { assign, defaultsDeep, first, get, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { replaceAccountAndRegion } from "../AwsCommon.js";
 import { ignoreErrorCodes } from "./SecurityHubCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ StandardsSubscriptionArn }) => {
     assert(StandardsSubscriptionArn);
   }),
   ({ StandardsSubscriptionArn }) => ({
     StandardsSubscriptionArns: [StandardsSubscriptionArn],
-  }),
-]);
+  })
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html
 export const SecurityHubStandardsSubscription = () => ({
@@ -32,43 +29,43 @@ export const SecurityHubStandardsSubscription = () => ({
   propertiesDefault: {},
   omitProperties: ["StandardsSubscriptionArn", "StandardsStatus"],
   inferName: () =>
-    pipe([
+    pipe(
       get("StandardsArn"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("StandardsArn"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("StandardsSubscriptionArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     securityHubAccount: {
       type: "Account",
       group: "SecurityHub",
-      dependencyId: ({ lives, config }) => pipe([() => "default"]),
+      dependencyId: ({ lives, config }) => pipe(() => "default"),
     },
   },
   ignoreErrorCodes,
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        StandardsArn: pipe([
+        StandardsArn: pipe(
           get("StandardsArn"),
-          replaceAccountAndRegion({ lives, providerConfig }),
-        ]),
-      }),
-    ]),
+          replaceAccountAndRegion({ lives, providerConfig })
+        ),
+      })
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html#getStandardsSubscription-property
   getById: {
     method: "getEnabledStandards",
@@ -85,13 +82,11 @@ export const SecurityHubStandardsSubscription = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html#createStandardsSubscription-property
   create: {
     filterPayload: (payload) =>
-      pipe([
-        () => ({
-          StandardsSubscriptionRequests: [payload],
-        }),
-      ])(),
+      pipe(() => ({
+        StandardsSubscriptionRequests: [payload],
+      }))(),
     method: "batchEnableStandards",
-    pickCreated: ({ payload }) => pipe([get("StandardsSubscriptions"), first]),
+    pickCreated: ({ payload }) => pipe(get("StandardsSubscriptions"), first),
     // isInstanceUp: pipe([eq(get("StandardsStatus"), "READY")]),
     // isInstanceError: pipe([eq(get("StandardsStatus"), "FAILED")]),
     // getErrorMessage: get("StandardsStatusReason", "error"),
@@ -100,11 +95,11 @@ export const SecurityHubStandardsSubscription = () => ({
   update: {
     method: "batchEnableStandards",
     filterParams: ({ payload, diff, live }) =>
-      pipe([
+      pipe(
         //
         () => payload,
-        defaultsDeep(pickId(live)),
-      ])(),
+        defaultsDeep(pickId(live))
+      )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html#deleteStandardsSubscription-property
   destroy: {
@@ -118,5 +113,5 @@ export const SecurityHubStandardsSubscription = () => ({
     properties: { ...otherProps },
     dependencies: {},
     config,
-  }) => pipe([() => otherProps, defaultsDeep({})])(),
+  }) => pipe(() => otherProps, defaultsDeep({}))(),
 });

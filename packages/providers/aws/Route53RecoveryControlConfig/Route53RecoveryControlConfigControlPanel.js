@@ -1,37 +1,34 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, omit, pick, eq } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, eq, get, omit, pick, pipe, tap } from "riocuru";
 import { buildTagsObject, getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
 import { Tagger, assignTags } from "./Route53RecoveryControlConfigCommon.js";
 
-const findId = () => pipe([get("ControlPanelArn")]);
+const findId = () => pipe(get("ControlPanelArn"));
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("ControlPanelArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   pick(["ControlPanelArn"]),
   tap(({ ControlPanelArn }) => {
     assert(ControlPanelArn);
-  }),
-]);
+  })
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
-    assignTags({ endpoint, findId: findId() }),
-    ({ Name, ...other }) => ({ ControlPanelName: Name, ...other }),
-  ]);
+  pipe(assignTags({ endpoint, findId: findId() }), ({ Name, ...other }) => ({
+    ControlPanelName: Name,
+    ...other,
+  }));
 
-const managedByOther = () => pipe([get("DefaultControlPanel")]);
+const managedByOther = () => pipe(get("DefaultControlPanel"));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryControlConfig.html
 export const Route53RecoveryControlConfigControlPanel = ({}) => ({
@@ -39,8 +36,8 @@ export const Route53RecoveryControlConfigControlPanel = ({}) => ({
   package: "route53-recovery-control-config",
   client: "Route53RecoveryControlConfig",
   region: "us-west-2",
-  inferName: () => pipe([get("ControlPanelName")]),
-  findName: () => pipe([get("ControlPanelName")]),
+  inferName: () => pipe(get("ControlPanelName")),
+  findName: () => pipe(get("ControlPanelName")),
   findId,
   managedByOther,
   cannotBeDeleted: managedByOther,
@@ -61,7 +58,7 @@ export const Route53RecoveryControlConfigControlPanel = ({}) => ({
   propertiesDefault: { DefaultControlPanel: false },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryControlConfig.html#listControlPanels-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(client);
         assert(endpoint);
@@ -71,25 +68,25 @@ export const Route53RecoveryControlConfigControlPanel = ({}) => ({
       () =>
         client.getListWithParent({
           parent: { type: "Cluster", group: "Route53RecoveryControlConfig" },
-          pickKey: pipe([
+          pickKey: pipe(
             tap(({ ClusterArn }) => {
               assert(ClusterArn);
             }),
-            pick(["ClusterArn"]),
-          ]),
+            pick(["ClusterArn"])
+          ),
           method: "listControlPanels",
           getParam: "ControlPanels",
           decorate: ({ lives, parent }) =>
-            pipe([
+            pipe(
               tap((params) => {
                 assert(true);
               }),
               assignTags({ findId, endpoint }),
-              ({ Name, ...other }) => ({ ControlPanelName: Name, ...other }),
-            ]),
+              ({ Name, ...other }) => ({ ControlPanelName: Name, ...other })
+            ),
           config,
-        }),
-    ])(),
+        })
+    )(),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryControlConfig.html#describeControlPanel-property
   getById: {
@@ -102,14 +99,13 @@ export const Route53RecoveryControlConfigControlPanel = ({}) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryControlConfig.html#createControlPanel-property
   create: {
     method: "createControlPanel",
-    pickCreated: ({ payload }) => pipe([get("ControlPanel"), pickId]),
+    pickCreated: ({ payload }) => pipe(get("ControlPanel"), pickId),
     isInstanceUp: eq(get("Status"), "DEPLOYED"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryControlConfig.html#updateControlPanel-property
   update: {
     method: "updateControlPanel",
-    filterParams: ({ payload, live }) =>
-      pipe([() => payload, omit(["Tags"])])(),
+    filterParams: ({ payload, live }) => pipe(() => payload, omit(["Tags"]))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryControlConfig.html#deleteControlPanel-property
   destroy: { method: "deleteControlPanel", pickId },
@@ -125,7 +121,7 @@ export const Route53RecoveryControlConfigControlPanel = ({}) => ({
     dependencies: { cluster },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(cluster);
       }),
@@ -133,6 +129,6 @@ export const Route53RecoveryControlConfigControlPanel = ({}) => ({
       defaultsDeep({
         ClusterArn: getField(cluster, "ClusterArn"),
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

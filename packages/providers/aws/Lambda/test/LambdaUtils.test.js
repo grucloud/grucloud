@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import AdmZip from "adm-zip";
-import rubico from "rubico";
-const { pipe, tap, eq, get, tryCatch, not } = rubico;
+import { eq, get, not, pipe, tap, tryCatch } from "riocuru";
 import path from "node:path";
 
 import { createZipBuffer, computeHash256 } from "../LambdaCommon.js";
@@ -16,7 +15,7 @@ describe("Lambda utils", async function () {
     //assert.equal(hash, "LvqSvA1Te7Mz/Y79IdvnX1HXPXRTLREdfXRlHThYVro=");
   });
   it("createZipBuffer", () =>
-    pipe([
+    pipe(
       () => ({
         localPath: path.resolve(import.meta.dirname, "zipfolder"),
       }),
@@ -24,10 +23,10 @@ describe("Lambda utils", async function () {
       computeHash256,
       tap((hash) => {
         //assert.equal(hash, "LvqSvA1Te7Mz/Y79IdvnX1HXPXRTLREdfXRlHThYVro=");
-      }),
-    ])());
+      })
+    )());
   it("computeHash256", () =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(true);
       }),
@@ -35,6 +34,6 @@ describe("Lambda utils", async function () {
       computeHash256,
       tap((result) => {
         assert.equal(result, "n4bQgYhMfWWaL+qgxVrQFaO/TxsrC4Is0V1sFbDwCgg=");
-      }),
-    ])());
+      })
+    )());
 });

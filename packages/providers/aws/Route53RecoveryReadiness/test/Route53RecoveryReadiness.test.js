@@ -1,40 +1,39 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Route53RecoveryReadiness", async function () {
   it("Cell", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Route53RecoveryReadiness::Cell",
         livesNotFound: ({ config }) => [{ CellName: "a-12345" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("ReadinessCheck", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Route53RecoveryReadiness::ReadinessCheck",
         livesNotFound: ({ config }) => [{ ReadinessCheckName: "a-12345" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("RecoveryGroup", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Route53RecoveryReadiness::RecoveryGroup",
         livesNotFound: ({ config }) => [{ RecoveryGroupName: "a-12345" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("ResourceSet", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Route53RecoveryReadiness::ResourceSet",
         livesNotFound: ({ config }) => [{ ResourceSetName: "a-12345" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

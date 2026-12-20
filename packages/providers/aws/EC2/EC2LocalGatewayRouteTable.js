@@ -1,8 +1,6 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
@@ -11,19 +9,19 @@ import { findNameInTagsOrId } from "../AwsCommon.js";
 import { tagResource, untagResource } from "./EC2Common.js";
 
 const findId = () =>
-  pipe([
+  pipe(
     get("LocalGatewayRouteTableId"),
     tap((id) => {
       assert(id);
-    }),
-  ]);
+    })
+  );
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
 export const EC2LocalGatewayRouteTable = () => ({
@@ -52,26 +50,26 @@ export const EC2LocalGatewayRouteTable = () => ({
       type: "LocalGateway",
       group: "EC2",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("LocalGatewayId"),
           tap((LocalGatewayId) => {
             assert(LocalGatewayId);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeLocalGatewayRouteTables-property
   getById: {
     method: "describeLocalGatewayRouteTables",
     getField: "LocalGatewayRouteTables",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ LocalGatewayRouteTableId }) => {
         assert(LocalGatewayRouteTableId);
       }),
       ({ LocalGatewayRouteTableId }) => ({
         LocalGatewayRouteTableIds: [LocalGatewayRouteTableId],
-      }),
-    ]),
+      })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeLocalGatewayRouteTables-property
@@ -83,18 +81,18 @@ export const EC2LocalGatewayRouteTable = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#createLocalGatewayRouteTable-property
   create: {
     method: "createLocalGatewayRouteTable",
-    pickCreated: ({ payload }) => pipe([get("LocalGatewayRouteTable")]),
+    pickCreated: ({ payload }) => pipe(get("LocalGatewayRouteTable")),
   },
   // TODO No update
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#deleteLocalGatewayRouteTable-property
   destroy: {
     method: "deleteLocalGatewayRouteTable",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ LocalGatewayRouteTableId }) => {
         assert(LocalGatewayRouteTableId);
       }),
-      pick(["LocalGatewayRouteTableId"]),
-    ]),
+      pick(["LocalGatewayRouteTableId"])
+    ),
   },
   getByName: getByNameCore,
   tagger: () => ({ tagResource, untagResource }),
@@ -105,7 +103,7 @@ export const EC2LocalGatewayRouteTable = () => ({
     dependencies: { localGateway },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(localGateway);
       }),
@@ -118,6 +116,6 @@ export const EC2LocalGatewayRouteTable = () => ({
             Tags: buildTags({ config, namespace, name, UserTags: Tags }),
           },
         ],
-      }),
-    ])(),
+      })
+    )(),
 });

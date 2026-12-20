@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { tap, pipe, map, get } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, get, map, pipe, tap } from "riocuru";
 
 import { compareAws } from "../AwsCommon.js";
 import { createAwsService } from "../AwsService.js";
@@ -18,20 +15,20 @@ import { CognitoIdentityIdentityPoolProviderPrincipalTag } from "./CognitoIdenti
 
 import { CognitoIdentityIdentityPoolRolesAttachments } from "./CognitoIdentityIdentityPoolRolesAttachments.js";
 
-export default pipe([
+export default pipe(
   () => [
     CognitoIdentityIdentityPool({}),
     CognitoIdentityIdentityPoolProviderPrincipalTag({}),
     CognitoIdentityIdentityPoolRolesAttachments({}),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         compare: compare({}),
         tagsKey,
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

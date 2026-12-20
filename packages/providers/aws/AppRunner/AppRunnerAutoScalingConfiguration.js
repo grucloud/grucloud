@@ -1,40 +1,37 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, eq, get, pick, pipe, tap } from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
 import { Tagger, assignTags } from "./AppRunnerCommon.js";
 
 const cannotBeDeleted = () =>
-  pipe([eq(get("AutoScalingConfigurationName"), "DefaultConfiguration")]);
+  pipe(eq(get("AutoScalingConfigurationName"), "DefaultConfiguration"));
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("AutoScalingConfigurationArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   pick(["AutoScalingConfigurationArn"]),
   tap(({ AutoScalingConfigurationArn }) => {
     assert(AutoScalingConfigurationArn);
-  }),
-]);
+  })
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([assignTags({ endpoint, buildArn: buildArn() })]);
+  pipe(assignTags({ endpoint, buildArn: buildArn() }));
 
 const findName = () =>
-  pipe([
+  pipe(
     get("AutoScalingConfigurationName"),
     tap((name) => {
       assert(name);
-    }),
-  ]);
+    })
+  );
 
 export const AppRunnerAutoScalingConfiguration = ({ compare }) => ({
   type: "AutoScalingConfiguration",
@@ -44,12 +41,12 @@ export const AppRunnerAutoScalingConfiguration = ({ compare }) => ({
   findName,
   inferName: findName,
   findId: () =>
-    pipe([
+    pipe(
       get("AutoScalingConfigurationArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   cannotBeDeleted,
   managedByOther: cannotBeDeleted,
   dependencies: {},
@@ -70,11 +67,11 @@ export const AppRunnerAutoScalingConfiguration = ({ compare }) => ({
   getList: {
     method: "listAutoScalingConfigurations",
     getParam: "AutoScalingConfigurationSummaryList",
-    decorate: ({ getById, endpoint }) => pipe([getById]),
+    decorate: ({ getById, endpoint }) => pipe(getById),
   },
   create: {
     method: "createAutoScalingConfiguration",
-    pickCreated: ({ payload }) => pipe([get("AutoScalingConfiguration")]),
+    pickCreated: ({ payload }) => pipe(get("AutoScalingConfiguration")),
   },
   // No Update
   destroy: {
@@ -93,10 +90,10 @@ export const AppRunnerAutoScalingConfiguration = ({ compare }) => ({
     dependencies,
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, namespace, config, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

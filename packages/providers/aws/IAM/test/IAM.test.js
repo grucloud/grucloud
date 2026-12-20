@@ -1,12 +1,11 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("IAM", async function () {
   it("InstanceProfile", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "IAM::InstanceProfile",
         livesNotFound: ({ config }) => [
@@ -15,10 +14,10 @@ describe("IAM", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Group", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "IAM::Group",
         livesNotFound: ({ config }) => [
@@ -27,10 +26,10 @@ describe("IAM", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("GroupPolicy", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "IAM::GroupPolicy",
         livesNotFound: ({ config }) => [
@@ -40,10 +39,10 @@ describe("IAM", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("OpenIDConnectProvider", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "IAM::OpenIDConnectProvider",
         livesNotFound: ({ config }) => [
@@ -54,10 +53,10 @@ describe("IAM", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Policy", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "IAM::Policy",
         livesNotFound: ({ config }) => [
@@ -66,10 +65,10 @@ describe("IAM", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Role", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "IAM::Role",
         livesNotFound: ({ config }) => [
@@ -78,10 +77,10 @@ describe("IAM", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("SAMLProvider", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "IAM::SAMLProvider",
         livesNotFound: ({ config }) => [
@@ -92,8 +91,8 @@ describe("IAM", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   // AWS recommend to use ACM Certificate
   // it.skip("ServerCertificate", () =>
   //   pipe([
@@ -108,7 +107,7 @@ describe("IAM", async function () {
   //     awsResourceTest,
   //   ])());
   it.skip("ServiceSpecificCredential", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "IAM::ServiceSpecificCredential",
         livesNotFound: ({ config }) => [
@@ -117,8 +116,8 @@ describe("IAM", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   // it.skip("SigningCertificate", () =>
   //   pipe([
   //     () => ({
@@ -132,7 +131,7 @@ describe("IAM", async function () {
   //     awsResourceTest,
   //   ])());
   it("User", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "IAM::User",
         livesNotFound: ({ config }) => [
@@ -141,10 +140,10 @@ describe("IAM", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("UserPolicy", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "IAM::User",
         livesNotFound: ({ config }) => [
@@ -154,10 +153,10 @@ describe("IAM", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("VirtualMFADevice", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "IAM::VirtualMFADevice",
         livesNotFound: ({ config }) => [
@@ -168,6 +167,6 @@ describe("IAM", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

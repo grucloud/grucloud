@@ -1,8 +1,17 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, map, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, isIn, when, callProp, first } = rubicoX;
+import {
+  assign,
+  callProp,
+  defaultsDeep,
+  first,
+  get,
+  isIn,
+  map,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -12,26 +21,26 @@ import { findNameInTagsOrId } from "../AwsCommon.js";
 import { tagResource, untagResource } from "./EC2Common.js";
 
 const findId = () =>
-  pipe([
+  pipe(
     get("VerifiedAccessEndpointId"),
     tap((id) => {
       assert(id);
-    }),
-  ]);
+    })
+  );
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     assign({
-      EndpointDomainPrefix: pipe([
+      EndpointDomainPrefix: pipe(
         get("EndpointDomain"),
         callProp("split", "."),
-        first,
-      ]),
-    }),
-  ]);
+        first
+      ),
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
 export const EC2VerifiedAccessEndpoint = () => ({
@@ -62,7 +71,7 @@ export const EC2VerifiedAccessEndpoint = () => ({
     certificate: {
       type: "Certificate",
       group: "ACM",
-      dependencyId: ({ lives, config }) => pipe([get("DomainCertificateArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("DomainCertificateArn")),
     },
     loadBalancer: {
       type: "LoadBalancer",
@@ -99,14 +108,14 @@ export const EC2VerifiedAccessEndpoint = () => ({
   getById: {
     method: "describeVerifiedAccessEndpoints",
     getField: "VerifiedAccessEndpoints",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ VerifiedAccessEndpointId }) => {
         assert(VerifiedAccessEndpointId);
       }),
       ({ VerifiedAccessEndpointId }) => ({
         VerifiedAccessEndpointIds: [VerifiedAccessEndpointId],
-      }),
-    ]),
+      })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeVerifiedAccessEndpoints-property
@@ -118,17 +127,17 @@ export const EC2VerifiedAccessEndpoint = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#createVerifiedAccessEndpoint-property
   create: {
     method: "createVerifiedAccessEndpoint",
-    pickCreated: ({ payload }) => pipe([get("VerifiedAccessEndpoint")]),
-    isInstanceUp: pipe([get("Status.Code"), isIn(["active"])]),
-    isInstanceError: pipe([get("State.Code"), isIn(["failed"])]),
-    getErrorMessage: pipe([get("Status.Message", "FAILED")]),
+    pickCreated: ({ payload }) => pipe(get("VerifiedAccessEndpoint")),
+    isInstanceUp: pipe(get("Status.Code"), isIn(["active"])),
+    isInstanceError: pipe(get("State.Code"), isIn(["failed"])),
+    getErrorMessage: pipe(get("Status.Message", "FAILED")),
     configIsUp: { retryCount: 30 * 12, retryDelay: 5e3 },
   },
   // TODO No update
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#deleteVerifiedAccessEndpoint-property
   destroy: {
     method: "deleteVerifiedAccessEndpoint",
-    pickId: pipe([pick(["VerifiedAccessEndpointId"])]),
+    pickId: pipe(pick(["VerifiedAccessEndpointId"])),
   },
   getByName: getByNameCore,
   tagger: () => ({ tagResource, untagResource }),
@@ -146,7 +155,7 @@ export const EC2VerifiedAccessEndpoint = () => ({
     },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(verifiedAccessGroup);
       }),
@@ -181,20 +190,20 @@ export const EC2VerifiedAccessEndpoint = () => ({
         () => subnets,
         defaultsDeep({
           LoadBalancerOptions: {
-            SubnetIds: pipe([
+            SubnetIds: pipe(
               () => subnets,
-              map((subnet) => getField(subnet, "SubnetId")),
-            ])(),
+              map((subnet) => getField(subnet, "SubnetId"))
+            )(),
           },
         })
       ),
       when(
         () => securityGroups,
         defaultsDeep({
-          SecurityGroupIds: pipe([
+          SecurityGroupIds: pipe(
             () => securityGroups,
-            map((securityGroup) => getField(securityGroup, "GroupId")),
-          ])(),
+            map((securityGroup) => getField(securityGroup, "GroupId"))
+          )(),
         })
       ),
       when(
@@ -207,6 +216,6 @@ export const EC2VerifiedAccessEndpoint = () => ({
             ),
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

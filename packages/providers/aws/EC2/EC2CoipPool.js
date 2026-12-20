@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, get, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -12,19 +9,19 @@ import { findNameInTagsOrId } from "../AwsCommon.js";
 import { tagResource, untagResource } from "./EC2Common.js";
 
 const findId = () =>
-  pipe([
+  pipe(
     get("PoolId"),
     tap((id) => {
       assert(id);
-    }),
-  ]);
+    })
+  );
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
 export const EC2CoipPool = () => ({
@@ -52,26 +49,26 @@ export const EC2CoipPool = () => ({
       type: "LocalGatewayRouteTable",
       group: "EC2",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("LocalGatewayRouteTableId"),
           tap((LocalGatewayRouteTableId) => {
             assert(LocalGatewayRouteTableId);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeCoipPools-property
   getById: {
     method: "describeCoipPools",
     getField: "CoipPools",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ PoolId }) => {
         assert(PoolId);
       }),
       ({ PoolId }) => ({
         PoolIds: [PoolId],
-      }),
-    ]),
+      })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeCoipPools-property
@@ -83,18 +80,18 @@ export const EC2CoipPool = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#createCoipPool-property
   create: {
     method: "createCoipPool",
-    pickCreated: ({ payload }) => pipe([get("CoipPool")]),
+    pickCreated: ({ payload }) => pipe(get("CoipPool")),
   },
   // TODO No update
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#deleteCoipPool-property
   destroy: {
     method: "deleteCoipPool",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ PoolId }) => {
         assert(PoolId);
       }),
-      ({ PoolId }) => ({ CoipPoolId: PoolId }),
-    ]),
+      ({ PoolId }) => ({ CoipPoolId: PoolId })
+    ),
   },
   getByName: getByNameCore,
   tagger: () => ({ tagResource, untagResource }),
@@ -105,7 +102,7 @@ export const EC2CoipPool = () => ({
     dependencies: { localGatewayRouteTable },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(localGatewayRouteTable);
       }),
@@ -121,6 +118,6 @@ export const EC2CoipPool = () => ({
             Tags: buildTags({ config, namespace, name, UserTags: Tags }),
           },
         ],
-      }),
-    ])(),
+      })
+    )(),
 });

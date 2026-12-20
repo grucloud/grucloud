@@ -1,29 +1,26 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, eq, pick, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { assign, defaultsDeep, eq, get, pick, pipe, tap } from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ AccountId, DetectorId }) => {
     assert(AccountId);
     assert(DetectorId);
   }),
-  ({ AccountId, DetectorId }) => ({ AccountIds: [AccountId], DetectorId }),
-]);
+  ({ AccountId, DetectorId }) => ({ AccountIds: [AccountId], DetectorId })
+);
 
 const decorate = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     ({ DetectorId, ...other }) => ({ ...other, DetectorIdMember: DetectorId }),
-    assign({ DetectorId: () => live.DetectorId }),
-  ]);
+    assign({ DetectorId: () => live.DetectorId })
+  );
 
 const ignoreErrorMessages = [
   "The request is rejected because the JSON could not be processed",
@@ -50,14 +47,14 @@ export const GuardDutyMember = () => ({
   inferName:
     ({ dependenciesSpec: { account } }) =>
     () =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(account);
         }),
-        () => account,
-      ])(),
+        () => account
+      )(),
   findName: ({ lives, config }) =>
-    pipe([
+    pipe(
       get("AccountId"),
       tap((id) => {
         assert(id);
@@ -70,33 +67,33 @@ export const GuardDutyMember = () => ({
       get("name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("AccountId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     account: {
       type: "Account",
       group: "Organisations",
       parent: true,
-      dependencyId: ({ lives, config }) => pipe([get("AccountId")]),
+      dependencyId: ({ lives, config }) => pipe(get("AccountId")),
     },
     detector: {
       type: "Detector",
       group: "GuardDuty",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("DetectorId"),
           tap((DetectorId) => {
             assert(DetectorId);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html#getMembers-property
@@ -109,24 +106,23 @@ export const GuardDutyMember = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html#listMembers-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Detector", group: "GuardDuty" },
-          pickKey: pipe([pick(["DetectorId"])]),
-          method: "listMembers",
-          getParam: "Members",
-          config,
-          decorate: ({ endpoint, parent }) =>
-            decorate({ endpoint, live: parent }),
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "Detector", group: "GuardDuty" },
+        pickKey: pipe(pick(["DetectorId"])),
+        method: "listMembers",
+        getParam: "Members",
+        config,
+        decorate: ({ endpoint, parent }) =>
+          decorate({ endpoint, live: parent }),
+      })
+    )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html#createMembers-property
   create: {
     filterPayload: ({ DetectorId, ...payload }) =>
-      pipe([() => ({ DetectorId, AccountDetails: [payload] })])(),
+      pipe(() => ({ DetectorId, AccountDetails: [payload] }))(),
     method: "createMembers",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
     shouldRetryOnExceptionMessages: [
       "The request is rejected since no such resource found",
     ],
@@ -135,7 +131,7 @@ export const GuardDutyMember = () => ({
   destroy: {
     method: "disassociateMembers",
     pickId,
-    isInstanceDown: pipe([eq(get("RelationshipStatus"), "Removed")]),
+    isInstanceDown: pipe(eq(get("RelationshipStatus"), "Removed")),
     ignoreErrorMessages,
   },
   getByName: getByNameCore,
@@ -146,7 +142,7 @@ export const GuardDutyMember = () => ({
     dependencies: { account, detector },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(account);
         assert(detector);
@@ -155,6 +151,6 @@ export const GuardDutyMember = () => ({
       defaultsDeep({
         AccountId: getField(account, "Id"),
         DetectorId: getField(detector, "DetectorId"),
-      }),
-    ])(),
+      })
+    )(),
 });

@@ -1,8 +1,18 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, assign, tryCatch, omit, pick, fork } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, size, callProp, when } = rubicoX;
+import {
+  all,
+  assign,
+  callProp,
+  defaultsDeep,
+  get,
+  omit,
+  pick,
+  pipe,
+  size,
+  tap,
+  tryCatch,
+  when,
+} from "riocuru";
 
 import AdmZip from "adm-zip";
 import path from "node:path";
@@ -26,7 +36,7 @@ const pickId = pick(["LayerName"]);
 const decorate = ({ endpoint }) =>
   assign({
     Content: ({ LayerVersionArn }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(LayerVersionArn);
         }),
@@ -36,12 +46,12 @@ const decorate = ({ endpoint }) =>
         when(
           get("Location"),
           assign({
-            Data: pipe([get("Location"), fetchZip()]),
+            Data: pipe(get("Location"), fetchZip()),
           })
-        ),
-      ])(),
+        )
+      )(),
     Policy: tryCatch(
-      pipe([
+      pipe(
         tap(({ LayerName, Version }) => {
           assert(LayerName);
           assert(Version);
@@ -52,15 +62,15 @@ const decorate = ({ endpoint }) =>
         }),
         endpoint().getLayerVersionPolicy,
         get("Policy"),
-        sortStatements,
-      ]),
+        sortStatements
+      ),
       throwIfNotAwsError("ResourceNotFoundException")
     ),
   });
 
 //CloudWatch Synthetics
 const managedByOther = ({ lives, config }) =>
-  pipe([get("LayerName"), callProp("startsWith", "cwsyn")]);
+  pipe(get("LayerName"), callProp("startsWith", "cwsyn"));
 
 export const LambdaLayer = () => ({
   type: "Layer",
@@ -70,39 +80,39 @@ export const LambdaLayer = () => ({
   omitProperties: [],
   managedByOther,
   inferName: () =>
-    pipe([
+    pipe(
       get("LayerName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("LayerName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("LayerVersionArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   compare: compareLayer,
   displayResource: () =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(true);
       }),
       //TODO check
-      omit(["Content.Data", "Content.ZipFile"]),
-    ]),
+      omit(["Content.Data", "Content.ZipFile"])
+    ),
   filterLive:
     ({ resource, programOptions }) =>
     (live) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(resource.name);
           assert(live.Content.Data);
@@ -110,8 +120,8 @@ export const LambdaLayer = () => ({
         () => live,
         pick(["LayerName", "Description", "CompatibleRuntimes", "LicenseInfo"]),
         tap(
-          pipe([
-            fork({
+          pipe(
+            all({
               zip: () => new AdmZip(Buffer.from(live.Content.Data, "base64")),
               zipFile: () =>
                 path.resolve(createTempDir(), `${resource.name}.zip`),
@@ -119,20 +129,20 @@ export const LambdaLayer = () => ({
             tap(({ zipFile }) => {
               logger.debug(`zip written to`, zipFile);
             }),
-            ({ zip, zipFile }) => zip.writeZip(zipFile),
-          ])
+            ({ zip, zipFile }) => zip.writeZip(zipFile)
+          )
         ),
         tap(
-          pipe([
+          pipe(
             () => new AdmZip(Buffer.from(live.Content.Data, "base64")),
             (zip) =>
               zip.extractAllTo(
                 path.resolve(programOptions.workingDirectory, resource.name),
                 true
-              ),
-          ])
-        ),
-      ])(),
+              )
+          )
+        )
+      )(),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lambda.html#listLayerVersions-property
   getById: {
@@ -141,24 +151,24 @@ export const LambdaLayer = () => ({
     getField: "LayerVersions",
     ignoreErrorCodes: ["NotFoundException"],
     decorate: ({ live: { LayerName }, endpoint }) =>
-      pipe([defaultsDeep({ LayerName }), decorate({ endpoint })]),
+      pipe(defaultsDeep({ LayerName }), decorate({ endpoint })),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lambda.html#listLayers-property
   getList: {
     method: "listLayers",
     getParam: "Layers",
     decorate: ({ endpoint }) =>
-      pipe([
+      pipe(
         ({ LatestMatchingVersion, ...other }) => ({
           ...LatestMatchingVersion,
           ...other,
         }),
-        decorate({ endpoint }),
-      ]),
+        decorate({ endpoint })
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lambda.html#publishLayerVersion-property
   create: {
-    filterPayload: (payload) => pipe([() => payload])(),
+    filterPayload: (payload) => pipe(() => payload)(),
     method: "publishLayerVersion",
     pickCreated:
       ({ payload }) =>
@@ -169,7 +179,7 @@ export const LambdaLayer = () => ({
   update: {
     pickId,
     method: "publishLayerVersion",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lambda.html#deleteLayer-property
   destroy: {
@@ -188,13 +198,13 @@ export const LambdaLayer = () => ({
     programOptions,
     config,
   }) =>
-    pipe([
+    pipe(
       () => ({
         localPath: path.resolve(programOptions.workingDirectory, name),
       }),
       createZipBuffer,
       (ZipFile) =>
-        pipe([
+        pipe(
           tap((params) => {
             assert(ZipFile);
           }),
@@ -202,29 +212,29 @@ export const LambdaLayer = () => ({
           defaultsDeep({
             LayerName: name,
             Content: { ZipFile },
-          }),
-        ])(),
-    ])(),
+          })
+        )()
+    )(),
 });
 
-const compareLayer = pipe([
+const compareLayer = pipe(
   compareAws({})({
     filterTarget: () =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(true);
         }),
         assign({
-          Content: pipe([
+          Content: pipe(
             get("Content"),
             assign({
-              CodeSha256: pipe([get("ZipFile"), computeHash256]),
-              CodeSize: pipe([get("ZipFile"), size]),
+              CodeSha256: pipe(get("ZipFile"), computeHash256),
+              CodeSize: pipe(get("ZipFile"), size),
             }),
             tap(({ CodeSize }) => {
               //console.log("CodeSize target ", CodeSize);
-            }),
-          ]),
+            })
+          ),
         }),
         pick([
           //"Content.CodeSha256", TODO aws returns a wrong CodeSha256
@@ -234,10 +244,10 @@ const compareLayer = pipe([
         ]),
         tap((params) => {
           assert(true);
-        }),
-      ]),
+        })
+      ),
     filterLive: () =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(true);
         }),
@@ -249,10 +259,10 @@ const compareLayer = pipe([
         ]),
         tap(({ Content: { CodeSize } }) => {
           //console.log("CodeSize live  ", CodeSize);
-        }),
-      ]),
+        })
+      ),
   }),
   tap((diff) => {
     //logger.debug(`compareLayer ${tos(diff)}`);
-  }),
-]);
+  })
+);

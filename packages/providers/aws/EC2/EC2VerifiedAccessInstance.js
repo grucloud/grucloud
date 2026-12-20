@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, pluck } = rubicoX;
+import { defaultsDeep, get, map, pick, pipe, pluck, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -14,22 +11,22 @@ import { findNameInTagsOrId } from "../AwsCommon.js";
 import { tagResource, untagResource } from "./EC2Common.js";
 
 const findId = () =>
-  pipe([
+  pipe(
     get("VerifiedAccessInstanceId"),
     tap((id) => {
       assert(id);
-    }),
-  ]);
+    })
+  );
 
 const decorate = ({ config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(true);
-    }),
-  ]);
+    })
+  );
 
 const attachVerifiedAccessTrustProvider = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     tap(({ VerifiedAccessTrustProviderId }) => {
       assert(VerifiedAccessTrustProviderId);
       assert(live.VerifiedAccessInstanceId);
@@ -38,11 +35,11 @@ const attachVerifiedAccessTrustProvider = ({ endpoint, live }) =>
     defaultsDeep({
       VerifiedAccessInstanceId: live.VerifiedAccessInstanceId,
     }),
-    endpoint().attachVerifiedAccessTrustProvider,
-  ]);
+    endpoint().attachVerifiedAccessTrustProvider
+  );
 
 const detachVerifiedAccessTrustProvider = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     tap(({ VerifiedAccessTrustProviderId }) => {
       assert(VerifiedAccessTrustProviderId);
       assert(live.VerifiedAccessInstanceId);
@@ -51,8 +48,8 @@ const detachVerifiedAccessTrustProvider = ({ endpoint, live }) =>
     defaultsDeep({
       VerifiedAccessInstanceId: live.VerifiedAccessInstanceId,
     }),
-    endpoint().detachVerifiedAccessTrustProvider,
-  ]);
+    endpoint().detachVerifiedAccessTrustProvider
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
 export const EC2VerifiedAccessInstance = () => ({
@@ -77,24 +74,24 @@ export const EC2VerifiedAccessInstance = () => ({
       group: "EC2",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("VerifiedAccessTrustProviders"),
-          pluck("VerifiedAccessTrustProviderId"),
-        ]),
+          pluck("VerifiedAccessTrustProviderId")
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeVerifiedAccessInstances-property
   getById: {
     method: "describeVerifiedAccessInstances",
     getField: "VerifiedAccessInstances",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ VerifiedAccessInstanceId }) => {
         assert(VerifiedAccessInstanceId);
       }),
       ({ VerifiedAccessInstanceId }) => ({
         VerifiedAccessInstanceIds: [VerifiedAccessInstanceId],
-      }),
-    ]),
+      })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeVerifiedAccessInstances-property
@@ -106,7 +103,7 @@ export const EC2VerifiedAccessInstance = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#createVerifiedAccessInstance-property
   create: {
     method: "createVerifiedAccessInstance",
-    pickCreated: ({ payload }) => pipe([get("VerifiedAccessInstance")]),
+    pickCreated: ({ payload }) => pipe(get("VerifiedAccessInstance")),
     postCreate:
       ({
         payload,
@@ -114,46 +111,46 @@ export const EC2VerifiedAccessInstance = () => ({
         resolvedDependencies: { verifiedAccessTrustProviders },
       }) =>
       (live) =>
-        pipe([
+        pipe(
           () => verifiedAccessTrustProviders,
           map(
-            pipe([
+            pipe(
               get("live"),
-              attachVerifiedAccessTrustProvider({ endpoint, live }),
-            ])
-          ),
-        ])(),
+              attachVerifiedAccessTrustProvider({ endpoint, live })
+            )
+          )
+        )(),
   },
   update:
     ({ endpoint, getById }) =>
     async ({ payload, live, diff }) =>
-      pipe([
+      pipe(
         () => ({ payload, live, diff }),
         updateResourceArray({
           endpoint,
           arrayPath: "VerifiedAccessTrustProviders",
           onAdd: attachVerifiedAccessTrustProvider,
           onRemove: detachVerifiedAccessTrustProvider,
-        }),
-      ])(),
+        })
+      )(),
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#deleteVerifiedAccessInstance-property
   destroy: {
     preDestroy: ({ endpoint }) =>
       tap((live) =>
-        pipe([
+        pipe(
           () => live,
           get("VerifiedAccessTrustProviders"),
-          map(pipe([detachVerifiedAccessTrustProvider({ endpoint, live })])),
-        ])()
+          map(pipe(detachVerifiedAccessTrustProvider({ endpoint, live })))
+        )()
       ),
     method: "deleteVerifiedAccessInstance",
-    pickId: pipe([
+    pickId: pipe(
       pick(["VerifiedAccessInstanceId"]),
       tap(({ VerifiedAccessInstanceId }) => {
         assert(VerifiedAccessInstanceId);
-      }),
-    ]),
+      })
+    ),
   },
   getByName: getByNameCore,
   tagger: () => ({ tagResource, untagResource }),
@@ -164,7 +161,7 @@ export const EC2VerifiedAccessInstance = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         TagSpecifications: [
@@ -173,6 +170,6 @@ export const EC2VerifiedAccessInstance = () => ({
             Tags: buildTags({ config, namespace, name, UserTags: Tags }),
           },
         ],
-      }),
-    ])(),
+      })
+    )(),
 });

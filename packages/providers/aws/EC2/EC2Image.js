@@ -1,7 +1,17 @@
-import rubico from "rubico";
-const { get, map, switchCase, tryCatch, pipe, tap, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { isEmpty, defaultsDeep, last, unless, identity } = rubicoX;
+import {
+  assign,
+  defaultsDeep,
+  get,
+  identity,
+  isEmpty,
+  last,
+  map,
+  pipe,
+  switchCase,
+  tap,
+  tryCatch,
+  unless,
+} from "riocuru";
 
 import assert from "node:assert";
 import Logger from "@grucloud/core/logger.js";
@@ -18,35 +28,35 @@ export const EC2Image = ({ spec, config }) => {
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeImages-property
   const getList = ({ resources = [] } = {}) =>
-    pipe([
+    pipe(
       tap(() => {
         //logger.info(`getList #image ${size(resources)}`);
       }),
       () => resources,
       map(
         tryCatch(
-          pipe([
+          pipe(
             tap((resource) => {
               logger.info(`getList image name ${resource.name}`);
             }),
-            getByName,
-          ]),
+            getByName
+          ),
           (error, resource) =>
-            pipe([
+            pipe(
               tap(() => {
                 logger.error(`ec2 image getList ${error}`);
               }),
-              (error) => ({ error, resource: resource.toJSON() }),
-            ])
+              (error) => ({ error, resource: resource.toJSON() })
+            )
         )
       ),
       tap((items) => {
         //logger.info(`getList #image ${size(resources)}`);
-      }),
-    ])();
+      })
+    )();
 
   const getByName = ({ name, properties }) =>
-    pipe([
+    pipe(
       tap(() => {
         // logger.info(`getByName image ${name}`);
       }),
@@ -61,23 +71,22 @@ export const EC2Image = ({ spec, config }) => {
       }),
       (items) =>
         items.sort((a, b) =>
-          switchCase([
+          switchCase(
             () => new Date(a.CreationDate) > new Date(b.CreationDate),
             () => 1,
-            () => -1,
-          ])()
+            () => -1
+          )()
         ),
       last,
-      switchCase([
+      switchCase(
         isEmpty,
         identity,
-        assign({ Tags: () => buildTags({ name, config }) }),
-      ]),
+        assign({ Tags: () => buildTags({ name, config }) })
+      ),
       tap((image) => {
         //logger.debug(`getByName image: ${tos(image)}`);
-      }),
-      ,
-    ])();
+      })
+    )();
 
   const getById = getByIdCore({ fieldIds: "ImageIds", getList });
 

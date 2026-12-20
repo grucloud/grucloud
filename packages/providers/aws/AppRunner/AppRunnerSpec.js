@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, map, tap } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, map, pipe, tap } from "riocuru";
 
 import { compareAws } from "../AwsCommon.js";
 
@@ -23,7 +20,7 @@ const compare = compareAws({});
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppRunner.html
 
-export default pipe([
+export default pipe(
   () => [
     AppRunnerAutoScalingConfiguration({}),
     AppRunnerCustomDomain({}),
@@ -34,6 +31,6 @@ export default pipe([
     AppRunnerVpcIngressConnection({}),
   ],
   map(
-    pipe([createAwsService, defaultsDeep({ group: GROUP, compare: compare() })])
-  ),
-]);
+    pipe(createAwsService, defaultsDeep({ group: GROUP, compare: compare() }))
+  )
+);

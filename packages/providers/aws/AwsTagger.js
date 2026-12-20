@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { when } = rubicoX;
+import { pipe, tap, when } from "riocuru";
 
 export const createTagger =
   ({
@@ -16,7 +13,7 @@ export const createTagger =
     tagResource:
       ({ endpoint, endpointConfig }) =>
       ({ live }) =>
-        pipe([
+        pipe(
           tap((Tags) => {
             assert(Tags);
             assert(endpoint);
@@ -31,12 +28,12 @@ export const createTagger =
           tap((params) => {
             assert(true);
           }),
-          endpoint(endpointConfig)[methodTagResource],
-        ]),
+          endpoint(endpointConfig)[methodTagResource]
+        ),
     untagResource:
       ({ endpoint, endpointConfig }) =>
       ({ live }) =>
-        pipe([
+        pipe(
           tap((TagKeys) => {
             assert(TagKeys);
             assert(endpoint()[methodUnTagResource]);
@@ -50,6 +47,6 @@ export const createTagger =
             () => additionalParams,
             (input) => ({ ...input, ...additionalParams(live) })
           ),
-          endpoint(endpointConfig)[methodUnTagResource],
-        ]),
+          endpoint(endpointConfig)[methodUnTagResource]
+        ),
   });

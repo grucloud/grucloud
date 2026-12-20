@@ -1,8 +1,14 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, set, assign, tryCatch } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when } = rubicoX;
+import {
+  assign,
+  defaultsDeep,
+  get,
+  pipe,
+  set,
+  tap,
+  tryCatch,
+  when,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
@@ -10,59 +16,56 @@ import { buildTagsObject } from "@grucloud/core/Common.js";
 import { Tagger, assignTags } from "./ResourceGroupsCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("GroupArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ GroupArn }) => {
     assert(GroupArn);
   }),
-  ({ GroupArn }) => ({ Group: GroupArn }),
-]);
+  ({ GroupArn }) => ({ Group: GroupArn })
+);
 
-const filterPayload = pipe([
+const filterPayload = pipe(
   when(
     get("ResourceQuery.Query"),
-    set(
-      "ResourceQuery.Query",
-      pipe([get("ResourceQuery.Query"), JSON.stringify])
-    )
+    set("ResourceQuery.Query", pipe(get("ResourceQuery.Query"), JSON.stringify))
   ),
   tap((arn) => {
     assert(arn);
-  }),
-]);
+  })
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     assignTags({ buildArn, endpoint }),
     (data) =>
       tryCatch(
-        pipe([
+        pipe(
           () => data,
           pickId,
           endpoint().getGroupConfiguration,
           get("GroupConfiguration"),
-          (GroupConfiguration) => ({ ...data, GroupConfiguration }),
-        ]),
+          (GroupConfiguration) => ({ ...data, GroupConfiguration })
+        ),
         (error) => data
       )(),
     assign({
-      ResourceQuery: pipe([
+      ResourceQuery: pipe(
         pickId,
         endpoint().getGroupQuery,
         get("GroupQuery.ResourceQuery"),
-        assign({ Query: pipe([get("Query"), JSON.parse]) }),
-      ]),
-    }),
-  ]);
+        assign({ Query: pipe(get("Query"), JSON.parse) })
+      ),
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ResourceGroups.html
 export const ResourceGroupsGroup = () => ({
@@ -72,26 +75,26 @@ export const ResourceGroupsGroup = () => ({
   propertiesDefault: {},
   omitProperties: ["GroupArn", "OwnerId"],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("GroupArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["NotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ResourceGroups.html#getGroup-property
   getById: {
@@ -104,19 +107,19 @@ export const ResourceGroupsGroup = () => ({
   getList: {
     method: "listGroups",
     getParam: "GroupIdentifiers",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ResourceGroups.html#createGroup-property
   create: {
     filterPayload,
     method: "createGroup",
-    pickCreated: ({ payload }) => pipe([get("Group")]),
+    pickCreated: ({ payload }) => pipe(get("Group")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ResourceGroups.html#updateGroup-property
   update: {
     method: "updateGroup",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ResourceGroups.html#deleteGroup-property
   destroy: {
@@ -135,10 +138,10 @@ export const ResourceGroupsGroup = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

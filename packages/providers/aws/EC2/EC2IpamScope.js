@@ -1,8 +1,19 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, switchCase, map, not } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, find, append, prepend, isEmpty } = rubicoX;
+import {
+  append,
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  isEmpty,
+  map,
+  not,
+  pick,
+  pipe,
+  prepend,
+  switchCase,
+  tap,
+} from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 
 import { buildTags, findNameInTags } from "../AwsCommon.js";
@@ -12,7 +23,7 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 const findName =
   ({ lives, config }) =>
   (live) =>
-    pipe([
+    pipe(
       () => [
         findNameInTags({}),
         get("Description"),
@@ -23,10 +34,10 @@ const findName =
       find(not(isEmpty)),
       tap((params) => {
         assert(true);
-      }),
-    ])();
+      })
+    )();
 
-const findId = () => pipe([get("IpamScopeId")]);
+const findId = () => pipe(get("IpamScopeId"));
 
 const managedByOther = () => get("IsDefault");
 
@@ -37,14 +48,14 @@ export const EC2IpamScope = ({ compare }) => ({
   client: "EC2",
   ignoreErrorCodes: ["InvalidIpamScopeId.NotFound"],
   findName: ({ lives, config }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(true);
       }),
-      switchCase([
+      switchCase(
         get("IsDefault"),
         (live) =>
-          pipe([
+          pipe(
             lives.getByType({
               type: "Ipam",
               group: "EC2",
@@ -56,11 +67,11 @@ export const EC2IpamScope = ({ compare }) => ({
               //assert(name);
             }),
             prepend(`ipam-scope::default::`),
-            append(live.IpamScopeType),
-          ])(),
-        findName({ lives, config }),
-      ]),
-    ]),
+            append(live.IpamScopeType)
+          )(),
+        findName({ lives, config })
+      )
+    ),
   findId,
   cannotBeDeleted: managedByOther,
   managedByOther,
@@ -74,12 +85,12 @@ export const EC2IpamScope = ({ compare }) => ({
     "PoolCount",
   ],
   filterLive: ({ providerConfig }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(true);
       }),
-      assignIpamRegion({ providerConfig }),
-    ]),
+      assignIpamRegion({ providerConfig })
+    ),
   dependencies: {
     ipam: {
       type: "Ipam",
@@ -87,19 +98,19 @@ export const EC2IpamScope = ({ compare }) => ({
       dependencyId:
         ({ lives, config }) =>
         (live) =>
-          pipe([
+          pipe(
             lives.getByType({
               type: "Ipam",
               group: "EC2",
               providerName: config.providerName,
             }),
             find(eq(get("live.IpamArn"), live.IpamArn)),
-            get("id"),
-          ])(),
+            get("id")
+          )(),
     },
   },
   getById: {
-    pickId: pipe([({ IpamScopeId }) => ({ IpamScopeIds: [IpamScopeId] })]),
+    pickId: pipe(({ IpamScopeId }) => ({ IpamScopeIds: [IpamScopeId] })),
     method: "describeIpamScopes",
     getField: "IpamScopes",
   },
@@ -109,12 +120,12 @@ export const EC2IpamScope = ({ compare }) => ({
   },
   create: {
     method: "createIpamScope",
-    pickCreated: ({ payload }) => pipe([get("IpamScope")]),
+    pickCreated: ({ payload }) => pipe(get("IpamScope")),
     isInstanceUp: eq(get("State"), "create-complete"),
   },
   destroy: {
     method: "deleteIpamScope",
-    pickId: pipe([pick(["IpamScopeId"])]),
+    pickId: pipe(pick(["IpamScopeId"])),
   },
   getByName: getByNameCore,
   tagger: () => ({ tagResource: tagResource, untagResource: untagResource }),
@@ -125,7 +136,7 @@ export const EC2IpamScope = ({ compare }) => ({
     dependencies: { ipam },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         IpamId: getField(ipam, "IpamId"),
@@ -135,6 +146,6 @@ export const EC2IpamScope = ({ compare }) => ({
             Tags: buildTags({ config, namespace, name, UserTags: Tags }),
           },
         ],
-      }),
-    ])(),
+      })
+    )(),
 });

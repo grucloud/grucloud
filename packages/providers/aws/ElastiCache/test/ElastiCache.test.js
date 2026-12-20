@@ -1,12 +1,11 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("ElastiCache", async function () {
   it("CacheCluster", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "ElastiCache::CacheCluster",
         livesNotFound: ({ config }) => [
@@ -15,10 +14,10 @@ describe("ElastiCache", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("CacheParameterGroup", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "ElastiCache::CacheParameterGroup",
         livesNotFound: ({ config }) => [
@@ -27,10 +26,10 @@ describe("ElastiCache", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("CacheSubnetGroup", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "ElastiCache::CacheSubnetGroup",
         livesNotFound: ({ config }) => [
@@ -39,10 +38,10 @@ describe("ElastiCache", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("ReplicationGroup", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "ElastiCache::ReplicationGroup",
         livesNotFound: ({ config }) => [
@@ -51,18 +50,18 @@ describe("ElastiCache", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("GlobalReplicationGroup", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "ElastiCache::GlobalReplicationGroup",
         livesNotFound: ({ config }) => [{ GlobalReplicationGroupId: "g-123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("User", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "ElastiCache::User",
         livesNotFound: ({ config }) => [
@@ -71,10 +70,10 @@ describe("ElastiCache", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("UserGroup", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "ElastiCache::UserGroup",
         livesNotFound: ({ config }) => [
@@ -83,6 +82,6 @@ describe("ElastiCache", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

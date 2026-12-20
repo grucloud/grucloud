@@ -1,45 +1,41 @@
 import assert from "node:assert";
 import { createRequire } from "node:module";
-import rubico from "rubico";
-const {
-  assign,
-  pipe,
-  tryCatch,
-  tap,
-  switchCase,
+import {
+  all,
   and,
-  get,
+  assign,
+  callProp,
+  defaultsDeep,
+  differenceWith,
   eq,
-  or,
-  any,
+  filter,
+  find,
+  first,
+  forEach,
+  get,
+  identity,
+  includes,
+  isDeepEqual,
+  isEmpty,
+  isFunction,
+  isObject,
+  keys,
+  last,
+  map,
   not,
   omit,
-  fork,
-  map,
-  filter,
+  or,
   pick,
-} = rubico;
-import rubicoX from "rubico/x/index.js";
-const {
-  defaultsDeep,
-  callProp,
-  first,
-  last,
-  find,
-  isEmpty,
-  forEach,
-  identity,
-  isFunction,
-  includes,
-  when,
-  unless,
+  pipe,
   pluck,
-  keys,
-  isDeepEqual,
-  differenceWith,
-  isObject,
+  some,
+  switchCase,
+  tap,
+  tryCatch,
+  unless,
   values,
-} = rubicoX;
+  when,
+} from "riocuru";
 import { v4 as uuidv4 } from "uuid";
 import * as Diff from "diff";
 import { fromIni } from "@aws-sdk/credential-providers";
@@ -102,32 +98,32 @@ const replaceDependency =
   (dependencies) =>
   ({ lives, providerConfig, dependenciesOveride = {} }) =>
   (idToMatch) =>
-    pipe([
+    pipe(
       () => ({ ...dependencies, ...dependenciesOveride }),
       find(({ type, group, pathLive = "id" }) =>
-        pipe([
+        pipe(
           () => lives,
           tap((params) => {
             assert(type);
             assert(pathLive);
           }),
-          any(
-            and([
+          some(
+            and(
               eq(get("type"), type),
               eq(get("group"), group),
-              pipe([get(pathLive), (id) => idToMatch.startsWith(id)]),
-            ])
-          ),
-        ])()
+              pipe(get(pathLive), (id) => idToMatch.startsWith(id))
+            )
+          )
+        )()
       ),
       tap((params) => {
         assert(true);
       }),
-      switchCase([
+      switchCase(
         isEmpty,
-        pipe([() => idToMatch, replaceAccountAndRegion({ providerConfig })]),
+        pipe(() => idToMatch, replaceAccountAndRegion({ providerConfig })),
         ({ type, group, pathLive }) =>
-          pipe([
+          pipe(
             () => idToMatch,
             replaceWithName({
               groupType: `${group}::${type}`,
@@ -136,10 +132,10 @@ const replaceDependency =
               providerConfig,
               lives,
               withSuffix: true,
-            }),
-          ])(),
-      ]),
-    ])();
+            })
+          )()
+      )
+    )();
 
 export { replaceDependency };
 
@@ -152,10 +148,10 @@ const buildDependencyFromEnv =
     group,
     list: true,
     dependencyIds: ({ lives, config }) =>
-      pipe([
+      pipe(
         get(pathEnvironment),
         map((value) =>
-          pipe([
+          pipe(
             tap((params) => {
               assert(value);
               assert(pathLive);
@@ -165,33 +161,33 @@ const buildDependencyFromEnv =
               type,
               group,
             }),
-            find(pipe([get(pathLive), (id) => value.startsWith(id)])),
-            get("id"),
-          ])()
+            find(pipe(get(pathLive), (id) => value.startsWith(id))),
+            get("id")
+          )()
         ),
-        values,
-      ]),
+        values
+      ),
   });
 
 export const buildDependenciesFromEnv = ({ pathEnvironment }) =>
-  pipe([
+  pipe(
     () => dependenciesFromEnv,
     map(buildDependencyFromEnv({ pathEnvironment })),
     tap((params) => {
       assert(true);
-    }),
-  ])();
+    })
+  )();
 
-const sortObject = pipe([
+const sortObject = pipe(
   Object.entries,
   callProp("sort", (a, b) => a[0].localeCompare(b[0])),
-  Object.fromEntries,
-]);
+  Object.fromEntries
+);
 
 export { sortObject };
 
 export const arnFromId = ({ config, service }) =>
-  pipe([
+  pipe(
     tap((id) => {
       assert(config.region);
       assert(config.accountId());
@@ -201,34 +197,34 @@ export const arnFromId = ({ config, service }) =>
     (id) =>
       `arn:${config.partition || "aws"}:${service}:${
         config.region
-      }:${config.accountId()}:${id}`,
-  ]);
+      }:${config.accountId()}:${id}`
+  );
 
 const isAwsError = (code) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(code);
     }),
-    eq(get("name"), code),
-  ]);
+    eq(get("name"), code)
+  );
 
 export { isAwsError };
 
 const throwIfNotAwsError = (code) =>
-  switchCase([
+  switchCase(
     isAwsError(code),
     () => undefined,
     (error) => {
       throw error;
-    },
-  ]);
+    }
+  );
 
 export { throwIfNotAwsError };
 
 const replaceValueFromConfig =
   ({ providerConfig }) =>
   (value) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(providerConfig);
       }),
@@ -236,22 +232,25 @@ const replaceValueFromConfig =
       Object.entries,
       find(eq(last, value)),
       first,
-      switchCase([
+      switchCase(
         isEmpty,
         () => value,
-        pipe([(key) => `config.${key}`, (resource) => () => resource]),
-      ]),
-    ])();
+        pipe(
+          (key) => `config.${key}`,
+          (resource) => () => resource
+        )
+      )
+    )();
 
 export const assignValueFromConfig = ({ providerConfig, key }) =>
   assign({
-    [key]: pipe([get(key), replaceValueFromConfig({ providerConfig })]),
+    [key]: pipe(get(key), replaceValueFromConfig({ providerConfig })),
   });
 
 export const replaceRegionAll =
   ({ providerConfig }) =>
   (region) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(providerConfig);
       }),
@@ -259,86 +258,83 @@ export const replaceRegionAll =
       Object.entries,
       find(eq(last, region)),
       first,
-      switchCase([
+      switchCase(
         isEmpty,
         () => region,
-        pipe([(key) => `config.${key}`, (resource) => () => resource]),
-      ]),
-    ])();
+        pipe(
+          (key) => `config.${key}`,
+          (resource) => () => resource
+        )
+      )
+    )();
 
 export const replaceRegion = ({ providerConfig }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(providerConfig);
       assert(providerConfig.region);
     }),
     when(
       includes(providerConfig.region),
-      pipe([
+      pipe(
         callProp("replaceAll", providerConfig.region, "${config.region}"),
-        (resource) => () => "`" + resource + "`",
-      ])
-    ),
-  ]);
+        (resource) => () => "`" + resource + "`"
+      )
+    )
+  );
 
 export const replaceOwner = ({ providerConfig }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(providerConfig.accountId());
     }),
     callProp("replace", providerConfig.accountId(), "${config.accountId()}"),
-    (resource) => () => "`" + resource + "`",
-  ]);
+    (resource) => () => "`" + resource + "`"
+  );
 
 export const getNewCallerReference = () => `grucloud-${uuidv4()}`;
 
 const extractKeys = ({ key }) =>
-  switchCase([Array.isArray, pipe([pluck(key)]), keys]);
+  switchCase(Array.isArray, pipe(pluck(key)), keys);
 
-const filterTags = pipe([
-  switchCase([
+const filterTags = pipe(
+  switchCase(
     Array.isArray,
     filter(
       not(
-        pipe([
-          switchCase([
-            get("Key"),
-            get("Key"),
-            get("key"),
-            get("key"),
-            () => "",
-          ]),
-          callProp("startsWith", "aws"),
-        ])
+        pipe(
+          switchCase(get("Key"), get("Key"), get("key"), get("key"), () => ""),
+          callProp("startsWith", "aws")
+        )
       )
     ),
     isObject,
-    pipe([
+    pipe(
       Object.entries,
-      filter(not(pipe([first, callProp("startsWith", "aws:")]))),
-      Object.fromEntries,
-    ]),
+      filter(not(pipe(first, callProp("startsWith", "aws:")))),
+      Object.fromEntries
+    ),
     () => {
       assert(false, "tags should be an array or object");
-    },
-  ]),
-]);
+    }
+  )
+);
 
 const compareAwsTags = ({ getTargetTags, getLiveTags, tagsKey, key }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(tagsKey);
     }),
-    fork({
-      targetTags: pipe([
+    all({
+      targetTags: pipe(
         get("target"),
-        switchCase([() => getTargetTags, getTargetTags, get(tagsKey, [])]),
-      ]),
-      liveTags: pipe([
+        switchCase(() => getTargetTags, getTargetTags, get(tagsKey, []))
+      ),
+      liveTags: pipe(
         get("live"),
-        switchCase([() => getLiveTags, getLiveTags, get(tagsKey, [])]),
-        filterTags,
-      ]),
+        switchCase(() => getLiveTags, getLiveTags, get(tagsKey, [])),
+        filterTags
+      ),
     }),
     tap((params) => {
       assert(true);
@@ -346,20 +342,20 @@ const compareAwsTags = ({ getTargetTags, getLiveTags, tagsKey, key }) =>
     assign({
       diffTags: ({ targetTags = [], liveTags = [] }) =>
         Diff.diffJson(liveTags, targetTags),
-      targetKeys: pipe([get("targetTags"), extractKeys({ key })]),
-      liveKeys: pipe([get("liveTags"), extractKeys({ key })]),
+      targetKeys: pipe(get("targetTags"), extractKeys({ key })),
+      liveKeys: pipe(get("liveTags"), extractKeys({ key })),
     }),
     tap((params) => {
       assert(true);
     }),
     assign({
       removedKeys: ({ targetKeys, liveKeys }) =>
-        pipe([() => targetKeys, differenceWith(isDeepEqual, liveKeys)])(),
+        pipe(() => targetKeys, differenceWith(isDeepEqual, liveKeys))(),
     }),
     tap((params) => {
       assert(true);
-    }),
-  ]);
+    })
+  );
 
 export const compareAws =
   ({
@@ -370,11 +366,11 @@ export const compareAws =
     key = "Key",
   }) =>
   ({ filterAll, filterTarget, filterLive } = {}) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(true);
       }),
-      fork({
+      all({
         tags: compareAwsTags({ getTargetTags, getLiveTags, tagsKey, key }),
         payloadDiff: compare({
           filterAll,
@@ -394,8 +390,8 @@ export const compareAws =
       assignHasDiff,
       tap((params) => {
         assert(true);
-      }),
-    ]);
+      })
+    );
 
 const proxyHandler = ({ endpointName, endpoint }) => ({
   get: (target, name, receiver) => {
@@ -408,17 +404,17 @@ const proxyHandler = ({ endpointName, endpoint }) => ({
       retryCall({
         name: `${endpointName}.${name}`,
         //name: `${endpointName}.${name} ${JSON.stringify(args)}`,
-        fn: pipe([
+        fn: pipe(
           () => endpoint[name](...args),
           tap((params) => {
             assert(true);
           }),
-          omit(["$metadata"]),
-        ]),
+          omit(["$metadata"])
+        ),
         isExpectedResult: () => true,
         config: { retryDelay: 30e3 },
         shouldRetryOnException: ({ error, name }) =>
-          pipe([
+          pipe(
             tap(() => {
               // logger.info(
               //   `shouldRetryOnException: ${name}, error: ${util.inspect(error)}`
@@ -427,8 +423,8 @@ const proxyHandler = ({ endpointName, endpoint }) => ({
               //   `shouldRetryOnException: name: ${error.name}, code: ${error.code}, message: ${error.message}`
               // );
             }),
-            or([
-              pipe([
+            or(
+              pipe(
                 //TODO common with Retry.js
                 () => [
                   "ECONNRESET",
@@ -439,9 +435,9 @@ const proxyHandler = ({ endpointName, endpoint }) => ({
                   "EHOSTUNREACH",
                   "ERR_SOCKET_CONNECTION_TIMEOUT",
                 ],
-                includes(error.code),
-              ]),
-              pipe([
+                includes(error.code)
+              ),
+              pipe(
                 () => [
                   "Throttling",
                   "ThrottlingException",
@@ -454,21 +450,21 @@ const proxyHandler = ({ endpointName, endpoint }) => ({
                   "SyntaxError", // SDK v3 JSON.parse exception
                   "InvalidSignatureException",
                 ],
-                includes(error.name),
-              ]),
-            ]),
+                includes(error.name)
+              )
+            ),
             tap.if(identity, () => {
               logger.info(
                 `shouldRetryOnException: ${name}: retrying, name: ${error.name}`
               );
-            }),
-          ])(),
+            })
+          )(),
       });
   },
 });
 
 const createEndpointOption = (config) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(config);
     }),
@@ -485,7 +481,7 @@ const createEndpointOption = (config) =>
         region: process.env.AWS_REGION,
       })
     ),
-    switchCase([
+    switchCase(
       // from env var
       () => process.env.AWSAccessKeyId,
       defaultsDeep({
@@ -495,13 +491,13 @@ const createEndpointOption = (config) =>
         },
       }),
       // from oauth2 with assumeRoleWebIdentity
-      pipe([() => config, get("credentials.accessKeyId")]),
+      pipe(() => config, get("credentials.accessKeyId")),
       defaultsDeep({ credentials: config.credentials }),
       // from .aws/credentials
       () => config.credentials,
       defaultsDeep({ credentials: fromIni(config.credentials) }),
-      identity,
-    ]),
+      identity
+    ),
     when(
       () => process.env.LOCALSTACK,
       defaultsDeep({
@@ -512,8 +508,8 @@ const createEndpointOption = (config) =>
     defaultsDeep(pick(["endpoint", "forcePathStyle"])(config)),
     tap((params) => {
       assert(true);
-    }),
-  ]);
+    })
+  );
 
 export { createEndpointOption };
 
@@ -522,7 +518,7 @@ const createEndpointProxy =
   (client) =>
   (config) =>
   (configOverride = {}) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(client);
         assert(config);
@@ -539,14 +535,14 @@ const createEndpointProxy =
       }),
       (options) => new client({ ...options, ...configOverride }),
       (endpoint) =>
-        new Proxy({}, proxyHandler({ endpointName: client.name, endpoint })),
-    ])();
+        new Proxy({}, proxyHandler({ endpointName: client.name, endpoint }))
+    )();
 
 // The AWS SDK client of a group is loaded on demand.
 const require = createRequire(import.meta.url);
 
 const createEndpoint = (packageName, entryPoint, regionForce) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(packageName);
     }),
@@ -559,43 +555,42 @@ const createEndpoint = (packageName, entryPoint, regionForce) =>
     tap((endpoint) => {
       assert(endpoint, `no endpoint ${packageName}:${entryPoint}`);
     }),
-    createEndpointProxy(regionForce),
-  ])();
+    createEndpointProxy(regionForce)
+  )();
 
 export { createEndpoint };
 
 export const DecodeUserData = when(
   get("UserData"),
   assign({
-    UserData: pipe([
-      get("UserData"),
-      (UserData) => Buffer.from(UserData, "base64").toString(),
-    ]),
+    UserData: pipe(get("UserData"), (UserData) =>
+      Buffer.from(UserData, "base64").toString()
+    ),
   })
 );
 
 const hasKeyValueInTags =
   ({ key, value }) =>
   ({ live }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(key);
         assert(live);
       }),
       () => live,
       get("Tags"),
-      any(and([eq(get("Key"), key), eq(get("Value"), value)])),
+      some(and(eq(get("Key"), key), eq(get("Value"), value))),
       tap((result) => {
         assert(true);
-      }),
-    ])();
+      })
+    )();
 
 export { hasKeyValueInTags };
 
 const hasKeyInTags =
   ({ key }) =>
   (live) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(key);
         assert(live);
@@ -605,31 +600,31 @@ const hasKeyInTags =
       tap((Tags) => {
         //assert(Tags, `not Tags in ${tos(live)}`);
       }),
-      any((tag) => new RegExp(`^${key}*`, "i").test(tag.Key)),
+      some((tag) => new RegExp(`^${key}*`, "i").test(tag.Key)),
       tap((result) => {
         assert(true);
-      }),
-    ])();
+      })
+    )();
 
 export { hasKeyInTags };
 
 const findValueInTags = ({ key }) =>
-  pipe([
+  pipe(
     tap((live) => {
       assert(key);
       assert(live);
     }),
     get("Tags"),
     find(eq(get("Key"), key)),
-    get("Value"),
-  ]);
+    get("Value")
+  );
 
 export { findValueInTags };
 
 const findEksCluster =
   ({ lives, config, key = "aws:eks:cluster-name" }) =>
   (live) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(lives, "lives");
       }),
@@ -641,15 +636,15 @@ const findEksCluster =
       find(eq(get("name"), findValueInTags({ key })(live))),
       tap((cluster) => {
         //logger.debug(`findEksCluster ${!!cluster}`);
-      }),
-    ])();
+      })
+    )();
 
 export { findEksCluster };
 
 const findNamespaceEksCluster =
   ({ config, key = "aws:eks:cluster-name" }) =>
   ({ live, lives }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(lives, "lives");
         assert(live, "live");
@@ -662,13 +657,13 @@ const findNamespaceEksCluster =
       unless(isEmpty, () => findNamespaceInTagsObject({ config })(live)),
       tap((namespace) => {
         //  logger.debug(`findNamespace`, namespace);
-      }),
-    ])();
+      })
+    )();
 
 export const findNamespaceInTagsOrEksCluster =
   ({ config, key }) =>
   ({ live, lives }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(lives, "lives");
         assert(live);
@@ -679,8 +674,8 @@ export const findNamespaceInTagsOrEksCluster =
           live,
           lives,
         })
-      ),
-    ])();
+      )
+    )();
 
 export const isOurMinionObject = ({ tags, config }) => {
   const {
@@ -692,18 +687,18 @@ export const isOurMinionObject = ({ tags, config }) => {
     createdByProviderKey,
   } = config;
   //assert(tags);
-  return pipe([
+  return pipe(
     () => tags,
     tap(() => {
       assert(stage);
       assert(projectName);
       assert(providerName);
     }),
-    and([
+    and(
       eq(get(projectNameKey), projectName),
       eq(get(stageTagKey), stage),
-      eq(get(createdByProviderKey), providerName),
-    ]),
+      eq(get(createdByProviderKey), providerName)
+    ),
     tap((minion) => {
       // logger.debug(
       //   `isOurMinionObject ${minion}, ${JSON.stringify({
@@ -712,52 +707,52 @@ export const isOurMinionObject = ({ tags, config }) => {
       //     tags,
       //   })}`
       // );
-    }),
-  ])();
+    })
+  )();
 };
 
 const localeCompare = ({ key, a, b }) => a[key].localeCompare(b[key]);
 
 const sortTags = () =>
   callProp("sort", (a, b) =>
-    pipe([
-      switchCase([
+    pipe(
+      switchCase(
         () => a.Key,
         () => localeCompare({ a, b, key: "Key" }),
         () => a.key,
         () => localeCompare({ a, b, key: "key" }),
         () => a.TagKey,
         () => localeCompare({ a, b, key: "TagKey" }),
-        () => true,
-      ]),
-    ])()
+        () => true
+      )
+    )()
   );
 
 export { sortTags };
 
-const assignTagsSort = pipe([
-  switchCase([
-    pipe([get("Tags"), Array.isArray]),
-    assign({ Tags: pipe([get("Tags"), sortTags()]) }),
-    pipe([get("TagsList"), Array.isArray]),
+const assignTagsSort = pipe(
+  switchCase(
+    pipe(get("Tags"), Array.isArray),
+    assign({ Tags: pipe(get("Tags"), sortTags()) }),
+    pipe(get("TagsList"), Array.isArray),
     //CloudTrail
-    assign({ TagsList: pipe([get("TagsList"), sortTags()]) }),
-    pipe([get("tags"), Array.isArray]),
-    assign({ tags: pipe([get("tags"), sortTags()]) }),
-    identity,
-  ]),
+    assign({ TagsList: pipe(get("TagsList"), sortTags()) }),
+    pipe(get("tags"), Array.isArray),
+    assign({ tags: pipe(get("tags"), sortTags()) }),
+    identity
+  ),
   when(
     get("labels"),
     assign({
-      labels: pipe([
+      labels: pipe(
         get("labels"),
         Object.entries,
         callProp("sort"),
-        Object.fromEntries,
-      ]),
+        Object.fromEntries
+      ),
     })
-  ),
-]);
+  )
+);
 
 export { assignTagsSort };
 
@@ -789,7 +784,7 @@ export const buildTags = ({
   assert(projectName);
   assert(projectNameKey);
 
-  return pipe([
+  return pipe(
     () => [
       ...UserTags,
       {
@@ -826,8 +821,8 @@ export const buildTags = ({
         },
       ]
     ),
-    sortTags(),
-  ])();
+    sortTags()
+  )();
 };
 
 const isOurMinionFactory =
@@ -841,7 +836,7 @@ const isOurMinionFactory =
       stage,
       projectName,
     } = config;
-    return pipe([
+    return pipe(
       tap(() => {
         assert(createdByProviderKey);
         assert(live);
@@ -849,10 +844,10 @@ const isOurMinionFactory =
       }),
       () => live,
       get(tags),
-      and([
-        find(and([eq(get(key), projectNameKey), eq(get(value), projectName)])),
-        find(and([eq(get(key), stageTagKey), eq(get(value), stage)])),
-      ]),
+      and(
+        find(and(eq(get(key), projectNameKey), eq(get(value), projectName))),
+        find(and(eq(get(key), stageTagKey), eq(get(value), stage)))
+      ),
       tap((minion) => {
         // logger.debug(
         //   `isOurMinion ${minion}, ${JSON.stringify({
@@ -860,52 +855,52 @@ const isOurMinionFactory =
         //     projectName,
         //   })}`
         // );
-      }),
-    ])();
+      })
+    )();
   };
 
 export { isOurMinionFactory };
 export const isOurMinion = isOurMinionFactory({});
 
-export const tagsExtractFromDescription = pipe([
+export const tagsExtractFromDescription = pipe(
   get("Description", ""),
   callProp("split", "tags:"),
   last,
   tryCatch(JSON.parse, () => ({})),
   tap((Tags) => {
     assert(true);
-  }),
-]);
+  })
+);
 
-export const tagsRemoveFromDescription = pipe([
+export const tagsRemoveFromDescription = pipe(
   get("Description", ""),
   callProp("split", "tags:"),
   first,
   callProp("trim"),
   tap((Description) => {
     assert(true);
-  }),
-]);
+  })
+);
 //TODO
 const findNamespaceInTags =
   ({ config }) =>
   (live) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(live);
       }),
       () => live,
       get("Tags"),
       find(eq(get("Key"), config.namespaceKey)),
-      get("Value", ""),
-    ])();
+      get("Value", "")
+    )();
 
 export { findNamespaceInTags };
 
 const findNamespaceInTagsObject =
   ({ config }) =>
   (live) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(config.namespaceKey);
         assert(live);
@@ -915,26 +910,26 @@ const findNamespaceInTagsObject =
       get(config.namespaceKey, ""),
       tap(() => {
         assert(true);
-      }),
-    ])();
+      })
+    )();
 
 export { findNamespaceInTagsObject };
 
-const findNameInKeyName = pipe([
+const findNameInKeyName = pipe(
   find(eq(get("Key"), configProviderDefault.nameKey)),
-  get("Value"),
-]);
+  get("Value")
+);
 
-const findNameInKeyCloudFormation = pipe([
+const findNameInKeyCloudFormation = pipe(
   find(eq(get("Key"), "aws:cloudformation:logical-id")),
-  get("Value"),
-]);
+  get("Value")
+);
 
 //TODO params for key and value
 const findNameInTags =
   ({ tags = "Tags" } = {}) =>
   (live) =>
-    pipe([
+    pipe(
       tap(() => {
         if (!live) {
           assert(live);
@@ -945,19 +940,19 @@ const findNameInTags =
       tap((params) => {
         assert(true);
       }),
-      switchCase([
+      switchCase(
         Array.isArray,
         (tags) => {
-          for (fn of [findNameInKeyName, findNameInKeyCloudFormation]) {
+          for (const fn of [findNameInKeyName, findNameInKeyCloudFormation]) {
             const name = fn(tags);
             if (!isEmpty(name)) {
               return name;
             }
           }
         },
-        pipe([get(configProviderDefault.nameKey)]),
-      ]),
-    ])();
+        pipe(get(configProviderDefault.nameKey))
+      )
+    )();
 
 export { findNameInTags };
 
@@ -965,7 +960,7 @@ export const findNameInTagsOrId =
   ({ findId, tags }) =>
   ({ lives, config }) =>
   (live) =>
-    pipe([
+    pipe(
       tap(() => {
         //TODO move assert up
         if (!config) {
@@ -977,17 +972,20 @@ export const findNameInTagsOrId =
       }),
       () => live,
       findNameInTags({ tags }),
-      when(isEmpty, pipe([() => live, findId({ lives, config })])),
+      when(
+        isEmpty,
+        pipe(() => live, findId({ lives, config }))
+      ),
       tap((name) => {
         if (!name) {
           assert(name, `cannot find name or id for ${tos(live)}`);
         }
-      }),
-    ])();
+      })
+    )();
 
 export const getByIdCore = ({ fieldIds, getList }) =>
   tryCatch(
-    pipe([
+    pipe(
       tap(({ id }) => {
         logger.debug(`getById ${fieldIds} ${id}`);
         assert(id);
@@ -997,8 +995,8 @@ export const getByIdCore = ({ fieldIds, getList }) =>
       first,
       tap((item) => {
         //logger.debug(`getById  ${fieldIds} result: ${tos(item)}`);
-      }),
-    ]),
+      })
+    ),
     (error) => {
       logger.debug(`getById  ${fieldIds} no result: ${error.message}`);
     }
@@ -1024,28 +1022,28 @@ export const revokeSecurityGroupIngress =
 
 export const removeRoleFromInstanceProfile = ({ endpoint }) =>
   tryCatch(
-    pipe([
+    pipe(
       tap(({ RoleName, InstanceProfileName }) => {
         assert(RoleName);
         assert(InstanceProfileName);
       }),
-      endpoint().removeRoleFromInstanceProfile,
-    ]),
-    switchCase([
+      endpoint().removeRoleFromInstanceProfile
+    ),
+    switchCase(
       //TODO use throwIfNotAwsError
       isAwsError("NoSuchEntityException"),
       () => undefined,
       (error) => {
         logger.error(`iam role removeRoleFromInstanceProfile ${tos(error)}`);
         throw Error(error.message);
-      },
-    ])
+      }
+    )
   );
 
 export const destroyNetworkInterfaces =
   ({ endpoint }) =>
   ({ Name, Values }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(endpoint);
         assert(Name);
@@ -1062,85 +1060,84 @@ export const destroyNetworkInterfaces =
         );
       }),
       forEach(
-        pipe([
-          ({ NetworkInterfaceId, Attachment }) =>
-            retryCall({
-              name: `detachNetworkInterface NetworkInterfaceId ${NetworkInterfaceId}, AttachmentId: ${Attachment?.AttachmentId}`,
-              fn: pipe([
-                // detachNetworkInterface
-                () => Attachment,
-                get("AttachmentId"),
-                unless(
-                  isEmpty,
-                  tryCatch(
-                    pipe([
-                      (AttachmentId) => ({
-                        AttachmentId,
-                        Force: true,
-                      }),
-                      endpoint().detachNetworkInterface,
-                    ]),
-                    // Ignore error
-                    (error) => {
-                      logger.info(
-                        `detachNetworkInterface shouldRetryOnException: error: ${error.name}`
-                      );
-                    }
-                  )
-                ),
-                // deleteNetworkInterface
-                () => ({ NetworkInterfaceId }),
-                endpoint().deleteNetworkInterface,
-              ]),
-              isExpectedResult: () => true,
-              config: { retryDelay: 10e3, retryCount: 45 * 6 },
-              isExpectedException: pipe([
-                or([isAwsError("InvalidNetworkInterfaceID.NotFound")]),
-              ]),
-              shouldRetryOnException: ({ error, name }) =>
-                pipe([
-                  tap(() => {
+        pipe(({ NetworkInterfaceId, Attachment }) =>
+          retryCall({
+            name: `detachNetworkInterface NetworkInterfaceId ${NetworkInterfaceId}, AttachmentId: ${Attachment?.AttachmentId}`,
+            fn: pipe(
+              // detachNetworkInterface
+              () => Attachment,
+              get("AttachmentId"),
+              unless(
+                isEmpty,
+                tryCatch(
+                  pipe(
+                    (AttachmentId) => ({
+                      AttachmentId,
+                      Force: true,
+                    }),
+                    endpoint().detachNetworkInterface
+                  ),
+                  // Ignore error
+                  (error) => {
                     logger.info(
-                      `deleteNetworkInterface shouldRetryOnException: ${name} ${error}`
+                      `detachNetworkInterface shouldRetryOnException: error: ${error.name}`
                     );
-                  }),
-                  () => error,
-                  // TODO isAwsErrors
-                  switchCase([
-                    or([
-                      isAwsError("InvalidParameterValue"),
-                      isAwsError("OperationNotPermitted"),
-                      isAwsError("InvalidNetworkInterface.InUse"),
-                    ]),
-                    () => true,
-                    () => false,
-                  ]),
-                ])(),
-            }),
-        ])
-      ),
-    ])();
+                  }
+                )
+              ),
+              // deleteNetworkInterface
+              () => ({ NetworkInterfaceId }),
+              endpoint().deleteNetworkInterface
+            ),
+            isExpectedResult: () => true,
+            config: { retryDelay: 10e3, retryCount: 45 * 6 },
+            isExpectedException: pipe(
+              or(isAwsError("InvalidNetworkInterfaceID.NotFound"))
+            ),
+            shouldRetryOnException: ({ error, name }) =>
+              pipe(
+                tap(() => {
+                  logger.info(
+                    `deleteNetworkInterface shouldRetryOnException: ${name} ${error}`
+                  );
+                }),
+                () => error,
+                // TODO isAwsErrors
+                switchCase(
+                  or(
+                    isAwsError("InvalidParameterValue"),
+                    isAwsError("OperationNotPermitted"),
+                    isAwsError("InvalidNetworkInterface.InUse")
+                  ),
+                  () => true,
+                  () => false
+                )
+              )(),
+          })
+        )
+      )
+    )();
 
 export const ignoreResourceCdk = () =>
-  pipe([get("name"), callProp("startsWith", "cdk-")]);
+  pipe(get("name"), callProp("startsWith", "cdk-"));
 
 const replaceArnWithAccountAndRegion =
   ({ providerConfig, lives }) =>
   (Id) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(lives);
       }),
       () => lives,
-      switchCase([
+      switchCase(
         // DynamoDB stream
-        pipe([
-          and([
+        pipe(
+          and(
             () => Id.startsWith("arn:aws:dynamodb"),
-            () => Id.includes("/stream/"),
-          ]),
-        ]),
-        pipe([
+            () => Id.includes("/stream/")
+          )
+        ),
+        pipe(
           () => Id,
           replaceWithName({
             groupType: "DynamoDB::Table",
@@ -1148,16 +1145,16 @@ const replaceArnWithAccountAndRegion =
             pathLive: "live.LatestStreamArn",
             providerConfig,
             lives,
-          }),
-        ]),
+          })
+        ),
         //  replaceWithName
-        or([
+        or(
           () =>
             Id.startsWith(
               "arn:aws:iam::cloudfront:user/CloudFront Origin Access Identity"
             ),
-          any(
-            and([
+          some(
+            and(
               ({ id }) => Id.startsWith(id),
               //TODO
               () =>
@@ -1184,11 +1181,11 @@ const replaceArnWithAccountAndRegion =
                   }:iam::${providerConfig.accountId()}`
                 ) &&
                 !Id.startsWith("arn:aws:sns") &&
-                !Id.startsWith("arn:aws:s3"),
-            ])
-          ),
-        ]),
-        pipe([
+                !Id.startsWith("arn:aws:s3")
+            )
+          )
+        ),
+        pipe(
           tap((params) => {
             assert(true);
           }),
@@ -1197,11 +1194,11 @@ const replaceArnWithAccountAndRegion =
             path: "id",
             providerConfig,
             lives,
-          }),
-        ]),
+          })
+        ),
 
         // Default - replace region and account
-        pipe([
+        pipe(
           tap((params) => {
             assert(true);
           }),
@@ -1216,20 +1213,20 @@ const replaceArnWithAccountAndRegion =
             new RegExp(providerConfig.region, "g"),
             "${config.region}"
           ),
-          when(not(eq(identity, Id)), (resource) => () => "`" + resource + "`"),
-        ]),
-      ]),
+          when(not(eq(identity, Id)), (resource) => () => "`" + resource + "`")
+        )
+      ),
       tap((params) => {
         assert(true);
-      }),
-    ])();
+      })
+    )();
 
 export { replaceArnWithAccountAndRegion };
 
 const replaceAccountAndRegion =
   ({ providerConfig }) =>
   (prop = "") =>
-    pipe([
+    pipe(
       tap((params) => {
         //assert(prop);
       }),
@@ -1244,11 +1241,11 @@ const replaceAccountAndRegion =
         new RegExp(providerConfig.region, "g"),
         "${config.region}"
       ),
-      switchCase([
+      switchCase(
         eq(identity, prop),
         identity,
-        (resource) => () => "`" + resource + "`",
-      ]),
-    ])();
+        (resource) => () => "`" + resource + "`"
+      )
+    )();
 
 export { replaceAccountAndRegion };

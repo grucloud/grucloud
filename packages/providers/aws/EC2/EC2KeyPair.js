@@ -1,32 +1,29 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
 import fs from "node:fs/promises";
 import path from "node:path";
 
 import { buildTags } from "../AwsCommon.js";
 import { tagResource, untagResource } from "./EC2Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ KeyName }) => {
     assert(KeyName);
   }),
-  pick(["KeyName"]),
-]);
+  pick(["KeyName"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 const saveKeyToFile =
   ({ directory = process.cwd() }) =>
   ({ KeyMaterial, KeyName }) =>
-    pipe([
+    pipe(
       tap(() => {
         //logger.info(`saveKeyToFile '${directory}'`);
         assert(KeyMaterial);
@@ -38,8 +35,8 @@ const saveKeyToFile =
           KeyMaterial,
           "utf8"
         ),
-      () => fs.chmod(path.resolve(directory, `${KeyName}.pem`), "600"),
-    ])();
+      () => fs.chmod(path.resolve(directory, `${KeyName}.pem`), "600")
+    )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
 export const EC2KeyPair = () => ({
@@ -56,19 +53,19 @@ export const EC2KeyPair = () => ({
   //     }),
   //   ]),
   findName: () =>
-    pipe([
+    pipe(
       get("KeyName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("KeyPairId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["InvalidKeyPair.NotFound"],
   filterLive: () => pick([]),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#getKeyPair-property
@@ -92,13 +89,13 @@ export const EC2KeyPair = () => ({
       () =>
         payload,
     postCreate: ({ programOptions, created }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(true);
         }),
         () => created,
-        saveKeyToFile({ directory: programOptions.workingDirectory }),
-      ]),
+        saveKeyToFile({ directory: programOptions.workingDirectory })
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#deleteKeyPair-property
   destroy: {
@@ -106,7 +103,7 @@ export const EC2KeyPair = () => ({
     method: "deleteKeyPair",
   },
   getByName: ({ getById }) =>
-    pipe([({ name }) => ({ KeyName: name }), getById({})]),
+    pipe(({ name }) => ({ KeyName: name }), getById({})),
   tagger: () => ({ tagResource: tagResource, untagResource: untagResource }),
   configDefault: ({
     name,
@@ -114,7 +111,7 @@ export const EC2KeyPair = () => ({
     namespace,
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         KeyName: name,
@@ -124,6 +121,6 @@ export const EC2KeyPair = () => ({
             Tags: buildTags({ config, namespace, name, UserTags: Tags }),
           },
         ],
-      }),
-    ])(),
+      })
+    )(),
 });

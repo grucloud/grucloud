@@ -1,20 +1,17 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { assign, defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ModelPackageGroupName }) => {
     assert(ModelPackageGroupName);
   }),
-  pick(["ModelPackageGroupName"]),
-]);
+  pick(["ModelPackageGroupName"])
+);
 
 const decorate = ({ endpoint, config, live }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
       assert(live.ModelPackageGroupName);
@@ -23,17 +20,17 @@ const decorate = ({ endpoint, config, live }) =>
     tap(({ ResourcePolicy }) => {
       assert(ResourcePolicy);
     }),
-    assign({ ResourcePolicy: pipe([get("ResourcePolicy"), JSON.parse]) }),
-  ]);
+    assign({ ResourcePolicy: pipe(get("ResourcePolicy"), JSON.parse) })
+  );
 
-const filterPayload = pipe([
+const filterPayload = pipe(
   tap(({ ResourcePolicy }) => {
     assert(ResourcePolicy);
   }),
   assign({
-    ResourcePolicy: pipe([get("ResourcePolicy"), JSON.stringify]),
-  }),
-]);
+    ResourcePolicy: pipe(get("ResourcePolicy"), JSON.stringify),
+  })
+);
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html
 export const SageMakerModelPackageGroupPolicy = () => ({
   type: "ModelPackageGroupPolicy",
@@ -42,26 +39,26 @@ export const SageMakerModelPackageGroupPolicy = () => ({
   propertiesDefault: {},
   omitProperties: ["ModelPackageGroupArn"],
   inferName: () =>
-    pipe([
+    pipe(
       get("ModelPackageGroupName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("ModelPackageGroupName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("ModelPackageGroupName"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ValidationException"],
   dependencies: {
     modelPackageGroup: {
@@ -69,12 +66,12 @@ export const SageMakerModelPackageGroupPolicy = () => ({
       group: "SageMaker",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("ModelPackageGroupName"),
           tap((ModelPackageGroupName) => {
             assert(ModelPackageGroupName);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#getModelPackageGroupPolicy-property
@@ -85,33 +82,32 @@ export const SageMakerModelPackageGroupPolicy = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#getModelPackageGroupPolicy-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "ModelPackageGroup", group: "SageMaker" },
-          pickKey: pipe([
-            pick(["ModelPackageGroupName"]),
-            tap(({ ModelPackageGroupName }) => {
-              assert(ModelPackageGroupName);
-            }),
-          ]),
-          method: "getModelPackageGroupPolicy",
-          config,
-          decorate: ({ parent }) =>
-            pipe([decorate({ endpoint, config, live: parent })]),
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "ModelPackageGroup", group: "SageMaker" },
+        pickKey: pipe(
+          pick(["ModelPackageGroupName"]),
+          tap(({ ModelPackageGroupName }) => {
+            assert(ModelPackageGroupName);
+          })
+        ),
+        method: "getModelPackageGroupPolicy",
+        config,
+        decorate: ({ parent }) =>
+          pipe(decorate({ endpoint, config, live: parent })),
+      })
+    )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#putModelPackageGroupPolicy-property
   create: {
     filterPayload,
     method: "putModelPackageGroupPolicy",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#putModelPackageGroupPolicy-property
   update: {
     method: "putModelPackageGroupPolicy",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, filterPayload])(),
+      pipe(() => payload, filterPayload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#deleteModelPackageGroupPolicy-property
   destroy: {
@@ -125,5 +121,5 @@ export const SageMakerModelPackageGroupPolicy = () => ({
     properties: { ...otherProps },
     dependencies: {},
     config,
-  }) => pipe([() => otherProps, defaultsDeep({})])(),
+  }) => pipe(() => otherProps, defaultsDeep({}))(),
 });

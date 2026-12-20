@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, map, tap, get } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, get, map, pipe, tap } from "riocuru";
 import { compareAws } from "../AwsCommon.js";
 
 import { createAwsService } from "../AwsService.js";
@@ -23,7 +20,7 @@ const GROUP = "ApiGatewayV2";
 
 const compare = compareAws({});
 
-export default pipe([
+export default pipe(
   () => [
     ApiGatewayV2Api({ compare }),
     ApiGatewayV2ApiMapping({ compare }),
@@ -38,12 +35,12 @@ export default pipe([
     ApiGatewayV2VpcLink({ compare }),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         compare: compare({}),
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

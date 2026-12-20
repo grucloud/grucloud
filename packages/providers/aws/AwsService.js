@@ -1,6 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { createAwsResource } from "./AwsClient.js";
 
@@ -38,7 +37,7 @@ export const createAwsService = ({
   findDependencies,
   ...other
 }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(other);
     }),
@@ -88,5 +87,5 @@ export const createAwsService = ({
         }),
       findDefault,
       ...other,
-    }),
-  ])();
+    })
+  )();

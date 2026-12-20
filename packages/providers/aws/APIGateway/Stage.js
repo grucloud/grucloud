@@ -1,9 +1,22 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { map, pipe, tap, get, pick, omit, assign, fork, switchCase } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, values, flatten, when, isEmpty, append, filterOut } =
-  rubicoX;
+import {
+  all,
+  append,
+  assign,
+  defaultsDeep,
+  filterOut,
+  flatten,
+  get,
+  isEmpty,
+  map,
+  omit,
+  pick,
+  pipe,
+  switchCase,
+  tap,
+  values,
+  when,
+} from "riocuru";
 
 import { omitIfEmpty } from "@grucloud/core/Common.js";
 
@@ -29,7 +42,10 @@ const translatePropertyMap = {
 };
 
 const translateProperty = (property) =>
-  pipe([() => translatePropertyMap[property], when(isEmpty, () => property)])();
+  pipe(
+    () => translatePropertyMap[property],
+    when(isEmpty, () => property)
+  )();
 
 const pickId = pick(["restApiId", "stageName"]);
 
@@ -38,28 +54,26 @@ const buildArn =
   ({ restApiId, stageName }) =>
     `arn:${config.partition}:apigateway:${config.region}::/restapis/${restApiId}/stages/${stageName}`;
 
-const createPatchOperations = pipe([
+const createPatchOperations = pipe(
   get("methodSettings", {}),
   map.entries(([path, settings]) => [
     path,
-    pipe([
+    pipe(
       () => settings,
       map.entries(([key, value]) => [
         key,
-        pipe([
-          () => ({
-            op: "replace",
-            path: `/${path}/${translateProperty(key)}`,
-            value: value.toString(),
-          }),
-        ])(),
+        pipe(() => ({
+          op: "replace",
+          path: `/${path}/${translateProperty(key)}`,
+          value: value.toString(),
+        }))(),
       ]),
-      values,
-    ])(),
+      values
+    )(),
   ]),
   values,
-  flatten,
-]);
+  flatten
+);
 
 export const Stage = ({ compare }) => ({
   type: "Stage",
@@ -68,17 +82,17 @@ export const Stage = ({ compare }) => ({
   inferName:
     ({ dependenciesSpec: { restApi } }) =>
     ({ stageName }) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(stageName);
           assert(restApi);
         }),
-        () => `${restApi}::${stageName}`,
-      ])(),
+        () => `${restApi}::${stageName}`
+      )(),
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(live.restApiId);
           assert(live.stageName);
@@ -94,9 +108,9 @@ export const Stage = ({ compare }) => ({
         tap((name) => {
           assert(name);
         }),
-        append(`::${live.stageName}`),
-      ])(),
-  findId: ({ config }) => pipe([buildArn({ config })]),
+        append(`::${live.stageName}`)
+      )(),
+  findId: ({ config }) => pipe(buildArn({ config })),
   omitProperties: [
     "deploymentId",
     "clientCertificateId",
@@ -111,13 +125,13 @@ export const Stage = ({ compare }) => ({
   ],
   propertiesDefault: { cacheClusterEnabled: false, tracingEnabled: false },
   compare: compare({
-    filterLive: () => pipe([omitIfEmpty(["methodSettings"])]),
+    filterLive: () => pipe(omitIfEmpty(["methodSettings"])),
   }),
   filterLive: () =>
-    pipe([
+    pipe(
       omitIfEmpty(["methodSettings"]),
-      omit(["accessLogSettings.destinationArn"]),
-    ]),
+      omit(["accessLogSettings.destinationArn"])
+    ),
   dependencies: {
     restApi: {
       type: "RestApi",
@@ -142,25 +156,24 @@ export const Stage = ({ compare }) => ({
     clientCertificate: {
       type: "ClientCertificate",
       group: "APIGateway",
-      dependencyId: ({ lives, config }) => pipe([get("clientCertificateId")]),
+      dependencyId: ({ lives, config }) => pipe(get("clientCertificateId")),
     },
   },
 
   getByName: getByNameCore,
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "RestApi", group: "APIGateway" },
-          pickKey: pipe([({ id }) => ({ restApiId: id })]),
-          method: "getStages",
-          // All other apis have 'items'
-          getParam: "item",
-          config,
-          decorate: ({ lives, parent: { id: restApiId, name: restApiName } }) =>
-            defaultsDeep({ restApiId, restApiName }),
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "RestApi", group: "APIGateway" },
+        pickKey: pipe(({ id }) => ({ restApiId: id })),
+        method: "getStages",
+        // All other apis have 'items'
+        getParam: "item",
+        config,
+        decorate: ({ lives, parent: { id: restApiId, name: restApiName } }) =>
+          defaultsDeep({ restApiId, restApiName }),
+      })
+    )(),
   ignoreErrorCodes,
   getById: {
     method: "getStage",
@@ -179,20 +192,21 @@ export const Stage = ({ compare }) => ({
     postCreate:
       ({ endpoint, payload, name }) =>
       ({ restApiId, stageName }) =>
-        pipe([
+        pipe(
           () => payload,
-          fork({
+          all({
             methodSettings: createPatchOperations,
-            clientCertificate: pipe([
-              switchCase([
+            clientCertificate: pipe(
+              switchCase(
                 get("clientCertificateId"),
                 ({ clientCertificateId }) => ({
                   op: "replace",
                   path: "/clientCertificateId",
                   value: clientCertificateId,
                 }),
-              ]),
-            ]),
+                () => undefined
+              )
+            ),
           }),
           ({ methodSettings, clientCertificate }) => [
             ...methodSettings,
@@ -204,20 +218,20 @@ export const Stage = ({ compare }) => ({
             stageName,
             patchOperations,
           }),
-          endpoint().updateStage,
-        ])(),
+          endpoint().updateStage
+        )(),
   },
   update: {
     pickId,
     method: "updateStage",
     filterParams: ({ payload, live, diff }) =>
-      pipe([
+      pipe(
         () => live,
         pick(["restApiId", "stageName"]),
         assign({
-          patchOperations: pipe([() => payload, createPatchOperations]),
-        }),
-      ])(),
+          patchOperations: pipe(() => payload, createPatchOperations),
+        })
+      )(),
   },
   destroy: {
     pickId,
@@ -234,7 +248,7 @@ export const Stage = ({ compare }) => ({
     dependencies: { restApi, clientCertificate },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(restApi, "missing 'restApi' dependency");
       }),
@@ -260,6 +274,6 @@ export const Stage = ({ compare }) => ({
             deploymentId: getField(restApi, "deployments[0].id"),
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

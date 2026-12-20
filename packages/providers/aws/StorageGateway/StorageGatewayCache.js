@@ -1,25 +1,22 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ GatewayARN }) => {
     assert(GatewayARN);
   }),
-  pick(["GatewayARN"]),
-]);
+  pick(["GatewayARN"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/StorageGateway.html
 export const StorageGatewayCache = () => ({
@@ -30,26 +27,26 @@ export const StorageGatewayCache = () => ({
   propertiesDefault: {},
   omitProperties: ["GatewayARN"],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("GatewayARN"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: [
     "ResourceNotFoundException",
     "InvalidGatewayRequestException",
@@ -59,7 +56,7 @@ export const StorageGatewayCache = () => ({
       type: "Gateway",
       group: "StorageGateway",
       parent: true,
-      dependencyId: ({ lives, config }) => pipe([get("GatewayARN")]),
+      dependencyId: ({ lives, config }) => pipe(get("GatewayARN")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/StorageGateway.html#describeCache-property
@@ -70,26 +67,25 @@ export const StorageGatewayCache = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/StorageGateway.html#describeCache-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Gateway", group: "StorageGateway" },
-          pickKey: pipe([pick(["GatewayARN"])]),
-          method: "describeCache",
-          config,
-          decorate: ({ parent }) =>
-            pipe([
-              tap((params) => {
-                assert(parent.GatewayARN);
-              }),
-              defaultsDeep({ GatewayARN: parent.GatewayARN }),
-            ]),
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "Gateway", group: "StorageGateway" },
+        pickKey: pipe(pick(["GatewayARN"])),
+        method: "describeCache",
+        config,
+        decorate: ({ parent }) =>
+          pipe(
+            tap((params) => {
+              assert(parent.GatewayARN);
+            }),
+            defaultsDeep({ GatewayARN: parent.GatewayARN })
+          ),
+      })
+    )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/StorageGateway.html#addCache-property
   create: {
     method: "addCache",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/StorageGateway.html#deleteCache-property
   getByName: getByNameCore,
@@ -100,11 +96,11 @@ export const StorageGatewayCache = () => ({
     dependencies: { gateway },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(gateway);
       }),
       () => otherProps,
-      defaultsDeep({ GatewayARN: getField(gateway, "GatewayARN") }),
-    ])(),
+      defaultsDeep({ GatewayARN: getField(gateway, "GatewayARN") })
+    )(),
 });

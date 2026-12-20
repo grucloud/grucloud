@@ -1,8 +1,15 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, omit, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when } = rubicoX;
+import {
+  defaultsDeep,
+  eq,
+  get,
+  map,
+  omit,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -12,33 +19,33 @@ import { omitIfEmpty } from "@grucloud/core/Common.js";
 import { Tagger, ignoreErrorCodes } from "./AppSyncCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("resolverArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 const pickId = pick(["apiId", "fieldName", "typeName"]);
 
-const decorate = ({ live }) => pipe([defaultsDeep({ apiId: live.apiId })]);
+const decorate = ({ live }) => pipe(defaultsDeep({ apiId: live.apiId }));
 
 const findId = () => get("resolverArn");
 
 const findName = () =>
-  pipe([
+  pipe(
     tap(({ typeName, fieldName }) => {
       assert(typeName);
       assert(fieldName);
     }),
-    ({ typeName, fieldName }) => `resolver::${typeName}::${fieldName}`,
-  ]);
+    ({ typeName, fieldName }) => `resolver::${typeName}::${fieldName}`
+  );
 
-const filterPayload = pipe([
+const filterPayload = pipe(
   tap((params) => {
     assert(true);
-  }),
-]);
+  })
+);
 
 const omitMaxBatchSize = when(
   eq(get("maxBatchSize"), 0),
@@ -61,13 +68,13 @@ export const AppSyncResolver = ({ compare }) => ({
   inferName:
     () =>
     ({ typeName, fieldName }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(typeName);
           assert(fieldName);
         }),
-        () => `resolver::${typeName}::${fieldName}`,
-      ])(),
+        () => `resolver::${typeName}::${fieldName}`
+      )(),
   findName,
   findId,
   dependencies: {
@@ -75,15 +82,15 @@ export const AppSyncResolver = ({ compare }) => ({
       type: "DataSource",
       group: "AppSync",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("dataSourceName"),
           lives.getByName({
             type: "DataSource",
             group: "AppSync",
             providerName: config.providerName,
           }),
-          get("id"),
-        ]),
+          get("id")
+        ),
     },
     graphqlApi: {
       type: "GraphqlApi",
@@ -105,17 +112,17 @@ export const AppSyncResolver = ({ compare }) => ({
   },
   compare: compare({
     filterLive: () =>
-      pipe([
+      pipe(
         // TODO replace region
         omitIfEmpty([
           "description",
           "requestMappingTemplate",
           "responseMappingTemplate",
         ]),
-        omitMaxBatchSize,
-      ]),
+        omitMaxBatchSize
+      ),
   }),
-  filterLive: () => pipe([omitMaxBatchSize]),
+  filterLive: () => pipe(omitMaxBatchSize),
   ignoreErrorCodes: ["NotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppSync.html#getResolver-property
   getById: {
@@ -127,26 +134,24 @@ export const AppSyncResolver = ({ compare }) => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppSync.html#listResolvers-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "GraphqlApi", group: "AppSync" },
-          pickKey: pipe([pick(["apiId"]), defaultsDeep({ format: "SDL" })]),
-          method: "listTypes",
-          getParam: "types",
-          config,
-          decorate: ({ parent: { apiId, tags } }) =>
-            pipe([
-              ({ name }) =>
-                pipe([
-                  () => ({ apiId, typeName: name }),
-                  endpoint().listResolvers,
-                  get("resolvers"),
-                  map(pipe([defaultsDeep({ apiId }), getById({})])),
-                ])(),
-            ]),
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "GraphqlApi", group: "AppSync" },
+        pickKey: pipe(pick(["apiId"]), defaultsDeep({ format: "SDL" })),
+        method: "listTypes",
+        getParam: "types",
+        config,
+        decorate: ({ parent: { apiId, tags } }) =>
+          pipe(({ name }) =>
+            pipe(
+              () => ({ apiId, typeName: name }),
+              endpoint().listResolvers,
+              get("resolvers"),
+              map(pipe(defaultsDeep({ apiId }), getById({})))
+            )()
+          ),
+      })
+    )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppSync.html#createResolver-property
   create: {
     method: "createResolver",
@@ -161,13 +166,13 @@ export const AppSyncResolver = ({ compare }) => ({
   update: {
     method: "updateResolver",
     filterParams: ({ payload, diff, live }) =>
-      pipe([
+      pipe(
         () => payload,
         tap((params) => {
           assert(true);
         }),
-        defaultsDeep(pickId(live)),
-      ])(),
+        defaultsDeep(pickId(live))
+      )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppSync.html#deleteResolver-property
   destroy: {
@@ -186,7 +191,7 @@ export const AppSyncResolver = ({ compare }) => ({
     properties: { ...otherProps },
     dependencies: { graphqlApi, dataSource, functions },
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(graphqlApi, "missing 'graphqlApi' dependency");
         //assert(dataSource, "missing 'dataSource' dependency");
@@ -205,12 +210,12 @@ export const AppSyncResolver = ({ compare }) => ({
         () => functions,
         defaultsDeep({
           pipelineConfig: {
-            functions: pipe([
+            functions: pipe(
               () => functions,
-              map((fun) => getField(fun, "functionId")),
-            ])(),
+              map((fun) => getField(fun, "functionId"))
+            )(),
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

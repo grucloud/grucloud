@@ -1,12 +1,11 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("AppRunner", async function () {
   it("AutoScalingConfiguration", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "AppRunner::AutoScalingConfiguration",
         livesNotFound: ({ config }) => [
@@ -17,10 +16,10 @@ describe("AppRunner", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Connection", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "AppRunner::Connection",
         livesNotFound: ({ config }) => [
@@ -32,10 +31,10 @@ describe("AppRunner", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("CustomDomain", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "AppRunner::CustomDomain",
         livesNotFound: ({ config }) => [
@@ -47,10 +46,10 @@ describe("AppRunner", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("ObservabilityConfiguration", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "AppRunner::ObservabilityConfiguration",
         livesNotFound: ({ config }) => [
@@ -61,10 +60,10 @@ describe("AppRunner", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Service", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "AppRunner::Service",
         livesNotFound: ({ config }) => [
@@ -75,10 +74,10 @@ describe("AppRunner", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("VpcConnector", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "AppRunner::VpcConnector",
         livesNotFound: ({ config }) => [
@@ -89,10 +88,10 @@ describe("AppRunner", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("VpcIngressConnection", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "AppRunner::VpcIngressConnection",
         livesNotFound: ({ config }) => [
@@ -103,6 +102,6 @@ describe("AppRunner", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

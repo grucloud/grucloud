@@ -1,35 +1,32 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, filter, eq } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, eq, filter, get, pick, pipe, tap } from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
 import { Tagger, assignTags } from "./AppRunnerCommon.js";
 
 const cannotBeDeleted = () =>
-  pipe([eq(get("ObservabilityConfigurationName"), "DefaultConfiguration")]);
+  pipe(eq(get("ObservabilityConfigurationName"), "DefaultConfiguration"));
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("ObservabilityConfigurationArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([pick(["ObservabilityConfigurationArn"])]);
+const pickId = pipe(pick(["ObservabilityConfigurationArn"]));
 
 const decorate = ({ endpoint }) =>
-  pipe([assignTags({ endpoint, buildArn: buildArn() })]);
+  pipe(assignTags({ endpoint, buildArn: buildArn() }));
 
 const findName = () =>
-  pipe([
+  pipe(
     get("ObservabilityConfigurationName"),
     tap((name) => {
       assert(name);
-    }),
-  ]);
+    })
+  );
 
 export const AppRunnerObservabilityConfiguration = ({ compare }) => ({
   type: "ObservabilityConfiguration",
@@ -39,12 +36,12 @@ export const AppRunnerObservabilityConfiguration = ({ compare }) => ({
   findName,
   inferName: findName,
   findId: () =>
-    pipe([
+    pipe(
       get("ObservabilityConfigurationArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   cannotBeDeleted,
   managedByOther: cannotBeDeleted,
   dependencies: {},
@@ -65,12 +62,12 @@ export const AppRunnerObservabilityConfiguration = ({ compare }) => ({
   getList: {
     method: "listObservabilityConfigurations",
     getParam: "ObservabilityConfigurationSummaryList",
-    decorate: ({ getById, endpoint }) => pipe([getById]),
-    transformListPost: pipe([filter(eq(get("Status"), "ACTIVE"))]),
+    decorate: ({ getById, endpoint }) => pipe(getById),
+    transformListPost: () => pipe(filter(eq(get("Status"), "ACTIVE"))),
   },
   create: {
     method: "createObservabilityConfiguration",
-    pickCreated: ({ payload }) => pipe([get("ObservabilityConfiguration")]),
+    pickCreated: ({ payload }) => pipe(get("ObservabilityConfiguration")),
   },
   // No Update
   destroy: {
@@ -89,10 +86,10 @@ export const AppRunnerObservabilityConfiguration = ({ compare }) => ({
     dependencies,
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, namespace, config, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

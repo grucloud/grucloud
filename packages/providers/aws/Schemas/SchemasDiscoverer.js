@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, identity } = rubicoX;
+import { defaultsDeep, get, identity, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
@@ -11,26 +8,26 @@ import { Tagger, ignoreErrorCodes } from "./SchemasCommon.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("DiscovererArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ DiscovererId }) => {
     assert(DiscovererId);
   }),
-  pick(["DiscovererId"]),
-]);
+  pick(["DiscovererId"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Schemas.html
 export const SchemasDiscoverer = () => ({
@@ -42,16 +39,16 @@ export const SchemasDiscoverer = () => ({
   inferName:
     ({ dependenciesSpec: { eventBus } }) =>
     ({}) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(eventBus);
         }),
-        () => `${eventBus}`,
-      ])(),
+        () => `${eventBus}`
+      )(),
   findName:
     ({ lives, config }) =>
     ({ SourceArn }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(SourceArn);
         }),
@@ -64,15 +61,15 @@ export const SchemasDiscoverer = () => ({
         get("name", SourceArn),
         tap((name) => {
           assert(name);
-        }),
-      ])(),
+        })
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       get("DiscovererArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes,
   dependencies: {
     eventBus: {
@@ -80,12 +77,12 @@ export const SchemasDiscoverer = () => ({
       group: "CloudWatchEvents",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("SourceArn"),
           tap((SourceArn) => {
             assert(SourceArn);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Schemas.html#describeDiscoverer-property
@@ -98,17 +95,17 @@ export const SchemasDiscoverer = () => ({
   getList: {
     method: "listDiscoverers",
     getParam: "Discoverers",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Schemas.html#createDiscoverer-property
   create: {
     method: "createDiscoverer",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Schemas.html#updateDiscoverer-property
   update: {
     method: "updateDiscoverer",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Schemas.html#deleteDiscoverer-property
   destroy: {
@@ -127,7 +124,7 @@ export const SchemasDiscoverer = () => ({
     dependencies: { eventBus },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(eventBus);
       }),
@@ -135,6 +132,6 @@ export const SchemasDiscoverer = () => ({
       defaultsDeep({
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
         SourceArn: getField(eventBus, "Arn"),
-      }),
-    ])(),
+      })
+    )(),
 });

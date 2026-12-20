@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, get, pick, pipe, tap, when } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -11,27 +8,27 @@ import { buildTags } from "../AwsCommon.js";
 import { Tagger, assignTags } from "./DocDBCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("DBClusterSnapshotArn"),
     tap((DBClusterSnapshotArn) => {
       assert(DBClusterSnapshotArn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ DBClusterSnapshotIdentifier }) => {
     assert(DBClusterSnapshotIdentifier);
   }),
-  pick(["DBClusterSnapshotIdentifier"]),
-]);
+  pick(["DBClusterSnapshotIdentifier"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DocDB.html
 export const DocDBDBClusterSnapshot = () => ({
@@ -50,26 +47,26 @@ export const DocDBDBClusterSnapshot = () => ({
     "SourceDBClusterSnapshotArn",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("DBClusterSnapshotIdentifier"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("DBClusterSnapshotIdentifier"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("DBClusterSnapshotArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["DBClusterSnapshotNotFoundFault"],
   dependencies: {
     dbCluster: {
@@ -78,12 +75,12 @@ export const DocDBDBClusterSnapshot = () => ({
       required: true,
       pathId: "DBClusterIdentifier",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("DBClusterIdentifier"),
           tap((DBClusterIdentifier) => {
             assert(DBClusterIdentifier);
-          }),
-        ]),
+          })
+        ),
     },
     kmsKey: {
       type: "Key",
@@ -109,7 +106,7 @@ export const DocDBDBClusterSnapshot = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DocDB.html#createDBClusterSnapshot-property
   create: {
     method: "createDBClusterSnapshot",
-    pickCreated: ({ payload }) => pipe([get("DBClusterSnapshot")]),
+    pickCreated: ({ payload }) => pipe(get("DBClusterSnapshot")),
     // TODO
     // isInstanceUp: pipe([get("Status"), isIn(["RUNNING"])]),
     // isInstanceError: pipe([get("Status"), isIn(["FAILED"])]),
@@ -119,7 +116,7 @@ export const DocDBDBClusterSnapshot = () => ({
   update: {
     method: "modifyDBClusterSnapshot",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DocDB.html#deleteDBClusterSnapshot-property
   destroy: {
@@ -138,7 +135,7 @@ export const DocDBDBClusterSnapshot = () => ({
     dependencies: { dbCluster, kmsKey },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(dbCluster);
       }),
@@ -152,6 +149,6 @@ export const DocDBDBClusterSnapshot = () => ({
         defaultsDeep({
           KmsKeyId: getField(kmsKey, "Arn"),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

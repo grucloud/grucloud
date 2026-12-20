@@ -1,8 +1,6 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when, isIn } = rubicoX;
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { defaultsDeep, get, isIn, map, pick, pipe, tap, when } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
@@ -10,27 +8,27 @@ import { buildTags } from "../AwsCommon.js";
 import { Tagger, assignTags } from "./SageMakerCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("WorkforceArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ WorkforceName }) => {
     assert(WorkforceName);
   }),
-  pick(["WorkforceName"]),
-]);
+  pick(["WorkforceName"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html
 export const SageMakerWorkforce = () => ({
@@ -50,26 +48,26 @@ export const SageMakerWorkforce = () => ({
     "KmsKeyId",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("WorkforceName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("WorkforceName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("WorkforceName"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ValidationException"],
   dependencies: {
     codeRepository: {
@@ -104,20 +102,20 @@ export const SageMakerWorkforce = () => ({
   getList: {
     method: "listWorkforces",
     getParam: "Workforces",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#createWorkforce-property
   create: {
     method: "createWorkforce",
-    pickCreated: ({ payload }) => pipe([() => payload]),
-    isInstanceUp: pipe([get("WorkforceStatus"), isIn(["InService"])]),
-    isInstanceError: pipe([get("WorkforceStatus"), isIn(["Failed"])]),
-    getErrorMessage: pipe([get("FailureReason", "Failed")]),
+    pickCreated: ({ payload }) => pipe(() => payload),
+    isInstanceUp: pipe(get("WorkforceStatus"), isIn(["InService"])),
+    isInstanceError: pipe(get("WorkforceStatus"), isIn(["Failed"])),
+    getErrorMessage: pipe(get("FailureReason", "Failed")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#updateWorkforce-property
   update: {
     method: "updateWorkforce",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#deleteWorkforce-property
   destroy: {
@@ -136,7 +134,7 @@ export const SageMakerWorkforce = () => ({
     dependencies: { codeRepository, iamRole, kmsKey, subnet, securityGroups },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((id) => {
         assert(iamRole);
       }),
@@ -166,11 +164,11 @@ export const SageMakerWorkforce = () => ({
       when(
         () => securityGroups,
         defaultsDeep({
-          SecurityGroupIds: pipe([
+          SecurityGroupIds: pipe(
             () => securityGroups,
-            map((securityGroup) => getField(securityGroup, "GroupId")),
-          ])(),
+            map((securityGroup) => getField(securityGroup, "GroupId"))
+          )(),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

@@ -1,45 +1,53 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, map, not, filter, switchCase } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, isEmpty } = rubicoX;
+import {
+  defaultsDeep,
+  filter,
+  get,
+  isEmpty,
+  map,
+  not,
+  pick,
+  pipe,
+  switchCase,
+  tap,
+} from "riocuru";
 
 const findName = () =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(true);
     }),
     get("diskName"),
     tap((name) => {
       assert(name);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ diskName }) => {
     assert(diskName);
   }),
-  pick(["diskName"]),
-]);
+  pick(["diskName"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((param) => {
       assert(param);
     }),
-    switchCase([
+    switchCase(
       get("isAttached"),
       ({ name, attachedTo, path }) => ({
         diskName: name,
         instanceName: attachedTo,
         diskPath: path,
       }),
-      () => undefined,
-    ]),
+      () => undefined
+    ),
     tap((params) => {
       assert(true);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html
 export const LightsailDiskAttachment = ({ compare }) => ({
@@ -49,33 +57,33 @@ export const LightsailDiskAttachment = ({ compare }) => ({
   propertiesDefault: {},
   omitProperties: ["diskName", "instanceName"],
   inferName: ({ dependenciesSpec: { disk } }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(disk);
       }),
-      () => disk,
-    ]),
+      () => disk
+    ),
   dependencies: {
     disk: {
       type: "Disk",
       group: "Lightsail",
       parent: true,
-      dependencyId: ({ lives, config }) => pipe([get("diskName")]),
+      dependencyId: ({ lives, config }) => pipe(get("diskName")),
     },
     instance: {
       type: "Instance",
       group: "Lightsail",
-      dependencyId: ({ lives, config }) => pipe([get("instanceName")]),
+      dependencyId: ({ lives, config }) => pipe(get("instanceName")),
     },
   },
   findName,
   findId: findName,
   getByName: ({ getById }) =>
-    pipe([({ name }) => ({ diskName: name }), getById({})]),
+    pipe(({ name }) => ({ diskName: name }), getById({})),
   getList:
     ({ client, endpoint, getById }) =>
     ({ lives, config }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(config);
         }),
@@ -85,17 +93,17 @@ export const LightsailDiskAttachment = ({ compare }) => ({
           group: "Lightsail",
         }),
         map(
-          pipe([
+          pipe(
             get("live"),
             ({ diskName, ...other }) => ({
               name: diskName,
               ...other,
             }),
-            decorate({}),
-          ])
+            decorate({})
+          )
         ),
-        filter(not(isEmpty)),
-      ])(),
+        filter(not(isEmpty))
+      )(),
   configDefault: ({
     name,
     namespace,
@@ -103,7 +111,7 @@ export const LightsailDiskAttachment = ({ compare }) => ({
     dependencies: { disk, instance },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(disk);
         assert(instance);
@@ -115,8 +123,8 @@ export const LightsailDiskAttachment = ({ compare }) => ({
         instanceName: instance.config.instanceName,
         diskName: disk.config.diskName,
         diskPath: "/dev/xvdf",
-      }),
-    ])(),
+      })
+    )(),
 
   ignoreErrorCodes: ["DoesNotExist"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html#getMyResource-property
@@ -129,7 +137,7 @@ export const LightsailDiskAttachment = ({ compare }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html#attachDisk-property
   create: {
     method: "attachDisk",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html#detachDisk-property
   destroy: {

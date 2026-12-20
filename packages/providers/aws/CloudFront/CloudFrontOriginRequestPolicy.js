@@ -1,14 +1,11 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, eq, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, eq, get, pick, pipe, tap } from "riocuru";
 import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
 
 const decorate =
   ({ endpoint, live }) =>
   (decorating) =>
-    pipe([
+    pipe(
       () => decorating,
       // Remove properties when the property value is undefined.
       JSON.stringify,
@@ -21,10 +18,10 @@ const decorate =
       omitIfEmpty(["OriginRequestPolicyConfig.Comment"]),
       tap((params) => {
         assert(true);
-      }),
-    ])();
+      })
+    )();
 
-const managedByOther = () => pipe([eq(get("Type"), "managed")]);
+const managedByOther = () => pipe(eq(get("Type"), "managed"));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFront.html
 export const CloudFrontOriginRequestPolicy = ({ compare }) => ({
@@ -32,26 +29,26 @@ export const CloudFrontOriginRequestPolicy = ({ compare }) => ({
   package: "cloudfront",
   client: "CloudFront",
   inferName: () =>
-    pipe([
+    pipe(
       get("OriginRequestPolicyConfig.Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("OriginRequestPolicyConfig.Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Id"),
       tap((Id) => {
         assert(Id);
-      }),
-    ]),
+      })
+    ),
   managedByOther,
   cannotBeDeleted: managedByOther,
   ignoreErrorCodes: ["NoSuchOriginRequestPolicy"],
@@ -61,12 +58,12 @@ export const CloudFrontOriginRequestPolicy = ({ compare }) => ({
   getById: {
     method: "getOriginRequestPolicyConfig",
     decorate,
-    pickId: pipe([
+    pickId: pipe(
       tap(({ Id }) => {
         assert(Id);
       }),
-      pick(["Id"]),
-    ]),
+      pick(["Id"])
+    ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFront.html#listResponseHeadersPolicies-property
   getList: {
@@ -74,37 +71,31 @@ export const CloudFrontOriginRequestPolicy = ({ compare }) => ({
     getParam: "OriginRequestPolicyList.Items",
     filterResource: eq(get("Type"), "custom"),
     decorate: ({ getById }) =>
-      pipe([
-        ({ OriginRequestPolicy: { Id }, Type }) => ({ Id, Type }),
-        getById,
-      ]),
+      pipe(({ OriginRequestPolicy: { Id }, Type }) => ({ Id, Type }), getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFront.html#createOriginRequestPolicy-property
   create: {
     method: "createOriginRequestPolicy",
-    pickCreated: ({ payload }) => pipe([get("OriginRequestPolicy")]),
+    pickCreated: ({ payload }) => pipe(get("OriginRequestPolicy")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFront.html#updateOriginRequestPolicy-property
   update: {
     method: "updateOriginRequestPolicy",
     filterParams: ({ payload, live }) =>
-      pipe([
-        () => payload,
-        defaultsDeep({ Id: live.Id, IfMatch: live.ETag }),
-      ])(),
+      pipe(() => payload, defaultsDeep({ Id: live.Id, IfMatch: live.ETag }))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFront.html#deleteOriginRequestPolicy-property
   destroy: {
     method: "deleteOriginRequestPolicy",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ Id, ETag }) => {
         assert(ETag);
       }),
-      ({ Id, ETag }) => ({ Id, IfMatch: ETag }),
-    ]),
+      ({ Id, ETag }) => ({ Id, IfMatch: ETag })
+    ),
     ignoreErrorCodes: ["InvalidIfMatchVersion"],
   },
   getByName: getByNameCore,
   configDefault: ({ name, namespace, properties }) =>
-    pipe([() => properties, defaultsDeep({})])(),
+    pipe(() => properties, defaultsDeep({}))(),
 });

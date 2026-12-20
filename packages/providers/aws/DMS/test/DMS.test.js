@@ -1,12 +1,11 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("DMS", async function () {
   it("Certificate", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "DMS::Certificate",
         livesNotFound: ({ config }) => [
@@ -17,10 +16,10 @@ describe("DMS", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Endpoint", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "DMS::Endpoint",
         livesNotFound: ({ config }) => [
@@ -31,18 +30,18 @@ describe("DMS", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("EventSubscription", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "DMS::EventSubscription",
         livesNotFound: ({ config }) => [{ SubscriptionName: "s123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("ReplicationInstance", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "DMS::ReplicationInstance",
         livesNotFound: ({ config }) => [
@@ -53,20 +52,20 @@ describe("DMS", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("ReplicationSubnetGroup", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "DMS::ReplicationSubnetGroup",
         livesNotFound: ({ config }) => [
           { ReplicationSubnetGroupIdentifier: "s123" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("ReplicationTask", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "DMS::ReplicationTask",
         livesNotFound: ({ config }) => [
@@ -77,6 +76,6 @@ describe("DMS", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

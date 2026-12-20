@@ -1,46 +1,56 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, assign, omit, get, eq, or, tryCatch } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { find, when, callProp, defaultsDeep } = rubicoX;
+import {
+  assign,
+  callProp,
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  omit,
+  or,
+  pipe,
+  tap,
+  tryCatch,
+  when,
+} from "riocuru";
 import { createTagger } from "../AwsTagger.js";
 
-const isAuroraEngine = pipe([get("Engine"), callProp("startsWith", "aurora")]);
+const isAuroraEngine = pipe(get("Engine"), callProp("startsWith", "aurora"));
 export { isAuroraEngine };
 
-const isNeptune = pipe([get("Engine"), callProp("startsWith", "neptune")]);
+const isNeptune = pipe(get("Engine"), callProp("startsWith", "neptune"));
 export { isNeptune };
 
-export const assignManageMasterUserPassword = pipe([
+export const assignManageMasterUserPassword = pipe(
   tap((params) => {
     assert(true);
   }),
   when(
     get("MasterUserSecret"),
-    pipe([
+    pipe(
       defaultsDeep({ ManageMasterUserPassword: true }),
-      omit(["MasterUserSecret", "MasterUserPassword"]),
-    ])
-  ),
-]);
+      omit(["MasterUserSecret", "MasterUserPassword"])
+    )
+  )
+);
 export const environmentVariables = [
   { path: "MasterUsername", suffix: "MASTER_USERNAME" },
   { path: "MasterUserPassword", suffix: "MASTER_USER_PASSWORD" },
 ];
 
-export const omitAllocatedStorage = pipe([
-  when(or([isAuroraEngine, isNeptune]), omit(["AllocatedStorage"])),
-]);
+export const omitAllocatedStorage = pipe(
+  when(or(isAuroraEngine, isNeptune), omit(["AllocatedStorage"]))
+);
 
-export const omitDBClusterParameterGroupDefault = pipe([
+export const omitDBClusterParameterGroupDefault = pipe(
   when(
-    pipe([
+    pipe(
       get("DBClusterParameterGroup", ""),
-      callProp("startsWith", "default."),
-    ]),
+      callProp("startsWith", "default.")
+    ),
     omit(["DBClusterParameterGroup"])
-  ),
-]);
+  )
+);
 
 export const omitUsernamePassword = when(
   isNeptune,
@@ -51,9 +61,9 @@ export const omitUsernamePassword = when(
 // When MultiAZ = true, here is the error:
 // AutoMinorVersionUpgrade can only be specified for a Multi-AZ DB cluster. You can use CreateDBInstance to set AutoMinorVersionUpgrade for a DB instance in a different type of DB cluster.
 // For now, omit omitAutoMinorVersionUpgrade
-export const omitAutoMinorVersionUpgrade = pipe([
-  when(() => true /*not(get("MultiAZ"))*/, omit(["AutoMinorVersionUpgrade"])),
-]);
+export const omitAutoMinorVersionUpgrade = pipe(
+  when(() => true /*not(get("MultiAZ"))*/, omit(["AutoMinorVersionUpgrade"]))
+);
 
 export const Tagger = createTagger({
   methodTagResource: "addTagsToResource",
@@ -64,34 +74,34 @@ export const Tagger = createTagger({
 });
 
 export const assignTags = ({ buildArn, endpoint }) =>
-  pipe([
+  pipe(
     assign({
       Tags: tryCatch(
-        pipe([
+        pipe(
           buildArn,
           (ResourceName) => ({ ResourceName }),
           endpoint().listTagsForResource,
-          get("TagList"),
-        ]),
+          get("TagList")
+        ),
         (error) => []
       ),
-    }),
-  ]);
+    })
+  );
 
-export const renameTagList = pipe([
+export const renameTagList = pipe(
   assign({ Tags: get("TagList") }),
-  omit(["TagList"]),
-]);
+  omit(["TagList"])
+);
 
 export const findDependenciesSecret =
   ({ secretField, rdsUsernameField }) =>
   ({ lives, config }) =>
   (live) =>
-    pipe([
+    pipe(
       lives.getByType({
         type: "Secret",
         group: "SecretsManager",
         providerName: config.providerName,
       }),
-      find(eq(get(`live.SecretString.${secretField}`), live[rdsUsernameField])),
-    ])();
+      find(eq(get(`live.SecretString.${secretField}`), live[rdsUsernameField]))
+    )();

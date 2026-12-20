@@ -1,28 +1,25 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(true);
-    }),
-  ]);
+    })
+  );
 
 const findName =
   () =>
   ({ StackName, UserName }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(StackName);
         assert(UserName);
       }),
-      () => `${StackName}::${UserName}`,
-    ])();
+      () => `${StackName}::${UserName}`
+    )();
 
 const filterPayload = (UserStackAssociation) => ({
   UserStackAssociations: [UserStackAssociation],
@@ -34,23 +31,23 @@ export const AppStreamUserStackAssociation = () => ({
   client: "AppStream",
   propertiesDefault: { AuthenticationType: "USERPOOL" },
   inferName: ({ dependenciesSpec: { stack, user } }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(stack);
         assert(user);
       }),
-      () => `${stack}::${user}`,
-    ]),
+      () => `${stack}::${user}`
+    ),
   findName:
     () =>
     ({ StackName, UserName }) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(StackName);
           assert(UserName);
         }),
-        () => `${StackName}::${UserName}`,
-      ])(),
+        () => `${StackName}::${UserName}`
+      )(),
   findId: findName,
   omitProperties: ["StackName", "UserName"],
   dependencies: {
@@ -59,24 +56,24 @@ export const AppStreamUserStackAssociation = () => ({
       group: "AppStream",
       parent: true,
       dependencyId: () =>
-        pipe([
+        pipe(
           get("StackName"),
           tap((StackName) => {
             assert(StackName);
-          }),
-        ]),
+          })
+        ),
     },
     user: {
       type: "User",
       group: "AppStream",
       parent: true,
       dependencyId: () =>
-        pipe([
+        pipe(
           get("UserName"),
           tap((UserName) => {
             assert(UserName);
-          }),
-        ]),
+          })
+        ),
     },
   },
   ignoreErrorCodes: [
@@ -87,36 +84,36 @@ export const AppStreamUserStackAssociation = () => ({
   getById: {
     method: "describeUserStackAssociations",
     getField: "UserStackAssociations",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ UserName, StackName }) => {
         assert(UserName);
         assert(StackName);
       }),
       pick(["UserName", "StackName"]),
-      defaultsDeep({ AuthenticationType: "USERPOOL" }),
-    ]),
+      defaultsDeep({ AuthenticationType: "USERPOOL" })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html#describeUserStackAssociations-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Stack", group: "AppStream" },
-          pickKey: pipe([
-            ({ Name }) => ({ StackName: Name, AuthenticationType: "USERPOOL" }),
-          ]),
-          method: "describeUserStackAssociations",
-          getParam: "UserStackAssociations",
-          config,
-          decorate,
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "Stack", group: "AppStream" },
+        pickKey: pipe(({ Name }) => ({
+          StackName: Name,
+          AuthenticationType: "USERPOOL",
+        })),
+        method: "describeUserStackAssociations",
+        getParam: "UserStackAssociations",
+        config,
+        decorate,
+      })
+    )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html#batchAssociateUserStack-property
   create: {
     method: "batchAssociateUserStack",
     filterPayload,
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html#batchDisassociateUserStack-property
   destroy: {
@@ -129,7 +126,7 @@ export const AppStreamUserStackAssociation = () => ({
     dependencies: { stack, user },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(stack);
         assert(stack.config.Name);
@@ -140,6 +137,6 @@ export const AppStreamUserStackAssociation = () => ({
       defaultsDeep({
         StackName: stack.config.Name,
         UserName: user.config.UserName,
-      }),
-    ])(),
+      })
+    )(),
 });

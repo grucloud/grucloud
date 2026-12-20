@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when } = rubicoX;
+import { assign, defaultsDeep, get, pipe, tap, when } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -10,14 +7,14 @@ import { replaceAccountAndRegion } from "../AwsCommon.js";
 
 import { ignoreErrorCodes } from "./FMSCommon.js";
 
-const pickId = pipe([() => ({})]);
+const pickId = pipe(() => ({}));
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 const findName = () => () => "default";
 
@@ -37,37 +34,37 @@ export const FMSNotificationChannel = () => ({
       type: "Role",
       group: "IAM",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("SnsRoleName"),
           tap((SnsRoleName) => {
             assert(SnsRoleName);
-          }),
-        ]),
+          })
+        ),
     },
     snsTopic: {
       type: "Topic",
       group: "SNS",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("SnsTopicArn"),
           tap((SnsTopicArn) => {
             assert(SnsTopicArn);
-          }),
-        ]),
+          })
+        ),
     },
   },
   filterLive: ({ providerConfig, lives }) =>
-    pipe([
+    pipe(
       assign({
-        SnsRoleName: pipe([
+        SnsRoleName: pipe(
           get("SnsRoleName"),
           replaceAccountAndRegion({
             providerConfig,
             lives,
-          }),
-        ]),
-      }),
-    ]),
+          })
+        ),
+      })
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FMS.html#getNotificationChannel-property
   getById: {
     method: "getNotificationChannel",
@@ -82,12 +79,12 @@ export const FMSNotificationChannel = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FMS.html#putNotificationChannel-property
   create: {
     method: "putNotificationChannel",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FMS.html#putNotificationChannel-property
   update: {
     method: "putNotificationChannel",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FMS.html#deleteNotificationChannel-property
   destroy: {
@@ -102,7 +99,7 @@ export const FMSNotificationChannel = () => ({
     dependencies: { iamRole, snsTopic },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(snsTopic);
       }),
@@ -115,6 +112,6 @@ export const FMSNotificationChannel = () => ({
         defaultsDeep({
           SnsRoleName: getField(iamRole, "Arn"),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

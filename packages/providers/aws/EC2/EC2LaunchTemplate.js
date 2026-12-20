@@ -1,17 +1,22 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, omit, pick, assign, or, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const {
-  defaultsDeep,
-  isEmpty,
-  first,
-  unless,
-  prepend,
-  includes,
-  when,
+import {
+  assign,
   callProp,
-} = rubicoX;
+  defaultsDeep,
+  first,
+  get,
+  includes,
+  isEmpty,
+  map,
+  omit,
+  or,
+  pick,
+  pipe,
+  prepend,
+  tap,
+  unless,
+  when,
+} from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
@@ -34,17 +39,17 @@ import {
 const findId = () => get("LaunchTemplateId");
 const pickId = pick(["LaunchTemplateId"]);
 
-const findNameEks = pipe([
+const findNameEks = pipe(
   tap((params) => {
     assert(true);
   }),
   findValueInTags({ key: "eks:nodegroup-name" }),
-  unless(isEmpty, prepend("lt-")),
-]);
+  unless(isEmpty, prepend("lt-"))
+);
 
 const findName = (params) => (live) => {
   const fns = [findNameEks, get("LaunchTemplateName")];
-  for (fn of fns) {
+  for (const fn of fns) {
     const name = fn(live);
     if (!isEmpty(name)) {
       return name;
@@ -63,15 +68,12 @@ export const EC2LaunchTemplate = ({ spec, config }) => {
   const client = AwsClient({ spec, config })(ec2);
 
   const managedByOther = () =>
-    pipe([
-      or([
-        pipe([
-          get("CreatedBy"),
-          includes("AWSServiceRoleForAmazonEKSNodegroup"),
-        ]),
-        pipe([get("LaunchTemplateName"), callProp("startsWith", "AWSEB")]),
-      ]),
-    ]);
+    pipe(
+      or(
+        pipe(get("CreatedBy"), includes("AWSServiceRoleForAmazonEKSNodegroup")),
+        pipe(get("LaunchTemplateName"), callProp("startsWith", "AWSEB"))
+      )
+    );
 
   const findNamespace = findNamespaceInTagsOrEksCluster({
     config,
@@ -81,7 +83,7 @@ export const EC2LaunchTemplate = ({ spec, config }) => {
   const decorate =
     ({ endpoint, config }) =>
     (launchTemplate) =>
-      pipe([
+      pipe(
         () => launchTemplate,
         ({ LaunchTemplateId }) => ({
           LaunchTemplateId,
@@ -91,18 +93,18 @@ export const EC2LaunchTemplate = ({ spec, config }) => {
         get("LaunchTemplateVersions"),
         first,
         assign({
-          LaunchTemplateData: pipe([
+          LaunchTemplateData: pipe(
             get("LaunchTemplateData"),
             when(
               get("ImageId"),
               assign({ Image: imageDescriptionFromId({ config }) })
             ),
             omit(["TagSpecifications"]),
-            DecodeUserData,
-          ]),
+            DecodeUserData
+          ),
         }),
-        defaultsDeep(launchTemplate),
-      ])();
+        defaultsDeep(launchTemplate)
+      )();
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeLaunchTemplates-property
   const getList = client.getList({
@@ -122,22 +124,22 @@ export const EC2LaunchTemplate = ({ spec, config }) => {
     decorate,
   });
 
-  const getByName = pipe([
+  const getByName = pipe(
     ({ name }) => ({ LaunchTemplateName: name }),
-    getById({}),
-  ]);
+    getById({})
+  );
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#createLaunchTemplate-property
   const create = client.create({
     method: "createLaunchTemplate",
-    filterPayload: pipe([
+    filterPayload: pipe(
       assign({
-        LaunchTemplateData: pipe([
+        LaunchTemplateData: pipe(
           get("LaunchTemplateData"),
-          assignUserDataToBase64,
-        ]),
-      }),
-    ]),
+          assignUserDataToBase64
+        ),
+      })
+    ),
     config,
     //TODO
     // getById
@@ -147,7 +149,7 @@ export const EC2LaunchTemplate = ({ spec, config }) => {
   //TODO update
   const update = client.update({
     filterParams: ({ payload }) =>
-      pipe([() => payload, omit(["TagSpecifications"])])(),
+      pipe(() => payload, omit(["TagSpecifications"]))(),
     method: "createLaunchTemplateVersion",
     config,
     //getById,
@@ -176,14 +178,14 @@ export const EC2LaunchTemplate = ({ spec, config }) => {
         placementGroup,
       },
     }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(ec2);
         }),
         () => Image,
         fetchImageIdFromDescription({ config }),
         (ImageId) =>
-          pipe([
+          pipe(
             () => otherProperties,
             defaultsDeep({
               ImageId,
@@ -208,10 +210,10 @@ export const EC2LaunchTemplate = ({ spec, config }) => {
             when(
               () => securityGroups && !subnets,
               assign({
-                SecurityGroupIds: pipe([
+                SecurityGroupIds: pipe(
                   () => securityGroups,
-                  map((sg) => getField(sg, "GroupId")),
-                ]),
+                  map((sg) => getField(sg, "GroupId"))
+                ),
               })
             ),
             // Placement Group
@@ -222,9 +224,9 @@ export const EC2LaunchTemplate = ({ spec, config }) => {
                   GroupName: getField(placementGroup, "GroupName"),
                 },
               })
-            ),
-          ])(),
-      ])();
+            )
+          )()
+      )();
 
   const configDefault = async ({
     name,
@@ -232,7 +234,7 @@ export const EC2LaunchTemplate = ({ spec, config }) => {
     properties: { Tags, ...otherProps },
     dependencies,
   }) =>
-    pipe([
+    pipe(
       () => ({}),
       defaultsDeep({
         LaunchTemplateName: name,
@@ -258,8 +260,8 @@ export const EC2LaunchTemplate = ({ spec, config }) => {
       omit(["LaunchTemplateData.Image"]),
       tap((params) => {
         assert(true);
-      }),
-    ])();
+      })
+    )();
 
   return {
     spec,

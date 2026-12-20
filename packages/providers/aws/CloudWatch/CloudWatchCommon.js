@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, assign, tryCatch } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { callProp, find } = rubicoX;
+import { assign, callProp, find, get, pipe, tap, tryCatch } from "riocuru";
 import { createTagger } from "../AwsTagger.js";
 
 export const Tagger = createTagger({
@@ -14,39 +11,39 @@ export const Tagger = createTagger({
 });
 
 export const assignTags = ({ buildArn, endpoint }) =>
-  pipe([
+  pipe(
     assign({
       Tags: tryCatch(
-        pipe([
+        pipe(
           buildArn,
           (ResourceARN) => ({ ResourceARN }),
           endpoint().listTagsForResource,
-          get("Tags"),
-        ]),
+          get("Tags")
+        ),
         (error) => []
       ),
-    }),
-  ]);
+    })
+  );
 export const dependenciesSnsAlarms = {
   snsTopicAlarmActions: {
     type: "Topic",
     group: "SNS",
     dependencyId: ({ lives, config }) =>
-      pipe([get("AlarmActions"), find(callProp("startsWith", "arn:aws:sns"))]),
+      pipe(get("AlarmActions"), find(callProp("startsWith", "arn:aws:sns"))),
   },
   snsTopicOKActions: {
     type: "Topic",
     group: "SNS",
     dependencyId: ({ lives, config }) =>
-      pipe([get("OKActions"), find(callProp("startsWith", "arn:aws:sns"))]),
+      pipe(get("OKActions"), find(callProp("startsWith", "arn:aws:sns"))),
   },
   snsTopicInsufficientDataActions: {
     type: "Topic",
     group: "SNS",
     dependencyId: ({ lives, config }) =>
-      pipe([
+      pipe(
         get("InsufficientDataActions"),
-        find(callProp("startsWith", "arn:aws:sns")),
-      ]),
+        find(callProp("startsWith", "arn:aws:sns"))
+      ),
   },
 };

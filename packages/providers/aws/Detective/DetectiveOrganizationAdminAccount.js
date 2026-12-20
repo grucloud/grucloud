@@ -1,20 +1,26 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, eq } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, find, isEmpty, unless } = rubicoX;
+import {
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  isEmpty,
+  pipe,
+  tap,
+  unless,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([() => ({})]);
+const pickId = pipe(() => ({}));
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 const ignoreErrorMessages = [
   "The request failed because a delegated administrator account has not been enabled",
@@ -27,38 +33,38 @@ export const DetectiveOrganizationAdminAccount = () => ({
   client: "Detective",
   propertiesDefault: {},
   omitProperties: ["DelegationTime"],
-  inferName: () => pipe([() => "default"]),
-  findName: () => pipe([() => "default"]),
+  inferName: () => pipe(() => "default"),
+  findName: () => pipe(() => "default"),
   findId: () =>
-    pipe([
+    pipe(
       get("GraphArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     account: {
       type: "Account",
       group: "Organisations",
       dependencyId: () =>
-        pipe([
+        pipe(
           get("AccountId"),
           tap((AccountId) => {
             assert(AccountId);
-          }),
-        ]),
+          })
+        ),
     },
     graph: {
       type: "Graph",
       group: "Detective",
       dependencyId: () =>
-        pipe([
+        pipe(
           get("GraphArn"),
           tap((GraphArn) => {
             assert(GraphArn);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Detective.html#listOrganizationAdminAccounts-property
@@ -67,14 +73,14 @@ export const DetectiveOrganizationAdminAccount = () => ({
     getField: "OrganizationAdminAccount",
     pickId,
     decorate: ({ live, config, endpoint }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(live.GraphArn);
         }),
         get("Administrators"),
         find(eq(get("GraphArn"), live.GraphArn)),
-        unless(isEmpty, decorate({ config, endpoint })),
-      ]),
+        unless(isEmpty, decorate({ config, endpoint }))
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Detective.html#listOrganizationAdminAccounts-property
   getList: {
@@ -85,7 +91,7 @@ export const DetectiveOrganizationAdminAccount = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Detective.html#enableOrganizationAdminAccount-property
   create: {
     method: "enableOrganizationAdminAccount",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Detective.html#disableOrganizationAdminAccount-property
   destroy: {
@@ -98,14 +104,14 @@ export const DetectiveOrganizationAdminAccount = () => ({
     name,
     namespace,
     properties: { ...otherProps },
-    dependencies: {},
+    dependencies: { account },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(account);
       }),
       () => otherProps,
-      defaultsDeep({ AccountId: getField(account, "Id") }),
-    ])(),
+      defaultsDeep({ AccountId: getField(account, "Id") })
+    )(),
 });

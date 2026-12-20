@@ -1,6 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { createTagger } from "../AwsTagger.js";
 
@@ -17,19 +16,19 @@ export const tagResource =
   ({ buildArn }) =>
   ({ endpoint }) =>
   ({ live }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(live);
       }),
       (Tags) => ({ ResourceName: buildArn(live), Tags }),
-      endpoint().createTags,
-    ]);
+      endpoint().createTags
+    );
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Redshift.html#deleteTags-property
 export const untagResource =
   ({ buildArn }) =>
   ({ endpoint }) =>
   ({ live }) =>
-    pipe([
+    pipe(
       (TagKeys) => ({ ResourceName: buildArn(live), TagKeys }),
-      endpoint().deleteTags,
-    ]);
+      endpoint().deleteTags
+    );

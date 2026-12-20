@@ -1,31 +1,44 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, map, fork, flatMap, not, assign, omit } =
-  rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, prepend, callProp, when } = rubicoX;
+import {
+  all,
+  assign,
+  callProp,
+  defaultsDeep,
+  eq,
+  flatMap,
+  get,
+  identity,
+  map,
+  not,
+  omit,
+  pick,
+  pipe,
+  prepend,
+  tap,
+  when,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { replaceWithName } from "@grucloud/core/Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ connectorProfileName }) => {
     assert(connectorProfileName);
   }),
-  pick(["connectorProfileName"]),
-]);
+  pick(["connectorProfileName"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     ({ connectorProfileProperties, ...other }) => ({
       ...other,
       connectorProfileConfig: connectorProfileProperties,
-    }),
-  ]);
+    })
+  );
 
 const connectorCredentials = [
   { name: "Datadog", keys: ["apiKey", "applicationKey"] },
@@ -60,42 +73,42 @@ const connectorCredentials = [
   { name: "Redshift", keys: ["username", "password"] },
 ];
 
-const createEnvironmentVariables = pipe([
+const createEnvironmentVariables = pipe(
   () => connectorCredentials,
   flatMap(({ name, keys }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(name);
       }),
       () => keys,
       map(
-        pipe([
-          fork({
-            path: pipe([
+        pipe(
+          all({
+            path: pipe(
               prepend("."),
               prepend(name),
-              prepend("connectorProfileConfig.connectorProfileCredentials."),
-            ]),
-            suffix: pipe([
+              prepend("connectorProfileConfig.connectorProfileCredentials.")
+            ),
+            suffix: pipe(
               callProp("toUpperCase"),
               prepend("_"),
-              prepend(name.toUpperCase()),
-            ]),
+              prepend(name.toUpperCase())
+            ),
             rejectEnvironmentVariable: () => rejectEnvironmentVariable(name),
-          }),
-        ])
-      ),
-    ])()
-  ),
-]);
+          })
+        )
+      )
+    )()
+  )
+);
 
 const rejectEnvironmentVariable = (service) => () =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(service);
     }),
-    not(eq(get("connectorType"), service)),
-  ]);
+    not(eq(get("connectorType"), service))
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Appflow.html
 export const AppflowConnectorProfile = ({ compare }) => ({
@@ -112,26 +125,26 @@ export const AppflowConnectorProfile = ({ compare }) => ({
     "kmsArn",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("connectorProfileName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("connectorProfileName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("connectorProfileName"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     kmsKey: {
       type: "Key",
@@ -143,17 +156,17 @@ export const AppflowConnectorProfile = ({ compare }) => ({
       type: "Role",
       group: "IAM",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get(
             "connectorProfileConfig.connectorProfileProperties.Redshift.roleArn"
-          ),
-        ]),
+          )
+        ),
     },
     s3BucketRedshift: {
       type: "Bucket",
       group: "S3",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get(
             "connectorProfileConfig.connectorProfileProperties.Redshift.bucketName"
           ),
@@ -162,13 +175,13 @@ export const AppflowConnectorProfile = ({ compare }) => ({
             group: "S3",
             providerName: config.providerName,
           }),
-          get("id"),
-        ]),
+          get("id")
+        ),
     },
   },
   compare: compare({
     filterTarget: () =>
-      pipe([omit(["connectorProfileConfig.connectorProfileCredentials"])]),
+      pipe(omit(["connectorProfileConfig.connectorProfileCredentials"])),
   }),
   environmentVariables: createEnvironmentVariables(),
   ignoreErrorCodes: ["ResourceNotFoundException"],
@@ -176,14 +189,14 @@ export const AppflowConnectorProfile = ({ compare }) => ({
   getById: {
     method: "describeConnectorProfiles",
     getField: "connectorProfileDetails",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ connectorProfileName }) => {
         assert(connectorProfileName);
       }),
       ({ connectorProfileName }) => ({
         connectorProfileNames: [connectorProfileName],
-      }),
-    ]),
+      })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Appflow.html#listConnectorProfiles-property
@@ -195,64 +208,64 @@ export const AppflowConnectorProfile = ({ compare }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Appflow.html#createConnectorProfile-property
   create: {
     method: "createConnectorProfile",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Appflow.html#updateConnectorProfile-property
   update: {
     method: "updateConnectorProfile",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Appflow.html#deleteConnectorProfile-property
   destroy: {
     method: "deleteConnectorProfile",
-    pickId: pipe([pickId, defaultsDeep({ forceDelete: true })]),
+    pickId: pipe(pickId, defaultsDeep({ forceDelete: true })),
   },
   getByName: getByNameCore,
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        connectorProfileConfig: pipe([
+        connectorProfileConfig: pipe(
           get("connectorProfileConfig"),
           assign({
-            connectorProfileProperties: pipe([
+            connectorProfileProperties: pipe(
               get("connectorProfileProperties"),
               when(
                 get("Redshift"),
                 assign({
-                  Redshift: pipe([
+                  Redshift: pipe(
                     get("Redshift"),
                     assign({
-                      roleArn: pipe([
+                      roleArn: pipe(
                         get("roleArn"),
                         replaceWithName({
                           groupType: "IAM::Role",
                           path: "id",
                           providerConfig,
                           lives,
-                        }),
-                      ]),
-                    }),
-                  ]),
+                        })
+                      ),
+                    })
+                  ),
                 })
-              ),
-            ]),
-          }),
-        ]),
-      }),
-    ]),
+              )
+            ),
+          })
+        ),
+      })
+    ),
   configDefault: ({
     properties: { tags, ...otherProps },
     dependencies: { kmsKey },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       when(
         () => kmsKey,
         defaultsDeep({
           kmsArn: getField(kmsKey, "Arn"),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

@@ -1,8 +1,21 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { assign, map, pipe, tap, get, eq, pick, omit, or } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, pluck, when, first, unless, isEmpty } = rubicoX;
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  first,
+  get,
+  isEmpty,
+  map,
+  omit,
+  or,
+  pick,
+  pipe,
+  pluck,
+  tap,
+  unless,
+  when,
+} from "riocuru";
 import { omitIfEmpty } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -23,15 +36,15 @@ import { replaceWithName } from "@grucloud/core/Common.js";
 const ignoreErrorCodes = ["DBClusterNotFoundFault"];
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("DBClusterArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 const decorate = () =>
-  pipe([
+  pipe(
     renameTagList,
     omitIfEmpty(["AssociatedRoles"]),
     omitAllocatedStorage,
@@ -41,21 +54,21 @@ const decorate = () =>
     }),
     assignManageMasterUserPassword,
     unless(
-      pipe([get("DomainMemberships"), isEmpty]),
-      pipe([
+      pipe(get("DomainMemberships"), isEmpty),
+      pipe(
         assign({
-          Domain: pipe([get("DomainMemberships"), first, get("Domain")]),
-        }),
-      ])
-    ),
-  ]);
+          Domain: pipe(get("DomainMemberships"), first, get("Domain")),
+        })
+      )
+    )
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   pick(["DBClusterIdentifier"]),
   tap(({ DBClusterIdentifier }) => {
     assert(DBClusterIdentifier);
-  }),
-]);
+  })
+);
 
 export const RDSDBCluster = ({ compare }) => ({
   type: "DBCluster",
@@ -68,37 +81,37 @@ export const RDSDBCluster = ({ compare }) => ({
     directory: {
       type: "Directory",
       group: "DirectoryService",
-      dependencyId: ({ lives, config }) => pipe([get("Domain")]),
+      dependencyId: ({ lives, config }) => pipe(get("Domain")),
     },
     dbClusterParameterGroup: {
       type: "DBClusterParameterGroup",
       group: "RDS",
       excludeDefaultDependencies: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("DBClusterParameterGroup"),
           lives.getByName({
             providerName: config.providerName,
             type: "DBClusterParameterGroup",
             group: "RDS",
           }),
-          get("id"),
-        ]),
+          get("id")
+        ),
     },
     dbSubnetGroup: {
       type: "DBSubnetGroup",
       group: "RDS",
       excludeDefaultDependencies: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("DBSubnetGroup"),
           lives.getByName({
             providerName: config.providerName,
             type: "DBSubnetGroup",
             group: "RDS",
           }),
-          get("id"),
-        ]),
+          get("id")
+        ),
     },
     globalCluster: {
       type: "GlobalCluster",
@@ -110,7 +123,7 @@ export const RDSDBCluster = ({ compare }) => ({
       group: "IAM",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("AssociatedRoles"), pluck("RoleArn")]),
+        pipe(get("AssociatedRoles"), pluck("RoleArn")),
     },
     kmsKey: {
       type: "Key",
@@ -124,7 +137,7 @@ export const RDSDBCluster = ({ compare }) => ({
       list: true,
       excludeDefaultDependencies: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("VpcSecurityGroups"), pluck("VpcSecurityGroupId")]),
+        pipe(get("VpcSecurityGroups"), pluck("VpcSecurityGroupId")),
     },
     secret: {
       type: "Secret",
@@ -195,32 +208,32 @@ export const RDSDBCluster = ({ compare }) => ({
         "MasterUsername",
         "MasterUserPassword",
       ]), //TODO kludge: updating HttpEndpointEnabled does not work
-    filterLive: () => pipe([omitAutoMinorVersionUpgrade]),
+    filterLive: () => pipe(omitAutoMinorVersionUpgrade),
   }),
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       omitAutoMinorVersionUpgrade,
       when(
         get("AssociatedRoles"),
         assign({
-          AssociatedRoles: pipe([
+          AssociatedRoles: pipe(
             get("AssociatedRoles"),
             map(
-              pipe([
+              pipe(
                 get("RoleArn"),
                 replaceWithName({
                   groupType: "IAM::Role",
                   path: "id",
                   providerConfig,
                   lives,
-                }),
-              ])
-            ),
-          ]),
+                })
+              )
+            )
+          ),
         })
-      ),
-    ]),
-  filterLiveExtra: () => pipe([omitUsernamePassword]),
+      )
+    ),
+  filterLiveExtra: () => pipe(omitUsernamePassword),
   environmentVariables,
   getById: {
     pickId,
@@ -236,16 +249,16 @@ export const RDSDBCluster = ({ compare }) => ({
   create: {
     pickCreated: () => get("DBCluster"),
     method: "createDBCluster",
-    isInstanceUp: pipe([eq(get("Status"), "available")]),
+    isInstanceUp: pipe(eq(get("Status"), "available")),
     configIsUp: { retryCount: 40 * 12, retryDelay: 5e3 },
     postCreate: ({ resolvedDependencies: { secret }, config }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(config);
         }),
         when(
           () => secret,
-          pipe([
+          pipe(
             tap(({ DBClusterIdentifier, Endpoint, Port }) => {
               assert(DBClusterIdentifier);
               assert(Endpoint);
@@ -263,13 +276,13 @@ export const RDSDBCluster = ({ compare }) => ({
               }),
             }),
             createEndpoint("secrets-manager", "SecretsManager")(config)()
-              .putSecretValue,
-          ])
-        ),
-      ]),
+              .putSecretValue
+          )
+        )
+      ),
   },
   destroy: {
-    pickId: pipe([pickId, defaultsDeep({ SkipFinalSnapshot: true })]),
+    pickId: pipe(pickId, defaultsDeep({ SkipFinalSnapshot: true })),
     method: "deleteDBCluster",
   },
   getByName: getByNameCore,
@@ -293,7 +306,7 @@ export const RDSDBCluster = ({ compare }) => ({
     },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         DBClusterIdentifier: name,
@@ -344,11 +357,11 @@ export const RDSDBCluster = ({ compare }) => ({
       when(
         () => securityGroups,
         defaultsDeep({
-          VpcSecurityGroupIds: pipe([
+          VpcSecurityGroupIds: pipe(
             () => securityGroups,
-            map((securityGroup) => getField(securityGroup, "GroupId")),
-          ])(),
+            map((securityGroup) => getField(securityGroup, "GroupId"))
+          )(),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

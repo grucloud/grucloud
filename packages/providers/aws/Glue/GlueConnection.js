@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, assign, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when } = rubicoX;
+import { assign, defaultsDeep, get, map, pick, pipe, tap, when } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -11,52 +8,50 @@ import { buildTagsObject } from "@grucloud/core/Common.js";
 import { Tagger, assignTags } from "./GlueCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 const assignArn = ({ config }) =>
-  pipe([
+  pipe(
     tap(({ Name }) => {
       assert(Name);
       assert(config);
     }),
     assign({
-      Arn: pipe([
+      Arn: pipe(
         ({ Name }) =>
           `arn:${config.partition}:glue:${
             config.region
-          }:${config.accountId()}:connection/${Name}`,
-      ]),
-    }),
-  ]);
+          }:${config.accountId()}:connection/${Name}`
+      ),
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Name }) => {
     assert(Name);
   }),
-  pick(["Name"]),
-]);
+  pick(["Name"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     assignArn({ config }),
-    assignTags({ endpoint, buildArn: buildArn() }),
-  ]);
+    assignTags({ endpoint, buildArn: buildArn() })
+  );
 
-const filterPayload = pipe([
-  ({ CatalogId, Tags, ...ConnectionInput }) => ({
-    CatalogId,
-    Tags,
-    ConnectionInput,
-  }),
-]);
+const filterPayload = pipe(({ CatalogId, Tags, ...ConnectionInput }) => ({
+  CatalogId,
+  Tags,
+  ConnectionInput,
+}));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html
 export const GlueConnection = () => ({
@@ -74,26 +69,26 @@ export const GlueConnection = () => ({
     "PhysicalConnectionRequirements.AvailabilityZone",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["EntityNotFoundException"],
   environmentVariables: [
     { path: "ConnectionProperties.PASSWORD", suffix: "PASSWORD" },
@@ -135,36 +130,36 @@ export const GlueConnection = () => ({
   getList: {
     method: "getConnections",
     getParam: "ConnectionList",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#createConnection-property
   create: {
     filterPayload,
     method: "createConnection",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#updateConnection-property
   update: {
     method: "updateConnection",
     filterParams: ({ payload, diff, live }) =>
-      pipe([
+      pipe(
         () => payload,
         ({ CatalogId, Name, Tags, ...ConnectionInput }) => ({
           Name,
           CatalogId,
           ConnectionInput,
-        }),
-      ])(),
+        })
+      )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#deleteConnection-property
   destroy: {
     method: "deleteConnection",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ Name }) => {
         assert(Name);
       }),
-      ({ Name }) => ({ ConnectionName: Name }),
-    ]),
+      ({ Name }) => ({ ConnectionName: Name })
+    ),
   },
   getByName: getByNameCore,
   tagger: ({ config }) =>
@@ -178,7 +173,7 @@ export const GlueConnection = () => ({
     dependencies: { secret, securityGroups, subnet },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
@@ -195,10 +190,10 @@ export const GlueConnection = () => ({
         () => securityGroups,
         defaultsDeep({
           PhysicalConnectionRequirements: {
-            SecurityGroupIdList: pipe([
+            SecurityGroupIdList: pipe(
               () => securityGroups,
-              map((sg) => getField(sg, "GroupId")),
-            ])(),
+              map((sg) => getField(sg, "GroupId"))
+            )(),
           },
         })
       ),
@@ -209,6 +204,6 @@ export const GlueConnection = () => ({
             SubnetId: getField(subnet, "SubnetId"),
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

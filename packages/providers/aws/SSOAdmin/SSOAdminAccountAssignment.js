@@ -1,64 +1,75 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, assign, map, fork, flatMap, switchCase, or } =
-  rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, find, when, prepend, identity, isEmpty } = rubicoX;
+import {
+  all,
+  assign,
+  defaultsDeep,
+  eq,
+  find,
+  flatMap,
+  get,
+  identity,
+  isEmpty,
+  map,
+  or,
+  pick,
+  pipe,
+  prepend,
+  switchCase,
+  tap,
+  when,
+} from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const dependencyIdPrincipal =
   ({ type }) =>
   ({ lives, config }) =>
-    pipe([
-      switchCase([
+    pipe(
+      switchCase(
         eq(get("PrincipalType"), type),
         get("PrincipalId"),
-        () => undefined,
-      ]),
-    ]);
+        () => undefined
+      )
+    );
 
 const getPrincipalName =
   ({ lives, config }) =>
   (live) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(config);
       }),
       () => live,
-      switchCase([
+      switchCase(
         eq(get("PrincipalType"), "USER"),
-        pipe([
-          get("PrincipalId"),
-          (PrincipalId) =>
-            pipe([
-              lives.getByType({
-                type: "User",
-                group: "IdentityStore",
-                providerName: config.providerName,
-              }),
-              find(eq(get("live.UserId"), PrincipalId)),
-              get("name"),
-            ])(),
-        ]),
+        pipe(get("PrincipalId"), (PrincipalId) =>
+          pipe(
+            lives.getByType({
+              type: "User",
+              group: "IdentityStore",
+              providerName: config.providerName,
+            }),
+            find(eq(get("live.UserId"), PrincipalId)),
+            get("name")
+          )()
+        ),
         eq(get("PrincipalType"), "GROUP"),
-        pipe([
-          (PrincipalId) =>
-            pipe([
-              lives.getByType({
-                type: "Group",
-                group: "IdentityStore",
-                providerName: config.providerName,
-              }),
-              find(eq(get("live.GroupId"), PrincipalId)),
-              get("name"),
-            ])(),
-        ]),
-        pipe([get("PrincipalId")]),
-      ]),
-    ])();
+        pipe((PrincipalId) =>
+          pipe(
+            lives.getByType({
+              type: "Group",
+              group: "IdentityStore",
+              providerName: config.providerName,
+            }),
+            find(eq(get("live.GroupId"), PrincipalId)),
+            get("name")
+          )()
+        ),
+        pipe(get("PrincipalId"))
+      )
+    )();
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ InstanceArn, PermissionSetArn, PrincipalId, TargetId }) => {
     assert(InstanceArn);
     assert(PermissionSetArn);
@@ -73,18 +84,18 @@ const pickId = pipe([
     "TargetId",
     "TargetType",
   ]),
-  defaultsDeep({ TargetType: "AWS_ACCOUNT" }),
-]);
+  defaultsDeep({ TargetType: "AWS_ACCOUNT" })
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 const cannotBeDeleted = ({ lives, config }) =>
-  pipe([getPrincipalName({ lives, config }), isEmpty]);
+  pipe(getPrincipalName({ lives, config }), isEmpty);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSOAdmin.html
 export const SSOAdminAccountAssignment = ({ compare }) => ({
@@ -104,39 +115,39 @@ export const SSOAdminAccountAssignment = ({ compare }) => ({
   inferName:
     ({ dependenciesSpec: { permissionSet, targetAccount, user, group } }) =>
     ({ PrincipalId }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(permissionSet);
           assert(targetAccount);
           assert(user || group || PrincipalId);
         }),
         () => `${permissionSet}::${targetAccount}::${user ? user : group}`,
-        prepend("assignment::"),
-      ])(),
+        prepend("assignment::")
+      )(),
   dependencies: {
     identityStore: {
       type: "Instance",
       group: "SSOAdmin",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("InstanceArn"),
           tap((InstanceArn) => {
             assert(InstanceArn);
-          }),
-        ]),
+          })
+        ),
     },
     permissionSet: {
       type: "PermissionSet",
       group: "SSOAdmin",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("PermissionSetArn"),
           tap((PermissionSetArn) => {
             assert(PermissionSetArn);
-          }),
-        ]),
+          })
+        ),
     },
     user: {
       type: "User",
@@ -154,22 +165,22 @@ export const SSOAdminAccountAssignment = ({ compare }) => ({
       group: "Organisations",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("TargetId"),
           tap((TargetId) => {
             assert(TargetId);
-          }),
-        ]),
+          })
+        ),
     },
   },
   ignoreErrorCodes: ["ResourceNotFoundException"],
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
+      pipe(
         () => live,
-        fork({
-          permissionSetName: pipe([
+        all({
+          permissionSetName: pipe(
             get("PermissionSetArn"),
             tap((id) => {
               assert(id);
@@ -179,9 +190,9 @@ export const SSOAdminAccountAssignment = ({ compare }) => ({
               group: "SSOAdmin",
               providerName: config.providerName,
             }),
-            get("name", live.PermissionSetArn),
-          ]),
-          accountName: pipe([
+            get("name", live.PermissionSetArn)
+          ),
+          accountName: pipe(
             get("TargetId"),
             tap((id) => {
               assert(id);
@@ -191,12 +202,12 @@ export const SSOAdminAccountAssignment = ({ compare }) => ({
               group: "Organisations",
               providerName: config.providerName,
             }),
-            get("name", live.TargetId),
-          ]),
-          principalName: pipe([
+            get("name", live.TargetId)
+          ),
+          principalName: pipe(
             getPrincipalName({ lives, config }),
-            when(isEmpty, () => live.PrincipalId),
-          ]),
+            when(isEmpty, () => live.PrincipalId)
+          ),
         }),
         tap(({ permissionSetName, accountName, principalName }) => {
           assert(permissionSetName);
@@ -204,34 +215,31 @@ export const SSOAdminAccountAssignment = ({ compare }) => ({
           assert(principalName);
         }),
         ({ permissionSetName, accountName, principalName }) =>
-          `assignment::${permissionSetName}::${accountName}::${principalName}`,
-      ])(),
+          `assignment::${permissionSetName}::${accountName}::${principalName}`
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       ({ PermissionSetArn, TargetId, PrincipalId }) =>
-        `${PermissionSetArn}::${TargetId}::${PrincipalId}`,
-    ]),
+        `${PermissionSetArn}::${TargetId}::${PrincipalId}`
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSOAdmin.html#getAccountAssignment-property
   getById: {
     method: "listAccountAssignments",
-    pickId: pipe([
-      pickId,
-      ({ TargetId, ...other }) => ({
-        AccountId: TargetId,
-        ...other,
-      }),
-    ]),
+    pickId: pipe(pickId, ({ TargetId, ...other }) => ({
+      AccountId: TargetId,
+      ...other,
+    })),
     decorate: ({ endpoint, live }) =>
-      pipe([
+      pipe(
         get("AccountAssignments"),
-        find(eq(get("PrincipalId"), live.PrincipalId)),
-      ]),
+        find(eq(get("PrincipalId"), live.PrincipalId))
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSOAdmin.html#listAccountAssignments-property
   getList:
     ({ endpoint }) =>
     ({ lives, config }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(config);
         }),
@@ -241,11 +249,11 @@ export const SSOAdminAccountAssignment = ({ compare }) => ({
           group: "SSOAdmin",
         }),
         flatMap(({ live }) =>
-          pipe([
+          pipe(
             () => live,
             get("AccountIds"),
             flatMap(
-              pipe([
+              pipe(
                 (AccountId) => ({
                   AccountId,
                   PermissionSetArn: live.PermissionSetArn,
@@ -262,21 +270,21 @@ export const SSOAdminAccountAssignment = ({ compare }) => ({
                     PermissionSetArn: live.PermissionSetArn,
                     InstanceArn: live.InstanceArn,
                   })
-                ),
-              ])
-            ),
-          ])()
-        ),
-      ])(),
+                )
+              )
+            )
+          )()
+        )
+      )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSOAdmin.html#createAccountAssignment-property
   create: {
     method: "createAccountAssignment",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSOAdmin.html#updateAccountAssignment-property
   update: {
     method: "updateAccountAssignment",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSOAdmin.html#deleteAccountAssignment-property
   destroy: {
@@ -295,7 +303,7 @@ export const SSOAdminAccountAssignment = ({ compare }) => ({
         permissionSet,
       },
     }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(endpoint);
           assert(name);
@@ -309,19 +317,19 @@ export const SSOAdminAccountAssignment = ({ compare }) => ({
         endpoint().listAccountAssignments,
         get("AccountAssignments"),
         find(
-          or([
+          or(
             eq(get("PrincipalId"), get("live.UserId")(user)),
-            eq(get("PrincipalId"), get("live.GroupId")(group)),
-          ])
-        ),
-      ])(),
+            eq(get("PrincipalId"), get("live.GroupId")(group))
+          )
+        )
+      )(),
   configDefault: ({
     name,
     namespace,
     properties: { ...otherProps },
     dependencies: { identityStore, group, permissionSet, targetAccount, user },
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(identityStore);
         assert(permissionSet);
@@ -333,7 +341,7 @@ export const SSOAdminAccountAssignment = ({ compare }) => ({
         PermissionSetArn: getField(permissionSet, "PermissionSetArn"),
         TargetId: getField(targetAccount, "Id"),
       }),
-      switchCase([
+      switchCase(
         () => user,
         assign({
           PrincipalId: () => getField(user, "UserId"),
@@ -344,7 +352,7 @@ export const SSOAdminAccountAssignment = ({ compare }) => ({
           PrincipalId: () => getField(group, "GroupId"),
           PrincipalType: () => "GROUP",
         }),
-        identity,
-      ]),
-    ])(),
+        identity
+      )
+    )(),
 });

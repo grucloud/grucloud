@@ -1,16 +1,23 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, tryCatch, pick, map, filter, not } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { isEmpty } = rubicoX;
+import {
+  filter,
+  get,
+  isEmpty,
+  map,
+  not,
+  pick,
+  pipe,
+  tap,
+  tryCatch,
+} from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   pick(["AccountId", "AlternateContactType"]),
   tap(({ AlternateContactType }) => {
     assert(AlternateContactType);
-  }),
-]);
+  })
+);
 
 export const AccountAlternateAccount = () => ({
   type: "AlternateAccount",
@@ -19,9 +26,9 @@ export const AccountAlternateAccount = () => ({
   ignoreErrorCodes: ["ResourceNotFoundException", "AccessDeniedException"],
   propertiesDefault: {},
   omitProperties: [],
-  inferName: () => pipe([get("AlternateContactType")]),
-  findName: () => pipe([get("AlternateContactType")]),
-  findId: () => pipe([get("AlternateContactType")]),
+  inferName: () => pipe(get("AlternateContactType")),
+  findName: () => pipe(get("AlternateContactType")),
+  findId: () => pipe(get("AlternateContactType")),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Account.html#getAlternateContact-property
   getById: {
     pickId,
@@ -32,12 +39,12 @@ export const AccountAlternateAccount = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AccessAnalyzer.html#putAlternateContact-property
   create: {
     method: "putAlternateContact",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AccessAnalyzer.html#putAlternateContact-property
   update: {
     method: "putAlternateContact",
-    filterParams: ({ payload }) => pipe([() => payload])(),
+    filterParams: ({ payload }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AccessAnalyzer.html#deleteAlternateContact-property
   destroy: {
@@ -45,33 +52,33 @@ export const AccountAlternateAccount = () => ({
     pickId,
   },
   getList: ({ endpoint, getById }) =>
-    pipe([
+    pipe(
       () => ["BILLING", "OPERATIONS", "SECURITY"],
       map(
         tryCatch(
-          pipe([
+          pipe(
             (AlternateContactType) => ({
               AlternateContactType,
             }),
-            getById({}),
-          ]),
+            getById({})
+          ),
           // TODO throw if not  "ResourceNotFoundException" or "AccessDeniedException",
           (error) =>
-            pipe([
+            pipe(
               tap((params) => {
                 assert(error);
               }),
-              () => undefined,
-            ])()
+              () => undefined
+            )()
         )
       ),
-      filter(not(isEmpty)),
-    ]),
+      filter(not(isEmpty))
+    ),
   getByName: getByNameCore,
   configDefault: ({
     name,
     namespace,
     properties: { ...otherProps },
     dependencies: {},
-  }) => pipe([() => otherProps])(),
+  }) => pipe(() => otherProps)(),
 });

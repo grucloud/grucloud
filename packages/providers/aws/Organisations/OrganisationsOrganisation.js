@@ -1,19 +1,16 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, pluck } = rubicoX;
+import { assign, defaultsDeep, get, pipe, pluck, tap } from "riocuru";
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     assign({
-      serviceAccessPrincipals: pipe([
+      serviceAccessPrincipals: pipe(
         endpoint().listAWSServiceAccessForOrganization,
         get("EnabledServicePrincipals"),
-        pluck("ServicePrincipal"),
-      ]),
-    }),
-  ]);
+        pluck("ServicePrincipal")
+      ),
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Organizations.html
 export const OrganisationsOrganisation = ({}) => ({
@@ -22,15 +19,15 @@ export const OrganisationsOrganisation = ({}) => ({
   client: "Organizations",
   ignoreErrorCodes: [],
   inferName: () => get("MasterAccountEmail"),
-  findName: () => pipe([get("MasterAccountEmail")]),
-  findId: () => pipe([get("Id")]),
+  findName: () => pipe(get("MasterAccountEmail")),
+  findId: () => pipe(get("Id")),
   omitProperties: ["Arn", "Id", "MasterAccountArn", "MasterAccountId"],
   managedByOther: () => () => true,
   cannotBeDeleted: () => () => true,
   getById: {
     method: "describeOrganization",
     getField: "Organization",
-    pickId: pipe([() => undefined]),
+    pickId: pipe(() => undefined),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Organizations.html#describeOrganization-property
   getList: {
@@ -41,26 +38,26 @@ export const OrganisationsOrganisation = ({}) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Organizations.html#createOrganization-property
   create: {
     method: "createOrganization",
-    pickCreated: ({ payload }) => pipe([get("Organization")]),
+    pickCreated: ({ payload }) => pipe(get("Organization")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Organizations.html#deleteOrganization-property
   destroy: {
     method: "deleteOrganization",
-    pickId: pipe([() => undefined]),
+    pickId: pipe(() => undefined),
   },
   //TODO
   getByName: ({ getList, endpoint }) =>
-    pipe([
+    pipe(
       getList,
       tap((params) => {
         assert(true);
-      }),
+      })
       //first,
-    ]),
+    ),
   configDefault: ({
     name,
     namespace,
     properties: { Tags, ...otherProps },
     dependencies: {},
-  }) => pipe([() => otherProps, defaultsDeep({})])(),
+  }) => pipe(() => otherProps, defaultsDeep({}))(),
 });

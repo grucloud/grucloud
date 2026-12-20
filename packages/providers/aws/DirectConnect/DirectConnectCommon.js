@@ -1,8 +1,15 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { tap, pipe, gte, get, tryCatch, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, size, when } = rubicoX;
+import {
+  defaultsDeep,
+  get,
+  gte,
+  map,
+  pipe,
+  size,
+  tap,
+  tryCatch,
+  when,
+} from "riocuru";
 
 import { createEndpoint } from "../AwsCommon.js";
 import { createTagger } from "../AwsTagger.js";
@@ -15,17 +22,17 @@ export const Tagger = createTagger({
   UnTagsKey: "tagKeys",
 });
 
-export const inferRequestMACSec = pipe([
+export const inferRequestMACSec = pipe(
   when(
-    gte(pipe([get("macSecKeys"), size]), 1),
+    gte(pipe(get("macSecKeys"), size), 1),
     defaultsDeep({ requestMACSec: true })
-  ),
-]);
+  )
+);
 
 const deleteSecret =
   ({ config }) =>
   ({ secretARN }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(config);
         assert(secretARN);
@@ -37,31 +44,31 @@ const deleteSecret =
       }),
       (endpoint) =>
         tryCatch(
-          pipe([
+          pipe(
             () => ({
               SecretId: secretARN,
               //ForceDeleteWithoutRecovery: true,
             }),
-            endpoint().deleteSecret,
-          ]),
+            endpoint().deleteSecret
+          ),
           (error) =>
-            pipe([
+            pipe(
               tap((params) => {
                 assert(error);
-              }),
-            ])()
-        )(),
-    ])();
+              })
+            )()
+        )()
+    )();
 
 export { deleteSecret };
 
 export const deleteSecrets = ({ config }) =>
   tap(
-    pipe([
+    pipe(
       tap((params) => {
         assert(config);
       }),
       get("macSecKeys"),
-      map(deleteSecret({ config })),
-    ])
+      map(deleteSecret({ config }))
+    )
   );

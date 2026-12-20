@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { assign, defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import {
@@ -13,25 +10,25 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 
 import { ignoreErrorCodes } from "./SchemasCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ RegistryName }) => {
     assert(RegistryName);
   }),
-  pick(["RegistryName"]),
-]);
+  pick(["RegistryName"])
+);
 
 const decorate = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(live.RegistryName);
     }),
     defaultsDeep({ RegistryName: live.RegistryName }),
-    assign({ Policy: pipe([get("Policy"), JSON.parse, sortStatements]) }),
-  ]);
+    assign({ Policy: pipe(get("Policy"), JSON.parse, sortStatements) })
+  );
 
-const filterPayload = pipe([
-  assign({ Policy: pipe([get("Policy"), JSON.stringify]) }),
-]);
+const filterPayload = pipe(
+  assign({ Policy: pipe(get("Policy"), JSON.stringify) })
+);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Schemas.html
 export const SchemasRegistryPolicy = () => ({
@@ -43,37 +40,37 @@ export const SchemasRegistryPolicy = () => ({
   inferName:
     ({ dependenciesSpec: { registry } }) =>
     ({}) =>
-      pipe([
+      pipe(
         tap((name) => {
           assert(registry);
         }),
-        () => `${registry}`,
-      ])(),
+        () => `${registry}`
+      )(),
   findName:
     () =>
     ({ RegistryName }) =>
-      pipe([
+      pipe(
         tap((name) => {
           assert(RegistryName);
         }),
-        () => `${RegistryName}`,
-      ])(),
+        () => `${RegistryName}`
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       get("RegistryName"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        Policy: pipe([
+        Policy: pipe(
           get("Policy"),
-          assignPolicyAccountAndRegion({ providerConfig, lives }),
-        ]),
-      }),
-    ]),
+          assignPolicyAccountAndRegion({ providerConfig, lives })
+        ),
+      })
+    ),
   ignoreErrorCodes,
   dependencies: {
     registry: {
@@ -81,12 +78,12 @@ export const SchemasRegistryPolicy = () => ({
       group: "Schemas",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("RegistryName"),
           tap((RegistryName) => {
             assert(RegistryName);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Schemas.html#getSchema-property
@@ -97,33 +94,32 @@ export const SchemasRegistryPolicy = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Schemas.html#listSchemas-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Registry", group: "Schemas" },
-          pickKey: pipe([
-            pick(["RegistryName"]),
-            tap(({ RegistryName }) => {
-              assert(RegistryName);
-            }),
-          ]),
-          method: "getResourcePolicy",
-          config,
-          decorate: ({ parent }) =>
-            pipe([decorate({ endpoint, config, live: parent })]),
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "Registry", group: "Schemas" },
+        pickKey: pipe(
+          pick(["RegistryName"]),
+          tap(({ RegistryName }) => {
+            assert(RegistryName);
+          })
+        ),
+        method: "getResourcePolicy",
+        config,
+        decorate: ({ parent }) =>
+          pipe(decorate({ endpoint, config, live: parent })),
+      })
+    )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Schemas.html#putResourcePolicy-property
   create: {
     filterPayload,
     method: "putResourcePolicy",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Schemas.html#putResourcePolicy-property
   update: {
     method: "putResourcePolicy",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, filterPayload])(),
+      pipe(() => payload, filterPayload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Schemas.html#deleteResourcePolicy-property
   destroy: {
@@ -138,13 +134,13 @@ export const SchemasRegistryPolicy = () => ({
     dependencies: { registry },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(registry);
       }),
       () => otherProps,
       defaultsDeep({
         RegistryName: getField(registry, "RegistryName"),
-      }),
-    ])(),
+      })
+    )(),
 });

@@ -1,8 +1,17 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, assign, map, fork } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, flatten, pluck } = rubicoX;
+import {
+  all,
+  assign,
+  defaultsDeep,
+  eq,
+  flatten,
+  get,
+  map,
+  pick,
+  pipe,
+  pluck,
+  tap,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
@@ -11,36 +20,36 @@ import { replaceWithName } from "@grucloud/core/Common.js";
 import { Tagger, ignoreErrorCodes } from "./AuditManagerCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ id }) => {
     assert(id);
   }),
-  ({ id, ...other }) => ({ ...other, frameworkId: id }),
-]);
+  ({ id, ...other }) => ({ ...other, frameworkId: id })
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     assign({
-      controlSets: pipe([
+      controlSets: pipe(
         get("controlSets"),
         map(
           assign({
-            controls: pipe([get("controls"), map(pick(["name", "id"]))]),
+            controls: pipe(get("controls"), map(pick(["name", "id"]))),
           })
-        ),
-      ]),
-    }),
-  ]);
+        )
+      ),
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AuditManager.html
 export const AuditManagerAssessmentFramework = () => ({
@@ -60,42 +69,42 @@ export const AuditManagerAssessmentFramework = () => ({
     "controlSets[].id",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        controlSets: pipe([
+        controlSets: pipe(
           get("controlSets"),
           tap((params) => {
             assert(true);
           }),
           map(
             assign({
-              controls: pipe([
+              controls: pipe(
                 get("controls"),
                 map(
-                  fork({
+                  all({
                     name: get("name"),
-                    id: pipe([
+                    id: pipe(
                       tap((params) => {
                         assert(true);
                       }),
@@ -105,29 +114,29 @@ export const AuditManagerAssessmentFramework = () => ({
                         path: "id",
                         providerConfig,
                         lives,
-                      }),
-                    ]),
+                      })
+                    ),
                   })
-                ),
-              ]),
+                )
+              ),
             })
-          ),
-        ]),
-      }),
-    ]),
+          )
+        ),
+      })
+    ),
   ignoreErrorCodes,
   dependencies: {
     auditManagerAccount: {
       type: "AccountRegistration",
       group: "AuditManager",
-      dependencyId: ({ lives, config }) => pipe([() => "default"]),
+      dependencyId: ({ lives, config }) => pipe(() => "default"),
     },
     controls: {
       type: "Control",
       group: "AuditManager",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("controlSets"),
           tap((params) => {
             assert(true);
@@ -140,8 +149,8 @@ export const AuditManagerAssessmentFramework = () => ({
           pluck("id"),
           tap((params) => {
             assert(true);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AuditManager.html#getAssessmentFramework-property
@@ -156,18 +165,18 @@ export const AuditManagerAssessmentFramework = () => ({
     enhanceParams: () => () => ({ frameworkType: "Custom" }),
     method: "listAssessmentFrameworks",
     getParam: "frameworkMetadataList",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AuditManager.html#createAssessmentFramework-property
   create: {
     method: "createAssessmentFramework",
-    pickCreated: ({ payload }) => pipe([get("framework")]),
+    pickCreated: ({ payload }) => pipe(get("framework")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AuditManager.html#updateAssessmentFramework-property
   update: {
     method: "updateAssessmentFramework",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AuditManager.html#deleteAssessmentFramework-property
   destroy: {
@@ -186,10 +195,10 @@ export const AuditManagerAssessmentFramework = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTagsObject({ name, config, namespace, userTags: tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when, identity } = rubicoX;
+import { defaultsDeep, get, identity, pick, pipe, tap, when } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -11,22 +8,22 @@ import { buildTagsObject } from "@grucloud/core/Common.js";
 import { Tagger } from "./OAMCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Identifier }) => {
     assert(Identifier);
   }),
-  pick(["Identifier"]),
-]);
+  pick(["Identifier"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap(({ Id }) => {
       assert(Id);
     }),
@@ -34,8 +31,8 @@ const decorate = ({ endpoint, config }) =>
       Identifier: Id,
       SinkIdentifier: SinkArn,
       ...other,
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OAM.html
 export const OAMLink = () => ({
@@ -45,31 +42,31 @@ export const OAMLink = () => ({
   propertiesDefault: {},
   omitProperties: ["Arn", "Id", "SinkIdentifier"],
   inferName: () =>
-    pipe([
+    pipe(
       get("LabelTemplate"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("LabelTemplate"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     sink: {
       type: "Sink",
       group: "OAM",
-      dependencyId: ({ lives, config }) => pipe([get("SinkIdentifier")]),
+      dependencyId: ({ lives, config }) => pipe(get("SinkIdentifier")),
     },
   },
   ignoreErrorCodes: ["ResourceNotFoundException"],
@@ -83,18 +80,18 @@ export const OAMLink = () => ({
   getList: {
     method: "listLinks",
     getParam: "Items",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OAM.html#createLink-property
   create: {
     method: "createLink",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OAM.html#updateLink-property
   update: {
     method: "updateLink",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OAM.html#deleteLink-property
   destroy: {
@@ -113,11 +110,11 @@ export const OAMLink = () => ({
     dependencies: { sink },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
       }),
-      when(() => sink, defaultsDeep({ SinkIdentifier: getField(sink, "Id") })),
-    ])(),
+      when(() => sink, defaultsDeep({ SinkIdentifier: getField(sink, "Id") }))
+    )(),
 });

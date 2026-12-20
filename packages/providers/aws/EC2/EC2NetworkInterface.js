@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, switchCase } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { prepend, isEmpty } = rubicoX;
+import { get, isEmpty, pick, pipe, prepend, switchCase, tap } from "riocuru";
 
 import { buildTags } from "../AwsCommon.js";
 import { tagResource, untagResource } from "./EC2Common.js";
@@ -12,16 +9,16 @@ const pickId = pick(["NetworkInterfaceId"]);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#getNetworkInterfaceEntries-property
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(true);
-    }),
-  ]);
+    })
+  );
 
 const findName =
   ({ lives, config }) =>
   (live) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(config);
         assert(live.NetworkInterfaceId);
@@ -37,8 +34,8 @@ const findName =
         assert(true);
       }),
       get("name"),
-      switchCase([isEmpty, () => live.NetworkInterfaceId, prepend("eni::")]),
-    ])();
+      switchCase(isEmpty, () => live.NetworkInterfaceId, prepend("eni::"))
+    )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
 export const EC2NetworkInterface = ({ compare }) => ({
@@ -50,21 +47,21 @@ export const EC2NetworkInterface = ({ compare }) => ({
   findName,
   findId,
   omitProperties: ["Attachment"],
-  filterLive: () => pipe([pick(["Description"])]),
+  filterLive: () => pipe(pick(["Description"])),
   dependencies: {
     instance: {
       type: "Instance",
       group: "EC2",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("Attachment.InstanceId"),
           lives.getById({
             providerName: config.providerName,
             type: "Instance",
             group: "EC2",
           }),
-          get("id"),
-        ]),
+          get("id")
+        ),
     },
   },
   ignoreErrorCodes: ["InvalidNetworkInterfaceID.NotFound"],

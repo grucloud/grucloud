@@ -1,6 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get } = rubico;
+import { get, pipe, tap } from "riocuru";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Organizations.html
 export const OrganisationsRoot = ({}) => ({
@@ -9,18 +8,18 @@ export const OrganisationsRoot = ({}) => ({
   client: "Organizations",
   omitProperties: ["Arn", "Id"],
   inferName: () => get("Name"),
-  findName: () => pipe([get("Name")]),
-  findId: () => pipe([get("Id")]),
+  findName: () => pipe(get("Name")),
+  findId: () => pipe(get("Id")),
   managedByOther: () => () => true,
   cannotBeDeleted: () => () => true,
   getList: {
     method: "listRoots",
     getParam: "Roots",
     decorate: ({ endpoint }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(true);
-        }),
-      ]),
+        })
+      ),
   },
 });

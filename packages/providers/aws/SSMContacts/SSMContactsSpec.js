@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { tap, pipe, map, get } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, get, map, pipe, tap } from "riocuru";
 import { createAwsService } from "../AwsService.js";
 
 import { compareAws } from "../AwsCommon.js";
@@ -15,7 +12,7 @@ import { SSMContactsContact } from "./SSMContactsContact.js";
 import { SSMContactsContactChannel } from "./SSMContactsContactChannel.js";
 import { SSMContactsPlan } from "./SSMContactsPlan.js";
 
-export default pipe([
+export default pipe(
   () => [
     //
     SSMContactsContact({}),
@@ -23,12 +20,12 @@ export default pipe([
     SSMContactsPlan({}),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         compare: compare({}),
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

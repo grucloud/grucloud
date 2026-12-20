@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, map, tap } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, map, pipe, tap } from "riocuru";
 import { createAwsService } from "../AwsService.js";
 
 import { compareAws } from "../AwsCommon.js";
@@ -16,7 +13,7 @@ const GROUP = "EFS";
 
 const compare = compareAws({});
 
-export default pipe([
+export default pipe(
   () => [
     EFSFileSystem({ compare }),
     EFSFileSystemPolicy({ compare }),
@@ -24,12 +21,12 @@ export default pipe([
     EFSMountTarget({ compare }),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         compare: compare({}),
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { tap, pipe, map, get } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, get, map, pipe, tap } from "riocuru";
 
 import { compareAws } from "../AwsCommon.js";
 import { createAwsService } from "../AwsService.js";
@@ -31,7 +28,7 @@ import { SecurityHubStandardsControl } from "./SecurityHubStandardsControl.js";
 
 import { SecurityHubStandardsSubscription } from "./SecurityHubStandardsSubscription.js";
 
-export default pipe([
+export default pipe(
   () => [
     SecurityHubAccount({}),
     SecurityHubActionTarget({}),
@@ -46,13 +43,13 @@ export default pipe([
     SecurityHubStandardsSubscription({}),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         compare: compare({}),
         tagsKey,
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

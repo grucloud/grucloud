@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, eq, pick, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { assign, defaultsDeep, eq, get, pick, pipe, tap } from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
@@ -13,26 +10,26 @@ import { ignoreErrorCodes } from "./Macie2Common.js";
 import { Tagger } from "./Macie2Common.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ accountId }) => {
     assert(accountId);
   }),
-  ({ accountId }) => ({ id: accountId }),
-]);
+  ({ accountId }) => ({ id: accountId })
+);
 
 const decorate = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 const ignoreErrorMessages = [];
 
@@ -53,14 +50,14 @@ export const Macie2Member = () => ({
   inferName:
     ({ dependenciesSpec: { account } }) =>
     () =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(account);
         }),
-        () => account,
-      ])(),
+        () => account
+      )(),
   findName: ({ lives, config }) =>
-    pipe([
+    pipe(
       get("accountId"),
       tap((id) => {
         assert(id);
@@ -73,27 +70,27 @@ export const Macie2Member = () => ({
       get("name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     account: {
       type: "Account",
       group: "Organisations",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("accountId"),
           tap((accountId) => {
             assert(accountId);
-          }),
-        ]),
+          })
+        ),
     },
   },
   ignoreErrorCodes,
@@ -108,22 +105,21 @@ export const Macie2Member = () => ({
   getList: {
     method: "listMembers",
     getParam: "members",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Macie2.html#createMember-property
   create: {
-    filterPayload: ({ tags, ...account }) =>
-      pipe([() => ({ account, tags })])(),
+    filterPayload: ({ tags, ...account }) => pipe(() => ({ account, tags }))(),
     method: "createMember",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
     shouldRetryOnExceptionMessages: [],
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Macie2.html#deleteMember-property
   destroy: {
-    preDestroy: ({ endpoint }) => pipe([pickId, endpoint().disassociateMember]),
+    preDestroy: ({ endpoint }) => pipe(pickId, endpoint().disassociateMember),
     method: "deleteMember",
     pickId,
-    isInstanceDown: pipe([eq(get("relationshipStatus"), "Removed")]),
+    isInstanceDown: pipe(eq(get("relationshipStatus"), "Removed")),
     ignoreErrorMessages,
   },
   getByName: getByNameCore,
@@ -138,7 +134,7 @@ export const Macie2Member = () => ({
     dependencies: { account },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(account);
       }),
@@ -146,7 +142,7 @@ export const Macie2Member = () => ({
       defaultsDeep({
         accountId: getField(account, "Id"),
         email: getField(account, "Email"),
-        tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
-      }),
-    ])(),
+        tags: buildTagsObject({ name, config, namespace, userTags: tags }),
+      })
+    )(),
 });

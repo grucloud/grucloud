@@ -1,28 +1,25 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, eq } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when } = rubicoX;
+import { defaultsDeep, eq, get, pipe, tap, when } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const managedByOther = () => pipe([eq(get("Type"), "NONE")]);
+const managedByOther = () => pipe(eq(get("Type"), "NONE"));
 
-const pickId = pipe([
+const pickId = pipe(
   tap((param) => {
     assert(true);
-  }),
-]);
+  })
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
-const isInstanceUp = pipe([eq(get("Status"), "ACTIVE")]);
+const isInstanceUp = pipe(eq(get("Status"), "ACTIVE"));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/XRay.html
 export const XRayEncryptionConfig = () => ({
@@ -30,9 +27,9 @@ export const XRayEncryptionConfig = () => ({
   package: "xray",
   client: "XRay",
   omitProperties: ["KeyId", "Status"],
-  inferName: () => pipe([() => "default"]),
-  findName: () => pipe([() => "default"]),
-  findId: () => pipe([() => "default"]),
+  inferName: () => pipe(() => "default"),
+  findName: () => pipe(() => "default"),
+  findId: () => pipe(() => "default"),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   managedByOther,
   cannotBeDeleted: managedByOther,
@@ -40,7 +37,7 @@ export const XRayEncryptionConfig = () => ({
     kmsKey: {
       type: "Key",
       group: "KMS",
-      dependencyId: ({ lives, config }) => pipe([get("KeyId")]),
+      dependencyId: ({ lives, config }) => pipe(get("KeyId")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/XRay.html#getGroup-property
@@ -62,17 +59,17 @@ export const XRayEncryptionConfig = () => ({
     method: "putEncryptionConfig",
     isInstanceUp,
     filterParams: ({ payload, diff, live }) =>
-      pipe([
+      pipe(
         () => payload,
         tap((params) => {
           assert(true);
-        }),
-      ])(),
+        })
+      )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/XRay.html#putEncryptionConfig-property
   destroy: {
     method: "putEncryptionConfig",
-    pickId: pipe([() => ({ Type: "NONE" })]),
+    pickId: pipe(() => ({ Type: "NONE" })),
     isInstanceDown: isInstanceUp,
     shouldRetryOnExceptionMessages: [
       "A previous change is currently being applied",
@@ -86,13 +83,13 @@ export const XRayEncryptionConfig = () => ({
     dependencies: { kmsKey },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       when(
         () => kmsKey,
         defaultsDeep({
           KeyId: getField(kmsKey, "Arn"),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

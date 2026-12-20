@@ -1,6 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, not, eq } = rubico;
+import { eq, get, not, pipe, tap } from "riocuru";
 
 import { createTagger } from "../AwsTagger.js";
 
@@ -13,10 +12,10 @@ export const Tagger = createTagger({
 });
 
 export const managedByOtherAccount = ({ config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(config);
       assert(config.accountId());
     }),
-    not(eq(get("SourceAccount"), config.accountId())),
-  ]);
+    not(eq(get("SourceAccount"), config.accountId()))
+  );

@@ -1,25 +1,22 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { assign, defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Id, Version }) => {
     assert(Id);
     assert(Version);
   }),
-  pick(["Id", "Version"]),
-]);
+  pick(["Id", "Version"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([assign({ Document: pipe([get("Document"), JSON.parse]) })]);
+  pipe(assign({ Document: pipe(get("Document"), JSON.parse) }));
 
-const filterPayload = pipe([
-  assign({ Document: pipe([get("Document"), JSON.stringify]) }),
-]);
+const filterPayload = pipe(
+  assign({ Document: pipe(get("Document"), JSON.stringify) })
+);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html
 export const Route53TrafficPolicy = () => ({
@@ -29,26 +26,26 @@ export const Route53TrafficPolicy = () => ({
   propertiesDefault: {},
   omitProperties: ["Id", "Version"],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Id"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["NoSuchTrafficPolicy"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#getTrafficPolicy-property
   getById: {
@@ -62,34 +59,34 @@ export const Route53TrafficPolicy = () => ({
     method: "listTrafficPolicies",
     getParam: "TrafficPolicySummaries",
     decorate: ({ getById }) =>
-      pipe([
+      pipe(
         ({ Id, LatestVersion }) => ({ Id, Version: LatestVersion }),
-        getById,
-      ]),
+        getById
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#createTrafficPolicy-property
   create: {
     filterPayload,
     method: "createTrafficPolicy",
-    pickCreated: ({ payload }) => pipe([get("TrafficPolicy")]),
+    pickCreated: ({ payload }) => pipe(get("TrafficPolicy")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#createTrafficPolicyVersion-property
   update:
     ({ endpoint, getById }) =>
     ({ payload, live, diff }) =>
-      pipe([
+      pipe(
         () => payload,
         filterPayload,
         defaultsDeep({ Id: live.Id }),
-        endpoint().createTrafficPolicyVersion,
-      ])(),
+        endpoint().createTrafficPolicyVersion
+      )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#deleteTrafficPolicy-property
   destroy: {
     method: "deleteTrafficPolicy",
     pickId,
-    isInstanceDown: pipe([() => true]),
+    isInstanceDown: pipe(() => true),
   },
   getByName: getByNameCore,
   configDefault: ({ properties: { Tags, ...otherProps }, dependencies: {} }) =>
-    pipe([() => otherProps, defaultsDeep({})])(),
+    pipe(() => otherProps, defaultsDeep({}))(),
 });

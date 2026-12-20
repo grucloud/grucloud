@@ -1,4 +1,3 @@
-import rubico from "rubico";
-const { pipe, get } = rubico;
+import { get, pipe } from "riocuru";
 
 import { createTagger } from "../AwsTagger.js";

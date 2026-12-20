@@ -1,12 +1,11 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Transfer", async function () {
   it("Access", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Transfer::Access",
         livesNotFound: ({ config }) => [
@@ -16,32 +15,32 @@ describe("Transfer", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Server", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Transfer::Server",
         livesNotFound: ({ config }) => [{ ServerId: "s-dc21f45ec5764e801" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("User", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Transfer::User",
         livesNotFound: ({ config }) => [
           { ServerId: "s-dc21f45ec5764e801", UserName: "123" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Workflow", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Transfer::Workflow",
         livesNotFound: ({ config }) => [{ WorkflowId: "w-01234567891234567" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

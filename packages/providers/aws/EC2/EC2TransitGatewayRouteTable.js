@@ -1,8 +1,16 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, switchCase } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, append, prepend, find } = rubicoX;
+import {
+  append,
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  pick,
+  pipe,
+  prepend,
+  switchCase,
+  tap,
+} from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
@@ -11,7 +19,7 @@ import { tagResource, untagResource } from "./EC2Common.js";
 
 const managedByOther = () => get("DefaultAssociationRouteTable");
 
-const findId = () => pipe([get("TransitGatewayRouteTableId")]);
+const findId = () => pipe(get("TransitGatewayRouteTableId"));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
 export const EC2TransitGatewayRouteTable = ({ compare }) => ({
@@ -23,11 +31,11 @@ export const EC2TransitGatewayRouteTable = ({ compare }) => ({
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
+      pipe(
         () => live,
-        switchCase([
+        switchCase(
           get("DefaultAssociationRouteTable"),
-          pipe([
+          pipe(
             get("TransitGatewayId"),
             lives.getByType({
               type: "TransitGateway",
@@ -40,19 +48,19 @@ export const EC2TransitGatewayRouteTable = ({ compare }) => ({
               //assert(name);
             }),
             append("-default"),
-            prepend("tgw-rtb-"),
-          ]),
-          findNameInTagsOrId({ findId })({ lives, config }),
-        ]),
-      ])(),
-  pickId: pipe([
+            prepend("tgw-rtb-")
+          ),
+          findNameInTagsOrId({ findId })({ lives, config })
+        )
+      )(),
+  pickId: pipe(
     tap(({ TransitGatewayRouteTableId }) => {
       assert(TransitGatewayRouteTableId);
     }),
     ({ TransitGatewayRouteTableId }) => ({
       TransitGatewayRouteTableIds: [TransitGatewayRouteTableId],
-    }),
-  ]),
+    })
+  ),
   findId,
   omitProperties: [
     "TransitGatewayRouteTableId",
@@ -78,14 +86,14 @@ export const EC2TransitGatewayRouteTable = ({ compare }) => ({
   },
   create: {
     method: "createTransitGatewayRouteTable",
-    isInstanceUp: pipe([eq(get("State"), "available")]),
-    pickCreated: ({ payload }) => pipe([get("TransitGatewayRouteTable")]),
+    isInstanceUp: pipe(eq(get("State"), "available")),
+    pickCreated: ({ payload }) => pipe(get("TransitGatewayRouteTable")),
   },
   destroy: {
     method: "deleteTransitGatewayRouteTable",
-    pickId: pipe([pick(["TransitGatewayRouteTableId"])]),
+    pickId: pipe(pick(["TransitGatewayRouteTableId"])),
     shouldRetryOnExceptionMessages: ["has associated attachments"],
-    isInstanceDown: pipe([eq(get("State"), "deleted")]),
+    isInstanceDown: pipe(eq(get("State"), "deleted")),
   },
   getByName: getByNameCore,
   tagger: () => ({ tagResource: tagResource, untagResource: untagResource }),
@@ -97,7 +105,7 @@ export const EC2TransitGatewayRouteTable = ({ compare }) => ({
     dependencies: { transitGateway },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(transitGateway);
       }),
@@ -110,6 +118,6 @@ export const EC2TransitGatewayRouteTable = ({ compare }) => ({
             Tags: buildTags({ config, namespace, name, UserTags: Tags }),
           },
         ],
-      }),
-    ])(),
+      })
+    )(),
 });

@@ -1,6 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, assign, get, tryCatch, map } = rubico;
+import { assign, get, map, pipe, tap, tryCatch } from "riocuru";
 import { compareAws } from "../AwsCommon.js";
 
 import { createTagger } from "../AwsTagger.js";
@@ -23,38 +22,38 @@ export const tagResource =
   ({ buildArn }) =>
   ({ endpoint }) =>
   ({ live }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(live);
       }),
       (Tags) => ({ ResourceName: buildArn(live), Tags }),
-      endpoint().addTagsToResource,
-    ]);
+      endpoint().addTagsToResource
+    );
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElastiCache.html#removeTagsFromResource-property
 export const untagResource =
   ({ buildArn }) =>
   ({ endpoint }) =>
   ({ live }) =>
-    pipe([
+    pipe(
       (TagKeys) => ({ ResourceName: buildArn(live), TagKeys }),
-      endpoint().removeTagsFromResource,
-    ]);
+      endpoint().removeTagsFromResource
+    );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElastiCache.html#listTagsForResource-property
 export const assignTags = ({ endpoint, buildArn }) =>
-  pipe([
+  pipe(
     assign({
       Tags: tryCatch(
-        pipe([
+        pipe(
           buildArn,
           (ResourceName) => ({ ResourceName }),
           endpoint().listTagsForResource,
-          get("TagList"),
-        ]),
-        (error) => pipe([() => []])()
+          get("TagList")
+        ),
+        (error) => pipe(() => [])()
       ),
-    }),
-  ]);
+    })
+  );
 
 export const cloudWatchLogGroupsDeps = {
   cloudWatchLogGroups: {
@@ -62,20 +61,20 @@ export const cloudWatchLogGroupsDeps = {
     group: "CloudWatchLogs",
     list: true,
     dependencyIds: ({ lives, config }) =>
-      pipe([
+      pipe(
         get("LogDeliveryConfigurations"),
         map(
-          pipe([
+          pipe(
             get("DestinationDetails.CloudWatchLogsDetails.LogGroup"),
             lives.getByName({
               providerName: config.providerName,
               type: "LogGroup",
               group: "CloudWatchLogs",
             }),
-            get("id"),
-          ])
-        ),
-      ]),
+            get("id")
+          )
+        )
+      ),
   },
 };
 
@@ -85,19 +84,19 @@ export const firehoseDeliveryStreamsDeps = {
     group: "Firehose",
     list: true,
     dependencyIds: ({ lives, config }) =>
-      pipe([
+      pipe(
         get("LogDeliveryConfigurations"),
         map(
-          pipe([
+          pipe(
             get("DestinationDetails.KinesisFirehoseDetails.DeliveryStream"),
             lives.getByName({
               type: "DeliveryStream",
               group: "Firehose",
               providerConfig: config.providerConfig,
             }),
-            get("id"),
-          ])
-        ),
-      ]),
+            get("id")
+          )
+        )
+      ),
   },
 };

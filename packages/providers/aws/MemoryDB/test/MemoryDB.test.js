@@ -1,58 +1,57 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("MemoryDB", async function () {
   it("ACL", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "MemoryDB::ACL",
         livesNotFound: ({ config }) => [{ Name: "acl-12345" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Cluster", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "MemoryDB::Cluster",
         livesNotFound: ({ config }) => [{ Name: "cluster-12345" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("ParameterGroup", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "MemoryDB::ParameterGroup",
         livesNotFound: ({ config }) => [
           { ParameterGroupName: "parameterGroup-12345" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it.skip("Snapshot", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "MemoryDB::Snapshot",
         livesNotFound: ({ config }) => [{ Name: "subnetGroup-12345" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("SubnetGroup", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "MemoryDB::SubnetGroup",
         livesNotFound: ({ config }) => [{ Name: "subnetGroup-12345" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("User", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "MemoryDB::User",
         livesNotFound: ({ config }) => [{ Name: "user-12345" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

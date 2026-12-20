@@ -1,59 +1,58 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("FSx", async function () {
   it("Backup", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "FSx::Backup",
         livesNotFound: ({ config }) => [{ BackupId: "backup-12345678" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("DataRepositoryAssociation", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "FSx::DataRepositoryAssociation",
         livesNotFound: ({ config }) => [{ AssociationId: "dra-1234567890" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("FileCache", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "FSx::FileCache",
         livesNotFound: ({ config }) => [{ FileCacheId: "fc-12345678" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 
   it("Snapshot", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "FSx::Snapshot",
         livesNotFound: ({ config }) => [{ SnapshotId: "volsnap-12345678" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Volume", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "FSx::Volume",
         livesNotFound: ({ config }) => [
           { VolumeId: "fsvol-0337c80125f855f55" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("FileSystem", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "FSx::FileSystem",
         livesNotFound: ({ config }) => [{ FileSystemId: "fs-012345678901" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

@@ -1,44 +1,43 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("CloudWatchEvents", async function () {
   it("ApiDestination", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "CloudWatchEvents::ApiDestination",
         livesNotFound: ({ config }) => [{ Name: "12345" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Connection", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "CloudWatchEvents::Connection",
         livesNotFound: ({ config }) => [{ Name: "12345" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("EventBus", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "CloudWatchEvents::EventBus",
         livesNotFound: ({ config }) => [{ Name: "12345" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Rule", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "CloudWatchEvents::Rule",
         livesNotFound: ({ config }) => [{ Name: "12345" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Target", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "CloudWatchEvents::Target",
         livesNotFound: ({ config }) => [
@@ -46,6 +45,6 @@ describe("CloudWatchEvents", async function () {
         ],
         skipGetByName: true,
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

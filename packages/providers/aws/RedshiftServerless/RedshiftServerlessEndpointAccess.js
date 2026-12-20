@@ -1,8 +1,15 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, pluck, when } = rubicoX;
+import {
+  defaultsDeep,
+  eq,
+  get,
+  map,
+  pick,
+  pipe,
+  pluck,
+  tap,
+  when,
+} from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildTags } from "../AwsCommon.js";
@@ -10,22 +17,22 @@ import { buildTags } from "../AwsCommon.js";
 import { Tagger, assignTags } from "./RedshiftServerlessCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("endpointArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ endpointName }) => {
     assert(endpointName);
   }),
-  pick(["endpointName"]),
-]);
+  pick(["endpointName"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
@@ -33,8 +40,8 @@ const decorate = ({ endpoint }) =>
     ({ vpcSecurityGroups, ...other }) => ({
       ...other,
       vpcSecurityGroupIds: pluck("vpcSecurityGroupId")(vpcSecurityGroups),
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RedshiftServerless.html
 export const RedshiftServerlessEndpointAccess = () => ({
@@ -52,43 +59,43 @@ export const RedshiftServerlessEndpointAccess = () => ({
     "port",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("endpointName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("endpointName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("endpointName"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     workgroup: {
       type: "Workgroup",
       group: "RedshiftServerless",
-      dependencyId: ({ lives, config }) => pipe([get("workgroupName")]),
+      dependencyId: ({ lives, config }) => pipe(get("workgroupName")),
     },
     securityGroups: {
       type: "SecurityGroup",
       group: "EC2",
       list: true,
-      dependencyIds: ({ lives, config }) => pipe([get("vpcSecurityGroupIds")]),
+      dependencyIds: ({ lives, config }) => pipe(get("vpcSecurityGroupIds")),
     },
     subnets: {
       type: "Subnet",
       group: "EC2",
       list: true,
-      dependencyIds: ({ lives, config }) => pipe([get("subnetIds")]),
+      dependencyIds: ({ lives, config }) => pipe(get("subnetIds")),
     },
   },
   ignoreErrorCodes: ["ResourceNotFoundException"],
@@ -108,13 +115,13 @@ export const RedshiftServerlessEndpointAccess = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RedshiftServerless.html#createEndpointAccess-property
   create: {
     method: "createEndpointAccess",
-    pickCreated: ({ payload }) => pipe([get("endpoint")]),
-    isInstanceUp: pipe([eq(get("status"), "AVAILABLE")]),
+    pickCreated: ({ payload }) => pipe(get("endpoint")),
+    isInstanceUp: pipe(eq(get("status"), "AVAILABLE")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RedshiftServerless.html#updateEndpointAccess-property
   update: {
     method: "updateEndpointAccess",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RedshiftServerless.html#deleteEndpointAccess-property
   destroy: {
@@ -122,7 +129,7 @@ export const RedshiftServerlessEndpointAccess = () => ({
     pickId,
   },
   getByName: ({ getById }) =>
-    pipe([({ name }) => ({ endpointName: name }), getById({})]),
+    pipe(({ name }) => ({ endpointName: name }), getById({})),
   tagger: ({ config }) =>
     Tagger({
       buildArn: buildArn({ config }),
@@ -133,7 +140,7 @@ export const RedshiftServerlessEndpointAccess = () => ({
     dependencies: { workgroup, subnets, securityGroups },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(workgroup);
       }),
@@ -151,20 +158,20 @@ export const RedshiftServerlessEndpointAccess = () => ({
       when(
         () => securityGroups,
         defaultsDeep({
-          vpcSecurityGroupIds: pipe([
+          vpcSecurityGroupIds: pipe(
             () => securityGroups,
-            map((sg) => getField(sg, "GroupId")),
-          ])(),
+            map((sg) => getField(sg, "GroupId"))
+          )(),
         })
       ),
       when(
         () => subnets,
         defaultsDeep({
-          subnetIds: pipe([
+          subnetIds: pipe(
             () => subnets,
-            map((subnet) => getField(subnet, "SubnetId")),
-          ])(),
+            map((subnet) => getField(subnet, "SubnetId"))
+          )(),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

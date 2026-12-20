@@ -1,12 +1,11 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("DocDB", async function () {
   it("DBCluster", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "DocDB::DBCluster",
         livesNotFound: ({ config }) => [
@@ -15,10 +14,10 @@ describe("DocDB", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("DBClusterParameterGroup", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "DocDB::DBClusterParameterGroup",
         livesNotFound: ({ config }) => [
@@ -27,10 +26,10 @@ describe("DocDB", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("DBClusterSnapshot", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "DocDB::DBClusterSnapshot",
         livesNotFound: ({ config }) => [
@@ -39,10 +38,10 @@ describe("DocDB", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("DBInstance", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "DocDB::DBInstance",
         livesNotFound: ({ config }) => [
@@ -51,10 +50,10 @@ describe("DocDB", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("DBSubnetGroup", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "DocDB::DBSubnetGroup",
         livesNotFound: ({ config }) => [
@@ -63,10 +62,10 @@ describe("DocDB", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("EventSubscription", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "DocDB::EventSubscription",
         livesNotFound: ({ config }) => [
@@ -75,10 +74,10 @@ describe("DocDB", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("GlobalCluster", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "DocDB::GlobalCluster",
         livesNotFound: ({ config }) => [
@@ -87,6 +86,6 @@ describe("DocDB", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

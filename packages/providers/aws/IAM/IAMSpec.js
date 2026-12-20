@@ -1,21 +1,27 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, assign, map, tap, get, pick, switchCase, eq, not, filter } =
-  rubico;
-import rubicoX from "rubico/x/index.js";
-const {
-  forEach,
-  pluck,
-  when,
-  isString,
-  prepend,
+import {
+  assign,
   callProp,
-  isEmpty,
-  find,
   defaultsDeep,
+  eq,
+  filter,
+  find,
+  forEach,
+  get,
   includes,
+  isEmpty,
+  isString,
+  map,
+  not,
+  pick,
+  pipe,
+  pluck,
+  prepend,
+  switchCase,
+  tap,
   unless,
-} = rubicoX;
+  when,
+} from "riocuru";
 import { omitIfEmpty } from "@grucloud/core/Common.js";
 import { findLiveById } from "@grucloud/core/generatorUtils.js";
 
@@ -50,7 +56,7 @@ const GROUP = "IAM";
 
 const compare = compareAws({});
 
-export default pipe([
+export default pipe(
   () => [
     createAwsService(IAMGroup({ compare })),
     createAwsService(IAMGroupPolicy({ compare })),
@@ -60,35 +66,35 @@ export default pipe([
       type: "Policy",
       Client: IAMPolicy,
       inferName: () =>
-        pipe([
+        pipe(
           get("PolicyName"),
           tap((PolicyName) => {
             assert(PolicyName);
-          }),
-        ]),
+          })
+        ),
       isOurMinion: isOurMinionIamPolicy,
       compare: compare({
         filterAll: () =>
-          pipe([
+          pipe(
             //TODO description
-            pick(["PolicyDocument"]),
-          ]),
+            pick(["PolicyDocument"])
+          ),
       }),
-      filterLive: switchCase([
+      filterLive: switchCase(
         get("resource.cannotBeDeleted"),
         () => pick(["Arn"]),
         ({ providerConfig, lives }) =>
-          pipe([
+          pipe(
             pick(["PolicyName", "PolicyDocument", "Path", "Description"]),
             assign({
-              PolicyName: pipe([
+              PolicyName: pipe(
                 get("PolicyName"),
-                replaceRegion({ lives, providerConfig }),
-              ]),
+                replaceRegion({ lives, providerConfig })
+              ),
             }),
-            assignPolicyDocumentAccountAndRegion({ providerConfig, lives }),
-          ]),
-      ]),
+            assignPolicyDocumentAccountAndRegion({ providerConfig, lives })
+          )
+      ),
       dependencies: buildDependenciesPolicy({ policyKey: "PolicyDocument" }),
     },
     {
@@ -98,21 +104,21 @@ export default pipe([
       propertiesDefault: { Path: "/", MaxSessionDuration: 3600 },
       compare: compare({
         filterAll: () =>
-          pipe([
+          pipe(
             pick([
               "AssumeRolePolicyDocument",
               "AttachedPolicies",
               "Policies",
               "Description",
               "MaxSessionDuration",
-            ]),
-          ]),
+            ])
+          ),
       }),
       ignoreResource: ignoreResourceCdk,
       transformDependencies: ({ provider }) =>
-        pipe([
+        pipe(
           assign({
-            policies: pipe([
+            policies: pipe(
               get("policies", []),
               tap((params) => {
                 assert(true);
@@ -120,30 +126,30 @@ export default pipe([
               forEach(
                 when(isString, (name) =>
                   provider.IAM.usePolicy({
-                    name: pipe([
+                    name: pipe(
                       () => name,
-                      callProp("replace", "arn:aws:iam::aws:policy/", ""),
-                    ])(),
+                      callProp("replace", "arn:aws:iam::aws:policy/", "")
+                    )(),
                     properties: () => ({
                       Arn: name,
                       PolicyName: name,
-                      Path: pipe([
+                      Path: pipe(
                         () => name,
                         callProp("replace", "arn:aws:iam::aws:policy/", ""),
                         callProp("split", "/"),
                         callProp("slice", 0, -1),
                         callProp("join", "/"),
-                        prepend("/"),
-                      ])(),
+                        prepend("/")
+                      )(),
                     }),
                   })
                 )
-              ),
-            ]),
-          }),
-        ]),
+              )
+            ),
+          })
+        ),
       filterLive: ({ lives, resource, providerConfig }) =>
-        pipe([
+        pipe(
           tap((params) => {
             assert(lives);
             assert(resource);
@@ -158,65 +164,65 @@ export default pipe([
             "AttachedPolicies",
           ]),
           assign({
-            RoleName: pipe([
+            RoleName: pipe(
               get("RoleName"),
-              replaceAccountAndRegion({ lives, providerConfig }),
-            ]),
+              replaceAccountAndRegion({ lives, providerConfig })
+            ),
           }),
           when(
             get("AttachedPolicies"),
             assign({
-              AttachedPolicies: pipe([
+              AttachedPolicies: pipe(
                 get("AttachedPolicies"),
                 filter(
                   not(({ PolicyArn }) =>
-                    pipe([
+                    pipe(
                       () => PolicyArn,
                       findLiveById({
                         type: "Policy",
                         group: "IAM",
                         lives,
                         providerName: resource.providerName,
-                      }),
-                    ])()
+                      })
+                    )()
                   )
-                ),
-              ]),
+                )
+              ),
             })
           ),
           when(
             get("AssumeRolePolicyDocument"),
             assign({
-              AssumeRolePolicyDocument: pipe([
+              AssumeRolePolicyDocument: pipe(
                 get("AssumeRolePolicyDocument"),
-                assignPolicyAccountAndRegion({ providerConfig, lives }),
-              ]),
+                assignPolicyAccountAndRegion({ providerConfig, lives })
+              ),
             })
           ),
           assign({
-            Policies: pipe([
+            Policies: pipe(
               get("Policies", []),
               map(
                 assignPolicyDocumentAccountAndRegion({ providerConfig, lives })
-              ),
-            ]),
+              )
+            ),
           }),
-          omitIfEmpty(["Description", "Policies", "AttachedPolicies"]),
-        ]),
+          omitIfEmpty(["Description", "Policies", "AttachedPolicies"])
+        ),
       dependencies: {
         policies: {
           type: "Policy",
           group: "IAM",
           list: true,
           dependencyIds: () =>
-            pipe([get("AttachedPolicies"), pluck("PolicyArn")]),
+            pipe(get("AttachedPolicies"), pluck("PolicyArn")),
           findDependencyNames: ({ resource, lives }) =>
-            pipe([
+            pipe(
               () => resource.dependencies,
               find(eq(get("groupType"), `IAM::Policy`)),
               get("ids"),
               map((id) =>
-                pipe([
+                pipe(
                   () => id,
                   findLiveById({
                     type: "Policy",
@@ -224,39 +230,39 @@ export default pipe([
                     lives,
                     providerName: resource.providerName,
                   }),
-                  get("name"),
-                ])()
+                  get("name")
+                )()
               ),
               filter(not(isEmpty)),
               (dependencyVarNames) => ({ list: true, dependencyVarNames }),
               tap((params) => {
                 assert(true);
-              }),
-            ])(),
+              })
+            )(),
         },
         openIdConnectProvider: {
           type: "OpenIDConnectProvider",
           group: "IAM",
           parent: true,
           dependencyId: ({ lives, config }) =>
-            pipe([
+            pipe(
               get("AssumeRolePolicyDocument.Statement"),
               pluck("Principal.Federated"),
               filter(not(isEmpty)),
               unless(isEmpty, (oidps) =>
-                pipe([
+                pipe(
                   lives.getByType({
                     type: "OpenIDConnectProvider",
                     group: "IAM",
                     providerName: config.providerName,
                   }),
                   find((connectProvider) =>
-                    pipe([() => oidps, includes(connectProvider.id)])()
+                    pipe(() => oidps, includes(connectProvider.id))()
                   ),
-                  get("id"),
-                ])()
-              ),
-            ]),
+                  get("id")
+                )()
+              )
+            ),
         },
         ...findDependenciesRole(),
       },
@@ -266,5 +272,5 @@ export default pipe([
     createAwsService(IAMUserPolicy({ compare })),
     createAwsService(IAMVirtualMFADevice({ compare })),
   ],
-  map(defaultsDeep({ group: GROUP, isOurMinion, compare: compare({}) })),
-]);
+  map(defaultsDeep({ group: GROUP, isOurMinion, compare: compare({}) }))
+);

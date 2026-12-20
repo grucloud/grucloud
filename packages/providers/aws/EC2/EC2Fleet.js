@@ -1,8 +1,15 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, isIn, pluck, identity } = rubicoX;
+import {
+  assign,
+  defaultsDeep,
+  get,
+  identity,
+  isIn,
+  map,
+  pipe,
+  pluck,
+  tap,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { replaceWithName } from "@grucloud/core/Common.js";
@@ -10,19 +17,19 @@ import { findNameInTagsOrId, buildTags } from "../AwsCommon.js";
 
 import { tagResource, untagResource } from "./EC2Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ FleetId }) => {
     assert(FleetId);
   }),
-  ({ FleetId }) => ({ FleetIds: [FleetId], TerminateInstances: true }),
-]);
+  ({ FleetId }) => ({ FleetIds: [FleetId], TerminateInstances: true })
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
 export const EC2Fleet = () => ({
@@ -33,12 +40,12 @@ export const EC2Fleet = () => ({
   omitProperties: ["FleetId", "FleetState"],
   findName: findNameInTagsOrId,
   findId: () =>
-    pipe([
+    pipe(
       get("FleetId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException", "InvalidFleetId.Malformed"],
   dependencies: {
     launchTemplates: {
@@ -46,38 +53,38 @@ export const EC2Fleet = () => ({
       group: "EC2",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("LaunchTemplateConfigs"),
-          pluck("LaunchTemplateSpecification.LaunchTemplateId"),
-        ]),
+          pluck("LaunchTemplateSpecification.LaunchTemplateId")
+        ),
     },
   },
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        LaunchTemplateConfigs: pipe([
+        LaunchTemplateConfigs: pipe(
           get("LaunchTemplateConfigs"),
           map(
             assign({
-              LaunchTemplateSpecification: pipe([
+              LaunchTemplateSpecification: pipe(
                 get("LaunchTemplateSpecification"),
                 assign({
-                  LaunchTemplateId: pipe([
+                  LaunchTemplateId: pipe(
                     get("LaunchTemplateId"),
                     replaceWithName({
                       groupType: "EC2::LaunchTemplate",
                       path: "id",
                       providerConfig,
                       lives,
-                    }),
-                  ]),
-                }),
-              ]),
+                    })
+                  ),
+                })
+              ),
             })
-          ),
-        ]),
-      }),
-    ]),
+          )
+        ),
+      })
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeFleets-property
   getById: {
     method: "describeFleets",
@@ -96,15 +103,15 @@ export const EC2Fleet = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#createFleet-property
   create: {
     method: "createFleet",
-    pickCreated: ({ payload }) => pipe([identity]),
-    isInstanceUp: pipe([get("FleetState"), isIn(["active"])]),
-    isInstanceError: pipe([get("FleetState"), isIn(["failed"])]),
+    pickCreated: ({ payload }) => pipe(identity),
+    isInstanceUp: pipe(get("FleetState"), isIn(["active"])),
+    isInstanceError: pipe(get("FleetState"), isIn(["failed"])),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#modifyFleet-property
   update: {
     method: "modifyFleet",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#deleteFleets-property
   destroy: {
@@ -120,7 +127,7 @@ export const EC2Fleet = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         TagSpecifications: [
@@ -129,6 +136,6 @@ export const EC2Fleet = () => ({
             Tags: buildTags({ config, namespace, name, UserTags: Tags }),
           },
         ],
-      }),
-    ])(),
+      })
+    )(),
 });

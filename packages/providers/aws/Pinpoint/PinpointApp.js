@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
@@ -10,30 +7,30 @@ import { buildTagsObject } from "@grucloud/core/Common.js";
 import { assignTags } from "./PinpointCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ApplicationId }) => {
     assert(ApplicationId);
   }),
-  pick(["ApplicationId"]),
-]);
+  pick(["ApplicationId"])
+);
 
 const toApplicationId = ({ Id, ...other }) => ({ ApplicationId: Id, ...other });
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     toApplicationId,
-    assignTags({ endpoint, buildArn: buildArn() }),
-  ]);
+    assignTags({ endpoint, buildArn: buildArn() })
+  );
 
 const filterPayload = (CreateApplicationRequest) => ({
   CreateApplicationRequest,
@@ -47,26 +44,26 @@ export const PinpointApp = () => ({
   propertiesDefault: {},
   omitProperties: ["ApplicationId", "CreationDate", "Arn"],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("ApplicationId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["NotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Pinpoint.html#getApp-property
   getById: {
@@ -86,13 +83,13 @@ export const PinpointApp = () => ({
     filterPayload,
     method: "createApp",
     pickCreated: ({ payload }) =>
-      pipe([get("ApplicationResponse"), toApplicationId]),
+      pipe(get("ApplicationResponse"), toApplicationId),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Pinpoint.html#updateApp-property
   update: {
     method: "updateApplicationSettings",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Pinpoint.html#deleteApp-property
   destroy: {
@@ -104,7 +101,7 @@ export const PinpointApp = () => ({
     tagResource:
       ({ endpoint }) =>
       ({ live }) =>
-        pipe([
+        pipe(
           tap((tags) => {
             assert(tags);
             assert(endpoint);
@@ -115,12 +112,12 @@ export const PinpointApp = () => ({
               tags,
             },
           }),
-          endpoint().tagResource,
-        ]),
+          endpoint().tagResource
+        ),
     untagResource:
       ({ endpoint }) =>
       ({ live }) =>
-        pipe([
+        pipe(
           tap((TagKeys) => {
             assert(TagKeys);
             assert(endpoint);
@@ -129,8 +126,8 @@ export const PinpointApp = () => ({
             ResourceArn: buildArn()(live),
             TagKeys,
           }),
-          endpoint().untagResource,
-        ]),
+          endpoint().untagResource
+        ),
   }),
   configDefault: ({
     name,
@@ -139,10 +136,10 @@ export const PinpointApp = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTagsObject({ name, config, namespace, userTags: tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

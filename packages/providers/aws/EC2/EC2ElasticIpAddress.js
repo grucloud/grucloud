@@ -1,7 +1,4 @@
-import rubico from "rubico";
-const { get, pipe, tap, pick, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { assign, defaultsDeep, get, pick, pipe, tap } from "riocuru";
 import assert from "node:assert";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -13,21 +10,21 @@ const findId = () => get("AllocationId");
 const pickId = pick(["AllocationId"]);
 
 const decorate = ({ endpoint, lives, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
       assert(lives);
       assert(config);
     }),
     assign({
-      Arn: pipe([
+      Arn: pipe(
         ({ AllocationId }) =>
           `arn:${config.partition}:ec2:${
             config.region
-          }:${config.accountId()}:eip-allocation/${AllocationId}`,
-      ]),
-    }),
-  ]);
+          }:${config.accountId()}:eip-allocation/${AllocationId}`
+      ),
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MyModule.html
 export const EC2ElasticIpAddress = ({ compare }) => ({
@@ -84,7 +81,7 @@ export const EC2ElasticIpAddress = ({ compare }) => ({
     properties: { Tags, ...otherProps },
     config,
   }) =>
-    pipe([
+    pipe(
       () => ({}),
       defaultsDeep(otherProps),
       defaultsDeep({
@@ -98,6 +95,6 @@ export const EC2ElasticIpAddress = ({ compare }) => ({
       }),
       tap((params) => {
         assert(true);
-      }),
-    ])(),
+      })
+    )(),
 });

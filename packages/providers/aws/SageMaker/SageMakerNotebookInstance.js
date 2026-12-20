@@ -1,8 +1,6 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when, isIn } = rubicoX;
+import { getField } from "@grucloud/core/ProviderCommon.js";
+import { defaultsDeep, get, isIn, map, pick, pipe, tap, when } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
@@ -10,27 +8,27 @@ import { buildTags } from "../AwsCommon.js";
 import { Tagger, assignTags } from "./SageMakerCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("NotebookInstanceArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ NotebookInstanceName }) => {
     assert(NotebookInstanceName);
   }),
-  pick(["NotebookInstanceName"]),
-]);
+  pick(["NotebookInstanceName"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html
 export const SageMakerNotebookInstance = () => ({
@@ -53,26 +51,26 @@ export const SageMakerNotebookInstance = () => ({
     "DefaultCodeRepository",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("NotebookInstanceName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("NotebookInstanceName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("NotebookInstanceArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ValidationException"],
   dependencies: {
     codeRepository: {
@@ -113,20 +111,20 @@ export const SageMakerNotebookInstance = () => ({
   getList: {
     method: "listNotebookInstances",
     getParam: "NotebookInstances",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#createNotebookInstance-property
   create: {
     method: "createNotebookInstance",
-    pickCreated: ({ payload }) => pipe([() => payload]),
-    isInstanceUp: pipe([get("NotebookInstanceStatus"), isIn(["InService"])]),
-    isInstanceError: pipe([get("NotebookInstanceStatus"), isIn(["Failed"])]),
-    getErrorMessage: pipe([get("FailureReason", "Failed")]),
+    pickCreated: ({ payload }) => pipe(() => payload),
+    isInstanceUp: pipe(get("NotebookInstanceStatus"), isIn(["InService"])),
+    isInstanceError: pipe(get("NotebookInstanceStatus"), isIn(["Failed"])),
+    getErrorMessage: pipe(get("FailureReason", "Failed")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#updateNotebookInstance-property
   update: {
     method: "updateNotebookInstance",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#deleteNotebookInstance-property
   destroy: {
@@ -145,7 +143,7 @@ export const SageMakerNotebookInstance = () => ({
     dependencies: { codeRepository, iamRole, kmsKey, subnet, securityGroups },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((id) => {
         assert(iamRole);
       }),
@@ -175,11 +173,11 @@ export const SageMakerNotebookInstance = () => ({
       when(
         () => securityGroups,
         defaultsDeep({
-          SecurityGroupIds: pipe([
+          SecurityGroupIds: pipe(
             () => securityGroups,
-            map((securityGroup) => getField(securityGroup, "GroupId")),
-          ])(),
+            map((securityGroup) => getField(securityGroup, "GroupId"))
+          )(),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

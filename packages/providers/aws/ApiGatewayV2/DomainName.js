@@ -1,8 +1,19 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, omit, assign, map, and } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, pluck, when, first } = rubicoX;
+import {
+  and,
+  assign,
+  defaultsDeep,
+  eq,
+  first,
+  get,
+  map,
+  omit,
+  pick,
+  pipe,
+  pluck,
+  tap,
+  when,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -16,19 +27,19 @@ const buildArn =
   ({ DomainName }) =>
     `arn:${config.partition}:apigateway:${config.region}::/domainnames/${DomainName}`;
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ DomainName }) => {
     assert(DomainName);
   }),
-  pick(["DomainName"]),
-]);
+  pick(["DomainName"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html
 export const ApiGatewayV2DomainName = () => ({
@@ -51,37 +62,37 @@ export const ApiGatewayV2DomainName = () => ({
     "DomainNameConfigurations[].SecurityPolicy",
   ],
   filterLive: ({ providerConfig, lives }) =>
-    pipe([
+    pipe(
       when(
         eq(get("ApiMappingSelectionExpression"), "$request.basepath"),
         omit(["ApiMappingSelectionExpression"])
       ),
       assign({
-        DomainNameConfigurations: pipe([
+        DomainNameConfigurations: pipe(
           get("DomainNameConfigurations"),
           map(
             assign({
-              CertificateArn: pipe([
+              CertificateArn: pipe(
                 get("CertificateArn"),
                 replaceWithName({
                   groupType: "ACM::Certificate",
                   path: "id",
                   providerConfig,
                   lives,
-                }),
-              ]),
+                })
+              ),
             })
-          ),
-        ]),
-      }),
-    ]),
+          )
+        ),
+      })
+    ),
   dependencies: {
     certificates: {
       type: "Certificate",
       group: "ACM",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("DomainNameConfigurations"), pluck("CertificateArn")]),
+        pipe(get("DomainNameConfigurations"), pluck("CertificateArn")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html#getDomainName-property
@@ -103,11 +114,11 @@ export const ApiGatewayV2DomainName = () => ({
       "UnsupportedCertificate",
       "BadRequestException",
     ],
-    isInstanceUp: pipe([
+    isInstanceUp: pipe(
       get("DomainNameConfigurations"),
       first,
-      and([get("HostedZoneId"), get("ApiGatewayDomainName")]),
-    ]),
+      and(get("HostedZoneId"), get("ApiGatewayDomainName"))
+    ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html#updateDomainName-property
   // update: {
@@ -132,10 +143,10 @@ export const ApiGatewayV2DomainName = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTagsObject({ config, namespace, name, userTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

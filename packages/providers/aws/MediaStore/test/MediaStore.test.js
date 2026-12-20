@@ -1,6 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
@@ -8,12 +7,12 @@ const config = () => ({ includeGroups: ["MediaStore"] });
 
 describe("MediaStore", async function () {
   it("Container", () =>
-    pipe([
+    pipe(
       () => ({
         config,
         groupType: "MediaStore::Container",
         livesNotFound: ({ config }) => [{ ContainerName: "c123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

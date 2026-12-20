@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { map, pipe } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, map, pipe } from "riocuru";
 import { compareAws } from "../AwsCommon.js";
 import { createAwsService } from "../AwsService.js";
 
@@ -13,15 +10,15 @@ const GROUP = "DocDBElastic";
 const tagsKey = "tags";
 const compare = compareAws({ tagsKey });
 
-export default pipe([
+export default pipe(
   () => [
     //
     DocDBElasticCluster({}),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
-      defaultsDeep({ group: GROUP, compare: compare({}), tagsKey }),
-    ])
-  ),
-]);
+      defaultsDeep({ group: GROUP, compare: compare({}), tagsKey })
+    )
+  )
+);

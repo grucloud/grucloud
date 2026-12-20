@@ -1,32 +1,29 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
 const findName = () =>
-  pipe([
+  pipe(
     get("instanceName"),
     tap((params) => {
       assert(true);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ instanceName }) => {
     assert(instanceName);
   }),
-  pick(["instanceName"]),
-]);
+  pick(["instanceName"])
+);
 
 const decorate = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(live);
     }),
     ({ portStates }) => ({ portInfos: portStates }),
-    defaultsDeep({ instanceName: live.instanceName }),
-  ]);
+    defaultsDeep({ instanceName: live.instanceName })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html
 export const LightsailInstancePublicPorts = ({ compare }) => ({
@@ -36,56 +33,55 @@ export const LightsailInstancePublicPorts = ({ compare }) => ({
   propertiesDefault: {},
   omitProperties: ["instanceName", "portInfos[].state"],
   inferName: ({ dependenciesSpec: { instance } }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(instance);
       }),
-      () => instance,
-    ]),
+      () => instance
+    ),
   dependencies: {
     instance: {
       type: "Instance",
       group: "Lightsail",
       parent: true,
-      dependencyId: ({ lives, config }) => pipe([get("instanceName")]),
+      dependencyId: ({ lives, config }) => pipe(get("instanceName")),
     },
   },
   findName,
   findId: findName,
   getByName: ({ getById }) =>
-    pipe([({ name }) => ({ instanceName: name }), getById({})]),
+    pipe(({ name }) => ({ instanceName: name }), getById({})),
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Instance", group: "Lightsail" },
-          pickKey: pipe([pick(["instanceName"])]),
-          method: "getInstancePortStates",
-          config,
-          decorate: ({ parent }) =>
-            pipe([
-              tap((params) => {
-                assert(parent.instanceName);
-              }),
-              ({ portStates }) => ({ portInfos: portStates }),
-              defaultsDeep({ instanceName: parent.instanceName }),
-            ]),
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "Instance", group: "Lightsail" },
+        pickKey: pipe(pick(["instanceName"])),
+        method: "getInstancePortStates",
+        config,
+        decorate: ({ parent }) =>
+          pipe(
+            tap((params) => {
+              assert(parent.instanceName);
+            }),
+            ({ portStates }) => ({ portInfos: portStates }),
+            defaultsDeep({ instanceName: parent.instanceName })
+          ),
+      })
+    )(),
   configDefault: ({
     properties: { ...otherProps },
     dependencies: { instance },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(instance);
       }),
       () => otherProps,
       defaultsDeep({
         instanceName: instance.config.instanceName,
-      }),
-    ])(),
+      })
+    )(),
 
   ignoreErrorCodes: ["DoesNotExist"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html#getMyResource-property
@@ -98,22 +94,22 @@ export const LightsailInstancePublicPorts = ({ compare }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html#putInstancePublicPorts-property
   create: {
     method: "putInstancePublicPorts",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   update: {
     method: "putInstancePublicPorts",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html#closeInstancePublicPorts-property
   destroy: {
     method: "putInstancePublicPorts",
-    pickId: pipe([
+    pickId: pipe(
       tap((params) => {
         assert(true);
       }),
       pickId,
-      defaultsDeep({ portInfos: [] }),
-    ]),
+      defaultsDeep({ portInfos: [] })
+    ),
     isInstanceDown: () => true,
   },
 });

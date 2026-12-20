@@ -1,8 +1,17 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, assign, flatMap, map, tryCatch } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, unless } = rubicoX;
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  flatMap,
+  get,
+  map,
+  pick,
+  pipe,
+  tap,
+  tryCatch,
+  unless,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 
@@ -10,34 +19,34 @@ import { buildTags } from "../AwsCommon.js";
 
 import { Tagger } from "./OrganisationsCommon.js";
 
-const pickId = pipe([pick(["PolicyId"])]);
+const pickId = pipe(pick(["PolicyId"]));
 
-const buildArn = () => pipe([get("PolicyId")]);
+const buildArn = () => pipe(get("PolicyId"));
 
 const stringifyContent = assign({
-  Content: pipe([get("Content"), JSON.stringify]),
+  Content: pipe(get("Content"), JSON.stringify),
 });
 
-const cannotBeDeleted = () => pipe([eq(get("AwsManaged"), true)]);
+const cannotBeDeleted = () => pipe(eq(get("AwsManaged"), true));
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     ({ PolicySummary, ...other }) => ({ ...other, ...PolicySummary }),
     ({ Id, ...other }) => ({ PolicyId: Id, ...other }),
     assign({
-      Content: pipe([get("Content"), JSON.parse]),
+      Content: pipe(get("Content"), JSON.parse),
     }),
     unless(
       get("AwsManaged"),
       assign({
-        Tags: pipe([
+        Tags: pipe(
           ({ PolicyId }) => ({ ResourceId: PolicyId }),
           endpoint().listTagsForResource,
-          get("Tags"),
-        ]),
+          get("Tags")
+        ),
       })
-    ),
-  ]);
+    )
+  );
 
 export const OrganisationsPolicy = ({}) => ({
   type: "Policy",
@@ -45,26 +54,26 @@ export const OrganisationsPolicy = ({}) => ({
   client: "Organizations",
   ignoreErrorCodes: ["PolicyNotFoundException"],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("PolicyId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   omitProperties: ["Arn", "PolicyId", "AwsManaged"],
   managedByOther: cannotBeDeleted,
   cannotBeDeleted,
@@ -77,7 +86,7 @@ export const OrganisationsPolicy = ({}) => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Organizations.html#listPolicies-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
+    pipe(
       () => [
         "SERVICE_CONTROL_POLICY",
         "TAG_POLICY",
@@ -86,38 +95,34 @@ export const OrganisationsPolicy = ({}) => ({
       ],
       flatMap(
         tryCatch(
-          pipe([
+          pipe(
             (Filter) => ({ Filter }),
             endpoint().listPolicies,
             get("Policies"),
-            map(pipe([({ Id }) => ({ PolicyId: Id }), getById({})])),
-          ]),
+            map(pipe(({ Id }) => ({ PolicyId: Id }), getById({})))
+          ),
           //TODO
           // AccessDeniedException
           (error) => undefined
         )
-      ),
-    ]),
+      )
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Organizations.html#createPolicy-property
   create: {
     method: "createPolicy",
-    filterPayload: pipe([stringifyContent]),
+    filterPayload: pipe(stringifyContent),
     pickCreated: ({ payload }) =>
-      pipe([
-        get("Policy"),
-        get("PolicySummary"),
-        ({ Id }) => ({ PolicyId: Id }),
-      ]),
+      pipe(get("Policy"), get("PolicySummary"), ({ Id }) => ({ PolicyId: Id })),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Organizations.html#updatePolicy-property
   update: {
     method: "updatePolicy",
     filterParams: ({ payload, live }) =>
-      pipe([
+      pipe(
         () => payload,
         defaultsDeep({ PolicyId: live.PolicyId }),
-        stringifyContent,
-      ])(),
+        stringifyContent
+      )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Organizations.html#deletePolicy-property
   destroy: {
@@ -135,7 +140,7 @@ export const OrganisationsPolicy = ({}) => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({
@@ -144,6 +149,6 @@ export const OrganisationsPolicy = ({}) => ({
           namespace,
           UserTags: Tags,
         }),
-      }),
-    ])(),
+      })
+    )(),
 });

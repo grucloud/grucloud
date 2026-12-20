@@ -1,8 +1,15 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { map, pipe, tap, eq, get, assign, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when } = rubicoX;
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  get,
+  map,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 import { getByNameCore, buildTagsObject } from "@grucloud/core/Common.js";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -10,7 +17,7 @@ import { Tagger, ignoreErrorCodes } from "./ApiGatewayV2Common.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html
 
-const pickId = pipe([pick(["VpcLinkId"])]);
+const pickId = pipe(pick(["VpcLinkId"]));
 
 const buildArn =
   ({ config }) =>
@@ -22,7 +29,7 @@ export const ApiGatewayV2VpcLink = ({ spec, config }) => ({
   package: "apigatewayv2",
   client: "ApiGatewayV2",
   inferName: () => get("Name"),
-  findName: () => pipe([get("Name")]),
+  findName: () => pipe(get("Name")),
   findId: () => get("VpcLinkId"),
   getByName: getByNameCore,
   ignoreErrorCodes,
@@ -53,7 +60,7 @@ export const ApiGatewayV2VpcLink = ({ spec, config }) => ({
   getById: {
     method: "getVpcLink",
     pickId,
-    decorate: ({ endpoint }) => pipe([assign({})]),
+    decorate: ({ endpoint }) => pipe(assign({})),
   },
   getList: { method: "getVpcLinks", getParam: "Items" },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html#createVpcLink-property
@@ -76,7 +83,7 @@ export const ApiGatewayV2VpcLink = ({ spec, config }) => ({
     dependencies: { subnets, securityGroups },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Name: name,
@@ -85,20 +92,20 @@ export const ApiGatewayV2VpcLink = ({ spec, config }) => ({
       when(
         () => subnets,
         defaultsDeep({
-          SubnetIds: pipe([
+          SubnetIds: pipe(
             () => subnets,
-            map((subnet) => getField(subnet, "SubnetId")),
-          ])(),
+            map((subnet) => getField(subnet, "SubnetId"))
+          )(),
         })
       ),
       when(
         () => securityGroups,
         defaultsDeep({
-          SecurityGroupIds: pipe([
+          SecurityGroupIds: pipe(
             () => securityGroups,
-            map((securityGroup) => getField(securityGroup, "GroupId")),
-          ])(),
+            map((securityGroup) => getField(securityGroup, "GroupId"))
+          )(),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

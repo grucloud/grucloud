@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { map, pipe } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, map, pipe } from "riocuru";
 import { isOurMinion, compareAws } from "../AwsCommon.js";
 import { createAwsService } from "../AwsService.js";
 
@@ -14,7 +11,7 @@ const GROUP = "DynamoDB";
 
 const compare = compareAws({});
 
-export default pipe([
+export default pipe(
   () => [
     //
     DynamoDBTable({}),
@@ -22,9 +19,9 @@ export default pipe([
     DynamoDBKinesisStreamingDestination({}),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
-      defaultsDeep({ group: GROUP, isOurMinion, compare: compare({}) }),
-    ])
-  ),
-]);
+      defaultsDeep({ group: GROUP, isOurMinion, compare: compare({}) })
+    )
+  )
+);

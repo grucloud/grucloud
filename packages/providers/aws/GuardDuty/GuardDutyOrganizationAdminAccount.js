@@ -1,8 +1,15 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, isEmpty, unless, find } = rubicoX;
+import {
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  isEmpty,
+  pick,
+  pipe,
+  tap,
+  unless,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -13,20 +20,20 @@ const ignoreErrorMessages = [
   "The request failed because the 'accountId' was formatted incorrectly",
 ];
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ AdminAccountId }) => {
     assert(AdminAccountId);
   }),
-  pick(["AdminAccountId"]),
-]);
+  pick(["AdminAccountId"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    ({ AdminStatus, ...other }) => ({ AdminEnable: AdminStatus, ...other }),
-  ]);
+    ({ AdminStatus, ...other }) => ({ AdminEnable: AdminStatus, ...other })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html
 export const GuardDutyOrganizationAdminAccount = () => ({
@@ -38,14 +45,14 @@ export const GuardDutyOrganizationAdminAccount = () => ({
   inferName:
     ({ dependenciesSpec: { accountDelegated } }) =>
     () =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(accountDelegated);
         }),
-        () => accountDelegated,
-      ])(),
+        () => accountDelegated
+      )(),
   findName: ({ lives, config }) =>
-    pipe([
+    pipe(
       get("AdminAccountId"),
       tap((id) => {
         assert(id);
@@ -58,21 +65,21 @@ export const GuardDutyOrganizationAdminAccount = () => ({
       get("name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("AdminAccountId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     accountDelegated: {
       type: "Account",
       group: "Organisations",
       parent: true,
-      dependencyId: ({ lives, config }) => pipe([get("AdminAccountId")]),
+      dependencyId: ({ lives, config }) => pipe(get("AdminAccountId")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html#listOrganizationAdminAccounts-property
@@ -81,7 +88,7 @@ export const GuardDutyOrganizationAdminAccount = () => ({
     pickId,
     ignoreErrorMessages,
     decorate: ({ endpoint, live }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(live.AdminAccountId);
         }),
@@ -94,8 +101,8 @@ export const GuardDutyOrganizationAdminAccount = () => ({
         tap((params) => {
           assert(true);
         }),
-        unless(isEmpty, decorate({ endpoint, live })),
-      ]),
+        unless(isEmpty, decorate({ endpoint, live }))
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html#listOrganizationAdminAccounts-property
   getList: {
@@ -106,14 +113,14 @@ export const GuardDutyOrganizationAdminAccount = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html#createOrganizationAdminAccount-property
   create: {
     method: "enableOrganizationAdminAccount",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
     isInstanceUp: () => true,
   },
   // TODO
   update:
     ({ endpoint, getById }) =>
     async ({ payload, live, diff }) =>
-      pipe([() => diff])(),
+      pipe(() => diff)(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html#disableOrganizationAdminAccount-property
   destroy: {
     method: "disableOrganizationAdminAccount",
@@ -128,13 +135,13 @@ export const GuardDutyOrganizationAdminAccount = () => ({
     dependencies: { accountDelegated },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(accountDelegated);
       }),
       () => otherProps,
       defaultsDeep({
         AdminAccountId: getField(accountDelegated, "Id"),
-      }),
-    ])(),
+      })
+    )(),
 });

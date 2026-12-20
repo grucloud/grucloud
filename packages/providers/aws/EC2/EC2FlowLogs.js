@@ -1,18 +1,24 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, switchCase, map, not, eq, omit, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const {
-  defaultsDeep,
-  first,
-  prepend,
-  find,
-  isEmpty,
-  when,
-  values,
-  keys,
+import {
+  assign,
   callProp,
-} = rubicoX;
+  defaultsDeep,
+  eq,
+  find,
+  first,
+  get,
+  isEmpty,
+  keys,
+  map,
+  not,
+  omit,
+  pipe,
+  prepend,
+  switchCase,
+  tap,
+  values,
+  when,
+} from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
@@ -65,14 +71,14 @@ const FlowLogsDependencies = {
   },
 };
 
-const makeDependenciesFlow = pipe([
+const makeDependenciesFlow = pipe(
   () => FlowLogsDependencies,
   map(
     assign({
       dependencyId:
         ({ type, group }) =>
         ({ lives, config }) =>
-          pipe([
+          pipe(
             tap(() => {
               assert(type);
               assert(group);
@@ -86,20 +92,20 @@ const makeDependenciesFlow = pipe([
               group,
               providerName: config.providerName,
             }),
-            get("id"),
-          ]),
+            get("id")
+          ),
     })
-  ),
-]);
+  )
+);
 
 export { FlowLogsDependencies };
 
-const findId = () => pipe([get("FlowLogId")]);
+const findId = () => pipe(get("FlowLogId"));
 
 const findNameInDependency =
   ({ live, lives, config }) =>
   ({ type, group }) =>
-    pipe([
+    pipe(
       tap((name) => {
         assert(live.ResourceId);
       }),
@@ -110,13 +116,13 @@ const findNameInDependency =
         group,
         providerName: config.providerName,
       }),
-      get("name"),
-    ])();
+      get("name")
+    )();
 
 const findNameInDependencies =
   ({ lives, config }) =>
   (live) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(config);
         assert(live);
@@ -128,8 +134,8 @@ const findNameInDependencies =
       tap((name) => {
         assert(name, `cannot find flowlog dependency name`);
       }),
-      prepend("flowlog::"),
-    ])();
+      prepend("flowlog::")
+    )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
 export const EC2FlowLogs = ({ compare }) => ({
@@ -137,7 +143,7 @@ export const EC2FlowLogs = ({ compare }) => ({
   package: "ec2",
   client: "EC2",
   ignoreErrorCodes: ["InvalidFlowLogId.NotFound"],
-  findName: pipe([findNameInTagsOrId({ findId: findNameInDependencies })]),
+  findName: pipe(findNameInTagsOrId({ findId: findNameInDependencies })),
   findId,
   dependencies: {
     ...makeDependenciesFlow(),
@@ -155,42 +161,42 @@ export const EC2FlowLogs = ({ compare }) => ({
       type: "LogGroup",
       group: "CloudWatchLogs",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("LogGroupName"),
           lives.getByName({
             type: "LogGroup",
             group: "CloudWatchLogs",
             providerName: config.providerName,
           }),
-          get("id"),
-        ]),
+          get("id")
+        ),
     },
     firehoseDeliveryStream: {
       type: "DeliveryStream",
       group: "Firehose",
       dependencyId: ({ lives, config }) =>
-        pipe([
-          switchCase([
+        pipe(
+          switchCase(
             eq(get("LogDestinationType"), "kinesis-data-firehose"),
-            pipe([get("LogDestination")]),
-            () => undefined,
-          ]),
-        ]),
+            pipe(get("LogDestination")),
+            () => undefined
+          )
+        ),
     },
     s3Bucket: {
       type: "Bucket",
       group: "S3",
       dependencyId: ({ lives, config }) =>
-        pipe([
-          switchCase([
+        pipe(
+          switchCase(
             eq(get("LogDestinationType"), "s3"),
-            pipe([
+            pipe(
               get("LogDestination"),
-              callProp("replace", "arn:aws:s3:::", ""),
-            ]),
-            () => undefined,
-          ]),
-        ]),
+              callProp("replace", "arn:aws:s3:::", "")
+            ),
+            () => undefined
+          )
+        ),
     },
   },
   propertiesDefault: {
@@ -210,11 +216,9 @@ export const EC2FlowLogs = ({ compare }) => ({
   ],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeFlowLogs-property
   getById: {
-    pickId: pipe([
-      ({ FlowLogId }) => ({
-        FlowLogIds: [FlowLogId],
-      }),
-    ]),
+    pickId: pipe(({ FlowLogId }) => ({
+      FlowLogIds: [FlowLogId],
+    })),
     method: "describeFlowLogs",
     getField: "FlowLogs",
   },
@@ -227,7 +231,7 @@ export const EC2FlowLogs = ({ compare }) => ({
   create: {
     method: "createFlowLogs",
     pickCreated: ({ payload }) =>
-      pipe([get("FlowLogIds"), first, (FlowLogId) => ({ FlowLogId })]),
+      pipe(get("FlowLogIds"), first, (FlowLogId) => ({ FlowLogId })),
     shouldRetryOnExceptionMessages: ["Unable to assume given IAM role"],
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#deleteFlowLogs-property
@@ -236,44 +240,44 @@ export const EC2FlowLogs = ({ compare }) => ({
     pickId: ({ FlowLogId }) => ({ FlowLogIds: [FlowLogId] }),
   },
   compare: compare({
-    filterTarget: () => pipe([omit(["ResourceIds", "ResourceType"])]),
+    filterTarget: () => pipe(omit(["ResourceIds", "ResourceType"])),
   }),
   filterLive: ({ providerConfig, lives }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(true);
       }),
-      switchCase([
+      switchCase(
         ({ DeliverLogsPermissionArn }) =>
-          pipe([() => lives, find(eq(get("id"), DeliverLogsPermissionArn))])(),
+          pipe(() => lives, find(eq(get("id"), DeliverLogsPermissionArn)))(),
         omit(["DeliverLogsPermissionArn"]),
         when(
           get("DeliverLogsPermissionArn"),
           assign({
-            DeliverLogsPermissionArn: pipe([
+            DeliverLogsPermissionArn: pipe(
               get("DeliverLogsPermissionArn"),
-              replaceAccountAndRegion({ providerConfig, lives }),
-            ]),
+              replaceAccountAndRegion({ providerConfig, lives })
+            ),
           })
-        ),
-      ]),
+        )
+      ),
       when(
         eq(get("LogDestinationType"), "s3"),
-        pipe([
+        pipe(
           assign({
-            LogDestination: pipe([
+            LogDestination: pipe(
               get("LogDestination"),
               replaceWithName({
                 groupType: "S3::Bucket",
                 path: "id",
                 providerConfig,
                 lives,
-              }),
-            ]),
-          }),
-        ])
-      ),
-    ]),
+              })
+            ),
+          })
+        )
+      )
+    ),
   getByName: getByNameCore,
   tagger: () => ({ tagResource: tagResource, untagResource: untagResource }),
   configDefault: ({
@@ -289,20 +293,20 @@ export const EC2FlowLogs = ({ compare }) => ({
     },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(true);
       }),
       () => otherProps,
       when(
         () => iamRole,
-        pipe([
+        pipe(
           defaultsDeep({
             DeliverLogsPermissionArn: getField(iamRole, "Arn"),
-          }),
-        ])
+          })
+        )
       ),
-      switchCase([
+      switchCase(
         () => s3Bucket,
         defaultsDeep({
           LogDestinationType: "s3",
@@ -323,15 +327,15 @@ export const EC2FlowLogs = ({ compare }) => ({
         }),
         () => {
           assert(false, "missing flow logs destination dependencies");
-        },
-      ]),
+        }
+      ),
       defaultsDeep(
-        pipe([
+        pipe(
           () => deps,
           keys,
           first,
           (key) =>
-            pipe([
+            pipe(
               tap((params) => {
                 assert(key, `missing dependencies`);
                 assert(FlowLogsDependencies[key]);
@@ -341,9 +345,9 @@ export const EC2FlowLogs = ({ compare }) => ({
                 ResourceIds: [
                   getField(deps[key], FlowLogsDependencies[key].ResourceId),
                 ],
-              }),
-            ])(),
-        ])()
+              })
+            )()
+        )()
       ),
       defaultsDeep({
         TagSpecifications: [
@@ -352,6 +356,6 @@ export const EC2FlowLogs = ({ compare }) => ({
             Tags: buildTags({ config, namespace, name, UserTags: Tags }),
           },
         ],
-      }),
-    ])(),
+      })
+    )(),
 });

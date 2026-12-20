@@ -1,8 +1,15 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, or, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, callProp } = rubicoX;
+import {
+  assign,
+  callProp,
+  defaultsDeep,
+  eq,
+  get,
+  or,
+  pick,
+  pipe,
+  tap,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { retryCall } from "@grucloud/core/Retry.js";
@@ -14,17 +21,17 @@ import { Tagger, assignTags } from "./GlobalAcceleratorCommon.js";
 const pickId = pick(["AcceleratorArn"]);
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("AcceleratorArn"),
     tap((AcceleratorArn) => {
       assert(AcceleratorArn);
-    }),
-  ]);
+    })
+  );
 
 const decorate =
   ({ endpoint, config }) =>
   (live) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(live.AcceleratorArn);
       }),
@@ -33,18 +40,18 @@ const decorate =
       endpoint().describeCustomRoutingAcceleratorAttributes,
       pick(["AcceleratorAttributes"]),
       defaultsDeep(live),
-      assignTags({ buildArn: buildArn({ config }), endpoint }),
-    ])();
+      assignTags({ buildArn: buildArn({ config }), endpoint })
+    )();
 
 const updateAcceleratorAttributes = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(live.AcceleratorArn);
     }),
     get("AcceleratorAttributes"),
     defaultsDeep({ AcceleratorArn: live.AcceleratorArn }),
-    endpoint().updateCustomRoutingAcceleratorAttributes,
-  ]);
+    endpoint().updateCustomRoutingAcceleratorAttributes
+  );
 
 export const GlobalAcceleratorCustomRoutingAccelerator = () => ({
   type: "CustomRoutingAccelerator",
@@ -52,26 +59,26 @@ export const GlobalAcceleratorCustomRoutingAccelerator = () => ({
   client: "GlobalAccelerator",
   region: "us-west-2",
   ignoreErrorCodes: ["AcceleratorNotFoundException"],
-  inferName: pipe([
+  inferName: pipe(
     get("Name"),
     tap((Name) => {
       assert(Name);
-    }),
-  ]),
+    })
+  ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("AcceleratorArn"),
       tap((AcceleratorArn) => {
         assert(AcceleratorArn);
-      }),
-    ]),
+      })
+    ),
   propertiesDefault: { Enabled: true, IpAddressType: "IPV4" },
   omitProperties: [
     "AcceleratorArn",
@@ -107,18 +114,18 @@ export const GlobalAcceleratorCustomRoutingAccelerator = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GlobalAccelerator.html#createCustomRoutingAccelerator-property
   create: {
     method: "createCustomRoutingAccelerator",
-    pickCreated: ({ payload }) => pipe([get("Accelerator")]),
-    isInstanceUp: pipe([eq(get("Status"), "DEPLOYED")]),
+    pickCreated: ({ payload }) => pipe(get("Accelerator")),
+    isInstanceUp: pipe(eq(get("Status"), "DEPLOYED")),
     postCreate:
       ({ endpoint, payload, created }) =>
       (live) =>
-        pipe([
+        pipe(
           () => payload,
           tap.if(
             get("AcceleratorAttributes.FlowLogsS3Bucket"),
-            pipe([updateAcceleratorAttributes({ endpoint, live })])
-          ),
-        ])(),
+            pipe(updateAcceleratorAttributes({ endpoint, live }))
+          )
+        )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GlobalAccelerator.html#deleteCustomRoutingAccelerator-property
   destroy: {
@@ -126,7 +133,7 @@ export const GlobalAcceleratorCustomRoutingAccelerator = () => ({
     pickId,
     preDestroy: ({ endpoint, getById }) =>
       tap((live) =>
-        pipe([
+        pipe(
           () => ({
             AcceleratorArn: live.AcceleratorArn,
             Enabled: false,
@@ -135,10 +142,10 @@ export const GlobalAcceleratorCustomRoutingAccelerator = () => ({
           () =>
             retryCall({
               name: `describeCustomRoutingAccelerator`,
-              fn: pipe([() => live, getById]),
+              fn: pipe(() => live, getById),
               isExpectedResult: eq(get("Status"), "DEPLOYED"),
-            }),
-        ])()
+            })
+        )()
       ),
   },
   getByName: getByNameCore,
@@ -152,23 +159,23 @@ export const GlobalAcceleratorCustomRoutingAccelerator = () => ({
   update:
     ({ endpoint }) =>
     async ({ pickId, payload, diff, live }) =>
-      pipe([
+      pipe(
         () => diff,
         get("liveDiff.updated"),
         tap.if(
-          or([callProp("hasOwnProperty", "Enabled"), get("IpAddressType")]),
-          pipe([
+          or(callProp("hasOwnProperty", "Enabled"), get("IpAddressType")),
+          pipe(
             () => payload,
             pick(["Enabled", "IpAddressType"]),
             defaultsDeep({ AcceleratorArn: live.AcceleratorArn }),
-            endpoint().updateCustomRoutingAccelerator,
-          ])
+            endpoint().updateCustomRoutingAccelerator
+          )
         ),
         tap.if(
           get("AcceleratorAttributes"),
-          pipe([() => payload, updateAcceleratorAttributes({ endpoint, live })])
-        ),
-      ])(),
+          pipe(() => payload, updateAcceleratorAttributes({ endpoint, live }))
+        )
+      )(),
   configDefault: ({
     name,
     namespace,
@@ -176,7 +183,7 @@ export const GlobalAcceleratorCustomRoutingAccelerator = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({
@@ -185,6 +192,6 @@ export const GlobalAcceleratorCustomRoutingAccelerator = () => ({
           namespace,
           UserTags: Tags,
         }),
-      }),
-    ])(),
+      })
+    )(),
 });

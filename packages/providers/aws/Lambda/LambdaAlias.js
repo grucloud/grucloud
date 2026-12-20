@@ -1,29 +1,26 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, identity } = rubicoX;
+import { assign, defaultsDeep, get, identity, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ FunctionName, Name }) => {
     assert(FunctionName);
     assert(Name);
   }),
-  pick(["FunctionName", "Name"]),
-]);
+  pick(["FunctionName", "Name"])
+);
 
 const decorate = ({ endpoint, config, live }) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(config);
       assert(endpoint);
       assert(live.FunctionName);
     }),
     defaultsDeep({ FunctionName: live.FunctionName }),
-    omitIfEmpty(["Description"]),
-  ]);
+    omitIfEmpty(["Description"])
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lambda.html
 export const LambdaAlias = () => ({
@@ -35,30 +32,30 @@ export const LambdaAlias = () => ({
   inferName:
     ({ dependenciesSpec: { lambdaFunction } }) =>
     ({ Name }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(lambdaFunction);
           assert(Name);
         }),
-        () => `${lambdaFunction}::${Name}`,
-      ])(),
+        () => `${lambdaFunction}::${Name}`
+      )(),
   findName:
     () =>
     ({ FunctionName, Name }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(FunctionName);
           assert(Name);
         }),
-        () => `${FunctionName}::${Name}`,
-      ])(),
+        () => `${FunctionName}::${Name}`
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       get("AliasArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     lambdaFunction: {
@@ -66,7 +63,7 @@ export const LambdaAlias = () => ({
       group: "Lambda",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("FunctionName"),
           tap((FunctionName) => {
             assert(FunctionName);
@@ -76,11 +73,11 @@ export const LambdaAlias = () => ({
             group: "Lambda",
             providerName: config.providerName,
           }),
-          get("id"),
-        ]),
+          get("id")
+        ),
     },
   },
-  filterLive: ({ lives, providerConfig }) => pipe([assign({})]),
+  filterLive: ({ lives, providerConfig }) => pipe(assign({})),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lambda.html#getPolicy-property
   getById: {
     method: "getAlias",
@@ -89,44 +86,43 @@ export const LambdaAlias = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lambda.html#getPolicy-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Function", group: "Lambda" },
-          pickKey: pipe([
-            ({ Configuration }) => ({
-              FunctionName: Configuration.FunctionName,
-            }),
-            tap(({ FunctionName }) => {
-              assert(FunctionName);
-            }),
-          ]),
-          method: "listAliases",
-          getParam: "Aliases",
-          config,
-          decorate: ({ endpoint, parent }) =>
-            pipe([
-              decorate({
-                endpoint,
-                config,
-                live: {
-                  FunctionName: parent.Configuration.FunctionName,
-                },
-              }),
-            ]),
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "Function", group: "Lambda" },
+        pickKey: pipe(
+          ({ Configuration }) => ({
+            FunctionName: Configuration.FunctionName,
+          }),
+          tap(({ FunctionName }) => {
+            assert(FunctionName);
+          })
+        ),
+        method: "listAliases",
+        getParam: "Aliases",
+        config,
+        decorate: ({ endpoint, parent }) =>
+          pipe(
+            decorate({
+              endpoint,
+              config,
+              live: {
+                FunctionName: parent.Configuration.FunctionName,
+              },
+            })
+          ),
+      })
+    )(),
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lambda.html#createAlias-property
   create: {
     method: "createAlias",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lambda.html#updateAlias-property
   update: {
     method: "updateAlias",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lambda.html#deleteAlias-property
   destroy: {
@@ -141,7 +137,7 @@ export const LambdaAlias = () => ({
     dependencies: { lambdaFunction },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(lambdaFunction);
         assert(lambdaFunction.config.Configuration.FunctionName);
@@ -149,6 +145,6 @@ export const LambdaAlias = () => ({
       () => otherProps,
       defaultsDeep({
         FunctionName: lambdaFunction.config.Configuration.FunctionName,
-      }),
-    ])(),
+      })
+    )(),
 });

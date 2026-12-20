@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { tap, pipe, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, map, pipe, tap } from "riocuru";
 
 import { createAwsService } from "../AwsService.js";
 
@@ -16,20 +13,20 @@ const GROUP = "ApplicationAutoScaling";
 const tagsKey = "Tags";
 const compare = compareAws({ tagsKey });
 
-export default pipe([
+export default pipe(
   () => [
     //
     ApplicationAutoScalingPolicy({}),
     ApplicationAutoScalingTarget({}),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         compare: compare({}),
         tagsKey,
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

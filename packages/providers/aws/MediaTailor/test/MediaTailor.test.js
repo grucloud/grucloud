@@ -1,6 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
@@ -8,12 +7,12 @@ const config = () => ({ includeGroups: ["MediaTailor"] });
 
 describe("MediaTailor", async function () {
   it("PlaybackConfiguration", () =>
-    pipe([
+    pipe(
       () => ({
         config,
         groupType: "MediaTailor::PlaybackConfiguration",
         livesNotFound: ({ config }) => [{ Name: "n123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

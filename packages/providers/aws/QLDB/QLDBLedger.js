@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, or } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when, isIn } = rubicoX;
+import { defaultsDeep, get, isIn, or, pick, pipe, tap, when } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -11,22 +8,22 @@ import { buildTagsObject } from "@grucloud/core/Common.js";
 import { Tagger, assignTags } from "./QLDBCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Name }) => {
     assert(Name);
   }),
-  pick(["Name"]),
-]);
+  pick(["Name"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
@@ -37,8 +34,8 @@ const decorate = ({ endpoint, config }) =>
         ...other,
       })
     ),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QLDB.html
 export const QLDBLedger = () => ({
@@ -48,26 +45,26 @@ export const QLDBLedger = () => ({
   propertiesDefault: { PermissionsMode: "STANDARD" },
   omitProperties: ["Arn", "State", "CreationDateTime", "EncryptionDescription"],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     kmsKey: {
       type: "Key",
@@ -88,40 +85,40 @@ export const QLDBLedger = () => ({
     method: "listLedgers",
     getParam: "Ledgers",
     decorate: ({ getById }) =>
-      pipe([
+      pipe(
         tap((id) => {
           assert(id);
         }),
         getById,
         tap((id) => {
           assert(id);
-        }),
-      ]),
+        })
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QLDB.html#createLedger-property
   create: {
     method: "createLedger",
-    pickCreated: ({ payload }) => pipe([() => payload]),
-    isInstanceUp: pipe([get("State"), isIn(["ACTIVE"])]),
+    pickCreated: ({ payload }) => pipe(() => payload),
+    isInstanceUp: pipe(get("State"), isIn(["ACTIVE"])),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QLDB.html#updateLedger-property
   update:
     ({ endpoint, getById }) =>
     async ({ payload, live, diff }) =>
-      pipe([
+      pipe(
         () => diff,
         tap.if(
-          or([get("liveDiff.updated.PermissionsMode")]),
-          pipe([
+          or(get("liveDiff.updated.PermissionsMode")),
+          pipe(
             () => payload,
             pick(["Name", "PermissionsMode"]),
-            endpoint().updateLedgerPermissionsMode,
-          ])
+            endpoint().updateLedgerPermissionsMode
+          )
         ),
         () => payload,
         pick(["Name", "DeletionProtection", "KmsKey"]),
-        endpoint().updateLedger,
-      ])(),
+        endpoint().updateLedger
+      )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QLDB.html#deleteLedger-property
   destroy: {
     // preDestroy: call updateLedger with DeletionProtection = false
@@ -140,7 +137,7 @@ export const QLDBLedger = () => ({
     dependencies: { kmsKey },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
@@ -150,6 +147,6 @@ export const QLDBLedger = () => ({
         defaultsDeep({
           KmsKey: getField(kmsKey, "Arn"),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

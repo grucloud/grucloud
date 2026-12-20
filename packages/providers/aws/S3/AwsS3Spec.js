@@ -1,9 +1,23 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { tap, pipe, assign, map, omit, pick, get, or, not, filter } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { when, includes, pluck, callProp, defaultsDeep, isEmpty, last } =
-  rubicoX;
+import {
+  assign,
+  callProp,
+  defaultsDeep,
+  filter,
+  get,
+  includes,
+  isEmpty,
+  last,
+  map,
+  not,
+  omit,
+  or,
+  pick,
+  pipe,
+  pluck,
+  tap,
+  when,
+} from "riocuru";
 
 import { omitIfEmpty, replaceWithName } from "@grucloud/core/Common.js";
 
@@ -29,43 +43,43 @@ const objectFileNameFromLive = ({
   commandOptions,
   providerConfig,
 }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(Bucket);
       assert(Key);
     }),
     //() => `s3/${Bucket}/${Key}.${mime.extension(ContentType)}`,
     () => `s3/${Bucket}/${Key}`,
-    replaceAccountAndRegion({ providerConfig }),
-  ])();
+    replaceAccountAndRegion({ providerConfig })
+  )();
 
 //TODO
-const ignoreBuckets = or([
+const ignoreBuckets = or(
   callProp("startsWith", "cdk-"),
-  callProp("startsWith", "aws-sam-cli"),
-]);
+  callProp("startsWith", "aws-sam-cli")
+);
 
-const ignoreObjects = or([callProp("startsWith", "AWSLogs")]);
+const ignoreObjects = or(callProp("startsWith", "AWSLogs"));
 
-export default pipe([
+export default pipe(
   () => [
     {
       type: "Bucket",
       Client: AwsS3Bucket,
-      ignoreResource: () => pipe([get("name"), ignoreBuckets]),
+      ignoreResource: () => pipe(get("name"), ignoreBuckets),
       dependencies: {
         originAccessIdentities: {
           type: "OriginAccessIdentity",
           group: "CloudFront",
           list: true,
           dependencyIds: ({ lives, config }) =>
-            pipe([
+            pipe(
               get("Policy.Statement", []),
               pluck("Principal"),
               pluck("AWS"),
               filter(not(isEmpty)),
               map(
-                pipe([
+                pipe(
                   callProp("split", " "),
                   last,
                   lives.getById({
@@ -73,29 +87,29 @@ export default pipe([
                     group: "CloudFront",
                     providerName: config.providerName,
                   }),
-                  get("id"),
-                ])
-              ),
-            ]),
+                  get("id")
+                )
+              )
+            ),
         },
         snsTopics: {
           type: "Topic",
           group: "SNS",
           list: true,
           dependencyIds: ({ lives, config }) =>
-            pipe([
+            pipe(
               get("NotificationConfiguration.TopicConfigurations"),
-              pluck("TopicArn"),
-            ]),
+              pluck("TopicArn")
+            ),
         },
         lambdaFunction: {
           type: "Function",
           group: "Lambda",
           dependencyId: ({ lives, config }) =>
-            pipe([
+            pipe(
               get("NotificationConfiguration.LambdaFunctionConfigurations"),
-              pluck("LambdaFunctionArn"),
-            ]),
+              pluck("LambdaFunctionArn")
+            ),
         },
       },
       propertiesDefault: {
@@ -118,14 +132,14 @@ export default pipe([
       },
       compare: compareS3({
         filterTarget: () =>
-          pipe([
+          pipe(
             omit([
               "Bucket",
               "ACL", //TODO
-            ]),
-          ]),
+            ])
+          ),
         filterLive: () =>
-          pipe([
+          pipe(
             omit([
               "Arn",
               "CreationDate",
@@ -136,27 +150,27 @@ export default pipe([
             when(
               get("NotificationConfiguration"),
               assign({
-                NotificationConfiguration: pipe([
+                NotificationConfiguration: pipe(
                   get("NotificationConfiguration"),
                   when(
                     get("LambdaFunctionConfigurations"),
                     assign({
-                      LambdaFunctionConfigurations: pipe([
+                      LambdaFunctionConfigurations: pipe(
                         get("LambdaFunctionConfigurations"),
-                        map(pipe([omit(["Id"])])),
-                      ]),
+                        map(pipe(omit(["Id"])))
+                      ),
                     })
                   ),
                   when(
                     get("TopicConfigurations"),
                     assign({
-                      TopicConfigurations: pipe([
+                      TopicConfigurations: pipe(
                         get("TopicConfigurations"),
-                        map(pipe([omit(["Id"])])),
-                      ]),
+                        map(pipe(omit(["Id"])))
+                      ),
                     })
-                  ),
-                ]),
+                  )
+                ),
               })
             ),
             omitIfEmpty([
@@ -175,12 +189,12 @@ export default pipe([
               "WebsiteConfiguration.RoutingRules",
               "NotificationConfiguration",
               "VersioningConfiguration",
-            ]),
-          ]),
+            ])
+          ),
       }),
       inferName: () => get("Name"),
       filterLive: ({ lives, providerConfig }) =>
-        pipe([
+        pipe(
           tap((params) => {
             assert(lives);
           }),
@@ -202,79 +216,79 @@ export default pipe([
             "WebsiteConfiguration",
           ]),
           assign({
-            Name: pipe([
+            Name: pipe(
               get("Name"),
-              replaceAccountAndRegion({ lives, providerConfig }),
-            ]),
+              replaceAccountAndRegion({ lives, providerConfig })
+            ),
           }),
           when(
             get("NotificationConfiguration"),
             assign({
-              NotificationConfiguration: pipe([
+              NotificationConfiguration: pipe(
                 get("NotificationConfiguration"),
                 when(
                   get("LambdaFunctionConfigurations"),
                   assign({
-                    LambdaFunctionConfigurations: pipe([
+                    LambdaFunctionConfigurations: pipe(
                       get("LambdaFunctionConfigurations"),
                       map(
-                        pipe([
+                        pipe(
                           omit(["Id"]),
                           assign({
-                            LambdaFunctionArn: pipe([
+                            LambdaFunctionArn: pipe(
                               get("LambdaFunctionArn"),
                               replaceArnWithAccountAndRegion({
                                 providerConfig,
                                 lives,
-                              }),
-                            ]),
-                          }),
-                        ])
-                      ),
-                    ]),
+                              })
+                            ),
+                          })
+                        )
+                      )
+                    ),
                   })
                 ),
                 when(
                   get("TopicConfigurations"),
                   assign({
-                    TopicConfigurations: pipe([
+                    TopicConfigurations: pipe(
                       get("TopicConfigurations"),
                       map(
-                        pipe([
+                        pipe(
                           omit(["Id"]),
                           assign({
-                            TopicArn: pipe([
+                            TopicArn: pipe(
                               get("TopicArn"),
                               replaceArnWithAccountAndRegion({
                                 providerConfig,
                                 lives,
-                              }),
-                            ]),
-                          }),
-                        ])
-                      ),
-                    ]),
+                              })
+                            ),
+                          })
+                        )
+                      )
+                    ),
                   })
-                ),
-              ]),
+                )
+              ),
             })
           ),
           // ReplicationConfiguration
           when(
             get("ReplicationConfiguration"),
             assign({
-              ReplicationConfiguration: pipe([
+              ReplicationConfiguration: pipe(
                 get("ReplicationConfiguration"),
                 assign({
-                  Role: pipe([
+                  Role: pipe(
                     get("Role"),
                     replaceArnWithAccountAndRegion({
                       providerConfig,
                       lives,
-                    }),
-                  ]),
-                }),
-              ]),
+                    })
+                  ),
+                })
+              ),
             })
           ),
           omitIfEmpty(["LocationConstraint"]),
@@ -282,13 +296,13 @@ export default pipe([
           when(
             get("Policy"),
             assign({
-              Policy: pipe([
+              Policy: pipe(
                 get("Policy"),
-                assignPolicyAccountAndRegion({ providerConfig, lives }),
-              ]),
+                assignPolicyAccountAndRegion({ providerConfig, lives })
+              ),
             })
-          ),
-        ]),
+          )
+        ),
     },
     {
       type: "Object",
@@ -304,26 +318,26 @@ export default pipe([
       inferName:
         ({ dependenciesSpec: { bucket } }) =>
         ({ Key }) =>
-          pipe([
+          pipe(
             tap((params) => {
               assert(bucket);
               assert(Key);
             }),
-            () => `${bucket}/${Key}`,
-          ])(),
+            () => `${bucket}/${Key}`
+          )(),
       compare: compareS3Object,
       ignoreResource: () =>
-        or([
-          pipe([get("live.Bucket"), ignoreBuckets]),
-          pipe([get("name"), ignoreObjects]),
-        ]),
+        or(
+          pipe(get("live.Bucket"), ignoreBuckets),
+          pipe(get("name"), ignoreObjects)
+        ),
       filterLive: ({
         commandOptions,
         programOptions,
         resource: { live },
         providerConfig,
       }) =>
-        pipe([
+        pipe(
           pick(["Key", "ContentType", "ServerSideEncryption", "StorageClass"]),
           assign({
             source: () =>
@@ -333,9 +347,9 @@ export default pipe([
                 programOptions,
                 providerConfig,
               }),
-          }),
-        ]),
+          })
+        ),
     },
   ],
-  map(defaultsDeep({ group: GROUP, isOurMinion })),
-]);
+  map(defaultsDeep({ group: GROUP, isOurMinion }))
+);

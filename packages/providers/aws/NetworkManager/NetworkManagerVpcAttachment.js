@@ -1,8 +1,19 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, fork, map, filter } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, find, when, isObject, isIn } = rubicoX;
+import {
+  all,
+  defaultsDeep,
+  eq,
+  filter,
+  find,
+  get,
+  isIn,
+  isObject,
+  map,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -10,25 +21,25 @@ import { buildTags } from "../AwsCommon.js";
 import { Tagger, assignArnAttachment } from "./NetworkManagerCommon.js";
 
 const findId = () =>
-  pipe([
+  pipe(
     get("AttachmentId"),
     tap((AttachmentId) => {
       assert(AttachmentId);
-    }),
-  ]);
+    })
+  );
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([pick(["AttachmentId"])]);
+const pickId = pipe(pick(["AttachmentId"]));
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
@@ -37,8 +48,8 @@ const decorate = ({ endpoint, config }) =>
       SubnetArns,
       Options,
     }),
-    assignArnAttachment({ config }),
-  ]);
+    assignArnAttachment({ config })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html
 export const NetworkManagerVpcAttachment = () => ({
@@ -61,27 +72,27 @@ export const NetworkManagerVpcAttachment = () => ({
     "OwnerAccountId",
   ],
   inferName: ({ dependenciesSpec: { coreNetwork, vpc } }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(coreNetwork);
         assert(vpc);
       }),
       () => vpc,
       when(isObject, get("name")),
-      (vpcName) => `vpc-attach::${coreNetwork}::${vpcName}`,
-    ]),
+      (vpcName) => `vpc-attach::${coreNetwork}::${vpcName}`
+    ),
   dependencies: {
     coreNetwork: {
       type: "CoreNetwork",
       group: "NetworkManager",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("CoreNetworkId"),
           tap((CoreNetworkId) => {
             assert(CoreNetworkId);
-          }),
-        ]),
+          })
+        ),
     },
     vpc: {
       type: "Vpc",
@@ -90,7 +101,7 @@ export const NetworkManagerVpcAttachment = () => ({
       dependencyId:
         ({ lives, config }) =>
         (live) =>
-          pipe([
+          pipe(
             tap((params) => {
               assert(live.ResourceArn);
             }),
@@ -102,8 +113,8 @@ export const NetworkManagerVpcAttachment = () => ({
               assert(true);
             }),
             find(eq(get("live.VpcArn"), live.ResourceArn)),
-            get("id"),
-          ])(),
+            get("id")
+          )(),
     },
     subnets: {
       type: "Subnet",
@@ -112,7 +123,7 @@ export const NetworkManagerVpcAttachment = () => ({
       dependencyIds:
         ({ lives, config }) =>
         ({ SubnetArns }) =>
-          pipe([
+          pipe(
             lives.getByType({
               type: "Subnet",
               group: "EC2",
@@ -120,18 +131,18 @@ export const NetworkManagerVpcAttachment = () => ({
             tap((params) => {
               assert(SubnetArns);
             }),
-            filter(pipe([get("live.Arn"), isIn(SubnetArns)])),
-            map(get("id")),
-          ])(),
+            filter(pipe(get("live.Arn"), isIn(SubnetArns))),
+            map(get("id"))
+          )(),
     },
   },
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
+      pipe(
         () => live,
-        fork({
-          coreNetworkName: pipe([
+        all({
+          coreNetworkName: pipe(
             tap(() => {
               assert(live.CoreNetworkId);
             }),
@@ -141,20 +152,20 @@ export const NetworkManagerVpcAttachment = () => ({
               group: "NetworkManager",
               providerName: config.providerName,
             }),
-            get("name", live.CoreNetworkId),
-          ]),
-          vpcName: pipe([
+            get("name", live.CoreNetworkId)
+          ),
+          vpcName: pipe(
             lives.getByType({
               type: "Vpc",
               group: "EC2",
             }),
-            find(pipe([eq(get("live.VpcArn"), live.ResourceArn)])),
-            get("name", live.ResourceArn),
-          ]),
+            find(pipe(eq(get("live.VpcArn"), live.ResourceArn))),
+            get("name", live.ResourceArn)
+          ),
         }),
         ({ coreNetworkName, vpcName }) =>
-          `vpc-attach::${coreNetworkName}::${vpcName}`,
-      ])(),
+          `vpc-attach::${coreNetworkName}::${vpcName}`
+      )(),
   findId,
   getByName: getByNameCore,
   getById: {
@@ -174,7 +185,7 @@ export const NetworkManagerVpcAttachment = () => ({
   create: {
     method: "createVpcAttachment",
     pickCreated: ({ payload: { VpcArn, CoreNetworkId }, endpoint }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(VpcArn);
         }),
@@ -184,10 +195,10 @@ export const NetworkManagerVpcAttachment = () => ({
         }),
         endpoint().listAttachments,
         get("Attachments"),
-        find(eq(get("ResourceArn"), VpcArn)),
-      ]),
-    isInstanceUp: pipe([eq(get("State"), "AVAILABLE")]),
-    isInstanceError: pipe([eq(get("State"), "FAILED")]),
+        find(eq(get("ResourceArn"), VpcArn))
+      ),
+    isInstanceUp: pipe(eq(get("State"), "AVAILABLE")),
+    isInstanceError: pipe(eq(get("State"), "FAILED")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html#updateVpcAttachment-property
   // TODO updateVpcAttachment
@@ -208,8 +219,8 @@ export const NetworkManagerVpcAttachment = () => ({
    */
   update: {
     method: "updateVpcAttachment",
-    filterParams: ({ payload }) =>
-      pipe([() => payload, pick(["Options"]), defaultsDeep(pickId(live))]),
+    filterParams: ({ payload, live }) =>
+      pipe(payload, pick(["Options"]), defaultsDeep(pickId(live))),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html#deleteAttachment-property
   destroy: {
@@ -227,7 +238,7 @@ export const NetworkManagerVpcAttachment = () => ({
     dependencies: { coreNetwork, vpc, subnets },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(coreNetwork);
         assert(vpc);
@@ -236,12 +247,12 @@ export const NetworkManagerVpcAttachment = () => ({
       () => ({
         CoreNetworkId: getField(coreNetwork, "CoreNetworkId"),
         VpcArn: getField(vpc, "VpcArn"),
-        SubnetArns: pipe([
+        SubnetArns: pipe(
           () => subnets,
-          map((subnet) => getField(subnet, "Arn")),
-        ])(),
+          map((subnet) => getField(subnet, "Arn"))
+        )(),
         Tags: buildTags({ config, namespace, name, UserTags: Tags }),
       }),
-      defaultsDeep(otherProps),
-    ])(),
+      defaultsDeep(otherProps)
+    )(),
 });

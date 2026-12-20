@@ -1,10 +1,20 @@
 import assert from "node:assert";
 import fs from "node:fs/promises";
 import path from "node:path";
-import rubico from "rubico";
-const { map, assign, pipe, tap, get, eq, pick, omit, tryCatch } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, callProp, when } = rubicoX;
+import {
+  assign,
+  callProp,
+  defaultsDeep,
+  eq,
+  get,
+  map,
+  omit,
+  pick,
+  pipe,
+  tap,
+  tryCatch,
+  when,
+} from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
 import { replaceWithName } from "@grucloud/core/Common.js";
@@ -15,87 +25,87 @@ import { replaceRegionAll } from "../AwsCommon.js";
 import { Tagger, ignoreErrorCodes } from "./AppSyncCommon.js";
 
 const findName = () =>
-  pipe([
+  pipe(
     get("name"),
     tap((name) => {
       assert(name);
-    }),
-  ]);
+    })
+  );
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 const findId = () =>
-  pipe([
+  pipe(
     get("arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ apiId }) => {
     assert(apiId);
   }),
-  pick(["apiId"]),
-]);
+  pick(["apiId"])
+);
 
 const resolveSchemaFile = ({ programOptions, schemaFile }) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(schemaFile);
       assert(programOptions.workingDirectory);
     }),
-    () => path.resolve(programOptions.workingDirectory, schemaFile),
-  ])();
+    () => path.resolve(programOptions.workingDirectory, schemaFile)
+  )();
 
 const getIntrospectionSchema = ({ endpoint }) =>
   tryCatch(
-    pipe([
+    pipe(
       pick(["apiId"]),
       defaultsDeep({ format: "SDL", includeDirectives: true }),
       endpoint().getIntrospectionSchema,
       get("schema"),
       Buffer.from,
-      callProp("toString"),
-    ]),
+      callProp("toString")
+    ),
     (error) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(true);
         }),
-        () => "",
-      ])()
+        () => ""
+      )()
   );
 
 const createApiKeys =
   ({ endpoint }) =>
   ({ apiId, apiKeys = [] }) =>
-    pipe([
+    pipe(
       () => apiKeys,
       map(
         tryCatch(
-          pipe([
+          pipe(
             //
             defaultsDeep({ apiId }),
-            endpoint().createApiKey,
-          ]),
+            endpoint().createApiKey
+          ),
           (error) => {
             throw error;
           }
         )
-      ),
-    ])();
+      )
+    )();
 
 const updateSchema =
   ({ endpoint, programOptions, payload, config }) =>
   ({ apiId, definition }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(endpoint);
         assert(programOptions);
@@ -107,7 +117,7 @@ const updateSchema =
       () =>
         retryCall({
           name: `getSchemaCreationStatus: ${apiId}`,
-          fn: pipe([() => ({ apiId }), endpoint().getSchemaCreationStatus]),
+          fn: pipe(() => ({ apiId }), endpoint().getSchemaCreationStatus),
           isExpectedResult: eq(get("status"), "SUCCESS"),
           config,
         }),
@@ -121,13 +131,13 @@ const updateSchema =
             schemaFile: payload.schemaFile,
           }),
           content
-        ),
-    ])();
+        )
+    )();
 
 const writeGraphqlSchema =
   ({ programOptions, commandOptions }) =>
   ({ lives, resource }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(programOptions);
         assert(lives);
@@ -137,7 +147,7 @@ const writeGraphqlSchema =
       get("live.schema"),
       (content) =>
         tryCatch(
-          pipe([
+          pipe(
             () =>
               graphqlSchemaFilePath({
                 programOptions,
@@ -147,14 +157,14 @@ const writeGraphqlSchema =
             tap((filePath) => {
               console.log("Writing graphql schema:", filePath);
             }),
-            (filePath) => fs.writeFile(filePath, content),
-          ]),
+            (filePath) => fs.writeFile(filePath, content)
+          ),
           (error) => {
             console.error("Error writing graphql schema", error);
             throw error;
           }
-        )(),
-    ])();
+        )()
+    )();
 
 const graphqlSchemaFilePath = ({ programOptions, commandOptions, resource }) =>
   path.resolve(programOptions.workingDirectory, `${resource.name}.graphql`);
@@ -174,16 +184,16 @@ export const AppSyncGraphqlApi = ({ compare }) => ({
     "logConfig.cloudWatchLogsRoleArn",
   ],
   compare: compare({
-    filterTarget: () => pipe([omit(["schemaFile"])]),
+    filterTarget: () => pipe(omit(["schemaFile"])),
     filterLive: () =>
-      pipe([
+      pipe(
         assign({
-          apiKeys: pipe([get("apiKeys"), map(pick(["description"]))]),
-        }),
-      ]),
+          apiKeys: pipe(get("apiKeys"), map(pick(["description"]))),
+        })
+      ),
   }),
   filterLive: (input) => (live) =>
-    pipe([
+    pipe(
       () => input,
       tap(writeGraphqlSchema(input)),
       () => live,
@@ -199,38 +209,35 @@ export const AppSyncGraphqlApi = ({ compare }) => ({
       ]),
       assign({
         schemaFile: () => `${live.name}.graphql`,
-        apiKeys: pipe([get("apiKeys"), map(pick(["description"]))]),
+        apiKeys: pipe(get("apiKeys"), map(pick(["description"]))),
       }),
       when(
         get("additionalAuthenticationProviders"),
         assign({
-          additionalAuthenticationProviders: pipe([
+          additionalAuthenticationProviders: pipe(
             get("additionalAuthenticationProviders"),
             map(
               assign({
-                userPoolConfig: pipe([
+                userPoolConfig: pipe(
                   get("userPoolConfig"),
                   assign({
-                    awsRegion: pipe([
-                      get("awsRegion"),
-                      replaceRegionAll(input),
-                    ]),
-                    userPoolId: pipe([
+                    awsRegion: pipe(get("awsRegion"), replaceRegionAll(input)),
+                    userPoolId: pipe(
                       get("userPoolId"),
                       replaceWithName({
                         groupType: "CognitoIdentityServiceProvider::UserPool",
                         path: "id",
                         ...input,
-                      }),
-                    ]),
-                  }),
-                ]),
+                      })
+                    ),
+                  })
+                ),
               })
-            ),
-          ]),
+            )
+          ),
         })
-      ),
-    ])(),
+      )
+    )(),
   dependencies: {
     cloudWatchLogsRole: {
       type: "Role",
@@ -243,10 +250,10 @@ export const AppSyncGraphqlApi = ({ compare }) => ({
       group: "CognitoIdentityServiceProvider",
       list: true,
       dependencyIds: () =>
-        pipe([
+        pipe(
           get("additionalAuthenticationProviders"),
-          map(get("userPoolConfig.userPoolId")),
-        ]),
+          map(get("userPoolConfig.userPoolId"))
+        ),
     },
   },
   findName,
@@ -259,29 +266,29 @@ export const AppSyncGraphqlApi = ({ compare }) => ({
     getField: "graphqlApi",
     ignoreErrorCodes,
     decorate: ({ endpoint }) =>
-      pipe([
+      pipe(
         assign({
           //TODO
           schema: getIntrospectionSchema({ endpoint }),
-          apiKeys: pipe([pickId, endpoint().listApiKeys, get("apiKeys")]),
-        }),
-      ]),
+          apiKeys: pipe(pickId, endpoint().listApiKeys, get("apiKeys")),
+        })
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppSync.html#listGraphqlApis-property
   getList: {
     method: "listGraphqlApis",
     getParam: "graphqlApis",
-    decorate: ({ getById, endpoint }) => pipe([getById]),
+    decorate: ({ getById, endpoint }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppSync.html#createGraphqlApi-property
   create: {
     method: "createGraphqlApi",
-    filterPayload: pipe([omit(["schema", "schemaFile", "apiKeys"])]),
+    filterPayload: pipe(omit(["schema", "schemaFile", "apiKeys"])),
     pickCreated: () => get("graphqlApi"),
     postCreate:
       ({ name, payload, programOptions, endpoint, config }) =>
       ({ apiId }) =>
-        pipe([
+        pipe(
           tap(() => {
             assert(apiId);
             assert(payload);
@@ -291,14 +298,14 @@ export const AppSyncGraphqlApi = ({ compare }) => ({
           () => ({ apiId, apiKeys: payload.apiKeys }),
           createApiKeys({ endpoint }),
           () => ({ apiId, definition: payload.schema }),
-          updateSchema({ endpoint, payload, programOptions, config }),
-        ])(),
+          updateSchema({ endpoint, payload, programOptions, config })
+        )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppSync.html#updateGraphqlApi-property
   update: {
     method: "updateGraphqlApi",
     preUpdate: ({ endpoint, payload, live, diff }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(endpoint);
           assert(payload);
@@ -309,7 +316,7 @@ export const AppSyncGraphqlApi = ({ compare }) => ({
         tap.if(
           get("liveDiff.updated.schema"),
           ({ id, diff, payload, programOptions }) =>
-            pipe([
+            pipe(
               tap((params) => {
                 assert(id);
               }),
@@ -318,12 +325,12 @@ export const AppSyncGraphqlApi = ({ compare }) => ({
                 apiId: id,
                 definition: diff.liveDiff.updated.schema,
               }),
-              updateSchema({ endpoint, programOptions, payload }),
-            ])()
-        ),
-      ]),
+              updateSchema({ endpoint, programOptions, payload })
+            )()
+        )
+      ),
     filterParams: ({ payload, diff, live }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(payload);
           assert(live);
@@ -333,8 +340,8 @@ export const AppSyncGraphqlApi = ({ compare }) => ({
         defaultsDeep(pick(["apiId", "name"])(live)),
         tap((params) => {
           assert(true);
-        }),
-      ])(),
+        })
+      )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppSync.html#deleteGraphqlApi-property
   destroy: {
@@ -355,7 +362,7 @@ export const AppSyncGraphqlApi = ({ compare }) => ({
     config,
     programOptions,
   }) =>
-    pipe([
+    pipe(
       () => ({}),
       defaultsDeep(otherProps),
       when(
@@ -372,7 +379,7 @@ export const AppSyncGraphqlApi = ({ compare }) => ({
         schemaFile,
       }),
       assign({
-        schema: pipe([
+        schema: pipe(
           () =>
             resolveSchemaFile({
               programOptions,
@@ -380,7 +387,7 @@ export const AppSyncGraphqlApi = ({ compare }) => ({
             }),
           (schemaFileFull) =>
             tryCatch(
-              pipe([() => fs.readFile(schemaFileFull, "utf-8")]),
+              pipe(() => fs.readFile(schemaFileFull, "utf-8")),
               (error) => {
                 console.error(
                   `Problem reading or parsing ${schemaFileFull}, error:`,
@@ -388,11 +395,11 @@ export const AppSyncGraphqlApi = ({ compare }) => ({
                 );
                 throw error;
               }
-            )(),
-        ]),
+            )()
+        ),
       }),
       tap(({ schema }) => {
         assert(schema, `empty graphql schema`);
-      }),
-    ])(),
+      })
+    )(),
 });

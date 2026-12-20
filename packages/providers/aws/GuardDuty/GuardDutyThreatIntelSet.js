@@ -1,8 +1,14 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, assign, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, append, identity } = rubicoX;
+import {
+  append,
+  assign,
+  defaultsDeep,
+  get,
+  identity,
+  pick,
+  pipe,
+  tap,
+} from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
@@ -11,18 +17,18 @@ import { buildTagsObject } from "@grucloud/core/Common.js";
 
 import { Tagger, ignoreErrorMessages } from "./GuardDutyCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ DetectorId, ThreatIntelSetId }) => {
     assert(DetectorId);
     assert(ThreatIntelSetId);
   }),
-  pick(["DetectorId", "ThreatIntelSetId"]),
-]);
+  pick(["DetectorId", "ThreatIntelSetId"])
+);
 
 const assignArn = ({ config }) =>
-  pipe([
+  pipe(
     assign({
-      Arn: pipe([
+      Arn: pipe(
         tap(({ DetectorId, ThreatIntelSetId }) => {
           assert(DetectorId);
           assert(ThreatIntelSetId);
@@ -30,26 +36,26 @@ const assignArn = ({ config }) =>
         ({ DetectorId, ThreatIntelSetId }) =>
           `arn:${config.partition}:guardduty:${
             config.region
-          }:${config.accountId()}:detector/${DetectorId}/threatintelset/${ThreatIntelSetId}`,
-      ]),
-    }),
-  ]);
+          }:${config.accountId()}:detector/${DetectorId}/threatintelset/${ThreatIntelSetId}`
+      ),
+    })
+  );
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignArn({ config }),
-  ]);
+    assignArn({ config })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html
 export const GuardDutyThreatIntelSet = () => ({
@@ -61,17 +67,17 @@ export const GuardDutyThreatIntelSet = () => ({
   inferName:
     ({ dependenciesSpec: { detector } }) =>
     ({ Name }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(detector);
           assert(Name);
         }),
-        () => `${detector}::${Name}`,
-      ])(),
+        () => `${detector}::${Name}`
+      )(),
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(live.Name);
         }),
@@ -90,18 +96,18 @@ export const GuardDutyThreatIntelSet = () => ({
           assert(name);
         }),
         append("::"),
-        append(live.Name),
-      ])(),
+        append(live.Name)
+      )(),
   findId:
     () =>
     ({ DetectorId, Name }) =>
-      pipe([() => `${DetectorId}::${Name}`])(),
+      pipe(() => `${DetectorId}::${Name}`)(),
   dependencies: {
     detector: {
       type: "Detector",
       group: "GuardDuty",
       parent: true,
-      dependencyId: ({ lives, config }) => pipe([get("DetectorId")]),
+      dependencyId: ({ lives, config }) => pipe(get("DetectorId")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html#getThreatIntelSet-property
@@ -118,35 +124,34 @@ export const GuardDutyThreatIntelSet = () => ({
     decorate,
   },
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Detector", group: "GuardDuty" },
-          pickKey: pipe([pick(["DetectorId"])]),
-          method: "listThreatIntelSets",
-          getParam: "ThreatIntelSetIds",
-          config,
-          decorate: ({ parent }) =>
-            pipe([
-              (ThreatIntelSetId) => ({
-                ThreatIntelSetId,
-                DetectorId: parent.DetectorId,
-              }),
-              tap((params) => {
-                assert(true);
-              }),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "Detector", group: "GuardDuty" },
+        pickKey: pipe(pick(["DetectorId"])),
+        method: "listThreatIntelSets",
+        getParam: "ThreatIntelSetIds",
+        config,
+        decorate: ({ parent }) =>
+          pipe(
+            (ThreatIntelSetId) => ({
+              ThreatIntelSetId,
+              DetectorId: parent.DetectorId,
+            }),
+            tap((params) => {
+              assert(true);
+            }),
 
-              getById({}),
-              tap((params) => {
-                assert(true);
-              }),
-            ]),
-        }),
-    ])(),
+            getById({}),
+            tap((params) => {
+              assert(true);
+            })
+          ),
+      })
+    )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html#createThreatIntelSet-property
   create: {
     method: "createThreatIntelSet",
-    pickCreated: ({ payload }) => pipe([identity, defaultsDeep(payload)]),
+    pickCreated: ({ payload }) => pipe(identity, defaultsDeep(payload)),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html#deleteThreatIntelSet-property
   destroy: {
@@ -166,7 +171,7 @@ export const GuardDutyThreatIntelSet = () => ({
     dependencies: { detector },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(detector);
       }),
@@ -174,6 +179,6 @@ export const GuardDutyThreatIntelSet = () => ({
       defaultsDeep({
         DetectorId: getField(detector, "DetectorId"),
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

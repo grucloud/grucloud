@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { map, pipe, tap } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, map, pipe, tap } from "riocuru";
 import { compareAws } from "../AwsCommon.js";
 
 import { createAwsService } from "../AwsService.js";
@@ -42,7 +39,7 @@ const GROUP = "SageMaker";
 
 const compare = compareAws({});
 
-export default pipe([
+export default pipe(
   () => [
     SageMakerApp({}),
     SageMakerAppImageConfig({}),
@@ -73,12 +70,12 @@ export default pipe([
     SageMakerWorkteam({}),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         compare: compare({}),
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

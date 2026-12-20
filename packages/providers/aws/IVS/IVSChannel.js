@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, map, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when } = rubicoX;
+import { assign, defaultsDeep, get, map, pick, pipe, tap, when } from "riocuru";
 import { buildTagsObject } from "@grucloud/core/Common.js";
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -10,34 +7,34 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 import { Tagger } from "./IVSCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ arn }) => {
     assert(arn);
   }),
-  pick(["arn"]),
-]);
+  pick(["arn"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     assign({
-      streamKeys: pipe([
+      streamKeys: pipe(
         ({ arn }) => ({ channelArn: arn }),
         endpoint().listStreamKeys,
         get("streamKeys"),
-        map(pipe([endpoint().getStreamKey, get("streamKey")])),
-      ]),
-    }),
-  ]);
+        map(pipe(endpoint().getStreamKey, get("streamKey")))
+      ),
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IVS.html
 export const IVSChannel = ({ compare }) => ({
@@ -57,32 +54,32 @@ export const IVSChannel = ({ compare }) => ({
     "streamKeys",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     recordingConfiguration: {
       type: "RecordingConfiguration",
       group: "IVS",
       dependencyId: ({ lives, config }) =>
-        pipe([get("recordingConfigurationArn")]),
+        pipe(get("recordingConfigurationArn")),
     },
   },
   ignoreErrorCodes: ["ResourceNotFoundException"],
@@ -98,23 +95,23 @@ export const IVSChannel = ({ compare }) => ({
     method: "listChannels",
     getParam: "channels",
     decorate: ({ getById }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(true);
         }),
-        getById,
-      ]),
+        getById
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IVS.html#createChannel-property
   create: {
     method: "createChannel",
-    pickCreated: ({ payload }) => pipe([get("channel")]),
+    pickCreated: ({ payload }) => pipe(get("channel")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IVS.html#updateChannel-property
   update: {
     method: "updateChannel",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IVS.html#deleteChannel-property
   destroy: {
@@ -133,7 +130,7 @@ export const IVSChannel = ({ compare }) => ({
     dependencies: { recordingConfiguration },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTagsObject({ name, config, namespace, userTags: tags }),
@@ -143,6 +140,6 @@ export const IVSChannel = ({ compare }) => ({
         defaultsDeep({
           recordingConfigurationArn: getField(recordingConfiguration, "arn"),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

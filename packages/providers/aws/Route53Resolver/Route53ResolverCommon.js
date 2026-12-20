@@ -1,6 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, assign } = rubico;
+import { assign, get, pipe, tap } from "riocuru";
 
 import { createTagger } from "../AwsTagger.js";
 
@@ -16,31 +15,28 @@ export const Tagger = createTagger({
 export const tagResource =
   ({ endpoint }) =>
   ({ id, live }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(live);
       }),
       (Tags) => ({ ResourceArn: id, Tags }),
-      endpoint().tagResource,
-    ]);
+      endpoint().tagResource
+    );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html#untagResource-property
 export const untagResource =
   ({ endpoint }) =>
   ({ id, live }) =>
-    pipe([
-      (TagKeys) => ({ ResourceArn: id, TagKeys }),
-      endpoint().untagResource,
-    ]);
+    pipe((TagKeys) => ({ ResourceArn: id, TagKeys }), endpoint().untagResource);
 
 export const assignTags = ({ endpoint }) =>
   assign({
-    Tags: pipe([
+    Tags: pipe(
       tap(({ Arn }) => {
         assert(Arn);
       }),
       ({ Arn }) => ({ ResourceArn: Arn }),
       endpoint().listTagsForResource,
-      get("Tags"),
-    ]),
+      get("Tags")
+    ),
   });

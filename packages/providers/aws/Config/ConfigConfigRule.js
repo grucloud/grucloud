@@ -1,49 +1,49 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, or } = rubico;
+import { buildTags } from "../AwsCommon.js";
+import { defaultsDeep, eq, get, or, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 
 import { Tagger, assignTags } from "./ConfigServiceCommon.js";
 
 const managedByOther = () =>
-  pipe([
-    or([
+  pipe(
+    or(
       eq(get("Source.Owner"), "AWS"),
-      eq(get("CreatedBy"), "securityhub.amazonaws.com"),
-    ]),
-  ]);
+      eq(get("CreatedBy"), "securityhub.amazonaws.com")
+    )
+  );
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("ConfigRuleArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ConfigRuleName }) => {
     assert(ConfigRuleName);
   }),
-  pick(["ConfigRuleName"]),
-]);
+  pick(["ConfigRuleName"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(true);
     }),
-    assignTags({ buildArn: buildArn({ config }), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn({ config }), endpoint })
+  );
 
 export const ConfigConfigRule = ({}) => ({
   type: "ConfigRule",
   package: "config-service",
   client: "ConfigService",
   inferName: () => get("ConfigRuleName"),
-  findName: () => pipe([get("ConfigRuleName")]),
-  findId: () => pipe([get("ConfigRuleName")]),
+  findName: () => pipe(get("ConfigRuleName")),
+  findId: () => pipe(get("ConfigRuleName")),
   propertiesDefault: {},
   omitProperties: [
     "ConfigRuleArn",
@@ -57,14 +57,14 @@ export const ConfigConfigRule = ({}) => ({
   ignoreErrorCodes: ["NoSuchConfigRuleException"],
   getById: {
     method: "describeConfigRules",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ ConfigRuleName }) => {
         assert(ConfigRuleName);
       }),
       ({ ConfigRuleName }) => ({
         ConfigRuleNames: [ConfigRuleName],
-      }),
-    ]),
+      })
+    ),
     getField: "ConfigRules",
     decorate,
   },
@@ -75,11 +75,11 @@ export const ConfigConfigRule = ({}) => ({
   },
   create: {
     method: "putConfigRule",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   update: {
     method: "putConfigRule",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ConfigService.html#deleteConfigRule-property
   destroy: {
@@ -97,10 +97,10 @@ export const ConfigConfigRule = ({}) => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

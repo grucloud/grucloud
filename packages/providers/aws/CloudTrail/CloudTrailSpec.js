@@ -1,8 +1,19 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { tap, pipe, get, map, omit, lte, and, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, isEmpty, first, size, when } = rubicoX;
+import {
+  and,
+  assign,
+  defaultsDeep,
+  first,
+  get,
+  isEmpty,
+  lte,
+  map,
+  omit,
+  pipe,
+  size,
+  tap,
+  when,
+} from "riocuru";
 
 import { createAwsService } from "../AwsService.js";
 
@@ -20,7 +31,7 @@ const GROUP = "CloudTrail";
 const tagsKey = "Tags";
 const compare = compareAws({ tagsKey });
 
-export default pipe([
+export default pipe(
   () => [
     //
     CloudTrail({ compare }),
@@ -29,14 +40,14 @@ export default pipe([
     //CloudTrailOrganizationDelegatedAdmin({})
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         tagsKey,
         compare: compare({}),
         isOurMinion,
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

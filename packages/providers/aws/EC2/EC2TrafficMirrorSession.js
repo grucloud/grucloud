@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -12,21 +9,23 @@ import { findNameInTagsOrId } from "../AwsCommon.js";
 import { tagResource, untagResource } from "./EC2Common.js";
 
 const findId = () =>
-  pipe([
+  pipe(
     get("TrafficMirrorSessionId"),
     tap((id) => {
       assert(id);
-    }),
-  ]);
+    })
+  );
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
+const pickId = pick(["TrafficMirrorSessionId"]);
+
 export const EC2TrafficMirrorSession = () => ({
   type: "TrafficMirrorSession",
   package: "ec2",
@@ -45,35 +44,35 @@ export const EC2TrafficMirrorSession = () => ({
       group: "EC2",
       required: true,
       pathId: "NetworkInterfaceId",
-      dependencyId: ({ lives, config }) => pipe([get("NetworkInterfaceId")]),
+      dependencyId: ({ lives, config }) => pipe(get("NetworkInterfaceId")),
     },
     trafficMirrorFilter: {
       type: "TrafficMirrorFilter",
       group: "EC2",
       required: true,
       pathId: "TrafficMirrorFilterId",
-      dependencyId: ({ lives, config }) => pipe([get("TrafficMirrorFilterId")]),
+      dependencyId: ({ lives, config }) => pipe(get("TrafficMirrorFilterId")),
     },
     trafficMirrorTarget: {
       type: "TrafficMirrorTarget",
       group: "EC2",
       required: true,
       pathId: "TrafficMirrorTargetId",
-      dependencyId: ({ lives, config }) => pipe([get("TrafficMirrorTargetId")]),
+      dependencyId: ({ lives, config }) => pipe(get("TrafficMirrorTargetId")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeTrafficMirrorSessions-property
   getById: {
     method: "describeTrafficMirrorSessions",
     getField: "TrafficMirrorSessions",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ TrafficMirrorSessionId }) => {
         assert(TrafficMirrorSessionId);
       }),
       ({ TrafficMirrorSessionId }) => ({
         TrafficMirrorSessionIds: [TrafficMirrorSessionId],
-      }),
-    ]),
+      })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeTrafficMirrorSessions-property
@@ -85,18 +84,18 @@ export const EC2TrafficMirrorSession = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#createTrafficMirrorSession-property
   create: {
     method: "createTrafficMirrorSession",
-    pickCreated: ({ payload }) => pipe([get("TrafficMirrorSession")]),
+    pickCreated: ({ payload }) => pipe(get("TrafficMirrorSession")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#modifyTrafficMirrorSession-property
   update: {
     method: "modifyTrafficMirrorSession",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#deleteTrafficMirrorSession-property
   destroy: {
     method: "deleteTrafficMirrorSession",
-    pickId: pipe([pick(["TrafficMirrorSessionId"])]),
+    pickId: pipe(pick(["TrafficMirrorSessionId"])),
   },
   getByName: getByNameCore,
   tagger: () => ({ tagResource, untagResource }),
@@ -111,7 +110,7 @@ export const EC2TrafficMirrorSession = () => ({
     },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(networkInterface);
         assert(trafficMirrorFilter);
@@ -134,6 +133,6 @@ export const EC2TrafficMirrorSession = () => ({
           trafficMirrorTarget,
           "TrafficMirrorTargetId"
         ),
-      }),
-    ])(),
+      })
+    )(),
 });

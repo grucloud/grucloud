@@ -1,20 +1,22 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const {
-  pipe,
-  tap,
-  get,
-  pick,
-  map,
-  eq,
-  omit,
-  assign,
-  tryCatch,
+import {
   and,
+  assign,
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  isIn,
+  map,
+  omit,
+  pick,
+  pipe,
   switchCase,
-} = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, isIn, when, find, unless } = rubicoX;
+  tap,
+  tryCatch,
+  unless,
+  when,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -24,22 +26,22 @@ import { replaceAccountAndRegion } from "../AwsCommon.js";
 import { Tagger, assignTags } from "./DocDBCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("DBClusterArn"),
     tap((DBClusterArn) => {
       assert(DBClusterArn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ DBClusterIdentifier }) => {
     assert(DBClusterIdentifier);
   }),
-  pick(["DBClusterIdentifier"]),
-]);
+  pick(["DBClusterIdentifier"])
+);
 
 const decorate = ({ endpoint, config, lives }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
       assert(lives);
@@ -51,9 +53,9 @@ const decorate = ({ endpoint, config, lives }) =>
       ...other,
     }),
     assign({
-      VpcSecurityGroupIds: pipe([get("VpcSecurityGroups.VpcSecurityGroupId")]),
+      VpcSecurityGroupIds: pipe(get("VpcSecurityGroups.VpcSecurityGroupId")),
       GlobalClusterIdentifier: ({ DBClusterArn }) =>
-        pipe([
+        pipe(
           tap((params) => {
             assert(DBClusterArn);
           }),
@@ -62,13 +64,13 @@ const decorate = ({ endpoint, config, lives }) =>
             group: "DocDB",
           }),
           find(
-            pipe([
+            pipe(
               get("live.GlobalClusterMembers"),
-              find(eq(get("DBClusterArn"), DBClusterArn)),
-            ])
+              find(eq(get("DBClusterArn"), DBClusterArn))
+            )
           ),
-          get("id"),
-        ])(),
+          get("id")
+        )(),
     }),
     when(
       //
@@ -78,8 +80,8 @@ const decorate = ({ endpoint, config, lives }) =>
     when(
       get("ReplicationSourceIdentifier"),
       omit(["MasterUserPassword", "MasterUsername"])
-    ),
-  ]);
+    )
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DocDB.html
 export const DocDBDBCluster = ({ compare }) => ({
@@ -111,36 +113,35 @@ export const DocDBDBCluster = ({ compare }) => ({
   ],
   compare: compare({
     filterTarget: () =>
-      pipe([omit(["MasterUserPassword", "GlobalClusterIdentifier"])]),
+      pipe(omit(["MasterUserPassword", "GlobalClusterIdentifier"])),
   }),
   inferName: () =>
-    pipe([
+    pipe(
       get("DBClusterIdentifier"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("DBClusterIdentifier"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("DBClusterIdentifier"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["DBClusterNotFoundFault"],
   environmentVariables: [
     {
       path: "MasterUserPassword",
       suffix: "MASTER_USER_PASSWORD",
-      rejectEnvironmentVariable: () =>
-        pipe([get("ReplicationSourceIdentifier")]),
+      rejectEnvironmentVariable: () => pipe(get("ReplicationSourceIdentifier")),
     },
   ],
   dependencies: {
@@ -152,7 +153,7 @@ export const DocDBDBCluster = ({ compare }) => ({
       dependencyId:
         ({ lives, config }) =>
         (live) =>
-          pipe([
+          pipe(
             () => live,
             get("KmsKeyId"),
             lives.getById({
@@ -161,15 +162,15 @@ export const DocDBDBCluster = ({ compare }) => ({
               providerName: config.providerName,
             }),
             // For encrypted cross-region replica, kmsKeyId should be explicitly specified
-            switchCase([
-              and([
+            switchCase(
+              and(
                 get("managedByOther"),
-                () => !live.ReplicationSourceIdentifier,
-              ]),
+                () => !live.ReplicationSourceIdentifier
+              ),
               () => undefined,
-              get("id"),
-            ]),
-          ])(),
+              get("id")
+            )
+          )(),
     },
     dbClusterParameterGroup: {
       type: "DBClusterParameterGroup",
@@ -188,8 +189,7 @@ export const DocDBDBCluster = ({ compare }) => ({
       pathId: "GlobalClusterIdentifier",
       optional: true,
       parent: true,
-      dependencyId: ({ lives, config }) =>
-        pipe([get("GlobalClusterIdentifier")]),
+      dependencyId: ({ lives, config }) => pipe(get("GlobalClusterIdentifier")),
     },
     securityGroups: {
       type: "SecurityGroup",
@@ -200,14 +200,14 @@ export const DocDBDBCluster = ({ compare }) => ({
     },
   },
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        AvailabilityZones: pipe([
+        AvailabilityZones: pipe(
           get("AvailabilityZones"),
-          map(replaceAccountAndRegion({ lives, providerConfig })),
-        ]),
-      }),
-    ]),
+          map(replaceAccountAndRegion({ lives, providerConfig }))
+        ),
+      })
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DocDB.html#describeDBClusters-property
   getById: {
     method: "describeDBClusters",
@@ -225,29 +225,29 @@ export const DocDBDBCluster = ({ compare }) => ({
   create: {
     // TODO RestoreDBCluster
     method: "createDBCluster",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
     shouldRetryOnExceptionMessages: [
       "IAM role ARN value is invalid or does not include the required permissions",
       "is in a state which is not valid for physical replication",
       "doesn't have at least one instance in available or creating state",
     ],
-    isInstanceUp: pipe([get("Status"), isIn(["available"])]),
+    isInstanceUp: pipe(get("Status"), isIn(["available"])),
     configIsUp: { retryCount: 30 * 10, retryDelay: 5e3 },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DocDB.html#modifyDBCluster-property
   update: {
     method: "modifyDBCluster",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DocDB.html#deleteDBCluster-property
   destroy: {
     preDestroy: ({ endpoint }) =>
       tap(
-        pipe([
+        pipe(
           when(
             get("GlobalClusterIdentifier"),
             tryCatch(
-              pipe([
+              pipe(
                 ({ DBClusterArn, GlobalClusterIdentifier }) => ({
                   DbClusterIdentifier: DBClusterArn,
                   GlobalClusterIdentifier,
@@ -256,18 +256,18 @@ export const DocDBDBCluster = ({ compare }) => ({
                   assert(DbClusterIdentifier);
                 }),
                 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DocDB.html#removeFromGlobalCluster-property
-                endpoint().removeFromGlobalCluster,
-              ]),
+                endpoint().removeFromGlobalCluster
+              ),
               (error) => {
                 assert(true);
               }
             )
-          ),
-        ])
+          )
+        )
       ),
     method: "deleteDBCluster",
     // TODO  FinalDBSnapshotIdentifier
-    pickId: pipe([pickId, defaultsDeep({ SkipFinalSnapshot: true })]),
+    pickId: pipe(pickId, defaultsDeep({ SkipFinalSnapshot: true })),
     shouldRetryOnExceptionMessages: [
       "is not currently in the available state",
       "cluster is a part of a global cluster",
@@ -286,7 +286,7 @@ export const DocDBDBCluster = ({ compare }) => ({
     dependencies: { globalCluster, kmsKey, securityGroups },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
@@ -300,10 +300,10 @@ export const DocDBDBCluster = ({ compare }) => ({
       when(
         () => securityGroups,
         defaultsDeep({
-          VpcSecurityGroupIds: pipe([
+          VpcSecurityGroupIds: pipe(
             () => securityGroups,
-            map((sg) => getField(sg, "GroupId")),
-          ])(),
+            map((sg) => getField(sg, "GroupId"))
+          )(),
         })
       ),
       when(
@@ -314,6 +314,6 @@ export const DocDBDBCluster = ({ compare }) => ({
             "GlobalClusterIdentifier"
           ),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

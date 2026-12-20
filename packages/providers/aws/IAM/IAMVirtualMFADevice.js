@@ -1,8 +1,16 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, last, find, callProp } = rubicoX;
+import {
+  assign,
+  callProp,
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  last,
+  pick,
+  pipe,
+  tap,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
@@ -21,24 +29,24 @@ const untagResource = untagResourceIam({
   method: "untagMFADevice",
 });
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ SerialNumber }) => {
     assert(SerialNumber);
   }),
-  pick(["SerialNumber"]),
-]);
+  pick(["SerialNumber"])
+);
 
-const serialNumberToName = pipe([callProp("split", "mfa/"), last]);
+const serialNumberToName = pipe(callProp("split", "mfa/"), last);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     assign({
-      VirtualMFADeviceName: pipe([get("SerialNumber"), serialNumberToName]),
-    }),
-  ]);
+      VirtualMFADeviceName: pipe(get("SerialNumber"), serialNumberToName),
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html
 export const IAMVirtualMFADevice = () => ({
@@ -48,39 +56,39 @@ export const IAMVirtualMFADevice = () => ({
   propertiesDefault: {},
   omitProperties: ["Base32StringSeed", "QRCodePNG", "User"],
   inferName: () =>
-    pipe([
+    pipe(
       get("VirtualMFADeviceName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("VirtualMFADeviceName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("SerialNumber"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["NoSuchEntityException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#getVirtualMFADevice-property
   getById: {
     method: "listVirtualMFADevices",
     pickId,
     decorate: ({ live }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(live.SerialNumber);
         }),
         get("VirtualMFADevices"),
-        find(eq(get("SerialNumber"), live.SerialNumber)),
-      ]),
+        find(eq(get("SerialNumber"), live.SerialNumber))
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#listVirtualMFADevices-property
   getList: {
@@ -91,7 +99,7 @@ export const IAMVirtualMFADevice = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#createVirtualMFADevice-property
   create: {
     method: "createVirtualMFADevice",
-    pickCreated: ({ payload }) => pipe([get("VirtualMFADevice")]),
+    pickCreated: ({ payload }) => pipe(get("VirtualMFADevice")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#deleteVirtualMFADevice-property
   destroy: {
@@ -111,10 +119,10 @@ export const IAMVirtualMFADevice = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

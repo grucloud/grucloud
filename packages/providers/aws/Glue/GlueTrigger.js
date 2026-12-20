@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, pluck } = rubicoX;
+import { assign, defaultsDeep, get, pick, pipe, pluck, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
@@ -10,44 +7,44 @@ import { buildTagsObject } from "@grucloud/core/Common.js";
 import { Tagger, assignTags } from "./GlueCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Name }) => {
     assert(Name);
   }),
-  pick(["Name"]),
-]);
+  pick(["Name"])
+);
 
 const assignArn = ({ config }) =>
-  pipe([
+  pipe(
     tap(({ Name }) => {
       assert(Name);
       assert(config);
     }),
     assign({
-      Arn: pipe([
+      Arn: pipe(
         ({ Name }) =>
           `arn:${config.partition}:glue:${
             config.region
-          }:${config.accountId()}:trigger/${Name}`,
-      ]),
-    }),
-  ]);
+          }:${config.accountId()}:trigger/${Name}`
+      ),
+    })
+  );
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(config);
     }),
     assignArn({ config }),
-    assignTags({ endpoint, buildArn: buildArn() }),
-  ]);
+    assignTags({ endpoint, buildArn: buildArn() })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html
 export const GlueTrigger = () => ({
@@ -57,26 +54,26 @@ export const GlueTrigger = () => ({
   propertiesDefault: {},
   omitProperties: ["Id", "State", "Arn"],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["EntityNotFoundException"],
   dependencies: {
     crawlers: {
@@ -84,19 +81,19 @@ export const GlueTrigger = () => ({
       group: "Glue",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("Actions"), pluck("CrawlerName")]),
+        pipe(get("Actions"), pluck("CrawlerName")),
     },
     jobs: {
       type: "Job",
       group: "Glue",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("Actions"), pluck("JobName")]),
+        pipe(get("Actions"), pluck("JobName")),
     },
     workflow: {
       type: "Workflow",
       group: "Glue",
-      dependencyId: ({ lives, config }) => pipe([get("WorkflowName")]),
+      dependencyId: ({ lives, config }) => pipe(get("WorkflowName")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#getTrigger-property
@@ -110,24 +107,24 @@ export const GlueTrigger = () => ({
   getList: {
     method: "getTriggers",
     getParam: "Triggers",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#createTrigger-property
   create: {
     method: "createTrigger",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#updateTrigger-property
   update: {
     method: "updateTrigger",
     filterParams: ({ payload, diff, live }) =>
-      pipe([
+      pipe(
         () => payload,
         ({ Name, ...TriggerUpdate }) => ({
           Name,
           TriggerUpdate: { Name, ...TriggerUpdate },
-        }),
-      ])(),
+        })
+      )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#deleteTrigger-property
   destroy: {
@@ -146,10 +143,10 @@ export const GlueTrigger = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

@@ -1,33 +1,39 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, first, identity } = rubicoX;
+import {
+  assign,
+  defaultsDeep,
+  first,
+  get,
+  identity,
+  pick,
+  pipe,
+  tap,
+} from "riocuru";
 
 import { Tagger } from "./SSMCommon.js";
 
 const buildArn = () => get("WindowId");
 
-const pickId = pipe([
+const pickId = pipe(
   pick(["WindowId"]),
   tap(({ WindowId }) => {
     assert(WindowId);
-  }),
-]);
+  })
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     assign({
-      Tags: pipe([
+      Tags: pipe(
         ({ WindowId }) => ({
           ResourceId: WindowId,
           ResourceType: "MaintenanceWindow",
         }),
         endpoint().listTagsForResource,
-        get("TagList"),
-      ]),
-    }),
-  ]);
+        get("TagList")
+      ),
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSM.html
 export const SSMMaintenanceWindow = () => ({
@@ -36,12 +42,12 @@ export const SSMMaintenanceWindow = () => ({
   client: "SSM",
   findName: () => get("Name"),
   findId: () =>
-    pipe([
+    pipe(
       get("WindowId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   inferName: () => get("Name"),
   propertiesDefault: { Enabled: true },
   omitProperties: [
@@ -59,7 +65,7 @@ export const SSMMaintenanceWindow = () => ({
   getList: {
     method: "describeMaintenanceWindows",
     getParam: "WindowIdentities",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   create: {
     method: "createMaintenanceWindow",
@@ -69,22 +75,22 @@ export const SSMMaintenanceWindow = () => ({
     method: "updateMaintenanceWindow",
     extraParam: { Overwrite: true },
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   destroy: { method: "deleteMaintenanceWindow", pickId },
   getByName:
     ({ getById, endpoint }) =>
     ({ name, lives, config }) =>
-      pipe([
+      pipe(
         () => ({ Filters: [{ Key: "Name", Values: [name] }] }),
         endpoint().describeMaintenanceWindows,
         get("WindowIdentities"),
-        first,
-      ])(),
+        first
+      )(),
   tagger: ({ config }) =>
     Tagger({
       buildArn: buildArn(config),
-      additionalParams: pipe([() => ({ ResourceType: "MaintenanceWindow" })]),
+      additionalParams: pipe(() => ({ ResourceType: "MaintenanceWindow" })),
     }),
   configDefault: ({
     name,
@@ -92,5 +98,5 @@ export const SSMMaintenanceWindow = () => ({
     properties: { Tags, ...otherProps },
     dependencies: {},
     config,
-  }) => pipe([() => otherProps, defaultsDeep({})])(),
+  }) => pipe(() => otherProps, defaultsDeep({}))(),
 });

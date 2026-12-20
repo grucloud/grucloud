@@ -1,8 +1,17 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, eq, pick, assign, map, omit } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when, pluck } = rubicoX;
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  get,
+  map,
+  omit,
+  pick,
+  pipe,
+  pluck,
+  tap,
+  when,
+} from "riocuru";
 import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
@@ -15,23 +24,23 @@ import {
   firehoseDeliveryStreamsDeps,
 } from "./ElastiCacheCommon.js";
 
-const pickId = pipe([pick(["CacheClusterId"])]);
-const buildArn = () => pipe([get("ARN")]);
+const pickId = pipe(pick(["CacheClusterId"]));
+const buildArn = () => pipe(get("ARN"));
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     omitIfEmpty(["CacheSecurityGroups", "LogDeliveryConfigurations"]),
-    assignTags({ endpoint, buildArn: buildArn() }),
-  ]);
+    assignTags({ endpoint, buildArn: buildArn() })
+  );
 
-const managedByOther = () => pipe([get("ReplicationGroupId")]);
+const managedByOther = () => pipe(get("ReplicationGroupId"));
 
 export const ElastiCacheCacheCluster = () => ({
   type: "CacheCluster",
   package: "elasticache",
   client: "ElastiCache",
-  findName: () => pipe([get("CacheClusterId")]),
-  findId: () => pipe([get("CacheClusterId")]),
+  findName: () => pipe(get("CacheClusterId")),
+  findId: () => pipe(get("CacheClusterId")),
   managedByOther,
   inferName: () => get("CacheClusterId"),
   propertiesDefault: {
@@ -66,14 +75,14 @@ export const ElastiCacheCacheCluster = () => ({
       group: "ElastiCache",
       excludeDefaultDependencies: true,
       dependencyId: ({ lives, config }) =>
-        pipe([get("CacheParameterGroup.CacheParameterGroupName")]),
+        pipe(get("CacheParameterGroup.CacheParameterGroupName")),
     },
     securityGroups: {
       type: "SecurityGroup",
       group: "EC2",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("SecurityGroups"), pluck("SecurityGroupId")]),
+        pipe(get("SecurityGroups"), pluck("SecurityGroupId")),
     },
     snsTopic: {
       type: "Topic",
@@ -89,12 +98,12 @@ export const ElastiCacheCacheCluster = () => ({
   },
 
   filterLive: () =>
-    pipe([
+    pipe(
       when(
         eq(get("SnapshotRetentionLimit"), 0),
         omit(["SnapshotRetentionLimit"])
-      ),
-    ]),
+      )
+    ),
   ignoreErrorCodes: ["CacheClusterNotFound", "CacheClusterNotFoundFault"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElastiCache.html#describeCacheClusters-property
   getById: {
@@ -112,20 +121,20 @@ export const ElastiCacheCacheCluster = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElastiCache.html#createCacheCluster-property
   create: {
     method: "createCacheCluster",
-    pickCreated: ({ payload }) => pipe([get("CacheCluster")]),
-    isInstanceUp: pipe([eq(get("CacheClusterStatus"), "available")]),
+    pickCreated: ({ payload }) => pipe(get("CacheCluster")),
+    isInstanceUp: pipe(eq(get("CacheClusterStatus"), "available")),
     postCreate: ({ endpoint, payload: { Tags } }) =>
-      pipe([
+      pipe(
         buildArn(),
         (ResourceName) => ({ ResourceName, Tags }),
-        endpoint().addTagsToResource,
-      ]),
+        endpoint().addTagsToResource
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElastiCache.html#modifyCacheCluster-property
   update: {
     method: "modifyCacheCluster",
     // TODO
-    filterParams: ({ payload }) => pipe([() => payload])(),
+    filterParams: ({ payload }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElastiCache.html#deleteCacheCluster-property
   destroy: {
@@ -145,7 +154,7 @@ export const ElastiCacheCacheCluster = () => ({
     dependencies: { securityGroups, snsTopic },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       tap((params) => {
         assert(true);
@@ -161,19 +170,19 @@ export const ElastiCacheCacheCluster = () => ({
       when(
         () => snsTopic,
         assign({
-          NotificationTopicArn: pipe([
-            () => getField(snsTopic, "Attributes.TopicArn"),
-          ]),
+          NotificationTopicArn: pipe(() =>
+            getField(snsTopic, "Attributes.TopicArn")
+          ),
         })
       ),
       when(
         () => securityGroups,
         assign({
-          SecurityGroups: pipe([
+          SecurityGroups: pipe(
             () => securityGroups,
-            map((sg) => getField(sg, "GroupId")),
-          ]),
+            map((sg) => getField(sg, "GroupId"))
+          ),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, callProp, when } = rubicoX;
+import { callProp, defaultsDeep, get, pick, pipe, tap, when } from "riocuru";
 
 import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -16,7 +13,7 @@ import {
 const pickId = pick(["ApiId", "RouteId"]);
 
 const decorate = ({ endpoint, config, live }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
       assert(live.ApiId);
@@ -26,8 +23,8 @@ const decorate = ({ endpoint, config, live }) =>
       ApiId: live.ApiId,
       ApiName: live.Name,
     }),
-    omitIfEmpty(["RequestParameters", "RequestModels", "AuthorizationScopes"]),
-  ]);
+    omitIfEmpty(["RequestParameters", "RequestModels", "AuthorizationScopes"])
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html
 export const ApiGatewayV2Route = () => ({
@@ -37,28 +34,28 @@ export const ApiGatewayV2Route = () => ({
   inferName:
     ({ dependenciesSpec: { api } }) =>
     ({ RouteKey }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(RouteKey);
           assert(api);
         }),
-        () => `route::${api}::${RouteKey}`,
-      ])(),
+        () => `route::${api}::${RouteKey}`
+      )(),
   findName: () =>
-    pipe([
+    pipe(
       tap(({ ApiName, RouteKey }) => {
         assert(ApiName);
         assert(RouteKey);
       }),
-      ({ ApiName, RouteKey }) => `route::${ApiName}::${RouteKey}`,
-    ]),
+      ({ ApiName, RouteKey }) => `route::${ApiName}::${RouteKey}`
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("RouteId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   managedByOther,
   cannotBeDeleted: managedByOther,
   ignoreErrorCodes,
@@ -86,13 +83,13 @@ export const ApiGatewayV2Route = () => ({
       group: "ApiGatewayV2",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("Target", ""),
           callProp("replace", "integrations/", ""),
           tap((id) => {
             assert(id);
-          }),
-        ]),
+          })
+        ),
     },
     authorizer: {
       type: "Authorizer",
@@ -108,29 +105,27 @@ export const ApiGatewayV2Route = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html#listRoutes-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Api", group: "ApiGatewayV2" },
-          pickKey: pipe([pick(["ApiId"])]),
-          method: "getRoutes",
-          getParam: "Items",
-          config,
-          decorate: ({ parent }) =>
-            pipe([decorate({ endpoint, config, live: parent })]),
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "Api", group: "ApiGatewayV2" },
+        pickKey: pipe(pick(["ApiId"])),
+        method: "getRoutes",
+        getParam: "Items",
+        config,
+        decorate: ({ parent }) =>
+          pipe(decorate({ endpoint, config, live: parent })),
+      })
+    )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html#createRoute-property
   create: {
     method: "createRoute",
-    pickCreated: ({ payload }) =>
-      pipe([defaultsDeep({ ApiId: payload.ApiId })]),
+    pickCreated: ({ payload }) => pipe(defaultsDeep({ ApiId: payload.ApiId })),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html#updateRoute-property
   update: {
     method: "updateRoute",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html#deleteRoute-property
   destroy: {
@@ -144,7 +139,7 @@ export const ApiGatewayV2Route = () => ({
     properties,
     dependencies: { api, integration, authorizer },
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(api, "missing 'api' dependency");
         assert(integration, "missing 'integration' dependency");
@@ -157,6 +152,6 @@ export const ApiGatewayV2Route = () => ({
       when(
         () => authorizer,
         defaultsDeep({ AuthorizerId: getField(authorizer, "AuthorizerId") })
-      ),
-    ])(),
+      )
+    )(),
 });

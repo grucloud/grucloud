@@ -1,6 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, assign, get, tryCatch, map } = rubico;
+import { assign, get, map, pipe, tap, tryCatch } from "riocuru";
 
 import { createTagger } from "../AwsTagger.js";
 
@@ -13,31 +12,31 @@ export const Tagger = createTagger({
 });
 
 export const assignTags = ({ buildArn, endpoint }) =>
-  pipe([
+  pipe(
     assign({
       tags: tryCatch(
-        pipe([
+        pipe(
           buildArn,
           (resourceArn) => ({ resourceArn }),
           endpoint().listTagsForResource,
-          get("tags"),
-        ]),
+          get("tags")
+        ),
         (error) => []
       ),
-    }),
-  ]);
+    })
+  );
 
 export const associate =
   ({ endpoint, method, arnKey, portals }) =>
   (live) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(live);
         assert(live[arnKey]);
       }),
       () => portals,
       map(
-        pipe([
+        pipe(
           tap((portal) => {
             assert(portal.live.portalArn);
           }),
@@ -45,13 +44,13 @@ export const associate =
             portalArn: portal.live.portalArn,
             [arnKey]: live[arnKey],
           }),
-          endpoint()[method],
-        ])
-      ),
-    ])();
+          endpoint()[method]
+        )
+      )
+    )();
 
 export const disassociate = ({ endpoint, method }) =>
-  pipe([
+  pipe(
     get("associatedPortalArns"),
-    map(pipe([(portalArn) => ({ portalArn }), endpoint()[method]])),
-  ]);
+    map(pipe((portalArn) => ({ portalArn }), endpoint()[method]))
+  );

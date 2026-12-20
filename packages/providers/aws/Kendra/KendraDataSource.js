@@ -1,8 +1,15 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, assign, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when, identity } = rubicoX;
+import {
+  assign,
+  defaultsDeep,
+  get,
+  identity,
+  map,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
 import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -11,46 +18,46 @@ import { buildTags } from "../AwsCommon.js";
 import { Tagger, assignTags } from "./KendraCommon.js";
 
 const assignArn = ({ config }) =>
-  pipe([
+  pipe(
     tap(({ IndexId, Id }) => {
       assert(IndexId);
       assert(Id);
     }),
     assign({
-      Arn: pipe([
+      Arn: pipe(
         ({ IndexId, Id }) =>
           `arn:${config.partition}:kendra:${
             config.region
-          }:${config.accountId()}:index/${IndexId}/data-source/${Id}`,
-      ]),
-    }),
-  ]);
+          }:${config.accountId()}:index/${IndexId}/data-source/${Id}`
+      ),
+    })
+  );
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Id, IndexId }) => {
     assert(Id);
     assert(IndexId);
   }),
-  pick(["Id", "IndexId"]),
-]);
+  pick(["Id", "IndexId"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     assignArn({ config }),
     assignTags({ buildArn: buildArn(config), endpoint }),
-    omitIfEmpty(["Schedule", "Description"]),
-  ]);
+    omitIfEmpty(["Schedule", "Description"])
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kendra.html
 export const KendraDataSource = () => ({
@@ -70,26 +77,26 @@ export const KendraDataSource = () => ({
     "CreatedAt",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Id"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     index: {
@@ -97,43 +104,43 @@ export const KendraDataSource = () => ({
       group: "Kendra",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("IndexId"),
           tap((IndexId) => {
             assert(IndexId);
-          }),
-        ]),
+          })
+        ),
     },
     iamRole: {
       type: "Role",
       group: "IAM",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("RoleArn"),
           tap((RoleArn) => {
             assert(RoleArn);
-          }),
-        ]),
+          })
+        ),
     },
     s3Bucket: {
       type: "Bucket",
       group: "S3",
       dependencyId: ({ lives, config }) =>
-        pipe([get("Configuration.S3Configuration.BucketName")]),
+        pipe(get("Configuration.S3Configuration.BucketName")),
     },
     securityGroups: {
       type: "SecurityGroup",
       group: "EC2",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("VpcConfiguration.SecurityGroupIds")]),
+        pipe(get("VpcConfiguration.SecurityGroupIds")),
     },
     subnets: {
       type: "Subnet",
       group: "EC2",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("VpcConfiguration.SubnetIds")]),
+        pipe(get("VpcConfiguration.SubnetIds")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kendra.html#describeDataSource-property
@@ -144,39 +151,38 @@ export const KendraDataSource = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kendra.html#listDataSources-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Index", group: "Kendra" },
-          pickKey: pipe([
-            tap(({ Id }) => {
-              assert(Id);
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "Index", group: "Kendra" },
+        pickKey: pipe(
+          tap(({ Id }) => {
+            assert(Id);
+          }),
+          ({ Id }) => ({ IndexId: Id })
+        ),
+        method: "listDataSources",
+        getParam: "SummaryItems",
+        config,
+        decorate: ({ parent }) =>
+          pipe(
+            tap((params) => {
+              assert(parent.Id);
             }),
-            ({ Id }) => ({ IndexId: Id }),
-          ]),
-          method: "listDataSources",
-          getParam: "SummaryItems",
-          config,
-          decorate: ({ parent }) =>
-            pipe([
-              tap((params) => {
-                assert(parent.Id);
-              }),
-              defaultsDeep({ IndexId: parent.Id }),
-              getById({}),
-            ]),
-        }),
-    ])(),
+            defaultsDeep({ IndexId: parent.Id }),
+            getById({})
+          ),
+      })
+    )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kendra.html#createDataSource-property
   create: {
     method: "createDataSource",
-    pickCreated: ({ payload }) => pipe([identity, defaultsDeep(payload)]),
+    pickCreated: ({ payload }) => pipe(identity, defaultsDeep(payload)),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kendra.html#updateDataSource-property
   update: {
     method: "updateDataSource",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kendra.html#deleteDataSource-property
   destroy: {
@@ -195,7 +201,7 @@ export const KendraDataSource = () => ({
     dependencies: { index, iamRole, securityGroups, subnets },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(index);
         assert(iamRole);
@@ -210,10 +216,10 @@ export const KendraDataSource = () => ({
         () => securityGroups,
         defaultsDeep({
           VpcConfiguration: {
-            SecurityGroupIds: pipe([
+            SecurityGroupIds: pipe(
               () => securityGroups,
-              map((securityGroup) => getField(securityGroup, "GroupId")),
-            ])(),
+              map((securityGroup) => getField(securityGroup, "GroupId"))
+            )(),
           },
         })
       ),
@@ -221,12 +227,12 @@ export const KendraDataSource = () => ({
         () => subnets,
         defaultsDeep({
           VpcConfiguration: {
-            SubnetIds: pipe([
+            SubnetIds: pipe(
               () => subnets,
-              map((subnet) => getField(subnet, "SubnetId")),
-            ])(),
+              map((subnet) => getField(subnet, "SubnetId"))
+            )(),
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

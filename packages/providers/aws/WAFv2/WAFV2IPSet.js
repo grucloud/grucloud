@@ -1,8 +1,16 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, flatMap, tryCatch, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, filterOut, isEmpty } = rubicoX;
+import {
+  defaultsDeep,
+  filterOut,
+  flatMap,
+  get,
+  isEmpty,
+  map,
+  pick,
+  pipe,
+  tap,
+  tryCatch,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
@@ -10,41 +18,41 @@ import { buildTags } from "../AwsCommon.js";
 import { Tagger, assignTags } from "./WAFV2Common.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("ARN"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 const findId = () =>
-  pipe([
+  pipe(
     get("ARN"),
     tap((id) => {
       assert(id);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Id, LockToken, Name, Scope }) => {
     assert(Id);
     //assert(LockToken);
     assert(Name);
     assert(Scope);
   }),
-  pick(["Id", "LockToken", "Name", "Scope"]),
-]);
+  pick(["Id", "LockToken", "Name", "Scope"])
+);
 
 const decorate = ({ endpoint, config, live }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
       assert(live.LockToken);
       assert(live.Scope);
     }),
     assignTags({ endpoint, findId }),
-    defaultsDeep({ LockToken: live.LockToken, Scope: live.Scope }),
-  ]);
+    defaultsDeep({ LockToken: live.LockToken, Scope: live.Scope })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WAFV2.html
 export const WAFV2IPSet = () => ({
@@ -54,19 +62,19 @@ export const WAFV2IPSet = () => ({
   propertiesDefault: {},
   omitProperties: ["ARN", "Id", "LockToken"],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId,
   ignoreErrorCodes: ["WAFNonexistentItemException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WAFV2.html#getIPSet-property
@@ -78,43 +86,43 @@ export const WAFV2IPSet = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WAFV2.html#listIPSets-property
   getList: ({ endpoint, getById }) =>
-    pipe([
+    pipe(
       () => ["CLOUDFRONT", "REGIONAL"],
       flatMap((Scope) =>
         tryCatch(
-          pipe([
+          pipe(
             tap((params) => {
               assert(true);
             }),
             () => ({ Scope }),
             endpoint().listIPSets,
             get("IPSets"),
-            map(pipe([defaultsDeep({ Scope }), getById({})])),
-          ]),
+            map(pipe(defaultsDeep({ Scope }), getById({})))
+          ),
           (error) =>
-            pipe([
+            pipe(
               tap((params) => {
                 assert(error);
               }),
-              () => undefined,
-            ])()
+              () => undefined
+            )()
         )()
       ),
       tap((params) => {
         assert(true);
       }),
-      filterOut(isEmpty),
-    ]),
+      filterOut(isEmpty)
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WAFV2.html#createIPSet-property
   create: {
     method: "createIPSet",
-    pickCreated: ({ payload }) => pipe([get("Summary"), defaultsDeep(payload)]),
+    pickCreated: ({ payload }) => pipe(get("Summary"), defaultsDeep(payload)),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WAFV2.html#updateIPSet-property
   update: {
     method: "updateIPSet",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WAFV2.html#deleteIPSet-property
   destroy: {
@@ -133,10 +141,10 @@ export const WAFV2IPSet = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

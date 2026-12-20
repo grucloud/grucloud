@@ -1,12 +1,11 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("IdentityStore", async function () {
   it("User", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "IdentityStore::User",
         livesNotFound: ({ config }) => [
@@ -16,10 +15,10 @@ describe("IdentityStore", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Group", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "IdentityStore::Group",
         livesNotFound: ({ config }) => [
@@ -29,10 +28,10 @@ describe("IdentityStore", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("GroupMembership", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "IdentityStore::GroupMembership",
         livesNotFound: ({ config }) => [
@@ -42,6 +41,6 @@ describe("IdentityStore", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

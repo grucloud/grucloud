@@ -1,8 +1,17 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, switchCase, omit } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, isIn, first, callProp, unless } = rubicoX;
+import {
+  callProp,
+  defaultsDeep,
+  first,
+  get,
+  isIn,
+  omit,
+  pick,
+  pipe,
+  switchCase,
+  tap,
+  unless,
+} from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
@@ -12,38 +21,38 @@ import { buildTags } from "../AwsCommon.js";
 import { Tagger, assignTags } from "./Route53ResolverCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const toResolverQueryLogConfigId = pipe([
+const toResolverQueryLogConfigId = pipe(
   tap(({ Id }) => {
     assert(Id);
   }),
   ({ Id, ...other }) => ({
     ResolverQueryLogConfigId: Id,
     ...other,
-  }),
-]);
+  })
+);
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ResolverQueryLogConfigId }) => {
     assert(ResolverQueryLogConfigId);
   }),
-  pick(["ResolverQueryLogConfigId"]),
-]);
+  pick(["ResolverQueryLogConfigId"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     toResolverQueryLogConfigId,
-    assignTags({ endpoint }),
-  ]);
+    assignTags({ endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html
 export const Route53ResolverQueryLogConfig = () => ({
@@ -62,33 +71,33 @@ export const Route53ResolverQueryLogConfig = () => ({
     "CreationTime",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("ResolverQueryLogConfigId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       unless(
-        pipe([get("DestinationArn"), callProp("startsWith", "arn:aws:s3:::")]),
+        pipe(get("DestinationArn"), callProp("startsWith", "arn:aws:s3:::")),
         omit(["DestinationArn"])
-      ),
-    ]),
+      )
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     cloudWatchLogGroup: {
@@ -99,19 +108,19 @@ export const Route53ResolverQueryLogConfig = () => ({
     firehoseDeliveryStream: {
       type: "DeliveryStream",
       group: "Firehose",
-      dependencyId: ({ lives, config }) => pipe([get("DestinationArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("DestinationArn")),
     },
     s3Bucket: {
       type: "Bucket",
       group: "S3",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           // arn:aws:s3:::gc-dns-query-config/my-prefix => gc-dns-query-config
           get("DestinationArn", ""),
           callProp("replace", "arn:aws:s3:::", ""),
           callProp("split", "/"),
-          first,
-        ]),
+          first
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html#getResolverQueryLogConfig-property
@@ -125,15 +134,15 @@ export const Route53ResolverQueryLogConfig = () => ({
   getList: {
     method: "listResolverQueryLogConfigs",
     getParam: "ResolverQueryLogConfigs",
-    decorate: ({ getById }) => pipe([toResolverQueryLogConfigId, getById]),
+    decorate: ({ getById }) => pipe(toResolverQueryLogConfigId, getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html#createResolverQueryLogConfig-property
   create: {
     method: "createResolverQueryLogConfig",
     pickCreated: ({ payload }) =>
-      pipe([get("ResolverQueryLogConfig"), toResolverQueryLogConfigId]),
-    isInstanceUp: pipe([get("Status"), isIn(["CREATED"])]),
-    isInstanceError: pipe([get("Status"), isIn(["FAILED"])]),
+      pipe(get("ResolverQueryLogConfig"), toResolverQueryLogConfigId),
+    isInstanceUp: pipe(get("Status"), isIn(["CREATED"])),
+    isInstanceError: pipe(get("Status"), isIn(["FAILED"])),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html#updateQueryLogConfig-property
   // No update
@@ -154,12 +163,12 @@ export const Route53ResolverQueryLogConfig = () => ({
     dependencies: { cloudWatchLogGroup, firehoseDeliveryStream, s3Bucket },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
       }),
-      switchCase([
+      switchCase(
         () => cloudWatchLogGroup,
         defaultsDeep({
           DestinationArn: getField(cloudWatchLogGroup, "arn"),
@@ -175,7 +184,7 @@ export const Route53ResolverQueryLogConfig = () => ({
             false,
             "missing cloudWatchLogGroup, firehoseDeliveryStream or s3Bucket dependency"
           );
-        },
-      ]),
-    ])(),
+        }
+      )
+    )(),
 });

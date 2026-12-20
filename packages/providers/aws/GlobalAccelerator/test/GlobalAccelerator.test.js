@@ -1,12 +1,11 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("GlobalAccelerator", async function () {
   it("Accelerator", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "GlobalAccelerator::Accelerator",
         livesNotFound: ({ config }) => [
@@ -17,10 +16,10 @@ describe("GlobalAccelerator", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("CustomRoutingAccelerator", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "GlobalAccelerator::CustomRoutingAccelerator",
         livesNotFound: ({ config }) => [
@@ -31,10 +30,10 @@ describe("GlobalAccelerator", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("CustomRoutingEndpointGroup", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "GlobalAccelerator::CustomRoutingEndpointGroup",
         livesNotFound: ({ config }) => [
@@ -45,10 +44,10 @@ describe("GlobalAccelerator", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("CustomRoutingListener", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "GlobalAccelerator::CustomRoutingListener",
         livesNotFound: ({ config }) => [
@@ -59,10 +58,10 @@ describe("GlobalAccelerator", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("EndpointGroup", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "GlobalAccelerator::EndpointGroup",
         livesNotFound: ({ config }) => [
@@ -73,10 +72,10 @@ describe("GlobalAccelerator", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Listener", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "GlobalAccelerator::Listener",
         livesNotFound: ({ config }) => [
@@ -87,6 +86,6 @@ describe("GlobalAccelerator", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, eq, get, pick, pipe, switchCase, tap } from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildTags } from "../AwsCommon.js";
@@ -10,37 +7,37 @@ import { buildTags } from "../AwsCommon.js";
 import { Tagger } from "./RDSCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("EventSubscriptionArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ SubscriptionName }) => {
     assert(SubscriptionName);
   }),
-  pick(["SubscriptionName"]),
-]);
+  pick(["SubscriptionName"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 const buildSourceDependenciesId =
   ({ SourceType }) =>
   ({ lives, config }) =>
-    pipe([
+    pipe(
       switchCase([
         eq(get("SourceType"), SourceType),
         get("SourceIds"),
         () => undefined,
-      ]),
-    ]);
+      ])
+    );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html
 export const RDSEventSubscription = ({ compare }) => ({
@@ -66,7 +63,7 @@ export const RDSEventSubscription = ({ compare }) => ({
     snsTopic: {
       type: "Topic",
       group: "SNS",
-      dependencyId: ({ lives, config }) => pipe([get("SnsTopicArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("SnsTopicArn")),
     },
     dbClusters: {
       type: "DBCluster",
@@ -106,13 +103,13 @@ export const RDSEventSubscription = ({ compare }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html#createEventSubscription-property
   create: {
     method: "createEventSubscription",
-    pickCreated: ({ payload }) => pipe([() => payload]),
-    isInstanceUp: pipe([eq(get("Status"), "active")]),
+    pickCreated: ({ payload }) => pipe(() => payload),
+    isInstanceUp: pipe(eq(get("Status"), "active")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html#modifyEventSubscription-property
   update: {
     method: "modifyEventSubscription",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html#deleteEventSubscription-property
   destroy: {
@@ -120,21 +117,21 @@ export const RDSEventSubscription = ({ compare }) => ({
     pickId,
   },
   findName: () =>
-    pipe([
+    pipe(
       get("SubscriptionName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("SubscriptionName"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   getByName: ({ getById }) =>
-    pipe([({ name }) => ({ SubscriptionName: name }), getById({})]),
+    pipe(({ name }) => ({ SubscriptionName: name }), getById({})),
   tagger: ({ config }) =>
     Tagger({
       buildArn: buildArn({ config }),
@@ -146,7 +143,7 @@ export const RDSEventSubscription = ({ compare }) => ({
     dependencies: { snsTopic },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(snsTopic);
       }),
@@ -154,6 +151,6 @@ export const RDSEventSubscription = ({ compare }) => ({
       defaultsDeep({
         SnsTopicArn: getField(snsTopic, "Attributes.TopicArn"),
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

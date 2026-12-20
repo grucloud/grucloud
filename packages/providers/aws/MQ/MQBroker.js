@@ -1,8 +1,16 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, eq, pick, map, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, identity, when } = rubicoX;
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  get,
+  identity,
+  map,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 import { buildTagsObject } from "@grucloud/core/Common.js";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -15,20 +23,20 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const buildArn = () => get("BrokerArn");
 
-const pickId = pipe([
+const pickId = pipe(
   tap((params) => {
     assert(true);
   }),
-  pick(["BrokerId"]),
-]);
+  pick(["BrokerId"])
+);
 
 export const MQBroker = ({ compare }) => ({
   type: "Broker",
   package: "mq",
   client: "Mq",
   inferName: () => get("BrokerName"),
-  findName: () => pipe([get("BrokerName")]),
-  findId: () => pipe([get("BrokerArn")]),
+  findName: () => pipe(get("BrokerName")),
+  findId: () => pipe(get("BrokerArn")),
   omitProperties: [
     "ActionsRequired",
     "BrokerArn",
@@ -47,7 +55,7 @@ export const MQBroker = ({ compare }) => ({
     configuration: {
       type: "Configuration",
       group: "MQ",
-      dependencyId: ({ lives, config }) => pipe([get("Configuration.Id")]),
+      dependencyId: ({ lives, config }) => pipe(get("Configuration.Id")),
     },
     kmsKey: {
       type: "Key",
@@ -81,7 +89,7 @@ export const MQBroker = ({ compare }) => ({
     },
   },
   compare: compare({
-    filterTarget: () => pipe([deepOmit(["Users[].Password"])]),
+    filterTarget: () => pipe(deepOmit(["Users[].Password"])),
   }),
   environmentVariables: [
     {
@@ -95,28 +103,28 @@ export const MQBroker = ({ compare }) => ({
   filterLive:
     ({ lives, providerConfig }) =>
     (live) =>
-      pipe([
+      pipe(
         () => live,
         assign({
-          Users: pipe([
+          Users: pipe(
             get("Users"),
-            map.withIndex((user, index) =>
-              pipe([
+            map((user, index) =>
+              pipe(
                 () => user,
                 assign({
-                  Password: pipe([
+                  Password: pipe(
                     () => () =>
                       `JSON.parse(process.env.${envVarName({
                         name: live.BrokerName,
                         suffix: `PASSWORD`,
-                      })})[${index}]`,
-                  ]),
-                }),
-              ])()
-            ),
-          ]),
-        }),
-      ])(),
+                      })})[${index}]`
+                  ),
+                })
+              )()
+            )
+          ),
+        })
+      )(),
   ignoreErrorCodes: ["NotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MQ.html#describeBroker-property
   getById: {
@@ -125,7 +133,7 @@ export const MQBroker = ({ compare }) => ({
     decorate:
       ({ endpoint }) =>
       (live) =>
-        pipe([
+        pipe(
           () => live,
           ({ Configurations = {}, ...other }) => ({
             Configuration: Configurations.Current,
@@ -134,21 +142,21 @@ export const MQBroker = ({ compare }) => ({
           when(
             eq(get("EngineType"), "ActiveMQ"),
             assign({
-              Users: pipe([
+              Users: pipe(
                 () => live,
                 pick(["BrokerId"]),
                 endpoint().listUsers,
-                get("Users"),
-              ]),
+                get("Users")
+              ),
             })
-          ),
-        ])(),
+          )
+        )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MQ.html#listBrokers-property
   getList: {
     method: "listBrokers",
     getParam: "BrokerSummaries",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MQ.html#createBroker-property
   create: {
@@ -162,7 +170,7 @@ export const MQBroker = ({ compare }) => ({
   update: {
     method: "updateBroker",
     filterParams: ({ payload, live }) =>
-      pipe([() => payload, defaultsDeep({ BrokerId: live.BrokerId })])(),
+      pipe(() => payload, defaultsDeep({ BrokerId: live.BrokerId }))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MQ.html#deleteBroker-property
   destroy: {
@@ -188,7 +196,7 @@ export const MQBroker = ({ compare }) => ({
     },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
@@ -202,20 +210,20 @@ export const MQBroker = ({ compare }) => ({
       when(
         () => subnets,
         defaultsDeep({
-          SubnetIds: pipe([
+          SubnetIds: pipe(
             () => subnets,
-            map((subnet) => getField(subnet, "SubnetId")),
-          ])(),
+            map((subnet) => getField(subnet, "SubnetId"))
+          )(),
         })
       ),
       when(
         () => securityGroups,
         defaultsDeep({
-          SecurityGroups: pipe([
+          SecurityGroups: pipe(
             () => securityGroups,
-            map((sg) => getField(sg, "GroupId")),
-          ])(),
+            map((sg) => getField(sg, "GroupId"))
+          )(),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

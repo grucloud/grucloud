@@ -1,44 +1,50 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, isIn, when } = rubicoX;
+import {
+  assign,
+  defaultsDeep,
+  get,
+  isIn,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ workspaceId }) => {
     assert(workspaceId);
   }),
-  pick(["workspaceId"]),
-]);
+  pick(["workspaceId"])
+);
 
-const filterPayload = pipe([
+const filterPayload = pipe(
   assign({
-    data: pipe([
+    data: pipe(
       get("data"),
       tap((data) => {
         assert(data);
       }),
-      (data) => Buffer.from(data),
-    ]),
-  }),
-]);
+      (data) => Buffer.from(data)
+    ),
+  })
+);
 
 const decorate = ({ endpoint, config, live }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(live.workspaceId);
     }),
     when(
       get("data"),
       assign({
-        data: pipe([get("data"), (data) => Buffer.from(data).toString()]),
+        data: pipe(get("data"), (data) => Buffer.from(data).toString()),
       })
     ),
-    defaultsDeep({ workspaceId: live.workspaceId }),
-  ]);
+    defaultsDeep({ workspaceId: live.workspaceId })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Amp.html
 export const AmpAlertManagerDefinition = () => ({
@@ -50,16 +56,16 @@ export const AmpAlertManagerDefinition = () => ({
   inferName:
     ({ dependenciesSpec: { workspace } }) =>
     () =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(workspace);
         }),
-        () => `${workspace}`,
-      ])(),
+        () => `${workspace}`
+      )(),
   findName:
     ({ lives, config }) =>
     ({ workspaceId }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(workspaceId);
         }),
@@ -72,15 +78,15 @@ export const AmpAlertManagerDefinition = () => ({
         get("name"),
         tap((name) => {
           assert(name);
-        }),
-      ])(),
+        })
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       get("workspaceId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     workspace: {
@@ -89,12 +95,12 @@ export const AmpAlertManagerDefinition = () => ({
       parent: true,
       pathId: "workspaceId",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("workspaceId"),
           tap((workspaceId) => {
             assert(workspaceId);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Amp.html#describeAlertManagerDefinition-property
@@ -106,34 +112,30 @@ export const AmpAlertManagerDefinition = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Amp.html#describeAlertManagerDefinition-property
   getList: ({ client, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Workspace", group: "Aps" },
-          pickKey: pipe([pickId]),
-          method: "describeAlertManagerDefinition",
-          getParam: "alertManagerDefinition",
-          config,
-          decorate: ({ endpoint, config, parent }) =>
-            pipe([decorate({ endpoint, config, live: parent })]),
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "Workspace", group: "Aps" },
+        pickKey: pipe(pickId),
+        method: "describeAlertManagerDefinition",
+        getParam: "alertManagerDefinition",
+        config,
+        decorate: ({ endpoint, config, parent }) =>
+          pipe(decorate({ endpoint, config, live: parent })),
+      })
+    )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Amp.html#createAlertManagerDefinition-property
   create: {
     filterPayload,
     method: "createAlertManagerDefinition",
-    pickCreated: ({ payload }) => pipe([() => payload]),
-    isInstanceUp: pipe([get("status.statusCode"), isIn(["ACTIVE"])]),
-    isInstanceError: pipe([
-      get("status.statusCode"),
-      isIn(["CREATION_FAILED"]),
-    ]),
-    getErrorMessage: pipe([get("status.statusReason", "CREATION_FAILED")]),
+    pickCreated: ({ payload }) => pipe(() => payload),
+    isInstanceUp: pipe(get("status.statusCode"), isIn(["ACTIVE"])),
+    isInstanceError: pipe(get("status.statusCode"), isIn(["CREATION_FAILED"])),
+    getErrorMessage: pipe(get("status.statusReason", "CREATION_FAILED")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Amp.html#putAlertManagerDefinition-property
   update: {
     method: "putAlertManagerDefinition",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Amp.html#deleteAlertManagerDefinition-property
   destroy: {
@@ -148,13 +150,13 @@ export const AmpAlertManagerDefinition = () => ({
     dependencies: { workspace },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(workspace);
       }),
       () => otherProps,
       defaultsDeep({
         workspaceId: getField(workspace, "workspaceId"),
-      }),
-    ])(),
+      })
+    )(),
 });

@@ -1,8 +1,6 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, map, pick, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when } = rubicoX;
+import { buildTags } from "../AwsCommon.js";
+import { assign, defaultsDeep, get, map, pick, pipe, tap, when } from "riocuru";
 import { replaceWithName } from "@grucloud/core/Common.js";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -10,56 +8,56 @@ import { getByNameCore } from "@grucloud/core/Common.js";
 import { Tagger, assignTags, ignoreErrorCodes } from "./FMSCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("PolicyArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ PolicyId }) => {
     assert(PolicyId);
   }),
-  pick(["PolicyId"]),
-]);
+  pick(["PolicyId"])
+);
 
 const filterPayload = ({ Tags, ...other }) =>
-  pipe([
+  pipe(
     () => other,
     assign({
-      SecurityServicePolicyData: pipe([
+      SecurityServicePolicyData: pipe(
         get("SecurityServicePolicyData"),
         assign({
-          ManagedServiceData: pipe([get("ManagedServiceData"), JSON.stringify]),
-        }),
-      ]),
+          ManagedServiceData: pipe(get("ManagedServiceData"), JSON.stringify),
+        })
+      ),
     }),
     (Policy) => ({
       Policy,
       TagList: Tags,
-    }),
-  ])();
+    })
+  )();
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     ({ Policy, PolicyArn }) => ({ PolicyArn, ...Policy }),
     assignTags({ buildArn: buildArn(), endpoint }),
     assign({
-      SecurityServicePolicyData: pipe([
+      SecurityServicePolicyData: pipe(
         get("SecurityServicePolicyData"),
         assign({
-          ManagedServiceData: pipe([get("ManagedServiceData"), JSON.parse]),
-        }),
-      ]),
-    }),
-  ]);
+          ManagedServiceData: pipe(get("ManagedServiceData"), JSON.parse),
+        })
+      ),
+    })
+  );
 
 const replaceMap = ({ providerConfig, lives }) =>
-  pipe([
+  pipe(
     when(
       get("ACCOUNT"),
-      pipe([
+      pipe(
         map(
           replaceWithName({
             groupType: "Organisations::Account",
@@ -67,13 +65,13 @@ const replaceMap = ({ providerConfig, lives }) =>
             providerConfig,
             lives,
           })
-        ),
-      ])
+        )
+      )
     ),
     when(
       get("ORG_UNIT"),
-      pipe([
-        pipe([
+      pipe(
+        pipe(
           map(
             replaceWithName({
               groupType: "Organisations::OrganisationalUnit",
@@ -81,11 +79,11 @@ const replaceMap = ({ providerConfig, lives }) =>
               providerConfig,
               lives,
             })
-          ),
-        ]),
-      ])
-    ),
-  ]);
+          )
+        )
+      )
+    )
+  );
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FMS.html
 export const FMSPolicy = () => ({
   type: "Policy",
@@ -94,26 +92,26 @@ export const FMSPolicy = () => ({
   propertiesDefault: {},
   omitProperties: ["PolicyId", "PolicyArn", "PolicyUpdateToken"],
   inferName: () =>
-    pipe([
+    pipe(
       get("PolicyName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("PolicyName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("PolicyId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes,
   dependencies: {
     adminAccount: {
@@ -125,25 +123,25 @@ export const FMSPolicy = () => ({
       type: "Account",
       group: "Organisations",
       list: true,
-      dependencyIds: ({ lives, config }) => pipe([get("IncludeMap.ACCOUNT")]),
+      dependencyIds: ({ lives, config }) => pipe(get("IncludeMap.ACCOUNT")),
     },
     organisationalUnitsInclude: {
       type: "OrganisationalUnit",
       group: "Organisations",
       list: true,
-      dependencyIds: ({ lives, config }) => pipe([get("IncludeMap.ORG_UNIT")]),
+      dependencyIds: ({ lives, config }) => pipe(get("IncludeMap.ORG_UNIT")),
     },
     accountsExclude: {
       type: "Account",
       group: "Organisations",
       list: true,
-      dependencyIds: ({ lives, config }) => pipe([get("ExcludeMap.ACCOUNT")]),
+      dependencyIds: ({ lives, config }) => pipe(get("ExcludeMap.ACCOUNT")),
     },
     organisationalUnitsExclude: {
       type: "OrganisationalUnit",
       group: "Organisations",
       list: true,
-      dependencyIds: ({ lives, config }) => pipe([get("ExcludeMap.ORG_UNIT")]),
+      dependencyIds: ({ lives, config }) => pipe(get("ExcludeMap.ORG_UNIT")),
     },
     // TODO
     // networkFirewallRuleGroups: {
@@ -190,26 +188,26 @@ export const FMSPolicy = () => ({
     // },
   },
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       when(
         get("IncludeMap"),
         assign({
-          IncludeMap: pipe([
+          IncludeMap: pipe(
             get("IncludeMap"),
-            replaceMap({ providerConfig, lives }),
-          ]),
+            replaceMap({ providerConfig, lives })
+          ),
         })
       ),
       when(
         get("ExcludeMap"),
         assign({
-          ExcludeMap: pipe([
+          ExcludeMap: pipe(
             get("ExcludeMap"),
-            replaceMap({ providerConfig, lives }),
-          ]),
+            replaceMap({ providerConfig, lives })
+          ),
         })
-      ),
-    ]),
+      )
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FMS.html#getPolicy-property
   getById: {
     method: "getPolicy",
@@ -220,31 +218,31 @@ export const FMSPolicy = () => ({
   getList: {
     method: "listPolicies",
     getParam: "PolicyList",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FMS.html#putPolicy-property
   create: {
     filterPayload,
     method: "putPolicy",
-    pickCreated: ({ payload }) => pipe([get("Policy")]),
+    pickCreated: ({ payload }) => pipe(get("Policy")),
   },
   update: {
     method: "putPolicy",
     filterParams: ({ payload, diff, live }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(live.PolicyUpdateToken);
         }),
         () => payload,
         defaultsDeep(pickId(live)),
         defaultsDeep({ PolicyUpdateToken: live.PolicyUpdateToken }),
-        filterPayload,
-      ])(),
+        filterPayload
+      )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FMS.html#deletePolicy-property
   destroy: {
     method: "deletePolicy",
-    pickId: pipe([pickId, defaultsDeep({ DeleteAllPolicyResources: true })]),
+    pickId: pipe(pickId, defaultsDeep({ DeleteAllPolicyResources: true })),
   },
   getByName: getByNameCore,
   tagger: ({ config }) =>
@@ -258,10 +256,10 @@ export const FMSPolicy = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

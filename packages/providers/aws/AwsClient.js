@@ -1,34 +1,30 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const {
-  pipe,
-  tryCatch,
-  tap,
-  switchCase,
+import {
+  and,
+  assign,
+  defaultsDeep,
+  filter,
+  first,
+  flatMap,
+  flatten,
   get,
+  identity,
+  includes,
+  isEmpty,
+  isFunction,
+  isObject,
   map,
   not,
-  and,
-  flatMap,
-  filter,
-  any,
   or,
-  assign,
-} = rubico;
-import rubicoX from "rubico/x/index.js";
-const {
-  flatten,
-  isFunction,
-  defaultsDeep,
+  pipe,
   size,
-  includes,
-  isObject,
-  identity,
-  isEmpty,
-  first,
-  when,
+  some,
+  switchCase,
+  tap,
+  tryCatch,
   unless,
-} = rubicoX;
+  when,
+} from "riocuru";
 import util from "node:util";
 
 import Logger from "@grucloud/core/logger.js";
@@ -54,7 +50,7 @@ const myDeepSortKey = deepSortKey({
 const shouldRetryOnExceptionCodesDefault =
   (shouldRetryOnExceptionCodes) =>
   ({ error, name }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(error.name);
         logger.debug(
@@ -62,13 +58,13 @@ const shouldRetryOnExceptionCodesDefault =
         );
       }),
       () => shouldRetryOnExceptionCodes,
-      includes(error.name),
-    ])();
+      includes(error.name)
+    )();
 
 const shouldRetryOnExceptionMessagesDefault =
   (shouldRetryOnExceptionMessages) =>
   ({ error, name }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(error.message);
         logger.debug(
@@ -78,20 +74,20 @@ const shouldRetryOnExceptionMessagesDefault =
         );
       }),
       () => shouldRetryOnExceptionMessages,
-      any((message) => pipe([() => error.message, includes(message)])()),
-    ])();
+      some((message) => pipe(() => error.message, includes(message))())
+    )();
 
 const shouldRetryOnExceptionDefault = ({
   shouldRetryOnExceptionCodes,
   shouldRetryOnExceptionMessages,
 }) =>
-  or([
+  or(
     shouldRetryOnExceptionCodesDefault(shouldRetryOnExceptionCodes),
     shouldRetryOnExceptionMessagesDefault([
       ...shouldRetryOnExceptionMessages,
       ...shouldRetryOnExceptionMessagesDefaults,
-    ]),
-  ]);
+    ])
+  );
 
 const myDeepReject = deepReject(
   ([key, value]) => value == undefined || value == null || key.startsWith("__")
@@ -117,14 +113,14 @@ const AwsClient =
       }) =>
       ({ lives }) =>
       (live) =>
-        pipe([
+        pipe(
           tap(() => {
             assert(method);
             //logger.debug(`getById ${type}`);
             //assert(lives);
           }),
           tryCatch(
-            pipe([
+            pipe(
               () => live,
               pickId,
               defaultsDeep(extraParams),
@@ -143,7 +139,7 @@ const AwsClient =
               when(Array.isArray, first),
               unless(
                 isEmpty,
-                pipe([
+                pipe(
                   decorate({
                     live,
                     endpoint,
@@ -153,27 +149,26 @@ const AwsClient =
                   }),
                   myDeepReject,
                   when(() => sortKey, myDeepSortKey),
-                  assignTagsSort,
-                ])
-              ),
-            ]),
+                  assignTagsSort
+                )
+              )
+            ),
             // Error
-            pipe([
+            pipe(
               tap((params) => {
                 assert(true);
               }),
-              switchCase([
-                or([
+              switchCase(
+                or(
                   ({ message }) =>
-                    pipe([
+                    pipe(
                       () => ignoreErrorMessages,
-                      any((ignoreMessage) =>
-                        pipe([() => message, includes(ignoreMessage)])()
-                      ),
-                    ])(),
-                  ({ name }) =>
-                    pipe([() => ignoreErrorCodes, includes(name)])(),
-                ]),
+                      some((ignoreMessage) =>
+                        pipe(() => message, includes(ignoreMessage))()
+                      )
+                    )(),
+                  ({ name }) => pipe(() => ignoreErrorCodes, includes(name))()
+                ),
                 () => undefined,
                 (error) => {
                   logger.error(
@@ -184,17 +179,17 @@ const AwsClient =
                     )}, ignoreErrorMessages: ${ignoreErrorMessages}, ignoreErrorCodes: ${ignoreErrorCodes}`
                   );
                   throw error;
-                },
-              ]),
-            ])
+                }
+              )
+            )
           ),
           tap((result) => {
             // logger.debug(
             //   `getById ${type} result: ${JSON.stringify(result, null, 4)}`
             // );
             //logger.debug(`getById ${groupType} has ${!!result}`);
-          }),
-        ])();
+          })
+        )();
 
     const getList =
       ({
@@ -220,9 +215,9 @@ const AwsClient =
         noSortKey = false,
       }) =>
       ({ lives, params = {} } = {}) =>
-        pipe([
+        pipe(
           tryCatch(
-            pipe([
+            pipe(
               tap(() => {
                 assert(method, `no method for ${spec.groupType}`);
                 //assert(getParam);
@@ -271,8 +266,8 @@ const AwsClient =
               tap((params) => {
                 assert(true);
               }),
-              map.withIndex((item, index) =>
-                pipe([
+              map((item, index) =>
+                pipe(
                   () => item,
                   decorate({
                     lives,
@@ -288,8 +283,8 @@ const AwsClient =
                   tap((params) => {
                     assert(true);
                   }),
-                  myDeepReject,
-                ])()
+                  myDeepReject
+                )()
               ),
               transformListPost({ lives, endpoint }),
               tap((params) => {
@@ -304,25 +299,24 @@ const AwsClient =
               tap((items) => {
                 assert(Array.isArray(items));
                 //logger.info(`getList ${groupType} final #items ${size(items)}`);
-              }),
-            ]),
-            pipe([
-              switchCase([
-                (error) =>
-                  pipe([() => ignoreErrorCodes, includes(error.name)])(),
-                pipe([
+              })
+            ),
+            pipe(
+              switchCase(
+                (error) => pipe(() => ignoreErrorCodes, includes(error.name))(),
+                pipe(
                   tap((result) => {
                     assert(true);
                   }),
-                  () => [],
-                ]),
+                  () => []
+                ),
                 (error) => {
                   throw error;
-                },
-              ]),
-            ])
-          ),
-        ])();
+                }
+              )
+            )
+          )
+        )();
 
     const getListWithParent =
       ({
@@ -336,7 +330,7 @@ const AwsClient =
         noSortKey = false,
       }) =>
       ({ lives, config }) =>
-        pipe([
+        pipe(
           tap(() => {
             logger.debug(`getListWithParent ${group}::${type}`);
             assert(lives);
@@ -350,17 +344,17 @@ const AwsClient =
           }),
           filter(filterParent),
           flatMap(({ live, name, managedByOther }) =>
-            pipe([
+            pipe(
               () => live,
-              switchCase([
+              switchCase(
                 () => !isEmpty(method),
-                pipe([
+                pipe(
                   pickKey,
                   tap((params) => {
                     assert(true);
                   }),
                   tryCatch(
-                    pipe([
+                    pipe(
                       (param) =>
                         endpoint(getEndpointConfig(getContext()))[method](
                           param
@@ -372,9 +366,9 @@ const AwsClient =
                       tap((params) => {
                         assert(true);
                       }),
-                      switchCase([
+                      switchCase(
                         Array.isArray,
-                        pipe([
+                        pipe(
                           map(
                             decorate({
                               name,
@@ -387,9 +381,9 @@ const AwsClient =
                           tap((params) => {
                             assert(true);
                           }),
-                          when(pipe([first, Array.isArray]), flatten),
-                        ]),
-                        pipe([
+                          when(pipe(first, Array.isArray), flatten)
+                        ),
+                        pipe(
                           tap((params) => {
                             assert(true);
                           }),
@@ -406,10 +400,10 @@ const AwsClient =
                           unless(Array.isArray, (result) => [result]),
                           tap((params) => {
                             assert(true);
-                          }),
-                        ]),
-                      ]),
-                    ]),
+                          })
+                        )
+                      )
+                    ),
                     (error) => {
                       //TODO
                       assert(true);
@@ -418,9 +412,9 @@ const AwsClient =
                   ),
                   tap((params) => {
                     assert(true);
-                  }),
-                ]),
-                pipe([
+                  })
+                ),
+                pipe(
                   decorate({
                     name,
                     managedByOther,
@@ -429,22 +423,22 @@ const AwsClient =
                     endpoint,
                     config,
                   }),
-                  unless(Array.isArray, (result) => [result]),
-                ]),
-              ]),
+                  unless(Array.isArray, (result) => [result])
+                )
+              ),
               tap((params) => {
                 assert(true);
               }),
-              transformListPost({ lives, endpoint }),
-            ])()
+              transformListPost({ lives, endpoint })
+            )()
           ),
           filter(not(isEmpty)),
           unless(() => noSortKey, map(myDeepSortKey)),
           map(myDeepReject),
           tap((items) => {
             logger.debug(`getListWithParent ${type} #items ${size(items)}`);
-          }),
-        ])();
+          })
+        )();
 
     const create =
       ({
@@ -471,7 +465,7 @@ const AwsClient =
         dependencies,
         lives,
       }) =>
-        pipe([
+        pipe(
           tap(() => {
             logger.info(
               `create ${groupType}, ${name}, ${
@@ -484,7 +478,7 @@ const AwsClient =
           () =>
             retryCall({
               name: `create ${groupType} ${name}`,
-              fn: pipe([
+              fn: pipe(
                 () => payload,
                 filterPayload,
                 tap((params) => {
@@ -499,23 +493,23 @@ const AwsClient =
                       params
                     )}`
                   );
-                }),
-              ]),
+                })
+              ),
               config,
               isExpectedException,
-              shouldRetryOnException: or([
+              shouldRetryOnException: or(
                 shouldRetryOnException,
                 shouldRetryOnExceptionDefault({
                   shouldRetryOnExceptionCodes,
                   shouldRetryOnExceptionMessages,
-                }),
-              ]),
+                })
+              ),
             }),
           tap((params) => {
             assert(true);
           }),
           (created) =>
-            pipe([
+            pipe(
               () => created,
               pickCreated({
                 endpoint,
@@ -539,10 +533,10 @@ const AwsClient =
                 (params) =>
                   retryCall({
                     name: `isUpById: ${name}`,
-                    fn: pipe([
+                    fn: pipe(
                       () => params,
                       getById({ lives, config }),
-                      switchCase([
+                      switchCase(
                         isInstanceUp,
                         identity,
                         isInstanceError,
@@ -551,9 +545,9 @@ const AwsClient =
                           ex.live = live;
                           throw ex;
                         },
-                        () => false,
-                      ]),
-                    ]),
+                        () => false
+                      )
+                    ),
                     config: configIsUp,
                   })
               ),
@@ -571,9 +565,9 @@ const AwsClient =
               }),
               tap(() => {
                 logger.info(`created ${groupType}, ${name}`);
-              }),
-            ])(),
-        ])();
+              })
+            )()
+        )();
 
     const update =
       ({
@@ -584,15 +578,15 @@ const AwsClient =
         pickId = () => ({}),
         extraParam = {},
         filterParams = ({ pickId, payload, diff, live }) =>
-          pipe([
+          pipe(
             () => diff,
             get("liveDiff.updated", {}),
             defaultsDeep(get("liveDiff.added", {})(diff)),
             defaultsDeep(pickId(live)),
             tap((result) => {
               //logger.debug(`update filterParams: ${JSON.stringify(result)}`);
-            }),
-          ])(),
+            })
+          )(),
         getById,
         isInstanceUp = identity,
         filterAll = () => identity,
@@ -602,7 +596,7 @@ const AwsClient =
         isExpectedException = () => false,
       }) =>
       ({ name, payload, diff, live, lives, compare, programOptions }) =>
-        pipe([
+        pipe(
           tap(() => {
             assert(method);
             assert(pickId);
@@ -635,11 +629,11 @@ const AwsClient =
             // );
           }),
           tryCatch(
-            pipe([
+            pipe(
               (input) =>
                 retryCall({
                   name: `update ${type} ${name}`,
-                  fn: pipe([
+                  fn: pipe(
                     () => input,
                     endpoint(getEndpointConfig(getContext()))[method],
                     tap((results) => {
@@ -648,33 +642,33 @@ const AwsClient =
                       //     results
                       //   )}`
                       // );
-                    }),
-                  ]),
+                    })
+                  ),
                   config,
                   isExpectedException,
-                  shouldRetryOnException: or([
+                  shouldRetryOnException: or(
                     shouldRetryOnException,
                     shouldRetryOnExceptionDefault({
                       shouldRetryOnExceptionCodes,
                       shouldRetryOnExceptionMessages,
-                    }),
-                  ]),
+                    })
+                  ),
                 }),
               tap.if(
                 () => isFunction(getById),
                 () =>
                   retryCall({
                     name: `isUpById: ${name}`,
-                    fn: pipe([
+                    fn: pipe(
                       () => live,
                       getById({ lives, config }),
                       tap((params) => {
                         assert(true);
                       }),
                       filterAll({ name }),
-                      and([
+                      and(
                         isInstanceUp,
-                        pipe([
+                        pipe(
                           (live) =>
                             compare({
                               ...spec,
@@ -690,16 +684,16 @@ const AwsClient =
                               )}`
                             );
                           }),
-                          not(get("hasDataDiff")),
-                        ]),
-                      ]),
-                    ]),
+                          not(get("hasDataDiff"))
+                        )
+                      )
+                    ),
                     config,
                   })
-              ),
-            ]),
+              )
+            ),
             (error, params) =>
-              pipe([
+              pipe(
                 tap(() => {
                   logger.debug(
                     `error updating ${type}, ${name}, ${JSON.stringify(params)}`
@@ -707,14 +701,14 @@ const AwsClient =
                 }),
                 () => {
                   throw error;
-                },
-              ])()
+                }
+              )()
           ),
           postUpdate({ endpoint, name, live, payload, diff, programOptions }),
           tap(() => {
             logger.info(`updated ${type}, ${name}`);
-          }),
-        ])();
+          })
+        )();
 
     const destroy =
       ({
@@ -732,26 +726,26 @@ const AwsClient =
         ignoreErrorMessages = [],
         shouldRetryOnExceptionCodes = [],
         shouldRetryOnExceptionMessages = [],
-        shouldRetryOnException = pipe([
+        shouldRetryOnException = pipe(
           get("error.name"),
           tap((name) => {
             assert(name);
           }),
           (name) =>
-            pipe([
+            pipe(
               () => [
                 "ResourceInUseException",
                 "DeleteConflict",
                 "DependencyViolation",
               ],
-              includes(name),
-            ])(),
-        ]),
+              includes(name)
+            )()
+        ),
         isExpectedResult,
         configIsDown,
       }) =>
       ({ name, live, lives }) =>
-        pipe([
+        pipe(
           tap(() => {
             // logger.debug(`destroy ${type}, ${name}`);
             assert(isFunction(pickId), `no pickId for destroy ${groupType}`);
@@ -759,7 +753,7 @@ const AwsClient =
             assert(ignoreError);
           }),
           tryCatch(
-            pipe([
+            pipe(
               () => live,
               preDestroy({
                 name,
@@ -782,7 +776,7 @@ const AwsClient =
               (params) =>
                 retryCall({
                   name: `destroying ${type}`,
-                  fn: pipe([
+                  fn: pipe(
                     () => params,
                     tap((params) => {
                       assert(true);
@@ -795,7 +789,7 @@ const AwsClient =
                       () =>
                         retryCall({
                           name: `isDestroyed ${type}`,
-                          fn: pipe([
+                          fn: pipe(
                             () => live,
                             tap((params) => {
                               assert(true);
@@ -818,28 +812,28 @@ const AwsClient =
                               error.live = live;
                               throw error;
                             }),
-                            or([isEmpty, isInstanceDown]),
-                          ]),
+                            or(isEmpty, isInstanceDown)
+                          ),
                           config: configIsDown,
                         })
-                    ),
-                  ]),
+                    )
+                  ),
                   config: configIsDown,
                   isExpectedResult,
-                  shouldRetryOnException: or([
+                  shouldRetryOnException: or(
                     shouldRetryOnException,
                     shouldRetryOnExceptionDefault({
                       shouldRetryOnExceptionCodes,
                       shouldRetryOnExceptionMessages,
-                    }),
-                  ]),
+                    })
+                  ),
                 }),
               tap((params) => {
                 assert(true);
-              }),
-            ]),
+              })
+            ),
             (error = {}, params) =>
-              pipe([
+              pipe(
                 tap(() => {
                   logger.info(
                     `error destroying ${type} ${name}, ${util.inspect({
@@ -849,29 +843,29 @@ const AwsClient =
                   );
                 }),
                 () => error,
-                switchCase([
-                  or([
+                switchCase(
+                  or(
                     ignoreError,
-                    pipe([() => ignoreErrorCodes, includes(error.name)]),
-                    pipe([
+                    pipe(() => ignoreErrorCodes, includes(error.name)),
+                    pipe(
                       () => ignoreErrorMessages,
-                      any((message) =>
-                        pipe([() => error.message, includes(message)])()
-                      ),
-                    ]),
-                  ]),
-                  pipe([() => undefined]),
+                      some((message) =>
+                        pipe(() => error.message, includes(message))()
+                      )
+                    )
+                  ),
+                  pipe(() => undefined),
                   () => {
                     logger.error(error.stack);
                     throw error;
-                  },
-                ]),
-              ])()
+                  }
+                )
+              )()
           ),
           tap((result) => {
             logger.debug(`destroy ${type} ${name} done`);
-          }),
-        ])();
+          })
+        )();
 
     return {
       getById,
@@ -909,18 +903,18 @@ export const createAwsResource = ({
   getContext = () => ({}),
   getEndpointConfig = () => ({}),
 }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(config);
       //assert(getContext);
     }),
     () => createEndpoint(model.package, model.client, model.region)(config),
     (endpoint) =>
-      pipe([
+      pipe(
         () => endpoint,
         AwsClient({ spec, config, getContext, getEndpointConfig }),
         (client) =>
-          pipe([
+          pipe(
             () => ({
               spec,
               getByName,
@@ -949,7 +943,7 @@ export const createAwsResource = ({
                   }),
               })
             ),
-            switchCase([
+            switchCase(
               () => isFunction(getById),
               assign({
                 getById: ({}) => getById({ client, endpoint }),
@@ -967,33 +961,31 @@ export const createAwsResource = ({
                     ...model.getById,
                   }),
               }),
-              identity,
-            ]),
+              identity
+            ),
             assign({
-              getList: switchCase([
+              getList: switchCase(
                 () => isFunction(getList),
-                pipe([
-                  ({ getById }) =>
-                    getList({ client, endpoint, getById, config }),
-                ]),
+                pipe(({ getById }) =>
+                  getList({ client, endpoint, getById, config })
+                ),
                 () => isFunction(model.getList),
-                pipe([
-                  ({ getById }) =>
-                    model.getList({ client, endpoint, getById, config }),
-                ]),
+                pipe(({ getById }) =>
+                  model.getList({ client, endpoint, getById, config })
+                ),
                 () => isObject(model.getList),
                 ({ getById }) =>
                   client.getList({
                     getById,
                     ...model.getList,
                   }),
-                pipe([
+                pipe(
                   tap((params) => {
                     assert(true);
-                  }),
-                ]),
-              ]),
-              create: switchCase([
+                  })
+                )
+              ),
+              create: switchCase(
                 () => isFunction(create),
                 ({ getById }) => create({ endpoint, getById, client, config }),
                 () => isFunction(model.create),
@@ -1004,9 +996,9 @@ export const createAwsResource = ({
                     getById,
                     ...model.create,
                   }),
-                identity,
-              ]),
-              destroy: switchCase([
+                identity
+              ),
+              destroy: switchCase(
                 () => isFunction(destroy),
                 ({ getById }) => destroy({ endpoint, getById, client }),
                 () => isFunction(model.destroy),
@@ -1018,11 +1010,11 @@ export const createAwsResource = ({
                     ignoreErrorCodes: model.ignoreErrorCodes,
                     ...model.destroy,
                   }),
-                identity,
-              ]),
+                identity
+              ),
             }),
             assign({
-              update: switchCase([
+              update: switchCase(
                 () => isFunction(update),
                 ({ getById, create, destroy }) =>
                   update({ endpoint, getById, create, destroy, pickId }),
@@ -1039,8 +1031,8 @@ export const createAwsResource = ({
                     ...model.update,
                   }),
 
-                identity,
-              ]),
+                identity
+              ),
             }),
             assign({
               getByName: ({ getList, findName, getById }) =>
@@ -1052,7 +1044,7 @@ export const createAwsResource = ({
             }),
             tap((params) => {
               assert(true);
-            }),
-          ])(),
-      ])(),
-  ])();
+            })
+          )()
+      )()
+  )();

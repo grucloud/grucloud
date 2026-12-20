@@ -1,8 +1,17 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, map, eq } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when, identity, find, callProp } = rubicoX;
+import {
+  callProp,
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  identity,
+  map,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -11,27 +20,27 @@ import { buildTags } from "../AwsCommon.js";
 import { Tagger, findS3FromLocationUri, assignTags } from "./DataSyncCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("LocationArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ LocationArn }) => {
     assert(LocationArn);
   }),
-  pick(["LocationArn"]),
-]);
+  pick(["LocationArn"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DataSync.html
 export const DataSyncLocationS3 = () => ({
@@ -48,42 +57,42 @@ export const DataSyncLocationS3 = () => ({
     "AgentArns",
   ],
   inferName: ({ dependenciesSpec: { s3Bucket } }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(s3Bucket);
       }),
-      () => `${s3Bucket}`,
-    ]),
+      () => `${s3Bucket}`
+    ),
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([() => live, findS3FromLocationUri({ lives, config })])(),
+      pipe(() => live, findS3FromLocationUri({ lives, config }))(),
   findId: () =>
-    pipe([
+    pipe(
       get("LocationArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["InvalidRequestException"],
   dependencies: {
     agents: {
       type: "Agent",
       group: "DataSync",
       list: true,
-      dependencyIds: () => pipe([get("AgentArns")]),
+      dependencyIds: () => pipe(get("AgentArns")),
     },
     iamRole: {
       type: "Role",
       group: "IAM",
-      dependencyId: () => pipe([get("S3Config.BucketAccessRoleArn")]),
+      dependencyId: () => pipe(get("S3Config.BucketAccessRoleArn")),
     },
     s3Bucket: {
       type: "Bucket",
       group: "S3",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([findS3FromLocationUri({ lives, config })]),
+        pipe(findS3FromLocationUri({ lives, config })),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DataSync.html#describeLocationS3-property
@@ -95,21 +104,17 @@ export const DataSyncLocationS3 = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DataSync.html#listLocations-property
   getList: {
     enhanceParams: () =>
-      pipe([
-        () => ({
-          Filters: [
-            { Name: "LocationType", Operator: "Equals", Values: ["S3"] },
-          ],
-        }),
-      ]),
+      pipe(() => ({
+        Filters: [{ Name: "LocationType", Operator: "Equals", Values: ["S3"] }],
+      })),
     method: "listLocations",
     getParam: "Locations",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DataSync.html#createLocationS3-property
   create: {
     method: "createLocationS3",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
     shouldRetryOnExceptionMessages: [
       "Unable to assume role",
       "DataSync location access test failed",
@@ -119,7 +124,7 @@ export const DataSyncLocationS3 = () => ({
   update: {
     method: "updateLocationS3",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DataSync.html#deleteLocationS3-property
   destroy: {
@@ -138,7 +143,7 @@ export const DataSyncLocationS3 = () => ({
     dependencies: { agents, s3Bucket, iamRole },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(s3Bucket);
         assert(iamRole);
@@ -152,12 +157,12 @@ export const DataSyncLocationS3 = () => ({
       when(
         () => agents,
         defaultsDeep({
-          AgentArns: pipe([
+          AgentArns: pipe(
             () => agents,
             // TODO
-            map((agent) => getField(agent, "Arn")),
-          ])(),
+            map((agent) => getField(agent, "Arn"))
+          )(),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

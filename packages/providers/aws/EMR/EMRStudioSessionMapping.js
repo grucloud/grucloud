@@ -1,27 +1,24 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, fork } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { all, defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ StudioId, IdentityType, SessionPolicyArn }) => {
     assert(StudioId);
     assert(IdentityType);
     assert(SessionPolicyArn);
   }),
-  pick(["StudioId", "IdentityType", "SessionPolicyArn"]),
-]);
+  pick(["StudioId", "IdentityType", "SessionPolicyArn"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMR.html
 export const EMRStudioSessionMapping = () => ({
@@ -38,48 +35,48 @@ export const EMRStudioSessionMapping = () => ({
   inferName:
     ({ dependenciesSpec: { studio, sessionPolicy } }) =>
     () =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(studio);
           assert(sessionPolicy);
         }),
-        () => `${studio}::${sessionPolicy}`,
-      ])(),
+        () => `${studio}::${sessionPolicy}`
+      )(),
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
+      pipe(
         () => live,
-        fork({
-          studio: pipe([
+        all({
+          studio: pipe(
             get("StudioId"),
             lives.getById({
               type: "Studio",
               group: "EMR",
               providerName: config.providerName,
             }),
-            get("name", live.StudioId),
-          ]),
-          sessionPolicy: pipe([
+            get("name", live.StudioId)
+          ),
+          sessionPolicy: pipe(
             get("SessionPolicyArn"),
             lives.getById({
               type: "Policy",
               group: "IAM",
               providerName: config.providerName,
             }),
-            get("name", live.SessionPolicyArn),
-          ]),
+            get("name", live.SessionPolicyArn)
+          ),
         }),
-        ({ studio, sessionPolicy }) => `${studio}::${sessionPolicy}`,
-      ])(),
+        ({ studio, sessionPolicy }) => `${studio}::${sessionPolicy}`
+      )(),
   findId: () =>
-    pipe([
-      tap((params) => {
+    pipe(
+      tap(({ StudioId, SessionPolicyArn }) => {
         assert(StudioId);
         assert(SessionPolicyArn);
       }),
-      ({ StudioId, SessionPolicyArn }) => `${StudioId}::${SessionPolicyArn}`,
-    ]),
+      ({ StudioId, SessionPolicyArn }) => `${StudioId}::${SessionPolicyArn}`
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException", "InvalidRequestException"],
   dependencies: {
     sessionPolicy: {
@@ -87,24 +84,24 @@ export const EMRStudioSessionMapping = () => ({
       group: "IAM",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("SessionPolicyArn"),
           tap((SessionPolicyArn) => {
             assert(SessionPolicyArn);
-          }),
-        ]),
+          })
+        ),
     },
     studio: {
       type: "Studio",
       group: "EMR",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("StudioId"),
           tap((StudioId) => {
             assert(StudioId);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMR.html#getStudioSessionMapping-property
@@ -118,18 +115,18 @@ export const EMRStudioSessionMapping = () => ({
   getList: {
     method: "listStudioSessionMappings",
     getParam: "SessionMappings",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMR.html#createStudioSessionMapping-property
   create: {
     method: "createStudioSessionMapping",
-    pickCreated: ({ payload }) => pipe([get("SessionMapping")]),
+    pickCreated: ({ payload }) => pipe(get("SessionMapping")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMR.html#updateStudioSessionMapping-property
   update: {
     method: "updateStudioSessionMapping",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMR.html#deleteStudioSessionMapping-property
   destroy: {
@@ -144,7 +141,7 @@ export const EMRStudioSessionMapping = () => ({
     dependencies: { sessionPolicy, studio },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(sessionPolicy);
         assert(studio);
@@ -153,6 +150,6 @@ export const EMRStudioSessionMapping = () => ({
       defaultsDeep({
         SessionPolicyArn: getField(sessionPolicy, "Arn"),
         StudioId: getField(studio, "StudioId"),
-      }),
-    ])(),
+      })
+    )(),
 });

@@ -1,19 +1,29 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, fork, switchCase, flatMap, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, isEmpty, filterOut, find, unless } = rubicoX;
+import {
+  all,
+  defaultsDeep,
+  eq,
+  filterOut,
+  find,
+  flatMap,
+  get,
+  isEmpty,
+  map,
+  pick,
+  pipe,
+  switchCase,
+  tap,
+  unless,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const decorate = ({}) =>
-  pipe([
-    ({ Type, PrincipalId, ...other }) => ({
-      ...other,
-      OrganizationNode: { Type, Value: PrincipalId },
-    }),
-  ]);
+  pipe(({ Type, PrincipalId, ...other }) => ({
+    ...other,
+    OrganizationNode: { Type, Value: PrincipalId },
+  }));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html
 export const ServiceCatalogPortfolioShare = () => ({
@@ -25,60 +35,60 @@ export const ServiceCatalogPortfolioShare = () => ({
   inferName: ({
     dependenciesSpec: { account, organisationalUnit, organisation, portfolio },
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(portfolio);
       }),
-      () => `${portfolio}::${account || organisationalUnit || organisation}`,
-    ]),
+      () => `${portfolio}::${account || organisationalUnit || organisation}`
+    ),
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
+      pipe(
         () => live,
         tap((id) => {
           assert(id);
         }),
-        fork({
-          principalName: pipe([
+        all({
+          principalName: pipe(
             tap(({ OrganizationNode }) => {
               assert(OrganizationNode.Type);
             }),
-            switchCase([
+            switchCase(
               eq(get("OrganizationNode.Type"), "ACCOUNT"),
-              pipe([
+              pipe(
                 get("OrganizationNode.Value"),
                 lives.getById({
                   type: "Account",
                   group: "Organisations",
                   providerName: config.providerName,
                 }),
-                get("name", live.PrincipalId),
-              ]),
+                get("name", live.PrincipalId)
+              ),
               eq(get("OrganizationNode.Type"), "ORGANIZATIONAL_UNIT"),
-              pipe([
+              pipe(
                 get("OrganizationNode.Value"),
                 lives.getById({
                   type: "OrganisationalUnit",
                   group: "Organisations",
                   providerName: config.providerName,
                 }),
-                get("name", live.PrincipalId),
-              ]),
+                get("name", live.PrincipalId)
+              ),
               eq(get("OrganizationNode.Type"), "ORGANIZATION"),
-              pipe([
+              pipe(
                 get("OrganizationNode.Value"),
                 lives.getById({
                   type: "Organization",
                   group: "Organisations",
                   providerName: config.providerName,
                 }),
-                get("name", live.PrincipalId),
-              ]),
-              () => live.PrincipalId,
-            ]),
-          ]),
-          portfolio: pipe([
+                get("name", live.PrincipalId)
+              ),
+              () => live.PrincipalId
+            )
+          ),
+          portfolio: pipe(
             get("PortfolioId"),
             tap((id) => {
               assert(id);
@@ -88,24 +98,24 @@ export const ServiceCatalogPortfolioShare = () => ({
               group: "ServiceCatalog",
               providerName: config.providerName,
             }),
-            get("name", live.PortfolioId),
-          ]),
+            get("name", live.PortfolioId)
+          ),
         }),
         tap(({ portfolio, principalName }) => {
           assert(portfolio);
           assert(principalName);
         }),
-        ({ portfolio, principalName }) => `${portfolio}::${principalName}`,
-      ])(),
+        ({ portfolio, principalName }) => `${portfolio}::${principalName}`
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       tap(({ PortfolioId, OrganizationNode }) => {
         assert(PortfolioId);
         assert(OrganizationNode.Value);
       }),
       ({ PortfolioId, OrganizationNode }) =>
-        `${PortfolioId}::${OrganizationNode.Value}`,
-    ]),
+        `${PortfolioId}::${OrganizationNode.Value}`
+    ),
   ignoreErrorCodes: [
     "ResourceNotFoundException",
     "InvalidParametersException",
@@ -116,7 +126,7 @@ export const ServiceCatalogPortfolioShare = () => ({
       type: "Account",
       group: "Organisations",
       parent: true,
-      dependencyId: ({ lives, config }) => pipe([get("PrincipalId")]),
+      dependencyId: ({ lives, config }) => pipe(get("PrincipalId")),
     },
     organizationsAccess: {
       type: "OrganizationsAccess",
@@ -130,33 +140,31 @@ export const ServiceCatalogPortfolioShare = () => ({
       type: "OrganisationalUnit",
       group: "Organisations",
       parent: true,
-      dependencyId: ({ lives, config }) =>
-        pipe([get("OrganizationNode.Value")]),
+      dependencyId: ({ lives, config }) => pipe(get("OrganizationNode.Value")),
     },
     organization: {
       type: "Organization",
       group: "Organisations",
       parent: true,
-      dependencyId: ({ lives, config }) =>
-        pipe([get("OrganizationNode.Value")]),
+      dependencyId: ({ lives, config }) => pipe(get("OrganizationNode.Value")),
     },
     portfolio: {
       type: "Portfolio",
       group: "ServiceCatalog",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("PortfolioId"),
           tap((PortfolioId) => {
             assert(PortfolioId);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#describePortfolioShares-property
   getById: {
     method: "describePortfolioShares",
-    pickId: pipe([
+    pickId: pipe(
       ({ PortfolioId, OrganizationNode }) => ({
         PortfolioId,
         Type: OrganizationNode.Type,
@@ -164,10 +172,10 @@ export const ServiceCatalogPortfolioShare = () => ({
       tap(({ PortfolioId, Type }) => {
         assert(PortfolioId);
         assert(Type);
-      }),
-    ]),
+      })
+    ),
     decorate: ({ live }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(live.PortfolioId);
         }),
@@ -175,34 +183,34 @@ export const ServiceCatalogPortfolioShare = () => ({
         find(eq(get("OrganizationNode.Value"), live.PrincipalId)),
         unless(
           isEmpty,
-          pipe([
+          pipe(
             defaultsDeep({ PortfolioId: live.PortfolioId }), //
             decorate({}),
             tap((params) => {
               assert(true);
-            }),
-          ])
-        ),
-      ]),
+            })
+          )
+        )
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#listPortfoliosForProduct-property
   getList:
     ({ lives, client, endpoint, getById, config }) =>
     ({ lives }) =>
-      pipe([
+      pipe(
         lives.getByType({
           type: "Portfolio",
           group: "ServiceCatalog",
           providerName: config.providerName,
         }),
         flatMap(
-          pipe([
+          pipe(
             get("live"),
             tap(({ Id }) => {
               assert(Id);
             }),
             ({ Id }) =>
-              pipe([
+              pipe(
                 () => [
                   "ACCOUNT",
                   "ORGANIZATION",
@@ -210,34 +218,32 @@ export const ServiceCatalogPortfolioShare = () => ({
                   "ORGANIZATION_MEMBER_ACCOUNT",
                 ],
                 flatMap(
-                  pipe([
+                  pipe(
                     (Type) => ({ PortfolioId: Id, Type }),
                     endpoint().describePortfolioShares,
                     get("PortfolioShareDetails"),
-                    map(
-                      pipe([defaultsDeep({ PortfolioId: Id }), decorate({})])
-                    ),
-                  ])
-                ),
-              ])(),
-          ])
+                    map(pipe(defaultsDeep({ PortfolioId: Id }), decorate({})))
+                  )
+                )
+              )()
+          )
         ),
-        filterOut(isEmpty),
-      ])(),
+        filterOut(isEmpty)
+      )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#createPortfolioShare-property
   create: {
     method: "createPortfolioShare",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#deletePortfolioShare-property
   destroy: {
     method: "deletePortfolioShare",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ PortfolioId, OrganizationNode }) => {
         assert(PortfolioId, OrganizationNode);
       }),
-      pick(["PortfolioId", "OrganizationNode"]),
-    ]),
+      pick(["PortfolioId", "OrganizationNode"])
+    ),
   },
   getByName: getByNameCore,
   configDefault: ({
@@ -245,7 +251,7 @@ export const ServiceCatalogPortfolioShare = () => ({
     dependencies: { account, organisationalUnit, organisation, portfolio },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(portfolio);
       }),
@@ -257,12 +263,12 @@ export const ServiceCatalogPortfolioShare = () => ({
         OrganizationNode: {
           Value: getPrincipalId({ account, organisationalUnit, organisation }),
         },
-      }),
-    ])(),
+      })
+    )(),
 });
 
 const getPrincipalId = ({ account, organisationalUnit, organisation }) =>
-  switchCase([
+  switchCase(
     () => account,
     () => getField(account, "Id"),
     () => organisationalUnit,
@@ -271,5 +277,5 @@ const getPrincipalId = ({ account, organisationalUnit, organisation }) =>
     () => getField(organisation, "Id"),
     () => {
       assert(false, "missing principal");
-    },
-  ])();
+    }
+  )();

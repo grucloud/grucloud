@@ -1,32 +1,28 @@
-import rubico from "rubico";
-const {
-  pipe,
-  tap,
-  flatMap,
-  filter,
-  eq,
-  get,
-  map,
-  switchCase,
-  assign,
-  tryCatch,
-} = rubico;
-import rubicoX from "rubico/x/index.js";
-const {
-  find,
-  includes,
+import {
   append,
+  assign,
   callProp,
-  unless,
+  eq,
+  filter,
+  filterOut,
+  find,
+  first,
+  flatMap,
+  get,
+  identity,
+  includes,
   isEmpty,
   isIn,
-  filterOut,
-  identity,
-  first,
   last,
+  map,
+  pipe,
   prepend,
+  switchCase,
+  tap,
+  tryCatch,
   uniq,
-} = rubicoX;
+  unless,
+} from "riocuru";
 
 import assert from "node:assert";
 import { createRequire } from "node:module";
@@ -66,7 +62,6 @@ const defaultExcludes = [
   "EMR",
   "EMRContainers",
   "EMRServerless",
-  "Evidently",
   "Fis",
   "FMS",
   "Glue",
@@ -176,7 +171,6 @@ const GROUPS = [
   ["CodeDeploy", "codedeploy"],
   ["CodePipeline", "codepipeline"],
   ["CodeGuruReviewer", "codeguru-reviewer"],
-  ["CodeStar", "codestar"],
   ["CodeStarConnections", "codestar-connections"],
   ["CodeStarNotifications", "codestar-notifications"],
   ["Config", "config", "config-service"],
@@ -221,7 +215,6 @@ const GROUPS = [
   ["EMRContainers", "emr-containers"],
   ["EMRServerless", "emr-serverless"],
   ["ElasticLoadBalancingV2", "elb", "elastic-load-balancing-v2"],
-  ["Evidently", "evidently"],
   ["EventBridge", "eventbridge"],
   ["Firehose", "firehose"],
   ["Fis", "fis"],
@@ -346,18 +339,18 @@ const GROUPS_GLOBAL = [
 ];
 
 const appendMissingServices = ({ region }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(region);
     }),
     unless(
       () => isEmpty(mapRegionService[region]),
       append(mapRegionService[region])
-    ),
-  ]);
+    )
+  );
 
 const findServicesPerRegion = ({ region = "us-east-1" }) =>
-  pipe([
+  pipe(
     tap(() => {
       //assert(region);
     }),
@@ -366,50 +359,50 @@ const findServicesPerRegion = ({ region = "us-east-1" }) =>
     get("services"),
     tap((services) => {
       assert(services, `no service for region '${region}'`);
-    }),
-  ])();
+    })
+  )();
 
 const doExcludeGroups = ({
   config: { includeGroups = [], includeAllResources, excludeGroups = [] },
 }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(true);
     }),
-    switchCase([
+    switchCase(
       () => includeAllResources,
       identity,
       () => isEmpty(includeGroups),
       filterOut(isIn(defaultExcludes)),
-      filter(isIn([...defaultIncludes, ...includeGroups])),
-    ]),
+      filter(isIn([...defaultIncludes, ...includeGroups]))
+    ),
     filterOut(isIn(excludeGroups)),
     tap((params) => {
       assert(true);
-    }),
-  ]);
+    })
+  );
 
 const excludeResources = ({ config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(config);
     }),
     filterOut(
-      pipe([
+      pipe(
         get("groupType"),
         tap((groupType) => {
           assert(groupType);
         }),
-        isIn(config.excludeResources),
-      ])
+        isIn(config.excludeResources)
+      )
     ),
     tap((params) => {
       assert(true);
-    }),
-  ]);
+    })
+  );
 
 export const fnSpecs = (config) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(config);
       //assert(config.region);
@@ -417,13 +410,13 @@ export const fnSpecs = (config) =>
     () => config,
     findServicesPerRegion,
     (servicesPerRegion) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(servicesPerRegion);
         }),
         () => GROUPS,
         filter(([group, client]) =>
-          pipe([() => servicesPerRegion, includes(client)])()
+          pipe(() => servicesPerRegion, includes(client))()
         ),
         map(([group]) => group),
         append(GROUPS_MISSING),
@@ -439,17 +432,17 @@ export const fnSpecs = (config) =>
         uniq,
         callProp("sort", (a, b) => a.localeCompare(b)),
         flatMap(
-          pipe([
+          pipe(
             (group) => require(`./${group}/index.js`).default,
-            (fn) => fn(),
-          ])
+            (fn) => fn()
+          )
         ),
         tap((params) => {
           assert(true);
         }),
         filterOut(isEmpty),
         filter(({ group }) =>
-          pipe([
+          pipe(
             () => GROUPS,
             find(eq(first, group)),
             last,
@@ -457,8 +450,8 @@ export const fnSpecs = (config) =>
               assert(packageName, `no packageName for ${group}`);
             }),
             prepend("@aws-sdk/client-"),
-            tryCatch(require, (error) => false),
-          ])()
+            tryCatch(require, (error) => false)
+          )()
         ),
         tap((params) => {
           assert(true);
@@ -466,15 +459,15 @@ export const fnSpecs = (config) =>
         map(
           assign({
             groupType: ({ type, group }) =>
-              pipe([
+              pipe(
                 tap((params) => {
                   assert(type);
                   assert(group);
                 }),
-                () => `${group}::${type}`,
-              ])(),
+                () => `${group}::${type}`
+              )(),
           })
         ),
-        excludeResources({ config }),
-      ])(),
-  ])();
+        excludeResources({ config })
+      )()
+  )();

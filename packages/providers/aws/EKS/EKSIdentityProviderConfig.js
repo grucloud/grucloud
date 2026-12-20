@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, isIn } = rubicoX;
+import { assign, defaultsDeep, get, isIn, pipe, tap } from "riocuru";
 import { v4 as uuidv4 } from "uuid";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -12,14 +9,14 @@ import { replaceWithName } from "@grucloud/core/Common.js";
 import { Tagger } from "./EKSCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("oidc.identityProviderConfigArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ clusterName, oidc }) => {
     assert(clusterName);
     assert(oidc);
@@ -31,11 +28,11 @@ const pickId = pipe([
       name: identityProviderConfigName,
       type: "oidc",
     },
-  }),
-]);
+  })
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap(({ oidc }) => {
       assert(oidc);
     }),
@@ -44,8 +41,8 @@ const decorate = ({ endpoint, config }) =>
       status,
       tags,
       oidc,
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EKS.html
 export const EKSIdentityProviderConfig = () => ({
@@ -59,26 +56,26 @@ export const EKSIdentityProviderConfig = () => ({
     "clientRequestToken",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("oidc.identityProviderConfigName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("oidc.identityProviderConfigName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("oidc.identityProviderConfigArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     cluster: {
@@ -86,27 +83,27 @@ export const EKSIdentityProviderConfig = () => ({
       group: "EKS",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("clusterName"),
           lives.getByName({
             type: "Cluster",
             group: "EKS",
             providerName: config.providerName,
           }),
-          get("id"),
-        ]),
+          get("id")
+        ),
     },
   },
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        oidc: pipe([
+        oidc: pipe(
           get("oidc"),
           tap((oidc) => {
             assert(oidc);
           }),
           assign({
-            clientId: pipe([
+            clientId: pipe(
               get("clientId"),
               replaceWithName({
                 groupType: "EKS::Cluster",
@@ -114,9 +111,9 @@ export const EKSIdentityProviderConfig = () => ({
                 pathLive: "live.identity.oidc.clientId",
                 providerConfig,
                 lives,
-              }),
-            ]),
-            issuerUrl: pipe([
+              })
+            ),
+            issuerUrl: pipe(
               get("issuerUrl"),
               replaceWithName({
                 groupType: "EKS::Cluster",
@@ -124,12 +121,12 @@ export const EKSIdentityProviderConfig = () => ({
                 pathLive: "live.identity.oidc.issuer",
                 providerConfig,
                 lives,
-              }),
-            ]),
-          }),
-        ]),
-      }),
-    ]),
+              })
+            ),
+          })
+        ),
+      })
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EKS.html#describeIdentityProviderConfig-property
   getById: {
     method: "describeIdentityProviderConfig",
@@ -139,45 +136,44 @@ export const EKSIdentityProviderConfig = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EKS.html#listIdentityProviderConfigs-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Cluster", group: "EKS" },
-          pickKey: pipe([
-            tap(({ name }) => {
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "Cluster", group: "EKS" },
+        pickKey: pipe(
+          tap(({ name }) => {
+            assert(name);
+          }),
+          ({ name }) => ({ clusterName: name })
+        ),
+        method: "listIdentityProviderConfigs",
+        getParam: "identityProviderConfigs",
+        config,
+        decorate: ({ lives, parent }) =>
+          pipe(
+            tap(({ type, name }) => {
+              assert(type);
               assert(name);
+              assert(parent.name);
             }),
-            ({ name }) => ({ clusterName: name }),
-          ]),
-          method: "listIdentityProviderConfigs",
-          getParam: "identityProviderConfigs",
-          config,
-          decorate: ({ lives, parent }) =>
-            pipe([
-              tap(({ type, name }) => {
-                assert(type);
-                assert(name);
-                assert(parent.name);
-              }),
-              (oidc) => ({
-                clusterName: parent.name,
-                oidc: { identityProviderConfigName: oidc.name, type: "oidc" },
-              }),
-              getById({}),
-            ]),
-        }),
-    ])(),
+            (oidc) => ({
+              clusterName: parent.name,
+              oidc: { identityProviderConfigName: oidc.name, type: "oidc" },
+            }),
+            getById({})
+          ),
+      })
+    )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EKS.html#associateIdentityProviderConfig-property
   create: {
     method: "associateIdentityProviderConfig",
-    pickCreated: ({ payload }) => pipe([() => payload]),
-    isInstanceUp: pipe([
+    pickCreated: ({ payload }) => pipe(() => payload),
+    isInstanceUp: pipe(
       get("status"),
       tap((status) => {
         assert(status);
       }),
-      isIn(["ACTIVE"]),
-    ]),
+      isIn(["ACTIVE"])
+    ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EKS.html#updateIdentityProviderConfig-property
   // TODO
@@ -199,11 +195,11 @@ export const EKSIdentityProviderConfig = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         clientRequestToken: uuidv4(),
         tags: buildTagsObject({ config, namespace, name, userTags: tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

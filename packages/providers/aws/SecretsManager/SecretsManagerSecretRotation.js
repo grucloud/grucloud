@@ -1,20 +1,29 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, filter, pick, map, omit } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, pluck, when, callProp } = rubicoX;
+import {
+  callProp,
+  defaultsDeep,
+  filter,
+  get,
+  map,
+  omit,
+  pick,
+  pipe,
+  pluck,
+  tap,
+  when,
+} from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ SecretId }) => {
     assert(SecretId);
   }),
-  pick(["SecretId"]),
-]);
+  pick(["SecretId"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
@@ -22,11 +31,11 @@ const decorate = ({ endpoint }) =>
     when(
       get("RotationRules.ScheduleExpression"),
       omit(["RotationRules.AutomaticallyAfterDays"])
-    ),
-  ]);
+    )
+  );
 
 const managedByOther = () =>
-  pipe([get("SecretId"), callProp("startsWith", "rds!")]);
+  pipe(get("SecretId"), callProp("startsWith", "rds!"));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecretsManager.html
 export const SecretsManagerSecretRotation = ({ compare }) => ({
@@ -36,29 +45,29 @@ export const SecretsManagerSecretRotation = ({ compare }) => ({
   managedByOther,
   cannotBeDeleted: managedByOther,
   inferName: () =>
-    pipe([
+    pipe(
       get("SecretId"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(true);
       }),
       get("SecretId"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("ARN"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     secret: {
@@ -66,23 +75,23 @@ export const SecretsManagerSecretRotation = ({ compare }) => ({
       group: "SecretsManager",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("ARN"),
           tap((ARN) => {
             assert(ARN);
-          }),
-        ]),
+          })
+        ),
     },
     lambdaFunction: {
       type: "Function",
       group: "Lambda",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("RotationLambdaARN"),
           tap((RotationLambdaARN) => {
             //assert(RotationLambdaARN);
-          }),
-        ]),
+          })
+        ),
     },
   },
   omitProperties: ["RotationLambdaARN", "ARN"],
@@ -94,7 +103,7 @@ export const SecretsManagerSecretRotation = ({ compare }) => ({
   getList:
     ({ endpoint }) =>
     ({ lives, config }) =>
-      pipe([
+      pipe(
         lives.getByType({
           type: "Secret",
           group: "SecretsManager",
@@ -103,15 +112,15 @@ export const SecretsManagerSecretRotation = ({ compare }) => ({
         filter(get("live.RotationEnabled")),
         pluck("live"),
         map(
-          pipe([
+          pipe(
             pick(["Name", "ARN", "RotationLambdaARN", "RotationRules"]),
-            decorate({ endpoint }),
-          ])
-        ),
-      ])(),
+            decorate({ endpoint })
+          )
+        )
+      )(),
   create: {
     method: "rotateSecret",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
     shouldRetryOnExceptionMessages: [
       "Secrets Manager cannot invoke the specified Lambda function. Ensure that the function policy grants access to the principal secretsmanager.amazonaws.com.",
     ],
@@ -119,7 +128,7 @@ export const SecretsManagerSecretRotation = ({ compare }) => ({
   update: {
     method: "rotateSecret",
     filterParams: ({ payload, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))]),
+      pipe(() => payload, defaultsDeep(pickId(live))),
   },
   destroy: {
     method: "cancelRotateSecret",
@@ -127,7 +136,7 @@ export const SecretsManagerSecretRotation = ({ compare }) => ({
     isInstanceDown: () => true,
   },
   getByName: ({ getById }) =>
-    pipe([({ name }) => ({ SecretId: name }), getById({})]),
+    pipe(({ name }) => ({ SecretId: name }), getById({})),
   configDefault: ({
     name,
     namespace,
@@ -135,7 +144,7 @@ export const SecretsManagerSecretRotation = ({ compare }) => ({
     dependencies: { lambdaFunction },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       when(
         () => lambdaFunction,
@@ -145,6 +154,6 @@ export const SecretsManagerSecretRotation = ({ compare }) => ({
             "Configuration.FunctionArn"
           ),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

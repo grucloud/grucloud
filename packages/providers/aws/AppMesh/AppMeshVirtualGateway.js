@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
@@ -10,28 +7,28 @@ import { buildTags } from "../AwsCommon.js";
 import { Tagger, omitPropertiesMesh, assignTags } from "./AppMeshCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("metadata.arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ meshName, virtualGatewayName }) => {
     assert(meshName);
     assert(virtualGatewayName);
   }),
-  pick(["meshName", "virtualGatewayName"]),
-]);
+  pick(["meshName", "virtualGatewayName"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppMesh.html
 export const AppMeshVirtualGateway = () => ({
@@ -43,30 +40,30 @@ export const AppMeshVirtualGateway = () => ({
   inferName:
     ({ dependenciesSpec: { mesh } }) =>
     ({ virtualGatewayName }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(mesh);
           assert(virtualGatewayName);
         }),
-        () => `${mesh}::${virtualGatewayName}`,
-      ])(),
+        () => `${mesh}::${virtualGatewayName}`
+      )(),
   findName:
     ({ lives, config }) =>
     ({ meshName, virtualGatewayName }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(meshName);
           assert(virtualGatewayName);
         }),
-        () => `${meshName}::${virtualGatewayName}`,
-      ])(),
+        () => `${meshName}::${virtualGatewayName}`
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       get("metadata.arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["NotFoundException"],
   dependencies: {
     mesh: {
@@ -85,26 +82,25 @@ export const AppMeshVirtualGateway = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppMesh.html#listVirtualGateways-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Mesh", group: "AppMesh" },
-          pickKey: pipe([pick(["meshName"])]),
-          method: "listVirtualGateways",
-          getParam: "virtualGateways",
-          config,
-          decorate: () => pipe([getById({})]),
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "Mesh", group: "AppMesh" },
+        pickKey: pipe(pick(["meshName"])),
+        method: "listVirtualGateways",
+        getParam: "virtualGateways",
+        config,
+        decorate: () => pipe(getById({})),
+      })
+    )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppMesh.html#createVirtualGateway-property
   create: {
     method: "createVirtualGateway",
-    pickCreated: ({ payload }) => pipe([get("virtualGateway")]),
+    pickCreated: ({ payload }) => pipe(get("virtualGateway")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppMesh.html#updateVirtualGateway-property
   update: {
     method: "updateVirtualGateway",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppMesh.html#deleteVirtualGateway-property
   destroy: {
@@ -123,7 +119,7 @@ export const AppMeshVirtualGateway = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTags({
@@ -134,6 +130,6 @@ export const AppMeshVirtualGateway = () => ({
           value: "value",
           key: "key",
         }),
-      }),
-    ])(),
+      })
+    )(),
 });

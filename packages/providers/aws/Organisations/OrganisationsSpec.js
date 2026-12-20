@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { tap, pipe, map, get } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, get, map, pipe, tap } from "riocuru";
 
 import { createAwsService } from "../AwsService.js";
 
@@ -18,7 +15,7 @@ const GROUP = "Organisations";
 
 const compareOrganisations = compareAws({});
 
-export default pipe([
+export default pipe(
   () => [
     OrganisationsAccount({}),
     OrganisationsPolicy({}),
@@ -28,13 +25,13 @@ export default pipe([
     OrganisationsRoot({}),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         isOurMinion,
         compare: compareOrganisations({}),
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

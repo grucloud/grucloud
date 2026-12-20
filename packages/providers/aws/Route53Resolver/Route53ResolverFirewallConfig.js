@@ -1,27 +1,34 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, assign, eq } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, identity, callProp } = rubicoX;
+import {
+  assign,
+  callProp,
+  defaultsDeep,
+  eq,
+  get,
+  identity,
+  pick,
+  pipe,
+  tap,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ResourceId }) => {
     assert(ResourceId);
   }),
-  pick(["ResourceId"]),
-]);
+  pick(["ResourceId"])
+);
 
-const cannotBeDeleted = () => pipe([eq(get("FirewallFailOpen"), "DISABLED")]);
+const cannotBeDeleted = () => pipe(eq(get("FirewallFailOpen"), "DISABLED"));
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html
 export const Route53ResolverFirewallConfig = () => ({
@@ -35,16 +42,16 @@ export const Route53ResolverFirewallConfig = () => ({
   inferName:
     ({ dependenciesSpec: { vpc } }) =>
     ({}) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(vpc);
         }),
-        () => `${vpc}`,
-      ])(),
+        () => `${vpc}`
+      )(),
   findName:
     ({ lives, config }) =>
     ({ ResourceId, Id }) =>
-      pipe([
+      pipe(
         () => ResourceId,
         lives.getById({
           type: "Vpc",
@@ -54,27 +61,27 @@ export const Route53ResolverFirewallConfig = () => ({
         get("name", Id),
         tap((name) => {
           //assert(name);
-        }),
-      ])(),
+        })
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       get("Id"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ValidationException"],
   dependencies: {
     vpc: {
       type: "Vpc",
       group: "EC2",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("ResourceId"),
           tap((id) => {
             assert(id);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html#getFirewallConfig-property
@@ -93,17 +100,17 @@ export const Route53ResolverFirewallConfig = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html#updateFirewallConfig-property
   create: {
     method: "updateFirewallConfig",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html#updateFirewallConfig-property
   update: {
     method: "updateFirewallConfig",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html#updateFirewallConfig-property
   destroy: {
     method: "updateFirewallConfig",
-    pickId: pipe([pickId, defaultsDeep({ FirewallFailOpen: "DISABLED" })]),
+    pickId: pipe(pickId, defaultsDeep({ FirewallFailOpen: "DISABLED" })),
   },
   getByName: getByNameCore,
   configDefault: ({
@@ -113,11 +120,11 @@ export const Route53ResolverFirewallConfig = () => ({
     dependencies: { vpc },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(vpc);
       }),
       () => otherProps,
-      defaultsDeep({ ResourceId: getField(vpc, "VpcId") }),
-    ])(),
+      defaultsDeep({ ResourceId: getField(vpc, "VpcId") })
+    )(),
 });

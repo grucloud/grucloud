@@ -1,26 +1,23 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, identity } = rubicoX;
+import { defaultsDeep, eq, get, identity, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ adminAccountId }) => {
     assert(adminAccountId);
   }),
-  pick(["adminAccountId"]),
-]);
+  pick(["adminAccountId"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap(({ adminAccountId }) => {
       assert(endpoint);
       assert(adminAccountId);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudTrail.html
 export const CloudTrailOrganizationDelegatedAdmin = () => ({
@@ -32,14 +29,14 @@ export const CloudTrailOrganizationDelegatedAdmin = () => ({
   inferName:
     ({ dependenciesSpec: { accountAdmin } }) =>
     () =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(accountAdmin);
         }),
-        () => accountAdmin,
-      ])(),
+        () => accountAdmin
+      )(),
   findName: ({ lives, config }) =>
-    pipe([
+    pipe(
       get("adminAccountId"),
       tap((id) => {
         assert(id);
@@ -51,27 +48,27 @@ export const CloudTrailOrganizationDelegatedAdmin = () => ({
       get("name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("adminAccountId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     accountAdmin: {
       type: "Account",
       group: "Organisations",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("adminAccountId"),
           tap((id) => {
             assert(id);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudTrail.html#listOrganizationDelegatedAdmins-property
@@ -91,7 +88,7 @@ export const CloudTrailOrganizationDelegatedAdmin = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudTrail.html#registerOrganizationDelegatedAdmin -property
   create: {
     method: "registerOrganizationDelegatedAdmin",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudTrail.html#deregisterOrganizationDelegatedAdmin-property
   destroy: {
@@ -105,13 +102,13 @@ export const CloudTrailOrganizationDelegatedAdmin = () => ({
     dependencies: { accountAdmin },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(accountAdmin);
       }),
       () => otherProps,
       defaultsDeep({
         MemberAccountId: getField(accountAdmin, "Id"),
-      }),
-    ])(),
+      })
+    )(),
 });

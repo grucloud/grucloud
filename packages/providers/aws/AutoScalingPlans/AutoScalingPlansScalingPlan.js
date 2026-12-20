@@ -1,27 +1,24 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, isIn, when } = rubicoX;
+import { defaultsDeep, get, isIn, pick, pipe, tap, when } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ScalingPlanName, ScalingPlanVersion }) => {
     assert(ScalingPlanName);
     assert(ScalingPlanVersion);
   }),
-  pick(["ScalingPlanName", "ScalingPlanVersion"]),
-]);
+  pick(["ScalingPlanName", "ScalingPlanVersion"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    defaultsDeep({ ScalingPlanVersion: 1 }),
-  ]);
+    defaultsDeep({ ScalingPlanVersion: 1 })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AutoScalingPlans.html
 export const AutoScalingPlansScalingPlan = () => ({
@@ -37,42 +34,41 @@ export const AutoScalingPlansScalingPlan = () => ({
     "ApplicationSource.CloudFormationStackARN",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("ScalingPlanName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("ScalingPlanName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("ScalingPlanName"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ObjectNotFoundException"],
   dependencies: {
     cloudFormationStack: {
       type: "Stack",
       group: "CloudFormation",
-      dependencyId: () =>
-        pipe([get("ApplicationSource.CloudFormationStackARN")]),
+      dependencyId: () => pipe(get("ApplicationSource.CloudFormationStackARN")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AutoScalingPlans.html#describeScalingPlans-property
   getById: {
     method: "describeScalingPlans",
     getField: "ScalingPlans",
-    pickId: pipe([
-      ({ ScalingPlanName }) => ({ ScalingPlanNames: [ScalingPlanName] }),
-    ]),
+    pickId: pipe(({ ScalingPlanName }) => ({
+      ScalingPlanNames: [ScalingPlanName],
+    })),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AutoScalingPlans.html#describeScalingPlans-property
@@ -84,16 +80,16 @@ export const AutoScalingPlansScalingPlan = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AutoScalingPlans.html#createScalingPlan-property
   create: {
     method: "createScalingPlan",
-    pickCreated: ({ payload }) => pipe([() => payload]),
-    isInstanceUp: pipe([get("StatusCode"), isIn(["Active"])]),
-    isInstanceError: pipe([get("StatusCode"), isIn(["CreationFailed"])]),
-    getErrorMessage: pipe([get("StatusMessage", "CreationFailed")]),
+    pickCreated: ({ payload }) => pipe(() => payload),
+    isInstanceUp: pipe(get("StatusCode"), isIn(["Active"])),
+    isInstanceError: pipe(get("StatusCode"), isIn(["CreationFailed"])),
+    getErrorMessage: pipe(get("StatusMessage", "CreationFailed")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AutoScalingPlans.html#updateScalingPlan-property
   update: {
     method: "updateScalingPlan",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AutoScalingPlans.html#deleteScalingPlan-property
   destroy: {
@@ -108,7 +104,7 @@ export const AutoScalingPlansScalingPlan = () => ({
     dependencies: { cloudFormationStack },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({}),
       when(
@@ -118,6 +114,6 @@ export const AutoScalingPlansScalingPlan = () => ({
             CloudFormationStackARN: getField(cloudFormationStack, "Arn"),
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

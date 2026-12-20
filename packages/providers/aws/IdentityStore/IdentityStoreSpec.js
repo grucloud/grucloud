@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { tap, pipe, map, get } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, get, map, pipe, tap } from "riocuru";
 
 import { compareAws } from "../AwsCommon.js";
 
@@ -17,7 +14,7 @@ import { IdentityStoreGroupMembership } from "./IdentityStoreGroupMembership.js"
 import { IdentityStoreGroup } from "./IdentityStoreGroup.js";
 import { IdentityStoreUser } from "./IdentityStoreUser.js";
 
-export default pipe([
+export default pipe(
   () => [
     IdentityStoreGroupMembership({}),
     IdentityStoreUser({}),
@@ -30,5 +27,5 @@ export default pipe([
       compare: compare({}),
       tagsKey,
     })
-  ),
-]);
+  )
+);

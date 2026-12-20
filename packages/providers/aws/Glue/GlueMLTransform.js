@@ -1,8 +1,16 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, isIn, pluck, when, identity } = rubicoX;
+import {
+  assign,
+  defaultsDeep,
+  get,
+  identity,
+  isIn,
+  pick,
+  pipe,
+  pluck,
+  tap,
+  when,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -11,43 +19,43 @@ import { buildTagsObject } from "@grucloud/core/Common.js";
 import { Tagger, assignTags } from "./GlueCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 const assignArn = ({ config }) =>
-  pipe([
+  pipe(
     tap(({ Name }) => {
       assert(Name);
     }),
     assign({
-      Arn: pipe([
+      Arn: pipe(
         ({ Name }) =>
           `arn:${config.partition}:glue:${
             config.region
-          }:${config.accountId()}:mlTransform/${Name}`,
-      ]),
-    }),
-  ]);
+          }:${config.accountId()}:mlTransform/${Name}`
+      ),
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ TransformId }) => {
     assert(TransformId);
   }),
-  pick(["TransformId"]),
-]);
+  pick(["TransformId"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     assignArn({ config }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html
 export const GlueMLTransform = () => ({
@@ -57,32 +65,32 @@ export const GlueMLTransform = () => ({
   propertiesDefault: {},
   omitProperties: ["Arn", "Status", "CreatedOn", "LastModifiedOn"],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     iamRole: {
       type: "Role",
       group: "IAM",
       pathId: "Role",
-      dependencyId: () => pipe([get("Role")]),
+      dependencyId: () => pipe(get("Role")),
     },
     kmsKey: {
       type: "Key",
@@ -96,7 +104,7 @@ export const GlueMLTransform = () => ({
       group: "Glue",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("InputRecordTables"), pluck("TableName")]),
+        pipe(get("InputRecordTables"), pluck("TableName")),
     },
   },
   ignoreErrorCodes: ["EntityNotFoundException"],
@@ -110,19 +118,19 @@ export const GlueMLTransform = () => ({
   getList: {
     method: "getMLTransforms",
     getParam: "Transforms",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#createMLTransform-property
   create: {
     method: "createMLTransform",
-    pickCreated: ({ payload }) => pipe([identity]),
-    isInstanceUp: pipe([get("Status"), isIn(["READY"])]),
+    pickCreated: ({ payload }) => pipe(identity),
+    isInstanceUp: pipe(get("Status"), isIn(["READY"])),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#updateMLTransform-property
   update: {
     method: "updateMLTransform",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#deleteMLTransform-property
   destroy: {
@@ -141,7 +149,7 @@ export const GlueMLTransform = () => ({
     dependencies: { iamRole, kmsKey },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {}),
       () => otherProps,
       defaultsDeep({
@@ -160,6 +168,6 @@ export const GlueMLTransform = () => ({
             MlUserDataEncryption: { KmsKeyId: getField(kmsKey, "Arn") },
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

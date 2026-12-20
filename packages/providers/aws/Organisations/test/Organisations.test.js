@@ -1,20 +1,19 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Organisations", async function () {
   it("Account", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Organisations::Account",
         livesNotFound: ({ config }) => [{ AccountId: "123456789012" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Organisation", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Organisations::Organisation",
         livesNotFound: ({ config }) => [{}],
@@ -22,26 +21,26 @@ describe("Organisations", async function () {
         skipGetById: true,
         skipGetByName: true,
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("OrganisationalUnit", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Organisations::OrganisationalUnit",
         livesNotFound: ({ config }) => [{ Id: "ou-941x-2jykk4x1" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Policy", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Organisations::Policy",
         livesNotFound: ({ config }) => [{ PolicyId: "p-783rdhim" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("PolicyAttachment", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Organisations::PolicyAttachment",
         livesNotFound: ({ config }) => [
@@ -50,10 +49,10 @@ describe("Organisations", async function () {
         //TODO
         skipGetById: true,
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Root", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Organisations::Root",
         livesNotFound: ({ config }) => [{}],
@@ -61,6 +60,6 @@ describe("Organisations", async function () {
         skipGetById: true,
         skipGetByName: true,
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

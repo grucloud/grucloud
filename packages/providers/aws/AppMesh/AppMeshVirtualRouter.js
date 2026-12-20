@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
@@ -10,28 +7,28 @@ import { buildTags } from "../AwsCommon.js";
 import { Tagger, omitPropertiesMesh, assignTags } from "./AppMeshCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("metadata.arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ meshName, virtualRouterName }) => {
     assert(meshName);
     assert(virtualRouterName);
   }),
-  pick(["meshName", "virtualRouterName"]),
-]);
+  pick(["meshName", "virtualRouterName"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppMesh.html
 export const AppMeshVirtualRouter = () => ({
@@ -43,31 +40,31 @@ export const AppMeshVirtualRouter = () => ({
   inferName:
     ({ dependenciesSpec: { mesh } }) =>
     ({ virtualRouterName }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(mesh);
           assert(virtualRouterName);
         }),
-        () => `${mesh}::${virtualRouterName}`,
-      ])(),
+        () => `${mesh}::${virtualRouterName}`
+      )(),
   findName:
     ({ lives, config }) =>
     ({ meshName, virtualRouterName }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(meshName);
           assert(virtualRouterName);
         }),
-        () => `${meshName}::${virtualRouterName}`,
-      ])(),
+        () => `${meshName}::${virtualRouterName}`
+      )(),
 
   findId: () =>
-    pipe([
+    pipe(
       get("metadata.arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["NotFoundException"],
   dependencies: {
     mesh: {
@@ -86,26 +83,25 @@ export const AppMeshVirtualRouter = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppMesh.html#listVirtualRouters-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Mesh", group: "AppMesh" },
-          pickKey: pipe([pick(["meshName"])]),
-          method: "listVirtualRouters",
-          getParam: "virtualRouters",
-          config,
-          decorate: () => pipe([getById({})]),
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "Mesh", group: "AppMesh" },
+        pickKey: pipe(pick(["meshName"])),
+        method: "listVirtualRouters",
+        getParam: "virtualRouters",
+        config,
+        decorate: () => pipe(getById({})),
+      })
+    )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppMesh.html#createVirtualRouter-property
   create: {
     method: "createVirtualRouter",
-    pickCreated: ({ payload }) => pipe([get("virtualRouter")]),
+    pickCreated: ({ payload }) => pipe(get("virtualRouter")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppMesh.html#updateVirtualRouter-property
   update: {
     method: "updateVirtualRouter",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppMesh.html#deleteVirtualRouter-property
   destroy: {
@@ -124,7 +120,7 @@ export const AppMeshVirtualRouter = () => ({
     dependencies: { mesh },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(mesh);
         assert(mesh.config.meshName);
@@ -140,6 +136,6 @@ export const AppMeshVirtualRouter = () => ({
           value: "value",
           key: "key",
         }),
-      }),
-    ])(),
+      })
+    )(),
 });

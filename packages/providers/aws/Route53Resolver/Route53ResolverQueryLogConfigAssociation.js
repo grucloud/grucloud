@@ -1,29 +1,35 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, fork } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, isIn, callProp } = rubicoX;
+import {
+  all,
+  callProp,
+  defaultsDeep,
+  get,
+  isIn,
+  pick,
+  pipe,
+  tap,
+} from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { getByNameCore } from "@grucloud/core/Common.js";
 
-const toResolverQueryLogConfigAssociationId = pipe([
+const toResolverQueryLogConfigAssociationId = pipe(
   tap(({ Id }) => {
     assert(Id);
   }),
   ({ Id, ...other }) => ({
     ResolverQueryLogConfigAssociationId: Id,
     ...other,
-  }),
-]);
+  })
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    toResolverQueryLogConfigAssociationId,
-  ]);
+    toResolverQueryLogConfigAssociationId
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html
 export const Route53ResolverQueryLogConfigAssociation = () => ({
@@ -45,75 +51,75 @@ export const Route53ResolverQueryLogConfigAssociation = () => ({
   inferName:
     ({ dependenciesSpec: { queryLogConfig, vpc } }) =>
     ({}) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(queryLogConfig);
           assert(vpc);
         }),
-        () => `${queryLogConfig}::${vpc}`,
-      ])(),
+        () => `${queryLogConfig}::${vpc}`
+      )(),
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
+      pipe(
         () => live,
-        fork({
-          vpc: pipe([
+        all({
+          vpc: pipe(
             get("ResourceId"),
             lives.getById({
               type: "Vpc",
               group: "EC2",
               providerName: config.providerName,
             }),
-            get("name", live.ResourceId),
-          ]),
-          queryLogConfig: pipe([
+            get("name", live.ResourceId)
+          ),
+          queryLogConfig: pipe(
             get("ResolverQueryLogConfigId"),
             lives.getById({
               type: "QueryLogConfig",
               group: "Route53Resolver",
               providerName: config.providerName,
             }),
-            get("name", live.ResolverQueryLogConfigId),
-          ]),
+            get("name", live.ResolverQueryLogConfigId)
+          ),
         }),
         tap(({ queryLogConfig, vpc }) => {
           assert(queryLogConfig);
           assert(vpc);
         }),
-        ({ queryLogConfig, vpc }) => `${queryLogConfig}::${vpc}`,
-      ])(),
+        ({ queryLogConfig, vpc }) => `${queryLogConfig}::${vpc}`
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       get("ResolverQueryLogConfigAssociationId"),
       tap((ResolverQueryLogConfigAssociationId) => {
         assert(ResolverQueryLogConfigAssociationId);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     queryLogConfig: {
       type: "QueryLogConfig",
       group: "Route53Resolver",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("ResolverQueryLogConfigId"),
           tap((ResolverQueryLogConfigId) => {
             assert(ResolverQueryLogConfigId);
-          }),
-        ]),
+          })
+        ),
     },
     vpc: {
       type: "Vpc",
       group: "EC2",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("ResourceId"),
           tap((ResourceId) => {
             assert(ResourceId);
-          }),
-        ]),
+          })
+        ),
     },
   },
   ignoreErrorCodes: ["ResourceNotFoundException"],
@@ -121,12 +127,12 @@ export const Route53ResolverQueryLogConfigAssociation = () => ({
   getById: {
     method: "getResolverQueryLogConfigAssociation",
     getField: "ResolverQueryLogConfigAssociation",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ ResolverQueryLogConfigAssociationId }) => {
         assert(ResolverQueryLogConfigAssociationId);
       }),
-      pick(["ResolverQueryLogConfigAssociationId"]),
-    ]),
+      pick(["ResolverQueryLogConfigAssociationId"])
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html#listResolverQueryLogConfigs-property
@@ -134,32 +140,32 @@ export const Route53ResolverQueryLogConfigAssociation = () => ({
     method: "listResolverQueryLogConfigAssociations",
     getParam: "ResolverQueryLogConfigAssociations",
     decorate: ({ getById }) =>
-      pipe([toResolverQueryLogConfigAssociationId, getById]),
+      pipe(toResolverQueryLogConfigAssociationId, getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html#associateResolverQueryLogConfig-property
   create: {
     method: "associateResolverQueryLogConfig",
     pickCreated: ({ payload }) =>
-      pipe([
+      pipe(
         get("ResolverQueryLogConfigAssociation"),
-        toResolverQueryLogConfigAssociationId,
-      ]),
-    isInstanceUp: pipe([get("Status"), isIn(["ACTIVE"])]),
-    isInstanceError: pipe([get("Status"), isIn(["FAILED"])]),
-    getErrorMessage: pipe([get("ErrorMessage", "FAILED")]),
+        toResolverQueryLogConfigAssociationId
+      ),
+    isInstanceUp: pipe(get("Status"), isIn(["ACTIVE"])),
+    isInstanceError: pipe(get("Status"), isIn(["FAILED"])),
+    getErrorMessage: pipe(get("ErrorMessage", "FAILED")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html#updateQueryLogConfig-property
   // No update
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html#disassociateResolverQueryLogConfig-property
   destroy: {
     method: "disassociateResolverQueryLogConfig",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ ResolverQueryLogConfigId, ResourceId }) => {
         assert(ResolverQueryLogConfigId);
         assert(ResourceId);
       }),
-      pick(["ResolverQueryLogConfigId", "ResourceId"]),
-    ]),
+      pick(["ResolverQueryLogConfigId", "ResourceId"])
+    ),
   },
   getByName: getByNameCore,
   configDefault: ({
@@ -169,7 +175,7 @@ export const Route53ResolverQueryLogConfigAssociation = () => ({
     dependencies: { queryLogConfig, vpc },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(queryLogConfig);
         assert(vpc);
@@ -181,6 +187,6 @@ export const Route53ResolverQueryLogConfigAssociation = () => ({
           "ResolverQueryLogConfigId"
         ),
         ResourceId: getField(vpc, "VpcId"),
-      }),
-    ])(),
+      })
+    )(),
 });

@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, not } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, identity } = rubicoX;
+import { defaultsDeep, eq, get, identity, not, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
@@ -10,31 +7,31 @@ import { buildTagsObject } from "@grucloud/core/Common.js";
 import { Tagger, assignTags } from "./ResourceExplorer2Common.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Arn }) => {
     assert(Arn);
   }),
-  pick(["Arn"]),
-]);
+  pick(["Arn"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignTags({ buildArn: buildArn({ config }), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn({ config }), endpoint })
+  );
 
-const findName = () => pipe([() => "default"]);
+const findName = () => pipe(() => "default");
 
-const cannotBeDeleted = () => pipe([eq(get("State"), "DELETED")]);
+const cannotBeDeleted = () => pipe(eq(get("State"), "DELETED"));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ResourceExplorer2.html
 export const ResourceExplorer2Index = () => ({
@@ -65,19 +62,19 @@ export const ResourceExplorer2Index = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ResourceExplorer2.html#listIndexs-property
   getList: {
     method: "getIndex",
-    filterResource: pipe([not(eq(get("State"), "DELETED"))]),
+    filterResource: pipe(not(eq(get("State"), "DELETED"))),
     decorate: ({ getById }) =>
-      pipe([
+      pipe(
         tap((id) => {
           assert(id);
-        }),
-      ]),
+        })
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ResourceExplorer2.html#createIndex-property
   create: {
     method: "createIndex",
-    pickCreated: ({ payload }) => pipe([identity]),
-    isInstanceUp: pipe([eq(get("State"), "ACTIVE")]),
+    pickCreated: ({ payload }) => pipe(identity),
+    isInstanceUp: pipe(eq(get("State"), "ACTIVE")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ResourceExplorer2.html#updateIndex-property
   //   update: {
@@ -89,7 +86,7 @@ export const ResourceExplorer2Index = () => ({
   destroy: {
     method: "deleteIndex",
     pickId,
-    isInstanceDown: pipe([eq(get("State"), "DELETED")]),
+    isInstanceDown: pipe(eq(get("State"), "DELETED")),
   },
   getByName: getByNameCore,
   tagger: ({ config }) =>
@@ -103,10 +100,10 @@ export const ResourceExplorer2Index = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

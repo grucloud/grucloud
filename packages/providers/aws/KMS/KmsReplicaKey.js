@@ -1,8 +1,14 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, eq, filter, assign, tryCatch } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  filter,
+  get,
+  pipe,
+  tap,
+  tryCatch,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { assignPolicyAccountAndRegion } from "../IAM/IAMCommon.js";
@@ -51,37 +57,37 @@ export const KmsReplicaKey = () => ({
       group: "KMS",
       excludeDefaultDependencies: true,
       dependencyId: ({ lives, config }) =>
-        pipe([get("MultiRegionConfiguration.PrimaryKey.Arn")]),
+        pipe(get("MultiRegionConfiguration.PrimaryKey.Arn")),
     },
   },
   filterLive: ({ providerConfig, lives }) =>
-    pipe([
+    pipe(
       assign({
-        Policy: pipe([
+        Policy: pipe(
           get("Policy"),
-          assignPolicyAccountAndRegion({ providerConfig, lives }),
-        ]),
-      }),
-    ]),
+          assignPolicyAccountAndRegion({ providerConfig, lives })
+        ),
+      })
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/KMS.html#getReplicaKey-property
   getById,
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/KMS.html#listKeys-property
   getList: {
     ...getList,
     transformListPost: () =>
-      pipe([
+      pipe(
         filter(
           eq(get("MultiRegionConfiguration.MultiRegionKeyType"), "REPLICA")
-        ),
+        )
         // only to test replicateKey when key already exists
         // filter(() => false),
-      ]),
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/KMS.html#createReplicaKey-property
   create:
     ({ config }) =>
     ({ payload, resolvedDependencies: { kmsKey } }) =>
-      pipe([
+      pipe(
         tap((id) => {
           assert(payload);
           assert(payload.Policy);
@@ -99,22 +105,22 @@ export const KmsReplicaKey = () => ({
         ),
         (endpoint) =>
           tryCatch(
-            pipe([
+            pipe(
               () => payload,
               defaultsDeep({
                 KeyId: kmsKey.live.KeyId,
                 ReplicaRegion: config.region,
               }),
-              assign({ Policy: pipe([get("Policy"), JSON.stringify]) }),
+              assign({ Policy: pipe(get("Policy"), JSON.stringify) }),
               assignTags,
-              endpoint().replicateKey,
-            ]),
+              endpoint().replicateKey
+            ),
             (error) => {
               assert(error);
               //TODO throw unless AlreadyExistsException
             }
-          )(),
-      ])(),
+          )()
+      )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/KMS.html#updateReplicaKey-property
   update,
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/KMS.html#deleteReplicaKey-property
@@ -131,10 +137,10 @@ export const KmsReplicaKey = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

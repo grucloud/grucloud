@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, assign, get, tryCatch } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { callProp, last } = rubicoX;
+import { assign, callProp, get, last, pipe, tap, tryCatch } from "riocuru";
 
 import { createTagger } from "../AwsTagger.js";
 
@@ -15,21 +12,21 @@ export const Tagger = createTagger({
 });
 
 export const assignTags = ({ buildArn, endpoint }) =>
-  pipe([
+  pipe(
     assign({
       Tags: tryCatch(
-        pipe([
+        pipe(
           buildArn,
           (ResourceARN) => ({ ResourceARN }),
           endpoint().listTags,
-          get("Tags"),
-        ]),
+          get("Tags")
+        ),
         (error) => []
       ),
-    }),
-  ]);
+    })
+  );
 
 export const ignoreErrorCodes = ["ResourceNotFound"];
 
 export const arnToId = (service) =>
-  pipe([callProp("split", `${service}/`), last]);
+  pipe(callProp("split", `${service}/`), last);

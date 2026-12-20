@@ -1,12 +1,11 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("DynamoDB", async function () {
   it.skip("GlobalTable", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "DynamoDB::GlobalTable",
         livesNotFound: ({ config }) => [
@@ -15,10 +14,10 @@ describe("DynamoDB", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Table", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "DynamoDB::Table",
         livesNotFound: ({ config }) => [
@@ -27,10 +26,10 @@ describe("DynamoDB", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("TableItem", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "DynamoDB::TableItem",
         livesNotFound: ({ config }) => [
@@ -41,10 +40,10 @@ describe("DynamoDB", async function () {
         ],
         skipGetByName: true,
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("KinesisStreamingDestination", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "DynamoDB::KinesisStreamingDestination",
         livesNotFound: ({ config }) => [
@@ -57,6 +56,6 @@ describe("DynamoDB", async function () {
         ],
         skipGetById: true,
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

@@ -1,12 +1,11 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Fis", async function () {
   it("ExperimentTemplate", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Fis::ExperimentTemplate",
         livesNotFound: ({ config }) => [
@@ -15,6 +14,6 @@ describe("Fis", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

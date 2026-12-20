@@ -1,8 +1,18 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, assign, map, pick, eq, fork, omit } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when, pluck } = rubicoX;
+import {
+  all,
+  assign,
+  defaultsDeep,
+  eq,
+  get,
+  map,
+  omit,
+  pick,
+  pipe,
+  pluck,
+  tap,
+  when,
+} from "riocuru";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
 import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
@@ -12,24 +22,24 @@ import { retryCall } from "@grucloud/core/Retry.js";
 import { Tagger, assignTags } from "./AppStreamCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Name }) => {
     assert(Name);
   }),
-  pick(["Name"]),
-]);
+  pick(["Name"])
+);
 
 const decorate =
   ({ endpoint, config }) =>
   (live) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(endpoint);
       }),
@@ -38,53 +48,53 @@ const decorate =
       JSON.parse,
       omitIfEmpty(["FleetErrors"]),
       assign({
-        ApplicationFleetAssociations: pipe([
+        ApplicationFleetAssociations: pipe(
           ({ Name }) => ({ FleetName: Name }),
           endpoint().describeApplicationFleetAssociations,
           get("ApplicationFleetAssociations"),
-          pluck("ApplicationArn"),
-        ]),
+          pluck("ApplicationArn")
+        ),
       }),
       ({ ComputeCapacityStatus, ...other }) => ({
         ComputeCapacity: { DesiredInstances: ComputeCapacityStatus.Desired },
         ...other,
       }),
-      assignTags({ endpoint, buildArn: buildArn() }),
-    ])();
+      assignTags({ endpoint, buildArn: buildArn() })
+    )();
 
 const associateApplicationFleet =
   ({ endpoint }) =>
   ({ Name, ApplicationFleetAssociations = [] }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(Name);
       }),
       () => ApplicationFleetAssociations,
       map(
-        pipe([
+        pipe(
           (ApplicationArn) => ({ ApplicationArn, FleetName: Name }),
-          endpoint().associateApplicationFleet,
-        ])
-      ),
-    ])();
+          endpoint().associateApplicationFleet
+        )
+      )
+    )();
 
 const disassociateApplicationFleet =
   ({ endpoint }) =>
   ({ Name, ApplicationFleetAssociations = [] }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(Name);
       }),
       () => ApplicationFleetAssociations,
       map(
-        pipe([
+        pipe(
           (ApplicationArn) => ({ ApplicationArn, FleetName: Name }),
-          endpoint().disassociateApplicationFleet,
-        ])
-      ),
-    ])();
+          endpoint().disassociateApplicationFleet
+        )
+      )
+    )();
 
-const isInstanceUp = pipe([eq(get("State"), "RUNNING")]);
+const isInstanceUp = pipe(eq(get("State"), "RUNNING"));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html
 export const AppStreamFleet = () => ({
@@ -98,26 +108,26 @@ export const AppStreamFleet = () => ({
     MaxUserDurationInSeconds: 57600,
   },
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   omitProperties: [
     "Arn",
     "CreatedTime",
@@ -134,13 +144,13 @@ export const AppStreamFleet = () => ({
       group: "AppStream",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("ApplicationFleetAssociations")]),
+        pipe(get("ApplicationFleetAssociations")),
     },
     iamRole: {
       type: "Role",
       group: "IAM",
       dependsOnTypeOnly: true,
-      dependencyId: ({ lives, config }) => pipe([get("IamRoleArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("IamRoleArn")),
     },
     securityGroups: {
       type: "SecurityGroup",
@@ -163,21 +173,21 @@ export const AppStreamFleet = () => ({
   },
   ignoreErrorCodes: ["ResourceNotFoundException"],
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(true);
-      }),
-    ]),
+      })
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html#describeFleets-property
   getById: {
     method: "describeFleets",
     getField: "Fleets",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ Name }) => {
         assert(Name);
       }),
-      ({ Name }) => ({ Names: [Name] }),
-    ]),
+      ({ Name }) => ({ Names: [Name] })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html#describeFleets-property
@@ -189,14 +199,14 @@ export const AppStreamFleet = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html#createFleet-property
   create: {
     method: "createFleet",
-    pickCreated: ({ payload }) => pipe([get("Fleet")]),
+    pickCreated: ({ payload }) => pipe(get("Fleet")),
     shouldRetryOnExceptionMessages: [
       "AppStream 2.0 encountered an error because your service role",
     ],
     postCreate:
       ({ endpoint, payload, getById }) =>
       (live) =>
-        pipe([
+        pipe(
           tap((params) => {
             assert(getById);
           }),
@@ -208,26 +218,26 @@ export const AppStreamFleet = () => ({
           () =>
             retryCall({
               name: `describeFleets isInstanceUp`,
-              fn: pipe([() => payload, getById, isInstanceUp]),
+              fn: pipe(() => payload, getById, isInstanceUp),
             }),
           // associateApplicationFleet
           () => payload,
-          associateApplicationFleet({ endpoint, live }),
-        ])(),
+          associateApplicationFleet({ endpoint, live })
+        )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html#updateFleet-property
   update: {
     method: "updateFleet",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html#deleteFleet-property
   destroy: {
     preDestroy: ({ endpoint }) =>
       tap(
-        fork({
+        all({
           disassociate: disassociateApplicationFleet({ endpoint }),
-          stopFleet: pipe([pickId, endpoint().stopFleet]),
+          stopFleet: pipe(pickId, endpoint().stopFleet),
         })
       ),
     method: "deleteFleet",
@@ -245,7 +255,7 @@ export const AppStreamFleet = () => ({
     dependencies: { applications, iamRole, securityGroups, subnets },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
@@ -253,10 +263,10 @@ export const AppStreamFleet = () => ({
       when(
         () => applications,
         defaultsDeep({
-          ApplicationFleetAssociations: pipe([
+          ApplicationFleetAssociations: pipe(
             () => applications,
-            map((app) => getField(app, "Arn")),
-          ])(),
+            map((app) => getField(app, "Arn"))
+          )(),
         })
       ),
       when(
@@ -269,10 +279,10 @@ export const AppStreamFleet = () => ({
         () => securityGroups,
         defaultsDeep({
           VpcConfig: {
-            SecurityGroupIds: pipe([
+            SecurityGroupIds: pipe(
               () => securityGroups,
-              map((sg) => getField(sg, "GroupId")),
-            ])(),
+              map((sg) => getField(sg, "GroupId"))
+            )(),
           },
         })
       ),
@@ -280,12 +290,12 @@ export const AppStreamFleet = () => ({
         () => subnets,
         defaultsDeep({
           VpcConfig: {
-            SubnetIds: pipe([
+            SubnetIds: pipe(
               () => subnets,
-              map((subnet) => getField(subnet, "SubnetId")),
-            ])(),
+              map((subnet) => getField(subnet, "SubnetId"))
+            )(),
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

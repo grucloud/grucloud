@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, or, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { assign, defaultsDeep, get, or, pick, pipe, tap, when } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
@@ -11,28 +8,28 @@ import { Tagger, assignTags, ignoreErrorCodes } from "./SageMakerCommon.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("DeviceFleetArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ DeviceFleetName }) => {
     assert(DeviceFleetName);
   }),
-  pick(["DeviceFleetName"]),
-]);
+  pick(["DeviceFleetName"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     assignTags({ buildArn: buildArn(config), endpoint }),
-    assign({ EnableIotRoleAlias: pipe([or([get("IotRoleAlias")])]) }),
-  ]);
+    assign({ EnableIotRoleAlias: pipe(or(get("IotRoleAlias"))) })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html
 export const SageMakerDeviceFleet = () => ({
@@ -49,26 +46,26 @@ export const SageMakerDeviceFleet = () => ({
     "OutputConfig.KmsKeyId",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("DeviceFleetName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("DeviceFleetName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("DeviceFleetArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ValidationException"],
   dependencies: {
     iamRole: {
@@ -93,17 +90,17 @@ export const SageMakerDeviceFleet = () => ({
   getList: {
     method: "listDeviceFleets",
     getParam: "DeviceFleetSummaryList",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#createDeviceFleet-property
   create: {
     method: "createDeviceFleet",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#updateDeviceFleet-property
   update: {
     method: "updateDeviceFleet",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#deleteDeviceFleet-property
   destroy: {
@@ -122,7 +119,7 @@ export const SageMakerDeviceFleet = () => ({
     dependencies: { kmsKey, iamRole },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
@@ -138,6 +135,6 @@ export const SageMakerDeviceFleet = () => ({
         defaultsDeep({
           OutputConfig: { KmsKeyId: getField(kmsKey, "Arn") },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

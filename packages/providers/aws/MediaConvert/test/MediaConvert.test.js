@@ -1,6 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
@@ -8,30 +7,30 @@ const config = () => ({ includeGroups: ["MediaConvert"] });
 
 describe("MediaConvert", async function () {
   it("JobTemplate", () =>
-    pipe([
+    pipe(
       () => ({
         config,
         groupType: "MediaConvert::JobTemplate",
         livesNotFound: ({ config }) => [{ Name: "n123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Preset", () =>
-    pipe([
+    pipe(
       () => ({
         config,
         groupType: "MediaConvert::Preset",
         livesNotFound: ({ config }) => [{ Name: "n123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it.skip("Queue", () =>
-    pipe([
+    pipe(
       () => ({
         config,
         groupType: "MediaConvert::Queue",
         livesNotFound: ({ config }) => [{ Name: "n123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

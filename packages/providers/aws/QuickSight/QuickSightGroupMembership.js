@@ -1,27 +1,24 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ GroupName, MemberName }) => {
     assert(GroupName);
     assert(MemberName);
   }),
   pick(["GroupName", "MemberName", "Namespace", "AwsAccountId"]),
-  defaultsDeep({ Namespace: "default" }),
-]);
+  defaultsDeep({ Namespace: "default" })
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    defaultsDeep({ AwsAccountId: config.accountId() }),
-  ]);
+    defaultsDeep({ AwsAccountId: config.accountId() })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html
 export const QuickSightGroupMembership = () => ({
@@ -33,30 +30,30 @@ export const QuickSightGroupMembership = () => ({
   inferName:
     ({ dependenciesSpec: { user, group } }) =>
     () =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(user);
           assert(group);
         }),
-        () => `${group}::${user}`,
-      ])(),
+        () => `${group}::${user}`
+      )(),
   findName:
     () =>
     ({ MemberName, GroupName }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(MemberName);
           assert(GroupName);
         }),
-        () => `${GroupName}::${MemberName}`,
-      ]),
+        () => `${GroupName}::${MemberName}`
+      ),
   findId: () =>
-    pipe([
+    pipe(
       get("Arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     user: {
@@ -64,24 +61,24 @@ export const QuickSightGroupMembership = () => ({
       group: "QuickSight",
       parent: true,
       dependencyId: () =>
-        pipe([
+        pipe(
           get("MemberName"),
           tap((name) => {
             assert(name);
-          }),
-        ]),
+          })
+        ),
     },
     group: {
       type: "Group",
       group: "QuickSight",
       parent: true,
       dependencyId: () =>
-        pipe([
+        pipe(
           get("GroupName"),
           tap((name) => {
             assert(name);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#getGroupMembership-property
@@ -93,27 +90,26 @@ export const QuickSightGroupMembership = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#listGroupMemberships-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Group", group: "QuickSight" },
-          pickKey: pipe([pick(["GroupName", "Namespace"])]),
-          method: "listGroupMemberships",
-          getParam: "GroupMemberList",
-          config,
-          decorate,
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "Group", group: "QuickSight" },
+        pickKey: pipe(pick(["GroupName", "Namespace"])),
+        method: "listGroupMemberships",
+        getParam: "GroupMemberList",
+        config,
+        decorate,
+      })
+    )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#createGroupMembership-property
   create: {
     method: "createGroupMembership",
-    pickCreated: ({ payload }) => pipe([get("GroupMember")]),
+    pickCreated: ({ payload }) => pipe(get("GroupMember")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#updateGroupMembership-property
   update: {
     method: "updateGroupMembership",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#deleteGroupMembership-property
   destroy: {
@@ -128,7 +124,7 @@ export const QuickSightGroupMembership = () => ({
     dependencies: { user, group },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(user);
         assert(group);
@@ -138,6 +134,6 @@ export const QuickSightGroupMembership = () => ({
       defaultsDeep({
         GroupName: user.config.GroupName,
         MemberName: user.config.UserName,
-      }),
-    ])(),
+      })
+    )(),
 });

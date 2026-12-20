@@ -1,26 +1,36 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, flatMap, map, tryCatch, filter, not, eq } =
-  rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, isEmpty, find } = rubicoX;
+import {
+  defaultsDeep,
+  eq,
+  filter,
+  find,
+  flatMap,
+  get,
+  isEmpty,
+  map,
+  not,
+  pick,
+  pipe,
+  tap,
+  tryCatch,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ IdentityPoolId }) => {
     assert(IdentityPoolId);
   }),
-  pick(["IdentityPoolId"]),
-]);
+  pick(["IdentityPoolId"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 const cannotBeDeleted = () => () => true;
 
@@ -34,16 +44,16 @@ export const CognitoIdentityIdentityPoolProviderPrincipalTag = ({
   propertiesDefault: {},
   omitProperties: ["IdentityPoolId", "IdentityProviderName"],
   inferName: ({ dependenciesSpec: { identityPool } }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(identityPool);
       }),
-      () => identityPool,
-    ]),
+      () => identityPool
+    ),
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
+      pipe(
         () => live,
         get("IdentityPoolId"),
         tap((id) => {
@@ -57,21 +67,21 @@ export const CognitoIdentityIdentityPoolProviderPrincipalTag = ({
         get("name"),
         tap((name) => {
           assert(name);
-        }),
-      ])(),
+        })
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       get("IdentityPoolId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     identityPool: {
       type: "IdentityPool",
       group: "Cognito",
       parent: true,
-      dependencyId: ({ lives, config }) => pipe([get("IdentityPoolId")]),
+      dependencyId: ({ lives, config }) => pipe(get("IdentityPoolId")),
     },
     cognitoUserPool: {
       type: "UserPool",
@@ -79,7 +89,7 @@ export const CognitoIdentityIdentityPoolProviderPrincipalTag = ({
       dependencyId:
         ({ lives, config }) =>
         (live) =>
-          pipe([
+          pipe(
             lives.getByType({
               type: "UserPool",
               group: "CognitoIdentityServiceProvider",
@@ -89,8 +99,8 @@ export const CognitoIdentityIdentityPoolProviderPrincipalTag = ({
             get("id"),
             tap((id) => {
               assert(id);
-            }),
-          ])(),
+            })
+          )(),
     },
   },
   ignoreErrorCodes: ["ResourceNotFoundException"],
@@ -105,46 +115,44 @@ export const CognitoIdentityIdentityPoolProviderPrincipalTag = ({
   getList:
     ({ client, endpoint, getById }) =>
     ({ lives, config }) =>
-      pipe([
+      pipe(
         lives.getByType({
           type: "IdentityPool",
           group: "Cognito",
           providerName: config.providerName,
         }),
         flatMap(
-          pipe([
-            get("live"),
-            ({ IdentityPoolId, CognitoIdentityProviders }) =>
-              pipe([
-                () => CognitoIdentityProviders,
-                map(
-                  pipe([
-                    ({ ProviderName }) => ({
-                      IdentityPoolId,
-                      IdentityProviderName: ProviderName,
-                    }),
-                    tryCatch(
-                      endpoint().getPrincipalTagAttributeMap,
-                      (error) => undefined
-                    ),
-                  ])
-                ),
-              ])(),
-          ])
+          pipe(get("live"), ({ IdentityPoolId, CognitoIdentityProviders }) =>
+            pipe(
+              () => CognitoIdentityProviders,
+              map(
+                pipe(
+                  ({ ProviderName }) => ({
+                    IdentityPoolId,
+                    IdentityProviderName: ProviderName,
+                  }),
+                  tryCatch(
+                    endpoint().getPrincipalTagAttributeMap,
+                    (error) => undefined
+                  )
+                )
+              )
+            )()
+          )
         ),
-        filter(not(isEmpty)),
-      ])(),
+        filter(not(isEmpty))
+      )(),
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CognitoIdentity.html#createIdentityPoolProviderPrincipalTag-property
   create: {
     method: "setPrincipalTagAttributeMap",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CognitoIdentity.html#setIdentityPoolRoles-property
   update: {
     method: "setPrincipalTagAttributeMap",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CognitoIdentity.html#deleteIdentityPoolProviderPrincipalTag-property
   destroy: {
@@ -159,7 +167,7 @@ export const CognitoIdentityIdentityPoolProviderPrincipalTag = ({
     dependencies: { identityPool, cognitoUserPool },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(identityPool);
         assert(cognitoUserPool);
@@ -168,6 +176,6 @@ export const CognitoIdentityIdentityPoolProviderPrincipalTag = ({
       defaultsDeep({
         IdentityPoolId: getField(identityPool, "IdentityPoolId"),
         IdentityProviderName: getField(cognitoUserPool, "ProviderName"),
-      }),
-    ])(),
+      })
+    )(),
 });

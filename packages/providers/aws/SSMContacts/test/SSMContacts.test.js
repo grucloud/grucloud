@@ -1,12 +1,11 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("SSMContacts", async function () {
   it("Contact", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "SSMContacts::Contact",
         livesNotFound: ({ config }) => [
@@ -17,10 +16,10 @@ describe("SSMContacts", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("ContactChannel", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "SSMContacts::ContactChannel",
         livesNotFound: ({ config }) => [
@@ -31,10 +30,10 @@ describe("SSMContacts", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Plan", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "SSMContacts::Plan",
         livesNotFound: ({ config }) => [
@@ -45,6 +44,6 @@ describe("SSMContacts", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

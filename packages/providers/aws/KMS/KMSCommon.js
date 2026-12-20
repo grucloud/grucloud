@@ -1,9 +1,25 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { map, pipe, tap, get, assign, tryCatch, pick, not, eq, and, or, fork } =
-  rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, find, isEmpty, first, callProp, when, isIn } = rubicoX;
+import {
+  all,
+  and,
+  assign,
+  callProp,
+  defaultsDeep,
+  eq,
+  find,
+  first,
+  get,
+  isEmpty,
+  isIn,
+  map,
+  not,
+  or,
+  pick,
+  pipe,
+  tap,
+  tryCatch,
+  when,
+} from "riocuru";
 import { retryCall } from "@grucloud/core/Retry.js";
 
 import Logger from "@grucloud/core/logger.js";
@@ -18,71 +34,71 @@ import { configProviderDefault } from "@grucloud/core/Common.js";
 export const tagResource =
   ({ endpoint }) =>
   ({ id, live }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(live.KeyId);
       }),
       map(({ Key, Value }) => ({ TagKey: Key, TagValue: Value })),
       (Tags) => ({ KeyId: live.KeyId, Tags }),
-      endpoint().tagResource,
-    ]);
+      endpoint().tagResource
+    );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/KMS.html#untagResource-property
 export const untagResource =
   ({ endpoint }) =>
   ({ live }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(live.KeyId);
       }),
       (TagKeys) => ({ KeyId: live.KeyId, TagKeys }),
-      endpoint().untagResource,
-    ]);
+      endpoint().untagResource
+    );
 
 export const ignoreErrorCodes = ["NotFoundException"];
 
 const cannotBeDeleted = () =>
-  or([
+  or(
     isInstanceDown,
-    pipe([get("Alias", ""), callProp("startsWith", "alias/aws/")]),
-    pipe([get("Description", ""), callProp("startsWith", "Default ")]),
-  ]);
+    pipe(get("Alias", ""), callProp("startsWith", "alias/aws/")),
+    pipe(get("Description", ""), callProp("startsWith", "Default "))
+  );
 export { cannotBeDeleted };
 
 export const managedByOther = () =>
-  pipe([
-    or([
+  pipe(
+    or(
       //
       not(get("Enabled")),
-      cannotBeDeleted(),
-    ]),
-  ]);
+      cannotBeDeleted()
+    )
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   pick(["KeyId"]),
   tap(({ KeyId }) => {
     assert(KeyId);
-  }),
-]);
+  })
+);
 
 export { pickId };
 
 export const findId = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((Arn) => {
       assert(Arn);
-    }),
-  ]);
+    })
+  );
 
-const findNameInTags = pipe([
+const findNameInTags = pipe(
   get("Tags"),
   find(eq(get("Key"), configProviderDefault.nameKey)),
   get("Value"),
   tap((params) => {
     assert(true);
-  }),
-]);
+  })
+);
 // TODO Description ?
 const findNames = [
   findNameInTags,
@@ -92,88 +108,92 @@ const findNames = [
 ];
 
 export const findName = () => (live) =>
-  pipe([() => findNames, map((fn) => fn(live)), find(not(isEmpty))])();
+  pipe(
+    () => findNames,
+    map((fn) => fn(live)),
+    find(not(isEmpty))
+  )();
 
-const isInstanceUp = and([
+const isInstanceUp = and(
   eq(get("KeyState"), "Enabled"),
-  eq(get("Enabled"), true),
-]);
+  eq(get("Enabled"), true)
+);
 
 export { isInstanceUp };
 
-const isInstanceDisabled = and([
+const isInstanceDisabled = and(
   eq(get("KeyState"), "Disabled"),
-  eq(get("Enabled"), false),
-]);
+  eq(get("Enabled"), false)
+);
 export { isInstanceDisabled };
 //
-const isInstanceDown = pipe([
+const isInstanceDown = pipe(
   get("KeyState"),
-  isIn(["PendingDeletion", "PendingReplicaDeletion"]),
-]);
+  isIn(["PendingDeletion", "PendingReplicaDeletion"])
+);
 export { isInstanceDown };
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     assign({
-      Policy: pipe([
+      Policy: pipe(
         pickId,
         defaultsDeep({ PolicyName: "default" }),
         endpoint().getKeyPolicy,
         get("Policy"),
         JSON.parse,
-        sortStatements,
-      ]),
+        sortStatements
+      ),
     }),
     tryCatch(
       assign({
-        Tags: pipe([
+        Tags: pipe(
           pickId,
           endpoint().listResourceTags,
           get("Tags"),
-          map(({ TagKey, TagValue }) => ({ Key: TagKey, Value: TagValue })),
-        ]),
+          map(({ TagKey, TagValue }) => ({ Key: TagKey, Value: TagValue }))
+        ),
       }),
       (error, item) => item
     ),
     tryCatch(
       assign({
-        Alias: pipe([
+        Alias: pipe(
           pickId,
           endpoint().listAliases,
           get("Aliases"),
           first,
-          get("AliasName"),
-        ]),
+          get("AliasName")
+        ),
       }),
       (error, item) => item
-    ),
-  ]);
+    )
+  );
 
 // https://docs.aws.amazon.com/AWSJavaS:criptSDK/latest/AWS/KMS.html#putKeyPolicy-property
 const putKeyPolicy = ({ endpoint, payload: { Policy } }) =>
   when(
     () => Policy,
-    pipe([
+    pipe(
       pickId,
       defaultsDeep({ PolicyName: "default", Policy: JSON.stringify(Policy) }),
-      endpoint().putKeyPolicy,
-    ])
+      endpoint().putKeyPolicy
+    )
   );
 
 export { putKeyPolicy };
 
 export const assignTags = assign({
-  Tags: pipe([
+  Tags: pipe(
     get("Tags", []),
-    map(({ Key, Value }) => ({ TagKey: Key, TagValue: Value })),
-  ]),
+    map(({ Key, Value }) => ({ TagKey: Key, TagValue: Value }))
+  ),
 });
 
 export const update =
   ({ endpoint, getById, config }) =>
   ({ name, payload, diff, live }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(endpoint);
         assert(getById);
@@ -184,29 +204,29 @@ export const update =
       tap.if(
         isInstanceDown,
         tryCatch(
-          pipe([
+          pipe(
             pickId,
             endpoint().cancelKeyDeletion,
             tap(({ KeyId }) =>
               retryCall({
                 name: `key isInstanceDisabled: ${name} id: ${KeyId}`,
-                fn: pipe([() => ({ KeyId }), getById({}), isInstanceDisabled]),
+                fn: pipe(() => ({ KeyId }), getById({}), isInstanceDisabled),
                 config,
               })
-            ),
-          ]),
+            )
+          ),
           (error) =>
-            pipe([
+            pipe(
               tap(() => {
                 // Ignore error
                 logger.error(`cancelKeyDeletion: ${JSON.stringify(error)}`);
-              }),
-            ])()
+              })
+            )()
         )
       ),
       tap.if(
         () => get("liveDiff.updated.Enabled")(diff),
-        pipe([
+        pipe(
           tap((params) => {
             assert(true);
           }),
@@ -216,51 +236,51 @@ export const update =
           tap(({ KeyId }) =>
             retryCall({
               name: `key isUpById: ${name} id: ${KeyId}`,
-              fn: pipe([() => ({ KeyId }), getById({}), isInstanceUp]),
+              fn: pipe(() => ({ KeyId }), getById({}), isInstanceUp),
               config,
             })
-          ),
-        ])
+          )
+        )
       ),
       tap.if(
         () => eq(get("liveDiff.updated.Enabled"), false)(diff),
-        pipe([
+        pipe(
           pickId,
           // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/KMS.html#disableKey-property
           tap(endpoint().disableKey),
           tap(({ KeyId }) =>
             retryCall({
               name: `key isUpById: ${name} id: ${KeyId}`,
-              fn: pipe([() => ({ KeyId }), getById({}), isInstanceDisabled]),
+              fn: pipe(() => ({ KeyId }), getById({}), isInstanceDisabled),
               config,
             })
-          ),
-        ])
+          )
+        )
       ),
       // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/KMS.html#updateKeyDescription-property
       tap.if(
         () => get("liveDiff.updated.Description")(diff) != undefined,
-        pipe([
+        pipe(
           () => ({ KeyId: live.KeyId, Description: payload.Description }),
           tap((params) => {
             assert(true);
           }),
           // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/KMS.html#disableKey-property
-          tap(endpoint().updateKeyDescription),
-        ])
+          tap(endpoint().updateKeyDescription)
+        )
       ),
       // Update policy
       tap.if(
-        or([
+        or(
           () => get("liveDiff.updated.Policy")(diff),
-          () => get("liveDiff.deleted.Policy")(diff),
-        ]),
-        pipe([putKeyPolicy({ endpoint, payload })])
+          () => get("liveDiff.deleted.Policy")(diff)
+        ),
+        pipe(putKeyPolicy({ endpoint, payload }))
       ),
       tap(() => {
         logger.info(`key updated: ${name}`);
-      }),
-    ])();
+      })
+    )();
 
 export const omitProperties = [
   "AWSAccountId",
@@ -286,29 +306,29 @@ export const getList = {
   method: "listKeys",
   getParam: "Keys",
   transformListPost: () =>
-    pipe([
+    pipe(
       callProp("sort", (a, b) =>
         new Date(b.CreationDate) > new Date(a.CreationDate) ? 1 : -1
-      ),
-    ]),
-  decorate: ({ getById }) => pipe([getById]),
+      )
+    ),
+  decorate: ({ getById }) => pipe(getById),
 };
 
 export const destroy = {
   postDestroy: ({ endpoint }) =>
-    pipe([
-      fork({
+    pipe(
+      all({
         deleteAlias: when(
           get("Alias"),
-          pipe([({ Alias }) => ({ AliasName: Alias }), endpoint().deleteAlias])
+          pipe(({ Alias }) => ({ AliasName: Alias }), endpoint().deleteAlias)
         ),
-        scheduleKeyDeletion: pipe([
+        scheduleKeyDeletion: pipe(
           pickId,
           defaultsDeep({ PendingWindowInDays: 7 }),
-          endpoint().scheduleKeyDeletion,
-        ]),
-      }),
-    ]),
+          endpoint().scheduleKeyDeletion
+        ),
+      })
+    ),
   pickId,
   method: "disableKey",
   isInstanceDown,

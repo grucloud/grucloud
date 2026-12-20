@@ -1,33 +1,29 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const {
-  tap,
-  pipe,
-  assign,
-  map,
-  pick,
-  get,
-  eq,
-  or,
-  switchCase,
-  filter,
-  omit,
-  not,
-} = rubico;
-import rubicoX from "rubico/x/index.js";
-const {
+import {
   append,
-  prepend,
-  isEmpty,
-  find,
-  includes,
-  when,
-  unless,
+  assign,
   callProp,
   defaultsDeep,
+  eq,
+  filter,
+  find,
   first,
+  get,
+  includes,
+  isEmpty,
+  map,
+  not,
+  omit,
+  or,
+  pick,
+  pipe,
   pluck,
-} = rubicoX;
+  prepend,
+  switchCase,
+  tap,
+  unless,
+  when,
+} from "riocuru";
 
 import { omitIfEmpty, replaceWithName } from "@grucloud/core/Common.js";
 import { hasDependency } from "@grucloud/core/generatorUtils.js";
@@ -68,10 +64,10 @@ const GROUP = "Route53";
 
 const compare = compareAws({});
 
-const omitHostedZoneConfigComment = pipe([
+const omitHostedZoneConfigComment = pipe(
   omitIfEmpty(["HostedZoneConfig.Comment"]),
-  omitIfEmpty(["HostedZoneConfig"]),
-]);
+  omitIfEmpty(["HostedZoneConfig"])
+);
 
 const dependenciesRecord = [
   { groupType: "AppRunner::Service", path: "ServiceUrl" },
@@ -82,7 +78,7 @@ const dependenciesRecord = [
 const findRecordByValue =
   ({ resourceRecord, lives }) =>
   ({ groupType, path }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(resourceRecord);
         assert(groupType);
@@ -93,38 +89,38 @@ const findRecordByValue =
       tap((params) => {
         assert(true);
       }),
-      find(eq(get(`live.${path}`), resourceRecord.Value)),
-    ])();
+      find(eq(get(`live.${path}`), resourceRecord.Value))
+    )();
 
 const getPathlive = (resource) =>
-  `live.${pipe([
+  `live.${pipe(
     () => dependenciesRecord,
     find(eq(get("groupType"), resource.groupType)),
     get("path"),
     tap((path) => {
       assert(path);
-    }),
-  ])()}`;
+    })
+  )()}`;
 
 const assignResourceRecords = ({ lives, providerConfig }) =>
-  pipe([
+  pipe(
     get("ResourceRecords"),
     map((resourceRecord) =>
-      pipe([
+      pipe(
         () => dependenciesRecord,
         map(findRecordByValue({ resourceRecord, lives })),
         find(not(isEmpty)),
-        switchCase([
+        switchCase(
           isEmpty,
           () => resourceRecord,
           (resource) =>
-            pipe([
+            pipe(
               () => resourceRecord,
               tap((params) => {
                 assert(resource.groupType);
               }),
               assign({
-                Value: pipe([
+                Value: pipe(
                   get("Value"),
                   replaceWithName({
                     groupType: resource.groupType,
@@ -132,16 +128,16 @@ const assignResourceRecords = ({ lives, providerConfig }) =>
                     pathLive: getPathlive(resource),
                     providerConfig,
                     lives,
-                  }),
-                ]),
-              }),
-            ])(),
-        ]),
-      ])()
-    ),
-  ]);
+                  })
+                ),
+              })
+            )()
+        )
+      )()
+    )
+  );
 
-export default pipe([
+export default pipe(
   () => [
     createAwsService(Route53CidrCollection({ compare })),
     //createAwsService(Route53CidrLocation({ compare })),
@@ -154,7 +150,7 @@ export default pipe([
         delegationSet: {
           type: "DelegationSet",
           group: "Route53",
-          dependencyId: ({ lives, config }) => pipe([get("DelegationSet.Id")]),
+          dependencyId: ({ lives, config }) => pipe(get("DelegationSet.Id")),
         },
         domain: {
           type: "Domain",
@@ -162,24 +158,19 @@ export default pipe([
           dependencyId:
             ({ lives, config }) =>
             (live) =>
-              pipe([
+              pipe(
                 lives.getByType({
                   type: "Domain",
                   group: "Route53Domains",
                   providerName: config.providerNames,
                 }),
                 find(
-                  pipe([
-                    get("live.DomainName"),
-                    (DomainName) =>
-                      pipe([
-                        () => live.Name.slice(0, -1),
-                        includes(DomainName),
-                      ])(),
-                  ])
+                  pipe(get("live.DomainName"), (DomainName) =>
+                    pipe(() => live.Name.slice(0, -1), includes(DomainName))()
+                  )
                 ),
-                get("id"),
-              ])(),
+                get("id")
+              )(),
         },
         hostedZone: {
           type: "HostedZone",
@@ -188,7 +179,7 @@ export default pipe([
           dependencyId:
             ({ lives, config }) =>
             (live) =>
-              pipe([
+              pipe(
                 lives.getByType({
                   type: "HostedZone",
                   group: "Route53",
@@ -196,44 +187,41 @@ export default pipe([
                 }),
                 filter(not(eq(get("live.Name"), live.Name))),
                 filter(
-                  pipe([
+                  pipe(
                     get("live.RecordSet"),
                     findNsRecordByName(live.Name),
                     get("ResourceRecords"),
                     first,
                     get("Value"),
-                    (dnsServer) => includes(dnsServer)(findDnsServers(live)),
-                  ])
+                    (dnsServer) => includes(dnsServer)(findDnsServers(live))
+                  )
                 ),
-                pluck("id"),
-              ])(),
+                pluck("id")
+              )(),
         },
         vpc: {
           type: "Vpc",
           group: "EC2",
           parent: true,
           dependencyId: ({ lives, config }) =>
-            pipe([get("VpcAssociations"), first, get("VPCId")]),
+            pipe(get("VpcAssociations"), first, get("VPCId")),
         },
       },
       omitProperties: ["Arn", "DelegationSetId"],
       Client: Route53HostedZone,
       compare: compare({
         filterAll: () =>
-          pipe([
-            pick(["HostedZoneConfig.Comment"]),
-            omitHostedZoneConfigComment,
-          ]),
+          pipe(pick(["HostedZoneConfig.Comment"]), omitHostedZoneConfigComment),
       }),
       inferName: () => get("Name"),
       filterLive: ({ lives, providerConfig }) =>
-        pipe([
+        pipe(
           pick(["Name", "HostedZoneConfig.Comment"]),
           omitHostedZoneConfigComment,
           assign({
-            Name: pipe([get("Name"), replaceRegion({ lives, providerConfig })]),
-          }),
-        ]),
+            Name: pipe(get("Name"), replaceRegion({ lives, providerConfig })),
+          })
+        ),
     },
     createAwsService(Route53KeySigningKey({ compare })),
     createAwsService(Route53QueryLog({ compare })),
@@ -260,71 +248,67 @@ export default pipe([
       inferName:
         ({ dependenciesSpec }) =>
         (properties) =>
-          pipe([
+          pipe(
             () => dependenciesSpec,
             tap(() => {
               assert(dependenciesSpec);
             }),
-            switchCase([
+            switchCase(
               get("appRunnerCustomDomain"),
-              pipe([
+              pipe(
                 get("appRunnerCustomDomain", "noName"),
-                prepend("AppRunner::CustomDomain::CNAME::"),
-              ]),
+                prepend("AppRunner::CustomDomain::CNAME::")
+              ),
               get("appRunnerCustomDomain2"),
-              pipe([
+              pipe(
                 get("appRunnerCustomDomain2", "noName"),
-                prepend("AppRunner::CustomDomain2::CNAME::"),
-              ]),
+                prepend("AppRunner::CustomDomain2::CNAME::")
+              ),
               get("appRunnerService"),
-              pipe([
+              pipe(
                 get("appRunnerService", "noName"),
-                prepend("AppRunner::Service::CNAME::"),
-              ]),
+                prepend("AppRunner::Service::CNAME::")
+              ),
               get("verifiedAccessEndpoint"),
-              pipe([
+              pipe(
                 () =>
-                  `EC2::VerifiedAccessEndpoint::${properties.Type}::${properties.Name}`,
-              ]),
+                  `EC2::VerifiedAccessEndpoint::${properties.Type}::${properties.Name}`
+              ),
               get("vpcEndpoint"),
-              pipe([
-                () =>
-                  `EC2::VpcEndpoint::${properties.Type}::${properties.Name}`,
-              ]),
+              pipe(
+                () => `EC2::VpcEndpoint::${properties.Type}::${properties.Name}`
+              ),
               get("elasticIpAddress"),
-              pipe([
+              pipe(
                 get("elasticIpAddress", "noName"),
-                prepend("EC2::ElasticIpAddress::A::"),
-              ]),
+                prepend("EC2::ElasticIpAddress::A::")
+              ),
               get("certificate"),
-              pipe([get("certificate"), prepend(`ACM::Certificate::CNAME::`)]),
+              pipe(get("certificate"), prepend(`ACM::Certificate::CNAME::`)),
               get("userPoolDomain"),
-              pipe([
+              pipe(
                 get("userPoolDomain"),
-                prepend("CognitoIdentityServiceProvider::UserPoolDomain::A::"),
-              ]),
+                prepend("CognitoIdentityServiceProvider::UserPoolDomain::A::")
+              ),
               get("loadBalancer"),
-              pipe([
+              pipe(
                 get("loadBalancer"),
-                prepend("ElasticLoadBalancingV2::LoadBalancer::A::"),
-              ]),
+                prepend("ElasticLoadBalancingV2::LoadBalancer::A::")
+              ),
               get("distribution"),
-              pipe([
+              pipe(
                 get("distribution"),
-                prepend("CloudFront::Distribution::A::"),
-              ]),
+                prepend("CloudFront::Distribution::A::")
+              ),
               get("apiGatewayV2DomainName"),
-              pipe([
+              pipe(
                 get("apiGatewayV2DomainName"),
-                prepend("ApiGatewayV2::DomainName::A::"),
-              ]),
+                prepend("ApiGatewayV2::DomainName::A::")
+              ),
               get("transferServer"),
-              pipe([
-                get("transferServer"),
-                prepend("Transfer::Server::CNAME::"),
-              ]),
-              () => `${properties.Type}::${properties.Name}`,
-            ]),
+              pipe(get("transferServer"), prepend("Transfer::Server::CNAME::")),
+              () => `${properties.Type}::${properties.Name}`
+            ),
             prepend(`record::`),
             when(
               () => properties.SetIdentifier,
@@ -332,30 +316,30 @@ export default pipe([
             ),
             tap((params) => {
               assert(true);
-            }),
-          ])(),
+            })
+          )(),
       filterLive: ({ lives, providerConfig }) =>
-        pipe([
+        pipe(
           unless(
-            pipe([
+            pipe(
               get("AliasTarget.DNSName", ""),
-              callProp("startsWith", "s3-website"),
-            ]),
+              callProp("startsWith", "s3-website")
+            ),
             omit(["AliasTarget.DNSName", "AliasTarget.HostedZoneId"])
           ),
           assign({
-            Name: pipe([
+            Name: pipe(
               get("Name"),
-              replaceAccountAndRegion({ lives, providerConfig }),
-            ]),
+              replaceAccountAndRegion({ lives, providerConfig })
+            ),
             ResourceRecords: assignResourceRecords({ lives, providerConfig }),
           }),
-          omitIfEmpty(["ResourceRecords"]),
-        ]),
+          omitIfEmpty(["ResourceRecords"])
+        ),
       hasNoProperty: ({ lives, resource }) =>
-        pipe([
+        pipe(
           () => resource,
-          or([
+          or(
             //hasDependency({ type: "LoadBalancer", group: "ElasticLoadBalancingV2" }),
             hasDependency({ type: "CustomDomain", group: "AppRunner" }),
             hasDependency({ type: "Certificate", group: "ACM" }),
@@ -365,9 +349,9 @@ export default pipe([
             hasDependency({
               type: "UserPoolDomain",
               group: "CognitoIdentityServiceProvider",
-            }),
-          ]),
-        ])(),
+            })
+          )
+        )(),
       //TODO remove ?
       ignoreResource: () => get("cannotBeDeleted"),
     },
@@ -376,5 +360,5 @@ export default pipe([
     createAwsService(Route53ZoneVpcAssociation({ compare })),
     createAwsService(Route53VpcAssociationAuthorization({ compare })),
   ],
-  map(defaultsDeep({ group: GROUP, compare: compare({}), isOurMinion })),
-]);
+  map(defaultsDeep({ group: GROUP, compare: compare({}), isOurMinion }))
+);

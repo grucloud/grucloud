@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { map, pipe, tap } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, map, pipe, tap } from "riocuru";
 
 import { createAwsService } from "../AwsService.js";
 import { compareAws, isOurMinionObject } from "../AwsCommon.js";
@@ -21,7 +18,7 @@ const compare = compareAws({ tagsKey });
 const isOurMinion = ({ live, config }) =>
   isOurMinionObject({ tags: live.tags, config });
 
-export default pipe([
+export default pipe(
   () => [
     createAwsService(AppSyncDataSource({ compare })),
     createAwsService(AppSyncFunction({})),
@@ -30,5 +27,5 @@ export default pipe([
   ],
   map(
     defaultsDeep({ group: GROUP, tagsKey, isOurMinion, compare: compare({}) })
-  ),
-]);
+  )
+);

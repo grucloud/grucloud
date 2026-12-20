@@ -1,35 +1,42 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { find, defaultsDeep, isIn } = rubicoX;
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  isIn,
+  pick,
+  pipe,
+  tap,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { assignPolicyAccountAndRegion } from "../IAM/IAMCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ policyName }) => {
     assert(policyName);
   }),
-  pick(["policyName"]),
-]);
+  pick(["policyName"])
+);
 
 const managedByOther = () =>
-  pipe([get("policyName"), isIn(["AWSLogDeliveryWrite20150319"])]);
+  pipe(get("policyName"), isIn(["AWSLogDeliveryWrite20150319"]));
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     assign({
-      policyDocument: pipe([get("policyDocument"), JSON.parse]),
-    }),
-  ]);
+      policyDocument: pipe(get("policyDocument"), JSON.parse),
+    })
+  );
 
-const filterPayload = pipe([
-  assign({ policyDocument: pipe([get("policyDocument"), JSON.stringify]) }),
-]);
+const filterPayload = pipe(
+  assign({ policyDocument: pipe(get("policyDocument"), JSON.stringify) })
+);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchLogs.html
 export const CloudWatchLogsResourcePolicy = () => ({
@@ -39,46 +46,46 @@ export const CloudWatchLogsResourcePolicy = () => ({
   propertiesDefault: {},
   omitProperties: ["lastUpdatedTime"],
   inferName: () =>
-    pipe([
+    pipe(
       get("policyName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("policyName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("policyName"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   managedByOther,
   ignoreErrorCodes: ["ResourceNotFoundException"],
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        policyDocument: pipe([
+        policyDocument: pipe(
           get("policyDocument"),
-          assignPolicyAccountAndRegion({ providerConfig, lives }),
-        ]),
-      }),
-    ]),
+          assignPolicyAccountAndRegion({ providerConfig, lives })
+        ),
+      })
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchLogs.html#getResourcePolicy-property
   getById: {
     method: "describeResourcePolicies",
     pickId,
     decorate: ({ live }) =>
-      pipe([
+      pipe(
         get("resourcePolicies"),
-        find(eq(get("policyName"), live.policyName)),
-      ]),
+        find(eq(get("policyName"), live.policyName))
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchLogs.html#describeResourcePolicies-property
   getList: {
@@ -91,13 +98,13 @@ export const CloudWatchLogsResourcePolicy = () => ({
   create: {
     filterPayload,
     method: "putResourcePolicy",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchLogs.html#updateResourcePolicy-property
   update: {
     method: "updateResourcePolicy",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, filterPayload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, filterPayload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchLogs.html#deleteResourcePolicy-property
   destroy: {
@@ -111,5 +118,5 @@ export const CloudWatchLogsResourcePolicy = () => ({
     properties: { ...otherProps },
     dependencies: {},
     config,
-  }) => pipe([() => otherProps, defaultsDeep({})])(),
+  }) => pipe(() => otherProps, defaultsDeep({}))(),
 });

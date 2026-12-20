@@ -1,8 +1,16 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, fork, switchCase, eq, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, find } = rubicoX;
+import {
+  all,
+  assign,
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  pick,
+  pipe,
+  switchCase,
+  tap,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
@@ -11,42 +19,42 @@ import { Tagger, assignTags } from "./AppConfigCommon.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const managedByOther = ({ lives, config }) =>
-  pipe([
+  pipe(
     get("ExtensionArn"),
     lives.getById({
       type: "Extension",
       group: "AppConfig",
       providerName: config.providerName,
     }),
-    get("managedByOther"),
-  ]);
+    get("managedByOther")
+  );
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 const assignArn = ({ config }) =>
-  pipe([
+  pipe(
     assign({
-      Arn: pipe([
+      Arn: pipe(
         ({ ExtensionAssociationId }) =>
           `arn:${config.partition}:appconfig:${
             config.region
-          }:${config.accountId()}:extensionassociation/${ExtensionAssociationId}`,
-      ]),
-    }),
-  ]);
+          }:${config.accountId()}:extensionassociation/${ExtensionAssociationId}`
+      ),
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ExtensionAssociationId }) => {
     assert(ExtensionAssociationId);
   }),
-  pick(["ExtensionAssociationId"]),
-]);
+  pick(["ExtensionAssociationId"])
+);
 
 const idToExtensionAssociationId = ({ Id, ...other }) => ({
   ExtensionAssociationId: Id,
@@ -54,38 +62,38 @@ const idToExtensionAssociationId = ({ Id, ...other }) => ({
 });
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     idToExtensionAssociationId,
     assignArn({ config }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 const dependencyId =
   ({ type, group }) =>
   ({ lives, config }) =>
   ({ ResourceArn }) =>
-    pipe([
+    pipe(
       lives.getByType({
         type,
         group,
         providerName: config.providerName,
       }),
       find(eq(get("live.Arn"), ResourceArn)),
-      get("id"),
-    ])();
+      get("id")
+    )();
 
 const getDependencyName =
   ({ type, group, lives, config }) =>
   ({ ResourceArn }) =>
-    pipe([
+    pipe(
       lives.getByType({
         type,
         group,
         providerName: config.providerName,
       }),
       find(eq(get("live.Arn"), ResourceArn)),
-      get("name"),
-    ])();
+      get("name")
+    )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppConfig.html
 export const AppConfigExtensionAssociation = () => ({
@@ -112,7 +120,7 @@ export const AppConfigExtensionAssociation = () => ({
       environment,
     },
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(application || configurationProfile || environment);
       }),
@@ -120,20 +128,20 @@ export const AppConfigExtensionAssociation = () => ({
         `${extension}::${application || configurationProfile || environment}`,
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: ({ lives, config }) =>
-    pipe([
-      fork({
-        extension: pipe([
+    pipe(
+      all({
+        extension: pipe(
           get("ExtensionArn"),
           lives.getById({
             type: "Extension",
             group: "AppConfig",
             providerName: config.providerName,
           }),
-          get("name"),
-        ]),
+          get("name")
+        ),
         application: getDependencyName({
           type: "Application",
           group: "AppConfig",
@@ -154,15 +162,15 @@ export const AppConfigExtensionAssociation = () => ({
         }),
       }),
       ({ extension, application, configurationProfile, environment }) =>
-        `${extension}::${application || configurationProfile || environment}`,
-    ]),
+        `${extension}::${application || configurationProfile || environment}`
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("ExtensionAssociationId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     application: {
       type: "Application",
@@ -195,7 +203,7 @@ export const AppConfigExtensionAssociation = () => ({
       type: "Extension",
       group: "AppConfig",
       parent: true,
-      dependencyId: ({ lives, config }) => pipe([get("ExtensionArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("ExtensionArn")),
     },
   },
   ignoreErrorCodes: ["ResourceNotFoundException"],
@@ -209,18 +217,18 @@ export const AppConfigExtensionAssociation = () => ({
   getList: {
     method: "listExtensionAssociations",
     getParam: "Items",
-    decorate: ({ getById }) => pipe([idToExtensionAssociationId, getById]),
+    decorate: ({ getById }) => pipe(idToExtensionAssociationId, getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppConfig.html#createExtensionAssociation-property
   create: {
     method: "createExtensionAssociation",
-    pickCreated: ({ payload }) => pipe([idToExtensionAssociationId]),
+    pickCreated: ({ payload }) => pipe(idToExtensionAssociationId),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppConfig.html#updateExtensionAssociation-property
   update: {
     method: "updateExtensionAssociation",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppConfig.html#deleteExtensionAssociation-property
   destroy: {
@@ -239,7 +247,7 @@ export const AppConfigExtensionAssociation = () => ({
     dependencies: { extension, application, configurationProfile, environment },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(extension);
       }),
@@ -248,7 +256,7 @@ export const AppConfigExtensionAssociation = () => ({
         ExtensionIdentifier: getField(extension, "ExtensionIdentifier"),
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
       }),
-      switchCase([
+      switchCase(
         () => application,
         defaultsDeep({
           ResourceIdentifier: getField(application, "Arn"),
@@ -263,7 +271,7 @@ export const AppConfigExtensionAssociation = () => ({
         }),
         () => {
           assert(false, "missing dependency");
-        },
-      ]),
-    ])(),
+        }
+      )
+    )(),
 });

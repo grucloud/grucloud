@@ -1,46 +1,43 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, assign, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { assign, defaultsDeep, get, map, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ NotebookInstanceLifecycleConfigName }) => {
     assert(NotebookInstanceLifecycleConfigName);
   }),
-  pick(["NotebookInstanceLifecycleConfigName"]),
-]);
+  pick(["NotebookInstanceLifecycleConfigName"])
+);
 
-const decodeBase64 = pipe([
+const decodeBase64 = pipe(
   tap(({ Content }) => {
     assert(Content);
   }),
   assign({
-    Content: pipe([({ Content }) => Buffer.from(Content, "base64").toString()]),
-  }),
-]);
+    Content: pipe(({ Content }) => Buffer.from(Content, "base64").toString()),
+  })
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assign({ OnCreate: map(decodeBase64), OnStart: map(decodeBase64) }),
-  ]);
+    assign({ OnCreate: map(decodeBase64), OnStart: map(decodeBase64) })
+  );
 
 const dataToBase64 = assign({
   Content: ({ Content }) => Buffer.from(Content).toString("base64"),
 });
 
 const filterPayload = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assign({ OnCreate: map(dataToBase64), OnStart: map(dataToBase64) }),
-  ]);
+    assign({ OnCreate: map(dataToBase64), OnStart: map(dataToBase64) })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html
 export const SageMakerNotebookInstanceLifecycleConfig = () => ({
@@ -54,26 +51,26 @@ export const SageMakerNotebookInstanceLifecycleConfig = () => ({
     "LastModifiedTime",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("NotebookInstanceLifecycleConfigName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("NotebookInstanceLifecycleConfigName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("NotebookInstanceLifecycleConfigArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ValidationException"],
   dependencies: {
     codeRepository: {
@@ -92,19 +89,19 @@ export const SageMakerNotebookInstanceLifecycleConfig = () => ({
   getList: {
     method: "listNotebookInstanceLifecycleConfigs",
     getParam: "NotebookInstanceLifecycleConfigs",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#createNotebookInstanceLifecycleConfig-property
   create: {
     filterPayload,
     method: "createNotebookInstanceLifecycleConfig",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#updateNotebookInstanceLifecycleConfig-property
   update: {
     method: "updateNotebookInstanceLifecycleConfig",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, filterPayload])(),
+      pipe(() => payload, filterPayload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#deleteNotebookInstanceLifecycleConfig-property
   destroy: {
@@ -118,5 +115,5 @@ export const SageMakerNotebookInstanceLifecycleConfig = () => ({
     properties: { ...otherProps },
     dependencies: {},
     config,
-  }) => pipe([() => otherProps])(),
+  }) => pipe(() => otherProps)(),
 });

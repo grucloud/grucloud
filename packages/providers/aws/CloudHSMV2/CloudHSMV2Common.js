@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, assign, get, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { first, prepend, values } = rubicoX;
+import { assign, first, get, map, pipe, prepend, tap, values } from "riocuru";
 
 import { createTagger } from "../AwsTagger.js";
 
@@ -22,7 +19,7 @@ const liveToTags = ({ TagList, ...other }) => ({
 const findVpcName =
   ({ lives, config }) =>
   (live) =>
-    pipe([
+    pipe(
       () => live,
       get("VpcId"),
       tap((id) => {
@@ -36,22 +33,22 @@ const findVpcName =
       get("name", live.VpcId),
       tap((name) => {
         assert(name);
-      }),
-    ])();
+      })
+    )();
 
 export const decorateCluster = ({ endpoint, config, lives }) =>
-  pipe([
+  pipe(
     ({ SubnetMapping, ...other }) => ({
       ...other,
       SubnetIds: values(SubnetMapping),
     }),
     assign({
-      ClusterName: pipe([findVpcName({ config, lives }), prepend("cluster::")]),
+      ClusterName: pipe(findVpcName({ config, lives }), prepend("cluster::")),
     }),
     liveToTags,
     assign({
       Hsms: ({ Hsms, ClusterName }) =>
-        pipe([
+        pipe(
           tap((params) => {
             assert(ClusterName);
           }),
@@ -59,10 +56,10 @@ export const decorateCluster = ({ endpoint, config, lives }) =>
           map((hsm) => ({
             ...hsm,
             HsmName: `${ClusterName}::${hsm.AvailabilityZone}`,
-          })),
-        ])(),
+          }))
+        )(),
     }),
     tap((params) => {
       assert(true);
-    }),
-  ]);
+    })
+  );

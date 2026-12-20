@@ -1,8 +1,15 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, eq, pick, assign, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, pluck } = rubicoX;
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  get,
+  map,
+  pick,
+  pipe,
+  pluck,
+  tap,
+} from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
@@ -10,14 +17,14 @@ import { buildTags } from "../AwsCommon.js";
 
 import { Tagger, assignTags } from "./ElastiCacheCommon.js";
 
-const pickId = pipe([pick(["CacheSubnetGroupName"])]);
-const buildArn = () => pipe([get("ARN")]);
+const pickId = pipe(pick(["CacheSubnetGroupName"]));
+const buildArn = () => pipe(get("ARN"));
 
-const managedByOther = () => pipe([eq(get("CacheSubnetGroupName"), "default")]);
+const managedByOther = () => pipe(eq(get("CacheSubnetGroupName"), "default"));
 
 //
 const decorate = ({ endpoint }) =>
-  pipe([assignTags({ endpoint, buildArn: buildArn() })]);
+  pipe(assignTags({ endpoint, buildArn: buildArn() }));
 
 export const ElastiCacheCacheSubnetGroup = () => ({
   type: "CacheSubnetGroup",
@@ -25,8 +32,8 @@ export const ElastiCacheCacheSubnetGroup = () => ({
   client: "ElastiCache",
   ignoreErrorCodes: ["CacheSubnetGroupNotFoundFault"],
   inferName: () => get("CacheSubnetGroupName"),
-  findName: () => pipe([get("CacheSubnetGroupName")]),
-  findId: () => pipe([get("CacheSubnetGroupName")]),
+  findName: () => pipe(get("CacheSubnetGroupName")),
+  findId: () => pipe(get("CacheSubnetGroupName")),
   propertiesDefault: { SupportedNetworkTypes: ["ipv4"] },
   omitProperties: ["ARN", "VpcId", "Subnets", "SubnetIds"],
   dependencies: {
@@ -35,7 +42,7 @@ export const ElastiCacheCacheSubnetGroup = () => ({
       group: "EC2",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("Subnets"), pluck("SubnetIdentifier")]),
+        pipe(get("Subnets"), pluck("SubnetIdentifier")),
     },
   },
   managedByOther,
@@ -56,12 +63,12 @@ export const ElastiCacheCacheSubnetGroup = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElastiCache.html#createCacheSubnetGroup-property
   create: {
     method: "createCacheSubnetGroup",
-    pickCreated: ({ payload }) => pipe([get("CacheSubnetGroup")]),
+    pickCreated: ({ payload }) => pipe(get("CacheSubnetGroup")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElastiCache.html#modifyCacheSubnetGroup-property
   update: {
     method: "modifyCacheSubnetGroup",
-    filterParams: ({ payload }) => pipe([() => payload])(),
+    filterParams: ({ payload }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElastiCache.html#deleteCacheSubnetGroup-property
   destroy: {
@@ -80,7 +87,7 @@ export const ElastiCacheCacheSubnetGroup = () => ({
     dependencies: { subnets },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(subnets);
       }),
@@ -94,10 +101,10 @@ export const ElastiCacheCacheSubnetGroup = () => ({
         }),
       }),
       assign({
-        SubnetIds: pipe([
+        SubnetIds: pipe(
           () => subnets,
-          map((subnet) => getField(subnet, "SubnetId")),
-        ]),
-      }),
-    ])(),
+          map((subnet) => getField(subnet, "SubnetId"))
+        ),
+      })
+    )(),
 });

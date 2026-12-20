@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { tap, pipe, map, get, omit } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, get, map, omit, pipe, tap } from "riocuru";
 
 import { compareAws } from "../AwsCommon.js";
 import { ElasticBeanstalkApplication } from "./ElasticBeanstalkApplication.js";
@@ -13,7 +10,7 @@ const GROUP = "ElasticBeanstalk";
 const tagsKey = "Tags";
 const compare = compareAws({ tagsKey, key: "Key" });
 
-export default pipe([
+export default pipe(
   () => [
     {
       type: "Application",
@@ -49,7 +46,7 @@ export default pipe([
       inferName:
         ({ dependenciesSpec: { application } }) =>
         ({ VersionLabel }) =>
-          pipe([() => `${application}::${VersionLabel}`])(),
+          pipe(() => `${application}::${VersionLabel}`)(),
       propertiesDefault: {},
       dependencies: {
         application: {
@@ -84,12 +81,12 @@ export default pipe([
       inferName:
         ({ dependenciesSpec: { application } }) =>
         ({ EnvironmentName }) =>
-          pipe([
+          pipe(
             tap((params) => {
               assert(application);
             }),
-            () => `${application}::${EnvironmentName}`,
-          ])(),
+            () => `${application}::${EnvironmentName}`
+          )(),
       propertiesDefault: { AbortableOperationInProgress: false },
       dependencies: {
         application: {
@@ -107,5 +104,5 @@ export default pipe([
       compare: compare({}),
       tagsKey,
     })
-  ),
-]);
+  )
+);

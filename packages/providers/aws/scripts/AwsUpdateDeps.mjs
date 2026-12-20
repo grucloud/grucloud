@@ -1,35 +1,8 @@
 import assert from "assert";
-import rubico from "rubico";
-import rubicox from "rubico/x/index.js";
+import { append, callProp, eq, filter, filterOut, find, first, flatMap, get, isEmpty, isIn, last, map, or, pipe, prepend, reduce, set, some, switchCase, tap, tryCatch } from "riocuru";
 import fs from "fs/promises";
 import Path from "path";
 
-const {
-  pipe,
-  tap,
-  get,
-  flatMap,
-  switchCase,
-  filter,
-  or,
-  tryCatch,
-  any,
-  eq,
-  map,
-  set,
-  reduce,
-} = rubico;
-const {
-  callProp,
-  filterOut,
-  isIn,
-  isEmpty,
-  first,
-  find,
-  last,
-  prepend,
-  append,
-} = rubicox;
 
 const ExcludeFiles = ["node_modules", "docker", "kops", "cloudwan"];
 
@@ -38,46 +11,46 @@ const { GROUPS } = await import("../AwsProviderSpec.js");
 const walkDirectory =
   ({ includePattern = "package.json", onFile, pathsNested = [] }) =>
   (directory) =>
-    pipe([
+    pipe(
       () => Path.resolve(directory),
       (thePath) => fs.readdir(thePath, { withFileTypes: true }),
-      filterOut(pipe([get("name"), isIn(ExcludeFiles)])),
+      filterOut(pipe(get("name"), isIn(ExcludeFiles))),
       filter(
-        or([
+        or(
           callProp("isDirectory"),
-          pipe([get("name"), callProp("endsWith", includePattern)]),
-        ])
+          pipe(get("name"), callProp("endsWith", includePattern)),
+        )
       ),
       flatMap(
-        pipe([
-          switchCase([
+        pipe(
+          switchCase(
             callProp("isDirectory"),
             ({ name }) =>
-              pipe([
+              pipe(
                 () => Path.resolve(directory, name),
                 walkDirectory({
                   includePattern,
                   onFile,
                   pathsNested: [...pathsNested, name],
                 }),
-              ])(),
-            pipe([
+              )(),
+            pipe(
               (dirent) => ({ dirent, pathsNested }),
               onFile,
               (result) => [result],
-            ]),
-          ]),
-        ])
+            ),
+          ),
+        )
       ),
-    ])();
+    )();
 
 const findConfig = ({ dirent, packageJson }) => {
   let _content;
-  return pipe([
+  return pipe(
     () => ["config.js", "primary/config.js"],
-    any(
+    some(
       tryCatch(
-        pipe([
+        pipe(
           (file) => Path.resolve(dirent.path, file),
           (configPath) => import(configPath),
           get("default"),
@@ -88,13 +61,13 @@ const findConfig = ({ dirent, packageJson }) => {
           }),
           reduce(
             (acc, group) =>
-              pipe([
+              pipe(
                 () => GROUPS,
                 find(eq(first, group)),
                 last,
-                switchCase([
+                switchCase(
                   isEmpty,
-                  pipe([
+                  pipe(
                     tap.if(
                       () => group != "IAM",
                       () => {
@@ -102,20 +75,20 @@ const findConfig = ({ dirent, packageJson }) => {
                       }
                     ),
                     () => acc,
-                  ]),
-                  pipe([
+                  ),
+                  pipe(
                     prepend("@aws-sdk/client-"),
                     (pkg) =>
-                      pipe([
+                      pipe(
                         () => acc,
                         set(pkg, "3.332.0"),
                         tap((params) => {
                           assert(params);
                         }),
-                      ])(),
-                  ]),
-                ]),
-              ])(),
+                      )(),
+                  ),
+                ),
+              )(),
             {}
           ),
           (dependencies) => ({
@@ -128,7 +101,7 @@ const findConfig = ({ dirent, packageJson }) => {
           (c) => JSON.stringify(c, null, 2),
           append("\n"),
           (newPackageJson) =>
-            pipe([
+            pipe(
               () => Path.resolve(dirent.path, "package.json"),
               tap((file) => {
                 //console.log(file);
@@ -139,28 +112,28 @@ const findConfig = ({ dirent, packageJson }) => {
                   console.error(error);
                 }
               ),
-            ])(),
+            )(),
           tap((newPackageJson) => {
             _content = newPackageJson;
           }),
-        ]),
+        ),
         (_error, _file) => {
           return false;
         }
       )
     ),
     () => _content,
-  ])();
+  )();
 };
 
 const onFile = ({ dirent, pathsNested }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(pathsNested);
     }),
     () => Path.resolve(dirent.path, dirent.name),
     (path) =>
-      pipe([
+      pipe(
         () => fs.readFile(path, "utf-8"),
         JSON.parse,
         (packageJson) => ({ dirent, packageJson }),
@@ -172,11 +145,11 @@ const onFile = ({ dirent, pathsNested }) =>
           //  console.log("no config for ", path);
         }),
         () => path,
-      ])(),
-  ])();
+      )(),
+  )();
 
 tryCatch(
-  pipe([
+  pipe(
     () => "../../../examples/aws/",
     tap((params) => {
       assert(true);
@@ -186,7 +159,7 @@ tryCatch(
     tap((params) => {
       // console.log(params);
     }),
-  ]),
+  ),
   (error) => {
     console.error(error);
     process.exit(1);

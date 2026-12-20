@@ -1,25 +1,32 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, find, isEmpty, unless } = rubicoX;
+import {
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  isEmpty,
+  pick,
+  pipe,
+  tap,
+  unless,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ GraphArn }) => {
     assert(GraphArn);
   }),
-  pick(["GraphArn"]),
-]);
+  pick(["GraphArn"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Detective.html
 export const DetectiveInvitationAccepter = () => ({
@@ -29,39 +36,39 @@ export const DetectiveInvitationAccepter = () => ({
   propertiesDefault: {},
   omitProperties: [],
   inferName: () =>
-    pipe([
+    pipe(
       get("EmailAddress"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("EmailAddress"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("GraphArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
-  filterLive: () => pipe([pick([])]),
+      })
+    ),
+  filterLive: () => pipe(pick([])),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     graph: {
       type: "Graph",
       group: "Detective",
       dependencyId: () =>
-        pipe([
+        pipe(
           get("GraphArn"),
           tap((GraphArn) => {
             assert(GraphArn);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Detective.html#listInvitations-property
@@ -69,14 +76,14 @@ export const DetectiveInvitationAccepter = () => ({
     method: "listInvitations",
     pickId,
     decorate: ({ live, config, endpoint }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(live.GraphArn);
         }),
         get("Invitations"),
         find(eq(get("GraphArn"), live.GraphArn)),
-        unless(isEmpty, decorate({ config, endpoint })),
-      ]),
+        unless(isEmpty, decorate({ config, endpoint }))
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Detective.html#listInvitations-property
   getList: {
@@ -87,7 +94,7 @@ export const DetectiveInvitationAccepter = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Detective.html#acceptInvitation-property
   create: {
     method: "acceptInvitation",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Detective.html#disassociateMembership-property
   destroy: {
@@ -102,13 +109,13 @@ export const DetectiveInvitationAccepter = () => ({
     dependencies: { graph },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(graph);
       }),
       () => otherProps,
       defaultsDeep({
         GraphArn: getField(graph, "GraphArn"),
-      }),
-    ])(),
+      })
+    )(),
 });

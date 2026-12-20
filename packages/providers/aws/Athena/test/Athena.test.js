@@ -1,20 +1,19 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Athena", async function () {
   it("DataCatalog", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Athena::DataCatalog",
         livesNotFound: ({ config }) => [{ Name: "d123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Database", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Athena::Database",
         livesNotFound: ({ config }) => [
@@ -27,26 +26,26 @@ describe("Athena", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("NamedQuery", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Athena::NamedQuery",
         livesNotFound: ({ config }) => [{ NamedQueryId: "n123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("PreparedStatement", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Athena::PreparedStatement",
         livesNotFound: ({ config }) => [
           { StatementName: "d123", WorkGroup: "w123" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   // it.skip("View", () =>
   //   pipe([
   //     () => ({
@@ -56,11 +55,11 @@ describe("Athena", async function () {
   //     awsResourceTest,
   //   ])());
   it("WorkGroup", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Athena::WorkGroup",
         livesNotFound: ({ config }) => [{ WorkGroup: "w123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

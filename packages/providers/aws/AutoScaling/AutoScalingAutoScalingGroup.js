@@ -1,8 +1,21 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { map, pipe, tap, get, or, pick, assign, not, filter } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, isEmpty, callProp, unless, prepend, includes } = rubicoX;
+import {
+  assign,
+  callProp,
+  defaultsDeep,
+  filter,
+  get,
+  includes,
+  isEmpty,
+  map,
+  not,
+  or,
+  pick,
+  pipe,
+  prepend,
+  tap,
+  unless,
+} from "riocuru";
 
 import { hasKeyInTags, buildTags, findValueInTags } from "../AwsCommon.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -12,35 +25,35 @@ import { tagResource, untagResource, compare } from "./AutoScalingCommon.js";
 const ResourceType = "auto-scaling-group";
 
 const filterTags = filter((tag) =>
-  pipe([() => ["AmazonECSManaged"], not(includes(tag.Key))])()
+  pipe(() => ["AmazonECSManaged"], not(includes(tag.Key)))()
 );
 
 const findId = () =>
-  pipe([
+  pipe(
     get("AutoScalingGroupARN"),
     tap((AutoScalingGroupARN) => {
       assert(AutoScalingGroupARN);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   pick(["AutoScalingGroupName"]),
   tap(({ AutoScalingGroupName }) => {
     assert(AutoScalingGroupName);
-  }),
-]);
+  })
+);
 
 const findNameEks = () =>
-  pipe([
+  pipe(
     findValueInTags({ key: "eks:nodegroup-name" }),
-    unless(isEmpty, prepend("asg-")),
-  ]);
+    unless(isEmpty, prepend("asg-"))
+  );
 
 const findName = (params) => (live) => {
   assert(params.lives);
 
   const fns = [findNameEks(params), get("AutoScalingGroupName")];
-  for (fn of fns) {
+  for (const fn of fns) {
     const name = fn(live);
     if (!isEmpty(name)) {
       return name;
@@ -49,27 +62,27 @@ const findName = (params) => (live) => {
 };
 
 const managedByOther = () =>
-  or([
+  or(
     hasKeyInTags({
       key: "eks:cluster-name",
     }),
     hasKeyInTags({
       key: "elasticbeanstalk:environment-id",
-    }),
-  ]);
+    })
+  );
 
 const decorate = () =>
-  pipe([
+  pipe(
     assign({
-      VPCZoneIdentifier: pipe([
+      VPCZoneIdentifier: pipe(
         get("VPCZoneIdentifier"),
         callProp("split", ","),
         callProp("sort"),
-        callProp("join", ","),
-      ]),
+        callProp("join", ",")
+      ),
     }),
-    omitIfEmpty(["TrafficSources"]),
-  ]);
+    omitIfEmpty(["TrafficSources"])
+  );
 
 export const AutoScalingAutoScalingGroup = ({}) => ({
   type: "AutoScalingGroup",
@@ -85,7 +98,7 @@ export const AutoScalingAutoScalingGroup = ({}) => ({
       group: "EC2",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("VPCZoneIdentifier"), callProp("split", ",")]),
+        pipe(get("VPCZoneIdentifier"), callProp("split", ",")),
     },
     launchTemplate: {
       type: "LaunchTemplate",
@@ -94,39 +107,39 @@ export const AutoScalingAutoScalingGroup = ({}) => ({
         ({ lives, config }) =>
         (live) =>
           [
-            pipe([() => live, get("LaunchTemplate.LaunchTemplateId")])(),
-            pipe([
+            pipe(() => live, get("LaunchTemplate.LaunchTemplateId"))(),
+            pipe(
               () => live,
               get(
                 "MixedInstancesPolicy.LaunchTemplate.LaunchTemplateSpecification.LaunchTemplateId"
-              ),
-            ])(),
+              )
+            )(),
           ],
     },
     launchConfiguration: {
       type: "LaunchConfiguration",
       group: "AutoScaling",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("LaunchConfigurationName"),
           lives.getByName({
             providerName: config.providerName,
             type: "LaunchConfiguration",
             group: "AutoScaling",
           }),
-          get("id"),
-        ]),
+          get("id")
+        ),
     },
     serviceLinkedRole: {
       type: "Role",
       group: "IAM",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           unless(
             includes("AWSServiceRoleForAutoScaling"),
             get("ServiceLinkedRoleARN")
-          ),
-        ]),
+          )
+        ),
     },
   },
   omitProperties: [
@@ -151,10 +164,10 @@ export const AutoScalingAutoScalingGroup = ({}) => ({
   },
   compare: compare({
     filterLive: () =>
-      pipe([
+      pipe(
         omitIfEmpty(["LoadBalancerNames"]),
-        assign({ Tags: pipe([get("Tags"), filterTags]) }),
-      ]),
+        assign({ Tags: pipe(get("Tags"), filterTags) })
+      ),
   }),
   filterLive: () =>
     pick([
@@ -167,14 +180,14 @@ export const AutoScalingAutoScalingGroup = ({}) => ({
     ]),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AutoScaling.html#getAutoScalingGroup-property
   getById: {
-    pickId: pipe([
+    pickId: pipe(
       tap(({ AutoScalingGroupName }) => {
         assert(AutoScalingGroupName);
       }),
       ({ AutoScalingGroupName }) => ({
         AutoScalingGroupNames: [AutoScalingGroupName],
-      }),
-    ]),
+      })
+    ),
     method: "describeAutoScalingGroups",
     getField: "AutoScalingGroups",
     decorate,
@@ -197,16 +210,16 @@ export const AutoScalingAutoScalingGroup = ({}) => ({
   update: {
     pickId,
     method: "updateAutoScalingGroup",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AutoScaling.html#deleteAutoScalingGroup-property
   destroy: {
-    pickId: pipe([
+    pickId: pipe(
       pickId,
       defaultsDeep({
         ForceDelete: true,
-      }),
-    ]),
+      })
+    ),
     method: "deleteAutoScalingGroup",
     ignoreErrorMessages: ["AutoScalingGroup name not found"],
     config: { retryCount: 12 * 15, retryDelay: 5e3 },
@@ -234,7 +247,7 @@ export const AutoScalingAutoScalingGroup = ({}) => ({
     },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       tap(() => {
         assert(
@@ -261,13 +274,13 @@ export const AutoScalingAutoScalingGroup = ({}) => ({
         ...(serviceLinkedRole && {
           ServiceLinkedRoleARN: getField(serviceLinkedRole, "Arn"),
         }),
-        VPCZoneIdentifier: pipe([
+        VPCZoneIdentifier: pipe(
           () => subnets,
           map((subnet) => getField(subnet, "SubnetId")),
           callProp("sort"),
-          callProp("join", ","),
-        ])(),
+          callProp("join", ",")
+        )(),
         Tags: buildTags({ config, namespace, name, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

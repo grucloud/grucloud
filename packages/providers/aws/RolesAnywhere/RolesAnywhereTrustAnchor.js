@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, set } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when } = rubicoX;
+import { defaultsDeep, get, pick, pipe, set, tap, when } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -11,27 +8,27 @@ import { buildTags } from "../AwsCommon.js";
 import { Tagger, assignTags } from "./RolesAnywhereCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("trustAnchorArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ trustAnchorId }) => {
     assert(trustAnchorId);
   }),
-  pick(["trustAnchorId"]),
-]);
+  pick(["trustAnchorId"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RolesAnywhere.html
 export const RolesAnywhereTrustAnchor = () => ({
@@ -41,26 +38,26 @@ export const RolesAnywhereTrustAnchor = () => ({
   propertiesDefault: {},
   omitProperties: ["trustAnchorId", "createdAt", "trustAnchorArn", "updatedAt"],
   inferName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("trustAnchorId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     certificateAuthority: {
@@ -68,7 +65,7 @@ export const RolesAnywhereTrustAnchor = () => ({
       group: "ACMPCA",
       pathId: "source.sourceData.acmPcaArn",
       dependencyId: ({ lives, config }) =>
-        pipe([get("source.sourceData.acmPcaArn")]),
+        pipe(get("source.sourceData.acmPcaArn")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RolesAnywhere.html#getTrustAnchor-property
@@ -82,19 +79,19 @@ export const RolesAnywhereTrustAnchor = () => ({
   getList: {
     method: "listTrustAnchors",
     getParam: "trustAnchors",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RolesAnywhere.html#createTrustAnchor-property
   create: {
     method: "createTrustAnchor",
-    pickCreated: ({ payload }) => pipe([get("trustAnchor")]),
+    pickCreated: ({ payload }) => pipe(get("trustAnchor")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RolesAnywhere.html#updateTrustAnchor-property
   // TODO enableTrustAnchor disableTrustAnchor
   update: {
     method: "updateTrustAnchor",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RolesAnywhere.html#deleteTrustAnchor-property
   destroy: {
@@ -114,7 +111,7 @@ export const RolesAnywhereTrustAnchor = () => ({
     dependencies: { certificateAuthority },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTags({
@@ -132,6 +129,6 @@ export const RolesAnywhereTrustAnchor = () => ({
           "source.sourceData.acmPcaArn",
           getField(certificateAuthority, "CertificateAuthorityArn")
         )
-      ),
-    ])(),
+      )
+    )(),
 });

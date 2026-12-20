@@ -1,30 +1,39 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, omit, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when, pluck } = rubicoX;
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  get,
+  omit,
+  or,
+  pick,
+  pipe,
+  pluck,
+  tap,
+  when,
+} from "riocuru";
 
 import { buildTags } from "../AwsCommon.js";
 
 import { Tagger, filterLiveDefault } from "./LightsailCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("instanceName"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ instanceName }) => {
     assert(instanceName);
   }),
-  pick(["instanceName"]),
-]);
+  pick(["instanceName"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
@@ -33,8 +42,8 @@ const decorate = ({ endpoint }) =>
       availabilityZone: location.availabilityZone,
 
       ...other,
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html
 export const LightsailInstance = ({ compare }) => ({
@@ -60,7 +69,7 @@ export const LightsailInstance = ({ compare }) => ({
   ],
   inferName: () => get("instanceName"),
   compare: compare({
-    filterAll: () => pipe([omit(["sshKeyName"])]),
+    filterAll: () => pipe(omit(["sshKeyName"])),
   }),
   filterLive: filterLiveDefault,
   dependencies: {
@@ -68,52 +77,52 @@ export const LightsailInstance = ({ compare }) => ({
       type: "KeyPair",
       group: "Lightsail",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("sshKeyName"),
           lives.getByName({
             type: "KeyPair",
             group: "Lightsail",
             providerName: config.providerName,
           }),
-          get("id"),
-        ]),
+          get("id")
+        ),
     },
     disks: {
       type: "Disk",
       group: "Lightsail",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("hardware.disks"), pluck("name")]),
+        pipe(get("hardware.disks"), pluck("name")),
     },
   },
   findName: () =>
-    pipe([
+    pipe(
       get("instanceName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("instanceName"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   tagger: ({ config }) =>
     Tagger({
       buildArn: buildArn({ config }),
     }),
   getByName: ({ getById }) =>
-    pipe([({ name }) => ({ instanceName: name }), getById({})]),
+    pipe(({ name }) => ({ instanceName: name }), getById({})),
   update:
     ({ endpoint, getById }) =>
     async ({ payload, live, diff }) =>
-      pipe([
+      pipe(
         () => diff,
         tap.if(
           or([get("liveDiff.updated.metadataOptions")]),
-          pipe([
+          pipe(
             tap((params) => {
               assert(true);
             }),
@@ -121,10 +130,10 @@ export const LightsailInstance = ({ compare }) => ({
               instanceName: payload.instanceName,
               ...payload.metadataOptions,
             }),
-            endpoint().updateInstanceMetadataOptions,
-          ])
-        ),
-      ])(),
+            endpoint().updateInstanceMetadataOptions
+          )
+        )
+      )(),
   configDefault: ({
     name,
     namespace,
@@ -132,7 +141,7 @@ export const LightsailInstance = ({ compare }) => ({
     dependencies: { keyPair },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTags({
@@ -147,8 +156,8 @@ export const LightsailInstance = ({ compare }) => ({
       when(
         () => keyPair,
         assign({ sshKeyName: () => keyPair.config.keyPairName })
-      ),
-    ])(),
+      )
+    )(),
   ignoreErrorCodes: ["DoesNotExist"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html#getInstance-property
   getById: {
@@ -165,18 +174,18 @@ export const LightsailInstance = ({ compare }) => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html#createInstance-property
   create: {
-    filterPayload: pipe([
+    filterPayload: pipe(
       tap(({ instanceName }) => {
         assert(true);
       }),
       ({ instanceName, ...other }) => ({
         instanceNames: [instanceName],
         ...other,
-      }),
-    ]),
+      })
+    ),
     method: "createInstances",
-    pickCreated: ({ payload }) => pipe([() => payload]),
-    isInstanceUp: pipe([eq(get("state.name"), "running")]),
+    pickCreated: ({ payload }) => pipe(() => payload),
+    isInstanceUp: pipe(eq(get("state.name"), "running")),
     // isInstanceError: pipe([eq(get("Status"), "ACTION_NEEDED")]),
     // getErrorMessage: get("stateDetail.message", "error"),
   },

@@ -1,31 +1,28 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, identity } = rubicoX;
+import { assign, defaultsDeep, get, identity, pick, pipe, tap } from "riocuru";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ name, type }) => {
     assert(name);
     assert(type);
   }),
-  pick(["name", "type"]),
-]);
+  pick(["name", "type"])
+);
 
-const filterPayload = pipe([
+const filterPayload = pipe(
   tap((params) => {
     assert(true);
-  }),
+  })
   //assign({ policy: pipe([get("policy"), JSON.stringify]) }),
-]);
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
+    })
     //assign({ policy: pipe([get("policy"), JSON.parse]) }),
-  ]);
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearchServerless.html
 export const OpenSearchServerlessAccessPolicy = () => ({
@@ -35,26 +32,26 @@ export const OpenSearchServerlessAccessPolicy = () => ({
   propertiesDefault: {},
   omitProperties: ["createdDate", "lastModifiedDate", "policyVersion"],
   inferName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearchServerless.html#getAccessPolicy-property
   getById: {
@@ -68,25 +65,25 @@ export const OpenSearchServerlessAccessPolicy = () => ({
     enhanceParams: () => () => ({ type: "data" }),
     method: "listAccessPolicies",
     getParam: "accessPolicySummaries",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearchServerless.html#createAccessPolicy-property
   create: {
     filterPayload,
     method: "createAccessPolicy",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearchServerless.html#updateAccessPolicy-property
   update: {
     method: "updateAccessPolicy",
     filterParams: ({ payload, diff, live }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(live.policyVersion);
         }),
         () => payload,
-        defaultsDeep({ policyVersion: live.policyVersion }),
-      ])(),
+        defaultsDeep({ policyVersion: live.policyVersion })
+      )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearchServerless.html#deleteAccessPolicy-property
   destroy: {
@@ -94,12 +91,12 @@ export const OpenSearchServerlessAccessPolicy = () => ({
     pickId,
   },
   getByName: ({ getById }) =>
-    pipe([({ name }) => ({ name: name, type: "data" }), getById({})]),
+    pipe(({ name }) => ({ name: name, type: "data" }), getById({})),
   configDefault: ({
     name,
     namespace,
     properties: { ...otherProps },
     dependencies: {},
     config,
-  }) => pipe([() => otherProps])(),
+  }) => pipe(() => otherProps)(),
 });

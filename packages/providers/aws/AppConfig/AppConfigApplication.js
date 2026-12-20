@@ -1,48 +1,45 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, identity } = rubicoX;
+import { assign, defaultsDeep, get, identity, pipe, tap } from "riocuru";
 import { buildTagsObject } from "@grucloud/core/Common.js";
 import { getByNameCore } from "@grucloud/core/Common.js";
 
 import { Tagger, assignTags } from "./AppConfigCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Id }) => {
     assert(Id);
   }),
-  ({ Id }) => ({ ApplicationId: Id }),
-]);
+  ({ Id }) => ({ ApplicationId: Id })
+);
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 const assignArn = ({ config }) =>
-  pipe([
+  pipe(
     assign({
-      Arn: pipe([
+      Arn: pipe(
         tap(({ Id }) => {
           assert(Id);
         }),
         ({ Id }) =>
           `arn:${config.partition}:appconfig:${
             config.region
-          }:${config.accountId()}:application/${Id}`,
-      ]),
-    }),
-  ]);
+          }:${config.accountId()}:application/${Id}`
+      ),
+    })
+  );
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     assignArn({ config }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 export const AppConfigApplication = () => ({
   type: "Application",
@@ -52,19 +49,19 @@ export const AppConfigApplication = () => ({
   omitProperties: ["Id", "Arn"],
   inferName: () => get("Name"),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Id"),
       tap((Id) => {
         assert(Id);
-      }),
-    ]),
+      })
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppConfig.html#getApplication-property
   getById: {
     method: "getApplication",
@@ -80,13 +77,13 @@ export const AppConfigApplication = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppConfig.html#createApplication-property
   create: {
     method: "createApplication",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppConfig.html#updateApplication-property
   update: {
     method: "updateApplication",
     filterParams: ({ payload, live }) =>
-      pipe([() => payload, defaultsDeep({ ApplicationId: live.Id })])(),
+      pipe(() => payload, defaultsDeep({ ApplicationId: live.Id }))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppConfig.html#deleteApplication-property
   destroy: {
@@ -106,10 +103,10 @@ export const AppConfigApplication = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

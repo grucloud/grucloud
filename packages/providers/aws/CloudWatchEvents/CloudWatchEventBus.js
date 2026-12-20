@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { assign, defaultsDeep, eq, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
@@ -12,55 +9,55 @@ import { Tagger } from "./CloudWatchEventCommon.js";
 const isDefault = () => eq(get("Name"), "default");
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Name }) => {
     assert(Name);
   }),
-  pick(["Name"]),
-]);
+  pick(["Name"])
+);
 
 const assignArn = ({ config }) =>
-  pipe([
+  pipe(
     assign({
-      Arn: pipe([
+      Arn: pipe(
         tap(({ Name }) => {
           assert(Name);
         }),
         ({ Name }) =>
           `arn:${config.partition}:events:${
             config.region
-          }:${config.accountId()}:event-bus/${Name}`,
-      ]),
-    }),
-  ]);
+          }:${config.accountId()}:event-bus/${Name}`
+      ),
+    })
+  );
 
 const assignTags = ({ endpoint }) =>
-  pipe([
+  pipe(
     assign({
-      Tags: pipe([
+      Tags: pipe(
         ({ Arn }) => ({ ResourceARN: Arn }),
         // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchEvents.html#listTagsForResource-property
         endpoint().listTagsForResource,
-        get("Tags"),
-      ]),
-    }),
-  ]);
+        get("Tags")
+      ),
+    })
+  );
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     assignArn({ config }),
-    assignTags({ endpoint }),
-  ]);
+    assignTags({ endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchEvents.html
 export const CloudWatchEventBus = () => ({
@@ -70,15 +67,15 @@ export const CloudWatchEventBus = () => ({
   inferName: () => get("Name", "default"),
   findName: () => get("Name", "default"),
   findId: () =>
-    pipe([
+    pipe(
       get("Arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   omitProperties: ["Arn"],
-  filterLive: () => pipe([pick(["Name"])]),
+  filterLive: () => pipe(pick(["Name"])),
   cannotBeDeleted: isDefault,
   managedByOther: isDefault,
   isDefault,
@@ -97,7 +94,7 @@ export const CloudWatchEventBus = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchEvents.html#createEventBus-property
   create: {
     method: "createEventBus",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchEvents.html#updateEventBus-property
   // TODO
@@ -123,11 +120,11 @@ export const CloudWatchEventBus = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProp,
       defaultsDeep({
         Name: name,
         Tags: buildTags({ config, namespace, name, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

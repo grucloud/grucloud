@@ -1,34 +1,44 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, assign, eq, fork, switchCase, omit } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, callProp, last, when, unless, append, includes } =
-  rubicoX;
+import {
+  all,
+  append,
+  assign,
+  callProp,
+  defaultsDeep,
+  eq,
+  get,
+  includes,
+  last,
+  omit,
+  pick,
+  pipe,
+  switchCase,
+  tap,
+  unless,
+  when,
+} from "riocuru";
 import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   pick(["SubscriptionArn"]),
   tap(({ SubscriptionArn }) => {
     assert(SubscriptionArn);
-  }),
-]);
+  })
+);
 
 const assignParseJson = (property) =>
-  when(
-    get(property),
-    assign({ [property]: pipe([get(property), JSON.parse]) })
-  );
+  when(get(property), assign({ [property]: pipe(get(property), JSON.parse) }));
 
 const assignStringifyJson = (property) =>
   when(
     get(property),
-    assign({ [property]: pipe([get(property), JSON.stringify]) })
+    assign({ [property]: pipe(get(property), JSON.stringify) })
   );
 
 const decorate = ({}) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(true);
     }),
@@ -55,19 +65,19 @@ const decorate = ({}) =>
     tap((params) => {
       assert(true);
     }),
-    omitIfEmpty(["Attributes"]),
-  ]);
+    omitIfEmpty(["Attributes"])
+  );
 
 const dependencyIdSNS =
   (Protocol) =>
   ({ lives, config }) =>
-    pipe([
-      switchCase([
+    pipe(
+      switchCase(
         eq(get("Protocol"), Protocol),
         get("Endpoint"),
-        () => undefined,
-      ]),
-    ]);
+        () => undefined
+      )
+    );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SNS.html
 export const SNSSubscription = () => ({
@@ -85,7 +95,7 @@ export const SNSSubscription = () => ({
       },
     }) =>
     (properties) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(snsTopic);
           assert(properties);
@@ -94,43 +104,43 @@ export const SNSSubscription = () => ({
         append("::"),
         append(snsTopic),
         append("::"),
-        switchCase([
+        switchCase(
           () => firehoseDeliveryStream,
-          pipe([append(`firehose::${firehoseDeliveryStream}`)]),
+          pipe(append(`firehose::${firehoseDeliveryStream}`)),
           () => lambdaFunction,
-          pipe([append(`lambda::${lambdaFunction}`)]),
+          pipe(append(`lambda::${lambdaFunction}`)),
           () => sqsQueue,
-          pipe([append(`sqs::${sqsQueue}`)]),
-          pipe([
+          pipe(append(`sqs::${sqsQueue}`)),
+          pipe(
             append(properties.Protocol),
             append("::"),
-            append(properties.Endpoint),
-          ]),
+            append(properties.Endpoint)
+          )
           // () => {
           //   assert(false, "TODO: missing SNS deps");
           // },
-        ]),
+        ),
         tap((params) => {
           assert(true);
-        }),
-      ])(),
+        })
+      )(),
   findName: () =>
-    pipe([
-      fork({
-        topic: pipe([get("TopicArn"), callProp("split", ":"), last]),
-        endpoint: pipe([
+    pipe(
+      all({
+        topic: pipe(get("TopicArn"), callProp("split", ":"), last),
+        endpoint: pipe(
           get("Endpoint"),
           callProp("split", ":"),
           last,
           callProp("split", "/"),
-          last,
-        ]),
+          last
+        ),
         protocol: get("Protocol"),
       }),
       ({ topic, protocol, endpoint }) =>
-        `subscription::${topic}::${protocol}::${endpoint}`,
-    ]),
-  findId: () => pipe([get("SubscriptionArn")]),
+        `subscription::${topic}::${protocol}::${endpoint}`
+    ),
+  findId: () => pipe(get("SubscriptionArn")),
   dependencies: {
     snsTopic: {
       type: "Topic",
@@ -159,12 +169,12 @@ export const SNSSubscription = () => ({
     },
   },
   ignoreResource: () =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(true);
       }),
-      eq(get("live.SubscriptionArn"), "PendingConfirmation"),
-    ]),
+      eq(get("live.SubscriptionArn"), "PendingConfirmation")
+    ),
   omitProperties: [
     "Name",
     "TopicArn",
@@ -176,16 +186,16 @@ export const SNSSubscription = () => ({
     "Attributes.SubscriptionRoleArn",
   ],
   filterLive: ({ providerConfig }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(true);
       }),
       when(
         ({ Protocol }) =>
-          pipe([() => ["lambda", "sqs", "firehose"], includes(Protocol)])(),
+          pipe(() => ["lambda", "sqs", "firehose"], includes(Protocol))(),
         omit(["Protocol", "Endpoint"])
-      ),
-    ]),
+      )
+    ),
   getById: {
     method: "getSubscriptionAttributes",
     getField: "Attributes",
@@ -196,26 +206,26 @@ export const SNSSubscription = () => ({
     method: "listSubscriptions",
     getParam: "Subscriptions",
     decorate: ({ endpoint, getById }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(true);
         }),
-        unless(eq(get("SubscriptionArn"), "PendingConfirmation"), getById),
-      ]),
+        unless(eq(get("SubscriptionArn"), "PendingConfirmation"), getById)
+      ),
   },
   create: {
     method: "subscribe",
-    filterPayload: pipe([
+    filterPayload: pipe(
       defaultsDeep({ ReturnSubscriptionArn: true }),
       assign({
-        Attributes: pipe([
+        Attributes: pipe(
           get("Attributes"),
           assignStringifyJson("DeliveryPolicy"),
-          assignStringifyJson("FilterPolicy"),
-        ]),
-      }),
-    ]),
-    pickCreated: () => pipe([pick(["SubscriptionArn"])]),
+          assignStringifyJson("FilterPolicy")
+        ),
+      })
+    ),
+    pickCreated: () => pipe(pick(["SubscriptionArn"])),
   },
   destroy: { method: "unsubscribe", pickId },
   getByName: getByNameCore,
@@ -231,7 +241,7 @@ export const SNSSubscription = () => ({
     },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(snsTopic);
       }),
@@ -247,7 +257,7 @@ export const SNSSubscription = () => ({
           },
         })
       ),
-      switchCase([
+      switchCase(
         () => firehoseDeliveryStream,
         defaultsDeep({
           Protocol: "firehose",
@@ -265,8 +275,8 @@ export const SNSSubscription = () => ({
         }),
         () => {
           assert(false, `missing sns subscription dependency`);
-        },
-      ]),
-    ])(),
+        }
+      )
+    )(),
   cannotBeDeleted: () => eq(get("SubscriptionArn"), "PendingConfirmation"),
 });

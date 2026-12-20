@@ -1,6 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
@@ -8,21 +7,21 @@ const config = () => ({ includeGroups: ["LookoutMetrics"] });
 
 describe("LookoutMetrics", async function () {
   it.skip("Alert", () =>
-    pipe([
+    pipe(
       () => ({
         config,
         groupType: "LookoutMetrics::Alert",
         livesNotFound: ({ config }) => [{}],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it.skip("AnomalyDetector", () =>
-    pipe([
+    pipe(
       () => ({
         config,
         groupType: "LookoutMetrics::AnomalyDetector",
         livesNotFound: ({ config }) => [{}],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

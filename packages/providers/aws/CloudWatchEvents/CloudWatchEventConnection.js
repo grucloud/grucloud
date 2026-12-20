@@ -1,19 +1,16 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, not, omit } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, get, not, omit, pick, pipe, tap } from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchEvents.html
-const pickId = pipe([pick(["Name"])]);
+const pickId = pipe(pick(["Name"]));
 
 export const CloudWatchEventConnection = ({ compare }) => ({
   type: "Connection",
   package: "cloudwatch-events",
   client: "CloudWatchEvents",
   inferName: () => get("Name"),
-  findName: () => pipe([get("Name")]),
+  findName: () => pipe(get("Name")),
   findId: () => get("ConnectionArn"),
   dependencies: {
     secret: {
@@ -36,23 +33,23 @@ export const CloudWatchEventConnection = ({ compare }) => ({
       path: "AuthParameters.ApiKeyAuthParameters.ApiKeyValue",
       suffix: "API_KEY_VALUE",
       rejectEnvironmentVariable: () =>
-        pipe([not(get("AuthParameters.ApiKeyAuthParameters"))]),
+        pipe(not(get("AuthParameters.ApiKeyAuthParameters"))),
     },
     {
       path: "AuthParameters.BasicAuthParameters.Password",
       suffix: "PASSWORD",
       rejectEnvironmentVariable: () =>
-        pipe([not(get("AuthParameters.BasicAuthParameters"))]),
+        pipe(not(get("AuthParameters.BasicAuthParameters"))),
     },
   ],
   compare: compare({
     filterAll: () =>
-      pipe([
+      pipe(
         omit([
           "AuthParameters.ApiKeyAuthParameters.ApiKeyValue",
           "AuthParameters.BasicAuthParameters.Password",
-        ]),
-      ]),
+        ])
+      ),
   }),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   getById: {
@@ -74,20 +71,20 @@ export const CloudWatchEventConnection = ({ compare }) => ({
   update: {
     method: "updateConnection",
     filterParams: ({ payload }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(true);
         }),
-        () => payload,
-      ]),
+        () => payload
+      ),
   },
   destroy: { method: "deleteConnection", pickId },
   getByName: getByNameCore,
   configDefault: ({ name, namespace, properties: { ...otherProps }, config }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Name: name,
-      }),
-    ])(),
+      })
+    )(),
 });

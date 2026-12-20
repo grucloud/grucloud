@@ -1,12 +1,11 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("APIGateway", async function () {
   it("ApiKey", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "APIGateway::ApiKey",
         livesNotFound: ({ config }) => [
@@ -15,8 +14,8 @@ describe("APIGateway", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   // it.only("Authorizer", () =>
   //   pipe([
   //     () => ({
@@ -31,7 +30,7 @@ describe("APIGateway", async function () {
   //     awsResourceTest,
   //   ])());
   it("APIGatewayClientCertificate", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "APIGateway::ClientCertificate",
         livesNotFound: ({ config }) => [
@@ -40,10 +39,10 @@ describe("APIGateway", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("RestApi", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "APIGateway::RestApi",
         livesNotFound: ({ config }) => [
@@ -52,10 +51,10 @@ describe("APIGateway", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("RestApiPolicy", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "APIGateway::RestApiPolicy",
         livesNotFound: ({ config }) => [
@@ -64,10 +63,10 @@ describe("APIGateway", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("RequestValidator", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "APIGateway::RequestValidator",
         livesNotFound: ({ config }) => [
@@ -77,10 +76,10 @@ describe("APIGateway", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Stage", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "APIGateway::Stage",
         livesNotFound: ({ config }) => [
@@ -90,10 +89,10 @@ describe("APIGateway", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("UsagePlan", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "APIGateway::UsagePlan",
         livesNotFound: ({ config }) => [
@@ -102,10 +101,10 @@ describe("APIGateway", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("UsagePlanKey", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "APIGateway::UsagePlanKey",
         livesNotFound: ({ config }) => [
@@ -115,6 +114,6 @@ describe("APIGateway", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

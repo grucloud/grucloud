@@ -1,40 +1,40 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq } = rubico;
-import rubicoX from "rubico/x/index.js";
-const {
-  defaultsDeep,
-  identity,
-  callProp,
-  unless,
+import {
   append,
+  callProp,
+  defaultsDeep,
+  eq,
+  get,
+  identity,
+  includes,
   isEmpty,
   keys,
-  includes,
-} = rubicoX;
+  pick,
+  pipe,
+  tap,
+  unless,
+} from "riocuru";
 import { buildTagsObject, getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
 import { Tagger, assignTags } from "./AppConfigCommon.js";
 
-const managedByOther = () => pipe([get("Tags"), keys, includes("DeployedBy")]);
+const managedByOther = () => pipe(get("Tags"), keys, includes("DeployedBy"));
 
-const pickId = pipe([
-  pick(["DeploymentNumber", "ApplicationId", "EnvironmentId"]),
-]);
+const pickId = pipe(
+  pick(["DeploymentNumber", "ApplicationId", "EnvironmentId"])
+);
 
 const buildArn =
-  ({ config: { region, accountId } }) =>
+  ({ config: { region, accountId, partition } }) =>
   ({ ApplicationId, EnvironmentId, DeploymentNumber }) =>
-    `arn:${
-      config.partition
-    }:appconfig:${region}:${accountId()}:application/${ApplicationId}/environment/${EnvironmentId}/deployment/${DeploymentNumber}`;
+    `arn:${partition}:appconfig:${region}:${accountId()}:application/${ApplicationId}/environment/${EnvironmentId}/deployment/${DeploymentNumber}`;
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     //
-    assignTags({ buildArn: buildArn({ config }), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn({ config }), endpoint })
+  );
 
 export const AppConfigDeployment = () => ({
   type: "Deployment",
@@ -86,10 +86,10 @@ export const AppConfigDeployment = () => ({
       type: "HostedConfigurationVersion",
       group: "AppConfig",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           ({ ApplicationId, ConfigurationProfileId }) =>
-            `${ApplicationId}::${ConfigurationProfileId}`,
-        ]),
+            `${ApplicationId}::${ConfigurationProfileId}`
+        ),
     },
   },
   managedByOther,
@@ -97,7 +97,7 @@ export const AppConfigDeployment = () => ({
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
+      pipe(
         () => live,
         get("EnvironmentId"),
         tap((id) => {
@@ -112,50 +112,46 @@ export const AppConfigDeployment = () => ({
         tap((params) => {
           assert(true);
         }),
-        unless(() => live.Latest, append(`::${live.DeploymentNumber}`)),
-      ])(),
-  findId: ({ config }) => pipe([buildArn({ config })]),
+        unless(() => live.Latest, append(`::${live.DeploymentNumber}`))
+      )(),
+  findId: ({ config }) => pipe(buildArn({ config })),
   getByName: getByNameCore,
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppConfig.html#listDeployments-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Environment", group: "AppConfig" },
-          pickKey: pipe([
-            tap((params) => {
-              assert(true);
-            }),
-            ({ Id, ApplicationId }) => ({
-              EnvironmentId: Id,
-              ApplicationId,
-            }),
-          ]),
-          method: "listDeployments",
-          getParam: "Items",
-          config,
-          transformListPost: () =>
-            pipe([
-              callProp(
-                "sort",
-                (a, b) => b.DeploymentNumber - a.DeploymentNumber
-              ),
-              unless(isEmpty, ([latest, ...others]) => [
-                { ...latest, Latest: true },
-                ...others,
-              ]),
-              callProp("reverse"),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "Environment", group: "AppConfig" },
+        pickKey: pipe(
+          tap((params) => {
+            assert(true);
+          }),
+          ({ Id, ApplicationId }) => ({
+            EnvironmentId: Id,
+            ApplicationId,
+          })
+        ),
+        method: "listDeployments",
+        getParam: "Items",
+        config,
+        transformListPost: () =>
+          pipe(
+            callProp("sort", (a, b) => b.DeploymentNumber - a.DeploymentNumber),
+            unless(isEmpty, ([latest, ...others]) => [
+              { ...latest, Latest: true },
+              ...others,
             ]),
-          decorate: ({ parent }) =>
-            pipe([
-              defaultsDeep({
-                EnvironmentId: parent.Id,
-                ApplicationId: parent.ApplicationId,
-              }),
-              getById({}),
-            ]),
-        }),
-    ])(),
+            callProp("reverse")
+          ),
+        decorate: ({ parent }) =>
+          pipe(
+            defaultsDeep({
+              EnvironmentId: parent.Id,
+              ApplicationId: parent.ApplicationId,
+            }),
+            getById({})
+          ),
+      })
+    )(),
   ignoreErrorCodes: ["ResourceNotFoundException", "BadRequestException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppConfig.html#getDeployment-property
   getById: {
@@ -166,7 +162,7 @@ export const AppConfigDeployment = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppConfig.html#startDeployment-property
   create: {
     method: "startDeployment",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   //TODO
   // // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppConfig.html#startDeployment-property
@@ -197,7 +193,7 @@ export const AppConfigDeployment = () => ({
     },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         ApplicationId: getField(configurationProfile, "ApplicationId"),
@@ -209,6 +205,6 @@ export const AppConfigDeployment = () => ({
         DeploymentStrategyId: getField(deploymentStrategy, "Id"),
         EnvironmentId: getField(environment, "Id"),
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

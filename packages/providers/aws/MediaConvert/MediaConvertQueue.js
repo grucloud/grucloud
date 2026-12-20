@@ -1,33 +1,30 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, identity } = rubicoX;
+import { defaultsDeep, eq, get, identity, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
 
 import { Tagger, assignTags, setup } from "./MediaConvertCommon.js";
 
-const cannotBeDeleted = () => pipe([eq(get("Name"), "Default")]);
+const cannotBeDeleted = () => pipe(eq(get("Name"), "Default"));
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Name }) => {
     assert(Name);
   }),
-  pick(["Name"]),
-]);
+  pick(["Name"])
+);
 
 const decorate = ({ endpoint, config, endpointConfig }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpointConfig);
       assert(endpoint);
@@ -35,8 +32,8 @@ const decorate = ({ endpoint, config, endpointConfig }) =>
     assignTags({ buildArn: buildArn(config), endpoint, endpointConfig }),
     tap((params) => {
       assert(true);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaConvert.html
 export const MediaConvertQueue = () => ({
@@ -55,26 +52,26 @@ export const MediaConvertQueue = () => ({
   ],
   setup,
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   cannotBeDeleted,
   managedByOther: cannotBeDeleted,
   ignoreErrorCodes: ["NotFoundException"],
@@ -92,20 +89,20 @@ export const MediaConvertQueue = () => ({
     getEndpointConfig: identity,
     method: "listQueues",
     getParam: "Queues",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaConvert.html#createQueue-property
   create: {
     getEndpointConfig: identity,
     method: "createQueue",
-    pickCreated: ({ payload }) => pipe([get("Queue")]),
+    pickCreated: ({ payload }) => pipe(get("Queue")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaConvert.html#updateQueue-property
   update: {
     getEndpointConfig: identity,
     method: "updateQueue",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaConvert.html#deleteQueue-property
   destroy: {
@@ -125,10 +122,10 @@ export const MediaConvertQueue = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

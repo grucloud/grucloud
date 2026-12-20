@@ -1,8 +1,17 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, assign, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when, identity, find, isIn } = rubicoX;
+import {
+  assign,
+  defaultsDeep,
+  find,
+  get,
+  identity,
+  isIn,
+  map,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
 import { replaceWithName, omitIfEmpty } from "@grucloud/core/Common.js";
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -14,49 +23,49 @@ import { buildTags } from "../AwsCommon.js";
 import { Tagger } from "./TransferCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ UserName, ServerId }) => {
     assert(UserName);
     assert(ServerId);
   }),
-  pick(["UserName", "ServerId"]),
-]);
+  pick(["UserName", "ServerId"])
+);
 
 const decorate = ({ endpoint, config, live }) =>
-  pipe([
+  pipe(
     assign({
-      Tags: pipe([endpoint().listTagsForResource, get("Tags")]),
+      Tags: pipe(endpoint().listTagsForResource, get("Tags")),
       ServerId: () => live.ServerId,
     }),
-    omitIfEmpty(["SshPublicKeys"]),
-  ]);
+    omitIfEmpty(["SshPublicKeys"])
+  );
 
 const importSshPublicKey = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     pick(["SshPublicKeyBody"]),
     defaultsDeep({
       UserName: live.UserName,
       ServerId: live.ServerId,
     }),
-    endpoint().importSshPublicKey,
-  ]);
+    endpoint().importSshPublicKey
+  );
 
 const deleteSshPublicKey = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     pick(["SshPublicKeyId"]),
     defaultsDeep({
       UserName: live.UserName,
       ServerId: live.ServerId,
     }),
-    endpoint().deleteSshPublicKey,
-  ]);
+    endpoint().deleteSshPublicKey
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Transfer.html
 export const TransferUser = () => ({
@@ -73,26 +82,26 @@ export const TransferUser = () => ({
     "ServerId",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("UserName"),
       tap((UserName) => {
         assert(UserName);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("UserName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("UserName"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     efsFileSystem: {
       type: "FileSystem",
@@ -100,26 +109,26 @@ export const TransferUser = () => ({
       dependencyId:
         ({ lives, config }) =>
         ({ HomeDirectory }) =>
-          pipe([
+          pipe(
             lives.getByType({
               providerName: config.providerName,
               type: "FileSystem",
               group: "EFS",
             }),
-            find(pipe([get("live.FileSystemId"), isIn(HomeDirectory)])),
-            get("id"),
-          ])(),
+            find(pipe(get("live.FileSystemId"), isIn(HomeDirectory))),
+            get("id")
+          )(),
     },
     iamRole: {
       type: "Role",
       group: "IAM",
-      dependencyId: ({ lives, config }) => pipe([get("Role")]),
+      dependencyId: ({ lives, config }) => pipe(get("Role")),
     },
     server: {
       type: "Server",
       group: "Transfer",
       parent: true,
-      dependencyId: ({ lives, config }) => pipe([get("ServerId")]),
+      dependencyId: ({ lives, config }) => pipe(get("ServerId")),
     },
     s3Bucket: {
       type: "Bucket",
@@ -127,22 +136,22 @@ export const TransferUser = () => ({
       dependencyId:
         ({ lives, config }) =>
         ({ HomeDirectory }) =>
-          pipe([
+          pipe(
             lives.getByType({
               providerName: config.providerName,
               type: "Bucket",
               group: "S3",
             }),
-            find(pipe([get("live.Name"), isIn(HomeDirectory)])),
-            get("id"),
-          ])(),
+            find(pipe(get("live.Name"), isIn(HomeDirectory))),
+            get("id")
+          )(),
     },
   },
   ignoreErrorCodes: ["ResourceNotFoundException"],
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        HomeDirectory: pipe([
+        HomeDirectory: pipe(
           get("HomeDirectory"),
           replaceWithName({
             groupType: "EFS::FileSystem",
@@ -151,10 +160,10 @@ export const TransferUser = () => ({
             providerConfig,
             lives,
             withSuffix: true,
-          }),
-        ]),
-      }),
-    ]),
+          })
+        ),
+      })
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Transfer.html#describeUser-property
   getById: {
     method: "describeUser",
@@ -164,39 +173,38 @@ export const TransferUser = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Transfer.html#listUsers-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Server", group: "Transfer" },
-          pickKey: pipe([pick(["ServerId"])]),
-          method: "listUsers",
-          getParam: "Users",
-          config,
-          decorate: ({ parent }) =>
-            pipe([defaultsDeep({ ServerId: parent.ServerId }), getById({})]),
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "Server", group: "Transfer" },
+        pickKey: pipe(pick(["ServerId"])),
+        method: "listUsers",
+        getParam: "Users",
+        config,
+        decorate: ({ parent }) =>
+          pipe(defaultsDeep({ ServerId: parent.ServerId }), getById({})),
+      })
+    )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Transfer.html#createUser-property
   create: {
     method: "createUser",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
     postCreate:
       ({ endpoint, payload, created }) =>
       (live) =>
-        pipe([
+        pipe(
           () => payload,
           get("SshPublicKeys"),
           map(
-            pipe([
+            pipe(
               pick(["SshPublicKeyBody"]),
               defaultsDeep({
                 UserName: payload.UserName,
                 ServerId: payload.ServerId,
               }),
-              endpoint().importSshPublicKey,
-            ])
-          ),
-        ])(),
+              endpoint().importSshPublicKey
+            )
+          )
+        )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Transfer.html#updateUser-property
   // update: {
@@ -207,16 +215,16 @@ export const TransferUser = () => ({
   update:
     ({ endpoint, getById }) =>
     async ({ payload, live, diff }) =>
-      pipe([
+      pipe(
         () => ({ payload, live, diff }),
         updateResourceArray({
           endpoint,
           arrayPath: "SshPublicKeys",
           onAdd: importSshPublicKey,
           onRemove: deleteSshPublicKey,
-        }),
+        })
         // TODO updateUser
-      ])(),
+      )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Transfer.html#deleteUser-property
   destroy: {
     method: "deleteUser",
@@ -234,7 +242,7 @@ export const TransferUser = () => ({
     dependencies: { server, iamRole },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(server);
       }),
@@ -248,6 +256,6 @@ export const TransferUser = () => ({
         defaultsDeep({
           Role: getField(iamRole, "Arn"),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

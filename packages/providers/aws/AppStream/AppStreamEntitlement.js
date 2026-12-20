@@ -1,25 +1,22 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Name, StackName }) => {
     assert(Name);
     assert(StackName);
   }),
-  pick(["Name", "StackName"]),
-]);
+  pick(["Name", "StackName"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(true);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html
 export const AppStreamEntitlement = () => ({
@@ -28,26 +25,26 @@ export const AppStreamEntitlement = () => ({
   client: "AppStream",
   propertiesDefault: {},
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   omitProperties: ["StackName", "CreatedTime", "LastModifiedTime"],
   dependencies: {
     stack: {
@@ -55,12 +52,12 @@ export const AppStreamEntitlement = () => ({
       group: "AppStream",
       parent: true,
       dependencyId: () =>
-        pipe([
+        pipe(
           get("StackName"),
           tap((StackName) => {
             assert(StackName);
-          }),
-        ]),
+          })
+        ),
     },
   },
   ignoreErrorCodes: [
@@ -81,26 +78,25 @@ export const AppStreamEntitlement = () => ({
     decorate,
   },
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Stack", group: "AppStream" },
-          pickKey: pipe([({ Name }) => ({ StackName: Name })]),
-          method: "describeEntitlements",
-          getParam: "Entitlements",
-          config,
-          decorate,
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "Stack", group: "AppStream" },
+        pickKey: pipe(({ Name }) => ({ StackName: Name })),
+        method: "describeEntitlements",
+        getParam: "Entitlements",
+        config,
+        decorate,
+      })
+    )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html#createEntitlement-property
   create: {
     method: "createEntitlement",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html#updateEntitlement-property
   update: {
     method: "updateEntitlement",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html#deleteEntitlement-property
   destroy: {
@@ -113,11 +109,11 @@ export const AppStreamEntitlement = () => ({
     dependencies: { stack },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(stack);
       }),
       () => otherProps,
-      defaultsDeep({ StackName: stack.config.Name }),
-    ])(),
+      defaultsDeep({ StackName: stack.config.Name })
+    )(),
 });

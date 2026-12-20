@@ -1,12 +1,11 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("RAM", async function () {
   it("Permission", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "RAM::Permission",
         livesNotFound: ({ config }) => [
@@ -17,10 +16,10 @@ describe("RAM", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("PrincipalAssociation", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "RAM::PrincipalAssociation",
         livesNotFound: ({ config }) => [
@@ -32,10 +31,10 @@ describe("RAM", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("ResourceAssociation", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "RAM::ResourceAssociation",
         livesNotFound: ({ config }) => [
@@ -49,10 +48,10 @@ describe("RAM", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("ResourceShare", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "RAM::ResourceShare",
         livesNotFound: ({ config }) => [
@@ -63,6 +62,6 @@ describe("RAM", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

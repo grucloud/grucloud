@@ -1,51 +1,50 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const {
-  pipe,
-  tap,
-  get,
-  pick,
+import {
+  all,
+  assign,
+  defaultsDeep,
+  filter,
   flatMap,
+  get,
+  isEmpty,
   map,
   not,
-  filter,
+  pick,
+  pipe,
   switchCase,
+  tap,
   tryCatch,
-  fork,
-  assign,
-} = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, isEmpty } = rubicoX;
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ resourceIdentifier }) => {
     assert(resourceIdentifier);
   }),
-  pick(["resourceIdentifier"]),
-]);
+  pick(["resourceIdentifier"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     tap(({ policy }) => {
       assert(policy);
     }),
-    assign({ policy: pipe([get("policy"), JSON.parse]) }),
-  ]);
+    assign({ policy: pipe(get("policy"), JSON.parse) })
+  );
 
-const filterPayload = pipe([
+const filterPayload = pipe(
   tap(({ policy }) => {
     assert(policy);
   }),
   assign({
-    policy: pipe([get("policy"), JSON.stringify]),
-  }),
-]);
+    policy: pipe(get("policy"), JSON.stringify),
+  })
+);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/VPCLattice.html
 export const VpcLatticeAuthPolicy = () => ({
@@ -57,64 +56,64 @@ export const VpcLatticeAuthPolicy = () => ({
   inferName:
     ({ dependenciesSpec: { service, serviceNetwork } }) =>
     ({}) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(service || serviceNetwork);
         }),
-        () => service || serviceNetwork,
-      ])(),
+        () => service || serviceNetwork
+      )(),
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
+      pipe(
         () => live,
         get("resourceArn"),
         tap((resourceArn) => {
           assert(resourceArn);
         }),
-        fork({
-          service: pipe([
+        all({
+          service: pipe(
             lives.getById({
               type: "Service",
               group: "VpcLattice",
               providerName: config.providerName,
             }),
-            get("name"),
-          ]),
-          serviceNetwork: pipe([
+            get("name")
+          ),
+          serviceNetwork: pipe(
             lives.getById({
               type: "ServiceNetwork",
               group: "VpcLattice",
               providerName: config.providerName,
             }),
-            get("name"),
-          ]),
+            get("name")
+          ),
         }),
         tap(({ service, serviceNetwork }) => {
           assert(service || serviceNetwork);
         }),
-        ({ service, serviceNetwork }) => service || serviceNetwork,
-      ])(),
+        ({ service, serviceNetwork }) => service || serviceNetwork
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       get("resourceIdentifier"),
       tap((resourceIdentifier) => {
         assert(resourceIdentifier);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     service: {
       type: "Service",
       group: "VpcLattice",
       parent: true,
-      dependencyId: ({ lives, config }) => pipe([get("resourceArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("resourceArn")),
     },
     serviceNetwork: {
       type: "ServiceNetwork",
       group: "VpcLattice",
       parent: true,
-      dependencyId: ({ lives, config }) => pipe([get("resourceArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("resourceArn")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/VPCLattice.html#getAuthPolicy-property
@@ -127,7 +126,7 @@ export const VpcLatticeAuthPolicy = () => ({
   getList:
     ({ endpoint }) =>
     ({ lives, config }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(config);
         }),
@@ -135,52 +134,52 @@ export const VpcLatticeAuthPolicy = () => ({
         flatMap(
           tryCatch(
             (type) =>
-              pipe([
+              pipe(
                 lives.getByType({
                   type,
                   group: "VpcLattice",
                   providerName: config.providerName,
                 }),
                 map(
-                  pipe([
+                  pipe(
                     tap((params) => {
                       assert(true);
                     }),
                     get("id"),
                     (resourceIdentifier) => ({ resourceIdentifier }),
                     endpoint().getAuthPolicy,
-                    decorate({}),
-                  ])
+                    decorate({})
+                  )
                 ),
                 tap((params) => {
                   assert(true);
-                }),
-              ])(),
+                })
+              )(),
             (error) =>
-              pipe([
+              pipe(
                 tap((params) => {
                   assert(error);
                 }),
-                () => undefined,
-              ])()
+                () => undefined
+              )()
           )
         ),
         tap((params) => {
           assert(true);
         }),
-        filter(not(isEmpty)),
-      ])(),
+        filter(not(isEmpty))
+      )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/VPCLattice.html#putAuthPolicy-property
   create: {
     filterPayload,
     method: "putAuthPolicy",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/VPCLattice.html#putAuthPolicy-property
   update: {
     method: "putAuthPolicy",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, filterPayload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, filterPayload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/VPCLattice.html#deleteAuthPolicy-property
   destroy: {
@@ -195,12 +194,12 @@ export const VpcLatticeAuthPolicy = () => ({
     dependencies: { service, serviceNetwork },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(service || serviceNetwork);
       }),
       () => otherProps,
-      switchCase([
+      switchCase(
         () => service,
         defaultsDeep({
           resourceIdentifier: getField(service, "serviceIdentifier"),
@@ -214,7 +213,7 @@ export const VpcLatticeAuthPolicy = () => ({
         }),
         () => {
           assert(false, "missing service or serviceNetwork dependency");
-        },
-      ]),
-    ])(),
+        }
+      )
+    )(),
 });

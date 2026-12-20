@@ -1,12 +1,11 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("CostExplorer", async function () {
   it("AnomalyMonitor", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "CostExplorer::AnomalyMonitor",
         livesNotFound: ({ config }) => [
@@ -17,10 +16,10 @@ describe("CostExplorer", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("AnomalySubscription", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "CostExplorer::AnomalySubscription",
         livesNotFound: ({ config }) => [
@@ -31,18 +30,18 @@ describe("CostExplorer", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("CostAllocationTag", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "CostExplorer::CostAllocationTag",
         livesNotFound: ({ config }) => [{ TagKey: "myTagKey" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("CostCategory", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "CostExplorer::CostCategory",
         livesNotFound: ({ config }) => [
@@ -53,6 +52,6 @@ describe("CostExplorer", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

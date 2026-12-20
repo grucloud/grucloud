@@ -1,12 +1,11 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("MSK", async function () {
   it("ClusterV2", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "MSK::ClusterV2",
         livesNotFound: ({ config }) => [
@@ -17,10 +16,10 @@ describe("MSK", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Configuration", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "MSK::Configuration",
         livesNotFound: ({ config }) => [
@@ -31,6 +30,6 @@ describe("MSK", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

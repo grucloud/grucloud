@@ -1,24 +1,23 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("CodeCatalyst", async function () {
   it.skip("Project", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "CodeCatalyst::Project",
         livesNotFound: ({ config }) => [{ spaceName: "r123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it.skip("Space", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "CodeCatalyst::Space",
         livesNotFound: ({ config }) => [{ name: "r123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

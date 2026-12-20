@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, callProp } = rubicoX;
+import { callProp, defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { findNameInTagsOrId } from "../AwsCommon.js";
@@ -11,17 +8,17 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 import { Tagger, buildTagsEcs } from "./ECSCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("taskArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 const managedByOther = () =>
-  pipe([get("group"), callProp("startsWith", "service:")]);
+  pipe(get("group"), callProp("startsWith", "service:"));
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ taskArn, clusterArn }) => {
     assert(taskArn);
     assert(clusterArn);
@@ -29,25 +26,25 @@ const pickId = pipe([
   ({ taskArn, clusterArn }) => ({
     task: taskArn,
     cluster: clusterArn,
-  }),
-]);
+  })
+);
 
 const findId = () =>
-  pipe([
+  pipe(
     get("taskArn"),
     tap((id) => {
       assert(id);
-    }),
-  ]);
+    })
+  );
 
 const findName = findNameInTagsOrId({ findId });
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ECS.html
 export const ECSTask = () => ({
@@ -65,15 +62,15 @@ export const ECSTask = () => ({
   //   ]),
   findName,
   findId: () =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(true);
       }),
       get("taskArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   managedByOther,
   ignoreErrorCodes: ["ClusterNotFoundException", "InvalidParameterException"],
   filterLive: () => pick(["enableExecuteCommand", "launchType", "overrides"]),
@@ -92,7 +89,7 @@ export const ECSTask = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ECS.html#getTask-property
   getById: {
-    pickId: pipe([pickId, defaultsDeep({ include: ["TAGS"] })]),
+    pickId: pipe(pickId, defaultsDeep({ include: ["TAGS"] })),
     method: "describeTasks",
     getField: "tasks",
     decorate,
@@ -101,32 +98,31 @@ export const ECSTask = () => ({
   getList: {
     method: "listTasks",
     getParam: "Tasks",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Cluster", group: "ECS" },
-          pickKey: pipe([({ clusterName }) => ({ cluster: clusterName })]),
-          method: "listTasks",
-          getParam: "taskArns",
-          config,
-          decorate: ({ lives, parent: { clusterArn } }) =>
-            pipe([(taskArn) => ({ taskArn, clusterArn }), getById({})]),
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "Cluster", group: "ECS" },
+        pickKey: pipe(({ clusterName }) => ({ cluster: clusterName })),
+        method: "listTasks",
+        getParam: "taskArns",
+        config,
+        decorate: ({ lives, parent: { clusterArn } }) =>
+          pipe((taskArn) => ({ taskArn, clusterArn }), getById({})),
+      })
+    )(),
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ECS.html#createTask-property
   create: {
     method: "runTask",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ECS.html#updateTask-property
   update: {
     method: "updateTask",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ECS.html#deleteTask-property
   destroy: {
@@ -143,8 +139,9 @@ export const ECSTask = () => ({
     namespace,
     properties: { tags, ...otherProps },
     dependencies: { cluster, taskDefinition, subnets, securityGroups = [] },
+    config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(cluster, "missing 'cluster' dependency");
         assert(taskDefinition, "missing 'taskDefinition' dependency");
@@ -163,6 +160,6 @@ export const ECSTask = () => ({
           namespace,
           tags,
         }),
-      }),
-    ])(),
+      })
+    )(),
 });

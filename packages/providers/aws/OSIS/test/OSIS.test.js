@@ -1,16 +1,15 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("OSIS", async function () {
   it("Pipeline", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "OSIS::Pipeline",
         livesNotFound: ({ config }) => [{ PipelineName: "p123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

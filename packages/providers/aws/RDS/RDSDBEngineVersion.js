@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { map, pipe, tap, get, pick, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when } = rubicoX;
+import { assign, defaultsDeep, get, map, pick, pipe, tap, when } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
@@ -14,38 +11,38 @@ import {
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Engine, EngineVersion }) => {
     assert(Engine);
     assert(EngineVersion);
   }),
-  pick(["Engine", "EngineVersion"]),
-]);
+  pick(["Engine", "EngineVersion"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(true);
     }),
     when(
       get("Manifest"),
-      assign({ Manifest: pipe([get("Manifest"), JSON.parse]) })
+      assign({ Manifest: pipe(get("Manifest"), JSON.parse) })
     ),
     when(
       get("Image.ImageId"),
       assign({
-        Image: pipe([
+        Image: pipe(
           get("Image"),
           assign({
-            Description: pipe([imageDescriptionFromId({ config })]),
-          }),
-        ]),
+            Description: pipe(imageDescriptionFromId({ config })),
+          })
+        ),
       })
-    ),
-  ]);
+    )
+  );
 
 const filterPayload = assign({
-  Manifest: pipe([get("Manifest"), JSON.stringify]),
+  Manifest: pipe(get("Manifest"), JSON.stringify),
 });
 
 const findName =
@@ -78,7 +75,7 @@ export const RDSDBEngineVersion = () => ({
       type: "Bucket",
       group: "S3",
       dependencyId: ({ lives, config }) =>
-        pipe([get("DatabaseInstallationFilesS3BucketName")]),
+        pipe(get("DatabaseInstallationFilesS3BucketName")),
     },
   },
   getById: {
@@ -88,7 +85,7 @@ export const RDSDBEngineVersion = () => ({
     decorate,
   },
   getList: {
-    filterResource: pipe([get("Image")]),
+    filterResource: pipe(get("Image")),
     method: "describeDBEngineVersions",
     getParam: "DBEngineVersions",
     decorate,
@@ -117,11 +114,11 @@ export const RDSDBEngineVersion = () => ({
     config,
     endpoint,
   }) =>
-    pipe([
+    pipe(
       () => Image,
       fetchImageIdFromDescription({ config }),
       (ImageId) =>
-        pipe([
+        pipe(
           () => otherProps,
           defaultsDeep({
             Tags: buildTags({ name, config, namespace, UserTags: Tags }),
@@ -132,7 +129,7 @@ export const RDSDBEngineVersion = () => ({
             defaultsDeep({
               KMSKeyId: getField(kmsKey, "Arn"),
             })
-          ),
-        ])(),
-    ])(),
+          )
+        )()
+    )(),
 });

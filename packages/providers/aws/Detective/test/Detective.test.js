@@ -1,12 +1,11 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Detective", async function () {
   it("Graph", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Detective::Graph",
         livesNotFound: ({ config }) => [
@@ -17,10 +16,10 @@ describe("Detective", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("InvitationAccepter", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Detective::InvitationAccepter",
         livesNotFound: ({ config }) => [
@@ -31,10 +30,10 @@ describe("Detective", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Member", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Detective::Member",
         livesNotFound: ({ config }) => [
@@ -46,10 +45,10 @@ describe("Detective", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("OrganizationAdminAccount", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Detective::OrganizationAdminAccount",
         livesNotFound: ({ config }) => [
@@ -61,10 +60,10 @@ describe("Detective", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("OrganizationConfiguration", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Detective::OrganizationConfiguration",
         livesNotFound: ({ config }) => [
@@ -76,6 +75,6 @@ describe("Detective", async function () {
         ],
         skipDelete: true,
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

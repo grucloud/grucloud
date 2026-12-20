@@ -1,8 +1,15 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, identity, callProp, when } = rubicoX;
+import {
+  callProp,
+  defaultsDeep,
+  get,
+  identity,
+  map,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -11,26 +18,26 @@ import { buildTags } from "../AwsCommon.js";
 import { Tagger } from "./EMRCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("StudioId"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ StudioId }) => {
     assert(StudioId);
   }),
-  pick(["StudioId"]),
-]);
+  pick(["StudioId"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMR.html
 export const EMRStudio = () => ({
@@ -51,26 +58,26 @@ export const EMRStudio = () => ({
     "Url",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("StudioArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: [
     "ResourceNotFoundException",
     "ValidationException",
@@ -80,12 +87,12 @@ export const EMRStudio = () => ({
     serviceRole: {
       type: "Role",
       group: "IAM",
-      dependencyId: ({ lives, config }) => pipe([get("ServiceRole")]),
+      dependencyId: ({ lives, config }) => pipe(get("ServiceRole")),
     },
     userRole: {
       type: "Role",
       group: "IAM",
-      dependencyId: ({ lives, config }) => pipe([get("UserRole")]),
+      dependencyId: ({ lives, config }) => pipe(get("UserRole")),
     },
     subnets: {
       type: "Subnet",
@@ -112,7 +119,7 @@ export const EMRStudio = () => ({
       type: "Bucket",
       group: "S3",
       dependencyId: ({ lives, config }) =>
-        pipe([get("DefaultS3Location"), callProp("replace", "s3://", "")]),
+        pipe(get("DefaultS3Location"), callProp("replace", "s3://", "")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMR.html#describeStudio-property
@@ -126,19 +133,19 @@ export const EMRStudio = () => ({
   getList: {
     method: "listStudios",
     getParam: "Studios",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMR.html#createStudio-property
   create: {
     method: "createStudio",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMR.html#updateStudio-property
   update: {
     method: "updateStudio",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMR.html#deleteStudio-property
   destroy: {
@@ -164,7 +171,7 @@ export const EMRStudio = () => ({
     },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
@@ -184,10 +191,10 @@ export const EMRStudio = () => ({
       when(
         () => subnets,
         defaultsDeep({
-          SubnetIds: pipe([
+          SubnetIds: pipe(
             () => subnets,
-            map((subnet) => getField(subnet, "SubnetId")),
-          ])(),
+            map((subnet) => getField(subnet, "SubnetId"))
+          )(),
         })
       ),
       when(
@@ -207,6 +214,6 @@ export const EMRStudio = () => ({
         defaultsDeep({
           VpcId: getField(vpc, "VpcId"),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

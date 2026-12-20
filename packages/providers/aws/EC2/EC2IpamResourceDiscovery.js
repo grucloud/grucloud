@@ -1,8 +1,17 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, switchCase, map, not } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, find, isEmpty } = rubicoX;
+import {
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  isEmpty,
+  map,
+  not,
+  pick,
+  pipe,
+  switchCase,
+  tap,
+} from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 
 import { buildTags, findNameInTags } from "../AwsCommon.js";
@@ -11,7 +20,7 @@ import { tagResource, untagResource, assignIpamRegion } from "./EC2Common.js";
 const findName =
   ({ lives, config }) =>
   (live) =>
-    pipe([
+    pipe(
       () => [
         findNameInTags({}),
         get("Description"),
@@ -22,16 +31,16 @@ const findName =
       find(not(isEmpty)),
       tap((params) => {
         assert(true);
-      }),
-    ])();
+      })
+    )();
 
 const findId = () =>
-  pipe([
+  pipe(
     get("IpamResourceDiscoveryId"),
     tap((IpamResourceDiscoveryId) => {
       assert(IpamResourceDiscoveryId);
-    }),
-  ]);
+    })
+  );
 
 // TODO  "OwnerId"
 const managedByOther = () => get("IsDefault");
@@ -43,16 +52,12 @@ export const EC2IpamResourceDiscovery = ({ compare }) => ({
   client: "EC2",
   ignoreErrorCodes: ["InvalidIpamResourceDiscoveryId.NotFound"],
   findName: ({ lives, config }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(true);
       }),
-      switchCase([
-        get("IsDefault"),
-        () => "default",
-        findName({ lives, config }),
-      ]),
-    ]),
+      switchCase(get("IsDefault"), () => "default", findName({ lives, config }))
+    ),
   findId,
   cannotBeDeleted: managedByOther,
   managedByOther,
@@ -63,21 +68,19 @@ export const EC2IpamResourceDiscovery = ({ compare }) => ({
     "State",
   ],
   filterLive: ({ providerConfig }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(true);
-      }),
+      })
       // IpamResourceDiscoveryRegion
       // OperatingRegions[].RegionName
       //assignIpamRegion({ providerConfig }),
-    ]),
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeIpamResourceDiscoveries-property
   getById: {
-    pickId: pipe([
-      ({ IpamResourceDiscoveryId }) => ({
-        IpamResourceDiscoveryIds: [IpamResourceDiscoveryId],
-      }),
-    ]),
+    pickId: pipe(({ IpamResourceDiscoveryId }) => ({
+      IpamResourceDiscoveryIds: [IpamResourceDiscoveryId],
+    })),
     method: "describeIpamResourceDiscoveries",
     getField: "IpamResourceDiscoveries",
   },
@@ -88,13 +91,13 @@ export const EC2IpamResourceDiscovery = ({ compare }) => ({
   },
   create: {
     method: "createIpamResourceDiscovery",
-    pickCreated: ({ payload }) => pipe([get("IpamResourceDiscovery")]),
+    pickCreated: ({ payload }) => pipe(get("IpamResourceDiscovery")),
     isInstanceUp: eq(get("State"), "create-complete"),
   },
   // TODO modifyIpamResourceDiscovery
   destroy: {
     method: "deleteIpamResourceDiscovery",
-    pickId: pipe([pick(["IpamResourceDiscoveryId"])]),
+    pickId: pipe(pick(["IpamResourceDiscoveryId"])),
   },
   getByName: getByNameCore,
   tagger: () => ({ tagResource: tagResource, untagResource: untagResource }),
@@ -105,7 +108,7 @@ export const EC2IpamResourceDiscovery = ({ compare }) => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         TagSpecifications: [
@@ -114,6 +117,6 @@ export const EC2IpamResourceDiscovery = ({ compare }) => ({
             Tags: buildTags({ config, namespace, name, UserTags: Tags }),
           },
         ],
-      }),
-    ])(),
+      })
+    )(),
 });

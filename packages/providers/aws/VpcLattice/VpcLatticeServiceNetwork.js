@@ -1,47 +1,44 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const toServiceNetworkIdentifier = pipe([
+const toServiceNetworkIdentifier = pipe(
   tap(({ id }) => {
     assert(id);
   }),
   ({ id, ...other }) => ({
     serviceNetworkIdentifier: id,
     ...other,
-  }),
-]);
+  })
+);
 
 import { Tagger, assignTags } from "./VpcLatticeCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ serviceNetworkIdentifier }) => {
     assert(serviceNetworkIdentifier);
   }),
-  pick(["serviceNetworkIdentifier"]),
-]);
+  pick(["serviceNetworkIdentifier"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     toServiceNetworkIdentifier,
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/VPCLattice.html
 export const VpcLatticeServiceNetwork = () => ({
@@ -58,26 +55,26 @@ export const VpcLatticeServiceNetwork = () => ({
     "numberOfAssociatedVPCs",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {},
   ignoreErrorCodes: ["ResourceNotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/VPCLattice.html#getServiceNetwork-property
@@ -90,28 +87,28 @@ export const VpcLatticeServiceNetwork = () => ({
   getList: {
     method: "listServiceNetworks",
     getParam: "items",
-    decorate: ({ getById }) => pipe([toServiceNetworkIdentifier, getById]),
+    decorate: ({ getById }) => pipe(toServiceNetworkIdentifier, getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/VPCLattice.html#createServiceNetwork-property
   create: {
     method: "createServiceNetwork",
     pickCreated: ({ payload }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(params);
         }),
-        toServiceNetworkIdentifier,
-      ]),
+        toServiceNetworkIdentifier
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/VPCLattice.html#updateServiceNetwork-property
   update: {
     method: "updateServiceNetwork",
     filterParams: ({ payload, diff, live }) =>
-      pipe([
+      pipe(
         () => payload,
         toServiceNetworkIdentifier,
-        defaultsDeep(pickId(live)),
-      ])(),
+        defaultsDeep(pickId(live))
+      )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/VPCLattice.html#deleteServiceNetwork-property
   destroy: {
@@ -130,10 +127,10 @@ export const VpcLatticeServiceNetwork = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTagsObject({ name, config, namespace, userTags: tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

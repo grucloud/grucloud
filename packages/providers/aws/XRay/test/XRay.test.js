@@ -1,22 +1,21 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("XRay", async function () {
   it("EncryptionConfig", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "XRay::EncryptionConfig",
         livesNotFound: ({ config }) => [{}],
         skipGetById: true,
         skipGetByName: true,
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Group", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "XRay::Group",
         livesNotFound: ({ config }) => [
@@ -27,20 +26,20 @@ describe("XRay", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("ResourcePolicy", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "XRay::ResourcePolicy",
         livesNotFound: ({ config }) => [
           { PolicyName: "p123", PolicyRevisionId: "4" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("SamplingRule", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "XRay::SamplingRule",
         livesNotFound: ({ config }) => [
@@ -51,6 +50,6 @@ describe("XRay", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

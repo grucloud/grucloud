@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, identity } = rubicoX;
+import { assign, defaultsDeep, get, identity, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -11,29 +8,29 @@ import { buildTags } from "../AwsCommon.js";
 import { Tagger } from "./StorageGatewayCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("GatewayARN"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ GatewayARN }) => {
     assert(GatewayARN);
   }),
-  pick(["GatewayARN"]),
-]);
+  pick(["GatewayARN"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     assign({
-      LocalDisks: pipe([pickId, endpoint().listLocalDisks, get("Disks")]),
-    }),
-  ]);
+      LocalDisks: pipe(pickId, endpoint().listLocalDisks, get("Disks")),
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/StorageGateway.html
 export const StorageGatewayGateway = () => ({
@@ -56,26 +53,26 @@ export const StorageGatewayGateway = () => ({
     "NextUpdateAvailabilityDate",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("GatewayName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("GatewayName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("GatewayARN"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["InvalidGatewayRequestException"],
   // Env ActivationKey
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/StorageGateway.html#describeGatewayInformation-property
@@ -88,20 +85,20 @@ export const StorageGatewayGateway = () => ({
   getList: {
     method: "listGateways",
     getParam: "Gateways",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/StorageGateway.html#activateGateway-property
   create: {
     method: "activateGateway",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
     // GatewayState STATE_RUNNING
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/StorageGateway.html#updateGatewayInformation-property
   update: {
     method: "updateGatewayInformation",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/StorageGateway.html#deleteGateway-property
   destroy: {
@@ -120,10 +117,10 @@ export const StorageGatewayGateway = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

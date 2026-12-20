@@ -1,20 +1,22 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const {
-  tap,
-  get,
-  pipe,
-  filter,
-  not,
+import {
+  all,
+  callProp,
+  defaultsDeep,
   eq,
-  any,
-  switchCase,
-  pick,
-  fork,
+  filter,
+  find,
+  first,
   flatMap,
-} = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, find, last, callProp } = rubicoX;
+  get,
+  last,
+  not,
+  pick,
+  pipe,
+  some,
+  switchCase,
+  tap,
+} from "riocuru";
 import { retryCall } from "@grucloud/core/Retry.js";
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -29,25 +31,25 @@ import {
   findDefaultWithVpcDependency,
 } from "./EC2Common.js";
 
-const extractRouteTableName = pipe([callProp("split", "::"), last]);
+const extractRouteTableName = pipe(callProp("split", "::"), last);
 
 const findId = () =>
-  pipe([
+  pipe(
     get("RouteTableAssociationId"),
     tap((id) => {
       assert(id);
-    }),
-  ]);
+    })
+  );
 
-const isDefault = () => pipe([get("Main")]);
+const isDefault = () => pipe(get("Main"));
 
 const findName =
   ({ lives, config }) =>
   (live) =>
-    pipe([
+    pipe(
       () => live,
-      fork({
-        routeTableName: pipe([
+      all({
+        routeTableName: pipe(
           get("RouteTableId"),
           lives.getById({
             providerName: config.providerName,
@@ -57,9 +59,9 @@ const findName =
           get("name"),
           tap((name) => {
             assert(name);
-          }),
-        ]),
-        subnetName: pipe([
+          })
+        ),
+        subnetName: pipe(
           get("SubnetId"),
           lives.getById({
             providerName: config.providerName,
@@ -69,15 +71,15 @@ const findName =
           get("name"),
           tap((name) => {
             assert(name);
-          }),
-        ]),
+          })
+        ),
       }),
       ({ routeTableName, subnetName }) =>
         `rt-assoc::${routeTableName}::${subnetName}`,
       tap((params) => {
         assert(true);
-      }),
-    ])();
+      })
+    )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
 export const EC2RouteTableAssociation = ({ compare }) => ({
@@ -85,13 +87,13 @@ export const EC2RouteTableAssociation = ({ compare }) => ({
   package: "ec2",
   client: "EC2",
   inferName: ({ dependenciesSpec: { routeTable, subnet } }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(routeTable);
         assert(subnet);
       }),
-      () => `rt-assoc::${routeTable}::${subnet}`,
-    ]),
+      () => `rt-assoc::${routeTable}::${subnet}`
+    ),
   findName,
   findId,
   ignoreErrorCodes: ["InvalidAssociationID.NotFound"],
@@ -99,7 +101,7 @@ export const EC2RouteTableAssociation = ({ compare }) => ({
     getTargetTags: () => [],
     getLiveTags: () => [],
   })({
-    filterLive: () => pipe([pick(["RouteTableId", "SubnetId"])]),
+    filterLive: () => pipe(pick(["RouteTableId", "SubnetId"])),
   }),
   filterLive: () => pick([]),
   dependencies: {
@@ -122,16 +124,16 @@ export const EC2RouteTableAssociation = ({ compare }) => ({
   managedByOther: isDefault,
   cannotBeDeleted: isDefault,
   getResourceName: () =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(true);
       }),
-      switchCase([
-        pipe([get("Associations"), any(get("Main"))]),
-        pipe([() => "rt-default"]),
-        getResourceNameFromTag(),
-      ]),
-    ]),
+      switchCase(
+        pipe(get("Associations"), some(get("Main"))),
+        pipe(() => "rt-default"),
+        getResourceNameFromTag()
+      )
+    ),
   omitProperties: [
     "VpcId",
     "Associations",
@@ -156,7 +158,7 @@ export const EC2RouteTableAssociation = ({ compare }) => ({
   getList:
     ({}) =>
     ({ lives, config }) =>
-      pipe([
+      pipe(
         tap(() => {
           logger.info(`getList rt assoc`);
         }),
@@ -165,12 +167,12 @@ export const EC2RouteTableAssociation = ({ compare }) => ({
           group: "EC2",
           providerName: config.providerName,
         }),
-        flatMap(pipe([get("live.Associations"), filter(not(get("Main")))])),
-      ])(),
+        flatMap(pipe(get("live.Associations"), filter(not(get("Main")))))
+      )(),
   create:
     ({ endpoint }) =>
     ({ payload, name, dependencies, lives, resolvedDependencies }) =>
-      pipe([
+      pipe(
         tap(() => {
           logger.info(
             `create associateRouteTable ${JSON.stringify({ payload })}`
@@ -187,58 +189,58 @@ export const EC2RouteTableAssociation = ({ compare }) => ({
         tap(() =>
           retryCall({
             name: `create rt assoc: ${name}`,
-            fn: pipe([
+            fn: pipe(
               () => ({ lives, resolvedDependencies }),
               dependencies().routeTable.getLive,
               get("Associations"),
               find(eq(get("SubnetId"), payload.SubnetId)),
-              eq(get("AssociationState.State"), "associated"),
-            ]),
+              eq(get("AssociationState.State"), "associated")
+            ),
           })
         ),
         tap(() => {
           logger.info(`rt assoc updated ${JSON.stringify({ name })}`);
-        }),
-      ])(),
+        })
+      )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#deleteRouteTableAssociation-property
   destroy: {
-    pickId: pipe([
+    pickId: pipe(
       tap(({ RouteTableAssociationId }) => {
         assert(RouteTableAssociationId);
       }),
       ({ RouteTableAssociationId }) => ({
         AssociationId: RouteTableAssociationId,
-      }),
-    ]),
+      })
+    ),
     method: "disassociateRouteTable",
     ignoreErrorCodes: ["InvalidAssociationID.NotFound"],
   },
   getByName:
     ({ endpoint }) =>
     ({ name, isDefault, resolvedDependencies }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(resolvedDependencies);
         }),
         () => resolvedDependencies,
-        switchCase([
+        switchCase(
           get("vpc"),
           get("vpc.live.VpcId"),
           get("routeTable"),
           get("routeTable.live.VpcId"),
           () => {
             assert(false, "no vpc or route table dependencies");
-          },
-        ]),
+          }
+        ),
         tap((VpcId) => {
           assert(VpcId);
         }),
-        fork({
-          filterName: switchCase([
+        all({
+          filterName: switchCase(
             () => isDefault,
             () => ({ Name: "association.main", Values: [true] }),
-            () => ({ Name: "tag:Name", Values: [extractRouteTableName(name)] }),
-          ]),
+            () => ({ Name: "tag:Name", Values: [extractRouteTableName(name)] })
+          ),
           filterVpc: (VpcId) => ({
             Name: "vpc-id",
             Values: [VpcId],
@@ -247,8 +249,8 @@ export const EC2RouteTableAssociation = ({ compare }) => ({
         ({ filterName, filterVpc }) => ({ Filters: [filterName, filterVpc] }),
         endpoint().describeRouteTables,
         get("RouteTables"),
-        first,
-      ])(),
+        first
+      )(),
   getByName: getByNameCore,
   configDefault: ({
     name,
@@ -256,7 +258,7 @@ export const EC2RouteTableAssociation = ({ compare }) => ({
     properties = {},
     dependencies: { routeTable, subnet },
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(
           routeTable,
@@ -271,6 +273,6 @@ export const EC2RouteTableAssociation = ({ compare }) => ({
       defaultsDeep({
         RouteTableId: getField(routeTable, "RouteTableId"),
         SubnetId: getField(subnet, "SubnetId"),
-      }),
-    ])(),
+      })
+    )(),
 });

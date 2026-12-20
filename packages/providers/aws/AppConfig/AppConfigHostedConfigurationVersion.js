@@ -1,17 +1,21 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, assign, eq, switchCase } = rubico;
-import rubicoX from "rubico/x/index.js";
-const {
-  defaultsDeep,
-  identity,
-  callProp,
-  unless,
-  isEmpty,
+import {
   append,
-  when,
+  assign,
+  callProp,
+  defaultsDeep,
+  eq,
+  get,
+  identity,
+  isEmpty,
   isIn,
-} = rubicoX;
+  pick,
+  pipe,
+  switchCase,
+  tap,
+  unless,
+  when,
+} from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -21,7 +25,7 @@ import { Tagger } from "./AppConfigCommon.js";
 const managedByOther =
   ({ lives, config }) =>
   (live) =>
-    pipe([
+    pipe(
       () => live,
       get("ConfigurationProfileId"),
       lives.getById({
@@ -29,84 +33,84 @@ const managedByOther =
         group: "AppConfig",
         providerName: config.providerName,
       }),
-      get("managedByOther"),
-    ])();
+      get("managedByOther")
+    )();
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ VersionNumber, ApplicationId, ConfigurationProfileId }) => {
     assert(VersionNumber);
     assert(ApplicationId);
     assert(ConfigurationProfileId);
   }),
-  pick(["VersionNumber", "ApplicationId", "ConfigurationProfileId"]),
-]);
+  pick(["VersionNumber", "ApplicationId", "ConfigurationProfileId"])
+);
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 const assignArn = ({ config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(config.region);
     }),
     assign({
-      Arn: pipe([
+      Arn: pipe(
         pickId,
         ({ VersionNumber, ApplicationId, ConfigurationProfileId }) =>
           `arn:${config.partition}:appconfig:${
             config.region
-          }:${config.accountId()}:application/${ApplicationId}/configurationprofile/${ConfigurationProfileId}/hostedconfigurationversion/${VersionNumber}`,
-      ]),
-    }),
-  ]);
+          }:${config.accountId()}:application/${ApplicationId}/configurationprofile/${ConfigurationProfileId}/hostedconfigurationversion/${VersionNumber}`
+      ),
+    })
+  );
 
 const replacer = (key, value) =>
-  pipe([
+  pipe(
     () => key,
-    switchCase([
+    switchCase(
       isIn(["_updatedAt", "_createdAt"]),
       () => undefined,
-      () => value,
-    ]),
-  ])();
+      () => value
+    )
+  )();
 
-const parseJsonContent = pipe([
+const parseJsonContent = pipe(
   when(
     eq(get("ContentType"), "application/json"),
     assign({
-      Content: pipe([
+      Content: pipe(
         get("Content"),
         JSON.parse,
         (x) => JSON.stringify(x, replacer, 4),
-        JSON.parse,
-      ]),
+        JSON.parse
+      ),
     })
-  ),
-]);
+  )
+);
 
-const stringifyJsonContent = pipe([
+const stringifyJsonContent = pipe(
   when(
     eq(get("ContentType"), "application/json"),
-    assign({ Content: pipe([get("Content"), JSON.stringify]) })
-  ),
-]);
+    assign({ Content: pipe(get("Content"), JSON.stringify) })
+  )
+);
 
 const decorate = ({ config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(config);
     }),
     assign({
-      Content: ({ Content }) => pipe([() => Buffer.from(Content).toString()])(),
+      Content: ({ Content }) => pipe(() => Buffer.from(Content).toString())(),
     }),
     parseJsonContent,
-    assignArn({ config }),
-  ]);
+    assignArn({ config })
+  );
 
 export const AppConfigHostedConfigurationVersion = () => ({
   type: "HostedConfigurationVersion",
@@ -122,7 +126,7 @@ export const AppConfigHostedConfigurationVersion = () => ({
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
+      pipe(
         () => live,
         get("ConfigurationProfileId"),
         lives.getById({
@@ -131,13 +135,13 @@ export const AppConfigHostedConfigurationVersion = () => ({
           providerName: config.providerName,
         }),
         get("name", live.ConfigurationProfileId),
-        unless(() => live.Latest, append(`::${live.VersionNumber}`)),
-      ])(),
+        unless(() => live.Latest, append(`::${live.VersionNumber}`))
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       ({ ApplicationId, ConfigurationProfileId }) =>
-        `${ApplicationId}::${ConfigurationProfileId}`,
-    ]),
+        `${ApplicationId}::${ConfigurationProfileId}`
+    ),
   omitProperties: [
     "Arn",
     "Id",
@@ -165,7 +169,7 @@ export const AppConfigHostedConfigurationVersion = () => ({
   create: {
     filterPayload: stringifyJsonContent,
     method: "createHostedConfigurationVersion",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppConfig.html#deleteHostedConfigurationVersion-property
   destroy: {
@@ -174,39 +178,36 @@ export const AppConfigHostedConfigurationVersion = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppConfig.html#listHostedConfigurationVersions-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "ConfigurationProfile", group: "AppConfig" },
-          pickKey: pipe([
-            ({ Id, ApplicationId }) => ({
-              ConfigurationProfileId: Id,
-              ApplicationId,
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "ConfigurationProfile", group: "AppConfig" },
+        pickKey: pipe(({ Id, ApplicationId }) => ({
+          ConfigurationProfileId: Id,
+          ApplicationId,
+        })),
+        method: "listHostedConfigurationVersions",
+        getParam: "Items",
+        config,
+        transformListPost: () =>
+          pipe(
+            tap((params) => {
+              assert(true);
             }),
-          ]),
-          method: "listHostedConfigurationVersions",
-          getParam: "Items",
-          config,
-          transformListPost: () =>
-            pipe([
-              tap((params) => {
-                assert(true);
-              }),
 
-              callProp("sort", (a, b) => b.VersionNumber - a.VersionNumber),
-              unless(isEmpty, ([latest, ...others]) => [
-                { ...latest, Latest: true },
-                ...others,
-              ]),
-              callProp("reverse"),
+            callProp("sort", (a, b) => b.VersionNumber - a.VersionNumber),
+            unless(isEmpty, ([latest, ...others]) => [
+              { ...latest, Latest: true },
+              ...others,
             ]),
-          decorate: () => pipe([getById({})]),
-        }),
-    ])(),
+            callProp("reverse")
+          ),
+        decorate: () => pipe(getById({})),
+      })
+    )(),
   update:
     ({ endpoint }) =>
     async ({ pickId, payload, diff, live }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(endpoint);
           assert(payload.ApplicationId);
@@ -214,8 +215,8 @@ export const AppConfigHostedConfigurationVersion = () => ({
           assert(payload.ContentType);
         }),
         () => payload,
-        endpoint().createHostedConfigurationVersion,
-      ])(),
+        endpoint().createHostedConfigurationVersion
+      )(),
   tagger: ({ config }) =>
     Tagger({
       buildArn: buildArn({ config }),
@@ -228,7 +229,7 @@ export const AppConfigHostedConfigurationVersion = () => ({
     dependencies: { configurationProfile },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(configurationProfile);
       }),
@@ -236,6 +237,6 @@ export const AppConfigHostedConfigurationVersion = () => ({
       defaultsDeep({
         ApplicationId: getField(configurationProfile, "ApplicationId"),
         ConfigurationProfileId: getField(configurationProfile, "Id"),
-      }),
-    ])(),
+      })
+    )(),
 });

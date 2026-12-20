@@ -1,34 +1,31 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
 import { buildTags } from "../AwsCommon.js";
 
 import { Tagger } from "./LightsailCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("certificateName"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ certificateName }) => {
     assert(certificateName);
   }),
-  pick(["certificateName"]),
-]);
+  pick(["certificateName"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html
 export const LightsailCertificate = () => ({
@@ -50,29 +47,29 @@ export const LightsailCertificate = () => ({
     "revocationReason",
   ],
   findName: () =>
-    pipe([
+    pipe(
       get("certificateName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("certificateName"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   getByName: ({ getById }) =>
-    pipe([({ name }) => ({ certificateName: name }), getById({})]),
+    pipe(({ name }) => ({ certificateName: name }), getById({})),
   update:
     ({ endpoint, getById }) =>
     async ({ payload, live, diff }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(false, "cannot update certificate");
-        }),
-      ])(),
+        })
+      )(),
   tagger: ({ config }) =>
     Tagger({
       buildArn: buildArn({ config }),
@@ -84,7 +81,7 @@ export const LightsailCertificate = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTags({
@@ -95,8 +92,8 @@ export const LightsailCertificate = () => ({
           key: "key",
           value: "value",
         }),
-      }),
-    ])(),
+      })
+    )(),
 
   ignoreErrorCodes: ["NotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html#getCertificate-property
@@ -116,7 +113,7 @@ export const LightsailCertificate = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html#createCertificate-property
   create: {
     method: "createCertificate",
-    pickCreated: ({ payload }) => pipe([get("certificate")]),
+    pickCreated: ({ payload }) => pipe(get("certificate")),
 
     // isInstanceUp: pipe([eq(get("certificateDetail.status"), "PENDING_VALIDATION")]),
     // isInstanceError: pipe([eq(get("certificateDetail.status"), "FAILED")]),

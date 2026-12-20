@@ -1,8 +1,15 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, map, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when, identity } = rubicoX;
+import {
+  assign,
+  defaultsDeep,
+  get,
+  identity,
+  map,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 import { buildTagsObject } from "@grucloud/core/Common.js";
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -10,29 +17,29 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 import { Tagger } from "./IvschatCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap((params) => {
     assert(true);
   }),
   ({ arn }) => ({ identifier: arn }),
   tap(({ identifier }) => {
     assert(identifier);
-  }),
-]);
+  })
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Ivschat.html
 export const IvschatRoom = ({ compare }) => ({
@@ -56,38 +63,38 @@ export const IvschatRoom = ({ compare }) => ({
     "updateTime",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     loggingConfigurations: {
       type: "LoggingConfiguration",
       group: "Ivschat",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("loggingConfigurationIdentifiers"),
           tap((params) => {
             assert(true);
-          }),
-        ]),
+          })
+        ),
     },
   },
   ignoreErrorCodes: ["ResourceNotFoundException"],
@@ -101,18 +108,18 @@ export const IvschatRoom = ({ compare }) => ({
   getList: {
     method: "listRooms",
     getParam: "rooms",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Ivschat.html#createRoom-property
   create: {
     method: "createRoom",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Ivschat.html#updateRoom-property
   update: {
     method: "updateRoom",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Ivschat.html#deleteRoom-property
   destroy: {
@@ -131,7 +138,7 @@ export const IvschatRoom = ({ compare }) => ({
     dependencies: { loggingConfigurations },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(true);
       }),
@@ -142,13 +149,11 @@ export const IvschatRoom = ({ compare }) => ({
       when(
         () => loggingConfigurations,
         defaultsDeep({
-          loggingConfigurationIdentifiers: pipe([
+          loggingConfigurationIdentifiers: pipe(
             () => loggingConfigurations,
-            map((loggingConfiguration) =>
-              getField(loggingConfiguration, "arn")
-            ),
-          ])(),
+            map((loggingConfiguration) => getField(loggingConfiguration, "arn"))
+          )(),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

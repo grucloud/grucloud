@@ -1,25 +1,24 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Account", async function () {
   it("AccountAlternateAccount", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Account::AlternateAccount",
         skipDelete: true,
         skipGetById: true,
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("ContactInformation", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Account::ContactInformation",
         skipDelete: true,
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

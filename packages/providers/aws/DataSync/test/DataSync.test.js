@@ -1,12 +1,11 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("DataSync", async function () {
   it("LocationEfs", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "DataSync::LocationEfs",
         livesNotFound: ({ config }) => [
@@ -17,10 +16,10 @@ describe("DataSync", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("LocationFsxLustre", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "DataSync::LocationFsxLustre",
         livesNotFound: ({ config }) => [
@@ -31,10 +30,10 @@ describe("DataSync", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("LocationFsxOpenZfs", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "DataSync::LocationFsxOpenZfs",
         livesNotFound: ({ config }) => [
@@ -45,10 +44,10 @@ describe("DataSync", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("LocationFsxWindows", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "DataSync::LocationFsxWindows",
         livesNotFound: ({ config }) => [
@@ -59,10 +58,10 @@ describe("DataSync", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("LocationS3", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "DataSync::LocationS3",
         livesNotFound: ({ config }) => [
@@ -73,10 +72,10 @@ describe("DataSync", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Task", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "DataSync::Task",
         livesNotFound: ({ config }) => [
@@ -87,6 +86,6 @@ describe("DataSync", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

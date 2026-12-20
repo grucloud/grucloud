@@ -1,12 +1,11 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("AppMesh", async function () {
   it("GatewayRoute", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "AppMesh::GatewayRoute",
         livesNotFound: ({ config }) => [
@@ -17,18 +16,18 @@ describe("AppMesh", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Mesh", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "AppMesh::Mesh",
         livesNotFound: ({ config }) => [{ meshName: "m123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Route", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "AppMesh::Route",
         livesNotFound: ({ config }) => [
@@ -39,46 +38,46 @@ describe("AppMesh", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("VirtualGateway", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "AppMesh::VirtualGateway",
         livesNotFound: ({ config }) => [
           { meshName: "m123", virtualGatewayName: "vg123" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("VirtualNode", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "AppMesh::VirtualNode",
         livesNotFound: ({ config }) => [
           { meshName: "m123", virtualNodeName: "vg123" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("VirtualRouter", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "AppMesh::VirtualRouter",
         livesNotFound: ({ config }) => [
           { meshName: "m123", virtualRouterName: "vg123" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("VirtualService", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "AppMesh::VirtualService",
         livesNotFound: ({ config }) => [
           { meshName: "m123", virtualServiceName: "vg123" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

@@ -1,40 +1,39 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Grafana", async function () {
   it.skip("RoleAssociation", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Grafana::RoleAssociation",
         livesNotFound: ({ config }) => [{}],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Workspace", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Grafana::Workspace",
         livesNotFound: ({ config }) => [{ workspaceId: "g-1234567890" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it.skip("WorkspaceApiKey", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Grafana::WorkspaceApiKey",
         livesNotFound: ({ config }) => [{}],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it.skip("WorkspaceSamlConfiguration", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Grafana::WorkspaceSamlConfiguration",
         livesNotFound: ({ config }) => [{}],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

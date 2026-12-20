@@ -1,38 +1,34 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, assign, get } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { assign, defaultsDeep, get, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 
-const pickId = pipe([() => ({})]);
+const pickId = pipe(() => ({}));
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap(({ PolicyInJson }) => {
       assert(PolicyInJson);
       assert(config);
     }),
-    assign({ PolicyInJson: pipe([get("PolicyInJson"), JSON.parse]) }),
-  ]);
+    assign({ PolicyInJson: pipe(get("PolicyInJson"), JSON.parse) })
+  );
 
-const filterPayload = pipe([
+const filterPayload = pipe(
   tap(({ PolicyInJson }) => {
     assert(PolicyInJson);
-    assert(config);
   }),
-  assign({ PolicyInJson: pipe([get("PolicyInJson"), JSON.stringify]) }),
-]);
+  assign({ PolicyInJson: pipe(get("PolicyInJson"), JSON.stringify) })
+);
 
-const findName = () => pipe([() => "default"]);
+const findName = () => pipe(() => "default");
 
-const toPolicyHashCondition = pipe([
+const toPolicyHashCondition = pipe(
   tap(({ PolicyHash }) => {
     assert(PolicyHash);
   }),
-  ({ PolicyHash }) => ({ PolicyHashCondition: PolicyHash }),
-]);
+  ({ PolicyHash }) => ({ PolicyHashCondition: PolicyHash })
+);
 
 const ignoreErrorCodes = ["EntityNotFoundException"];
 
@@ -61,31 +57,31 @@ export const GlueResourcePolicy = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#putResourcePolicy-property
   create: {
-    filterPayload: pipe([
+    filterPayload: pipe(
       filterPayload,
       defaultsDeep({
         PolicyExistsCondition: "NOT_EXIST",
-      }),
-    ]),
+      })
+    ),
     method: "putResourcePolicy",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#putResourcePolicy-property
   update: {
     method: "putResourcePolicy",
     filterParams: ({ payload, diff, live }) =>
-      pipe([
+      pipe(
         () => payload,
         filterPayload,
         defaultsDeep({
           PolicyExistsCondition: "MUST_EXIST",
-        }),
-      ])(),
+        })
+      )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#deleteResourcePolicy-property
   destroy: {
     method: "deleteResourcePolicy",
-    pickId: pipe([toPolicyHashCondition]),
+    pickId: pipe(toPolicyHashCondition),
   },
   getByName: getByNameCore,
   configDefault: ({
@@ -94,5 +90,5 @@ export const GlueResourcePolicy = () => ({
     properties: { ...otherProps },
     dependencies: {},
     config,
-  }) => pipe([() => otherProps, defaultsDeep({})])(),
+  }) => pipe(() => otherProps, defaultsDeep({}))(),
 });

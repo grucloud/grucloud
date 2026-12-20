@@ -1,22 +1,30 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, fork, map, eq } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when, identity } = rubicoX;
+import {
+  all,
+  defaultsDeep,
+  eq,
+  get,
+  identity,
+  map,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ClusterIdentifier, Account }) => {
     assert(ClusterIdentifier);
     assert(Account);
   }),
-  pick(["ClusterIdentifier", "Account"]),
-]);
+  pick(["ClusterIdentifier", "Account"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
@@ -24,8 +32,8 @@ const decorate = ({ endpoint }) =>
       ...other,
       Account: Grantee,
       VpcIds: AllowedVPCs,
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Redshift.html
 export const RedshiftEndpointAuthorization = () => ({
@@ -44,20 +52,20 @@ export const RedshiftEndpointAuthorization = () => ({
     "AllowedAllVPCs",
   ],
   inferName: ({ dependenciesSpec: { account, cluster } }) =>
-    pipe([
+    pipe(
       tap((param) => {
         assert(account);
         assert(cluster);
       }),
-      () => `${cluster}::${account}`,
-    ]),
+      () => `${cluster}::${account}`
+    ),
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
+      pipe(
         () => live,
-        fork({
-          account: pipe([
+        all({
+          account: pipe(
             get("Account"),
             tap((id) => {
               assert(id);
@@ -67,9 +75,9 @@ export const RedshiftEndpointAuthorization = () => ({
               group: "Organisations",
               providerName: config.providerName,
             }),
-            get("name", live.Account),
-          ]),
-          cluster: pipe([
+            get("name", live.Account)
+          ),
+          cluster: pipe(
             get("ClusterIdentifier"),
             tap((id) => {
               assert(id);
@@ -79,25 +87,25 @@ export const RedshiftEndpointAuthorization = () => ({
               group: "Redshift",
               providerName: config.providerName,
             }),
-            get("name", live.ClusterIdentifier),
-          ]),
+            get("name", live.ClusterIdentifier)
+          ),
         }),
         tap(({ account, cluster }) => {
           assert(account);
           assert(cluster);
         }),
-        ({ account, cluster }) => `${cluster}::${account}`,
-      ])(),
+        ({ account, cluster }) => `${cluster}::${account}`
+      )(),
   findId:
     () =>
     ({ ClusterIdentifier, Account }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(ClusterIdentifier);
           assert(Account);
         }),
-        () => `${ClusterIdentifier}::${Account}`,
-      ])(),
+        () => `${ClusterIdentifier}::${Account}`
+      )(),
   dependencies: {
     account: {
       type: "Account",
@@ -105,25 +113,25 @@ export const RedshiftEndpointAuthorization = () => ({
       parent: true,
       parentForName: true, //TODO
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("Account"),
           tap((Account) => {
             assert(Account);
-          }),
-        ]),
+          })
+        ),
     },
     cluster: {
       type: "Cluster",
       group: "Redshift",
       parent: true,
       parentForName: true,
-      dependencyId: ({ lives, config }) => pipe([get("ClusterIdentifier")]),
+      dependencyId: ({ lives, config }) => pipe(get("ClusterIdentifier")),
     },
     vpcs: {
       type: "Vpc",
       group: "EC2",
       list: true,
-      dependencyIds: ({ lives, config }) => pipe([get("VpcIds")]),
+      dependencyIds: ({ lives, config }) => pipe(get("VpcIds")),
     },
   },
   ignoreErrorCodes: ["ResourceNotFoundException", "ClusterNotFoundFault"],
@@ -143,13 +151,13 @@ export const RedshiftEndpointAuthorization = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Redshift.html#createEndpointAuthorization-property
   create: {
     method: "authorizeEndpointAccess",
-    pickCreated: ({ payload }) => pipe([() => payload]),
-    isInstanceUp: pipe([eq(get("Status"), "authorized")]),
+    pickCreated: ({ payload }) => pipe(() => payload),
+    isInstanceUp: pipe(eq(get("Status"), "authorized")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Redshift.html#updateEndpointAuthorization-property
   update: {
     method: "authorizeEndpointAccess",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Redshift.html#deleteEndpointAuthorization-property
   destroy: {
@@ -163,7 +171,7 @@ export const RedshiftEndpointAuthorization = () => ({
     dependencies: { account, cluster, vpcs },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(cluster);
         assert(account);
@@ -176,8 +184,11 @@ export const RedshiftEndpointAuthorization = () => ({
       when(
         () => vpcs,
         defaultsDeep({
-          VpcIds: pipe([() => vpcs, map((vpc) => getField(vpc, "VpcId"))])(),
+          VpcIds: pipe(
+            () => vpcs,
+            map((vpc) => getField(vpc, "VpcId"))
+          )(),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

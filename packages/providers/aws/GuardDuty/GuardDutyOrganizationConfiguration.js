@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, eq, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, eq, get, pick, pipe, tap } from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
@@ -11,19 +8,19 @@ import { ignoreErrorMessages } from "./GuardDutyCommon.js";
 
 const cannotBeDeleted = () => () => true;
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ DetectorId }) => {
     assert(DetectorId);
   }),
-  pick(["DetectorId"]),
-]);
+  pick(["DetectorId"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html
 export const GuardDutyOrganizationConfiguration = () => ({
@@ -36,14 +33,14 @@ export const GuardDutyOrganizationConfiguration = () => ({
   inferName:
     ({ dependenciesSpec: { detector } }) =>
     () =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(detector);
         }),
-        () => detector,
-      ])(),
+        () => detector
+      )(),
   findName: ({ lives, config }) =>
-    pipe([
+    pipe(
       get("DetectorId"),
       tap((id) => {
         assert(id);
@@ -55,21 +52,21 @@ export const GuardDutyOrganizationConfiguration = () => ({
       get("name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("DetectorId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     detector: {
       type: "Detector",
       group: "GuardDuty",
       parent: true,
-      dependencyId: ({ lives, config }) => pipe([get("DetectorId")]),
+      dependencyId: ({ lives, config }) => pipe(get("DetectorId")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html#describeOrganizationConfiguration-property
@@ -81,34 +78,33 @@ export const GuardDutyOrganizationConfiguration = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html#listOrganizationConfigurations-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Detector", group: "GuardDuty" },
-          pickKey: pipe([pick(["DetectorId"])]),
-          method: "describeOrganizationConfiguration",
-          config,
-          decorate: ({ parent }) =>
-            pipe([
-              tap((params) => {
-                assert(parent);
-                assert(parent.DetectorId);
-              }),
-              defaultsDeep({ DetectorId: parent.DetectorId }),
-            ]),
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "Detector", group: "GuardDuty" },
+        pickKey: pipe(pick(["DetectorId"])),
+        method: "describeOrganizationConfiguration",
+        config,
+        decorate: ({ parent }) =>
+          pipe(
+            tap((params) => {
+              assert(parent);
+              assert(parent.DetectorId);
+            }),
+            defaultsDeep({ DetectorId: parent.DetectorId })
+          ),
+      })
+    )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html#updateOrganizationConfiguration-property
   create: {
     method: "updateOrganizationConfiguration",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
     isInstanceUp: () => true,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html#updateOrganizationConfiguration-property
   update: {
     method: "updateOrganizationConfiguration",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   getByName: getByNameCore,
   configDefault: ({
@@ -118,13 +114,13 @@ export const GuardDutyOrganizationConfiguration = () => ({
     dependencies: { detector },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(detector);
       }),
       () => otherProps,
       defaultsDeep({
         DetectorId: getField(detector, "DetectorId"),
-      }),
-    ])(),
+      })
+    )(),
 });

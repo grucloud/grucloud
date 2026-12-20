@@ -1,8 +1,17 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, map, omit, flatMap } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when, pluck } = rubicoX;
+import {
+  defaultsDeep,
+  eq,
+  flatMap,
+  get,
+  map,
+  omit,
+  pick,
+  pipe,
+  pluck,
+  tap,
+  when,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -12,34 +21,34 @@ import { findNameInTagsOrId } from "../AwsCommon.js";
 import { Tagger } from "./FSxCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("ResourceARN"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ BackupId }) => {
     assert(BackupId);
   }),
-  pick(["BackupId"]),
-]);
+  pick(["BackupId"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 const findId = () =>
-  pipe([
+  pipe(
     get("BackupId"),
     tap((id) => {
       assert(id);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FSx.html
 export const FSxBackup = () => ({
@@ -64,13 +73,12 @@ export const FSxBackup = () => ({
     fileSystem: {
       type: "FileSystem",
       group: "FSx",
-      dependencyId: ({ lives, config }) =>
-        pipe([get("FileSystem.FileSystemId")]),
+      dependencyId: ({ lives, config }) => pipe(get("FileSystem.FileSystemId")),
     },
     volume: {
       type: "Volume",
       group: "FSx",
-      dependencyId: ({ lives, config }) => pipe([get("VolumeId")]),
+      dependencyId: ({ lives, config }) => pipe(get("VolumeId")),
     },
   },
   ignoreErrorCodes: ["BackupNotFound"],
@@ -78,14 +86,14 @@ export const FSxBackup = () => ({
   getById: {
     method: "describeBackups",
     getField: "Backups",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ BackupId }) => {
         assert(BackupId);
       }),
       ({ BackupId }) => ({
         BackupIds: [BackupId],
-      }),
-    ]),
+      })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FSx.html#describeBackups-property
@@ -105,7 +113,7 @@ export const FSxBackup = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FSx.html#createBackup-property
   create: {
     method: "createBackup",
-    pickCreated: ({ payload }) => pipe([get("Backup")]),
+    pickCreated: ({ payload }) => pipe(get("Backup")),
     configIsUp: { retryCount: 45 * 12, retryDelay: 5e3 },
     // isInstanceUp: pipe([
     //   tap(({ Lifecycle }) => {
@@ -113,7 +121,7 @@ export const FSxBackup = () => ({
     //   }),
     //   eq(get("Lifecycle"), "AVAILABLE"),
     // ]),
-    isInstanceError: pipe([eq(get("Lifecycle"), "FAILED")]),
+    isInstanceError: pipe(eq(get("Lifecycle"), "FAILED")),
     getErrorMessage: get("FailureDetails.Message", "error"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FSx.html#updateBackup-property
@@ -141,7 +149,7 @@ export const FSxBackup = () => ({
     dependencies: { fileSystem, volume },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
@@ -157,6 +165,6 @@ export const FSxBackup = () => ({
         defaultsDeep({
           VolumeId: getField(volume, "VolumeId"),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

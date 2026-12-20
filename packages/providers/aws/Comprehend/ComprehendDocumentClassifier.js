@@ -1,8 +1,17 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, assign, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, callProp, when, identity, last } = rubicoX;
+import {
+  assign,
+  callProp,
+  defaultsDeep,
+  get,
+  identity,
+  last,
+  map,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -11,32 +20,32 @@ import { buildTags } from "../AwsCommon.js";
 import { Tagger, assignTags } from "./ComprehendCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("DocumentClassifierArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ DocumentClassifierArn }) => {
     assert(DocumentClassifierArn);
   }),
-  pick(["DocumentClassifierArn"]),
-]);
+  pick(["DocumentClassifierArn"])
+);
 
 // TODO ModelPolicy
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     assign({
-      DocumentClassifierName: pipe([
+      DocumentClassifierName: pipe(
         get("DocumentClassifierArn"),
         callProp("split", "document-classifier/"),
-        last,
-      ]),
+        last
+      ),
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Comprehend.html
 export const ComprehendDocumentClassifier = () => ({
@@ -60,26 +69,26 @@ export const ComprehendDocumentClassifier = () => ({
     "VpcConfig",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("DocumentClassifierName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("DocumentClassifierName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("DocumentClassifierArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     kmsKeyModel: {
@@ -115,13 +124,13 @@ export const ComprehendDocumentClassifier = () => ({
     iamRole: {
       type: "Role",
       group: "IAM",
-      dependencyId: ({ lives, config }) => pipe([get("DataAccessRoleArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("DataAccessRoleArn")),
     },
     s3BucketInput: {
       type: "Bucket",
       group: "S3",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("InputDataConfig.S3Uri", ""),
           callProp("replace", "s3://", ""),
           lives.getByName({
@@ -129,14 +138,14 @@ export const ComprehendDocumentClassifier = () => ({
             group: "S3",
             providerName: config.providerName,
           }),
-          get("id"),
-        ]),
+          get("id")
+        ),
     },
     s3BucketOutput: {
       type: "Bucket",
       group: "S3",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("OutputDataConfig.S3Uri", ""),
           callProp("replace", "s3://", ""),
           lives.getByName({
@@ -144,8 +153,8 @@ export const ComprehendDocumentClassifier = () => ({
             group: "S3",
             providerName: config.providerName,
           }),
-          get("id"),
-        ]),
+          get("id")
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Comprehend.html#getDocumentClassifier-property
@@ -159,19 +168,19 @@ export const ComprehendDocumentClassifier = () => ({
   getList: {
     method: "listDocumentClassifiers",
     getParam: "DocumentClassifierPropertiesList",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Comprehend.html#createDocumentClassifier-property
   create: {
     method: "createDocumentClassifier",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Comprehend.html#updateDocumentClassifier-property
   update: {
     method: "updateDocumentClassifier",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Comprehend.html#deleteDocumentClassifier-property
   destroy: {
@@ -197,7 +206,7 @@ export const ComprehendDocumentClassifier = () => ({
     },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(iamRole);
       }),
@@ -228,10 +237,10 @@ export const ComprehendDocumentClassifier = () => ({
         () => subnets,
         defaultsDeep({
           VpcConfig: {
-            Subnets: pipe([
+            Subnets: pipe(
               () => subnets,
-              map((subnet) => getField(subnet, "SubnetId")),
-            ])(),
+              map((subnet) => getField(subnet, "SubnetId"))
+            )(),
           },
         })
       ),
@@ -239,12 +248,12 @@ export const ComprehendDocumentClassifier = () => ({
         () => securityGroups,
         defaultsDeep({
           VpcConfig: {
-            SecurityGroupIds: pipe([
+            SecurityGroupIds: pipe(
               () => securityGroups,
-              map((securityGroup) => getField(securityGroup, "GroupId")),
-            ])(),
+              map((securityGroup) => getField(securityGroup, "GroupId"))
+            )(),
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

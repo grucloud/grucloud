@@ -1,66 +1,65 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("CognitoIdentityServiceProvider", async function () {
   it("IdentityProvider", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "CognitoIdentityServiceProvider::IdentityProvider",
         livesNotFound: ({ config }) => [
           { UserPoolId: "up_12345", ProviderName: "aaaa" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Group", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "CognitoIdentityServiceProvider::Group",
         livesNotFound: ({ config }) => [
           { UserPoolId: "up_12345", GroupName: "g123" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("ResourceServer", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "CognitoIdentityServiceProvider::ResourceServer",
         livesNotFound: ({ config }) => [
           { Identifier: "i1234", UserPoolId: "up_12345" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("RiskConfiguration", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "CognitoIdentityServiceProvider::RiskConfiguration",
         livesNotFound: ({ config }) => [{ UserPoolId: "up_12345" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("UserPool", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "CognitoIdentityServiceProvider::UserPool",
         livesNotFound: ({ config }) => [{ Id: "up_12345" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it.skip("UserInGroup", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "CognitoIdentityServiceProvider::UserInGroup",
         livesNotFound: ({ config }) => [{ Id: "up_12345" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("UserPoolClient", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "CognitoIdentityServiceProvider::UserPoolClient",
         livesNotFound: ({ config }) => [
@@ -70,10 +69,10 @@ describe("CognitoIdentityServiceProvider", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it.skip("UserPoolDomain", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "CognitoIdentityServiceProvider::UserPoolDomain",
         livesNotFound: ({ config }) => [
@@ -83,10 +82,10 @@ describe("CognitoIdentityServiceProvider", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it.skip("UserPoolUiCustomization", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "CognitoIdentityServiceProvider::UserPoolUiCustomization",
         livesNotFound: ({ config }) => [
@@ -96,6 +95,6 @@ describe("CognitoIdentityServiceProvider", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

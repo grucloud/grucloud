@@ -1,8 +1,16 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, assign, tryCatch } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when, identity } = rubicoX;
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  get,
+  identity,
+  pick,
+  pipe,
+  tap,
+  tryCatch,
+  when,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -12,19 +20,19 @@ import { updateResourceObject } from "@grucloud/core/updateResourceObject.js";
 import { Tagger } from "./AmpCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ workspaceId }) => {
     assert(workspaceId);
   }),
-  pick(["workspaceId"]),
-]);
+  pick(["workspaceId"])
+);
 
 // AlertManagerDefinition
 // const pickAlertManagerDefinition = pipe([
@@ -61,42 +69,42 @@ const pickId = pipe([
 //   pipe([pickId, endpoint().deleteAlertManagerDefinition]);
 
 // LoggingConfiguration
-const pickLoggingConfiguration = pipe([
+const pickLoggingConfiguration = pipe(
   tap(({ logGroupArn, workspaceId }) => {
     assert(logGroupArn);
     assert(workspaceId);
   }),
-  pick(["logGroupArn", "workspaceId"]),
-]);
+  pick(["logGroupArn", "workspaceId"])
+);
 
 const assignLogGroupArn =
   ({ endpoint, config }) =>
   (live) =>
-    pipe([
+    pipe(
       () => live,
       tryCatch(
-        pipe([
+        pipe(
           pickId,
           endpoint().describeLoggingConfiguration,
           get("loggingConfiguration.logGroupArn"),
-          (logGroupArn) => ({ ...live, logGroupArn }),
-        ]),
+          (logGroupArn) => ({ ...live, logGroupArn })
+        ),
         () => live
-      ),
-    ])();
+      )
+    )();
 
 const createLoggingConfiguration = ({ endpoint, config }) =>
-  pipe([pickLoggingConfiguration, endpoint().createLoggingConfiguration]);
+  pipe(pickLoggingConfiguration, endpoint().createLoggingConfiguration);
 
 const updateLoggingConfiguration = ({ endpoint, config }) =>
-  pipe([pickLoggingConfiguration, endpoint().updateLoggingConfiguration]);
+  pipe(pickLoggingConfiguration, endpoint().updateLoggingConfiguration);
 
 const deleteLoggingConfiguration = ({ endpoint, config }) =>
-  pipe([pickId, endpoint().deleteLoggingConfiguration]);
+  pipe(pickId, endpoint().deleteLoggingConfiguration);
 
 // decorate
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(true);
     }),
@@ -104,8 +112,8 @@ const decorate = ({ endpoint, config }) =>
     // assignAlertManagerDefinition({ endpoint, config }),
     tap((params) => {
       assert(true);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Amp.html
 export const AmpWorkspace = () => ({
@@ -121,26 +129,26 @@ export const AmpWorkspace = () => ({
     "workspaceId",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("alias"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("alias"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("workspaceId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     logGroup: {
@@ -161,46 +169,46 @@ export const AmpWorkspace = () => ({
     method: "listWorkspaces",
     getParam: "workspaces",
     decorate: ({ getById }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(true);
         }),
-        getById,
-      ]),
+        getById
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Amp.html#createWorkspace-property
   create: {
     method: "createWorkspace",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
     isInstanceUp: eq(get("status.statusCode"), "ACTIVE"),
     isInstanceError: eq(get("status.statusCode"), "CREATION_FAILED"),
     postCreate:
       ({ endpoint, payload, created }) =>
       (live) =>
-        pipe([
+        pipe(
           () => payload,
           tap.if(
             get("logGroupArn"),
-            pipe([createLoggingConfiguration({ endpoint, live })])
-          ),
+            pipe(createLoggingConfiguration({ endpoint, live }))
+          )
           // tap.if(
           //   get("alertManagerDefinition"),
           //   pipe([createAlertManagerDefinition({ endpoint, live })])
           // ),
-        ])(),
+        )(),
   },
   // Update
   update:
     ({ endpoint, getById }) =>
     async ({ payload, live, diff }) =>
-      pipe([
+      pipe(
         () => ({ payload, live, diff, endpoint }),
         updateResourceObject({
           path: "logGroupArn",
           onDeleted: deleteLoggingConfiguration,
           onAdded: createLoggingConfiguration,
           onUpdated: updateLoggingConfiguration,
-        }),
+        })
         // () => ({ payload, live, diff, endpoint }),
         // updateResourceObject({
         //   path: "alertManagerDefinition",
@@ -208,7 +216,7 @@ export const AmpWorkspace = () => ({
         //   onAdded: createAlertManagerDefinition,
         //   onUpdated: putAlertManagerDefinition,
         // }),
-      ])(),
+      )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Amp.html#deleteWorkspace-property
   destroy: {
     method: "deleteWorkspace",
@@ -226,7 +234,7 @@ export const AmpWorkspace = () => ({
     dependencies: { logGroup },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTagsObject({ name, config, namespace, userTags: tags }),
@@ -234,6 +242,6 @@ export const AmpWorkspace = () => ({
       when(
         () => logGroup,
         defaultsDeep({ logGroupArn: getField(logGroup, "arn") })
-      ),
-    ])(),
+      )
+    )(),
 });

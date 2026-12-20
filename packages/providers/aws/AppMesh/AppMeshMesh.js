@@ -1,35 +1,32 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
 import { buildTags } from "../AwsCommon.js";
 
 import { Tagger, assignTags } from "./AppMeshCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("metadata.arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ meshName }) => {
     assert(meshName);
   }),
-  pick(["meshName"]),
-]);
+  pick(["meshName"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppMesh.html
 export const AppMeshMesh = () => ({
@@ -48,26 +45,26 @@ export const AppMeshMesh = () => ({
     "meshOwner",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("meshName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("meshName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("meshName"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["NotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppMesh.html#describeMesh-property
   getById: {
@@ -80,17 +77,17 @@ export const AppMeshMesh = () => ({
   getList: {
     method: "listMeshes",
     getParam: "meshes",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppMesh.html#createMesh-property
   create: {
     method: "createMesh",
-    pickCreated: ({ payload }) => pipe([get("mesh")]),
+    pickCreated: ({ payload }) => pipe(get("mesh")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppMesh.html#updateMesh-property
   update: {
     method: "updateMesh",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppMesh.html#deleteMesh-property
   destroy: {
@@ -98,7 +95,7 @@ export const AppMeshMesh = () => ({
     pickId,
   },
   getByName: ({ getById }) =>
-    pipe([({ name }) => ({ meshName: name }), getById({})]),
+    pipe(({ name }) => ({ meshName: name }), getById({})),
   tagger: ({ config }) =>
     Tagger({
       buildArn: buildArn({ config }),
@@ -110,7 +107,7 @@ export const AppMeshMesh = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTags({
@@ -121,6 +118,6 @@ export const AppMeshMesh = () => ({
           value: "value",
           key: "key",
         }),
-      }),
-    ])(),
+      })
+    )(),
 });

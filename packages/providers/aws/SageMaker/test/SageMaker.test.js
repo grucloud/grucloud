@@ -1,12 +1,11 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("SageMaker", async function () {
   it("App", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "SageMaker::App",
         livesNotFound: ({ config }) => [
@@ -18,225 +17,225 @@ describe("SageMaker", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("AppImageConfig", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "SageMaker::AppImageConfig",
         livesNotFound: ({ config }) => [{ AppImageConfigName: "c123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("CodeRepository", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "SageMaker::CodeRepository",
         livesNotFound: ({ config }) => [{ CodeRepositoryName: "c1234" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("DataQualityJobDefinition", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "SageMaker::DataQualityJobDefinition",
         livesNotFound: ({ config }) => [{ JobDefinitionName: "j123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Device", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "SageMaker::Device",
         livesNotFound: ({ config }) => [
           { DeviceFleetName: "dfn", DeviceName: "d123" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   //We are retiring Amazon Sagemaker Edge on April 26th, 2024. Use this (step-by-step guide)<https://docs.aws.amazon.com/sagemaker/latest/dg/edge-eol.html> to learn about how to continue deploying your models to edge devices.
   it.skip("DeviceFleet", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "SageMaker::DeviceFleet",
         livesNotFound: ({ config }) => [{ DeviceFleetName: "dfn" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Domain", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "SageMaker::Domain",
         livesNotFound: ({ config }) => [{ DomainId: "d-123456789" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Endpoint", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "SageMaker::Endpoint",
         livesNotFound: ({ config }) => [{ EndpointName: "e123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("EndpointConfig", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "SageMaker::EndpointConfig",
         livesNotFound: ({ config }) => [{ EndpointConfigName: "e123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("FeatureGroup", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "SageMaker::FeatureGroup",
         livesNotFound: ({ config }) => [{ FeatureGroupName: "f123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("FlowDefinition", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "SageMaker::FlowDefinition",
         livesNotFound: ({ config }) => [{ FlowDefinitionName: "f123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("HumanTaskUi", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "SageMaker::HumanTaskUi",
         livesNotFound: ({ config }) => [{ HumanTaskUiName: "h123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Image", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "SageMaker::Image",
         livesNotFound: ({ config }) => [{ ImageName: "i123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("ImageVersion", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "SageMaker::ImageVersion",
         livesNotFound: ({ config }) => [{ ImageName: "i123", Version: 1 }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Model", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "SageMaker::Model",
         livesNotFound: ({ config }) => [{ ModelName: "m123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("ModelPackageGroup", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "SageMaker::ModelPackageGroup",
         livesNotFound: ({ config }) => [{ ModelPackageGroupName: "m123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("ModelPackageGroupPolicy", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "SageMaker::ModelPackageGroupPolicy",
         livesNotFound: ({ config }) => [{ ModelPackageGroupName: "m123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("MonitoringSchedule", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "SageMaker::MonitoringSchedule",
         livesNotFound: ({ config }) => [{ MonitoringScheduleName: "m123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("NotebookInstance", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "SageMaker::NotebookInstance",
         livesNotFound: ({ config }) => [{ NotebookInstanceName: "n123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("NotebookInstanceLifecycleConfig", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "SageMaker::NotebookInstanceLifecycleConfig",
         livesNotFound: ({ config }) => [
           { NotebookInstanceLifecycleConfigName: "n123" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Project", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "SageMaker::Project",
         livesNotFound: ({ config }) => [{ ProjectName: "p123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("ServiceCatalogPortfolio", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "SageMaker::ServiceCatalogPortfolio",
         livesNotFound: ({ config }) => [{}],
         skipGetById: true,
         skipGetByName: true,
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Space", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "SageMaker::Space",
         livesNotFound: ({ config }) => [
           { SpaceName: "s123", DomainId: "d-123456789" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("StudioLifecycleConfig", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "SageMaker::StudioLifecycleConfig",
         livesNotFound: ({ config }) => [{ StudioLifecycleConfigName: "d123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("UserProfile", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "SageMaker::UserProfile",
         livesNotFound: ({ config }) => [
           { UserProfileName: "s123", DomainId: "d-123456789" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Workforce", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "SageMaker::Workforce",
         livesNotFound: ({ config }) => [{ WorkforceName: "w123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Workteam", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "SageMaker::Workteam",
         livesNotFound: ({ config }) => [{ WorkteamName: "q123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

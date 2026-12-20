@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, map, tap } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, map, pipe, tap } from "riocuru";
 
 import { createAwsService } from "../AwsService.js";
 
@@ -22,7 +19,7 @@ const compareAppConfig = compareAws({});
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppConfig.html
 
-export default pipe([
+export default pipe(
   () => [
     AppConfigApplication(),
     AppConfigConfigurationProfile(),
@@ -34,12 +31,12 @@ export default pipe([
     AppConfigHostedConfigurationVersion({}),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: "AppConfig",
         compare: compareAppConfig(),
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

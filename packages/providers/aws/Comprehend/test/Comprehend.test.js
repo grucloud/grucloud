@@ -1,6 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
@@ -8,16 +7,16 @@ const config = () => ({ includeGroups: ["Comprehend"] });
 
 describe("Comprehend", async function () {
   it.skip("DominantLanguageDetectionJob", () =>
-    pipe([
+    pipe(
       () => ({
         config,
         groupType: "Comprehend::DominantLanguageDetectionJob",
         livesNotFound: ({ config }) => [{}],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("DocumentClassifier", () =>
-    pipe([
+    pipe(
       () => ({
         config,
         groupType: "Comprehend::DocumentClassifier",
@@ -29,28 +28,28 @@ describe("Comprehend", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it.skip("Endpoint", () =>
-    pipe([
+    pipe(
       () => ({
         config,
         groupType: "Comprehend::Endpoint",
         livesNotFound: ({ config }) => [{ EndpointArn: "b123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it.skip("EntitiesDetectionJob", () =>
-    pipe([
+    pipe(
       () => ({
         config,
         groupType: "Comprehend::EntitiesDetectionJob",
         livesNotFound: ({ config }) => [{}],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("EntityRecognizer", () =>
-    pipe([
+    pipe(
       () => ({
         config,
         groupType: "Comprehend::EntityRecognizer",
@@ -62,24 +61,24 @@ describe("Comprehend", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it.skip("KeyPhrasesDetectionJob", () =>
-    pipe([
+    pipe(
       () => ({
         config,
         groupType: "Comprehend::KeyPhrasesDetectionJob",
         livesNotFound: ({ config }) => [{}],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it.skip("SentimentDetectionJob", () =>
-    pipe([
+    pipe(
       () => ({
         config,
         groupType: "Comprehend::SentimentDetectionJob",
         livesNotFound: ({ config }) => [{}],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

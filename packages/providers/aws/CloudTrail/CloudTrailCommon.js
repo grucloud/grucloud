@@ -1,6 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get } = rubico;
+import { get, pipe, tap } from "riocuru";
 
 import { createTagger } from "../AwsTagger.js";
 

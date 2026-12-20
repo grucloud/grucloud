@@ -1,12 +1,11 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Inspector2", async function () {
   it("DelegatedAdminAccount", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Inspector2::DelegatedAdminAccount",
         livesNotFound: ({ config }) => [
@@ -15,34 +14,34 @@ describe("Inspector2", async function () {
         skipGetById: true,
         skipGetByName: true,
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Enabler", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Inspector2::Enabler",
         livesNotFound: ({ config }) => [{}],
         skipGetById: true,
         skipGetByName: true,
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it.skip("MemberAssociation", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Inspector2::MemberAssociation",
         livesNotFound: ({ config }) => [{}],
         skipGetById: true,
         skipGetByName: true,
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("OrganizationConfiguration", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Inspector2::OrganizationConfiguration",
         livesNotFound: ({ config }) => [{}],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

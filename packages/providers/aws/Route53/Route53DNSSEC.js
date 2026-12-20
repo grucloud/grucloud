@@ -1,27 +1,35 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, map, switchCase } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, isIn, filterOut } = rubicoX;
+import {
+  defaultsDeep,
+  eq,
+  filterOut,
+  get,
+  isIn,
+  map,
+  pick,
+  pipe,
+  switchCase,
+  tap,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ HostedZoneId }) => {
     assert(HostedZoneId);
   }),
-  pick(["HostedZoneId"]),
-]);
+  pick(["HostedZoneId"])
+);
 
 const decorate = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
       assert(live.HostedZoneId);
     }),
-    defaultsDeep({ HostedZoneId: live.HostedZoneId }),
-  ]);
+    defaultsDeep({ HostedZoneId: live.HostedZoneId })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html
 export const Route53DNSSEC = () => ({
@@ -33,16 +41,16 @@ export const Route53DNSSEC = () => ({
   inferName:
     ({ dependenciesSpec: { hostedZone } }) =>
     ({}) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(hostedZone);
         }),
-        () => `${hostedZone}`,
-      ])(),
+        () => `${hostedZone}`
+      )(),
   findName:
     ({ lives, config }) =>
     ({ HostedZoneId }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(HostedZoneId);
         }),
@@ -52,15 +60,15 @@ export const Route53DNSSEC = () => ({
           group: "Route53",
           providerName: config.providerName,
         }),
-        get("name", HostedZoneId),
-      ])(),
+        get("name", HostedZoneId)
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       get("HostedZoneId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["NoSuchHostedZone", "DNSSECNotFound"],
   dependencies: {
     hostedZone: {
@@ -69,12 +77,12 @@ export const Route53DNSSEC = () => ({
       parent: true,
       pathId: "HostedZoneId",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("HostedZoneId"),
           tap((HostedZoneId) => {
             assert(HostedZoneId);
-          }),
-        ]),
+          })
+        ),
     },
     keySigningKeys: {
       type: "KeySigingKey",
@@ -83,69 +91,68 @@ export const Route53DNSSEC = () => ({
       dependencyIds:
         ({ lives, config }) =>
         ({ HostedZoneId, KeySigningKeys }) =>
-          pipe([
+          pipe(
             tap(() => {
               assert(HostedZoneId);
             }),
             () => KeySigningKeys,
-            map(({ Name }) => `${HostedZoneId}::${Name}`),
-          ])(),
+            map(({ Name }) => `${HostedZoneId}::${Name}`)
+          )(),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#getDNSSEC-property
   getById: {
     method: "getDNSSEC",
-    pickId: pipe([
+    pickId: pipe(
       pick(["HostedZoneId"]),
       tap(({ HostedZoneId }) => {
         assert(HostedZoneId);
-      }),
-    ]),
+      })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#listDNSSECs-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "HostedZone", group: "Route53" },
-          pickKey: pipe([
-            pick(["HostedZoneId"]),
-            tap(({ HostedZoneId }) => {
-              assert(HostedZoneId);
-            }),
-          ]),
-          method: "getDNSSEC",
-          config,
-          decorate: ({ parent }) =>
-            pipe([decorate({ endpoint, config, live: parent })]),
-          transformListPost: () =>
-            pipe([filterOut(eq(get("Status.ServeSignature"), "NOT_SIGNING"))]),
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "HostedZone", group: "Route53" },
+        pickKey: pipe(
+          pick(["HostedZoneId"]),
+          tap(({ HostedZoneId }) => {
+            assert(HostedZoneId);
+          })
+        ),
+        method: "getDNSSEC",
+        config,
+        decorate: ({ parent }) =>
+          pipe(decorate({ endpoint, config, live: parent })),
+        transformListPost: () =>
+          pipe(filterOut(eq(get("Status.ServeSignature"), "NOT_SIGNING"))),
+      })
+    )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#createDNSSEC-property
   create: {
     method: "enableHostedZoneDNSSEC",
-    pickCreated: ({ payload }) => pipe([() => payload]),
-    isInstanceUp: pipe([get("Status.ServeSignature"), isIn(["RUNNING"])]),
-    isInstanceError: pipe([get("Status.ServeSignature"), isIn(["FAILED"])]),
-    getErrorMessage: pipe([get("Status.StatusMessage", "FAILED")]),
+    pickCreated: ({ payload }) => pipe(() => payload),
+    isInstanceUp: pipe(get("Status.ServeSignature"), isIn(["RUNNING"])),
+    isInstanceError: pipe(get("Status.ServeSignature"), isIn(["FAILED"])),
+    getErrorMessage: pipe(get("Status.StatusMessage", "FAILED")),
   },
   update:
     ({ endpoint, getById }) =>
     async ({ payload, live, diff }) =>
-      pipe([
+      pipe(
         () => payload,
-        switchCase([
+        switchCase(
           eq(get("Status.ServeSignature"), "SIGNING"),
           endpoint().enableHostedZoneDNSSEC,
           eq(get("Status.ServeSignature"), "NOT_SIGNING"),
           endpoint().disableHostedZoneDNSSEC,
           () => {
             assert(false, `SIGNING or NOT_SIGNING`);
-          },
-        ]),
-      ])(),
+          }
+        )
+      )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#deleteDNSSEC-property
   destroy: {
     method: "disableHostedZoneDNSSEC",
@@ -159,13 +166,13 @@ export const Route53DNSSEC = () => ({
     dependencies: { hostedZone },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(hostedZone);
       }),
       () => otherProps,
       defaultsDeep({
         HostedZoneId: getField(hostedZone, "HostedZoneId"),
-      }),
-    ])(),
+      })
+    )(),
 });

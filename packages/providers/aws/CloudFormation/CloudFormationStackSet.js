@@ -1,29 +1,36 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, assign, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when, callProp } = rubicoX;
+import {
+  assign,
+  callProp,
+  defaultsDeep,
+  get,
+  map,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildTags } from "../AwsCommon.js";
 
 const managedByOther = () =>
-  pipe([get("StackSetName"), callProp("startsWith", "AWS-")]);
+  pipe(get("StackSetName"), callProp("startsWith", "AWS-"));
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ StackSetName }) => {
     assert(StackSetName);
   }),
-  pick(["StackSetName"]),
-]);
+  pick(["StackSetName"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFormation.html
 export const CloudFormationStackSet = () => ({
@@ -42,39 +49,38 @@ export const CloudFormationStackSet = () => ({
   managedByOther,
   cannotBeDeleted: managedByOther,
   inferName: () =>
-    pipe([
+    pipe(
       get("StackSetName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("StackSetName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("StackSetARN"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["StackSetNotFoundException"],
   dependencies: {
     iamAdministrativeRole: {
       type: "Role",
       group: "IAM",
-      dependencyId: ({ lives, config }) => pipe([get("AdministrationRoleARN")]),
+      dependencyId: ({ lives, config }) => pipe(get("AdministrationRoleARN")),
     },
     organisationalUnits: {
       type: "OrganisationalUnit",
       group: "Organisations",
       list: true,
-      dependencyIds: ({ lives, config }) =>
-        pipe([get("OrganizationalUnitIds")]),
+      dependencyIds: ({ lives, config }) => pipe(get("OrganizationalUnitIds")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFormation.html#describeStackSet-property
@@ -88,17 +94,17 @@ export const CloudFormationStackSet = () => ({
   getList: {
     method: "listStackSets",
     getParam: "Summaries",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFormation.html#createStackSet-property
   create: {
     method: "createStackSet",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFormation.html#updateStackSet-property
   update: {
     method: "updateStackSet",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFormation.html#deleteStackSet-property
   destroy: {
@@ -113,7 +119,7 @@ export const CloudFormationStackSet = () => ({
     dependencies: { iamAdministrativeRole, organisationalUnits },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
@@ -121,10 +127,10 @@ export const CloudFormationStackSet = () => ({
       when(
         () => organisationalUnits,
         assign({
-          OrganizationalUnitIds: pipe([
+          OrganizationalUnitIds: pipe(
             () => organisationalUnits,
-            map((organisationalUnit) => getField(organisationalUnit, "Id")),
-          ]),
+            map((organisationalUnit) => getField(organisationalUnit, "Id"))
+          ),
         })
       ),
       when(
@@ -132,6 +138,6 @@ export const CloudFormationStackSet = () => ({
         assign({
           AdministrationRoleARN: () => getField(iamAdministrativeRole, "Arn"),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

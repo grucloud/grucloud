@@ -1,8 +1,7 @@
 import assert from "node:assert";
 
 import { createTagger } from "../AwsTagger.js";
-import rubico from "rubico";
-const { pipe, tap, get, assign, tryCatch } = rubico;
+import { assign, get, pipe, tap, tryCatch } from "riocuru";
 
 export const Tagger = createTagger({
   methodTagResource: "tagResource",

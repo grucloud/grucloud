@@ -1,12 +1,11 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("ApplicationAutoScaling", async function () {
   it("Policy", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "ApplicationAutoScaling::Policy",
         livesNotFound: ({ config }) => [
@@ -18,10 +17,10 @@ describe("ApplicationAutoScaling", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Target", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "ApplicationAutoScaling::Target",
         livesNotFound: ({ config }) => [
@@ -32,6 +31,6 @@ describe("ApplicationAutoScaling", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

@@ -1,9 +1,24 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { map, tap, pipe, get, pick, assign, switchCase, eq, and } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { pluck, unless, isEmpty, first, when, append, identity, find, last } =
-  rubicoX;
+import {
+  and,
+  append,
+  assign,
+  eq,
+  find,
+  first,
+  get,
+  identity,
+  isEmpty,
+  last,
+  map,
+  pick,
+  pipe,
+  pluck,
+  switchCase,
+  tap,
+  unless,
+  when,
+} from "riocuru";
 import {
   createEndpoint,
   compareAws,
@@ -15,21 +30,21 @@ import {
 const createEC2 = () => createEndpoint("ec2", "EC2");
 export { createEC2 };
 
-const getTargetTags = pipe([get("TagSpecifications"), first, get("Tags")]);
+const getTargetTags = pipe(get("TagSpecifications"), first, get("Tags"));
 
 export const compareEC2 = compareAws({
   getTargetTags,
   omitTargetKey: "TagSpecifications",
 });
 
-export const buildAvailabilityZone = pipe([
+export const buildAvailabilityZone = pipe(
   get("AvailabilityZone"),
   last,
-  (az) => () => "`${config.region}" + az + "`",
-]);
+  (az) => () => "`${config.region}" + az + "`"
+);
 
 export const findDefaultWithVpcDependency = ({ resources, dependencies }) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(resources);
       assert(dependencies);
@@ -37,42 +52,39 @@ export const findDefaultWithVpcDependency = ({ resources, dependencies }) =>
     }),
     () => resources,
     find(
-      and([
+      and(
         get("isDefault"),
-        eq(get("live.VpcId"), get("vpc.live.VpcId")(dependencies)),
-      ])
-    ),
-  ])();
+        eq(get("live.VpcId"), get("vpc.live.VpcId")(dependencies))
+      )
+    )
+  )();
 
 export const replacePeeringInfo = ({ resourceType, providerConfig }) =>
-  pipe([
+  pipe(
     get(resourceType),
     assign({
-      OwnerId: pipe([get("OwnerId"), replaceOwner({ providerConfig })]),
-      Region: pipe([get("Region"), replaceRegionAll({ providerConfig })]),
-    }),
-  ]);
+      OwnerId: pipe(get("OwnerId"), replaceOwner({ providerConfig })),
+      Region: pipe(get("Region"), replaceRegionAll({ providerConfig })),
+    })
+  );
 
 export const assignIpamRegion = ({ providerConfig }) =>
   assign({
-    IpamRegion: pipe([get("IpamRegion"), replaceRegion({ providerConfig })]),
+    IpamRegion: pipe(get("IpamRegion"), replaceRegion({ providerConfig })),
   });
 
 export const getResourceNameFromTag =
   () =>
   ({ Tags }) =>
-    pipe([
+    pipe(
       () => Tags,
       find(eq(get("Key"), "Name")),
       when(
         isEmpty,
-        pipe([
-          () => Tags,
-          find(eq(get("Key"), "aws:cloudformation:logical-id")),
-        ])
+        pipe(() => Tags, find(eq(get("Key"), "aws:cloudformation:logical-id")))
       ),
-      get("Value"),
-    ])();
+      get("Value")
+    )();
 
 export const findDependenciesVpc = ({ live }) => ({
   type: "Vpc",
@@ -83,13 +95,13 @@ export const findDependenciesVpc = ({ live }) => ({
 export const findDependenciesSubnet = ({ live }) => ({
   type: "Subnet",
   group: "EC2",
-  ids: pipe([() => live, get("Associations"), pluck("SubnetId")])(),
+  ids: pipe(() => live, get("Associations"), pluck("SubnetId"))(),
 });
 
 export const imageDescriptionFromId =
   ({ config }) =>
   ({ ImageId }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(config);
         assert(ImageId);
@@ -102,16 +114,16 @@ export const imageDescriptionFromId =
       pick(["Description"]),
       tap((params) => {
         assert(true);
-      }),
-    ])();
+      })
+    )();
 
 export const fetchImageIdFromDescription = ({ config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(config);
     }),
     unless(isEmpty, ({ Description }) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(Description);
         }),
@@ -130,10 +142,10 @@ export const fetchImageIdFromDescription = ({ config }) =>
         get("ImageId"),
         tap((ImageId) => {
           assert(ImageId, `no ImageId for description ${Description}`);
-        }),
-      ])()
-    ),
-  ]);
+        })
+      )()
+    )
+  );
 
 export const assignUserDataToBase64 = when(
   get("UserData"),
@@ -147,37 +159,37 @@ export const appendCidrSuffix = ({
   DestinationCidrBlock,
   DestinationIpv6CidrBlock,
 }) =>
-  pipe([
-    switchCase([
+  pipe(
+    switchCase(
       () => DestinationCidrBlock,
       append(`::${DestinationCidrBlock}`),
       () => DestinationIpv6CidrBlock,
       append(`::${DestinationIpv6CidrBlock}`),
-      identity, // Vpc Endpoint
-    ]),
-  ]);
+      identity // Vpc Endpoint
+    )
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#createTags-property
 export const tagResource =
   ({ endpoint }) =>
   ({ id }) =>
-    pipe([(Tags) => ({ Resources: [id], Tags }), endpoint().createTags]);
+    pipe((Tags) => ({ Resources: [id], Tags }), endpoint().createTags);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#deleteTags-property
 export const untagResource =
   ({ endpoint }) =>
   ({ id }) =>
-    pipe([
+    pipe(
       map((Key) => ({ Key })),
       (Tags) => ({ Resources: [id], Tags }),
-      endpoint().deleteTags,
-    ]);
+      endpoint().deleteTags
+    );
 
-export const getLaunchTemplateIdFromTags = pipe([
+export const getLaunchTemplateIdFromTags = pipe(
   tap((live) => {
     assert(live);
   }),
   get("Tags"),
   find(eq(get("Key"), "aws:ec2launchtemplate:id")),
-  get("Value"),
-]);
+  get("Value")
+);

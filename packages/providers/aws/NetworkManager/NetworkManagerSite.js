@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, eq, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -11,20 +8,20 @@ import { buildTags, findNameInTagsOrId } from "../AwsCommon.js";
 import { Tagger } from "./NetworkManagerCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("SiteArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 const findId = () =>
-  pipe([
+  pipe(
     get("SiteId"),
     tap((SiteId) => {
       assert(SiteId);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html
 export const NetworkManagerSite = () => ({
@@ -34,7 +31,7 @@ export const NetworkManagerSite = () => ({
   ignoreErrorCodes: ["ResourceNotFoundException", "ValidationException"],
   findName: findNameInTagsOrId({ findId }),
   findId,
-  pickId: pipe([pick(["SiteArn"])]),
+  pickId: pipe(pick(["SiteArn"])),
   omitProperties: [
     "GlobalNetworkId",
     "SiteId",
@@ -54,30 +51,31 @@ export const NetworkManagerSite = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html#getSites-property
   getById: {
     method: "getSites",
-    pickId: pipe([
-      ({ GlobalNetworkId, SiteId }) => ({ GlobalNetworkId, SiteIds: [SiteId] }),
-    ]),
+    pickId: pipe(({ GlobalNetworkId, SiteId }) => ({
+      GlobalNetworkId,
+      SiteIds: [SiteId],
+    })),
     getField: "Sites",
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html#createSite-property
   create: {
     method: "createSite",
-    pickCreated: ({ payload }) => pipe([get("Site")]),
-    isInstanceUp: pipe([eq(get("State"), "AVAILABLE")]),
+    pickCreated: ({ payload }) => pipe(get("Site")),
+    isInstanceUp: pipe(eq(get("State"), "AVAILABLE")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html#updateSite-property
   update: {
     method: "updateSite",
-    filterParams: ({ payload }) =>
-      pipe([
-        () => payload,
-        defaultsDeep(pipe([() => live, pick(["SiteId", "GlobalNetworkId"])])()),
-      ]),
+    filterParams: ({ payload, live }) =>
+      pipe(
+        payload,
+        defaultsDeep(pipe(live, pick(["SiteId", "GlobalNetworkId"])))
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html#deleteSite-property
   destroy: {
     method: "deleteSite",
-    pickId: pipe([pick(["GlobalNetworkId", "SiteId"])]),
+    pickId: pipe(pick(["GlobalNetworkId", "SiteId"])),
   },
   tagger: ({ config }) =>
     Tagger({
@@ -85,16 +83,15 @@ export const NetworkManagerSite = () => ({
     }),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html#getSites-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "GlobalNetwork", group: "NetworkManager" },
-          pickKey: pipe([pick(["GlobalNetworkId"])]),
-          method: "getSites",
-          getParam: "Sites",
-          config,
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "GlobalNetwork", group: "NetworkManager" },
+        pickKey: pipe(pick(["GlobalNetworkId"])),
+        method: "getSites",
+        getParam: "Sites",
+        config,
+      })
+    )(),
   configDefault: ({
     name,
     namespace,
@@ -102,7 +99,7 @@ export const NetworkManagerSite = () => ({
     dependencies: { globalNetwork },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(globalNetwork);
       }),
@@ -110,6 +107,6 @@ export const NetworkManagerSite = () => ({
       defaultsDeep({
         GlobalNetworkId: getField(globalNetwork, "GlobalNetworkId"),
         Tags: buildTags({ config, namespace, name, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

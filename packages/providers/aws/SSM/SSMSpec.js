@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { map, pipe, tap } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, map, pipe, tap } from "riocuru";
 import { compareAws } from "../AwsCommon.js";
 
 import { createAwsService } from "../AwsService.js";
@@ -21,7 +18,7 @@ import { SSMServiceSetting } from "./SSMServiceSetting.js";
 const GROUP = "SSM";
 const compareSSM = compareAws({});
 
-export default pipe([
+export default pipe(
   () => [
     SSMActivation({}),
     SSMAssociation({}),
@@ -35,9 +32,9 @@ export default pipe([
     SSMServiceSetting({}),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
-      defaultsDeep({ group: GROUP, compare: compareSSM({}) }),
-    ])
-  ),
-]);
+      defaultsDeep({ group: GROUP, compare: compareSSM({}) })
+    )
+  )
+);

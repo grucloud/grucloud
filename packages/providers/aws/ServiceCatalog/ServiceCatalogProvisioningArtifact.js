@@ -1,31 +1,40 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, fork, set } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, prepend, callProp, find, when } = rubicoX;
+import {
+  all,
+  callProp,
+  defaultsDeep,
+  find,
+  get,
+  pick,
+  pipe,
+  prepend,
+  set,
+  tap,
+  when,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const cannotBeDeleted = () => () => true;
 
-const toProvisioningArtifactId = pipe([
+const toProvisioningArtifactId = pipe(
   tap(({ Id }) => {
     assert(Id);
   }),
   ({ Id, ...other }) => ({
     ProvisioningArtifactId: Id,
     ...other,
-  }),
-]);
+  })
+);
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ProductId, ProvisioningArtifactId }) => {
     assert(ProductId);
     assert(ProvisioningArtifactId);
   }),
-  pick(["ProductId", "ProvisioningArtifactId"]),
-]);
+  pick(["ProductId", "ProvisioningArtifactId"])
+);
 
 const decorate =
   ({ endpoint, config, live }) =>
@@ -34,7 +43,7 @@ const decorate =
     Info: { TemplateUrl, ...otherInfo },
     Status,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(Name);
         assert(Type);
@@ -52,8 +61,8 @@ const decorate =
         },
       }),
       defaultsDeep({ ProductId: live.ProductId }),
-      toProvisioningArtifactId,
-    ])();
+      toProvisioningArtifactId
+    )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html
 export const ServiceCatalogProvisioningArtifact = () => ({
@@ -72,7 +81,7 @@ export const ServiceCatalogProvisioningArtifact = () => ({
   ],
   cannotBeDeleted,
   inferName: ({ dependenciesSpec: { product } }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(product);
       }),
@@ -81,15 +90,15 @@ export const ServiceCatalogProvisioningArtifact = () => ({
         assert(Name);
       }),
       prepend("::"),
-      prepend(product),
-    ]),
+      prepend(product)
+    ),
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
+      pipe(
         () => live,
-        fork({
-          product: pipe([
+        all({
+          product: pipe(
             get("ProductId"),
             tap((id) => {
               assert(id);
@@ -99,59 +108,59 @@ export const ServiceCatalogProvisioningArtifact = () => ({
               group: "ServiceCatalog",
               providerName: config.providerName,
             }),
-            get("name", live.ProductId),
-          ]),
-          version: pipe([
+            get("name", live.ProductId)
+          ),
+          version: pipe(
             get("Parameters.Name"),
             tap((version) => {
               assert(version);
-            }),
-          ]),
+            })
+          ),
         }),
-        ({ product, version }) => `${product}::${version}`,
-      ])(),
+        ({ product, version }) => `${product}::${version}`
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       get("ProvisioningArtifactId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     product: {
       type: "Product",
       group: "ServiceCatalog",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("ProductId"),
           tap((ProductId) => {
             assert(ProductId);
-          }),
-        ]),
+          })
+        ),
     },
     s3Template: {
       type: "Object",
       group: "S3",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("Parameters.Info.LoadTemplateFromURL"),
           (LoadTemplateFromURL) =>
-            pipe([
+            pipe(
               lives.getByType({
                 type: "Object",
                 group: "S3",
                 providerName: config.providerName,
               }),
               find(
-                pipe([
+                pipe(
                   get("live.signedUrl"),
-                  callProp("startsWith", LoadTemplateFromURL),
-                ])
+                  callProp("startsWith", LoadTemplateFromURL)
+                )
               ),
-              get("id"),
-            ])(),
-        ]),
+              get("id")
+            )()
+        ),
     },
   },
   ignoreErrorCodes: ["ResourceNotFoundException"],
@@ -163,38 +172,37 @@ export const ServiceCatalogProvisioningArtifact = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#listProvisioningArtifacts-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Product", group: "ServiceCatalog" },
-          pickKey: pipe([
-            tap(({ Id }) => {
-              assert(Id);
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "Product", group: "ServiceCatalog" },
+        pickKey: pipe(
+          tap(({ Id }) => {
+            assert(Id);
+          }),
+          ({ Id }) => ({ ProductId: Id })
+        ),
+        method: "listProvisioningArtifacts",
+        getParam: "ProvisioningArtifactDetails",
+        config,
+        decorate: ({ parent }) =>
+          pipe(
+            tap((params) => {
+              assert(parent.Id);
             }),
-            ({ Id }) => ({ ProductId: Id }),
-          ]),
-          method: "listProvisioningArtifacts",
-          getParam: "ProvisioningArtifactDetails",
-          config,
-          decorate: ({ parent }) =>
-            pipe([
-              tap((params) => {
-                assert(parent.Id);
-              }),
-              toProvisioningArtifactId,
-              defaultsDeep({ ProductId: parent.Id }),
-              getById({}),
-              tap((params) => {
-                assert(true);
-              }),
-            ]),
-        }),
-    ])(),
+            toProvisioningArtifactId,
+            defaultsDeep({ ProductId: parent.Id }),
+            getById({}),
+            tap((params) => {
+              assert(true);
+            })
+          ),
+      })
+    )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#createProvisioningArtifact-property
   create: {
     method: "createProvisioningArtifact",
     pickCreated: ({ payload }) =>
-      pipe([
+      pipe(
         tap((id) => {
           assert(id);
         }),
@@ -203,14 +211,14 @@ export const ServiceCatalogProvisioningArtifact = () => ({
         defaultsDeep({ ProductId: payload.ProductId }),
         tap((id) => {
           assert(id);
-        }),
-      ]),
+        })
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#updateProvisioningArtifact-property
   update: {
     method: "updateProvisioningArtifact",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#deleteProvisioningArtifact-property
   destroy: {
@@ -225,7 +233,7 @@ export const ServiceCatalogProvisioningArtifact = () => ({
     dependencies: { product, s3Template },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(product);
       }),
@@ -233,19 +241,16 @@ export const ServiceCatalogProvisioningArtifact = () => ({
       defaultsDeep({ ProductId: getField(product, "Id") }),
       when(
         () => s3Template?.live,
-        pipe([
+        pipe(
           set(
             "Parameters.Info.LoadTemplateFromURL",
-            pipe([
+            pipe(
               () => getField(s3Template, "signedUrl"),
               (url) =>
-                pipe([
-                  () => url,
-                  callProp("replace", new URL(url).search, ""),
-                ])(),
-            ])
-          ),
-        ])
-      ),
-    ])(),
+                pipe(() => url, callProp("replace", new URL(url).search, ""))()
+            )
+          )
+        )
+      )
+    )(),
 });

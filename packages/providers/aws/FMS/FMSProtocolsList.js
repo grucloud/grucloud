@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
@@ -10,22 +7,22 @@ import { buildTags } from "../AwsCommon.js";
 import { Tagger, assignTags, ignoreErrorCodes } from "./FMSCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("ProtocolsListArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ListId }) => {
     assert(ListId);
   }),
-  pick(["ListId"]),
-]);
+  pick(["ListId"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
@@ -33,12 +30,13 @@ const decorate = ({ endpoint, config }) =>
       ...ProtocolsList,
       ProtocolsListArn,
     }),
-    assignTags({ buildArn: buildArn(), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(), endpoint })
+  );
 
-const filterPayload = pipe([
-  ({ Tags, ...ProtocolsList }) => ({ ProtocolsList, TagList: Tags }),
-]);
+const filterPayload = pipe(({ Tags, ...ProtocolsList }) => ({
+  ProtocolsList,
+  TagList: Tags,
+}));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FMS.html
 export const FMSProtocolsList = () => ({
@@ -54,26 +52,26 @@ export const FMSProtocolsList = () => ({
     "LastUpdateTime",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("ListName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("ListName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("ListId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes,
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FMS.html#getProtocolsList-property
   getById: {
@@ -86,24 +84,24 @@ export const FMSProtocolsList = () => ({
     enhanceParams: () => () => ({ MaxResults: 100 }),
     method: "listProtocolsLists",
     getParam: "ProtocolsLists",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FMS.html#putProtocolsList-property
   create: {
     filterPayload,
     method: "putProtocolsList",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FMS.html#putProtocolsList-property
   update: {
     method: "putProtocolsList",
     filterParams: ({ payload, diff, live }) =>
-      pipe([
+      pipe(
         () => payload,
         filterPayload,
         defaultsDeep({ ListUpdateToken: live.ListUpdateToken }),
-        defaultsDeep(pickId(live)),
-      ])(),
+        defaultsDeep(pickId(live))
+      )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FMS.html#deleteProtocolsList-property
   destroy: {
@@ -122,10 +120,10 @@ export const FMSProtocolsList = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

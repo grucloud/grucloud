@@ -1,8 +1,17 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, assign, map, fork } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, flatten, pluck } = rubicoX;
+import {
+  all,
+  assign,
+  defaultsDeep,
+  eq,
+  flatten,
+  get,
+  map,
+  pick,
+  pipe,
+  pluck,
+  tap,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
@@ -12,22 +21,22 @@ import { Tagger, ignoreErrorCodes } from "./AuditManagerCommon.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   pick(["assessmentId"]),
   tap(({ assessmentId }) => {
     assert(assessmentId);
-  }),
-]);
+  })
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
@@ -36,8 +45,8 @@ const decorate = ({ endpoint, config }) =>
     ({ id, ...other }) => ({ assessmentId: id, ...other }),
     tap((params) => {
       assert(true);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AuditManager.html
 export const AuditManagerAssessment = () => ({
@@ -55,59 +64,59 @@ export const AuditManagerAssessment = () => ({
     "frameworkId",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        roles: pipe([
+        roles: pipe(
           get("roles"),
           map(
             assign({
-              roleArn: pipe([
+              roleArn: pipe(
                 get("roleArn"),
                 replaceWithName({
                   groupType: "IAM::Role",
                   path: "id",
                   providerConfig,
                   lives,
-                }),
-              ]),
+                })
+              ),
             })
-          ),
-        ]),
-      }),
-    ]),
+          )
+        ),
+      })
+    ),
   ignoreErrorCodes,
   dependencies: {
     assesmentFramework: {
       type: "AssesmentFramework",
       group: "AuditManager",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("frameworkId"),
           tap((frameworkId) => {
             assert(frameworkId);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AuditManager.html#getAssessment-property
@@ -122,18 +131,18 @@ export const AuditManagerAssessment = () => ({
     enhanceParams: () => () => ({ status: "ACTIVE" }),
     method: "listAssessments",
     getParam: "assessmentMetadata",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AuditManager.html#createAssessment-property
   create: {
     method: "createAssessment",
-    pickCreated: ({ payload }) => pipe([get("framework")]),
+    pickCreated: ({ payload }) => pipe(get("framework")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AuditManager.html#updateAssessment-property
   update: {
     method: "updateAssessment",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AuditManager.html#deleteAssessment-property
   destroy: {
@@ -152,7 +161,7 @@ export const AuditManagerAssessment = () => ({
     dependencies: { assesmentFramework },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(assesmentFramework);
       }),
@@ -160,6 +169,6 @@ export const AuditManagerAssessment = () => ({
       defaultsDeep({
         frameworkId: getField(assesmentFramework, "id"),
         tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

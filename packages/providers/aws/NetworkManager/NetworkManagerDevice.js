@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when } = rubicoX;
+import { defaultsDeep, eq, get, pick, pipe, tap, when } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -11,14 +8,14 @@ import { buildTags, findNameInTagsOrId } from "../AwsCommon.js";
 import { Tagger } from "./NetworkManagerCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("DeviceArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const findId = () => pipe([get("DeviceId")]);
+const findId = () => pipe(get("DeviceId"));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html
 export const NetworkManagerDevice = () => ({
@@ -27,7 +24,7 @@ export const NetworkManagerDevice = () => ({
   client: "NetworkManager",
   findName: findNameInTagsOrId({ findId }),
   findId,
-  pickId: pipe([pick(["DeviceArn"])]),
+  pickId: pipe(pick(["DeviceArn"])),
   omitProperties: [
     "GlobalNetworkId",
     "SiteId",
@@ -54,36 +51,34 @@ export const NetworkManagerDevice = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html#getDevices-property
   getById: {
     method: "getDevices",
-    pickId: pipe([
-      ({ GlobalNetworkId, SiteId, DeviceId }) => ({
-        GlobalNetworkId,
-        SiteId,
-        DeviceIds: [DeviceId],
-      }),
-    ]),
+    pickId: pipe(({ GlobalNetworkId, SiteId, DeviceId }) => ({
+      GlobalNetworkId,
+      SiteId,
+      DeviceIds: [DeviceId],
+    })),
     getField: "Devices",
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html#createDevice-property
   create: {
     method: "createDevice",
-    pickCreated: ({ payload }) => pipe([get("Device")]),
-    isInstanceUp: pipe([eq(get("State"), "AVAILABLE")]),
+    pickCreated: ({ payload }) => pipe(get("Device")),
+    isInstanceUp: pipe(eq(get("State"), "AVAILABLE")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html#updateDevice-property
   update: {
     method: "updateDevice",
-    filterParams: ({ payload }) =>
-      pipe([
-        () => payload,
+    filterParams: ({ payload, live }) =>
+      pipe(
+        payload,
         defaultsDeep(
-          pipe([() => live, pick(["DeviceId", "SiteId", "GlobalNetworkId"])])()
-        ),
-      ]),
+          pipe(live, pick(["DeviceId", "SiteId", "GlobalNetworkId"]))
+        )
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html#deleteDevice-property
   destroy: {
     method: "deleteDevice",
-    pickId: pipe([pick(["GlobalNetworkId", "SiteId", "DeviceId"])]),
+    pickId: pipe(pick(["GlobalNetworkId", "SiteId", "DeviceId"])),
   },
   getByName: getByNameCore,
   tagger: ({ config }) =>
@@ -92,16 +87,15 @@ export const NetworkManagerDevice = () => ({
     }),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html#getDevices-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "GlobalNetwork", group: "NetworkManager" },
-          pickKey: pipe([pick(["GlobalNetworkId"])]),
-          method: "getDevices",
-          getParam: "Devices",
-          config,
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "GlobalNetwork", group: "NetworkManager" },
+        pickKey: pipe(pick(["GlobalNetworkId"])),
+        method: "getDevices",
+        getParam: "Devices",
+        config,
+      })
+    )(),
   configDefault: ({
     name,
     namespace,
@@ -109,7 +103,7 @@ export const NetworkManagerDevice = () => ({
     dependencies: { globalNetwork, site },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(globalNetwork);
       }),
@@ -123,6 +117,6 @@ export const NetworkManagerDevice = () => ({
         defaultsDeep({
           SiteId: getField(site, "SiteId"),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

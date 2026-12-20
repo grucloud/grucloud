@@ -1,19 +1,27 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, assign, map, and, or, not, filter, fork } =
-  rubico;
-import rubicoX from "rubico/x/index.js";
-const {
-  defaultsDeep,
-  isIn,
-  first,
-  pluck,
+import {
+  all,
+  and,
+  assign,
   callProp,
-  when,
-  isEmpty,
-  unless,
+  defaultsDeep,
+  eq,
+  filter,
+  first,
+  get,
   identity,
-} = rubicoX;
+  isEmpty,
+  isIn,
+  map,
+  not,
+  or,
+  pick,
+  pipe,
+  pluck,
+  tap,
+  unless,
+  when,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -22,27 +30,27 @@ import { buildTags } from "../AwsCommon.js";
 import { Tagger, assignTags } from "./DeviceFarmCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ arn }) => {
     assert(arn);
   }),
-  pick(["arn"]),
-]);
+  pick(["arn"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DeviceFarm.html
 export const DeviceFarmProject = () => ({
@@ -53,26 +61,26 @@ export const DeviceFarmProject = () => ({
   omitProperties: ["created", "vpcConfig"],
   region: "us-west-2",
   inferName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["NotFoundException"],
   dependencies: {
     subnets: {
@@ -99,28 +107,28 @@ export const DeviceFarmProject = () => ({
   getList: {
     method: "listProjects",
     getParam: "projects",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DeviceFarm.html#createProject-property
   create: {
     method: "createProject",
-    pickCreated: ({ payload }) => pipe([get("project")]),
+    pickCreated: ({ payload }) => pipe(get("project")),
     postCreate:
       ({ endpoint, payload: { Tags } }) =>
       ({ arn }) =>
-        pipe([
+        pipe(
           tap(() => {
             assert(arn);
           }),
           () => ({ ResourceARN: arn, Tags }),
-          endpoint().tagResource,
-        ])(),
+          endpoint().tagResource
+        )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DeviceFarm.html#updateProject-property
   update: {
     method: "updateProject",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DeviceFarm.html#deleteProject-property
   destroy: {
@@ -139,7 +147,7 @@ export const DeviceFarmProject = () => ({
     dependencies: { subnets, securityGroups },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
@@ -149,10 +157,10 @@ export const DeviceFarmProject = () => ({
         defaultsDeep({
           vpcConfig: {
             vpcId: getField(subnets[0], "VpcId"),
-            subnetIds: pipe([
+            subnetIds: pipe(
               () => subnets,
-              map((subnet) => getField(subnet, "SubnetId")),
-            ])(),
+              map((subnet) => getField(subnet, "SubnetId"))
+            )(),
           },
         })
       ),
@@ -160,12 +168,12 @@ export const DeviceFarmProject = () => ({
         () => securityGroups,
         defaultsDeep({
           vpcConfig: {
-            securityGroupIds: pipe([
+            securityGroupIds: pipe(
               () => securityGroups,
-              map((securityGroup) => getField(securityGroup, "GroupId")),
-            ])(),
+              map((securityGroup) => getField(securityGroup, "GroupId"))
+            )(),
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

@@ -1,6 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
@@ -8,34 +7,34 @@ let config = () => ({ region: "us-west-2", includeGroups: ["DeviceFarm"] });
 
 describe("DeviceFarm", async function () {
   it.skip("DevicePool", () =>
-    pipe([
+    pipe(
       () => ({
         config,
         groupType: "DeviceFarm::DevicePool",
         livesNotFound: ({ config }) => [{}],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it.skip("InstanceProfile", () =>
-    pipe([
+    pipe(
       () => ({
         config,
         groupType: "DeviceFarm::InstanceProfile",
         livesNotFound: ({ config }) => [{}],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it.skip("NetworkProfile", () =>
-    pipe([
+    pipe(
       () => ({
         config,
         groupType: "DeviceFarm::NetworkProfile",
         livesNotFound: ({ config }) => [{}],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Project", () =>
-    pipe([
+    pipe(
       () => ({
         config,
         groupType: "DeviceFarm::Project",
@@ -47,10 +46,10 @@ describe("DeviceFarm", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it.skip("TestGridProject", () =>
-    pipe([
+    pipe(
       () => ({
         config,
         groupType: "DeviceFarm::TestGridProject",
@@ -62,10 +61,10 @@ describe("DeviceFarm", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it.skip("VPCEConfiguration", () =>
-    pipe([
+    pipe(
       () => ({
         config,
         groupType: "DeviceFarm::VPCEConfiguration",
@@ -77,7 +76,7 @@ describe("DeviceFarm", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   //
 });

@@ -1,8 +1,18 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { map, pipe, tap, tryCatch, get, assign, fork, pick, omit } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, forEach, pluck } = rubicoX;
+import {
+  all,
+  assign,
+  defaultsDeep,
+  forEach,
+  get,
+  map,
+  omit,
+  pick,
+  pipe,
+  pluck,
+  tap,
+  tryCatch,
+} from "riocuru";
 
 import { throwIfNotAwsError, buildTags } from "../AwsCommon.js";
 import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
@@ -23,132 +33,127 @@ const untagResource = untagResourceIam({
   method: "untagUser",
 });
 
-const pickId = pipe([
+const pickId = pipe(
   pick(["UserName"]),
   tap(({ UserName }) => {
     assert(UserName);
-  }),
-]);
+  })
+);
 
 const decorate =
   ({ endpoint }) =>
   ({ UserName, Arn }) =>
-    pipe([
+    pipe(
       () => ({ UserName }),
       assign({
         Arn: () => Arn,
-        AttachedPolicies: pipe([
+        AttachedPolicies: pipe(
           pickId,
           defaultsDeep({ MaxItems: 1e3 }),
           endpoint().listAttachedUserPolicies,
-          get("AttachedPolicies"),
-        ]),
-        Groups: pipe([
+          get("AttachedPolicies")
+        ),
+        Groups: pipe(
           pickId,
           endpoint().listGroupsForUser,
           get("Groups"),
-          pluck("GroupName"),
-        ]),
-        AccessKeys: pipe([
+          pluck("GroupName")
+        ),
+        AccessKeys: pipe(
           pickId,
           endpoint().listAccessKeys,
-          get("AccessKeyMetadata"),
-        ]),
+          get("AccessKeyMetadata")
+        ),
         // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#listSigningCertificates-property
         // listSigningCertificates
         // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#listSSHPublicKeys-property
-        SSHPublicKeys: pipe([
+        SSHPublicKeys: pipe(
           pickId,
           endpoint().listSSHPublicKeys,
-          get("SSHPublicKeys"),
-        ]),
+          get("SSHPublicKeys")
+        ),
         LoginProfile: fetchLoginProfile({ endpoint }),
-        Tags: pipe([pickId, endpoint().listUserTags, get("Tags")]),
+        Tags: pipe(pickId, endpoint().listUserTags, get("Tags")),
       }),
-      omitIfEmpty([
-        "SSHPublicKeys",
-        "Groups",
-        "AttachedPolicies",
-        "AccessKeys",
-      ]),
-    ])();
+      omitIfEmpty(["SSHPublicKeys", "Groups", "AttachedPolicies", "AccessKeys"])
+    )();
 
 const fetchLoginProfile = ({ endpoint }) =>
   tryCatch(
-    pipe([
+    pipe(
       //
       pickId,
       endpoint().getLoginProfile,
-      get("LoginProfile"),
-    ]),
+      get("LoginProfile")
+    ),
     throwIfNotAwsError("NoSuchEntityException")
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#attachUserPolicy-property
 const attachUserPolicy = ({ endpoint, name }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(name);
       assert(endpoint);
     }),
     forEach(
-      pipe([
+      pipe(
         tap(({ PolicyArn }) => {
           assert(PolicyArn);
         }),
         pick(["PolicyArn"]),
         defaultsDeep({ UserName: name }),
-        endpoint().attachUserPolicy,
-      ])
-    ),
-  ]);
+        endpoint().attachUserPolicy
+      )
+    )
+  );
 
 const findId = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((Arn) => {
       assert(Arn);
-    }),
-  ]);
+    })
+  );
 
 const findName = () =>
-  pipe([
+  pipe(
     get("UserName"),
     tap((UserName) => {
       assert(UserName);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#addUserToGroup-property
 const addUserToGroup = ({ endpoint, name }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
       assert(name);
     }),
     forEach(
-      pipe([
+      pipe(
         (GroupName) => ({ GroupName, UserName: name }),
-        endpoint().addUserToGroup,
-      ])
-    ),
-  ]);
+        endpoint().addUserToGroup
+      )
+    )
+  );
 
 const updateAttachedPolicies = ({ endpoint, name, diff }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     () => diff,
     get("liveDiff.added.AttachedPolicies", []),
-    attachUserPolicy({ endpoint, name }),
-  ]);
+    attachUserPolicy({ endpoint, name })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#deleteAccessKey-property
 const destroyAccessKey =
   ({ endpoint }) =>
   ({ UserName }) =>
-    pipe([
+    pipe(
       () => ({ UserName }),
       endpoint().listAccessKeys,
       get("AccessKeyMetadata"),
@@ -157,28 +162,28 @@ const destroyAccessKey =
           AccessKeyId,
           UserName,
         });
-      }),
-    ])();
+      })
+    )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#deleteSSHPublicKey-property
 const deleteSSHPublicKey =
   ({ endpoint }) =>
   ({ UserName, SSHPublicKeys = [] }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(UserName);
       }),
       () => SSHPublicKeys,
       map(({ SSHPublicKeyId }) =>
-        pipe([
+        pipe(
           tap(() => {
             assert(SSHPublicKeyId);
           }),
           () => ({ UserName, SSHPublicKeyId }),
-          endpoint().deleteSSHPublicKey,
-        ])()
-      ),
-    ])();
+          endpoint().deleteSSHPublicKey
+        )()
+      )
+    )();
 
 // TODO DeactivateMFADevice, DeleteVirtualMFADevice
 // TODO DeleteSigningCertificate
@@ -189,11 +194,11 @@ const deleteSSHPublicKey =
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#deleteLoginProfile-property
 const deleteLoginProfile = ({ endpoint }) =>
   tryCatch(
-    pipe([
+    pipe(
       //
       pickId,
-      endpoint().deleteLoginProfile,
-    ]),
+      endpoint().deleteLoginProfile
+    ),
     throwIfNotAwsError("NoSuchEntityException")
   );
 
@@ -201,7 +206,7 @@ const deleteLoginProfile = ({ endpoint }) =>
 const deleteUserPolicy =
   ({ endpoint }) =>
   ({ UserName }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(endpoint);
         assert(UserName);
@@ -214,13 +219,13 @@ const deleteUserPolicy =
           PolicyName,
           UserName,
         });
-      }),
-    ])();
+      })
+    )();
 
 const detachUserPolicy =
   ({ endpoint }) =>
   ({ UserName }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(endpoint);
         assert(UserName);
@@ -233,13 +238,13 @@ const detachUserPolicy =
           PolicyArn,
           UserName,
         });
-      }),
-    ])();
+      })
+    )();
 
 const removeUserFromGroup =
   ({ endpoint }) =>
   ({ UserName }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(endpoint);
         assert(UserName);
@@ -252,8 +257,8 @@ const removeUserFromGroup =
           GroupName,
           UserName,
         });
-      }),
-    ])();
+      })
+    )();
 
 export const IAMUser = ({}) => ({
   type: "User",
@@ -275,10 +280,10 @@ export const IAMUser = ({}) => ({
   findId,
   propertiesDefault: { Path: "/" },
   filterLive: ({ lives }) =>
-    pipe([
+    pipe(
       pick(["UserName", "Path", "AttachedPolicies"]),
-      filterAttachedPolicies({ lives }),
-    ]),
+      filterAttachedPolicies({ lives })
+    ),
   dependencies: {
     iamGroups: {
       type: "Group",
@@ -291,7 +296,7 @@ export const IAMUser = ({}) => ({
       group: "IAM",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("AttachedPolicies"), pluck("PolicyArn")]),
+        pipe(get("AttachedPolicies"), pluck("PolicyArn")),
     },
   },
   ignoreErrorCodes,
@@ -306,7 +311,7 @@ export const IAMUser = ({}) => ({
   getList: {
     method: "listUsers",
     getParam: "Users",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#createUser-property
   create: {
@@ -314,50 +319,50 @@ export const IAMUser = ({}) => ({
     filterPayload: omit(["AttachedPolicies", "Groups"]),
     pickCreated: () => get("User"),
     postCreate: ({ endpoint, name, payload }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(endpoint);
         }),
-        fork({
-          groups: pipe([
+        all({
+          groups: pipe(
             () => payload,
             get("Groups", []),
-            addUserToGroup({ endpoint, name }),
-          ]),
-          policies: pipe([
+            addUserToGroup({ endpoint, name })
+          ),
+          policies: pipe(
             () => payload,
             get("AttachedPolicies", []),
-            attachUserPolicy({ endpoint, name }),
-          ]),
-        }),
-      ]),
+            attachUserPolicy({ endpoint, name })
+          ),
+        })
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#updateMyResource-property
   update:
     ({ endpoint }) =>
     ({ name, diff }) =>
-      pipe([updateAttachedPolicies({ endpoint, name, diff })])(),
+      pipe(updateAttachedPolicies({ endpoint, name, diff }))(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#deleteUser-property
   destroy: {
     pickId,
     preDestroy: ({ endpoint }) =>
       tap(
-        pipe([
+        pipe(
           tap(({ UserName }) => {
             assert(endpoint);
             assert(UserName);
           }),
-          fork({
+          all({
             userFromGroup: removeUserFromGroup({ endpoint }),
-            deletePolicy: pipe([
+            deletePolicy: pipe(
               tap(detachUserPolicy({ endpoint })),
-              deleteUserPolicy({ endpoint }),
-            ]),
+              deleteUserPolicy({ endpoint })
+            ),
             sshPublicKeys: deleteSSHPublicKey({ endpoint }),
             loginProfile: deleteLoginProfile({ endpoint }),
             accessKey: destroyAccessKey({ endpoint }),
-          }),
-        ])
+          })
+        )
       ),
     method: "deleteUser",
   },
@@ -372,7 +377,7 @@ export const IAMUser = ({}) => ({
     properties: { Tags, ...otherProps },
     config,
   }) =>
-    pipe([
+    pipe(
       () => ({}),
       defaultsDeep(otherProps),
       defaultsDeep({
@@ -382,6 +387,6 @@ export const IAMUser = ({}) => ({
           namespace,
           UserTags: Tags,
         }),
-      }),
-    ])(),
+      })
+    )(),
 });

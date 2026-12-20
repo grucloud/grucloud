@@ -1,16 +1,13 @@
 import assert from "node:assert";
 import path from "node:path";
 import fs from "node:fs/promises";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { callProp } = rubicoX;
+import { callProp, pipe, tap } from "riocuru";
 
 import { AwsProvider } from "../AwsProvider.js";
 
 describe("AwsResourcesList", async function () {
   it("resourcesList", () =>
-    pipe([
+    pipe(
       () => ({
         config: () => ({ region: "us-east-1", includeAllResources: true }),
       }),
@@ -23,6 +20,6 @@ describe("AwsResourcesList", async function () {
             "../../../../../bausaurus/docs/Providers/AWS/Resources/AwsResources.md"
           ),
           content
-        ),
-    ])());
+        )
+    )());
 });

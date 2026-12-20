@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, isIn } = rubicoX;
+import { defaultsDeep, get, isIn, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
@@ -10,27 +7,27 @@ import { buildTags } from "../AwsCommon.js";
 import { Tagger, assignTags } from "./SageMakerCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("ModelPackageGroupArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ModelPackageGroupName }) => {
     assert(ModelPackageGroupName);
   }),
-  pick(["ModelPackageGroupName"]),
-]);
+  pick(["ModelPackageGroupName"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html
 export const SageMakerModelPackageGroup = () => ({
@@ -45,26 +42,26 @@ export const SageMakerModelPackageGroup = () => ({
     "ModelPackageGroupStatus",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("ModelPackageGroupName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("ModelPackageGroupName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("ModelPackageGroupName"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ValidationException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#describeModelPackageGroup-property
   getById: {
@@ -76,22 +73,22 @@ export const SageMakerModelPackageGroup = () => ({
   getList: {
     method: "listModelPackageGroups",
     getParam: "ModelPackageGroups",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#createModelPackageGroup-property
   create: {
     method: "createModelPackageGroup",
-    pickCreated: ({ payload }) => pipe([() => payload]),
-    isInstanceUp: pipe([
+    pickCreated: ({ payload }) => pipe(() => payload),
+    isInstanceUp: pipe(
       get("StaModelPackageGroupStatustus"),
-      isIn(["Completed"]),
-    ]),
-    isInstanceError: pipe([get("ModelPackageGroupStatus"), isIn(["Failed"])]),
+      isIn(["Completed"])
+    ),
+    isInstanceError: pipe(get("ModelPackageGroupStatus"), isIn(["Failed"])),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#updateModelPackageGroup-property
   update: {
     method: "updateModelPackageGroup",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#deleteModelPackageGroup-property
   destroy: {
@@ -110,10 +107,10 @@ export const SageMakerModelPackageGroup = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

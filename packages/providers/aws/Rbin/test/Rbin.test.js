@@ -1,12 +1,11 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Rbin", async function () {
   it("Rule", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Rbin::Rule",
         livesNotFound: ({ config }) => [
@@ -15,6 +14,6 @@ describe("Rbin", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

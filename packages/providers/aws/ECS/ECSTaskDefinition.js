@@ -1,19 +1,24 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { map, pipe, tap, get, any, assign, eq, omit } = rubico;
-import rubicoX from "rubico/x/index.js";
-const {
+import {
+  assign,
   defaultsDeep,
-  pluck,
-  flatten,
-  includes,
+  eq,
   find,
-  when,
-  unless,
-  groupBy,
   first,
+  flatten,
+  get,
+  groupBy,
+  includes,
+  map,
+  omit,
+  pipe,
+  pluck,
+  some,
+  tap,
+  unless,
   values,
-} = rubicoX;
+  when,
+} from "riocuru";
 
 import { omitIfEmpty, replaceWithName } from "@grucloud/core/Common.js";
 import {
@@ -25,40 +30,40 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 import { Tagger, buildTagsEcs } from "./ECSCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("taskDefinitionArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 const findId = () => get("taskDefinitionArn");
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ taskDefinitionArn }) => {
     assert(taskDefinitionArn);
   }),
   ({ taskDefinitionArn }) => ({
     taskDefinition: taskDefinitionArn,
-  }),
-]);
+  })
+);
 
 const decorate = () =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(true);
     }),
     ({ taskDefinition, tags }) => ({ ...taskDefinition, tags }),
     omitIfEmpty(["placementConstraints", "volumes"]),
     unless(
-      pipe([get("requiresCompatibilities"), includes("EC2")]),
+      pipe(get("requiresCompatibilities"), includes("EC2")),
       omit(["requiresAttributes"])
     ),
     assign({
-      containerDefinitions: pipe([
+      containerDefinitions: pipe(
         get("containerDefinitions"),
         map(
-          pipe([
+          pipe(
             omitIfEmpty([
               "command",
               "dnsSearchDomains",
@@ -76,12 +81,12 @@ const decorate = () =>
               "mountPoints",
               "volumesFrom",
               "logConfiguration.secretOptions",
-            ]),
-          ])
-        ),
-      ]),
-    }),
-  ]);
+            ])
+          )
+        )
+      ),
+    })
+  );
 
 const ignoreErrorCodes = ["InvalidParameterException", "ClientException"];
 const ignoreErrorMessages = ["The specified task definition does not exist."];
@@ -90,30 +95,30 @@ const findDependenciesInEnvironment =
   ({ type, group }) =>
   ({ lives, config }) =>
   (live) =>
-    pipe([
+    pipe(
       lives.getByType({
         type,
         group,
         providerName: config.providerName,
       }),
       find(({ id }) =>
-        pipe([
+        pipe(
           () => live,
           get("containerDefinitions"),
           pluck("environment"),
           flatten,
           pluck("value"),
-          any(includes(id)),
-        ])()
-      ),
-    ])();
+          some(includes(id))
+        )()
+      )
+    )();
 
 export const ECSTaskDefinition = ({ compare }) => ({
   type: "TaskDefinition",
   package: "ecs",
   client: "ECS",
-  inferName: () => pipe([get("family")]),
-  findName: () => (live) => pipe([() => live, get("family")])(),
+  inferName: () => pipe(get("family")),
+  findName: () => (live) => pipe(() => live, get("family"))(),
   findId,
   ignoreErrorCodes,
   propertiesDefault: { requiresCompatibilities: ["EC2"] },
@@ -128,24 +133,24 @@ export const ECSTaskDefinition = ({ compare }) => ({
       group: "EFS",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("volumes"),
           map(
-            pipe([
-              get("efsVolumeConfiguration.authorizationConfig.accessPointId"),
-            ])
-          ),
-        ]),
+            pipe(
+              get("efsVolumeConfiguration.authorizationConfig.accessPointId")
+            )
+          )
+        ),
     },
     efsFileSystems: {
       type: "FileSystem",
       group: "EFS",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("volumes"),
-          map(pipe([get("efsVolumeConfiguration.fileSystemId")])),
-        ]),
+          map(pipe(get("efsVolumeConfiguration.fileSystemId")))
+        ),
     },
     executionRole: {
       type: "Role",
@@ -183,84 +188,84 @@ export const ECSTaskDefinition = ({ compare }) => ({
   ],
   compare: compare({}),
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       omitIfEmpty(["volumes", "placementConstraints"]),
       assign({
-        containerDefinitions: pipe([
+        containerDefinitions: pipe(
           get("containerDefinitions"),
           map(
-            pipe([
+            pipe(
               when(
                 get("image"),
                 assign({
-                  image: pipe([
+                  image: pipe(
                     get("image"),
-                    replaceAccountAndRegion({ providerConfig }),
-                  ]),
+                    replaceAccountAndRegion({ providerConfig })
+                  ),
                 })
               ),
               when(
                 get("logConfiguration"),
                 assign({
-                  logConfiguration: pipe([
+                  logConfiguration: pipe(
                     get("logConfiguration"),
                     when(
                       get("options"),
                       assign({
-                        options: pipe([
+                        options: pipe(
                           get("options"),
                           when(
                             get("awslogs-region"),
                             assign({
-                              ["awslogs-region"]: pipe([
+                              ["awslogs-region"]: pipe(
                                 get("awslogs-region"),
-                                replaceRegion({ providerConfig }),
-                              ]),
+                                replaceRegion({ providerConfig })
+                              ),
                             })
-                          ),
-                        ]),
+                          )
+                        ),
                       })
-                    ),
-                  ]),
+                    )
+                  ),
                 })
               ),
               when(
                 get("environment"),
                 assign({
-                  environment: pipe([
+                  environment: pipe(
                     get("environment"),
                     map(
                       assign({
-                        value: pipe([
+                        value: pipe(
                           get("value"),
-                          replaceEnv({ lives, providerConfig }),
-                        ]),
+                          replaceEnv({ lives, providerConfig })
+                        ),
                       })
-                    ),
-                  ]),
+                    )
+                  ),
                 })
-              ),
-            ])
-          ),
-        ]),
+              )
+            )
+          )
+        ),
       }),
       when(
         get("volumes"),
         assign({
-          volumes: pipe([
+          volumes: pipe(
             get("volumes"),
             map(
-              pipe([
+              pipe(
                 when(
                   get("efsVolumeConfiguration"),
                   assign({
-                    efsVolumeConfiguration: pipe([
+                    efsVolumeConfiguration: pipe(
                       get("efsVolumeConfiguration"),
                       tap((params) => {
                         assert(true);
                       }),
                       assign({
-                        fileSystemId: pipe([
+                        fileSystemId: pipe(
                           get("fileSystemId"),
                           replaceWithName({
                             groupType: "EFS::FileSystem",
@@ -268,18 +273,18 @@ export const ECSTaskDefinition = ({ compare }) => ({
                             pathLive: "live.FileSystemId",
                             providerConfig,
                             lives,
-                          }),
-                        ]),
+                          })
+                        ),
                       }),
                       when(
                         get("authorizationConfig"),
                         assign({
-                          authorizationConfig: pipe([
+                          authorizationConfig: pipe(
                             get("authorizationConfig"),
                             when(
                               get("accessPointId"),
                               assign({
-                                accessPointId: pipe([
+                                accessPointId: pipe(
                                   get("accessPointId"),
                                   replaceWithName({
                                     groupType: "EFS::AccessPoint",
@@ -287,33 +292,33 @@ export const ECSTaskDefinition = ({ compare }) => ({
                                     pathLive: "live.AccessPointId",
                                     providerConfig,
                                     lives,
-                                  }),
-                                ]),
+                                  })
+                                ),
                               })
-                            ),
-                          ]),
+                            )
+                          ),
                         })
-                      ),
-                    ]),
+                      )
+                    ),
                   })
-                ),
-              ])
-            ),
-          ]),
+                )
+              )
+            )
+          ),
         })
-      ),
-    ]),
+      )
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ECS.html#describeTaskDefinition-property
   getById: {
-    pickId: pipe([
+    pickId: pipe(
       tap(({ taskDefinitionArn }) => {
         assert(taskDefinitionArn);
       }),
       ({ taskDefinitionArn }) => ({
         taskDefinition: taskDefinitionArn,
         include: ["TAGS"],
-      }),
-    ]),
+      })
+    ),
     method: "describeTaskDefinition",
     ignoreErrorMessages,
     decorate,
@@ -322,60 +327,60 @@ export const ECSTaskDefinition = ({ compare }) => ({
   getList: {
     enhanceParams: () => () => ({ sort: "DESC", status: "ACTIVE" }),
     transformListPost: () =>
-      pipe([
+      pipe(
         groupBy("family"),
         map.entries(([family, resources]) => [family, first(resources)]),
-        values,
-      ]),
+        values
+      ),
     method: "listTaskDefinitions",
     getParam: "taskDefinitionArns",
     decorate: ({ getById }) =>
-      pipe([(taskDefinitionArn) => ({ taskDefinitionArn }), getById]),
+      pipe((taskDefinitionArn) => ({ taskDefinitionArn }), getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ECS.html#registerTaskDefinition-property
   create: {
     method: "registerTaskDefinition",
     pickCreated: () =>
-      pipe([
+      pipe(
         get("taskDefinition"),
         tap((taskDefinition) => {
           assert(taskDefinition);
-        }),
-      ]),
+        })
+      ),
     //TODO isInstanceUp
   },
   update:
     ({ endpoint, getById }) =>
     ({ payload, live, diff }) =>
-      pipe([
+      pipe(
         () => payload,
         endpoint().registerTaskDefinition,
-        get("taskDefinition"),
-      ])(),
+        get("taskDefinition")
+      )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ECS.html#deregisterTaskDefinition-property
   destroy: {
-    pickId: pipe([
+    pickId: pipe(
       tap((taskDefinitionArn) => {
         assert(taskDefinitionArn);
       }),
-      ({ taskDefinitionArn }) => ({ taskDefinitions: [taskDefinitionArn] }),
-    ]),
+      ({ taskDefinitionArn }) => ({ taskDefinitions: [taskDefinitionArn] })
+    ),
     preDestroy: ({ endpoint }) =>
-      tap(pipe([pickId, endpoint().deregisterTaskDefinition])),
+      tap(pipe(pickId, endpoint().deregisterTaskDefinition)),
     method: "deleteTaskDefinitions",
     ignoreErrorMessages,
-    isInstanceDown: pipe([
+    isInstanceDown: pipe(
       tap(({ status }) => {
         assert(status);
       }),
       // TODO: status is stuck at 'DELETE_IN_PROGRESS' even when it is deleted
-      () => true,
-    ]),
+      () => true
+    ),
   },
   getByName:
     ({ getList }) =>
     ({ name }) =>
-      pipe([getList, find(eq(get("family"), name))])(),
+      pipe(getList, find(eq(get("family"), name)))(),
   tagger: ({ config }) =>
     Tagger({
       buildArn: buildArn({ config }),
@@ -387,7 +392,7 @@ export const ECSTaskDefinition = ({ compare }) => ({
     dependencies: { taskRole, executionRole },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         family: name,
@@ -409,6 +414,6 @@ export const ECSTaskDefinition = ({ compare }) => ({
         defaultsDeep({
           taskRoleArn: getField(taskRole, "Arn"),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

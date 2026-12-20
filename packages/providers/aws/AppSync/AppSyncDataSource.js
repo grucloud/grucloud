@@ -1,8 +1,16 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, set, eq, pick, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when, find } = rubicoX;
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  pick,
+  pipe,
+  set,
+  tap,
+  when,
+} from "riocuru";
 import { omitIfEmpty } from "@grucloud/core/Common.js";
 
 import { replaceRegion } from "../AwsCommon.js";
@@ -14,39 +22,39 @@ import { Tagger, ignoreErrorCodes } from "./AppSyncCommon.js";
 import { findDependenciesGraphqlId } from "./AppSyncCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("dataSourceArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 const findId = () => get("dataSourceArn");
 
 const findName = () =>
-  pipe([
+  pipe(
     get("name"),
     tap((name) => {
       assert(name);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ apiId, name }) => {
     assert(apiId);
     assert(name);
   }),
-  pick(["apiId", "name"]),
-]);
+  pick(["apiId", "name"])
+);
 
 const setAwsRegion = ({ providerConfig, path }) =>
   when(
     get(path),
-    set(path, pipe([get(path), replaceRegion({ providerConfig })]))
+    set(path, pipe(get(path), replaceRegion({ providerConfig })))
   );
 
 const decorate = ({ endpoint, config, live }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(live.apiId);
     }),
@@ -62,8 +70,8 @@ const decorate = ({ endpoint, config, live }) =>
       "dynamodbConfig.deltaSyncConfig",
     ]),
     JSON.stringify,
-    JSON.parse,
-  ]);
+    JSON.parse
+  );
 
 export const AppSyncDataSource = ({ compare }) => ({
   type: "DataSource",
@@ -80,16 +88,16 @@ export const AppSyncDataSource = ({ compare }) => ({
     "lambdaConfig",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findName,
   findId,
   filterLive: ({ providerConfig }) =>
-    pipe([
+    pipe(
       setAwsRegion({ path: "dynamodbConfig.awsRegion", providerConfig }),
       setAwsRegion({
         path: "elasticsearchConfig.awsRegion",
@@ -106,35 +114,35 @@ export const AppSyncDataSource = ({ compare }) => ({
       when(
         get("httpConfig"),
         assign({
-          httpConfig: pipe([
+          httpConfig: pipe(
             get("httpConfig"),
             when(
               get("endpoint"),
               assign({
-                authorizationConfig: pipe([
+                authorizationConfig: pipe(
                   get(["authorizationConfig"]),
                   assign({
-                    awsIamConfig: pipe([
+                    awsIamConfig: pipe(
                       get("awsIamConfig"),
                       assign({
-                        signingRegion: pipe([
+                        signingRegion: pipe(
                           get("signingRegion"),
-                          replaceRegion({ providerConfig }),
-                        ]),
-                      }),
-                    ]),
-                  }),
-                ]),
-                endpoint: pipe([
+                          replaceRegion({ providerConfig })
+                        ),
+                      })
+                    ),
+                  })
+                ),
+                endpoint: pipe(
                   get("endpoint"),
-                  replaceRegion({ providerConfig }),
-                ]),
+                  replaceRegion({ providerConfig })
+                ),
               })
-            ),
-          ]),
+            )
+          ),
         })
-      ),
-    ]),
+      )
+    ),
   dependencies: {
     graphqlApi: {
       type: "GraphqlApi",
@@ -158,7 +166,7 @@ export const AppSyncDataSource = ({ compare }) => ({
     eventBus: {
       type: "EventBus",
       group: "CloudWatchEvents",
-      dependencyId: () => pipe([get("eventBridgeConfig.eventBusArn")]),
+      dependencyId: () => pipe(get("eventBridgeConfig.eventBusArn")),
     },
     lambdaFunction: {
       type: "Function",
@@ -170,43 +178,41 @@ export const AppSyncDataSource = ({ compare }) => ({
       type: "Table",
       group: "DynamoDB",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("dynamodbConfig.tableName"),
           lives.getByName({
             type: "Table",
             group: "DynamoDB",
             providerName: config.providerName,
           }),
-          get("id"),
-        ]),
+          get("id")
+        ),
     },
     openSearchDomain: {
       type: "Domain",
       group: "OpenSearch",
       dependencyId: ({ lives, config }) =>
-        pipe([
-          get("openSearchServiceConfig.endpoint"),
-          (endpoint) =>
-            pipe([
-              lives.getByType({
-                type: "Domain",
-                group: "OpenSearch",
-                providerName: config.providerName,
-              }),
-              find(eq(get("live.Endpoint"), endpoint)),
-              get("id"),
-            ])(),
-        ]),
+        pipe(get("openSearchServiceConfig.endpoint"), (endpoint) =>
+          pipe(
+            lives.getByType({
+              type: "Domain",
+              group: "OpenSearch",
+              providerName: config.providerName,
+            }),
+            find(eq(get("live.Endpoint"), endpoint)),
+            get("id")
+          )()
+        ),
     },
     secretsManagerSecretRDS: {
       type: "Secret",
       group: "SecretsManager",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get(
             "relationalDatabaseConfig.rdsHttpEndpointConfig.awsSecretStoreArn"
-          ),
-        ]),
+          )
+        ),
     },
   },
   ignoreErrorCodes,
@@ -219,32 +225,31 @@ export const AppSyncDataSource = ({ compare }) => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppSync.html#listDataSources-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "GraphqlApi", group: "AppSync" },
-          pickKey: pick(["apiId"]),
-          method: "listDataSources",
-          getParam: "dataSources",
-          config,
-          decorate: ({ lives, parent }) =>
-            pipe([
-              defaultsDeep({ apiId: parent.apiId }),
-              decorate({ config, live: parent }),
-            ]),
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "GraphqlApi", group: "AppSync" },
+        pickKey: pick(["apiId"]),
+        method: "listDataSources",
+        getParam: "dataSources",
+        config,
+        decorate: ({ lives, parent }) =>
+          pipe(
+            defaultsDeep({ apiId: parent.apiId }),
+            decorate({ config, live: parent })
+          ),
+      })
+    )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppSync.html#createDataSource-property
   create: {
     pickCreated: ({ payload: { apiId } }) =>
-      pipe([get("dataSource"), defaultsDeep({ apiId })]),
+      pipe(get("dataSource"), defaultsDeep({ apiId })),
     method: "createDataSource",
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppSync.html#updateDataSource-property
   update: {
     method: "updateDataSource",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppSync.html#deleteDataSource-property
   destroy: {
@@ -271,7 +276,7 @@ export const AppSyncDataSource = ({ compare }) => ({
     },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(graphqlApi, "missing 'graphqlApi' dependency");
       }),
@@ -323,6 +328,6 @@ export const AppSyncDataSource = ({ compare }) => ({
       when(
         () => serviceRole,
         defaultsDeep({ serviceRoleArn: getField(serviceRole, "Arn") })
-      ),
-    ])(),
+      )
+    )(),
 });

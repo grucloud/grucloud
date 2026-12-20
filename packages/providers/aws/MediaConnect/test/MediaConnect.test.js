@@ -1,6 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
@@ -8,30 +7,30 @@ const config = () => ({ includeGroups: ["MediaConnect"] });
 
 describe("MediaConnect", async function () {
   it.skip("Bridge", () =>
-    pipe([
+    pipe(
       () => ({
         config,
         groupType: "MediaConnect::Bridge",
         livesNotFound: ({ config }) => [{}],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Flow", () =>
-    pipe([
+    pipe(
       () => ({
         config,
         groupType: "MediaConnect::Flow",
         livesNotFound: ({ config }) => [{ FlowArn: "n123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it.skip("Gateway", () =>
-    pipe([
+    pipe(
       () => ({
         config,
         groupType: "MediaConnect::Gateway",
         livesNotFound: ({ config }) => [{}],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

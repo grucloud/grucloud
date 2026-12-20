@@ -1,21 +1,18 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, eq, omit, not } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when } = rubicoX;
+import { defaultsDeep, eq, get, not, omit, pipe, tap, when } from "riocuru";
 
 import { buildTags } from "../AwsCommon.js";
 
 import { Tagger, assignTags } from "./MemoryDBCommon.js";
 
-const pickId = pipe([({ Name }) => ({ UserName: Name })]);
+const pickId = pipe(({ Name }) => ({ UserName: Name }));
 
-const managedByOther = () => pipe([eq(get("Name"), "default")]);
+const managedByOther = () => pipe(eq(get("Name"), "default"));
 
-const buildArn = () => pipe([get("ARN")]);
+const buildArn = () => pipe(get("ARN"));
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(true);
     }),
@@ -23,16 +20,16 @@ const decorate = ({ endpoint, config }) =>
       AuthenticationMode: Authentication,
       ...other,
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 export const MemoryDBUser = ({ compare }) => ({
   type: "User",
   package: "memorydb",
   client: "MemoryDB",
   inferName: () => get("Name"),
-  findName: () => pipe([get("Name")]),
-  findId: () => pipe([get("Name")]),
+  findName: () => pipe(get("Name")),
+  findId: () => pipe(get("Name")),
   managedByOther,
   cannotBeDeleted: managedByOther,
   ignoreErrorCodes: ["UserNotFoundFault"],
@@ -49,11 +46,11 @@ export const MemoryDBUser = ({ compare }) => ({
       suffix: "MEMORYDB_USER_PASSWORDS",
       array: true,
       rejectEnvironmentVariable: () =>
-        pipe([not(eq(get("AuthenticationMode.Type"), "password"))]),
+        pipe(not(eq(get("AuthenticationMode.Type"), "password"))),
     },
   ],
   compare: compare({
-    filterTarget: () => pipe([omit(["AuthenticationMode"])]),
+    filterTarget: () => pipe(omit(["AuthenticationMode"])),
   }),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MemoryDB.html#describeUsers-property
   getById: {
@@ -71,14 +68,12 @@ export const MemoryDBUser = ({ compare }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MemoryDB.html#createUser-property
   create: {
     method: "createUser",
-    filterPayload: pipe([
-      ({ Name, ...other }) => ({
-        UserName: Name,
-        ...other,
-      }),
-    ]),
-    pickCreated: ({ payload }) => pipe([get("User")]),
-    isInstanceUp: pipe([eq(get("Status"), "active")]),
+    filterPayload: pipe(({ Name, ...other }) => ({
+      UserName: Name,
+      ...other,
+    })),
+    pickCreated: ({ payload }) => pipe(get("User")),
+    isInstanceUp: pipe(eq(get("Status"), "active")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MemoryDB.html#updateUser-property
   update: {
@@ -91,12 +86,12 @@ export const MemoryDBUser = ({ compare }) => ({
     pickId,
   },
   getByName: ({ getList, endpoint, getById }) =>
-    pipe([
+    pipe(
       ({ name }) => ({
         Name: name,
       }),
-      getById({}),
-    ]),
+      getById({})
+    ),
   tagger: ({ config }) =>
     Tagger({
       buildArn: buildArn({ config }),
@@ -108,7 +103,7 @@ export const MemoryDBUser = ({ compare }) => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({
@@ -125,6 +120,6 @@ export const MemoryDBUser = ({ compare }) => ({
             Type: "password",
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

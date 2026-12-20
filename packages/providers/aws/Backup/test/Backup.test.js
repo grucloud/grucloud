@@ -1,12 +1,11 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Backup", async function () {
   it("BackupPlan", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Backup::BackupPlan",
         livesNotFound: ({ config }) => [
@@ -15,10 +14,10 @@ describe("Backup", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("BackupSelection", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Backup::BackupSelection",
         livesNotFound: ({ config }) => [
@@ -28,10 +27,10 @@ describe("Backup", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("BackupVault", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Backup::BackupVault",
         livesNotFound: ({ config }) => [
@@ -40,10 +39,10 @@ describe("Backup", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("BackupVaultLockConfiguration", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Backup::BackupVaultLockConfiguration",
         livesNotFound: ({ config }) => [
@@ -52,10 +51,10 @@ describe("Backup", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("BackupVaultNotification", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Backup::BackupVaultNotification",
         livesNotFound: ({ config }) => [
@@ -64,10 +63,10 @@ describe("Backup", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("BackupVaultPolicy", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Backup::BackupVaultPolicy",
         livesNotFound: ({ config }) => [
@@ -76,10 +75,10 @@ describe("Backup", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Framework", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Backup::Framework",
         livesNotFound: ({ config }) => [
@@ -88,26 +87,26 @@ describe("Backup", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("GlobalSettings", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Backup::GlobalSettings",
         livesNotFound: ({ config }) => [{}],
         skipDelete: true,
         skipGetById: true,
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("RegionSettings", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Backup::RegionSettings",
         livesNotFound: ({ config }) => [{}],
         skipDelete: true,
         skipGetById: true,
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

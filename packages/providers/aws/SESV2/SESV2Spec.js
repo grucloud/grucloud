@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { tap, pipe, map, get } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, get, map, pipe, tap } from "riocuru";
 
 import { compareAws } from "../AwsCommon.js";
 import { createAwsService } from "../AwsService.js";
@@ -20,7 +17,7 @@ import { SESV2DedicatedIpPool } from "./SESV2DedicatedIpPool.js";
 import { SESV2EmailIdentity } from "./SESV2EmailIdentity.js";
 import { SESV2EmailTemplate } from "./SESV2EmailTemplate.js";
 
-export default pipe([
+export default pipe(
   () => [
     SESV2ConfigurationSet({}),
     SESV2ConfigurationSetEventDestination({}),
@@ -31,13 +28,13 @@ export default pipe([
     SESV2EmailTemplate({}),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         compare: compare({}),
         tagsKey,
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

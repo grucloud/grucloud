@@ -1,36 +1,49 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, fork, map, assign, omit, eq, filter } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when, find, callProp, first } = rubicoX;
+import {
+  all,
+  assign,
+  callProp,
+  defaultsDeep,
+  eq,
+  filter,
+  find,
+  first,
+  get,
+  map,
+  omit,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { replacePolicy, dependenciesFromPolicies } from "../IAM/IAMCommon.js";
 
 const managedByOther = () =>
-  pipe([
+  pipe(
     get("Permissions"),
     first,
-    eq(get("Principal"), "vpc-lattice.amazonaws.com"),
-  ]);
+    eq(get("Principal"), "vpc-lattice.amazonaws.com")
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ FunctionName }) => {
     assert(FunctionName);
   }),
-  pick(["FunctionName"]),
-]);
+  pick(["FunctionName"])
+);
 
 const buildDependency = ({ pathLive, type, group }) => ({
   type,
   group,
   list: true,
   dependencyIds: ({ lives, config }) =>
-    pipe([
+    pipe(
       get("Permissions"),
       filter(get("SourceArn")),
       map(({ SourceArn = "" }) =>
-        pipe([
+        pipe(
           tap((params) => {
             assert(SourceArn);
             assert(pathLive);
@@ -40,17 +53,17 @@ const buildDependency = ({ pathLive, type, group }) => ({
             type,
             group,
           }),
-          find(pipe([get(pathLive), (id) => SourceArn.startsWith(id)])),
-          get("id"),
-        ])()
-      ),
-    ]),
+          find(pipe(get(pathLive), (id) => SourceArn.startsWith(id))),
+          get("id")
+        )()
+      )
+    ),
 });
 
-const buildDependencies = pipe([
+const buildDependencies = pipe(
   () => dependenciesFromPolicies,
-  map(buildDependency),
-]);
+  map(buildDependency)
+);
 
 /**
  * 
@@ -62,16 +75,16 @@ const buildDependencies = pipe([
 }
  */
 const decorate = ({ endpoint, config, live }) =>
-  pipe([
+  pipe(
     tap((Policy) => {
       assert(config);
       assert(endpoint);
       assert(Policy);
       assert(live.FunctionName);
     }),
-    fork({
+    all({
       FunctionName: () => live.FunctionName,
-      Permissions: pipe([
+      Permissions: pipe(
         JSON.parse,
         get("Statement"),
         callProp("sort", (a, b) => a.Sid.localeCompare(b.Sid)),
@@ -79,7 +92,7 @@ const decorate = ({ endpoint, config, live }) =>
           assert(true);
         }),
         map(({ Principal, Sid, Condition }) =>
-          pipe([
+          pipe(
             () => ({
               Action: "lambda:InvokeFunction",
               FunctionName: live.FunctionName,
@@ -103,15 +116,15 @@ const decorate = ({ endpoint, config, live }) =>
             when(
               eq(get("SourceAccount"), config.accountId()),
               omit(["SourceAccount"])
-            ),
-          ])()
-        ),
-      ]),
+            )
+          )()
+        )
+      ),
     }),
     tap((params) => {
       assert(true);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lambda.html
 export const LambdaPermission = () => ({
@@ -122,26 +135,26 @@ export const LambdaPermission = () => ({
   omitProperties: ["FunctionName"],
   managedByOther,
   inferName: ({ dependenciesSpec: { lambdaFunction } }) =>
-    pipe([
+    pipe(
       () => lambdaFunction,
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("FunctionName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("FunctionName"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     lambdaFunction: {
@@ -149,7 +162,7 @@ export const LambdaPermission = () => ({
       group: "Lambda",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("FunctionName"),
           tap((FunctionName) => {
             assert(FunctionName);
@@ -159,30 +172,30 @@ export const LambdaPermission = () => ({
             group: "Lambda",
             providerName: config.providerName,
           }),
-          get("id"),
-        ]),
+          get("id")
+        ),
     },
     ...buildDependencies(),
   },
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        Permissions: pipe([
+        Permissions: pipe(
           get("Permissions"),
           map(
             when(
               get("SourceArn"),
               assign({
-                SourceArn: pipe([
+                SourceArn: pipe(
                   get("SourceArn"),
-                  replacePolicy({ lives, providerConfig }),
-                ]),
+                  replacePolicy({ lives, providerConfig })
+                ),
               })
             )
-          ),
-        ]),
-      }),
-    ]),
+          )
+        ),
+      })
+    ),
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lambda.html#getPolicy-property
   getById: {
@@ -193,73 +206,72 @@ export const LambdaPermission = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lambda.html#getPolicy-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Function", group: "Lambda" },
-          pickKey: pipe([
-            ({ Configuration }) => ({
-              FunctionName: Configuration.FunctionName,
-            }),
-            tap(({ FunctionName }) => {
-              assert(FunctionName);
-            }),
-          ]),
-          method: "getPolicy",
-          getParam: "Policy",
-          config,
-          decorate: ({ endpoint, parent }) =>
-            pipe([
-              decorate({
-                endpoint,
-                config,
-                live: {
-                  FunctionName: parent.Configuration.FunctionName,
-                },
-              }),
-            ]),
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "Function", group: "Lambda" },
+        pickKey: pipe(
+          ({ Configuration }) => ({
+            FunctionName: Configuration.FunctionName,
+          }),
+          tap(({ FunctionName }) => {
+            assert(FunctionName);
+          })
+        ),
+        method: "getPolicy",
+        getParam: "Policy",
+        config,
+        decorate: ({ endpoint, parent }) =>
+          pipe(
+            decorate({
+              endpoint,
+              config,
+              live: {
+                FunctionName: parent.Configuration.FunctionName,
+              },
+            })
+          ),
+      })
+    )(),
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lambda.html#addPermission-property
   create:
     ({ endpoint, getById }) =>
     ({ payload, resolvedDependencies }) =>
-      pipe([
+      pipe(
         () => payload,
         get("Permissions"),
         map(
-          pipe([
+          pipe(
             tap((params) => {
               assert(true);
             }),
             endpoint().addPermission,
             tap((params) => {
               assert(true);
-            }),
-          ])
-        ),
-      ])(),
+            })
+          )
+        )
+      )(),
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lambda.html#updatePermission-property
   // TODO update
   update: {
     method: "updatePermission",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lambda.html#removePermission-property
   destroy:
     ({ endpoint, getById }) =>
     ({ live }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(true);
         }),
         () => live,
         get("Permissions"),
         map(
-          pipe([
+          pipe(
             tap(({ FunctionName, StatementId }) => {
               assert(FunctionName);
               assert(StatementId);
@@ -267,10 +279,10 @@ export const LambdaPermission = () => ({
             endpoint().removePermission,
             tap((params) => {
               assert(true);
-            }),
-          ])
-        ),
-      ])(),
+            })
+          )
+        )
+      )(),
   getByName: getByNameCore,
   configDefault: ({
     name,
@@ -279,7 +291,7 @@ export const LambdaPermission = () => ({
     dependencies: { lambdaFunction },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(lambdaFunction);
         assert(lambdaFunction.config.Configuration.FunctionName);
@@ -287,6 +299,6 @@ export const LambdaPermission = () => ({
       () => otherProps,
       defaultsDeep({
         FunctionName: lambdaFunction.config.Configuration.FunctionName,
-      }),
-    ])(),
+      })
+    )(),
 });

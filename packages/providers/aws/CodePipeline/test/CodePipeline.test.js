@@ -1,34 +1,33 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("CodePipeline", async function () {
   it("CustomActionType", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "CodePipeline::CustomActionType",
         livesNotFound: ({ config }) => [
           { category: "Source", provider: "p123", version: "1" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Pipeline", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "CodePipeline::Pipeline",
         livesNotFound: ({ config }) => [{ pipeline: { name: "123" } }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Webhook", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "CodePipeline::Webhook",
         livesNotFound: ({ config }) => [{ webhook: { name: "123" } }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

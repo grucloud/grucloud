@@ -1,8 +1,15 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, map, omit } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when } = rubicoX;
+import {
+  defaultsDeep,
+  eq,
+  get,
+  map,
+  omit,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -11,35 +18,35 @@ import { buildTags } from "../AwsCommon.js";
 import { Tagger, assignTags } from "./FSxCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("ResourceARN"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ StorageVirtualMachineId }) => {
     assert(StorageVirtualMachineId);
   }),
-  pick(["StorageVirtualMachineId"]),
-]);
+  pick(["StorageVirtualMachineId"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 const findId = () =>
-  pipe([
+  pipe(
     get("StorageVirtualMachineId"),
     tap((id) => {
       assert(id);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FSx.html
 export const FSxStorageVirtualMachine = () => ({
@@ -60,17 +67,17 @@ export const FSxStorageVirtualMachine = () => ({
   inferName:
     ({ dependenciesSpec: { fileSystem } }) =>
     ({ Name }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(fileSystem);
           assert(Name);
         }),
-        () => `${fileSystem}::${Name}`,
-      ])(),
+        () => `${fileSystem}::${Name}`
+      )(),
   findName:
     ({ lives, config }) =>
     ({ FileSystemId, Name }) =>
-      pipe([
+      pipe(
         () => FileSystemId,
         lives.getById({
           type: "FileSystem",
@@ -81,8 +88,8 @@ export const FSxStorageVirtualMachine = () => ({
         tap((params) => {
           assert(true);
         }),
-        (fileSystemName) => `${fileSystemName}::${Name}`,
-      ])(),
+        (fileSystemName) => `${fileSystemName}::${Name}`
+      )(),
 
   findId,
   dependencies: {
@@ -99,14 +106,14 @@ export const FSxStorageVirtualMachine = () => ({
   getById: {
     method: "describeStorageVirtualMachines",
     getField: "StorageVirtualMachines",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ StorageVirtualMachineId }) => {
         assert(StorageVirtualMachineId);
       }),
       ({ StorageVirtualMachineId }) => ({
         StorageVirtualMachineIds: [StorageVirtualMachineId],
-      }),
-    ]),
+      })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FSx.html#describeStorageVirtualMachines-property
@@ -118,16 +125,16 @@ export const FSxStorageVirtualMachine = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FSx.html#createStorageVirtualMachine-property
   create: {
     method: "createStorageVirtualMachine",
-    pickCreated: ({ payload }) => pipe([get("StorageVirtualMachine")]),
-    isInstanceUp: pipe([eq(get("Lifecycle"), "CREATED")]),
-    isInstanceError: pipe([eq(get("Lifecycle"), "FAILED")]),
+    pickCreated: ({ payload }) => pipe(get("StorageVirtualMachine")),
+    isInstanceUp: pipe(eq(get("Lifecycle"), "CREATED")),
+    isInstanceError: pipe(eq(get("Lifecycle"), "FAILED")),
     getErrorMessage: get("LifecycleTransitionReason.Message", "error"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FSx.html#updateStorageVirtualMachine-property
   update: {
     method: "updateStorageVirtualMachine",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/FSx.html#deleteStorageVirtualMachine-property
   destroy: {
@@ -146,7 +153,7 @@ export const FSxStorageVirtualMachine = () => ({
     dependencies: { fileSystem },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(fileSystem);
       }),
@@ -154,6 +161,6 @@ export const FSxStorageVirtualMachine = () => ({
       defaultsDeep({
         FileSystemId: getField(fileSystem, "FileSystemId"),
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

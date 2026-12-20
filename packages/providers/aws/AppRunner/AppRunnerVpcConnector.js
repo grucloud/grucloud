@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, eq, assign, pick, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { assign, defaultsDeep, eq, get, map, pick, pipe, tap } from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 
 import { Tagger, assignTags } from "./AppRunnerCommon.js";
@@ -11,18 +8,18 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const buildArn = () => get("VpcConnectorArn");
 
-const pickId = pipe([pick(["VpcConnectorArn"])]);
+const pickId = pipe(pick(["VpcConnectorArn"]));
 
 const decorate = ({ endpoint }) =>
-  pipe([assignTags({ endpoint, buildArn: buildArn() })]);
+  pipe(assignTags({ endpoint, buildArn: buildArn() }));
 
 export const AppRunnerVpcConnector = () => ({
   type: "VpcConnector",
   package: "apprunner",
   client: "AppRunner",
   ignoreErrorCodes: ["ResourceNotFoundException"],
-  findName: () => pipe([get("VpcConnectorName")]),
-  findId: () => pipe([get("VpcConnectorArn")]),
+  findName: () => pipe(get("VpcConnectorName")),
+  findId: () => pipe(get("VpcConnectorArn")),
   inferName: () => get("VpcConnectorName"),
   omitProperties: [
     "VpcConnectorRevision",
@@ -58,28 +55,28 @@ export const AppRunnerVpcConnector = () => ({
   getList: {
     method: "listVpcConnectors",
     getParam: "VpcConnectors",
-    decorate: ({ getById, endpoint }) => pipe([getById]),
+    decorate: ({ getById, endpoint }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppRunner.html#createVpcConnector-property
   create: {
     method: "createVpcConnector",
-    pickCreated: ({ payload }) => pipe([get("VpcConnector")]),
-    isInstanceUp: pipe([eq(get("Status"), "ACTIVE")]),
+    pickCreated: ({ payload }) => pipe(get("VpcConnector")),
+    isInstanceUp: pipe(eq(get("Status"), "ACTIVE")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppRunner.html#updateVpcConnector-property
   update: {
     method: "updateVpcConnector",
     filterParams: ({ payload, live }) =>
-      pipe([
+      pipe(
         () => payload,
-        defaultsDeep({ VpcConnectorArn: live.VpcConnectorArn }),
-      ])(),
+        defaultsDeep({ VpcConnectorArn: live.VpcConnectorArn })
+      )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppRunner.html#deleteVpcConnector-property
   destroy: {
     method: "deleteVpcConnector",
     pickId,
-    isInstanceDown: pipe([eq(get("Status"), "INACTIVE")]),
+    isInstanceDown: pipe(eq(get("Status"), "INACTIVE")),
   },
   getByName: getByNameCore,
   tagger: ({ config }) =>
@@ -93,7 +90,7 @@ export const AppRunnerVpcConnector = () => ({
     dependencies: { subnets, securityGroups },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(subnets);
         assert(securityGroups);
@@ -108,14 +105,14 @@ export const AppRunnerVpcConnector = () => ({
         }),
       }),
       assign({
-        Subnets: pipe([
+        Subnets: pipe(
           () => subnets,
-          map((subnet) => getField(subnet, "SubnetId")),
-        ]),
-        SecurityGroups: pipe([
+          map((subnet) => getField(subnet, "SubnetId"))
+        ),
+        SecurityGroups: pipe(
           () => securityGroups,
-          map((sg) => getField(sg, "GroupId")),
-        ]),
-      }),
-    ])(),
+          map((sg) => getField(sg, "GroupId"))
+        ),
+      })
+    )(),
 });

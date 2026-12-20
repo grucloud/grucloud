@@ -1,19 +1,27 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, assign, map, and, or, not, filter, fork } =
-  rubico;
-import rubicoX from "rubico/x/index.js";
-const {
-  defaultsDeep,
-  isIn,
-  first,
-  pluck,
+import {
+  all,
+  and,
+  assign,
   callProp,
-  when,
-  isEmpty,
-  unless,
+  defaultsDeep,
+  eq,
+  filter,
+  first,
+  get,
   identity,
-} = rubicoX;
+  isEmpty,
+  isIn,
+  map,
+  not,
+  or,
+  pick,
+  pipe,
+  pluck,
+  tap,
+  unless,
+  when,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -27,27 +35,27 @@ import { replaceWithName } from "@grucloud/core/Common.js";
 // } = require("./MyModuleCommon");
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ MyId }) => {
     assert(MyId);
   }),
-  pick(["MyId"]),
-]);
+  pick(["MyId"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
+    })
     // assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MyModule.html
 export const MyModuleMyResource = () => ({
@@ -57,26 +65,26 @@ export const MyModuleMyResource = () => ({
   propertiesDefault: {},
   omitProperties: [],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MyModule.html#getMyResource-property
   getById: {
@@ -89,12 +97,12 @@ export const MyModuleMyResource = () => ({
   getList: {
     method: "listMyResources",
     getParam: "MyResources",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MyModule.html#createMyResource-property
   create: {
     method: "createMyResource",
-    pickCreated: ({ payload }) => pipe([get("MyResource")]),
+    pickCreated: ({ payload }) => pipe(get("MyResource")),
     // pickCreated: ({ payload }) => pipe([() => payload]),
     // pickCreated: ({ payload }) => pipe([identity]),
     // isInstanceUp: pipe([get("State"), isIn(["RUNNING"])]),
@@ -105,7 +113,7 @@ export const MyModuleMyResource = () => ({
   update: {
     method: "updateMyResource",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MyModule.html#deleteMyResource-property
   destroy: {
@@ -124,10 +132,10 @@ export const MyModuleMyResource = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

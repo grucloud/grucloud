@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, eq, get, pick, pipe, tap } from "riocuru";
 import { buildTagsObject } from "@grucloud/core/Common.js";
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -10,26 +7,26 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 import { Tagger } from "./IVSCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ arn }) => {
     assert(arn);
   }),
-  pick(["arn"]),
-]);
+  pick(["arn"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IVS.html
 export const IVSStreamKey = ({ compare }) => ({
@@ -39,35 +36,35 @@ export const IVSStreamKey = ({ compare }) => ({
   propertiesDefault: {},
   omitProperties: ["arn", "channelArn"],
   inferName: () =>
-    pipe([
+    pipe(
       get("value"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(true);
       }),
       get("value"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     channel: {
       type: "Channel",
       group: "IVS",
       parent: true,
-      dependencyId: ({ lives, config }) => pipe([get("channelArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("channelArn")),
     },
   },
   ignoreErrorCodes: ["ResourceNotFoundException"],
@@ -82,25 +79,24 @@ export const IVSStreamKey = ({ compare }) => ({
   getList: {
     method: "listStreamKeys",
     getParam: "streamKeys",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Channel", group: "IVS" },
-          pickKey: pipe([({ arn }) => ({ channelArn: arn })]),
-          method: "listStreamKeys",
-          getParam: "streamKeys",
-          config,
-          decorate: () => pipe([getById({})]),
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "Channel", group: "IVS" },
+        pickKey: pipe(({ arn }) => ({ channelArn: arn })),
+        method: "listStreamKeys",
+        getParam: "streamKeys",
+        config,
+        decorate: () => pipe(getById({})),
+      })
+    )(),
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IVS.html#createStreamKey-property
   create: {
     method: "createStreamKey",
-    pickCreated: ({ payload }) => pipe([get("streamKey")]),
+    pickCreated: ({ payload }) => pipe(get("streamKey")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IVS.html#deleteStreamKey-property
   destroy: {
@@ -119,11 +115,11 @@ export const IVSStreamKey = ({ compare }) => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         channelArn: getField(channel, "arn"),
         tags: buildTagsObject({ name, config, namespace, userTags: tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

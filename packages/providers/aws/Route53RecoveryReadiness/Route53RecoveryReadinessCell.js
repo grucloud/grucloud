@@ -1,22 +1,29 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, omit, pick, assign, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when } = rubicoX;
+import {
+  assign,
+  defaultsDeep,
+  get,
+  map,
+  omit,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 import { buildTagsObject } from "@grucloud/core/Common.js";
 
 import { Tagger } from "./Route53RecoveryReadinessCommon.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
-const pickId = pipe([pick(["CellName"])]);
+const pickId = pipe(pick(["CellName"]));
 import { replaceRegion } from "../AwsCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("CellArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryReadiness.html
 export const Route53RecoveryReadinessCell = ({}) => ({
@@ -25,8 +32,8 @@ export const Route53RecoveryReadinessCell = ({}) => ({
   client: "Route53RecoveryReadiness",
   region: "us-west-2",
   inferName: () => get("CellName"),
-  findName: () => pipe([get("CellName")]),
-  findId: () => pipe([get("CellArn")]),
+  findName: () => pipe(get("CellName")),
+  findId: () => pipe(get("CellArn")),
   dependencies: {
     cells: {
       type: "Cell",
@@ -37,11 +44,11 @@ export const Route53RecoveryReadinessCell = ({}) => ({
   },
   omitProperties: ["CellArn", "ParentReadinessScopes", "Cells"],
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        CellName: pipe([get("CellName"), replaceRegion({ providerConfig })]),
-      }),
-    ]),
+        CellName: pipe(get("CellName"), replaceRegion({ providerConfig })),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryReadiness.html#getCell-property
   getById: {
@@ -57,22 +64,21 @@ export const Route53RecoveryReadinessCell = ({}) => ({
   create: {
     method: "createCell",
     pickCreated: ({ payload }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(true);
-        }),
-      ]),
+        })
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryReadiness.html#updateCell-property
   update: {
     method: "updateCell",
-    filterParams: ({ payload, live }) =>
-      pipe([() => payload, omit(["Tags"])])(),
+    filterParams: ({ payload, live }) => pipe(() => payload, omit(["Tags"]))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryReadiness.html#deleteCell-property
   destroy: { method: "deleteCell", pickId },
   getByName: ({ getList, endpoint, getById }) =>
-    pipe([({ name }) => ({ CellName: name }), getById({})]),
+    pipe(({ name }) => ({ CellName: name }), getById({})),
   tagger: ({ config }) =>
     Tagger({
       buildArn: buildArn({ config }),
@@ -84,7 +90,7 @@ export const Route53RecoveryReadinessCell = ({}) => ({
     dependencies: { cells },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         CellName: name,
@@ -93,8 +99,11 @@ export const Route53RecoveryReadinessCell = ({}) => ({
       when(
         () => cells,
         assign({
-          Cells: pipe([() => cells, map((cell) => getField(cell, "CellArn"))]),
+          Cells: pipe(
+            () => cells,
+            map((cell) => getField(cell, "CellArn"))
+          ),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

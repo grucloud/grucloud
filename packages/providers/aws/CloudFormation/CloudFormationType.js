@@ -1,26 +1,23 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { assign, defaultsDeep, eq, get, pick, pipe, tap, when } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildTags } from "../AwsCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ TypeName, Type }) => {
     assert(TypeName);
   }),
-  pick(["TypeName", "Type"]),
-]);
+  pick(["TypeName", "Type"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFormation.html
 export const CloudFormationType = () => ({
@@ -46,38 +43,38 @@ export const CloudFormationType = () => ({
     "IsActivated",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("TypeName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("TypeName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["TypeNotFoundException"],
   dependencies: {
     iamExecutionRole: {
       type: "Role",
       group: "IAM",
-      dependencyId: ({ lives, config }) => pipe([get("ExecutionRoleArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("ExecutionRoleArn")),
     },
     iamLogRole: {
       type: "Role",
       group: "IAM",
       dependencyId: ({ lives, config }) =>
-        pipe([get("LoggingConfig.LogRoleArn")]),
+        pipe(get("LoggingConfig.LogRoleArn")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFormation.html#describeType-property
@@ -90,12 +87,12 @@ export const CloudFormationType = () => ({
   getList: {
     method: "listTypes",
     getParam: "TypeSummaries",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFormation.html#activateType-property
   create: {
     method: "activateType",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
     // isInstanceUp: pipe([get("State"), isIn(["RUNNING"])]),
     // isInstanceError: pipe([get("State"), isIn(["FAILED"])]),
     // getErrorMessage: pipe([get("StateChangeReason.Message", "FAILED")]),
@@ -104,7 +101,7 @@ export const CloudFormationType = () => ({
   update: {
     method: "updateType",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFormation.html#deregisterType-property
   destroy: {
@@ -122,7 +119,7 @@ export const CloudFormationType = () => ({
     dependencies: { iamExecutionRole, iamLogRole },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
@@ -138,6 +135,6 @@ export const CloudFormationType = () => ({
         defaultsDeep({
           LoggingConfig: { LogRoleArn: getField(iamLogRole, "Arn") },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

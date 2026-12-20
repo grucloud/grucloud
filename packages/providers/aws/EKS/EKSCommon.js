@@ -1,6 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, switchCase, eq } = rubico;
+import { eq, get, pipe, switchCase, tap } from "riocuru";
 
 import Logger from "@grucloud/core/logger.js";
 const logger = Logger({ prefix: "EKSCluster" });
@@ -20,14 +19,14 @@ export const Tagger = createTagger({
 export const waitForUpdate =
   ({ endpoint }) =>
   (params) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(endpoint);
       }),
       () =>
         retryCall({
           name: `describeUpdate: ${JSON.stringify(params)}`,
-          fn: pipe([
+          fn: pipe(
             () => params,
             tap((params) => {
               logger.debug(`describeUpdate:  ${JSON.stringify(params)}`);
@@ -35,7 +34,7 @@ export const waitForUpdate =
             // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EKS.html#describeUpdate-property
             endpoint().describeUpdate,
             get("update"),
-            switchCase([
+            switchCase(
               eq(get("status"), "Failed"),
               () => {
                 throw Error(`fail to update the cluster`);
@@ -52,15 +51,15 @@ export const waitForUpdate =
               () => true,
               ({ status }) => {
                 logger.debug(`cluster: not a known status: '${status}'`);
-              },
-            ]),
-          ]),
+              }
+            )
+          ),
           config: { retryCount: 12 * 20, retryDelay: 5e3 },
-        }),
-    ])();
+        })
+    )();
 
 export const kubeConfigUpdate = ({ name, config }) =>
-  pipe([
+  pipe(
     tap(() => {
       assert(name);
       assert(config);
@@ -68,28 +67,28 @@ export const kubeConfigUpdate = ({ name, config }) =>
     }),
     tap.if(
       () => !process.env.CONTINUOUS_INTEGRATION,
-      pipe([
+      pipe(
         () =>
           `aws eks --region ${config.region} update-kubeconfig --name ${name}`,
-        shellRun,
-      ])
-    ),
-  ])();
+        shellRun
+      )
+    )
+  )();
 
 export const kubeConfigRemove =
   ({ endpoint }) =>
   ({ arn }) =>
-    pipe([
+    pipe(
       tap(() => {
         //assert(arn);
         logger.debug(`kubeConfigRemove: ${arn}`);
       }),
       tap.if(
         () => !process.env.CONTINUOUS_INTEGRATION && arn,
-        pipe([
+        pipe(
           () =>
             `kubectl config delete-context ${arn}; kubectl config delete-cluster ${arn}`,
-          shellRun,
-        ])
-      ),
-    ])();
+          shellRun
+        )
+      )
+    )();

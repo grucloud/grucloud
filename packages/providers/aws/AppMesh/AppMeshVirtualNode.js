@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
@@ -10,28 +7,28 @@ import { buildTags } from "../AwsCommon.js";
 import { Tagger, omitPropertiesMesh, assignTags } from "./AppMeshCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("metadata.arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ meshName, virtualNodeName }) => {
     assert(meshName);
     assert(virtualNodeName);
   }),
-  pick(["meshName", "virtualNodeName"]),
-]);
+  pick(["meshName", "virtualNodeName"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppMesh.html
 export const AppMeshVirtualNode = () => ({
@@ -43,30 +40,30 @@ export const AppMeshVirtualNode = () => ({
   inferName:
     ({ dependenciesSpec: { mesh } }) =>
     ({ virtualNodeName }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(mesh);
           assert(virtualNodeName);
         }),
-        () => `${mesh}::${virtualNodeName}`,
-      ])(),
+        () => `${mesh}::${virtualNodeName}`
+      )(),
   findName:
     ({ lives, config }) =>
     ({ meshName, virtualNodeName }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(meshName);
           assert(virtualNodeName);
         }),
-        () => `${meshName}::${virtualNodeName}`,
-      ])(),
+        () => `${meshName}::${virtualNodeName}`
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       get("metadata.arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["NotFoundException"],
   dependencies: {
     mesh: {
@@ -85,26 +82,25 @@ export const AppMeshVirtualNode = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppMesh.html#listVirtualNodes-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Mesh", group: "AppMesh" },
-          pickKey: pipe([pick(["meshName"])]),
-          method: "listVirtualNodes",
-          getParam: "virtualNodes",
-          config,
-          decorate: () => pipe([getById({})]),
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "Mesh", group: "AppMesh" },
+        pickKey: pipe(pick(["meshName"])),
+        method: "listVirtualNodes",
+        getParam: "virtualNodes",
+        config,
+        decorate: () => pipe(getById({})),
+      })
+    )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppMesh.html#createVirtualNode-property
   create: {
     method: "createVirtualNode",
-    pickCreated: ({ payload }) => pipe([get("virtualNode")]),
+    pickCreated: ({ payload }) => pipe(get("virtualNode")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppMesh.html#updateVirtualNode-property
   update: {
     method: "updateVirtualNode",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppMesh.html#deleteVirtualNode-property
   destroy: {
@@ -123,7 +119,7 @@ export const AppMeshVirtualNode = () => ({
     dependencies: { mesh },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       tap((params) => {
         assert(mesh);
@@ -139,6 +135,6 @@ export const AppMeshVirtualNode = () => ({
           value: "value",
           key: "key",
         }),
-      }),
-    ])(),
+      })
+    )(),
 });

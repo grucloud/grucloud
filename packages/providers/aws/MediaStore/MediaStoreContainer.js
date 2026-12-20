@@ -1,38 +1,45 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, tryCatch } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, first, identity } = rubicoX;
+import {
+  defaultsDeep,
+  eq,
+  first,
+  get,
+  identity,
+  pick,
+  pipe,
+  tap,
+  tryCatch,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 
 import { Tagger, assignTags } from "./MediaStoreCommon.js";
 import { buildTags } from "../AwsCommon.js";
 
-const toContainerName = pipe([
+const toContainerName = pipe(
   tap(({ Name }) => {
     assert(Name);
   }),
-  ({ Name, ...other }) => ({ ContainerName: Name, ...other }),
-]);
+  ({ Name, ...other }) => ({ ContainerName: Name, ...other })
+);
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("ARN"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ContainerName }) => {
     assert(ContainerName);
   }),
-  pick(["ContainerName"]),
-]);
+  pick(["ContainerName"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
@@ -40,8 +47,8 @@ const decorate = ({ endpoint, config }) =>
     assignTags({ buildArn: buildArn(config), endpoint }),
     tap((params) => {
       assert(true);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaStore.html
 export const MediaStoreContainer = () => ({
@@ -57,26 +64,26 @@ export const MediaStoreContainer = () => ({
     "AccessLoggingEnabled",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("ContainerName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("ContainerName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("ARN"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   // cannotBeDeleted,
   // managedByOther: cannotBeDeleted,
   ignoreErrorCodes: ["ContainerNotFoundException"],
@@ -97,7 +104,7 @@ export const MediaStoreContainer = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaStore.html#createContainer-property
   create: {
     method: "createContainer",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
     // Status  ACTIVE
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaStore.html#deleteContainer-property
@@ -117,10 +124,10 @@ export const MediaStoreContainer = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

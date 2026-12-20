@@ -1,25 +1,33 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, tryCatch } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, unless, isEmpty, find } = rubicoX;
+import {
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  isEmpty,
+  pick,
+  pipe,
+  tap,
+  tryCatch,
+  unless,
+} from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ FirewallDomainListId, FirewallRuleGroupId }) => {
     assert(FirewallDomainListId);
     assert(FirewallRuleGroupId);
   }),
-  pick(["FirewallDomainListId", "FirewallRuleGroupId"]),
-]);
+  pick(["FirewallDomainListId", "FirewallRuleGroupId"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html
 export const Route53ResolverFirewallRule = () => ({
@@ -37,12 +45,12 @@ export const Route53ResolverFirewallRule = () => ({
   inferName: () => get("Name"),
   findName: () => get("Name"),
   findId: () =>
-    pipe([
+    pipe(
       get("FirewallRuleId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     firewallDomainList: {
@@ -63,7 +71,7 @@ export const Route53ResolverFirewallRule = () => ({
     ({ lives }) =>
     (live) =>
       tryCatch(
-        pipe([
+        pipe(
           tap(() => {
             assert(live.Name);
             assert(live.FirewallRuleGroupId);
@@ -76,34 +84,33 @@ export const Route53ResolverFirewallRule = () => ({
             assert(true);
           }),
           find(eq(get("Name"), live.Name)),
-          unless(isEmpty, decorate({ endpoint })),
-        ]),
+          unless(isEmpty, decorate({ endpoint }))
+        ),
         //TODO  ResourceNotFoundException
         (error) => undefined
       )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html#listFirewallRules-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "FirewallRuleGroup", group: "Route53Resolver" },
-          pickKey: pipe([pick(["FirewallRuleGroupId"])]),
-          method: "listFirewallRules",
-          getParam: "FirewallRules",
-          config,
-          decorate,
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "FirewallRuleGroup", group: "Route53Resolver" },
+        pickKey: pipe(pick(["FirewallRuleGroupId"])),
+        method: "listFirewallRules",
+        getParam: "FirewallRules",
+        config,
+        decorate,
+      })
+    )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html#createFirewallRule-property
   create: {
     method: "createFirewallRule",
-    pickCreated: ({ payload }) => pipe([get("FirewallRule")]),
+    pickCreated: ({ payload }) => pipe(get("FirewallRule")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html#updateFirewallDomains-property
   update: {
     method: "updateFirewallRule",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html#deleteFirewallRule-property
   destroy: {
@@ -113,7 +120,7 @@ export const Route53ResolverFirewallRule = () => ({
   getByName:
     ({ getById, endpoint }) =>
     ({ name, resolvedDependencies: { firewallRuleGroup } }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(firewallRuleGroup.live);
         }),
@@ -123,8 +130,8 @@ export const Route53ResolverFirewallRule = () => ({
         endpoint().listFirewallRules,
         get("FirewallRules"),
         find(eq(get("Name"), name)),
-        unless(isEmpty, decorate({ endpoint })),
-      ])(),
+        unless(isEmpty, decorate({ endpoint }))
+      )(),
   configDefault: ({
     name,
     namespace,
@@ -132,7 +139,7 @@ export const Route53ResolverFirewallRule = () => ({
     dependencies: { firewallRuleGroup, firewallDomainList },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(firewallRuleGroup);
         assert(firewallDomainList);
@@ -144,6 +151,6 @@ export const Route53ResolverFirewallRule = () => ({
           "FirewallDomainListId"
         ),
         FirewallRuleGroupId: getField(firewallRuleGroup, "FirewallRuleGroupId"),
-      }),
-    ])(),
+      })
+    )(),
 });

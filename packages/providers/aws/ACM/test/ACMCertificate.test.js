@@ -1,6 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get } = rubico;
+import { get, pipe, tap } from "riocuru";
 
 import { getCommonNameFromCertificate } from "../AwsCertificate.js";
 
@@ -24,12 +23,12 @@ hWF6W2H9+MAlU7yvtmCQQuZmfQ==
 describe("AwsCertificate", async function () {
   it(
     "X509Certificate subject",
-    pipe([
+    pipe(
       () => certificatePem,
       getCommonNameFromCertificate,
       tap((CN) => {
         assert.equal(CN, "Rohit Prasad");
-      }),
-    ])
+      })
+    )
   );
 });

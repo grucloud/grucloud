@@ -1,43 +1,54 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, map, omit, pick, eq, switchCase, or } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when, isEmpty } = rubicoX;
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  get,
+  isEmpty,
+  map,
+  omit,
+  or,
+  pick,
+  pipe,
+  switchCase,
+  tap,
+  when,
+} from "riocuru";
 import { buildTagsObject, getByNameCore } from "@grucloud/core/Common.js";
 import { replaceWithName } from "@grucloud/core/Common.js";
 
 import { Tagger, assignTags } from "./Route53RecoveryControlConfigCommon.js";
 
 const findId = () => (live) =>
-  pipe([
+  pipe(
     () => live,
     get("AssertionRule.SafetyRuleArn"),
-    when(isEmpty, () => get("GatingRule.SafetyRuleArn")(live)),
-  ])();
+    when(isEmpty, () => get("GatingRule.SafetyRuleArn")(live))
+  )();
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("SafetyRuleArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   findId(),
   tap((SafetyRuleArn) => {
     assert(SafetyRuleArn);
   }),
-  (SafetyRuleArn) => ({ SafetyRuleArn }),
-]);
+  (SafetyRuleArn) => ({ SafetyRuleArn })
+);
 
 const filterLiveRule = ({ lives, providerConfig }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(true);
     }),
     assign({
-      AssertedControls: pipe([
+      AssertedControls: pipe(
         get("AssertedControls"),
         map(
           replaceWithName({
@@ -46,22 +57,22 @@ const filterLiveRule = ({ lives, providerConfig }) =>
             lives,
             path: "id",
           })
-        ),
-      ]),
-      ControlPanelArn: pipe([
+        )
+      ),
+      ControlPanelArn: pipe(
         get("ControlPanelArn"),
         replaceWithName({
           groupType: "Route53RecoveryControlConfig::ControlPanel",
           providerConfig,
           lives,
           path: "id",
-        }),
-      ]),
-    }),
-  ]);
+        })
+      ),
+    })
+  );
 
 const decorate = ({ endpoint }) =>
-  pipe([assignTags({ endpoint, findId: findId() })]);
+  pipe(assignTags({ endpoint, findId: findId() }));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryControlConfig.html
 export const Route53RecoveryControlConfigSafetyRule = ({}) => ({
@@ -70,32 +81,32 @@ export const Route53RecoveryControlConfigSafetyRule = ({}) => ({
   client: "Route53RecoveryControlConfig",
   region: "us-west-2",
   inferName: () =>
-    pipe([
-      switchCase([
+    pipe(
+      switchCase(
         get("AssertionRule.Name"),
         get("AssertionRule.Name"),
         get("GatingRule.Name"),
         get("GatingRule.Name"),
         (properties) => {
           assert(false, `no AssertionRule or GatingRule`);
-        },
-      ]),
-    ]),
+        }
+      )
+    ),
   findName: () =>
-    pipe([
-      switchCase([
+    pipe(
+      switchCase(
         get("AssertionRule.Name"),
         get("AssertionRule.Name"),
         get("GatingRule.Name"),
         get("GatingRule.Name"),
         (properties) => {
           assert(false, `no AssertionRule or GatingRule`);
-        },
-      ]),
+        }
+      ),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId,
   dependencies: {
     controlPanel: {
@@ -103,11 +114,11 @@ export const Route53RecoveryControlConfigSafetyRule = ({}) => ({
       group: "Route53RecoveryControlConfig",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           (live) =>
             get("AssertionRule.ControlPanelArn")(live) ||
-            get("GatingRule.ControlPanelArn")(live),
-        ]),
+            get("GatingRule.ControlPanelArn")(live)
+        ),
     },
     routingControls: {
       type: "RoutingControl",
@@ -116,11 +127,11 @@ export const Route53RecoveryControlConfigSafetyRule = ({}) => ({
       dependencyIds:
         ({ lives, config }) =>
         (live) =>
-          pipe([
+          pipe(
             () => live,
             get("AssertionRule.AssertedControls"),
-            when(isEmpty, () => get("GatingRule.AssertedControls", [])(live)),
-          ])(),
+            when(isEmpty, () => get("GatingRule.AssertedControls", [])(live))
+          )(),
     },
   },
   omitProperties: [
@@ -130,30 +141,30 @@ export const Route53RecoveryControlConfigSafetyRule = ({}) => ({
     "GatingRule.Status",
   ],
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
-      switchCase([
+    pipe(
+      switchCase(
         get("AssertionRule"),
         assign({
-          AssertionRule: pipe([
+          AssertionRule: pipe(
             get("AssertionRule"),
-            filterLiveRule({ lives, providerConfig }),
-          ]),
+            filterLiveRule({ lives, providerConfig })
+          ),
         }),
         get("GatingRule"),
         assign({
-          GatingRule: pipe([
+          GatingRule: pipe(
             get("GatingRule"),
-            filterLiveRule({ lives, providerConfig }),
-          ]),
+            filterLiveRule({ lives, providerConfig })
+          ),
         }),
         (live) => {
           assert(false, "AssertionRule or GatingRule");
-        },
-      ]),
-    ]),
+        }
+      )
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryControlConfig.html#listSafetyRules-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(client);
         assert(endpoint);
@@ -166,16 +177,16 @@ export const Route53RecoveryControlConfigSafetyRule = ({}) => ({
             type: "ControlPanel",
             group: "Route53RecoveryControlConfig",
           },
-          pickKey: pipe([
+          pickKey: pipe(
             pick(["ControlPanelArn"]),
             tap(({ ControlPanelArn }) => {
               assert(ControlPanelArn);
-            }),
-          ]),
+            })
+          ),
           method: "listSafetyRules",
           getParam: "SafetyRules",
           decorate: ({ endpoint, lives, parent }) =>
-            pipe([
+            pipe(
               tap((params) => {
                 assert(true);
               }),
@@ -183,11 +194,11 @@ export const Route53RecoveryControlConfigSafetyRule = ({}) => ({
                 AssertionRule: ASSERTION,
                 GatingRule: GATING,
               }),
-              assignTags({ endpoint, findId: findId() }),
-            ]),
+              assignTags({ endpoint, findId: findId() })
+            ),
           config,
-        }),
-    ])(),
+        })
+    )(),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryControlConfig.html#describeSafetyRule-property
   getById: {
@@ -199,21 +210,20 @@ export const Route53RecoveryControlConfigSafetyRule = ({}) => ({
   create: {
     method: "createSafetyRule",
     pickCreated: ({ payload }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(true);
-        }),
-      ]),
-    isInstanceUp: or([
+        })
+      ),
+    isInstanceUp: or(
       eq(get("AssertionRule.Status"), "DEPLOYED"),
-      eq(get("GatingRule.Status"), "DEPLOYED"),
-    ]),
+      eq(get("GatingRule.Status"), "DEPLOYED")
+    ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryControlConfig.html#updateSafetyRule-property
   update: {
     method: "updateSafetyRule",
-    filterParams: ({ payload, live }) =>
-      pipe([() => payload, omit(["Tags"])])(),
+    filterParams: ({ payload, live }) => pipe(() => payload, omit(["Tags"]))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryControlConfig.html#deleteSafetyRule-property
   destroy: { method: "deleteSafetyRule", pickId },
@@ -229,13 +239,13 @@ export const Route53RecoveryControlConfigSafetyRule = ({}) => ({
     dependencies: { controlPanel },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(controlPanel);
       }),
       () => otherProps,
       defaultsDeep({
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

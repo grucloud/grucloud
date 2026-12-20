@@ -1,5 +1,4 @@
-import rubico from "rubico";
-const { get, pipe, tap } = rubico;
+import { get, pipe, tap } from "riocuru";
 
 import { findNameInTagsOrId } from "../AwsCommon.js";
 import { AwsClient } from "../AwsClient.js";

@@ -1,42 +1,41 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Schemas", async function () {
   it("Discoverer", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Schemas::Discoverer",
         livesNotFound: ({ config }) => [{ DiscovererId: "d123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Registry", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Schemas::Registry",
         livesNotFound: ({ config }) => [{ RegistryName: "r123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("RegistryPolicy", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Schemas::RegistryPolicy",
         livesNotFound: ({ config }) => [{ RegistryName: "123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Schema", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Schemas::Schema",
         livesNotFound: ({ config }) => [
           { SchemaName: "s123", RegistryName: "r13" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

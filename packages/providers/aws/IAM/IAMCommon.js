@@ -1,34 +1,30 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const {
-  map,
-  pipe,
-  tap,
-  tryCatch,
-  get,
+import {
+  append,
   assign,
-  filter,
-  not,
-  any,
+  callProp,
   eq,
+  filter,
+  find,
+  first,
   flatMap,
-  switchCase,
-} = rubico;
-import rubicoX from "rubico/x/index.js";
-const {
+  get,
+  includes,
   isEmpty,
   isFunction,
   isObject,
-  unless,
-  when,
-  values,
   keys,
-  first,
-  append,
-  find,
-  callProp,
-  includes,
-} = rubicoX;
+  map,
+  not,
+  pipe,
+  some,
+  switchCase,
+  tap,
+  tryCatch,
+  unless,
+  values,
+  when,
+} from "riocuru";
 import querystring from "node:querystring";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import {
@@ -142,60 +138,60 @@ const replacePolicy = replaceDependency(dependenciesFromPolicies);
 export { replacePolicy };
 
 const replaceResource = ({ key, providerConfig, lives }) =>
-  pipe([
+  pipe(
     when(
       get(key),
       assign({
-        [key]: pipe([
+        [key]: pipe(
           get(key),
-          switchCase([
+          switchCase(
             Array.isArray,
             map(replacePolicy({ providerConfig, lives })),
-            replacePolicy({ providerConfig, lives }),
-          ]),
-        ]),
+            replacePolicy({ providerConfig, lives })
+          )
+        ),
       })
-    ),
-  ]);
+    )
+  );
 
 const assignPolicyResource = ({ providerConfig, lives }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(lives);
       assert(providerConfig);
     }),
     replaceResource({ key: "Resource", providerConfig, lives }),
-    replaceResource({ key: "NotResource", providerConfig, lives }),
-  ]);
+    replaceResource({ key: "NotResource", providerConfig, lives })
+  );
 
 export { assignPolicyResource };
 
 const replacePrincipal = ({ providerConfig, lives, principalKind }) =>
-  pipe([
+  pipe(
     when(
       get(principalKind),
       assign({
-        [principalKind]: pipe([
+        [principalKind]: pipe(
           get(principalKind),
-          switchCase([
+          switchCase(
             Array.isArray,
             map(replaceArnWithAccountAndRegion({ providerConfig, lives })),
-            replaceArnWithAccountAndRegion({ providerConfig, lives }),
-          ]),
-        ]),
+            replaceArnWithAccountAndRegion({ providerConfig, lives })
+          )
+        ),
       })
-    ),
-  ]);
+    )
+  );
 
 const replaceCondition = ({ conditionCriteria, providerConfig, lives }) =>
   when(
     get(conditionCriteria),
     assign({
-      [conditionCriteria]: pipe([
+      [conditionCriteria]: pipe(
         get(conditionCriteria),
         map.entries(([key, value]) => [
           // key
-          pipe([
+          pipe(
             () => key,
             replaceWithName({
               groupType: "IAM::OpenIDConnectProvider",
@@ -205,12 +201,12 @@ const replaceCondition = ({ conditionCriteria, providerConfig, lives }) =>
               lives,
               withSuffix: true,
             }),
-            (params) => (isFunction(params) ? params() : params),
-          ])(),
+            (params) => (isFunction(params) ? params() : params)
+          )(),
           // value
-          pipe([
+          pipe(
             () => value,
-            switchCase([
+            switchCase(
               Array.isArray,
               map(
                 replaceArnWithAccountAndRegion({
@@ -221,89 +217,89 @@ const replaceCondition = ({ conditionCriteria, providerConfig, lives }) =>
               replaceArnWithAccountAndRegion({
                 providerConfig,
                 lives,
-              }),
-            ]),
-          ])(),
-        ]),
-      ]),
+              })
+            )
+          )(),
+        ])
+      ),
     })
   );
 
 const replaceArnByKey = ({ key, providerConfig, lives }) =>
-  pipe([
+  pipe(
     when(
       get(key),
       assign({
-        [key]: pipe([
+        [key]: pipe(
           get(key),
           replaceArnWithAccountAndRegion({
             providerConfig,
             lives,
-          }),
-        ]),
+          })
+        ),
       })
-    ),
-  ]);
+    )
+  );
 
 const replaceStatement = ({ providerConfig, lives }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(lives);
     }),
     when(
       get("Principal"),
       assign({
-        Principal: pipe([
+        Principal: pipe(
           get("Principal"),
           replacePrincipal({ providerConfig, lives, principalKind: "Service" }),
           replacePrincipal({ providerConfig, lives, principalKind: "AWS" }),
-          switchCase([
-            pipe([get("Federated"), includes("oidc-provider")]),
-            pipe([
+          switchCase(
+            pipe(get("Federated"), includes("oidc-provider")),
+            pipe(
               assign({
-                Federated: pipe([
+                Federated: pipe(
                   get("Federated"),
                   replaceWithName({
                     groupType: "IAM::OpenIDConnectProvider",
                     path: "id",
                     providerConfig,
                     lives,
-                  }),
-                ]),
-              }),
-            ]),
+                  })
+                ),
+              })
+            ),
             replacePrincipal({
               providerConfig,
               lives,
               principalKind: "Federated",
-            }),
-          ]),
+            })
+          ),
           when(
             get("AWS"),
             assign({
-              AWS: pipe([
+              AWS: pipe(
                 get("AWS"),
                 when(
                   includes("CloudFront Origin Access Identity"),
-                  pipe([
+                  pipe(
                     replaceWithName({
                       groupType: "CloudFront::OriginAccessIdentity",
                       path: "id",
                       providerConfig,
                       lives,
-                    }),
-                  ])
-                ),
-              ]),
+                    })
+                  )
+                )
+              ),
             })
-          ),
-        ]),
+          )
+        ),
       })
     ),
     when(
       get("Condition"),
       assign({
-        Condition: pipe([
+        Condition: pipe(
           get("Condition"),
           replaceCondition({
             conditionCriteria: "ArnLike",
@@ -323,30 +319,30 @@ const replaceStatement = ({ providerConfig, lives }) =>
           when(
             get("StringEquals"),
             assign({
-              StringEquals: pipe([
+              StringEquals: pipe(
                 get("StringEquals"),
                 when(
                   get("elasticfilesystem:AccessPointArn"),
                   assign({
-                    "elasticfilesystem:AccessPointArn": pipe([
+                    "elasticfilesystem:AccessPointArn": pipe(
                       get("elasticfilesystem:AccessPointArn"),
                       replaceWithName({
                         groupType: "EFS::AccessPoint",
                         path: "id",
                         providerConfig,
                         lives,
-                      }),
-                    ]),
+                      })
+                    ),
                   })
                 ),
-                sortObject,
-              ]),
+                sortObject
+              ),
             })
           ),
           when(
             get("ArnEquals"),
             assign({
-              ArnEquals: pipe([
+              ArnEquals: pipe(
                 get("ArnEquals"),
                 replaceArnByKey({
                   key: "aws:PrincipalArn",
@@ -362,35 +358,35 @@ const replaceStatement = ({ providerConfig, lives }) =>
                   key: "AWS:SourceArn",
                   providerConfig,
                   lives,
-                }),
-              ]),
+                })
+              ),
             })
-          ),
-        ]),
+          )
+        ),
       })
     ),
-    assignPolicyResource({ providerConfig, lives }),
-  ]);
+    assignPolicyResource({ providerConfig, lives })
+  );
 
 const assignPolicyAccountAndRegion = ({ providerConfig, lives }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(true);
     }),
     assign({
-      Statement: pipe([
+      Statement: pipe(
         get("Statement"),
         tap((params) => {
           assert(true);
         }),
-        switchCase([
+        switchCase(
           Array.isArray,
           map(replaceStatement({ providerConfig, lives })),
-          replaceStatement({ providerConfig, lives }),
-        ]),
-      ]),
-    }),
-  ]);
+          replaceStatement({ providerConfig, lives })
+        )
+      ),
+    })
+  );
 
 export { assignPolicyAccountAndRegion };
 
@@ -399,53 +395,53 @@ export const assignPolicyDocumentAccountAndRegion = ({
   lives,
 }) =>
   assign({
-    PolicyDocument: pipe([
+    PolicyDocument: pipe(
       tap((params) => {
         assert(true);
       }),
       get("PolicyDocument"),
-      assignPolicyAccountAndRegion({ providerConfig, lives }),
-    ]),
+      assignPolicyAccountAndRegion({ providerConfig, lives })
+    ),
   });
 
-const sortStatement = pipe([
+const sortStatement = pipe(
   tap((param) => {
     assert(param);
   }),
   assign({
-    Principal: pipe([
+    Principal: pipe(
       get("Principal"),
       when(
         get("Service"),
         assign({
-          Service: pipe([
+          Service: pipe(
             get("Service"),
             when(
               Array.isArray,
-              pipe([callProp("sort", (a, b) => a.localeCompare(b))])
-            ),
-          ]),
+              pipe(callProp("sort", (a, b) => a.localeCompare(b)))
+            )
+          ),
         })
-      ),
-    ]),
+      )
+    ),
   }),
   when(
     get("Condition"),
-    assign({ Condition: pipe([get("Condition"), map(sortObject)]) })
-  ),
-]);
+    assign({ Condition: pipe(get("Condition"), map(sortObject)) })
+  )
+);
 
-const sortStatements = pipe([
+const sortStatements = pipe(
   tap(({ Statement }) => {
     assert(Statement);
   }),
   assign({
-    Statement: pipe([
+    Statement: pipe(
       get("Statement"),
-      switchCase([Array.isArray, map(sortStatement), sortStatement]),
-    ]),
-  }),
-]);
+      switchCase(Array.isArray, map(sortStatement), sortStatement)
+    ),
+  })
+);
 
 export { sortStatements };
 
@@ -455,7 +451,7 @@ export const tagResourceIam =
   ({ propertyName, field, method }) =>
   ({ endpoint }) =>
   ({ live }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(live);
         assert(live[field]);
@@ -464,8 +460,8 @@ export const tagResourceIam =
         [propertyName || field]: live[field],
         Tags,
       }),
-      endpoint()[method],
-    ]);
+      endpoint()[method]
+    );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#untagUser-property
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#untagPolicy-property
@@ -473,18 +469,18 @@ export const untagResourceIam =
   ({ propertyName, field, method }) =>
   ({ endpoint }) =>
   ({ live }) =>
-    pipe([
+    pipe(
       (TagKeys) => ({
         [propertyName || field]: live[field],
         TagKeys,
       }),
-      endpoint()[method],
-    ]);
+      endpoint()[method]
+    );
 
 export const createFetchPolicyDocument =
   ({ iam }) =>
   ({ Versions, PolicyArn }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(PolicyArn, "PolicyArn");
         assert(Versions, "Versions");
@@ -502,29 +498,29 @@ export const createFetchPolicyDocument =
       first,
       tryCatch(JSON.parse, (error, document) => {
         logger.error(`FetchPolicyDocument ${error}, ${document}`);
-      }),
-    ])();
+      })
+    )();
 
 export const assignAttachedPolicies = ({ policies = [] }) =>
   assign({
-    AttachedPolicies: pipe([
+    AttachedPolicies: pipe(
       () => policies,
       map(
-        pipe([
+        pipe(
           tap((policy) => {
             assert(policy.config.PolicyName);
           }),
           (policy) => ({
             PolicyArn: getField(policy, "Arn"),
             PolicyName: policy.config.PolicyName,
-          }),
-        ])
-      ),
-    ]),
+          })
+        )
+      )
+    ),
   });
 
 const findArnInCondition = ({ Condition }) =>
-  pipe([
+  pipe(
     () => [
       "StringEquals",
       "StringEquals.aws:PrincipalOrgID",
@@ -533,13 +529,13 @@ const findArnInCondition = ({ Condition }) =>
       "ArnEquals.aws:SourceArn",
       "ArnEquals.aws:PrincipalArn",
     ],
-    map((prop) => get(prop)(Condition)),
-  ])();
+    map((prop) => get(prop)(Condition))
+  )();
 
 const findInStatement =
   ({ type, group, lives, config, pathLive = "id" }) =>
   ({ Condition, Resource }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(pathLive);
         //assert(Resource);
@@ -549,33 +545,31 @@ const findInStatement =
       append(findArnInCondition({ Condition })),
       filter(not(isEmpty)),
       map((arn) =>
-        pipe([
+        pipe(
           lives.getByType({
             providerName: config.providerName,
             type,
             group,
           }),
           find(
-            pipe([
-              get(pathLive),
-              (id) =>
-                pipe([
-                  tap(() => {
-                    //assert(id, `no value at ${pathLive}, type: ${type}`);
-                  }),
-                  () => arn,
-                  when(isObject, pipe([values, first])),
-                  includes(id),
-                ])(),
-            ])
-          ),
-        ])()
+            pipe(get(pathLive), (id) =>
+              pipe(
+                tap(() => {
+                  //assert(id, `no value at ${pathLive}, type: ${type}`);
+                }),
+                () => arn,
+                when(isObject, pipe(values, first)),
+                includes(id)
+              )()
+            )
+          )
+        )()
       ),
       filter(not(isEmpty)),
       tap((param) => {
         assert(true);
-      }),
-    ])();
+      })
+    )();
 
 export { findInStatement };
 
@@ -584,19 +578,19 @@ export const sortPolicies = callProp("sort", (a, b) =>
 );
 
 export const filterAttachedPolicies = ({ lives }) =>
-  pipe([
+  pipe(
     assign({
-      AttachedPolicies: pipe([
+      AttachedPolicies: pipe(
         get("AttachedPolicies"),
         filter(
           not(({ PolicyArn }) =>
-            pipe([() => lives, any(eq(get("id"), PolicyArn))])()
+            pipe(() => lives, some(eq(get("id"), PolicyArn)))()
           )
-        ),
-      ]),
+        )
+      ),
     }),
-    omitIfEmpty(["AttachedPolicies"]),
-  ]);
+    omitIfEmpty(["AttachedPolicies"])
+  );
 
 const buildDependencyPolicy =
   ({ policyKey }) =>
@@ -605,7 +599,7 @@ const buildDependencyPolicy =
     group,
     list: true,
     dependencyIds: ({ lives, config }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(policyKey);
           assert(pathLive);
@@ -621,15 +615,15 @@ const buildDependencyPolicy =
         flatMap(findInStatement({ type, group, lives, config, pathLive })),
         tap((params) => {
           assert(true);
-        }),
-      ]),
+        })
+      ),
   });
 
 export const buildDependenciesPolicy = ({ policyKey }) =>
-  pipe([
+  pipe(
     () => dependenciesFromPolicies,
     map(buildDependencyPolicy({ policyKey })),
     tap((params) => {
       assert(true);
-    }),
-  ])();
+    })
+  )();

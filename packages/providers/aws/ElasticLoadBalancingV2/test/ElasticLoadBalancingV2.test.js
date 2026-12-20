@@ -1,12 +1,11 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("ElasticLoadBalancingV2", async function () {
   it("Listener", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "ElasticLoadBalancingV2::Listener",
         livesNotFound: ({ config }) => [
@@ -17,10 +16,10 @@ describe("ElasticLoadBalancingV2", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("LoadBalancer", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "ElasticLoadBalancingV2::LoadBalancer",
         livesNotFound: ({ config }) => [
@@ -32,10 +31,10 @@ describe("ElasticLoadBalancingV2", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("TargetGroup", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "ElasticLoadBalancingV2::TargetGroup",
         livesNotFound: ({ config }) => [
@@ -46,10 +45,10 @@ describe("ElasticLoadBalancingV2", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("TargetGroupAttachments", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "ElasticLoadBalancingV2::TargetGroupAttachments",
         livesNotFound: ({ config }) => [
@@ -68,11 +67,11 @@ describe("ElasticLoadBalancingV2", async function () {
         ],
         skipGetByName: true,
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   //TargetGroupArn
   it("Rule", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "ElasticLoadBalancingV2::Rule",
         livesNotFound: ({ config }) => [
@@ -83,6 +82,6 @@ describe("ElasticLoadBalancingV2", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

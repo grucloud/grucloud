@@ -1,21 +1,18 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { assign, defaultsDeep, get, pick, pipe, tap } from "riocuru";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ResourceArn }) => {
     assert(ResourceArn);
   }),
-  pick(["ResourceArn"]),
-]);
+  pick(["ResourceArn"])
+);
 
 const decorate = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     tap(({ Policy }) => {
       assert(Policy);
       assert(endpoint);
@@ -23,21 +20,21 @@ const decorate = ({ endpoint, live }) =>
     }),
     assign({
       ResourceArn: () => live.ResourceArn,
-      Policy: pipe([get("Policy"), JSON.parse]),
-    }),
-  ]);
+      Policy: pipe(get("Policy"), JSON.parse),
+    })
+  );
 
-const filterPayload = pipe([
+const filterPayload = pipe(
   assign({
-    Policy: pipe([
+    Policy: pipe(
       get("Policy"),
       tap((Policy) => {
         assert(Policy);
       }),
-      JSON.stringify,
-    ]),
-  }),
-]);
+      JSON.stringify
+    ),
+  })
+);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ACMPCA.html
 export const ACMPCAPolicy = ({ compare }) => ({
@@ -47,16 +44,16 @@ export const ACMPCAPolicy = ({ compare }) => ({
   propertiesDefault: {},
   omitProperties: ["ResourceArn"],
   inferName: ({ dependenciesSpec: { certificateAuthority } }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(certificateAuthority);
       }),
-      () => `${certificateAuthority}`,
-    ]),
+      () => `${certificateAuthority}`
+    ),
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
+      pipe(
         () => live,
         get("ResourceArn"),
         tap((id) => {
@@ -70,15 +67,15 @@ export const ACMPCAPolicy = ({ compare }) => ({
         get("name"),
         tap((name) => {
           assert(name);
-        }),
-      ])(),
+        })
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       pick(["ResourceArn"]),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     certificateAuthority: {
@@ -86,12 +83,12 @@ export const ACMPCAPolicy = ({ compare }) => ({
       group: "ACMPCA",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("ResourceArn"),
           tap((id) => {
             assert(id);
-          }),
-        ]),
+          })
+        ),
     },
   },
   getById: {
@@ -101,37 +98,36 @@ export const ACMPCAPolicy = ({ compare }) => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ACMPCA.html#getPolicy-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "CertificateAuthority", group: "ACMPCA" },
-          pickKey: pipe([
-            tap((CertificateAuthorityArn) => {
-              assert(CertificateAuthorityArn);
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "CertificateAuthority", group: "ACMPCA" },
+        pickKey: pipe(
+          tap((CertificateAuthorityArn) => {
+            assert(CertificateAuthorityArn);
+          }),
+          ({ CertificateAuthorityArn }) => ({
+            ResourceArn: CertificateAuthorityArn,
+          })
+        ),
+        method: "getPolicy",
+        config,
+        decorate: ({ parent }) =>
+          pipe(
+            tap((params) => {
+              assert(parent.CertificateAuthorityArn);
             }),
-            ({ CertificateAuthorityArn }) => ({
-              ResourceArn: CertificateAuthorityArn,
-            }),
-          ]),
-          method: "getPolicy",
-          config,
-          decorate: ({ parent }) =>
-            pipe([
-              tap((params) => {
-                assert(parent.CertificateAuthorityArn);
-              }),
-              decorate({
-                endpoint,
-                live: { ResourceArn: parent.CertificateAuthorityArn },
-              }),
-            ]),
-        }),
-    ])(),
+            decorate({
+              endpoint,
+              live: { ResourceArn: parent.CertificateAuthorityArn },
+            })
+          ),
+      })
+    )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ACMPCA.html#putPolicy-property
   create: {
     method: "putPolicy",
     filterPayload,
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ACMPCA.html#deletePolicy-property
   destroy: {
@@ -146,7 +142,7 @@ export const ACMPCAPolicy = ({ compare }) => ({
     dependencies: { certificateAuthority },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(certificateAuthority);
         assert(properties.Policy);
@@ -157,6 +153,6 @@ export const ACMPCAPolicy = ({ compare }) => ({
           certificateAuthority,
           "CertificateAuthorityArn"
         ),
-      }),
-    ])(),
+      })
+    )(),
 });

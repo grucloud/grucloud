@@ -1,48 +1,54 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, isIn, when, identity } = rubicoX;
+import {
+  defaultsDeep,
+  get,
+  identity,
+  isIn,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
 
-const toServiceIdentifier = pipe([
+const toServiceIdentifier = pipe(
   tap(({ id }) => {
     assert(id);
   }),
   ({ id, ...other }) => ({
     serviceIdentifier: id,
     ...other,
-  }),
-]);
+  })
+);
 
 import { Tagger, assignTags } from "./VpcLatticeCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ serviceIdentifier }) => {
     assert(serviceIdentifier);
   }),
-  pick(["serviceIdentifier"]),
-]);
+  pick(["serviceIdentifier"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     toServiceIdentifier,
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/VPCLattice.html
 export const VpcLatticeService = () => ({
@@ -62,26 +68,26 @@ export const VpcLatticeService = () => ({
     "createdAt",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     certificate: {
       type: "Certificate",
@@ -100,21 +106,21 @@ export const VpcLatticeService = () => ({
   getList: {
     method: "listServices",
     getParam: "items",
-    decorate: ({ getById }) => pipe([toServiceIdentifier, getById]),
+    decorate: ({ getById }) => pipe(toServiceIdentifier, getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/VPCLattice.html#createService-property
   create: {
     method: "createService",
-    pickCreated: ({ payload }) => pipe([toServiceIdentifier]),
-    isInstanceUp: pipe([get("status"), isIn(["ACTIVE"])]),
-    isInstanceError: pipe([get("status"), isIn(["CREATE_FAILED"])]),
-    getErrorMessage: pipe([get("failureMessage", "CREATE_FAILED")]),
+    pickCreated: ({ payload }) => pipe(toServiceIdentifier),
+    isInstanceUp: pipe(get("status"), isIn(["ACTIVE"])),
+    isInstanceError: pipe(get("status"), isIn(["CREATE_FAILED"])),
+    getErrorMessage: pipe(get("failureMessage", "CREATE_FAILED")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/VPCLattice.html#updateService-property
   update: {
     method: "updateService",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, toServiceIdentifier, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, toServiceIdentifier, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/VPCLattice.html#deleteService-property
   destroy: {
@@ -133,7 +139,7 @@ export const VpcLatticeService = () => ({
     dependencies: { certificate },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTagsObject({ name, config, namespace, userTags: tags }),
@@ -143,6 +149,6 @@ export const VpcLatticeService = () => ({
         defaultsDeep({
           certificateArn: getField(certificate, "CertificateArn"),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

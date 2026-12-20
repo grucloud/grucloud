@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, switchCase } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, get, pick, pipe, switchCase, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -12,19 +9,19 @@ import { findNameInTagsOrId } from "../AwsCommon.js";
 import { tagResource, untagResource } from "./EC2Common.js";
 
 const findId = () =>
-  pipe([
+  pipe(
     get("TrafficMirrorTargetId"),
     tap((id) => {
       assert(id);
-    }),
-  ]);
+    })
+  );
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // TODO OwnerId
 
@@ -47,15 +44,14 @@ export const EC2TrafficMirrorTarget = () => ({
       group: "EC2",
       optional: true,
       pathId: "NetworkInterfaceId",
-      dependencyId: ({ lives, config }) => pipe([get("NetworkInterfaceId")]),
+      dependencyId: ({ lives, config }) => pipe(get("NetworkInterfaceId")),
     },
     networkLoadBalancer: {
       type: "LoadBalancer",
       group: "ElasticLoadBalancingV2",
       optional: true,
       pathId: "NetworkLoadBalancerArn",
-      dependencyId: ({ lives, config }) =>
-        pipe([get("NetworkLoadBalancerArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("NetworkLoadBalancerArn")),
     },
     gatewayLoadBalancer: {
       type: "VpcEndpoint",
@@ -63,21 +59,21 @@ export const EC2TrafficMirrorTarget = () => ({
       optional: true,
       pathId: "GatewayLoadBalancerEndpointId",
       dependencyId: ({ lives, config }) =>
-        pipe([get("GatewayLoadBalancerEndpointId")]),
+        pipe(get("GatewayLoadBalancerEndpointId")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeTrafficMirrorTargets-property
   getById: {
     method: "describeTrafficMirrorTargets",
     getField: "TrafficMirrorTargets",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ TrafficMirrorTargetId }) => {
         assert(TrafficMirrorTargetId);
       }),
       ({ TrafficMirrorTargetId }) => ({
         TrafficMirrorTargetIds: [TrafficMirrorTargetId],
-      }),
-    ]),
+      })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeTrafficMirrorTargets-property
@@ -89,13 +85,13 @@ export const EC2TrafficMirrorTarget = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#createTrafficMirrorTarget-property
   create: {
     method: "createTrafficMirrorTarget",
-    pickCreated: ({ payload }) => pipe([get("TrafficMirrorTarget")]),
+    pickCreated: ({ payload }) => pipe(get("TrafficMirrorTarget")),
   },
   // TODO No update
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#deleteTrafficMirrorTarget-property
   destroy: {
     method: "deleteTrafficMirrorTarget",
-    pickId: pipe([pick(["TrafficMirrorTargetId"])]),
+    pickId: pipe(pick(["TrafficMirrorTargetId"])),
   },
   getByName: getByNameCore,
   tagger: () => ({ tagResource, untagResource }),
@@ -110,7 +106,7 @@ export const EC2TrafficMirrorTarget = () => ({
     },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         TagSpecifications: [
@@ -120,7 +116,7 @@ export const EC2TrafficMirrorTarget = () => ({
           },
         ],
       }),
-      switchCase([
+      switchCase(
         () => networkInterface,
         defaultsDeep({
           NetworkInterfaceId: getField(networkInterface, "NetworkInterfaceId"),
@@ -144,7 +140,7 @@ export const EC2TrafficMirrorTarget = () => ({
             false,
             "missing networkInterface, networkLoadBalancer or gatewayLoadBalancer"
           );
-        },
-      ]),
-    ])(),
+        }
+      )
+    )(),
 });

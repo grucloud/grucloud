@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, set, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when } = rubicoX;
+import { assign, defaultsDeep, get, pick, pipe, set, tap, when } from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -12,35 +9,35 @@ import { buildTags, replaceAccountAndRegion } from "../AwsCommon.js";
 import { Tagger, assignClientToken } from "./SchedulerCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Name, GroupName }) => {
     assert(Name);
     //assert(GroupName);
   }),
-  pick(["Name", "GroupName"]),
-]);
+  pick(["Name", "GroupName"])
+);
 
 const filterPayload = set(
   "Target.Input",
-  pipe([get("Target.Input"), JSON.stringify])
+  pipe(get("Target.Input"), JSON.stringify)
 );
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     when(
       get("Target.Input"),
-      set("Target.Input", pipe([get("Target.Input"), JSON.parse]))
-    ),
+      set("Target.Input", pipe(get("Target.Input"), JSON.parse))
+    )
     // 13:21:58.620 error: AwsClient    getById Schedule name: ValidationException, message: 1 validation error detected: Value 'arn:aws:scheduler:us-east-1:840541460064:schedule/default/scheduleLambda' at 'resourceArn' failed to satisfy constraint: Member must satisfy regular expression pattern: arn:aws(-[a-z]+)?:scheduler:[a-z0-9\-]+:\d{12}:schedule-group\/[0-9a-zA-Z-_.]+, error: ValidationException: 1 validation error detected: Value 'arn:aws:scheduler:us-east-1:840541460064:schedule/default/scheduleLambda' at 'resourceArn' failed to satisfy constraint: Member must satisfy regular expression pattern: arn:aws(-[a-z]+)?:scheduler:[a-z0-9\-]+:\d{12}:schedule-group\/[0-9a-zA-Z-_.]+
     // assign({
     //   Tags: pipe([
@@ -58,7 +55,7 @@ const decorate = ({ endpoint }) =>
     //     get("Tags"),
     //   ]),
     // }),
-  ]);
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Scheduler.html
 export const SchedulerSchedule = ({ compare }) => ({
@@ -80,27 +77,27 @@ export const SchedulerSchedule = ({ compare }) => ({
   //   filterTarget: () => pipe([omit(["compare"])]),
   // }),
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        Target: pipe([
+        Target: pipe(
           get("Target"),
           assign({
-            Arn: pipe([
+            Arn: pipe(
               get("Arn"),
               replaceAccountAndRegion({
                 providerConfig,
                 lives,
-              }),
-            ]),
-          }),
-        ]),
-      }),
-    ]),
+              })
+            ),
+          })
+        ),
+      })
+    ),
   dependencies: {
     iamRole: {
       type: "Role",
       group: "IAM",
-      dependencyId: ({ lives, config }) => pipe([get("Target.RoleArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("Target.RoleArn")),
     },
     kmsKey: {
       type: "Key",
@@ -165,19 +162,19 @@ export const SchedulerSchedule = ({ compare }) => ({
     },
   },
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Scheduler.html#getSchedule-property
   getById: {
     method: "getSchedule",
@@ -188,13 +185,13 @@ export const SchedulerSchedule = ({ compare }) => ({
   getList: {
     method: "listSchedules",
     getParam: "Schedules",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Scheduler.html#createSchedule-property
   create: {
     filterPayload,
     method: "createSchedule",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
     shouldRetryOnExceptionMessages: [
       "The execution role you provide must allow AWS EventBridge Scheduler to assume the role.",
     ],
@@ -204,12 +201,12 @@ export const SchedulerSchedule = ({ compare }) => ({
   update: {
     method: "updateSchedule",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, filterPayload])(),
+      pipe(() => payload, filterPayload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Scheduler.html#deleteSchedule-property
   destroy: {
     method: "deleteSchedule",
-    pickId: pipe([pickId, assignClientToken]),
+    pickId: pipe(pickId, assignClientToken),
   },
   getByName: getByNameCore,
   tagger: ({ config }) =>
@@ -223,7 +220,7 @@ export const SchedulerSchedule = ({ compare }) => ({
     dependencies: { iamRole, kmsKey, sqsQueue, sqsQueueDeadLetter },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         // TODO tagging is not working
@@ -260,6 +257,6 @@ export const SchedulerSchedule = ({ compare }) => ({
             },
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

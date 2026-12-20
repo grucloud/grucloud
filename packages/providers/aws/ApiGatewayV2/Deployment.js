@@ -1,28 +1,35 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, omit } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, isEmpty, find } = rubicoX;
+import {
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  isEmpty,
+  omit,
+  pick,
+  pipe,
+  tap,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
 import { dependencyIdApi, managedByOther } from "./ApiGatewayV2Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ApiId, DeploymentId }) => {
     assert(ApiId);
     assert(DeploymentId);
   }),
-  pick(["ApiId", "DeploymentId"]),
-]);
+  pick(["ApiId", "DeploymentId"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html
 export const ApiGatewayV2Deployment = ({ compare }) => ({
@@ -30,31 +37,31 @@ export const ApiGatewayV2Deployment = ({ compare }) => ({
   package: "apigatewayv2",
   client: "ApiGatewayV2",
   inferName: ({ dependenciesSpec: { api } }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(api);
       }),
-      () => `deployment::${api}`,
-    ]),
-  findName: () => pipe([({ ApiName }) => `deployment::${ApiName}`]),
+      () => `deployment::${api}`
+    ),
+  findName: () => pipe(({ ApiName }) => `deployment::${ApiName}`),
   findId: () =>
-    pipe([
+    pipe(
       get("DeploymentId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   managedByOther,
   cannotBeDeleted: managedByOther,
   propertiesDefault: {},
   ignoreErrorCodes: ["NotFoundException", "BadRequestException"],
   ignoreResource: () =>
-    pipe([
+    pipe(
       get("dependencies"),
       find(eq(get("type"), "Stage")),
       get("ids"),
-      isEmpty,
-    ]),
+      isEmpty
+    ),
   omitProperties: [
     "StageName",
     "CreatedDate",
@@ -80,15 +87,15 @@ export const ApiGatewayV2Deployment = ({ compare }) => ({
       dependencyId:
         ({ lives, config }) =>
         (live) =>
-          pipe([
+          pipe(
             lives.getByType({
               providerName: config.providerName,
               type: "Stage",
               group: "ApiGatewayV2",
             }),
             find(eq(get("live.DeploymentId"), live.DeploymentId)),
-            get("id"),
-          ])(),
+            get("id")
+          )(),
     },
     route: {
       type: "Route",
@@ -111,35 +118,33 @@ export const ApiGatewayV2Deployment = ({ compare }) => ({
   getList: {
     method: "listDeployments",
     getParam: "Deployments",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Api", group: "ApiGatewayV2" },
-          pickKey: pipe([pick(["ApiId"])]),
-          method: "getDeployments",
-          getParam: "Items",
-          config,
-          decorate: ({ parent: { ApiId, Name: ApiName } }) =>
-            pipe([defaultsDeep({ ApiId, ApiName })]),
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "Api", group: "ApiGatewayV2" },
+        pickKey: pipe(pick(["ApiId"])),
+        method: "getDeployments",
+        getParam: "Items",
+        config,
+        decorate: ({ parent: { ApiId, Name: ApiName } }) =>
+          pipe(defaultsDeep({ ApiId, ApiName })),
+      })
+    )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html#createDeployment-property
   create: {
     method: "createDeployment",
     shouldRetryOnExceptionMessages: [
       "Unable to deploy API because no routes exist in this API",
     ],
-    pickCreated: ({ payload }) =>
-      pipe([defaultsDeep({ ApiId: payload.ApiId })]),
+    pickCreated: ({ payload }) => pipe(defaultsDeep({ ApiId: payload.ApiId })),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html#updateDeployment-property
   update: {
     method: "updateDeployment",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html#deleteDeployment-property
   destroy: {
@@ -153,7 +158,7 @@ export const ApiGatewayV2Deployment = ({ compare }) => ({
     properties: { Tags, ...otherProps },
     dependencies: { api, stage },
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(api, "missing 'api' dependency");
       }),
@@ -162,6 +167,6 @@ export const ApiGatewayV2Deployment = ({ compare }) => ({
         ApiId: getField(api, "ApiId"),
         //TODO is StageName required ?
         StageName: getField(stage, "StageName"),
-      }),
-    ])(),
+      })
+    )(),
 });

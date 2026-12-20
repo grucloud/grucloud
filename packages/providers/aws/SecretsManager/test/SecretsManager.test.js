@@ -1,32 +1,31 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("SecretsManager", async function () {
   it("ResourcePolicy", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "SecretsManager::ResourcePolicy",
         livesNotFound: ({ config }) => [{ Name: "s123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Secret", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "SecretsManager::Secret",
         livesNotFound: ({ config }) => [{ Name: "s123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("SecretRotation", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "SecretsManager::SecretRotation",
         livesNotFound: ({ config }) => [{ SecretId: "my-secret" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

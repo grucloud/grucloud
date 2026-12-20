@@ -1,18 +1,26 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, assign, map, and, or, not, filter, fork } =
-  rubico;
-import rubicoX from "rubico/x/index.js";
-const {
-  defaultsDeep,
-  first,
-  pluck,
+import {
+  all,
+  and,
+  assign,
   callProp,
-  when,
-  isEmpty,
-  unless,
+  defaultsDeep,
+  eq,
+  filter,
+  first,
+  get,
   identity,
-} = rubicoX;
+  isEmpty,
+  map,
+  not,
+  or,
+  pick,
+  pipe,
+  pluck,
+  tap,
+  unless,
+  when,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -29,12 +37,12 @@ import { replaceWithName } from "@grucloud/core/Common.js";
 // buildArn
 //////////////
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 //////////
 // pickId
@@ -47,12 +55,12 @@ const buildArn = () =>
 //   ({ name }) => ({ loadBalancerName: name }),
 // ]);
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ MyId }) => {
     assert(MyId);
   }),
-  pick(["MyId"]),
-]);
+  pick(["MyId"])
+);
 
 //////////
 // decorate
@@ -81,16 +89,16 @@ const pickId = pipe([
 // });
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
+    })
     //({ name, ...other }) => ({ loadBalancerName: name, ...other }),
     //assign({ MyJSON: pipe([get("MyJSON"), JSON.parse]) }),
     //assignTags({ endpoint }),
     //liveToTags
     //assignArn({ config }),
-  ]);
+  );
 ////////////////////
 // managedByOther
 ////////////////////
@@ -160,12 +168,12 @@ export const MyModuleMyResource = () => ({
   propertiesDefault: {},
   omitProperties: [],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
 
   // inferName: ({
   //   dependenciesSpec: { loadBalancer },
@@ -179,12 +187,12 @@ export const MyModuleMyResource = () => ({
   //   ])(),
 
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
 
   // findName:
   // ({ lives, config }) =>
@@ -244,12 +252,12 @@ export const MyModuleMyResource = () => ({
   //     ({ vpc, hostedZone }) => `zone-assoc::${hostedZone}::${vpc}`,
   //   ])(),
   findId: () =>
-    pipe([
+    pipe(
       get("Arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   // findId:()=> pipe([
   //   ({ resourceShareArn, associatedEntity }) =>
   //     `${resourceShareArn}::${associatedEntity}`,
@@ -368,7 +376,7 @@ export const MyModuleMyResource = () => ({
 
     method: "listMyResources",
     getParam: "MyResources",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
     //decorate,
     //decorate: ({ getById }) => pipe([(name) => ({ name }), getById]),
   },
@@ -446,7 +454,7 @@ export const MyModuleMyResource = () => ({
     // configIsUp: { retryCount: 40 * 12, retryDelay: 5e3 },
 
     method: "createMyResource",
-    pickCreated: ({ payload }) => pipe([get("MyResource")]),
+    pickCreated: ({ payload }) => pipe(get("MyResource")),
     // pickCreated: ({ payload }) => pipe([() => payload]),
     // pickCreated: ({ payload }) => pipe([identity]),
 
@@ -500,7 +508,7 @@ export const MyModuleMyResource = () => ({
   update: {
     method: "updateMyResource",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
     // filterParams: ({  payload, diff, live }) =>
     //   pipe([
     //     () => payload,
@@ -590,13 +598,13 @@ export const MyModuleMyResource = () => ({
   //   ]),
 
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        apiStages: pipe([
+        apiStages: pipe(
           get("apiStages"),
           map(
             assign({
-              apiId: pipe([
+              apiId: pipe(
                 get("apiId"),
                 replaceWithName({
                   groupType: "APIGateway::RestApi",
@@ -604,13 +612,13 @@ export const MyModuleMyResource = () => ({
                   pathLive: "live.id",
                   providerConfig,
                   lives,
-                }),
-              ]),
+                })
+              ),
             })
-          ),
-        ]),
-      }),
-    ]),
+          )
+        ),
+      })
+    ),
   tagger: ({ config }) =>
     Tagger({
       buildArn: buildArn({ config }),
@@ -623,7 +631,7 @@ export const MyModuleMyResource = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         // cluster: getField(cluster, "clusterArn"),
@@ -637,7 +645,7 @@ export const MyModuleMyResource = () => ({
         //   value: "value",
         // }),
         //Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
-      }),
+      })
 
       // Optional dependency for IAM Role
       // when(
@@ -675,5 +683,5 @@ export const MyModuleMyResource = () => ({
       //     ])(),
       //   })
       // ),
-    ])(),
+    )(),
 });

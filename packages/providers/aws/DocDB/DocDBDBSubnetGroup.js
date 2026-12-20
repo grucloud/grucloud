@@ -1,8 +1,17 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, assign, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, pluck, callProp, isIn } = rubicoX;
+import {
+  assign,
+  callProp,
+  defaultsDeep,
+  eq,
+  get,
+  isIn,
+  map,
+  pick,
+  pipe,
+  pluck,
+  tap,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -10,36 +19,36 @@ import { buildTags } from "../AwsCommon.js";
 
 import { Tagger, assignTags } from "./DocDBCommon.js";
 
-const isDefaultParameterGroup = pipe([
+const isDefaultParameterGroup = pipe(
   get("DBSubnetGroupName"),
-  callProp("startsWith", "default"),
-]);
+  callProp("startsWith", "default")
+);
 
-const managedByOther = () => pipe([isDefaultParameterGroup]);
+const managedByOther = () => pipe(isDefaultParameterGroup);
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("DBSubnetGroupArn"),
     tap((DBSubnetGroupArn) => {
       assert(DBSubnetGroupArn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ DBSubnetGroupName }) => {
     assert(DBSubnetGroupName);
   }),
-  pick(["DBSubnetGroupName"]),
-]);
+  pick(["DBSubnetGroupName"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     assignTags({ buildArn: buildArn(config), endpoint }),
-    assign({ SubnetIds: pipe([get("Subnets"), pluck("SubnetIdentifier")]) }),
-  ]);
+    assign({ SubnetIds: pipe(get("Subnets"), pluck("SubnetIdentifier")) })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DocDB.html
 export const DocDBDBSubnetGroup = () => ({
@@ -55,26 +64,26 @@ export const DocDBDBSubnetGroup = () => ({
     "SubnetIds", //TODO
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("DBSubnetGroupName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("DBSubnetGroupName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("DBSubnetGroupName"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["DBSubnetGroupNotFoundFault"],
   managedByOther,
   cannotBeDeleted: managedByOther,
@@ -86,12 +95,12 @@ export const DocDBDBSubnetGroup = () => ({
       required: true,
       pathId: "SubnetIds",
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("SubnetIds"),
           tap((SubnetIds) => {
             assert(SubnetIds);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DocDB.html#describeDBSubnetGroups-property
@@ -110,14 +119,14 @@ export const DocDBDBSubnetGroup = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DocDB.html#createDBSubnetGroup-property
   create: {
     method: "createDBSubnetGroup",
-    pickCreated: ({ payload }) => pipe([() => payload]),
-    isInstanceUp: pipe([get("SubnetGroupStatus"), isIn(["Complete"])]),
+    pickCreated: ({ payload }) => pipe(() => payload),
+    isInstanceUp: pipe(get("SubnetGroupStatus"), isIn(["Complete"])),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DocDB.html#updateDBSubnetGroup-property
   update: {
     method: "modifyDBSubnetGroup",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DocDB.html#deleteDBSubnetGroup-property
   destroy: {
@@ -136,7 +145,7 @@ export const DocDBDBSubnetGroup = () => ({
     dependencies: { subnets },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(subnets);
       }),
@@ -145,10 +154,10 @@ export const DocDBDBSubnetGroup = () => ({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
       }),
       assign({
-        SubnetIds: pipe([
+        SubnetIds: pipe(
           () => subnets,
-          map((subnet) => getField(subnet, "SubnetId")),
-        ]),
-      }),
-    ])(),
+          map((subnet) => getField(subnet, "SubnetId"))
+        ),
+      })
+    )(),
 });

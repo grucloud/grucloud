@@ -1,28 +1,25 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, eq, get, switchCase } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, eq, get, pipe, switchCase, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap((params) => {
     assert(true);
   }),
-  () => ({}),
-]);
+  () => ({})
+);
 const isDisabled = eq(get("AccessStatus"), "DISABLED");
-const cannotBeDeleted = () => pipe([isDisabled]);
+const cannotBeDeleted = () => pipe(isDisabled);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
-const findName = () => pipe([() => "default"]);
+const findName = () => pipe(() => "default");
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html
 export const ServiceCatalogOrganizationsAccess = () => ({
@@ -57,14 +54,14 @@ export const ServiceCatalogOrganizationsAccess = () => ({
   update:
     ({ endpoint, getById }) =>
     async ({ payload, live, diff }) =>
-      pipe([
+      pipe(
         () => payload,
-        switchCase([
+        switchCase(
           isDisabled,
           endpoint().disableAWSOrganizationsAccess,
-          endpoint().enableAWSOrganizationsAccess,
-        ]),
-      ])(),
+          endpoint().enableAWSOrganizationsAccess
+        )
+      )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html#disableAWSOrganizationsAccess-property
   destroy: {
     method: "disableAWSOrganizationsAccess",
@@ -78,5 +75,5 @@ export const ServiceCatalogOrganizationsAccess = () => ({
     properties: { ...otherProps },
     dependencies: {},
     config,
-  }) => pipe([() => otherProps, defaultsDeep({})])(),
+  }) => pipe(() => otherProps, defaultsDeep({}))(),
 });

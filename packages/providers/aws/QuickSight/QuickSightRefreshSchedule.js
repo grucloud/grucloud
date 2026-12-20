@@ -1,21 +1,18 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, identity } = rubicoX;
+import { defaultsDeep, get, identity, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ScheduleId, DataSetId, AwsAccountId }) => {
     assert(DataSetId);
     assert(ScheduleId);
     assert(AwsAccountId);
   }),
-  pick(["DataSetId", "ScheduleId", "AwsAccountId"]),
-]);
+  pick(["DataSetId", "ScheduleId", "AwsAccountId"])
+);
 
 const filterPayload = ({ DataSetId, AwsAccountId, Schedule }) => ({
   DataSetId,
@@ -24,7 +21,7 @@ const filterPayload = ({ DataSetId, AwsAccountId, Schedule }) => ({
 });
 
 const decorate = ({ endpoint, config, live }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(config);
       assert(live.DataSetId);
@@ -32,8 +29,8 @@ const decorate = ({ endpoint, config, live }) =>
     defaultsDeep({
       AwsAccountId: config.accountId(),
       DataSetId: live.DataSetId,
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html
 export const QuickSightRefreshSchedule = () => ({
@@ -43,25 +40,25 @@ export const QuickSightRefreshSchedule = () => ({
   propertiesDefault: {},
   omitProperties: ["Arn", "AwsAccountId", "ScheduleId", "DataSetId"],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   inferName:
     ({ dependenciesSpec: { dataSet } }) =>
     () =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(dataSet);
         }),
-        () => `${dataSet}`,
-      ])(),
+        () => `${dataSet}`
+      )(),
   findName:
     ({ lives, config }) =>
     ({ DataSetId }) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(DataSetId);
         }),
@@ -74,15 +71,15 @@ export const QuickSightRefreshSchedule = () => ({
         get("name"),
         tap((name) => {
           assert(name);
-        }),
-      ])(),
+        })
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       get("ScheduleId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     dataSet: {
@@ -90,12 +87,12 @@ export const QuickSightRefreshSchedule = () => ({
       group: "QuickSight",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("DataSetId"),
           tap((DataSetId) => {
             assert(DataSetId);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#describeRefreshSchedule-property
@@ -107,40 +104,39 @@ export const QuickSightRefreshSchedule = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#listRefreshSchedules-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "DataSet", group: "QuickSight" },
-          pickKey: pipe([
-            pick(["DataSetId"]),
-            tap(({ DataSetId }) => {
-              assert(DataSetId);
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "DataSet", group: "QuickSight" },
+        pickKey: pipe(
+          pick(["DataSetId"]),
+          tap(({ DataSetId }) => {
+            assert(DataSetId);
+          })
+        ),
+        method: "listRefreshSchedules",
+        getParam: "RefreshSchedules",
+        config,
+        decorate: ({ parent }) =>
+          pipe(
+            defaultsDeep({
+              AwsAccountId: config.accountId(),
+              DataSetId: parent.DataSetId,
             }),
-          ]),
-          method: "listRefreshSchedules",
-          getParam: "RefreshSchedules",
-          config,
-          decorate: ({ parent }) =>
-            pipe([
-              defaultsDeep({
-                AwsAccountId: config.accountId(),
-                DataSetId: parent.DataSetId,
-              }),
-              getById({}),
-            ]),
-        }),
-    ])(),
+            getById({})
+          ),
+      })
+    )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#createRefreshSchedule-property
   create: {
     filterPayload,
     method: "createRefreshSchedule",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#updateRefreshSchedule-property
   update: {
     method: "updateRefreshSchedule",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live)), filterPayload])(),
+      pipe(() => payload, defaultsDeep(pickId(live)), filterPayload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#deleteRefreshSchedule-property
   destroy: {
@@ -155,7 +151,7 @@ export const QuickSightRefreshSchedule = () => ({
     dependencies: { dataSet },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(dataSet);
       }),
@@ -163,6 +159,6 @@ export const QuickSightRefreshSchedule = () => ({
       defaultsDeep({
         AwsAccountId: config.accountId(),
         DataSetId: getField(dataSet, "DataSetId"),
-      }),
-    ])(),
+      })
+    )(),
 });

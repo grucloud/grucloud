@@ -1,22 +1,21 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("SSM", async function () {
   it("Activation", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "SSM::Activation",
         livesNotFound: ({ config }) => [
           { ActivationId: "e2b38703-da2d-4faa-b567-d62d04a19b5a" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Association", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "SSM::Association",
         livesNotFound: ({ config }) => [
@@ -25,28 +24,28 @@ describe("SSM", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Document", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "SSM::Document",
         livesNotFound: ({ config }) => [{ Name: "12345" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("MaintenanceWindow", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "SSM::MaintenanceWindow",
         livesNotFound: ({ config }) => [
           { WindowId: "mw-03eb0c6d842368e7b", Name: "12345" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("MaintenanceWindowTarget", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "SSM::MaintenanceWindowTarget",
         livesNotFound: ({ config }) => [
@@ -57,10 +56,10 @@ describe("SSM", async function () {
         ],
         skipGetByName: true,
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("MaintenanceWindowTask", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "SSM::MaintenanceWindowTask",
         livesNotFound: ({ config }) => [
@@ -71,18 +70,18 @@ describe("SSM", async function () {
         ],
         skipGetByName: true,
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Parameter", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "SSM::Parameter",
         livesNotFound: ({ config }) => [{ Name: "12345" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("PatchBaseline", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "SSM::PatchBaseline",
         livesNotFound: ({ config }) => [
@@ -92,22 +91,22 @@ describe("SSM", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("ResourceDataSync", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "SSM::ResourceDataSync",
         livesNotFound: ({ config }) => [{ SyncName: "n123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("ServiceSetting", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "SSM::ServiceSetting",
         livesNotFound: ({ config }) => [{ SettingId: "/s123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

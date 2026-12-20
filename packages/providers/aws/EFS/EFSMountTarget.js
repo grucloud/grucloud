@@ -1,23 +1,35 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, assign, pick, map, eq, omit } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when, prepend, append, last, find } = rubicoX;
+import {
+  append,
+  assign,
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  last,
+  map,
+  omit,
+  pick,
+  pipe,
+  prepend,
+  tap,
+  when,
+} from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { replaceAccountAndRegion } from "../AwsCommon.js";
 
 import { Tagger, dependencyIdFileSystem } from "./EFSCommon.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([pick(["MountTargetId"])]);
+const pickId = pipe(pick(["MountTargetId"]));
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("MountTargetId"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EFS.html
 export const EFSMountTarget = ({ compare }) => ({
@@ -27,7 +39,7 @@ export const EFSMountTarget = ({ compare }) => ({
   inferName:
     ({ dependenciesSpec: { fileSystem } }) =>
     ({ AvailabilityZoneName }) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(fileSystem);
           assert(AvailabilityZoneName);
@@ -36,12 +48,12 @@ export const EFSMountTarget = ({ compare }) => ({
         last,
         prepend("::"),
         prepend(fileSystem),
-        prepend("mount-target::"),
-      ])(),
+        prepend("mount-target::")
+      )(),
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(live.FileSystemId);
         }),
@@ -54,9 +66,9 @@ export const EFSMountTarget = ({ compare }) => ({
         get("name", live.FileSystemId),
         prepend("mount-target::"),
         append("::"),
-        append(pipe([() => live.AvailabilityZoneName, last])()),
-      ])(),
-  findId: () => pipe([get("MountTargetId")]),
+        append(pipe(() => live.AvailabilityZoneName, last)())
+      )(),
+  findId: () => pipe(get("MountTargetId")),
   getByName: getByNameCore,
   ignoreErrorCodes: ["MountTargetNotFound"],
   dependencies: {
@@ -94,17 +106,17 @@ export const EFSMountTarget = ({ compare }) => ({
     "IpAddress",
   ],
   compare: compare({
-    filterAll: () => pipe([omit([])]),
+    filterAll: () => pipe(omit([])),
   }),
   filterLive: ({ providerConfig, lives }) =>
-    pipe([
+    pipe(
       assign({
-        AvailabilityZoneName: pipe([
+        AvailabilityZoneName: pipe(
           get("AvailabilityZoneName"),
-          replaceAccountAndRegion({ providerConfig, lives }),
-        ]),
-      }),
-    ]),
+          replaceAccountAndRegion({ providerConfig, lives })
+        ),
+      })
+    ),
   getById: { method: "describeMountTargets", getField: "MountTargets", pickId },
   create: {
     method: "createMountTarget",
@@ -117,31 +129,30 @@ export const EFSMountTarget = ({ compare }) => ({
       buildArn: buildArn({ config }),
     }),
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "FileSystem", group: "EFS" },
-          pickKey: pipe([
-            tap(({ FileSystemId }) => {
-              assert(FileSystemId);
-            }),
-            pick(["FileSystemId"]),
-          ]),
-          method: "describeMountTargets",
-          getParam: "MountTargets",
-          decorate: ({ lives, parent }) =>
-            pipe([
-              assign({
-                SecurityGroups: pipe([
-                  pick(["MountTargetId"]),
-                  endpoint().describeMountTargetSecurityGroups,
-                  get("SecurityGroups"),
-                ]),
-              }),
-            ]),
-          config,
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "FileSystem", group: "EFS" },
+        pickKey: pipe(
+          tap(({ FileSystemId }) => {
+            assert(FileSystemId);
+          }),
+          pick(["FileSystemId"])
+        ),
+        method: "describeMountTargets",
+        getParam: "MountTargets",
+        decorate: ({ lives, parent }) =>
+          pipe(
+            assign({
+              SecurityGroups: pipe(
+                pick(["MountTargetId"]),
+                endpoint().describeMountTargetSecurityGroups,
+                get("SecurityGroups")
+              ),
+            })
+          ),
+        config,
+      })
+    )(),
   configDefault: ({
     name,
     namespace,
@@ -149,7 +160,7 @@ export const EFSMountTarget = ({ compare }) => ({
     dependencies: { fileSystem, subnet, securityGroups },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         FileSystemId: getField(fileSystem, "FileSystemId"),
@@ -158,11 +169,11 @@ export const EFSMountTarget = ({ compare }) => ({
       when(
         () => securityGroups,
         defaultsDeep({
-          SecurityGroups: pipe([
+          SecurityGroups: pipe(
             () => securityGroups,
-            map((securityGroup) => getField(securityGroup, "GroupId")),
-          ])(),
+            map((securityGroup) => getField(securityGroup, "GroupId"))
+          )(),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

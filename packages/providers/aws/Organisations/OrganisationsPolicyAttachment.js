@@ -1,8 +1,14 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, fork, switchCase, eq } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import {
+  all,
+  defaultsDeep,
+  eq,
+  get,
+  pick,
+  pipe,
+  switchCase,
+  tap,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -10,7 +16,7 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 const managedByOther =
   ({ lives, config }) =>
   (live) =>
-    pipe([
+    pipe(
       () => live,
       get("PolicyId"),
       lives.getById({
@@ -18,16 +24,16 @@ const managedByOther =
         group: "Organisations",
         providerName: config.providerName,
       }),
-      get("live.AwsManaged"),
-    ])();
+      get("live.AwsManaged")
+    )();
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ PolicyId, TargetId }) => {
     assert(PolicyId);
     assert(TargetId);
   }),
-  pick(["PolicyId", "TargetId"]),
-]);
+  pick(["PolicyId", "TargetId"])
+);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Organizations.html
 export const OrganisationsPolicyAttachment = () => ({
@@ -40,73 +46,72 @@ export const OrganisationsPolicyAttachment = () => ({
   inferName: ({
     dependenciesSpec: { policy, account, root, organisationalUnit },
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(policy);
       }),
-      () =>
-        `policy-attach::${policy}::${account || root || organisationalUnit}`,
-    ]),
+      () => `policy-attach::${policy}::${account || root || organisationalUnit}`
+    ),
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
+      pipe(
         () => live,
-        fork({
-          policy: pipe([
+        all({
+          policy: pipe(
             get("PolicyId"),
             lives.getById({
               type: "Policy",
               group: "Organisations",
               providerName: config.providerName,
             }),
-            get("name", live.PolicyId),
-          ]),
-          target: pipe([
-            switchCase([
+            get("name", live.PolicyId)
+          ),
+          target: pipe(
+            switchCase(
               eq(get("Type"), "ACCOUNT"),
-              pipe([
+              pipe(
                 get("TargetId"),
                 lives.getById({
                   type: "Account",
                   group: "Organisations",
                   providerName: config.providerName,
                 }),
-                get("name"),
-              ]),
+                get("name")
+              ),
               eq(get("Type"), "ROOT"),
-              pipe([
+              pipe(
                 get("TargetId"),
                 lives.getById({
                   type: "Root",
                   group: "Organisations",
                   providerName: config.providerName,
                 }),
-                get("name"),
-              ]),
+                get("name")
+              ),
               eq(get("Type"), "ORGANIZATIONAL_UNIT"),
-              pipe([
+              pipe(
                 get("TargetId"),
                 lives.getById({
                   type: "OrganisationalUnit",
                   group: "Organisations",
                   providerName: config.providerName,
                 }),
-                get("name"),
-              ]),
+                get("name")
+              ),
               () => {
                 assert(false, "missing target");
-              },
-            ]),
-          ]),
+              }
+            )
+          ),
         }),
         tap(({ policy, target }) => {
           assert(policy);
           assert(target);
         }),
-        ({ policy, target }) => `policy-attach::${policy}::${target}`,
-      ])(),
-  findId: () => pipe([({ PolicyId, TargetId }) => `${PolicyId}::${TargetId}`]),
+        ({ policy, target }) => `policy-attach::${policy}::${target}`
+      )(),
+  findId: () => pipe(({ PolicyId, TargetId }) => `${PolicyId}::${TargetId}`),
   omitProperties: ["TargetId", "PolicyId", "Type", "Arn", "Name"],
   dependencies: {
     policy: {
@@ -136,7 +141,7 @@ export const OrganisationsPolicyAttachment = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Organizations.html#listTargetsForPolicy-property
   getList: ({ client, config }) =>
-    pipe([
+    pipe(
       client.getListWithParent({
         parent: { type: "Policy", group: "Organisations" },
         config,
@@ -146,12 +151,12 @@ export const OrganisationsPolicyAttachment = () => ({
         decorate:
           ({ lives, parent: { PolicyId } }) =>
           (live) =>
-            pipe([() => live, defaultsDeep({ PolicyId })])(),
-      }),
-    ]),
+            pipe(() => live, defaultsDeep({ PolicyId }))(),
+      })
+    ),
   create: {
     method: "attachPolicy",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
     shouldRetryOnExceptionMessages: [
       "AWS Organizations can't complete your request because it conflicts with another attempt to modify the same entity",
     ],
@@ -171,14 +176,14 @@ export const OrganisationsPolicyAttachment = () => ({
     properties,
     dependencies: { policy, account, root, organisationalUnit },
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(policy);
       }),
       () => ({
         PolicyId: getField(policy, "PolicyId"),
       }),
-      switchCase([
+      switchCase(
         () => account,
         defaultsDeep({ TargetId: getField(account, "Id") }),
         () => root,
@@ -187,7 +192,7 @@ export const OrganisationsPolicyAttachment = () => ({
         defaultsDeep({ TargetId: getField(organisationalUnit, "Id") }),
         () => {
           assert(false, "missing target");
-        },
-      ]),
-    ])(),
+        }
+      )
+    )(),
 });

@@ -1,30 +1,29 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Shield", async function () {
   it("Protection", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Shield::Protection",
         livesNotFound: ({ config }) => [
           { ProtectionId: "p123456789p123456789p123456789p12345" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("ProtectionGroup", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Shield::ProtectionGroup",
         livesNotFound: ({ config }) => [{ ProtectionGroupId: "pg123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("ProtectionHealthCheckAssociation", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Shield::ProtectionHealthCheckAssociation",
         livesNotFound: ({ config }) => [
@@ -35,6 +34,6 @@ describe("Shield", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

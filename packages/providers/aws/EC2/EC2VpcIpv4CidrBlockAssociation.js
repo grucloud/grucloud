@@ -1,36 +1,47 @@
-import rubico from "rubico";
-const { get, pipe, tap, pick, map, filter, not, eq, flatMap, and } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, first, find } = rubicoX;
+import {
+  and,
+  defaultsDeep,
+  eq,
+  filter,
+  find,
+  first,
+  flatMap,
+  get,
+  map,
+  not,
+  pick,
+  pipe,
+  tap,
+} from "riocuru";
 import assert from "node:assert";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const findId = () =>
-  pipe([
+  pipe(
     get("AssociationId"),
     tap((id) => {
       assert(id);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   pick(["AssociationId"]),
   tap(({ AssociationId }) => {
     assert(AssociationId);
-  }),
-]);
+  })
+);
 
 const decorate = ({ endpoint, lives, config, live }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(lives);
       assert(live);
       assert(live.CidrBlock);
     }),
     get("CidrBlockAssociationSet"),
-    find(eq(get("CidrBlock"), live.CidrBlock)),
-  ]);
+    find(eq(get("CidrBlock"), live.CidrBlock))
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MyModule.html
 export const EC2VpcIpv4CidrBlockAssociation = ({ compare }) => ({
@@ -39,7 +50,7 @@ export const EC2VpcIpv4CidrBlockAssociation = ({ compare }) => ({
   client: "EC2",
   propertiesDefault: {},
   omitProperties: ["AssociationId", "CidrBlockState", "VpcId"],
-  compare: compare({ filterAll: () => pipe([pick([])]) }),
+  compare: compare({ filterAll: () => pipe(pick([])) }),
   dependencies: {
     vpc: {
       type: "Vpc",
@@ -49,19 +60,19 @@ export const EC2VpcIpv4CidrBlockAssociation = ({ compare }) => ({
     },
   },
   inferName: () =>
-    pipe([
+    pipe(
       get("CidrBlock"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("CidrBlock"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId,
   ignoreErrorCodes: ["InvalidVpcCidrBlockAssociationID.NotFound"],
   getById: {
@@ -73,49 +84,47 @@ export const EC2VpcIpv4CidrBlockAssociation = ({ compare }) => ({
   getList:
     ({ client, endpoint, getById, config }) =>
     ({ lives }) =>
-      pipe([
+      pipe(
         lives.getByType({
           type: "Vpc",
           group: "EC2",
           providerName: config.providerName,
         }),
         flatMap(
-          pipe([
-            get("live"),
-            ({ CidrBlockAssociationSet, VpcId, CidrBlock }) =>
-              pipe([
-                tap((params) => {
-                  assert(CidrBlockAssociationSet);
-                  assert(VpcId);
-                  assert(CidrBlock);
-                }),
-                () => CidrBlockAssociationSet,
-                filter(
-                  and([
-                    not(eq(get("CidrBlock"), CidrBlock)),
-                    not(eq(get("CidrBlockState.State"), "disassociated")),
-                  ])
-                ),
-                map(pipe([defaultsDeep({ VpcId })])),
-              ])(),
-          ])
-        ),
-      ])(),
+          pipe(get("live"), ({ CidrBlockAssociationSet, VpcId, CidrBlock }) =>
+            pipe(
+              tap((params) => {
+                assert(CidrBlockAssociationSet);
+                assert(VpcId);
+                assert(CidrBlock);
+              }),
+              () => CidrBlockAssociationSet,
+              filter(
+                and(
+                  not(eq(get("CidrBlock"), CidrBlock)),
+                  not(eq(get("CidrBlockState.State"), "disassociated"))
+                )
+              ),
+              map(pipe(defaultsDeep({ VpcId })))
+            )()
+          )
+        )
+      )(),
   create: {
     method: "associateVpcCidrBlock",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
     // isInstanceUp: pipe([eq(get("State"), "available")]),
   },
   destroy: {
     method: "disassociateVpcCidrBlock",
     pickId,
-    isInstanceDown: pipe([eq(get("CidrBlockState.State"), "disassociated")]),
+    isInstanceDown: pipe(eq(get("CidrBlockState.State"), "disassociated")),
     shouldRetryOnExceptionCodes: ["InvalidCidrBlock.InUse"],
   },
   getByName:
     ({ endpoint, getList }) =>
     ({ name, resolvedDependencies: { vpc } }) =>
-      pipe([
+      pipe(
         () => vpc,
         get("live.VpcId"),
         (VpcId) => ({ VpcIds: [VpcId] }),
@@ -124,8 +133,8 @@ export const EC2VpcIpv4CidrBlockAssociation = ({ compare }) => ({
         first,
         get("CidrBlockAssociationSet"),
         filter(not(eq(get("CidrBlockState.State"), "disassociated"))),
-        find(eq(get("CidrBlock"), name)),
-      ])(),
+        find(eq(get("CidrBlock"), name))
+      )(),
   configDefault: ({
     name,
     namespace,
@@ -133,13 +142,13 @@ export const EC2VpcIpv4CidrBlockAssociation = ({ compare }) => ({
     dependencies: { vpc },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(vpc);
       }),
       () => otherProps,
       defaultsDeep({
         VpcId: getField(vpc, "VpcId"),
-      }),
-    ])(),
+      })
+    )(),
 });

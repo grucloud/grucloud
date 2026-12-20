@@ -1,25 +1,34 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, map, eq } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, pluck, when, identity, find } = rubicoX;
+import {
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  identity,
+  map,
+  pick,
+  pipe,
+  pluck,
+  tap,
+  when,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Name }) => {
     assert(Name);
   }),
-  pick(["Name"]),
-]);
+  pick(["Name"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EventBridge.html
 export const EventBridgeEndpoint = () => ({
@@ -40,57 +49,57 @@ export const EventBridgeEndpoint = () => ({
     "RoutingConfig.FailoverConfig.Primary.HealthCheck",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     iamRole: {
       type: "Role",
       group: "IAM",
-      dependencyId: ({ lives, config }) => pipe([get("RoleArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("RoleArn")),
     },
     eventBuses: {
       type: "EventBus",
       group: "CloudWatchEvents",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("EventBuses"), pluck("EventBusArn")]),
+        pipe(get("EventBuses"), pluck("EventBusArn")),
     },
     route53HealthCheck: {
       type: "HealthCheck",
       group: "Route53",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("RoutingConfig.FailoverConfig.Primary.HealthCheck"),
           (HealthCheck) =>
-            pipe([
+            pipe(
               lives.getByType({
                 providerName: config.providerName,
                 type: "HealthCheck",
                 group: "Route53",
               }),
               find(eq(get("live.Arn"), HealthCheck)),
-              get("id"),
-            ])(),
-        ]),
+              get("id")
+            )()
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EventBridge.html#describeEndpoint-property
@@ -112,14 +121,14 @@ export const EventBridgeEndpoint = () => ({
     shouldRetryOnExceptionMessages: [
       "cannot be assumed by principal 'events.amazonaws.com'",
     ],
-    pickCreated: ({ payload }) => pipe([identity]),
-    isInstanceUp: pipe([eq(get("State"), "ACTIVE")]),
+    pickCreated: ({ payload }) => pipe(identity),
+    isInstanceUp: pipe(eq(get("State"), "ACTIVE")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EventBridge.html#updateEndpoint-property
   update: {
     method: "updateEndpoint",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EventBridge.html#deleteEndpoint-property
   destroy: {
@@ -134,15 +143,15 @@ export const EventBridgeEndpoint = () => ({
     dependencies: { iamRole, eventBuses, route53HealthCheck },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
-        EventBuses: pipe([
+        EventBuses: pipe(
           () => eventBuses,
           map((eventBus) => ({
             EventBusArn: getField(eventBus, "Arn"),
-          })),
-        ])(),
+          }))
+        )(),
       }),
       when(
         () => iamRole,
@@ -161,6 +170,6 @@ export const EventBridgeEndpoint = () => ({
             },
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

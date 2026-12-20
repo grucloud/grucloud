@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when } = rubicoX;
+import { assign, defaultsDeep, eq, get, pick, pipe, tap, when } from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildTags } from "../AwsCommon.js";
@@ -10,22 +7,22 @@ import { buildTags } from "../AwsCommon.js";
 import { Tagger, listTagsForResource } from "./DMSCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("EventSubscriptionArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ SubscriptionName }) => {
     assert(SubscriptionName);
   }),
-  pick(["SubscriptionName"]),
-]);
+  pick(["SubscriptionName"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
@@ -33,8 +30,8 @@ const decorate = ({ endpoint, config }) =>
       SubscriptionName: CustSubscriptionId,
       ...other,
     }),
-    listTagsForResource({ endpoint, buildArn: buildArn() }),
-  ]);
+    listTagsForResource({ endpoint, buildArn: buildArn() })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DMS.html
 export const DMSEventSubscription = ({ compare }) => ({
@@ -51,31 +48,31 @@ export const DMSEventSubscription = ({ compare }) => ({
     "Status",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("SubscriptionName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("SubscriptionName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("SubscriptionName"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     snsTopic: {
       type: "Topic",
       group: "SNS",
-      dependencyId: ({ lives, config }) => pipe([get("SnsTopicArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("SnsTopicArn")),
     },
   },
   ignoreErrorCodes: ["ResourceNotFoundFault"],
@@ -90,7 +87,7 @@ export const DMSEventSubscription = ({ compare }) => ({
   getList: {
     method: "describeEventSubscriptions",
     getParam: "EventSubscriptionsList",
-    isInstanceUp: pipe([eq(get("Status"), "active")]),
+    isInstanceUp: pipe(eq(get("Status"), "active")),
     decorate,
   },
 
@@ -98,19 +95,16 @@ export const DMSEventSubscription = ({ compare }) => ({
   create: {
     method: "createEventSubscription",
     pickCreated: ({ payload }) =>
-      pipe([
-        get("EventSubscription"),
-        ({ CustSubscriptionId, ...other }) => ({
-          SubscriptionName: CustSubscriptionId,
-          ...other,
-        }),
-      ]),
+      pipe(get("EventSubscription"), ({ CustSubscriptionId, ...other }) => ({
+        SubscriptionName: CustSubscriptionId,
+        ...other,
+      })),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DMS.html#modifyEventSubscription-property
   update: {
     method: "modifyEventSubscription",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DMS.html#deleteEventSubscription-property
   destroy: {
@@ -118,7 +112,7 @@ export const DMSEventSubscription = ({ compare }) => ({
     pickId,
   },
   getByName: ({ getById }) =>
-    pipe([({ name }) => ({ SubscriptionName: name }), getById({})]),
+    pipe(({ name }) => ({ SubscriptionName: name }), getById({})),
   tagger: ({ config }) =>
     Tagger({
       buildArn: buildArn({ config }),
@@ -130,7 +124,7 @@ export const DMSEventSubscription = ({ compare }) => ({
     dependencies: { snsTopic },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
@@ -140,6 +134,6 @@ export const DMSEventSubscription = ({ compare }) => ({
         defaultsDeep({
           SnsTopicArn: getField(snsTopic, "Attributes.TopicArn"),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

@@ -1,12 +1,11 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("AppStream", async function () {
   it("AppBlock", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "AppStream::AppBlock",
         livesNotFound: ({ config }) => [
@@ -18,10 +17,10 @@ describe("AppStream", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Application", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "AppStream::Application",
         livesNotFound: ({ config }) => [
@@ -33,42 +32,42 @@ describe("AppStream", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("DirectoryConfig", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "AppStream::DirectoryConfig",
         livesNotFound: ({ config }) => [{ DirectoryName: "d123.grucloug.org" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Entitlement", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "AppStream::Entitlement",
         livesNotFound: ({ config }) => [{ Name: "n123", StackName: "s123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Fleet", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "AppStream::Fleet",
         livesNotFound: ({ config }) => [{ Name: "f123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("ImageBuilder", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "AppStream::ImageBuilder",
         livesNotFound: ({ config }) => [{ Name: "f123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Stack", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "AppStream::Stack",
         livesNotFound: ({ config }) => [
@@ -80,30 +79,30 @@ describe("AppStream", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("UsageReportSubscription", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "AppStream::UsageReportSubscription",
         livesNotFound: ({ config }) => [{}],
         skipGetByName: true,
         skipGetById: true,
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("User", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "AppStream::User",
         livesNotFound: ({ config }) => [
           { UserName: "idonotexit", AuthenticationType: "USERPOOL" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("UserStackAssociation", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "AppStream::UserStackAssociation",
         livesNotFound: ({ config }) => [
@@ -114,6 +113,6 @@ describe("AppStream", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

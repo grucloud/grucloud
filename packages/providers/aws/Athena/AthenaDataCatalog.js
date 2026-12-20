@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, eq, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
@@ -12,27 +9,25 @@ import { Tagger } from "./AthenaCommon.js";
 const ignoreErrorMessages = ["was not found"];
 
 const buildArn =
-  ({ region, accountId }) =>
+  ({ config: { region, accountId, partition } }) =>
   ({ Name }) =>
-    `arn:${
-      config.partition
-    }:athena:${region}:${accountId()}:datacatalog/${Name}`;
+    `arn:${partition}:athena:${region}:${accountId()}:datacatalog/${Name}`;
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Name }) => {
     assert(Name);
   }),
-  pick(["Name"]),
-]);
+  pick(["Name"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
-const cannotBeDeleted = () => pipe([eq(get("Name"), "AwsDataCatalog")]);
+const cannotBeDeleted = () => pipe(eq(get("Name"), "AwsDataCatalog"));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Athena.html
 export const AthenaDataCatalog = ({ compare }) => ({
@@ -45,19 +40,19 @@ export const AthenaDataCatalog = ({ compare }) => ({
   cannotBeDeleted,
   managedByOther: cannotBeDeleted,
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   getByName: getByNameCore,
   tagger: ({ config }) =>
     Tagger({
@@ -70,12 +65,12 @@ export const AthenaDataCatalog = ({ compare }) => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 
   ignoreErrorCodes: ["ResourceNotFoundException"],
   ignoreErrorMessages,
@@ -92,23 +87,23 @@ export const AthenaDataCatalog = ({ compare }) => ({
     method: "listDataCatalogs",
     getParam: "DataCatalogsSummary",
     decorate: ({ getById }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(true);
         }),
         ({ CatalogName }) => ({ Name: CatalogName }),
-        getById,
-      ]),
+        getById
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Athena.html#createDataCatalog-property
   create: {
     method: "createDataCatalog",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Athena.html#updateDataCatalog-property
   update: {
     method: "updateDataCatalog",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Athena.html#deleteDataCatalog-property
   destroy: {

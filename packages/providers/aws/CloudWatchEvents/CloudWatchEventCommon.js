@@ -1,5 +1,4 @@
-import rubico from "rubico";
-const { pipe, get } = rubico;
+import { get, pipe } from "riocuru";
 import { createEndpoint } from "../AwsCommon.js";
 
 import { createTagger } from "../AwsTagger.js";
@@ -18,16 +17,13 @@ export const ignoreErrorCodes = ["ResourceNotFoundException"];
 export const tagResource =
   ({ cloudWatchEvents }) =>
   ({ live, id }) =>
-    pipe([
-      (Tags) => ({ ResourceARN: id, Tags }),
-      cloudWatchEvents().tagResource,
-    ]);
+    pipe((Tags) => ({ ResourceARN: id, Tags }), cloudWatchEvents().tagResource);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchEvents.html#untagResource-property
 export const untagResource =
   ({ cloudWatchEvents }) =>
   ({ live, id }) =>
-    pipe([
+    pipe(
       (TagKeys) => ({ ResourceARN: id, TagKeys }),
-      cloudWatchEvents().untagResource,
-    ]);
+      cloudWatchEvents().untagResource
+    );

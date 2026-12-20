@@ -1,8 +1,16 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, assign, switchCase } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when, identity } = rubicoX;
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  get,
+  identity,
+  pick,
+  pipe,
+  switchCase,
+  tap,
+  when,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -12,28 +20,28 @@ import { Tagger, assignTags } from "./DataSyncCommon.js";
 import { omitIfEmpty } from "@grucloud/core/Common.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("TaskArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ TaskArn }) => {
     assert(TaskArn);
   }),
-  pick(["TaskArn"]),
-]);
+  pick(["TaskArn"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     omitIfEmpty(["Excludes", "Includes"]),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 const findSource = ({
   sourceS3,
@@ -42,7 +50,7 @@ const findSource = ({
   sourceFsxOpenZfs,
   sourceFsxWindows,
 }) =>
-  switchCase([
+  switchCase(
     () => sourceS3,
     () => getField(sourceS3, "LocationArn"),
     () => sourceEfs,
@@ -55,8 +63,8 @@ const findSource = ({
     () => getField(sourceFsxWindows, "LocationArn"),
     () => {
       assert(false, "not implemented yet");
-    },
-  ]);
+    }
+  );
 
 const findDestination = ({
   destinationS3,
@@ -65,7 +73,7 @@ const findDestination = ({
   destinationFsxOpenZfs,
   destinationFsxWindows,
 }) =>
-  switchCase([
+  switchCase(
     () => destinationS3,
     () => getField(destinationS3, "LocationArn"),
     () => destinationEfs,
@@ -78,8 +86,8 @@ const findDestination = ({
     () => getField(destinationFsxWindows, "LocationArn"),
     () => {
       assert(false, "not implemented yet");
-    },
-  ]);
+    }
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DataSync.html
 export const DataSyncTask = () => ({
@@ -119,32 +127,32 @@ export const DataSyncTask = () => ({
     "CreationTime",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("TaskArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["InvalidRequestException"],
   dependencies: {
     logGroup: {
       type: "LogGroup",
       group: "CloudWatchLogs",
-      dependencyId: () => pipe([get("CloudWatchLogGroupArn")]),
+      dependencyId: () => pipe(get("CloudWatchLogGroupArn")),
     },
     // iamRoleExecution: {
     //   type: "Role",
@@ -155,57 +163,52 @@ export const DataSyncTask = () => ({
     sourceS3: {
       type: "LocationS3",
       group: "Bucket",
-      dependencyId: ({ lives, config }) => pipe([get("SourceLocationArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("SourceLocationArn")),
     },
     destinationS3: {
       type: "LocationS3",
       group: "DataSync",
-      dependencyId: ({ lives, config }) =>
-        pipe([get("DestinationLocationArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("DestinationLocationArn")),
     },
     sourceEfs: {
       type: "LocationEfs",
       group: "DataSync",
-      dependencyId: ({ lives, config }) => pipe([get("SourceLocationArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("SourceLocationArn")),
     },
     destinationEfs: {
       type: "LocationEfs",
       group: "DataSync",
-      dependencyId: ({ lives, config }) =>
-        pipe([get("DestinationLocationArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("DestinationLocationArn")),
     },
     sourceFsxLustre: {
       type: "LocationFsxLustre",
       group: "DataSync",
-      dependencyId: ({ lives, config }) => pipe([get("SourceLocationArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("SourceLocationArn")),
     },
     destinationFsxLustre: {
       type: "LocationFsxLustre",
       group: "DataSync",
-      dependencyId: ({ lives, config }) =>
-        pipe([get("DestinationLocationArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("DestinationLocationArn")),
     },
     sourceFsxOpenZfs: {
       type: "LocationFsxOpenZfs",
       group: "DataSync",
-      dependencyId: ({ lives, config }) => pipe([get("SourceLocationArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("SourceLocationArn")),
     },
     destinationFsxOpenZfs: {
       type: "LocationFsxOpenZfs",
       group: "DataSync",
-      dependencyId: ({ lives, config }) =>
-        pipe([get("DestinationLocationArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("DestinationLocationArn")),
     },
     sourceFsxWindows: {
       type: "LocationFsxWindows",
       group: "DataSync",
-      dependencyId: ({ lives, config }) => pipe([get("SourceLocationArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("SourceLocationArn")),
     },
     destinationFsxWindows: {
       type: "LocationFsxWindows",
       group: "DataSync",
-      dependencyId: ({ lives, config }) =>
-        pipe([get("DestinationLocationArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("DestinationLocationArn")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DataSync.html#describeTask-property
@@ -218,18 +221,18 @@ export const DataSyncTask = () => ({
   getList: {
     method: "listTasks",
     getParam: "Tasks",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DataSync.html#createTask-property
   create: {
     method: "createTask",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DataSync.html#updateTask-property
   update: {
     method: "updateTask",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DataSync.html#deleteTask-property
   destroy: {
@@ -261,30 +264,30 @@ export const DataSyncTask = () => ({
     },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
       }),
       assign({
-        SourceLocationArn: pipe([
+        SourceLocationArn: pipe(
           findSource({
             sourceS3,
             sourceEfs,
             sourceFsxLustre,
             sourceFsxOpenZfs,
             sourceFsxWindows,
-          }),
-        ]),
-        DestinationLocationArn: pipe([
+          })
+        ),
+        DestinationLocationArn: pipe(
           findDestination({
             destinationS3,
             destinationEfs,
             destinationFsxLustre,
             destinationFsxOpenZfs,
             destinationFsxWindows,
-          }),
-        ]),
+          })
+        ),
       }),
       //   when(
       //     () => iamRoleExecution,
@@ -297,7 +300,7 @@ export const DataSyncTask = () => ({
         defaultsDeep({
           CloudWatchLogGroupArn: getField(logGroup, "arn"),
         })
-      ),
+      )
       //
-    ])(),
+    )(),
 });

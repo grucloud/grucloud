@@ -1,12 +1,11 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("LakeFormation", async function () {
   it("DataLakeSettings", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "LakeFormation::DataLakeSettings",
         livesNotFound: ({ config }) => [{}],
@@ -14,26 +13,26 @@ describe("LakeFormation", async function () {
         skipGetByName: true,
         skipGetById: true,
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("LFTag", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "LakeFormation::LFTag",
         livesNotFound: ({ config }) => [{ TagKey: "toto" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it.skip("Permissions", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "LakeFormation::Permissions",
         livesNotFound: ({ config }) => [{}],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Resource", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "LakeFormation::Resource",
         livesNotFound: ({ config }) => [
@@ -41,10 +40,10 @@ describe("LakeFormation", async function () {
         ],
         skipGetByName: true,
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("ResourceLFTags", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "LakeFormation::ResourceLFTags",
         livesNotFound: ({ config }) => [
@@ -63,6 +62,6 @@ describe("LakeFormation", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

@@ -1,8 +1,15 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, assign, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when, isIn } = rubicoX;
+import {
+  assign,
+  defaultsDeep,
+  get,
+  isIn,
+  map,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -12,27 +19,27 @@ import { replaceAccountAndRegion } from "../AwsCommon.js";
 import { Tagger, assignTags } from "./DocDBCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("DBInstanceArn"),
     tap((DBInstanceArn) => {
       assert(DBInstanceArn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ DBInstanceIdentifier }) => {
     assert(DBInstanceIdentifier);
   }),
-  pick(["DBInstanceIdentifier"]),
-]);
+  pick(["DBInstanceIdentifier"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DocDB.html
 export const DocDBDBInstance = () => ({
@@ -56,26 +63,26 @@ export const DocDBDBInstance = () => ({
     "DBInstanceArn",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("DBInstanceIdentifier"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("DBInstanceIdentifier"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("DBInstanceArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["DBInstanceNotFoundFault"],
   dependencies: {
     // TODO EnabledCloudwatchLogsExports
@@ -85,12 +92,12 @@ export const DocDBDBInstance = () => ({
       required: true,
       pathId: "DBClusterIdentifier",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("DBClusterIdentifier"),
           tap((DBClusterIdentifier) => {
             assert(DBClusterIdentifier);
-          }),
-        ]),
+          })
+        ),
     },
     kmsKeyPerformance: {
       type: "Key",
@@ -101,17 +108,17 @@ export const DocDBDBInstance = () => ({
     },
   },
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       when(
         get("AvailabilityZone"),
         assign({
-          AvailabilityZone: pipe([
+          AvailabilityZone: pipe(
             get("AvailabilityZone"),
-            replaceAccountAndRegion({ lives, providerConfig }),
-          ]),
+            replaceAccountAndRegion({ lives, providerConfig })
+          ),
         })
-      ),
-    ]),
+      )
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DocDB.html#describeDBInstances-property
   getById: {
     method: "describeDBInstances",
@@ -128,8 +135,8 @@ export const DocDBDBInstance = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DocDB.html#createDBInstance-property
   create: {
     method: "createDBInstance",
-    pickCreated: ({ payload }) => pipe([() => payload]),
-    isInstanceUp: pipe([get("DBInstanceStatus"), isIn(["available"])]),
+    pickCreated: ({ payload }) => pipe(() => payload),
+    isInstanceUp: pipe(get("DBInstanceStatus"), isIn(["available"])),
     // isInstanceError: pipe([get("DBInstanceStatus"), isIn(["FAILED"])]),
     configIsUp: { retryCount: 45 * 12, retryDelay: 5e3 },
     shouldRetryOnExceptionMessages: [
@@ -140,7 +147,7 @@ export const DocDBDBInstance = () => ({
   update: {
     method: "modifyDBInstance",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DocDB.html#deleteDBInstance-property
   destroy: {
@@ -165,7 +172,7 @@ export const DocDBDBInstance = () => ({
     dependencies: { dbCluster, kmsKeyPerformance },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(dbCluster);
       }),
@@ -179,6 +186,6 @@ export const DocDBDBInstance = () => ({
         defaultsDeep({
           PerformanceInsightsKMSKeyId: getField(kmsKeyPerformance, "Arn"),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

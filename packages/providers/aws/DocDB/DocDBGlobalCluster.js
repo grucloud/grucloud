@@ -1,24 +1,21 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, isIn } = rubicoX;
+import { defaultsDeep, get, isIn, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ GlobalClusterIdentifier }) => {
     assert(GlobalClusterIdentifier);
   }),
-  pick(["GlobalClusterIdentifier"]),
-]);
+  pick(["GlobalClusterIdentifier"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DocDB.html
 export const DocDBGlobalCluster = () => ({
@@ -33,26 +30,26 @@ export const DocDBGlobalCluster = () => ({
     "GlobalClusterResourceId",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("GlobalClusterIdentifier"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("GlobalClusterIdentifier"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("GlobalClusterIdentifier"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["GlobalClusterNotFoundFault"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DocDB.html#describeGlobalClusters-property
   getById: {
@@ -70,14 +67,14 @@ export const DocDBGlobalCluster = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DocDB.html#createGlobalCluster-property
   create: {
     method: "createGlobalCluster",
-    pickCreated: ({ payload }) => pipe([get("GlobalCluster")]),
-    isInstanceUp: pipe([get("Status"), isIn(["available"])]),
+    pickCreated: ({ payload }) => pipe(get("GlobalCluster")),
+    isInstanceUp: pipe(get("Status"), isIn(["available"])),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DocDB.html#modifyGlobalCluster-property
   // TODO
   update: {
     method: "modifyGlobalCluster",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DocDB.html#deleteGlobalCluster-property
   destroy: {
@@ -92,5 +89,5 @@ export const DocDBGlobalCluster = () => ({
     properties: { ...otherProps },
     dependencies: {},
     config,
-  }) => pipe([() => otherProps, defaultsDeep({})])(),
+  }) => pipe(() => otherProps, defaultsDeep({}))(),
 });

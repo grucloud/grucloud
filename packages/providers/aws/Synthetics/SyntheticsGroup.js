@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, assign, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { assign, defaultsDeep, get, map, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
@@ -13,61 +10,61 @@ import { updateResourceArray } from "@grucloud/core/updateResourceArray.js";
 import { Tagger } from "./SyntheticsCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 const toGroupIdentifier = ({ Id }) => ({
   GroupIdentifier: Id,
 });
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Id }) => {
     assert(Id);
   }),
-  toGroupIdentifier,
-]);
+  toGroupIdentifier
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Synthetics.html#listGroupResources-property
     assign({
-      Canaries: pipe([
+      Canaries: pipe(
         toGroupIdentifier,
         endpoint().listGroupResources,
-        get("Resources"),
-      ]),
-    }),
-  ]);
+        get("Resources")
+      ),
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Synthetics.html#associateResource-property
 const canaryAssociate = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     tap((ResourceArn) => {
       assert(ResourceArn);
       assert(endpoint);
       assert(live.Id);
     }),
     (ResourceArn) => ({ ResourceArn, GroupIdentifier: live.Id }),
-    endpoint().associateResource,
-  ]);
+    endpoint().associateResource
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Synthetics.html#disassociateResource-property
 const canaryDisssociate = ({ endpoint, live }) =>
-  pipe([
+  pipe(
     tap((ResourceArn) => {
       assert(ResourceArn);
       assert(endpoint);
       assert(live.Id);
     }),
     (ResourceArn) => ({ ResourceArn, GroupIdentifier: live.Id }),
-    endpoint().disassociateResource,
-  ]);
+    endpoint().disassociateResource
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Synthetics.html
 export const SyntheticsGroup = () => ({
@@ -77,32 +74,32 @@ export const SyntheticsGroup = () => ({
   propertiesDefault: {},
   omitProperties: ["Id", "Arn", "CreatedTime", "LastModifiedTime", "Canaries"],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     canaries: {
       type: "Canary",
       group: "Synthetics",
       list: true,
-      dependencyIds: ({ lives, config }) => pipe([get("Canaries")]),
+      dependencyIds: ({ lives, config }) => pipe(get("Canaries")),
     },
   },
   ignoreErrorCodes: ["ResourceNotFoundException"],
@@ -117,41 +114,41 @@ export const SyntheticsGroup = () => ({
   getList: {
     method: "listGroups",
     getParam: "Groups",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Synthetics.html#createGroup-property
   create: {
     method: "createGroup",
-    pickCreated: ({ payload }) => pipe([get("Group")]),
+    pickCreated: ({ payload }) => pipe(get("Group")),
     postCreate:
       ({ endpoint, payload, created }) =>
       (live) =>
-        pipe([
+        pipe(
           tap((params) => {
             assert(live.Id);
           }),
           () => payload,
           get("Canaries"),
           map(
-            pipe([
+            pipe(
               (ResourceArn) => ({ ResourceArn, GroupIdentifier: live.Id }),
-              endpoint().associateResource,
-            ])
-          ),
-        ])(),
+              endpoint().associateResource
+            )
+          )
+        )(),
   },
   update:
     ({ endpoint, getById }) =>
     async ({ payload, live, diff }) =>
-      pipe([
+      pipe(
         () => ({ payload, live, diff }),
         updateResourceArray({
           endpoint,
           arrayPath: "Canaries",
           onAdd: canaryAssociate,
           onRemove: canaryDisssociate,
-        }),
-      ])(),
+        })
+      )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Synthetics.html#deleteGroup-property
   destroy: {
     method: "deleteGroup",
@@ -169,14 +166,14 @@ export const SyntheticsGroup = () => ({
     dependencies: { canaries },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
-        Canaries: pipe([
+        Canaries: pipe(
           () => canaries,
-          map((canary) => getField(canary, "Arn")),
-        ])(),
-      }),
-    ])(),
+          map((canary) => getField(canary, "Arn"))
+        )(),
+      })
+    )(),
 });

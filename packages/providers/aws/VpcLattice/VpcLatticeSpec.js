@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { map, pipe, tap, get } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, get, map, pipe, tap } from "riocuru";
 
 import { compareAws } from "../AwsCommon.js";
 
@@ -25,7 +22,7 @@ const compare = compareAws({ tagsKey, key: "key" });
 
 import { createAwsService } from "../AwsService.js";
 
-export default pipe([
+export default pipe(
   () => [
     //
     VpcLatticeAccessLogSubscription({ compare }),
@@ -40,13 +37,13 @@ export default pipe([
     VpcLatticeTargetGroup({ compare }),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         tagsKey,
         compare: compare({}),
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);

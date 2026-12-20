@@ -1,12 +1,11 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("ResilienceHub", async function () {
   it("App", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "ResilienceHub::App",
         livesNotFound: ({ config }) => [
@@ -17,10 +16,10 @@ describe("ResilienceHub", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("ResiliencyPolicy", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "ResilienceHub::ResiliencyPolicy",
         livesNotFound: ({ config }) => [
@@ -31,6 +30,6 @@ describe("ResilienceHub", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

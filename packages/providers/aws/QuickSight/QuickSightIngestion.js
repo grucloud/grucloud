@@ -1,29 +1,26 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, identity } = rubicoX;
+import { defaultsDeep, get, identity, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ IngestionId, AwsAccountId, DataSetId }) => {
     assert(IngestionId);
     assert(AwsAccountId);
     //assert(DataSetId);
   }),
-  pick(["IngestionId", "AwsAccountId", "DataSetId"]),
-]);
+  pick(["IngestionId", "AwsAccountId", "DataSetId"])
+);
 
 const decorate = ({ endpoint, config, live }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(live.DataSetId);
     }),
     defaultsDeep({ DataSetId: live.DataSetId }),
-    defaultsDeep({ AwsAccountId: config.accountId() }),
-  ]);
+    defaultsDeep({ AwsAccountId: config.accountId() })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html
 export const QuickSightIngestion = () => ({
@@ -41,26 +38,26 @@ export const QuickSightIngestion = () => ({
     "AwsAccountId",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("IngestionId"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("IngestionId"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("IngestionId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: [
     "ResourceNotFoundException",
     "UnsupportedUserEditionException",
@@ -71,12 +68,12 @@ export const QuickSightIngestion = () => ({
       group: "QuickSight",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("DataSetId"),
           tap((DataSetId) => {
             assert(DataSetId);
-          }),
-        ]),
+          })
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#describeIngestion-property
@@ -88,38 +85,37 @@ export const QuickSightIngestion = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#listIngestions-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "DataSet", group: "QuickSight" },
-          pickKey: pipe([
-            pick(["DataSetId"]),
-            defaultsDeep({ AwsAccountId: config.accountId() }),
-          ]),
-          ignoreErrorCodes: ["UnsupportedUserEditionException"],
-          method: "listIngestions",
-          getParam: "Ingestions",
-          config,
-          decorate: ({ parent }) =>
-            pipe([
-              tap((params) => {
-                assert(parent.DataSetId);
-              }),
-              decorate({ config, live: parent }),
-            ]),
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "DataSet", group: "QuickSight" },
+        pickKey: pipe(
+          pick(["DataSetId"]),
+          defaultsDeep({ AwsAccountId: config.accountId() })
+        ),
+        ignoreErrorCodes: ["UnsupportedUserEditionException"],
+        method: "listIngestions",
+        getParam: "Ingestions",
+        config,
+        decorate: ({ parent }) =>
+          pipe(
+            tap((params) => {
+              assert(parent.DataSetId);
+            }),
+            decorate({ config, live: parent })
+          ),
+      })
+    )(),
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#createIngestion-property
   create: {
     method: "createIngestion",
-    pickCreated: ({ payload }) => pipe([identity, defaultsDeep(payload)]),
+    pickCreated: ({ payload }) => pipe(identity, defaultsDeep(payload)),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#updateIngestion-property
   update: {
     method: "updateIngestion",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#cancelIngestion-property
   destroy: {
@@ -134,11 +130,11 @@ export const QuickSightIngestion = () => ({
     dependencies: { dataSet },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         AwsAccountId: config.accountId(),
         DataSetId: getField(dataSet, "DataSetId"),
-      }),
-    ])(),
+      })
+    )(),
 });

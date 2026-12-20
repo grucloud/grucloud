@@ -1,26 +1,23 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { tap, map, pipe } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { when, callProp } = rubicoX;
+import { callProp, map, pipe, tap, when } from "riocuru";
 
 import { AwsProvider } from "./AwsProvider.js";
 
 const testList = ({ provider, client }) =>
-  pipe([
+  pipe(
     () => ({ lives: provider.lives, config: provider.getConfig() }),
     client.getList,
     tap(({ items }) => {
       assert(items);
-    }),
-  ]);
+    })
+  );
 
 const testDelete = ({ provider, client, livesNotFound }) =>
-  pipe([
+  pipe(
     () => ({ config: provider.getConfig() }),
     livesNotFound,
     map.series(
-      pipe([
+      pipe(
         tap((params) => {
           assert(true);
         }),
@@ -32,30 +29,30 @@ const testDelete = ({ provider, client, livesNotFound }) =>
         client.destroy,
         tap((result) => {
           //assert(result == undefined, "destroy result not empty");
-        }),
-      ])
-    ),
-  ])();
+        })
+      )
+    )
+  )();
 
 const testGetById = ({ provider, client, livesNotFound }) =>
-  pipe([
+  pipe(
     () => ({ config: provider.getConfig() }),
     livesNotFound,
     map.series(
-      pipe([
+      pipe(
         tap((params) => {
           assert(true);
         }),
         client.getById({ lives: provider.lives, config: provider.getConfig() }),
         tap((result) => {
           assert(result == undefined, "getById");
-        }),
-      ])
-    ),
-  ])();
+        })
+      )
+    )
+  )();
 
 const testGetByName = ({ client, provider, nameNotFound }) =>
-  pipe([
+  pipe(
     () => ({
       name: nameNotFound,
       lives: provider.lives,
@@ -66,8 +63,8 @@ const testGetByName = ({ client, provider, nameNotFound }) =>
     client.getByName,
     tap((result) => {
       assert(result == undefined);
-    }),
-  ])();
+    })
+  )();
 
 export const awsResourceTest = ({
   groupType,
@@ -82,14 +79,14 @@ export const awsResourceTest = ({
   skipGetById,
   skipGetByName,
 }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(groupType);
     }),
     () => ({ config }),
     AwsProvider,
     (provider) =>
-      pipe([
+      pipe(
         () => provider.start(),
         () => ({
           groupType,
@@ -99,7 +96,7 @@ export const awsResourceTest = ({
           assert(true);
         }),
         (client) =>
-          pipe([
+          pipe(
             when(() => !skipList, testList({ provider, client })),
             tap((params) => {
               assert(true);
@@ -121,7 +118,7 @@ export const awsResourceTest = ({
             when(
               () => !skipGetById && livesNotFound,
               () => testGetById({ provider, client, livesNotFound })
-            ),
-          ])(),
-      ])(),
-  ])();
+            )
+          )()
+      )()
+  )();

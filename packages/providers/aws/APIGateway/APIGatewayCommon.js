@@ -1,8 +1,17 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, omit, tap, assign, fork, map, get } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { callProp, values, flatten, isObject } = rubicoX;
+import {
+  all,
+  assign,
+  callProp,
+  flatten,
+  get,
+  isObject,
+  map,
+  omit,
+  pipe,
+  tap,
+  values,
+} from "riocuru";
 
 import { createTagger } from "../AwsTagger.js";
 
@@ -16,53 +25,53 @@ export const Tagger = createTagger({
 
 export const ignoreErrorCodes = ["NotFoundException"];
 
-export const buildPayloadDescriptionTags = pipe([
+export const buildPayloadDescriptionTags = pipe(
   tap((params) => {
     assert(true);
   }),
   assign({
-    description: pipe([
+    description: pipe(
       ({ Description = "", Tags }) =>
         `${Description} tags:${JSON.stringify(Tags)}`,
-      callProp("trim"),
-    ]),
+      callProp("trim")
+    ),
   }),
-  omit(["tags"]),
-]);
+  omit(["tags"])
+);
 
 export const diffToPatch = ({ diff }) =>
-  pipe([
+  pipe(
     () => diff,
     tap((params) => {
       assert(true);
     }),
 
-    fork({
-      add: pipe([
+    all({
+      add: pipe(
         get("liveDiff.added", {}),
         Object.entries,
         map(([key, value]) => ({
           op: "replace",
           path: `/${key}`,
           value: diff.target[key],
-        })),
-      ]),
-      replace: pipe([
+        }))
+      ),
+      replace: pipe(
         get("liveDiff.updated", {}),
         Object.entries,
         map(([key, value]) => ({
           op: "replace",
           path: `/${key}`,
           value: diff.target[key],
-        })),
-      ]),
+        }))
+      ),
     }),
     values,
-    flatten,
-  ])();
+    flatten
+  )();
 
 export const filterPayloadRestApiPolicy = ({ policy, id }) =>
-  pipe([
+  pipe(
     tap((name) => {
       assert(id);
       assert(policy);
@@ -73,5 +82,5 @@ export const filterPayloadRestApiPolicy = ({ policy, id }) =>
     (patchOperation) => ({
       restApiId: id,
       patchOperations: [patchOperation],
-    }),
-  ])();
+    })
+  )();

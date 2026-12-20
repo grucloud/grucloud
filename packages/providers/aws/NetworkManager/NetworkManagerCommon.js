@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { tap, pipe, assign, get } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { prepend } = rubicoX;
+import { assign, get, pipe, prepend, tap } from "riocuru";
 
 import { arnFromId } from "../AwsCommon.js";
 
@@ -19,9 +16,9 @@ export const Tagger = createTagger({
 // https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsnetworkmanager.html
 export const assignArnAttachment = ({ config }) =>
   assign({
-    Arn: pipe([
+    Arn: pipe(
       get("AttachmentId"),
       prepend("attachment/"),
-      arnFromId({ service: "ec2", config }),
-    ]),
+      arnFromId({ service: "ec2", config })
+    ),
   });

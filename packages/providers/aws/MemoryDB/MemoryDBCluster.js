@@ -1,8 +1,15 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, map, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when, pluck, isIn } = rubicoX;
+import {
+  assign,
+  defaultsDeep,
+  get,
+  isIn,
+  map,
+  pipe,
+  pluck,
+  tap,
+  when,
+} from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
@@ -10,62 +17,60 @@ import { buildTags } from "../AwsCommon.js";
 
 import { Tagger, assignTags } from "./MemoryDBCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Name }) => {
     assert(Name);
   }),
-  ({ Name }) => ({ ClusterName: Name }),
-]);
+  ({ Name }) => ({ ClusterName: Name })
+);
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("ARN"),
     tap((ARN) => {
       assert(ARN);
-    }),
-  ]);
+    })
+  );
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(true);
     }),
     assign({
-      SecurityGroupIds: pipe([get("SecurityGroups"), pluck("SecurityGroupId")]),
+      SecurityGroupIds: pipe(get("SecurityGroups"), pluck("SecurityGroupId")),
     }),
     ({ NumberOfShards, ...other }) => ({ NumShards: NumberOfShards, ...other }),
     assignTags({ buildArn: buildArn(config), endpoint }),
     tap((params) => {
       assert(true);
-    }),
-  ]);
+    })
+  );
 
-const filterPayload = pipe([
-  ({ Name, ...other }) => ({
-    ClusterName: Name,
-    ...other,
-  }),
-]);
+const filterPayload = pipe(({ Name, ...other }) => ({
+  ClusterName: Name,
+  ...other,
+}));
 
 export const MemoryDBCluster = ({}) => ({
   type: "Cluster",
   package: "memorydb",
   client: "MemoryDB",
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
-  findId: () => pipe([get("ARN")]),
+      })
+    ),
+  findId: () => pipe(get("ARN")),
   ignoreErrorCodes: ["ClusterNotFoundFault"],
   propertiesDefault: {
     TLSEnabled: true,
@@ -103,7 +108,7 @@ export const MemoryDBCluster = ({}) => ({
     parameterGroup: {
       type: "ParameterGroup",
       group: "MemoryDB",
-      dependencyId: ({ lives, config }) => pipe([get("ParameterGroupName")]),
+      dependencyId: ({ lives, config }) => pipe(get("ParameterGroupName")),
       excludeDefaultDependencies: true,
     },
     securityGroups: {
@@ -111,7 +116,7 @@ export const MemoryDBCluster = ({}) => ({
       group: "EC2",
       list: true,
       pathId: "SecurityGroupIds",
-      dependencyIds: ({ lives, config }) => pipe([get("SecurityGroupIds")]),
+      dependencyIds: ({ lives, config }) => pipe(get("SecurityGroupIds")),
     },
     snsTopic: {
       type: "Topic",
@@ -142,15 +147,15 @@ export const MemoryDBCluster = ({}) => ({
   create: {
     method: "createCluster",
     filterPayload,
-    pickCreated: ({ payload }) => pipe([get("Cluster")]),
-    isInstanceUp: pipe([get("Status"), isIn(["available"])]),
+    pickCreated: ({ payload }) => pipe(get("Cluster")),
+    isInstanceUp: pipe(get("Status"), isIn(["available"])),
     configIsUp: { retryCount: 60 * 10, retryDelay: 5e3 },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MemoryDB.html#updateCluster-property
   update: {
     method: "updateCluster",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, filterPayload])(),
+      pipe(() => payload, filterPayload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MemoryDB.html#deleteCluster-property
   destroy: {
@@ -160,12 +165,12 @@ export const MemoryDBCluster = ({}) => ({
     configIsDown: { retryCount: 45 * 10, retryDelay: 5e3 },
   },
   getByName: ({ getList, endpoint, getById }) =>
-    pipe([
+    pipe(
       ({ name }) => ({
         Name: name,
       }),
-      getById({}),
-    ]),
+      getById({})
+    ),
   tagger: ({ config }) =>
     Tagger({
       buildArn: buildArn({ config }),
@@ -177,7 +182,7 @@ export const MemoryDBCluster = ({}) => ({
     dependencies: { kmsKey, subnetGroup, securityGroups },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({
@@ -197,14 +202,14 @@ export const MemoryDBCluster = ({}) => ({
       when(
         () => securityGroups,
         assign({
-          SecurityGroupIds: pipe([
+          SecurityGroupIds: pipe(
             () => securityGroups,
-            map((sg) => getField(sg, "GroupId")),
-          ]),
+            map((sg) => getField(sg, "GroupId"))
+          ),
         })
       ),
       tap((params) => {
         assert(true);
-      }),
-    ])(),
+      })
+    )(),
 });

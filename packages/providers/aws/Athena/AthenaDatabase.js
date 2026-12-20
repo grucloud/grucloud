@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, callProp, when } = rubicoX;
+import { callProp, defaultsDeep, get, pick, pipe, tap, when } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -12,43 +9,43 @@ const toDatabaseName = ({ Name, ...other }) => ({
   ...other,
 });
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ CatalogName, DatabaseName }) => {
     assert(DatabaseName);
     assert(CatalogName);
   }),
-  pick(["CatalogName", "DatabaseName"]),
-]);
+  pick(["CatalogName", "DatabaseName"])
+);
 
 const decorate = ({ endpoint, config, live }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(live.Name);
     }),
     defaultsDeep({ CatalogName: live.Name }),
-    toDatabaseName,
-  ]);
+    toDatabaseName
+  );
 
 const findName =
   () =>
   ({ CatalogName, DatabaseName }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(CatalogName);
         assert(DatabaseName);
       }),
-      () => `${CatalogName}::${DatabaseName}`,
-    ])();
+      () => `${CatalogName}::${DatabaseName}`
+    )();
 
-const filterPayload = pipe([
+const filterPayload = pipe(
   tap((params) => {
     assert(true);
   }),
   ({ CatalogName, DatabaseName, ...other }) => ({
-    QueryExecutionContext: { Catalog, Database },
+    QueryExecutionContext: { Catalog: CatalogName, Database: DatabaseName },
     ...other,
-  }),
-]);
+  })
+);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Athena.html
 export const AthenaDatabase = () => ({
@@ -60,13 +57,13 @@ export const AthenaDatabase = () => ({
   inferName:
     ({ dependenciesSpec: { dataCatalog } }) =>
     ({ DatabaseName }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(dataCatalog);
           assert(DatabaseName);
         }),
-        () => `${dataCatalog}::${DatabaseName}`,
-      ])(),
+        () => `${dataCatalog}::${DatabaseName}`
+      )(),
   findName,
   findId: findName,
   ignoreErrorCodes: ["InvalidRequestException"],
@@ -75,7 +72,7 @@ export const AthenaDatabase = () => ({
       type: "DataCatalog",
       group: "Athena",
       parent: true,
-      dependencyId: ({ lives, config }) => pipe([get("CatalogName")]),
+      dependencyId: ({ lives, config }) => pipe(get("CatalogName")),
     },
     kmsKey: {
       type: "Key",
@@ -88,10 +85,10 @@ export const AthenaDatabase = () => ({
       type: "Bucket",
       group: "S3",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("ResultConfiguration.OutputLocation"),
-          callProp("replace", "s3://", ""),
-        ]),
+          callProp("replace", "s3://", "")
+        ),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Athena.html#getDatabase-property
@@ -105,57 +102,56 @@ export const AthenaDatabase = () => ({
   getList: {
     method: "listDatabases",
     getParam: "DatabaseList",
-    decorate: ({ getById }) => pipe([toDatabaseName, getById]),
+    decorate: ({ getById }) => pipe(toDatabaseName, getById),
   },
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "DataCatalog", group: "Athena" },
-          pickKey: pipe([
-            toDatabaseName,
-            tap(({ CatalogName }) => {
-              assert(CatalogName);
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "DataCatalog", group: "Athena" },
+        pickKey: pipe(
+          toDatabaseName,
+          tap(({ CatalogName }) => {
+            assert(CatalogName);
+          })
+        ),
+        method: "listDatabases",
+        getParam: "DatabaseList",
+        config,
+        decorate: ({ parent }) =>
+          pipe(
+            tap((params) => {
+              assert(parent.Name);
             }),
-          ]),
-          method: "listDatabases",
-          getParam: "DatabaseList",
-          config,
-          decorate: ({ parent }) =>
-            pipe([
-              tap((params) => {
-                assert(parent.Name);
-              }),
-              defaultsDeep({ CatalogName: parent.Name }),
-              getById({}),
-            ]),
-        }),
-    ])(),
+            defaultsDeep({ CatalogName: parent.Name }),
+            getById({})
+          ),
+      })
+    )(),
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Athena.html#createDatabase-property
   create: {
     filterPayload,
     method: "startQueryExecution",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Athena.html#updateDatabase-property
   update: {
     method: "startQueryExecution",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Athena.html#deleteDatabase-property
   destroy: {
     method: "startQueryExecution",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ DatabaseName }) => {
         assert(DatabaseName);
       }),
       ({ DatabaseName, ...other }) => ({
         QueryString: `drop database  ${DatabaseName} cascade`,
         ...other,
-      }),
-    ]),
+      })
+    ),
   },
   getByName: getByNameCore,
   configDefault: ({
@@ -165,7 +161,7 @@ export const AthenaDatabase = () => ({
     dependencies: { dataCatalog, kmsKey },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(dataCatalog);
       }),
@@ -178,10 +174,10 @@ export const AthenaDatabase = () => ({
         defaultsDeep({
           ResultConfiguration: {
             EncryptionConfiguration: {
-              EncryptionConfiguration: getField(KmsKey, "Arn"),
+              EncryptionConfiguration: getField(kmsKey, "Arn"),
             },
           },
         })
-      ),
-    ])(),
+      )
+    )(),
 });

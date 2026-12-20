@@ -1,23 +1,30 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, eq, filter, not, fork, switchCase } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { prepend } = rubicoX;
+import {
+  all,
+  eq,
+  filter,
+  get,
+  not,
+  pipe,
+  prepend,
+  switchCase,
+  tap,
+} from "riocuru";
 
 import { findNameInTagsOrId } from "../AwsCommon.js";
 
-const isInstanceDown = pipe([eq(get("State"), "deleted")]);
+const isInstanceDown = pipe(eq(get("State"), "deleted"));
 
 const findNameInDependency =
   ({ lives, config }) =>
   (live) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(config);
       }),
       () => live,
-      fork({
-        tgwName: pipe([
+      all({
+        tgwName: pipe(
           get("TransitGatewayId"),
           tap((TransitGatewayId) => {
             assert(TransitGatewayId);
@@ -27,12 +34,12 @@ const findNameInDependency =
             group: "EC2",
             providerName: config.providerName,
           }),
-          get("name", live.TransitGatewayId),
-        ]),
-        resourceName: pipe([
-          switchCase([
+          get("name", live.TransitGatewayId)
+        ),
+        resourceName: pipe(
+          switchCase(
             eq(get("ResourceType"), "vpn"),
-            pipe([
+            pipe(
               get("ResourceId"),
               lives.getById({
                 type: "VpnConnection",
@@ -40,10 +47,10 @@ const findNameInDependency =
                 providerName: config.providerName,
               }),
               get("name", live.ResourceId),
-              prepend("vpn::"),
-            ]),
+              prepend("vpn::")
+            ),
             eq(get("ResourceType"), "vpc"),
-            pipe([
+            pipe(
               get("ResourceId"),
               lives.getById({
                 type: "Vpc",
@@ -51,10 +58,10 @@ const findNameInDependency =
                 providerName: config.providerName,
               }),
               get("name", live.ResourceId),
-              prepend("vpc::"),
-            ]),
+              prepend("vpc::")
+            ),
             eq(get("ResourceType"), "peering"),
-            pipe([
+            pipe(
               get("ResourceId"),
               lives.getById({
                 type: "TransitGateway",
@@ -62,24 +69,24 @@ const findNameInDependency =
                 providerName: config.providerName,
               }),
               get("name", live.ResourceId),
-              prepend("tgw::"),
-            ]),
+              prepend("tgw::")
+            ),
             ({ ResourceType }) => {
               assert(false, `ResourceType '${ResourceType}' not handled`);
-            },
-          ]),
-        ]),
+            }
+          )
+        ),
       }),
-      ({ tgwName, resourceName }) => `tgw-attach::${tgwName}::${resourceName}`,
-    ])();
+      ({ tgwName, resourceName }) => `tgw-attach::${tgwName}::${resourceName}`
+    )();
 
 const findId = () =>
-  pipe([
+  pipe(
     get("TransitGatewayAttachmentId"),
     tap((TransitGatewayAttachmentId) => {
       assert(TransitGatewayAttachmentId);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
 export const EC2TransitGatewayAttachment = ({}) => ({
@@ -123,6 +130,6 @@ export const EC2TransitGatewayAttachment = ({}) => ({
   getList: {
     method: "describeTransitGatewayAttachments",
     getParam: "TransitGatewayAttachments",
-    transformListPre: () => pipe([filter(not(isInstanceDown))]),
+    transformListPre: () => pipe(filter(not(isInstanceDown))),
   },
 });

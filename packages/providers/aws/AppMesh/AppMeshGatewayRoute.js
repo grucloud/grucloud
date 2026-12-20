@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
@@ -10,29 +7,29 @@ import { buildTags } from "../AwsCommon.js";
 import { Tagger, omitPropertiesMesh, assignTags } from "./AppMeshCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("metadata.arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ meshName, virtualGatewayName, gatewayRouteName }) => {
     assert(meshName);
     assert(virtualGatewayName);
     assert(gatewayRouteName);
   }),
-  pick(["meshName", "virtualGatewayName", "gatewayRouteName"]),
-]);
+  pick(["meshName", "virtualGatewayName", "gatewayRouteName"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppMesh.html
 export const AppMeshGatewayRoute = () => ({
@@ -44,32 +41,32 @@ export const AppMeshGatewayRoute = () => ({
   inferName:
     ({ dependenciesSpec: { mesh, virtualGateway } }) =>
     ({ gatewayRouteName }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(mesh);
-          assert(virtualGatewayName);
+          assert(virtualGateway);
           assert(gatewayRouteName);
         }),
-        () => `${mesh}::${virtualGateway}::${gatewayRouteName}`,
-      ])(),
+        () => `${mesh}::${virtualGateway}::${gatewayRouteName}`
+      )(),
   findName:
     ({ lives, config }) =>
     ({ meshName, virtualGatewayName, gatewayRouteName }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(meshName);
           assert(virtualGatewayName);
           assert(gatewayRouteName);
         }),
-        () => `${meshName}::${virtualGatewayName}::${gatewayRouteName}`,
-      ])(),
+        () => `${meshName}::${virtualGatewayName}::${gatewayRouteName}`
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       get("metadata.arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["NotFoundException"],
   dependencies: {
     mesh: {
@@ -95,26 +92,25 @@ export const AppMeshGatewayRoute = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppMesh.html#listGatewayRoutes-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "VirtualGateway", group: "AppMesh" },
-          pickKey: pipe([pick(["meshName", "virtualGatewayName"])]),
-          method: "listGatewayRoutes",
-          getParam: "gatewayRoutes",
-          config,
-          decorate,
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "VirtualGateway", group: "AppMesh" },
+        pickKey: pipe(pick(["meshName", "virtualGatewayName"])),
+        method: "listGatewayRoutes",
+        getParam: "gatewayRoutes",
+        config,
+        decorate,
+      })
+    )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppMesh.html#createGatewayRoute-property
   create: {
     method: "createGatewayRoute",
-    pickCreated: ({ payload }) => pipe([get("gatewayRoute")]),
+    pickCreated: ({ payload }) => pipe(get("gatewayRoute")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppMesh.html#updateGatewayRoute-property
   update: {
     method: "updateGatewayRoute",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppMesh.html#deleteGatewayRoute-property
   destroy: {
@@ -133,7 +129,7 @@ export const AppMeshGatewayRoute = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTags({
@@ -144,6 +140,6 @@ export const AppMeshGatewayRoute = () => ({
           value: "value",
           key: "key",
         }),
-      }),
-    ])(),
+      })
+    )(),
 });

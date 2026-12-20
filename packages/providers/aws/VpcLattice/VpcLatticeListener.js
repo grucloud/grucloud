@@ -1,15 +1,22 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, assign, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, append, pluck } = rubicoX;
+import {
+  append,
+  assign,
+  defaultsDeep,
+  get,
+  map,
+  pick,
+  pipe,
+  pluck,
+  tap,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
 import { replaceWithName } from "@grucloud/core/Common.js";
 
-const toListenerIdentifier = pipe([
+const toListenerIdentifier = pipe(
   tap((params) => {
     assert(true);
   }),
@@ -21,35 +28,35 @@ const toListenerIdentifier = pipe([
     listenerIdentifier: id,
     serviceIdentifier: serviceId,
     ...other,
-  }),
-]);
+  })
+);
 
 import { Tagger, assignTags } from "./VpcLatticeCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ listenerIdentifier, serviceIdentifier }) => {
     assert(listenerIdentifier);
     assert(serviceIdentifier);
   }),
-  pick(["serviceIdentifier", "listenerIdentifier"]),
-]);
+  pick(["serviceIdentifier", "listenerIdentifier"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     toListenerIdentifier,
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/VPCLattice.html
 export const VpcLatticeListener = () => ({
@@ -69,17 +76,17 @@ export const VpcLatticeListener = () => ({
   inferName:
     ({ dependenciesSpec: { service } }) =>
     ({ name }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(service);
           assert(name);
         }),
-        () => `${service}::${name}`,
-      ])(),
+        () => `${service}::${name}`
+      )(),
   findName:
     ({ lives, config }) =>
     ({ name, serviceArn }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(serviceArn);
           assert(name);
@@ -94,71 +101,71 @@ export const VpcLatticeListener = () => ({
         tap((name) => {
           assert(name);
         }),
-        append(`::${name}`),
-      ])(),
+        append(`::${name}`)
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       get("listenerIdentifier"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     service: {
       type: "Service",
       group: "VpcLattice",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("serviceArn"),
           tap((serviceArn) => {
             assert(serviceArn);
-          }),
-        ]),
+          })
+        ),
     },
     targetGroups: {
       type: "TargetGroup",
       group: "VpcLattice",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("defaultAction.forward.targetGroups"),
-          pluck("targetGroupIdentifier"),
-        ]),
+          pluck("targetGroupIdentifier")
+        ),
     },
   },
   ignoreErrorCodes: ["ResourceNotFoundException"],
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        defaultAction: pipe([
+        defaultAction: pipe(
           get("defaultAction"),
           assign({
-            forward: pipe([
+            forward: pipe(
               get("forward"),
               assign({
-                targetGroups: pipe([
+                targetGroups: pipe(
                   get("targetGroups"),
                   map(
                     assign({
-                      targetGroupIdentifier: pipe([
+                      targetGroupIdentifier: pipe(
                         get("targetGroupIdentifier"),
                         replaceWithName({
                           groupType: "VpcLattice::TargetGroup",
                           path: "id",
                           providerConfig,
                           lives,
-                        }),
-                      ]),
+                        })
+                      ),
                     })
-                  ),
-                ]),
-              }),
-            ]),
-          }),
-        ]),
-      }),
-    ]),
+                  )
+                ),
+              })
+            ),
+          })
+        ),
+      })
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/VPCLattice.html#getListener-property
   getById: {
     method: "getListener",
@@ -167,44 +174,43 @@ export const VpcLatticeListener = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/VPCLattice.html#listListeners-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Service", group: "VpcLattice" },
-          pickKey: pipe([
-            pick(["serviceIdentifier"]),
-            tap(({ serviceIdentifier }) => {
-              assert(serviceIdentifier);
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "Service", group: "VpcLattice" },
+        pickKey: pipe(
+          pick(["serviceIdentifier"]),
+          tap(({ serviceIdentifier }) => {
+            assert(serviceIdentifier);
+          })
+        ),
+        method: "listListeners",
+        getParam: "items",
+        config,
+        decorate: ({ parent }) =>
+          pipe(
+            tap((params) => {
+              assert(parent);
             }),
-          ]),
-          method: "listListeners",
-          getParam: "items",
-          config,
-          decorate: ({ parent }) =>
-            pipe([
-              tap((params) => {
-                assert(parent);
-              }),
-              defaultsDeep({ serviceId: parent.serviceIdentifier }),
-              toListenerIdentifier,
-              tap((params) => {
-                assert(true);
-              }),
-              getById({}),
-            ]),
-        }),
-    ])(),
+            defaultsDeep({ serviceId: parent.serviceIdentifier }),
+            toListenerIdentifier,
+            tap((params) => {
+              assert(true);
+            }),
+            getById({})
+          ),
+      })
+    )(),
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/VPCLattice.html#createListener-property
   create: {
     method: "createListener",
-    pickCreated: ({ payload }) => pipe([toListenerIdentifier]),
+    pickCreated: ({ payload }) => pipe(toListenerIdentifier),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/VPCLattice.html#updateListener-property
   update: {
     method: "updateListener",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, toListenerIdentifier, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, toListenerIdentifier, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/VPCLattice.html#deleteListener-property
   destroy: {
@@ -223,7 +229,7 @@ export const VpcLatticeListener = () => ({
     dependencies: { service },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(service);
       }),
@@ -231,6 +237,6 @@ export const VpcLatticeListener = () => ({
       defaultsDeep({
         tags: buildTagsObject({ name, config, namespace, userTags: tags }),
         serviceIdentifier: getField(service, "serviceIdentifier"),
-      }),
-    ])(),
+      })
+    )(),
 });

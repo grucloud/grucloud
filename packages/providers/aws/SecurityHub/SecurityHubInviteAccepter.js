@@ -1,26 +1,23 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, find, when } = rubicoX;
+import { defaultsDeep, eq, find, get, pick, pipe, tap, when } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ InvitationId }) => {
     assert(InvitationId);
   }),
-  pick(["InvitationId"]),
-]);
+  pick(["InvitationId"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    ({ AccountId, ...other }) => ({ AdministratorId: AccountId, ...other }),
-  ]);
+    ({ AccountId, ...other }) => ({ AdministratorId: AccountId, ...other })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html
 export const SecurityHubInviteAccepter = () => ({
@@ -32,26 +29,26 @@ export const SecurityHubInviteAccepter = () => ({
   managedByOther: () => () => true,
   omitProperties: ["InvitedAt", "InvitationId", "AdministratorId"],
   inferName: () =>
-    pipe([
+    pipe(
       get("AdministratorId"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("AdministratorId"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("InvitationId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: [
     "ResourceNotFoundException",
     "BadRequestException",
@@ -61,7 +58,7 @@ export const SecurityHubInviteAccepter = () => ({
     accountAdmin: {
       type: "Account",
       group: "Organisations",
-      dependencyId: ({ lives, config }) => pipe([get("AdministratorId")]),
+      dependencyId: ({ lives, config }) => pipe(get("AdministratorId")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html#listInvitations-property
@@ -69,13 +66,13 @@ export const SecurityHubInviteAccepter = () => ({
     method: "listInvitations",
     pickId,
     decorate: ({ live }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(live.InvitationId);
         }),
         get("Invitations"),
-        find(eq(get("InvitationId"), live.InvitationId)),
-      ]),
+        find(eq(get("InvitationId"), live.InvitationId))
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html#listInviteAccepters-property
   getList: {
@@ -86,7 +83,7 @@ export const SecurityHubInviteAccepter = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html#createInviteAccepter-property
   create: {
     method: "acceptAdministratorInvitation",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
     // TODO
     // isInstanceUp: pipe([get("MemberStatus"), isIn(["RUNNING"])]),
     isInstanceUp: () => true,
@@ -95,14 +92,14 @@ export const SecurityHubInviteAccepter = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html#deleteInvitations-property
   destroy: {
     method: "deleteInvitations",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ AdministratorId }) => {
         assert(AdministratorId);
       }),
       ({ AdministratorId }) => ({
         AccountIds: [AdministratorId],
-      }),
-    ]),
+      })
+    ),
     // TODO
     isInstanceDown: () => true,
   },
@@ -114,11 +111,11 @@ export const SecurityHubInviteAccepter = () => ({
     dependencies: { accountAdmin },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       when(
         () => accountAdmin,
         defaultsDeep({ AdministratorId: getField(accountAdmin, "Id") })
-      ),
-    ])(),
+      )
+    )(),
 });

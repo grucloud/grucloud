@@ -1,5 +1,4 @@
-import rubico from "rubico";
-const { pipe, assign, tap, get, tryCatch } = rubico;
+import { assign, get, pipe, tap, tryCatch } from "riocuru";
 
 import { createTagger } from "../AwsTagger.js";
 
@@ -14,16 +13,16 @@ export const Tagger = createTagger({
 export const ignoreErrorCodes = ["ResourceNotFoundException"];
 
 export const assignTags = ({ buildArn, endpoint }) =>
-  pipe([
+  pipe(
     assign({
       Tags: tryCatch(
-        pipe([
+        pipe(
           buildArn,
           (ResourceName) => ({ ResourceName }),
           endpoint().listTagsForResource,
-          get("TagList"),
-        ]),
+          get("TagList")
+        ),
         (error) => []
       ),
-    }),
-  ]);
+    })
+  );

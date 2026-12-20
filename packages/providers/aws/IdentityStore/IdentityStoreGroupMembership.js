@@ -1,26 +1,23 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, fork } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, identity } = rubicoX;
+import { all, defaultsDeep, get, identity, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ MembershipId, IdentityStoreId }) => {
     assert(MembershipId);
     assert(IdentityStoreId);
   }),
-  pick(["MembershipId", "IdentityStoreId"]),
-]);
+  pick(["MembershipId", "IdentityStoreId"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IdentityStore.html
 export const IdentityStoreGroupMembership = ({ compare }) => ({
@@ -38,20 +35,20 @@ export const IdentityStoreGroupMembership = ({ compare }) => ({
   inferName:
     ({ dependenciesSpec: { group, user } }) =>
     () =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(group);
           assert(user);
         }),
-        () => `membership::${group}::${user}`,
-      ])(),
+        () => `membership::${group}::${user}`
+      )(),
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
+      pipe(
         () => live,
-        fork({
-          group: pipe([
+        all({
+          group: pipe(
             get("GroupId"),
             tap((id) => {
               assert(id);
@@ -60,74 +57,74 @@ export const IdentityStoreGroupMembership = ({ compare }) => ({
               type: "Group",
               group: "IdentityStore",
             }),
-            get("name"),
-          ]),
-          user: pipe([
+            get("name")
+          ),
+          user: pipe(
             get("MemberId.UserId"),
             tap((id) => {
               assert(id);
             }),
             (id) =>
-              pipe([
+              pipe(
                 () => id,
                 lives.getById({
                   type: "User",
                   group: "IdentityStore",
                   providerName: config.providerName,
                 }),
-                get("name", id),
-              ])(),
-          ]),
+                get("name", id)
+              )()
+          ),
         }),
         tap(({ group, user }) => {
           assert(group);
           assert(user);
         }),
-        ({ group, user }) => `membership::${group}::${user}`,
-      ])(),
+        ({ group, user }) => `membership::${group}::${user}`
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       get("MembershipId"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {
     identityStore: {
       type: "Instance",
       group: "SSOAdmin",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("InstanceArn"),
           tap((InstanceArn) => {
             assert(InstanceArn);
-          }),
-        ]),
+          })
+        ),
     },
     group: {
       type: "Group",
       group: "IdentityStore",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("GroupId"),
           tap((GroupId) => {
             assert(GroupId);
-          }),
-        ]),
+          })
+        ),
     },
     user: {
       type: "User",
       group: "IdentityStore",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("MemberId.UserId"),
           tap((UserId) => {
             assert(UserId);
-          }),
-        ]),
+          })
+        ),
     },
   },
   ignoreErrorCodes: ["ResourceNotFoundException"],
@@ -139,22 +136,21 @@ export const IdentityStoreGroupMembership = ({ compare }) => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IdentityStore.html#listGroupMemberships-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Group", group: "IdentityStore" },
-          pickKey: pipe([pick(["GroupId", "IdentityStoreId"])]),
-          method: "listGroupMemberships",
-          getParam: "GroupMemberships",
-          config,
-          decorate: ({ parent }) =>
-            pipe([defaultsDeep({ InstanceArn: parent.InstanceArn })]),
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "Group", group: "IdentityStore" },
+        pickKey: pipe(pick(["GroupId", "IdentityStoreId"])),
+        method: "listGroupMemberships",
+        getParam: "GroupMemberships",
+        config,
+        decorate: ({ parent }) =>
+          pipe(defaultsDeep({ InstanceArn: parent.InstanceArn })),
+      })
+    )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IdentityStore.html#createGroupMembership-property
   create: {
     method: "createGroupMembership",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IdentityStore.html#deleteGroupMembership-property
   destroy: {
@@ -166,7 +162,7 @@ export const IdentityStoreGroupMembership = ({ compare }) => ({
     properties: { ...otherProps },
     dependencies: { identityStore, user, group },
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(identityStore);
         assert(group);
@@ -177,6 +173,6 @@ export const IdentityStoreGroupMembership = ({ compare }) => ({
         IdentityStoreId: getField(identityStore, "IdentityStoreId"),
         GroupId: getField(group, "GroupId"),
         MemberId: { UserId: getField(user, "UserId") },
-      }),
-    ])(),
+      })
+    )(),
 });

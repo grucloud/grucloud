@@ -1,58 +1,65 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, switchCase } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, first, find } = rubicoX;
+import {
+  defaultsDeep,
+  eq,
+  find,
+  first,
+  get,
+  pick,
+  pipe,
+  switchCase,
+  tap,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 
 import { buildTags, findNameInTagsOrId } from "../AwsCommon.js";
 import { tagResource, untagResource } from "./EC2Common.js";
 
-const findVpcId = pipe([get("Attachments"), first, get("VpcId")]);
+const findVpcId = pipe(get("Attachments"), first, get("VpcId"));
 
-const pickId = pipe([
+const pickId = pipe(
   pick(["InternetGatewayId"]),
   tap(({ InternetGatewayId }) => {
     assert(InternetGatewayId);
-  }),
-]);
+  })
+);
 const findId = () =>
-  pipe([
+  pipe(
     get("InternetGatewayId"),
     tap((InternetGatewayId) => {
       assert(InternetGatewayId);
-    }),
-  ]);
+    })
+  );
 
 const findName = ({ lives, config }) =>
-  pipe([
-    switchCase([
+  pipe(
+    switchCase(
       isDefault({ lives, config }),
       () => "ig-default",
-      findNameInTagsOrId({ findId })({ lives, config }),
-    ]),
-  ]);
+      findNameInTagsOrId({ findId })({ lives, config })
+    )
+  );
 
 const isDefault =
   ({ lives, config: { providerName } }) =>
   (live) =>
-    pipe([
+    pipe(
       lives.getByType({ type: "Vpc", group: "EC2", providerName }),
       find(get("live.IsDefault")),
-      switchCase([
+      switchCase(
         eq(get("live.VpcId", ""), findVpcId(live)),
         () => true,
-        () => false,
-      ]),
-    ])();
+        () => false
+      )
+    )();
 
 const decorate = () =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(true);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
 export const EC2InternetGateway = ({ compare }) => ({
@@ -70,12 +77,12 @@ export const EC2InternetGateway = ({ compare }) => ({
   cannotBeDeleted: isDefault,
   managedByOther: isDefault,
   getById: {
-    pickId: pipe([
+    pickId: pipe(
       tap(({ InternetGatewayId }) => {
         assert(InternetGatewayId);
       }),
-      ({ InternetGatewayId }) => ({ InternetGatewayIds: [InternetGatewayId] }),
-    ]),
+      ({ InternetGatewayId }) => ({ InternetGatewayIds: [InternetGatewayId] })
+    ),
     method: "describeInternetGateways",
     getField: "InternetGateways",
     decorate,
@@ -87,12 +94,12 @@ export const EC2InternetGateway = ({ compare }) => ({
   create: {
     method: "createInternetGateway",
     pickCreated: () =>
-      pipe([
+      pipe(
         get("InternetGateway"),
         tap((params) => {
           assert(true);
-        }),
-      ]),
+        })
+      ),
   },
   destroy: {
     pickId,
@@ -110,7 +117,7 @@ export const EC2InternetGateway = ({ compare }) => ({
     properties: { Tags, ...otherProps },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         TagSpecifications: [
@@ -119,6 +126,6 @@ export const EC2InternetGateway = ({ compare }) => ({
             Tags: buildTags({ config, namespace, name, UserTags: Tags }),
           },
         ],
-      }),
-    ])(),
+      })
+    )(),
 });

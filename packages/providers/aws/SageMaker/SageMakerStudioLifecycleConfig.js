@@ -1,48 +1,45 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, assign, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { buildTags } from "../AwsCommon.js";
+import { assign, defaultsDeep, get, map, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 
 import { Tagger, assignTags, ignoreErrorCodes } from "./SageMakerCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("StudioLifecycleConfigArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ StudioLifecycleConfigName }) => {
     assert(StudioLifecycleConfigName);
   }),
-  pick(["StudioLifecycleConfigName"]),
-]);
+  pick(["StudioLifecycleConfigName"])
+);
 
-const decodeBase64 = pipe([
+const decodeBase64 = pipe(
   tap(({ StudioLifecycleConfigContent }) => {
     assert(StudioLifecycleConfigContent);
   }),
   assign({
-    StudioLifecycleConfigContent: pipe([
-      ({ StudioLifecycleConfigContent }) =>
-        Buffer.from(StudioLifecycleConfigContent, "base64").toString(),
-    ]),
-  }),
-]);
+    StudioLifecycleConfigContent: pipe(({ StudioLifecycleConfigContent }) =>
+      Buffer.from(StudioLifecycleConfigContent, "base64").toString()
+    ),
+  })
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
     assignTags({ buildArn: buildArn(config), endpoint }),
-    decodeBase64,
-  ]);
+    decodeBase64
+  );
 
 const dataToBase64 = assign({
   StudioLifecycleConfigContent: ({ StudioLifecycleConfigContent }) =>
@@ -50,12 +47,12 @@ const dataToBase64 = assign({
 });
 
 const filterPayload = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    dataToBase64,
-  ]);
+    dataToBase64
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html
 export const SageMakerStudioLifecycleConfig = () => ({
@@ -69,26 +66,26 @@ export const SageMakerStudioLifecycleConfig = () => ({
     "LastModifiedTime",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("StudioLifecycleConfigName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("StudioLifecycleConfigName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("StudioLifecycleConfigArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes,
   dependencies: {
     codeRepository: {
@@ -107,13 +104,13 @@ export const SageMakerStudioLifecycleConfig = () => ({
   getList: {
     method: "listStudioLifecycleConfigs",
     getParam: "StudioLifecycleConfigs",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#createStudioLifecycleConfig-property
   create: {
     filterPayload,
     method: "createStudioLifecycleConfig",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SageMaker.html#deleteStudioLifecycleConfig-property
   destroy: {
@@ -132,10 +129,10 @@ export const SageMakerStudioLifecycleConfig = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

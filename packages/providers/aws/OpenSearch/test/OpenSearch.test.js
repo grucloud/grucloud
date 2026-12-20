@@ -1,40 +1,39 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("OpenSearch", async function () {
   it("Domain", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "OpenSearch::Domain",
         livesNotFound: ({ config }) => [{ DomainName: "d123" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it.skip("InboundConnectionAccepter", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "OpenSearch::InboundConnectionAccepter",
         livesNotFound: ({ config }) => [{}],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("OutboundConnection", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "OpenSearch::OutboundConnection",
         livesNotFound: ({ config }) => [{ ConnectionId: "c1234567890" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("VpcEndpoint", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "OpenSearch::VpcEndpoint",
         livesNotFound: ({ config }) => [{ VpcEndpointId: "aos-12345" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

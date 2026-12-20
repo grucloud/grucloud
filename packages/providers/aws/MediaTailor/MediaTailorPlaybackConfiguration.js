@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, identity } = rubicoX;
+import { assign, defaultsDeep, get, identity, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
@@ -10,40 +7,40 @@ import { buildTagsObject } from "@grucloud/core/Common.js";
 import { Tagger } from "./MediaTailorCommon.js";
 
 const assignArn = ({ config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(config);
     }),
     assign({
-      Arn: pipe([
+      Arn: pipe(
         tap(({ Name }) => {
           assert(Name);
         }),
         ({ Name }) =>
           `arn:${config.partition}:mediatailor:${
             config.region
-          }:${config.accountId()}:playbackConfiguration/${Name}`,
-      ]),
-    }),
-  ]);
+          }:${config.accountId()}:playbackConfiguration/${Name}`
+      ),
+    })
+  );
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ Name }) => {
     assert(Name);
   }),
-  pick(["Name"]),
-]);
+  pick(["Name"])
+);
 
 const decorate = ({ endpoint, config, endpointConfig }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpointConfig);
       assert(endpoint);
@@ -51,8 +48,8 @@ const decorate = ({ endpoint, config, endpointConfig }) =>
     assignArn({ config }),
     tap((params) => {
       assert(true);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaTailor.html
 export const MediaTailorPlaybackConfiguration = () => ({
@@ -70,26 +67,26 @@ export const MediaTailorPlaybackConfiguration = () => ({
     "Type",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("Name"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("Arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   // cannotBeDeleted,
   // managedByOther: cannotBeDeleted,
   ignoreErrorCodes: ["NotFoundException"],
@@ -104,18 +101,18 @@ export const MediaTailorPlaybackConfiguration = () => ({
   getList: {
     method: "listPlaybackConfigurations",
     getParam: "Items",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaTailor.html#putPlaybackConfiguration-property
   create: {
     method: "putPlaybackConfiguration",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaTailor.html#updatePlaybackConfiguration-property
   update: {
     method: "putPlaybackConfiguration",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaTailor.html#deletePlaybackConfiguration-property
   destroy: {
@@ -134,10 +131,10 @@ export const MediaTailorPlaybackConfiguration = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

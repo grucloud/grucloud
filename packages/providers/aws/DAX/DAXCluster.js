@@ -1,8 +1,19 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, map, assign, or, omit } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when, pluck, callProp } = rubicoX;
+import {
+  assign,
+  callProp,
+  defaultsDeep,
+  eq,
+  get,
+  map,
+  omit,
+  or,
+  pick,
+  pipe,
+  pluck,
+  tap,
+  when,
+} from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
@@ -10,28 +21,28 @@ import { buildTags } from "../AwsCommon.js";
 
 import { Tagger, assignTags } from "./DAXCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ ClusterName }) => {
     assert(ClusterName);
   }),
-  pick(["ClusterName"]),
-]);
+  pick(["ClusterName"])
+);
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("ClusterArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const SSEDescriptionToSpecification = pipe([
+const SSEDescriptionToSpecification = pipe(
   get("Status"),
-  callProp("startsWith", "ENA"),
-]);
+  callProp("startsWith", "ENA")
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     ({
       SubnetGroup,
       NotificationConfiguration = {},
@@ -51,8 +62,8 @@ const decorate = ({ endpoint, config }) =>
       ReplicationFactor: TotalNodes,
       ...other,
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 export const DAXCluster = ({ compare }) => ({
   type: "Cluster",
@@ -60,19 +71,19 @@ export const DAXCluster = ({ compare }) => ({
   client: "DAX",
   ignoreErrorCodes: ["ClusterNotFound", "ClusterNotFoundFault"],
   findName: () =>
-    pipe([
+    pipe(
       get("ClusterName"),
       tap((ClusterName) => {
         assert(ClusterName);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("ClusterArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   propertiesDefault: {},
   omitProperties: [
     "ClusterArn",
@@ -102,12 +113,12 @@ export const DAXCluster = ({ compare }) => ({
       type: "ParameterGroup",
       group: "DAX",
       excludeDefaultDependencies: true,
-      dependencyId: ({ lives, config }) => pipe([get("ParameterGroupName")]),
+      dependencyId: ({ lives, config }) => pipe(get("ParameterGroupName")),
     },
     iamRole: {
       type: "Role",
       group: "IAM",
-      dependencyId: ({ lives, config }) => pipe([get("IamRoleArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("IamRoleArn")),
     },
     snsTopic: {
       type: "Topic",
@@ -118,21 +129,21 @@ export const DAXCluster = ({ compare }) => ({
       type: "SecurityGroup",
       group: "EC2",
       list: true,
-      dependencyIds: ({ lives, config }) => pipe([get("SecurityGroupIds")]),
+      dependencyIds: ({ lives, config }) => pipe(get("SecurityGroupIds")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DAX.html#describeClusters-property
   getById: {
     method: "describeClusters",
     getField: "Clusters",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ ClusterName }) => {
         assert(ClusterName);
       }),
       ({ ClusterName }) => ({
         ClusterName: [ClusterName],
-      }),
-    ]),
+      })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DAX.html#describeClusters-property
@@ -144,16 +155,16 @@ export const DAXCluster = ({ compare }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DAX.html#createCluster-property
   create: {
     method: "createCluster",
-    pickCreated: ({ payload }) => pipe([() => payload]),
-    isInstanceUp: pipe([eq(get("Status"), "available")]),
+    pickCreated: ({ payload }) => pipe(() => payload),
+    isInstanceUp: pipe(eq(get("Status"), "available")),
     // TODO check
-    isInstanceError: pipe([eq(get("Status"), "failed")]),
+    isInstanceError: pipe(eq(get("Status"), "failed")),
     shouldRetryOnExceptionMessages: ["No permission to assume role"],
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DAX.html#updateCluster-property
   update: {
     method: "updateCluster",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DAX.html#deleteCluster-property
   destroy: {
@@ -161,12 +172,12 @@ export const DAXCluster = ({ compare }) => ({
     pickId,
   },
   getByName: ({ getList, endpoint, getById }) =>
-    pipe([
+    pipe(
       ({ name }) => ({
         ClusterName: name,
       }),
-      getById({}),
-    ]),
+      getById({})
+    ),
   tagger: ({ config }) =>
     Tagger({
       buildArn: buildArn({ config }),
@@ -184,7 +195,7 @@ export const DAXCluster = ({ compare }) => ({
     },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({
@@ -207,10 +218,10 @@ export const DAXCluster = ({ compare }) => ({
       when(
         () => securityGroups,
         assign({
-          SecurityGroupIds: pipe([
+          SecurityGroupIds: pipe(
             () => securityGroups,
-            map((sg) => getField(sg, "GroupId")),
-          ]),
+            map((sg) => getField(sg, "GroupId"))
+          ),
         })
       ),
       when(
@@ -224,6 +235,6 @@ export const DAXCluster = ({ compare }) => ({
         assign({
           SubnetGroupName: () => subnetGroup.config.SubnetGroupName,
         })
-      ),
-    ])(),
+      )
+    )(),
 });

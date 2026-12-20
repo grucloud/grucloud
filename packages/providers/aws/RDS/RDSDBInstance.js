@@ -1,8 +1,21 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { map, pipe, tap, get, eq, pick, switchCase, omit, or, assign } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when, pluck, first, callProp } = rubicoX;
+import {
+  assign,
+  callProp,
+  defaultsDeep,
+  eq,
+  first,
+  get,
+  map,
+  omit,
+  or,
+  pick,
+  pipe,
+  pluck,
+  switchCase,
+  tap,
+  when,
+} from "riocuru";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
 import { buildTags, createEndpoint } from "../AwsCommon.js";
@@ -19,17 +32,17 @@ import {
 } from "./RDSCommon.js";
 
 const managedByOther = ({ lives, config }) =>
-  pipe([
+  pipe(
     get("DBClusterIdentifier"),
     lives.getById({
       type: "DBCluster",
       group: "RDS",
       providerName: config.providerName,
     }),
-    get("live.MultiAZ"),
-  ]);
+    get("live.MultiAZ")
+  );
 
-const filterLiveDbInstance = pipe([
+const filterLiveDbInstance = pipe(
   when(
     get("DBClusterIdentifier"),
     omit([
@@ -43,24 +56,24 @@ const filterLiveDbInstance = pipe([
       "AllocatedStorage",
       "ScalingConfiguration",
     ])
-  ),
-]);
+  )
+);
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("DBInstanceArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   pick(["DBInstanceIdentifier"]),
   tap(({ DBInstanceIdentifier }) => {
     assert(DBInstanceIdentifier);
-  }),
-]);
-const isInstanceUp = pipe([eq(get("DBInstanceStatus"), "available")]);
+  })
+);
+const isInstanceUp = pipe(eq(get("DBInstanceStatus"), "available"));
 
 const ignoreErrorCodes = [
   "DBInstanceNotFound",
@@ -75,29 +88,29 @@ const omitStorageThroughput = when(
 );
 
 const assignDBParameterGroupName = assign({
-  DBClusterParameterGroup: pipe([
+  DBClusterParameterGroup: pipe(
     get("DBParameterGroups"),
     first,
-    get("DBParameterGroupName"),
-  ]),
+    get("DBParameterGroupName")
+  ),
 });
-const assignOptionGroup = pipe([
+const assignOptionGroup = pipe(
   assign({
-    OptionGroupName: pipe([
+    OptionGroupName: pipe(
       get("OptionGroupMemberships"),
       first,
-      get("OptionGroupName"),
-    ]),
+      get("OptionGroupName")
+    ),
   }),
   omitIfEmpty(["OptionGroupName"]),
   when(
-    pipe([get("OptionGroupName"), callProp("startsWith", "default:")]),
+    pipe(get("OptionGroupName"), callProp("startsWith", "default:")),
     omit(["OptionGroupName"])
-  ),
-]);
+  )
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     //
     renameTagList,
     omitStorageThroughput,
@@ -105,8 +118,8 @@ const decorate = ({ endpoint }) =>
     assignManageMasterUserPassword,
     assignDBParameterGroupName,
     omitDBClusterParameterGroupDefault,
-    assignOptionGroup,
-  ]);
+    assignOptionGroup
+  );
 
 export const RDSDBInstance = ({ compare }) => ({
   type: "DBInstance",
@@ -123,42 +136,42 @@ export const RDSDBInstance = ({ compare }) => ({
       group: "RDS",
       excludeDefaultDependencies: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("DBClusterParameterGroup"),
           lives.getByName({
             providerName: config.providerName,
             type: "DBClusterParameterGroup",
             group: "RDS",
           }),
-          get("id"),
-        ]),
+          get("id")
+        ),
     },
     dbSubnetGroup: {
       type: "DBSubnetGroup",
       group: "RDS",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("DBSubnetGroup.DBSubnetGroupName"),
           lives.getByName({
             providerName: config.providerName,
             type: "DBSubnetGroup",
             group: "RDS",
           }),
-          get("id"),
-        ]),
+          get("id")
+        ),
     },
     optionGroup: {
       type: "OptionGroup",
       group: "RDS",
       excludeDefaultDependencies: true,
-      dependencyId: ({ lives, config }) => pipe([get("OptionGroupName")]),
+      dependencyId: ({ lives, config }) => pipe(get("OptionGroupName")),
     },
     securityGroups: {
       type: "SecurityGroup",
       group: "EC2",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("VpcSecurityGroups"), pluck("VpcSecurityGroupId")]),
+        pipe(get("VpcSecurityGroups"), pluck("VpcSecurityGroupId")),
     },
     secret: {
       type: "Secret",
@@ -179,15 +192,15 @@ export const RDSDBInstance = ({ compare }) => ({
       type: "DBCluster",
       group: "RDS",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("DBClusterIdentifier"),
           lives.getByName({
             providerName: config.providerName,
             type: "DBCluster",
             group: "RDS",
           }),
-          get("id"),
-        ]),
+          get("id")
+        ),
     },
     monitoringRole: {
       type: "Role",
@@ -245,24 +258,24 @@ export const RDSDBInstance = ({ compare }) => ({
   ],
   compare: compare({
     filterAll: () =>
-      pipe([
+      pipe(
         filterLiveDbInstance,
-        omit(["EnablePerformanceInsights", "MasterUserPassword"]),
-      ]),
+        omit(["EnablePerformanceInsights", "MasterUserPassword"])
+      ),
   }),
   filterLive: () =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(true);
       }),
-      switchCase([
+      switchCase(
         isAuroraEngine,
         omit(["AllocatedStorage"]),
         defaultsDeep({
           BackupRetentionPeriod: 1,
           DeletionProtection: false,
-        }),
-      ]),
+        })
+      ),
       // AWS weirdness/absurdities:
       // PerformanceInsightsEnabled is returned by listing but
       // EnablePerformanceInsights is used for creating.
@@ -270,22 +283,20 @@ export const RDSDBInstance = ({ compare }) => ({
         get("PerformanceInsightsEnabled"),
         defaultsDeep({ EnablePerformanceInsights: true })
       ),
-      filterLiveDbInstance,
-    ]),
-  filterLiveExtra: () => pipe([omitUsernamePassword]),
+      filterLiveDbInstance
+    ),
+  filterLiveExtra: () => pipe(omitUsernamePassword),
   environmentVariables: [
     {
       path: "MasterUsername",
       suffix: "MASTER_USERNAME",
-      rejectEnvironmentVariable: () => pipe([or([get("DBClusterIdentifier")])]),
+      rejectEnvironmentVariable: () => pipe(or(get("DBClusterIdentifier"))),
     },
     {
       path: "MasterUserPassword",
       suffix: "MASTER_USER_PASSWORD",
       rejectEnvironmentVariable: () =>
-        pipe([
-          or([get("ManageMasterUserPassword"), get("DBClusterIdentifier")]),
-        ]),
+        pipe(or(get("ManageMasterUserPassword"), get("DBClusterIdentifier"))),
     },
   ],
   getById: {
@@ -305,13 +316,13 @@ export const RDSDBInstance = ({ compare }) => ({
     isInstanceUp,
     configIsUp: { retryCount: 40 * 12, retryDelay: 5e3 },
     postCreate: ({ resolvedDependencies: { secret, dbCluster }, config }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(config);
         }),
         when(
           () => secret && !dbCluster,
-          pipe([
+          pipe(
             tap(({ DBInstanceIdentifier, Endpoint, Port }) => {
               assert(DBInstanceIdentifier);
               assert(Endpoint);
@@ -329,27 +340,27 @@ export const RDSDBInstance = ({ compare }) => ({
               }),
             }),
             createEndpoint("secrets-manager", "SecretsManager")(config)()
-              .putSecretValue,
-          ])
-        ),
-      ]),
+              .putSecretValue
+          )
+        )
+      ),
   },
   update: {
     method: "modifyDBInstance",
     filterParams: ({ payload, diff, live }) =>
-      pipe([
+      pipe(
         () => payload,
         defaultsDeep({ ApplyImmediately: true }),
         defaultsDeep(pickId(live)),
         // The specified DB instance is already in the target DB subnet group
-        omit(["DBSubnetGroupName"]),
-      ])(),
+        omit(["DBSubnetGroupName"])
+      )(),
     isInstanceUp,
     shouldRetryOnExceptionCodes: ["InvalidDBInstanceState"],
     configIsUp: { retryCount: 40 * 12, retryDelay: 5e3 },
   },
   destroy: {
-    pickId: pipe([pickId, defaultsDeep({ SkipFinalSnapshot: true })]),
+    pickId: pipe(pickId, defaultsDeep({ SkipFinalSnapshot: true })),
     method: "deleteDBInstance",
     shouldRetryOnExceptionCodes: ["InvalidDBInstanceState"],
     ignoreErrorMessages: [
@@ -376,7 +387,7 @@ export const RDSDBInstance = ({ compare }) => ({
     },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         DBInstanceIdentifier: name,
@@ -396,11 +407,11 @@ export const RDSDBInstance = ({ compare }) => ({
         })
       ),
       when(() => kmsKey, defaultsDeep({ KmsKeyId: getField(kmsKey, "Arn") })),
-      switchCase([
+      switchCase(
         () => dbCluster,
         // Remove DBName, security group and password when cluster is set
-        pipe([omit("DBName")]),
-        pipe([
+        pipe(omit("DBName")),
+        pipe(
           defaultsDeep({
             VpcSecurityGroupIds: map((sg) => getField(sg, "GroupId"))(
               securityGroups
@@ -412,14 +423,14 @@ export const RDSDBInstance = ({ compare }) => ({
               MasterUsername: getField(secret, "SecretString.username"),
               MasterUserPassword: getField(secret, "SecretString.password"),
             })
-          ),
-        ]),
-      ]),
+          )
+        )
+      ),
       when(
         () => monitoringRole,
         defaultsDeep({
           MonitoringRoleArn: getField(monitoringRole, "Arn"),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

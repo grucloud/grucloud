@@ -1,22 +1,37 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, eq, pick, fork, flatMap, map, and, or, not } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, find, first, identity, when, isObject } = rubicoX;
+import {
+  all,
+  and,
+  defaultsDeep,
+  eq,
+  find,
+  first,
+  flatMap,
+  get,
+  identity,
+  isObject,
+  map,
+  not,
+  or,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([pick(["HostedZoneId", "VPC"])]);
+const pickId = pipe(pick(["HostedZoneId", "VPC"]));
 
 // Do not manage the first vpc association with this hosted zone,
 const managedByOther =
   ({ lives, config }) =>
   (live) =>
-    pipe([
+    pipe(
       () => live,
-      or([
+      or(
         get("Owner.OwningService"),
         //not(eq(get("Owner.OwningAccount"), config.accountId())),
-        pipe([
+        pipe(
           get("HostedZoneId"),
           lives.getById({
             type: "HostedZone",
@@ -26,19 +41,19 @@ const managedByOther =
           find(eq(get("type"), "Vpc")),
           get("ids"),
           first,
-          eq(identity, live.VPC.VPCId),
-        ]),
-      ]),
-    ])();
+          eq(identity, live.VPC.VPCId)
+        )
+      )
+    )();
 
 const cannotBeDeleted =
   ({ lives, config }) =>
   (live) =>
-    pipe([
+    pipe(
       () => live,
-      or([
+      or(
         get("Owner.OwningService"),
-        pipe([
+        pipe(
           get("HostedZoneId"),
           lives.getById({
             type: "HostedZone",
@@ -46,21 +61,21 @@ const cannotBeDeleted =
           }),
           get("live.VpcAssociations"),
           first,
-          and([eq(get("VPCId"), live.VPC.VPCId)]),
-        ]),
-      ]),
-    ])();
+          and(eq(get("VPCId"), live.VPC.VPCId))
+        )
+      )
+    )();
 
 const findId = () =>
-  pipe([
+  pipe(
     tap(({ HostedZoneId, VPC }) => {
       assert(VPC);
       assert(VPC.VPCId);
       assert(HostedZoneId);
     }),
     ({ HostedZoneId, VPC: { VPCId } }) =>
-      `zone-assoc::${HostedZoneId}::${VPCId}`,
-  ]);
+      `zone-assoc::${HostedZoneId}::${VPCId}`
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html
 export const Route53ZoneVpcAssociation = ({ compare }) => ({
@@ -71,21 +86,21 @@ export const Route53ZoneVpcAssociation = ({ compare }) => ({
   managedByOther: managedByOther,
   cannotBeDeleted: cannotBeDeleted,
   inferName: ({ dependenciesSpec: { hostedZone, vpc } }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(true);
       }),
       () => hostedZone,
       when(isObject, get("name")),
-      (hostedZone) => `zone-assoc::${hostedZone}::${vpc}`,
-    ]),
+      (hostedZone) => `zone-assoc::${hostedZone}::${vpc}`
+    ),
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
+      pipe(
         () => live,
-        fork({
-          vpc: pipe([
+        all({
+          vpc: pipe(
             get("VPC.VPCId"),
             tap((id) => {
               assert(id);
@@ -94,31 +109,31 @@ export const Route53ZoneVpcAssociation = ({ compare }) => ({
               type: "Vpc",
               group: "EC2",
             }),
-            get("name"),
-          ]),
-          hostedZone: pipe([
+            get("name")
+          ),
+          hostedZone: pipe(
             get("HostedZoneId"),
             tap((id) => {
               assert(id);
             }),
             (id) =>
-              pipe([
+              pipe(
                 () => id,
                 lives.getById({
                   type: "HostedZone",
                   group: "Route53",
                   providerName: config.providerName,
                 }),
-                get("name", id),
-              ])(),
-          ]),
+                get("name", id)
+              )()
+          ),
         }),
         tap(({ vpc, hostedZone }) => {
           assert(vpc);
           assert(hostedZone);
         }),
-        ({ vpc, hostedZone }) => `zone-assoc::${hostedZone}::${vpc}`,
-      ])(),
+        ({ vpc, hostedZone }) => `zone-assoc::${hostedZone}::${vpc}`
+      )(),
   findId,
   dependencies: {
     hostedZone: {
@@ -136,8 +151,8 @@ export const Route53ZoneVpcAssociation = ({ compare }) => ({
   },
   omitProperties: ["HostedZoneId", "Name", "Owner", "VPC"],
   compare: compare({
-    filterTarget: () => pipe([() => ({})]),
-    filterLive: () => pipe([() => ({})]),
+    filterTarget: () => pipe(() => ({})),
+    filterLive: () => pipe(() => ({})),
   }),
   create: {
     method: "associateVPCWithHostedZone",
@@ -154,29 +169,29 @@ export const Route53ZoneVpcAssociation = ({ compare }) => ({
   getList:
     ({ endpoint }) =>
     ({ lives, config }) =>
-      pipe([
+      pipe(
         lives.getByType({
           providerName: config.providerName,
           type: "Vpc",
           group: "EC2",
         }),
         flatMap(({ id }) =>
-          pipe([
+          pipe(
             () => ({
               VPCId: id,
               VPCRegion: config.region,
             }),
             endpoint().listHostedZonesByVPC,
             get("HostedZoneSummaries"),
-            map(defaultsDeep({ VPC: { VPCId: id, VPCRegion: config.region } })),
-          ])()
-        ),
-      ])(),
+            map(defaultsDeep({ VPC: { VPCId: id, VPCRegion: config.region } }))
+          )()
+        )
+      )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#listHostedZonesByVPC-property
   getByName:
     ({ endpoint }) =>
     ({ resolvedDependencies: { vpc, hostedZone } }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(vpc);
           assert(hostedZone);
@@ -193,10 +208,10 @@ export const Route53ZoneVpcAssociation = ({ compare }) => ({
             VPCId: getField(vpc, "VpcId"),
             VPCRegion: get("resource.provider.config.region")(vpc),
           },
-        }),
-      ])(),
+        })
+      )(),
   configDefault: ({ properties, dependencies: { vpc, hostedZone }, config }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(vpc);
         assert(hostedZone);
@@ -208,6 +223,6 @@ export const Route53ZoneVpcAssociation = ({ compare }) => ({
           VPCRegion: get("resource.provider.config.region")(vpc),
         },
         HostedZoneId: getField(hostedZone, "HostedZoneId"),
-      }),
-    ])(),
+      })
+    )(),
 });

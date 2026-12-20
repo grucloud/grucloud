@@ -1,39 +1,50 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, assign, filter, switchCase, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, pluck, callProp, isEmpty, filterOut } = rubicoX;
+import {
+  assign,
+  callProp,
+  defaultsDeep,
+  filter,
+  filterOut,
+  get,
+  isEmpty,
+  map,
+  pick,
+  pipe,
+  pluck,
+  switchCase,
+  tap,
+} from "riocuru";
 
 import { replaceWithName } from "@grucloud/core/Common.js";
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ repositoryName }) => {
     assert(repositoryName);
   }),
-  pick(["repositoryName"]),
-]);
+  pick(["repositoryName"])
+);
 
 const decorate = ({ endpoint, config, live }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(live.repositoryName);
     }),
     defaultsDeep({
       repositoryName: live.repositoryName,
-    }),
-  ]);
+    })
+  );
 
 const findName =
   () =>
   ({ repositoryName }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(repositoryName);
       }),
-      () => `${repositoryName}`,
-    ])();
+      () => `${repositoryName}`
+    )();
 
 const isSNSTopic = callProp("startsWith", "arn:aws:sns");
 const isLambdaFunction = callProp("startsWith", "arn:aws:lambda");
@@ -46,12 +57,12 @@ export const CodeCommitRepositoryTriggers = () => ({
   propertiesDefault: {},
   omitProperties: ["configurationId"],
   inferName: ({ dependenciesSpec: { repository } }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(repository);
       }),
-      () => `${repository}`,
-    ]),
+      () => `${repository}`
+    ),
   findName,
   findId: findName,
   ignoreErrorCodes: [
@@ -66,12 +77,12 @@ export const CodeCommitRepositoryTriggers = () => ({
       parent: true,
       pathId: "repositoryName",
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("repositoryName"),
           tap((repositoryName) => {
             assert(repositoryName);
-          }),
-        ]),
+          })
+        ),
     },
     snsTopics: {
       type: "Topic",
@@ -79,7 +90,7 @@ export const CodeCommitRepositoryTriggers = () => ({
       optional: true,
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([get("triggers"), pluck("destinationArn"), filter(isSNSTopic)]),
+        pipe(get("triggers"), pluck("destinationArn"), filter(isSNSTopic)),
     },
     lambdaFunctions: {
       type: "Function",
@@ -87,23 +98,23 @@ export const CodeCommitRepositoryTriggers = () => ({
       optional: true,
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("triggers"),
           pluck("destinationArn"),
-          filter(isLambdaFunction),
-        ]),
+          filter(isLambdaFunction)
+        ),
     },
   },
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       assign({
-        triggers: pipe([
+        triggers: pipe(
           get("triggers"),
           map(
             assign({
-              destinationArn: pipe([
+              destinationArn: pipe(
                 get("destinationArn"),
-                switchCase([
+                switchCase(
                   isSNSTopic,
                   replaceWithName({
                     groupType: "SNS::Topic",
@@ -123,14 +134,14 @@ export const CodeCommitRepositoryTriggers = () => ({
                       false,
                       `sns topics or lambda functions missing, destinationArn: ${destinationArn}`
                     );
-                  },
-                ]),
-              ]),
+                  }
+                )
+              ),
             })
-          ),
-        ]),
-      }),
-    ]),
+          )
+        ),
+      })
+    ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeCommit.html#getRepositoryTriggers-property
   getById: {
     method: "getRepositoryTriggers",
@@ -139,40 +150,39 @@ export const CodeCommitRepositoryTriggers = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeCommit.html#getRepositoryTriggers-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Repository", group: "CodeCommit" },
-          pickKey: pipe([
-            tap(({ repositoryName }) => {
-              assert(repositoryName);
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "Repository", group: "CodeCommit" },
+        pickKey: pipe(
+          tap(({ repositoryName }) => {
+            assert(repositoryName);
+          }),
+          pick(["repositoryName"])
+        ),
+        method: "getRepositoryTriggers",
+        config,
+        decorate: ({ parent }) =>
+          pipe(
+            tap((params) => {
+              assert(parent.repositoryName);
             }),
-            pick(["repositoryName"]),
-          ]),
-          method: "getRepositoryTriggers",
-          config,
-          decorate: ({ parent }) =>
-            pipe([
-              tap((params) => {
-                assert(parent.repositoryName);
-              }),
-              defaultsDeep({
-                repositoryName: parent.repositoryName,
-              }),
-            ]),
-          transformListPost: () =>
-            pipe([filterOut(pipe([get("triggers"), isEmpty]))]),
-        }),
-    ])(),
+            defaultsDeep({
+              repositoryName: parent.repositoryName,
+            })
+          ),
+        transformListPost: () =>
+          pipe(filterOut(pipe(get("triggers"), isEmpty))),
+      })
+    )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeCommit.html#associateApprovalRuleTemplateWithRepository-property
   create: {
     method: "putRepositoryTriggers",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeCommit.html#disassociateApprovalRuleTemplateFromRepository-property
   destroy: {
     method: "putRepositoryTriggers",
-    pickId: pipe([pickId, assign({ triggers: () => [] })]),
+    pickId: pipe(pickId, assign({ triggers: () => [] })),
     isInstanceDown: () => true,
   },
   getByName: getByNameCore,
@@ -183,13 +193,13 @@ export const CodeCommitRepositoryTriggers = () => ({
     dependencies: { repository },
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(repository);
       }),
       () => otherProps,
       defaultsDeep({
         repositoryName: getField(repository, "repositoryName"),
-      }),
-    ])(),
+      })
+    )(),
 });

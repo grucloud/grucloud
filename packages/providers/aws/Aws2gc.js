@@ -1,24 +1,28 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const {
-  pipe,
-  tap,
-  get,
-  eq,
-  switchCase,
-  not,
+import {
+  all,
   assign,
-  map,
-  fork,
+  callProp,
+  eq,
   filter,
-  tryCatch,
-  any,
-  or,
+  get,
+  isEmpty,
+  isObject,
+  isString,
+  map,
+  not,
   omit,
-} = rubico;
+  or,
+  pipe,
+  pluck,
+  some,
+  switchCase,
+  tap,
+  tryCatch,
+  unless,
+  when,
+} from "riocuru";
 import Axios from "axios";
-import rubicoX from "rubico/x/index.js";
-const { pluck, when, callProp, isEmpty, isString, isObject, unless } = rubicoX;
 
 import path from "node:path";
 import Fs from "node:fs";
@@ -41,14 +45,14 @@ import {
 import { configTpl } from "./configTpl.js";
 
 const bucketFileNameFromLive = ({ live, commandOptions }) =>
-  pipe([
+  pipe(
     () => live,
     get("name"),
     tap((name) => {
       assert(name);
     }),
-    (name) => `s3/${name}/`,
-  ])();
+    (name) => `s3/${name}/`
+  )();
 
 const bucketFileNameFullFromLive = ({ live, commandOptions, programOptions }) =>
   path.resolve(
@@ -60,14 +64,14 @@ const objectFileNameFromLive = ({
   live: { Bucket, Key, ContentType },
   commandOptions,
 }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(Bucket);
       assert(Key);
     }),
     //() => `s3/${Bucket}/${Key}.${mime.extension(ContentType)}`,
-    () => `s3/${Bucket}/${Key}`,
-  ])();
+    () => `s3/${Bucket}/${Key}`
+  )();
 
 const objectFileNameFullFromLive = ({ live, commandOptions, programOptions }) =>
   path.resolve(
@@ -76,27 +80,27 @@ const objectFileNameFullFromLive = ({ live, commandOptions, programOptions }) =>
   );
 
 const downloadAsset = ({ url, assetPath }) =>
-  pipe([
+  pipe(
     when(
       () => isString(url),
-      pipe([
+      pipe(
         () => path.resolve(assetPath),
         tap((params) => {
           assert(true);
         }),
         tap(
-          pipe([
+          pipe(
             path.dirname,
             tap((dir) => {
               assert(dir);
             }),
-            (dir) => fs.mkdir(dir, { recursive: true }),
-          ])
+            (dir) => fs.mkdir(dir, { recursive: true })
+          )
         ),
         Fs.createWriteStream,
         (writer) =>
           tryCatch(
-            pipe([
+            pipe(
               () =>
                 Axios({
                   url,
@@ -112,21 +116,21 @@ const downloadAsset = ({ url, assetPath }) =>
                 }),
               tap((params) => {
                 assert(true);
-              }),
-            ]),
+              })
+            ),
             (error) =>
-              pipe([
+              pipe(
                 tap((params) => {
                   throw Error(error.message);
-                }),
-              ])()
-          )(),
-      ])
-    ),
-  ])();
+                })
+              )()
+          )()
+      )
+    )
+  )();
 
 const downloadS3Objects = ({ lives, commandOptions, programOptions }) =>
-  pipe([
+  pipe(
     () => lives,
     filter(eq(get("groupType"), "S3::Object")),
     pluck("live"),
@@ -135,25 +139,25 @@ const downloadS3Objects = ({ lives, commandOptions, programOptions }) =>
     }),
     filter(
       not(
-        pipe([
+        pipe(
           tap((params) => {
             assert(true);
           }),
-          or([
-            pipe([
+          or(
+            pipe(
               get("Bucket"),
-              or([
+              or(
                 callProp("startsWith", "cdk-"),
-                callProp("startsWith", "aws-sam"),
-              ]),
-            ]),
-            pipe([get("Key"), or([callProp("startsWith", "AWSLogs")])]),
-          ]),
-        ])
+                callProp("startsWith", "aws-sam")
+              )
+            ),
+            pipe(get("Key"), or(callProp("startsWith", "AWSLogs")))
+          )
+        )
       )
     ),
     map((live) =>
-      pipe([
+      pipe(
         () =>
           objectFileNameFullFromLive({ live, commandOptions, programOptions }),
         tap((objectFileName) => {
@@ -169,17 +173,17 @@ const downloadS3Objects = ({ lives, commandOptions, programOptions }) =>
         ),
         tap((objectFileName) => {
           console.log(`${objectFileName} Downloaded`);
-        }),
-      ])()
-    ),
-  ])();
+        })
+      )()
+    )
+  )();
 
 const createS3Buckets = ({ lives, commandOptions, programOptions }) =>
-  pipe([
+  pipe(
     () => lives,
     filter(eq(get("groupType"), "S3::Bucket")),
     map((live) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(live);
         }),
@@ -191,19 +195,19 @@ const createS3Buckets = ({ lives, commandOptions, programOptions }) =>
         (bucketFileName) => fs.mkdir(bucketFileName, { recursive: true }),
         tap((params) => {
           assert(true);
-        }),
+        })
         // (assetPath) =>
         //   downloadAsset({ url: live.signedUrl, assetPath, options }),
-      ])()
-    ),
-  ])();
+      )()
+    )
+  )();
 
 const downloadAssets = ({ specs, commandOptions, programOptions }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(specs);
     }),
-    fork({
+    all({
       lives: readModel({
         writersSpec: createWritersSpec(specs),
         commandOptions,
@@ -216,50 +220,49 @@ const downloadAssets = ({ specs, commandOptions, programOptions }) =>
       assert(true);
     }),
     ({ lives }) =>
-      pipe([
+      pipe(
         () => createS3Buckets({ lives, commandOptions, programOptions }),
-        () => downloadS3Objects({ lives, commandOptions, programOptions }),
-      ])(),
-  ])();
+        () => downloadS3Objects({ lives, commandOptions, programOptions })
+      )()
+  )();
 
 const ignoreTags = (key) =>
-  pipe([
+  pipe(
     () => ignoredTags,
-    any((ingnoredTag) => key.startsWith(ingnoredTag)),
-  ])();
+    some((ingnoredTag) => key.startsWith(ingnoredTag))
+  )();
 
 const removeTagsArray = ({ tagsKey, key }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(tagsKey);
       assert(key);
     }),
     when(
-      pipe([get(tagsKey), Array.isArray]),
+      pipe(get(tagsKey), Array.isArray),
       assign({
-        [tagsKey]: pipe([
+        [tagsKey]: pipe(
           get(tagsKey),
           tap((params) => {
             assert(true);
           }),
           filter(
             not(
-              or([
-                (tag) =>
-                  pipe([
-                    () => tag,
-                    tap((params) => {
-                      assert(true);
-                    }),
-                    get(key, tag.TagKey),
-                    tap((value) => {
-                      // if (!value) {
-                      //   assert(value);
-                      // }
-                    }),
-                    switchCase([isEmpty, () => true, ignoreTags]),
-                  ])(),
-              ])
+              or((tag) =>
+                pipe(
+                  () => tag,
+                  tap((params) => {
+                    assert(true);
+                  }),
+                  get(key, tag.TagKey),
+                  tap((value) => {
+                    // if (!value) {
+                    //   assert(value);
+                    // }
+                  }),
+                  switchCase(isEmpty, () => true, ignoreTags)
+                )()
+              )
             )
           ),
           map(
@@ -267,15 +270,15 @@ const removeTagsArray = ({ tagsKey, key }) =>
               isObject,
               omit(["ResourceId", "ResourceType", "PropagateAtLaunch"])
             )
-          ),
-        ]),
+          )
+        ),
       }),
       omitIfEmpty([tagsKey])
-    ),
-  ]);
+    )
+  );
 
 const filterModel = ({ commandOptions }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(true);
     }),
@@ -285,32 +288,32 @@ const filterModel = ({ commandOptions }) =>
     ),
     filter(
       not(
-        pipe([
+        pipe(
           get("live.Tags"),
-          any(({ Key = "" } = {}) =>
-            pipe([
+          some(({ Key = "" } = {}) =>
+            pipe(
               () => ignoreResourceWithTags,
-              any((ignoreTag) => Key.startsWith(ignoreTag)),
-            ])()
-          ),
-        ])
+              some((ignoreTag) => Key.startsWith(ignoreTag))
+            )()
+          )
+        )
       )
     ),
     map(
       assign({
-        live: pipe([
+        live: pipe(
           get("live"),
           removeOurTags,
           removeTagsArray({ tagsKey: "Tags", key: "Key" }),
           removeTagsArray({ tagsKey: "TagsList", key: "Key" }),
-          removeTagsArray({ tagsKey: "tags", key: "key" }),
-        ]),
+          removeTagsArray({ tagsKey: "tags", key: "key" })
+        ),
       })
     ),
     tap((params) => {
       assert(true);
-    }),
-  ]);
+    })
+  );
 
 export const generateCode = ({
   providers,
@@ -321,7 +324,7 @@ export const generateCode = ({
   programOptions,
 }) =>
   tryCatch(
-    pipe([
+    pipe(
       tap(() => {
         assert(specs);
         assert(providers);
@@ -350,8 +353,8 @@ export const generateCode = ({
             commandOptions,
             programOptions,
           })
-      ),
-    ]),
+      )
+    ),
     (error) => {
       console.error(error);
       throw error;

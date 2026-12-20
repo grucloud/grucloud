@@ -1,12 +1,11 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("SQS", async function () {
   it("Queue", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "SQS::Queue",
         livesNotFound: ({ config }) => [
@@ -17,10 +16,10 @@ describe("SQS", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("QueueRedriveAllowPolicy", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "SQS::QueueRedriveAllowPolicy",
         livesNotFound: ({ config }) => [
@@ -31,10 +30,10 @@ describe("SQS", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("QueueRedrivePolicy", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "SQS::QueueRedrivePolicy",
         livesNotFound: ({ config }) => [
@@ -45,6 +44,6 @@ describe("SQS", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

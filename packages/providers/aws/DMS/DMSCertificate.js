@@ -1,8 +1,14 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, assign, omit } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, pluck } = rubicoX;
+import {
+  assign,
+  defaultsDeep,
+  get,
+  omit,
+  pick,
+  pipe,
+  pluck,
+  tap,
+} from "riocuru";
 
 import { buildTags } from "../AwsCommon.js";
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -10,27 +16,27 @@ import { getByNameCore } from "@grucloud/core/Common.js";
 import { Tagger, listTagsForResource } from "./DMSCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("CertificateArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ CertificateArn }) => {
     assert(CertificateArn);
   }),
-  pick(["CertificateArn"]),
-]);
+  pick(["CertificateArn"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    listTagsForResource({ endpoint, buildArn: buildArn() }),
-  ]);
+    listTagsForResource({ endpoint, buildArn: buildArn() })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DMS.html
 export const DMSCertificate = ({ compare }) => ({
@@ -48,33 +54,33 @@ export const DMSCertificate = ({ compare }) => ({
     "KeyLength",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("CertificateIdentifier"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("CertificateIdentifier"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("CertificateArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   dependencies: {},
   ignoreErrorCodes: ["ResourceNotFoundFault"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DMS.html#describeCertificates-property
   getById: {
     method: "describeCertificates",
     getField: "Certificates",
-    pickId: pipe([
+    pickId: pipe(
       tap(({ CertificateArn }) => {
         assert(CertificateArn);
       }),
@@ -85,8 +91,8 @@ export const DMSCertificate = ({ compare }) => ({
             Values: [CertificateArn],
           },
         ],
-      }),
-    ]),
+      })
+    ),
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DMS.html#describeCertificates-property
@@ -98,7 +104,7 @@ export const DMSCertificate = ({ compare }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DMS.html#importCertificate-property
   create: {
     method: "importCertificate",
-    pickCreated: ({ payload }) => pipe([get("Certificate")]),
+    pickCreated: ({ payload }) => pipe(get("Certificate")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DMS.html#deleteCertificate-property
   destroy: {
@@ -117,10 +123,10 @@ export const DMSCertificate = ({ compare }) => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

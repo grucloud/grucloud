@@ -1,12 +1,11 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("CloudFormation", async function () {
   it("Stack", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "CloudFormation::Stack",
         livesNotFound: ({ config }) => [
@@ -15,10 +14,10 @@ describe("CloudFormation", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("StackSet", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "CloudFormation::StackSet",
         livesNotFound: ({ config }) => [
@@ -27,10 +26,10 @@ describe("CloudFormation", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it.skip("StackSetInstance", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "CloudFormation::StackSetInstance",
         livesNotFound: ({ config }) => [
@@ -39,10 +38,10 @@ describe("CloudFormation", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Type", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "CloudFormation::Type",
         livesNotFound: ({ config }) => [
@@ -52,6 +51,6 @@ describe("CloudFormation", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

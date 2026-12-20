@@ -1,8 +1,15 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, isIn, when, identity } = rubicoX;
+import {
+  defaultsDeep,
+  get,
+  identity,
+  isIn,
+  map,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -11,28 +18,28 @@ import { buildTags } from "../AwsCommon.js";
 import { Tagger, assignTags } from "./WorkSpacesWebCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("portalArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ portalArn }) => {
     assert(portalArn);
   }),
-  pick(["portalArn"]),
-]);
+  pick(["portalArn"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
       assert(config);
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WorkSpacesWeb.html
 export const WorkSpacesWebPortal = () => ({
@@ -52,26 +59,26 @@ export const WorkSpacesWebPortal = () => ({
     "userSettingsArn",
   ],
   inferName: () =>
-    pipe([
+    pipe(
       get("displayName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("displayName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       get("portalArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WorkSpacesWeb.html#getPortal-property
   getById: {
@@ -84,21 +91,21 @@ export const WorkSpacesWebPortal = () => ({
   getList: {
     method: "listPortals",
     getParam: "portals",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WorkSpacesWeb.html#createPortal-property
   create: {
     method: "createPortal",
-    pickCreated: ({ payload }) => pipe([identity]),
-    isInstanceUp: pipe([get("portalStatus"), isIn(["Active"])]),
-    isInstanceError: pipe([get("portalStatus"), isIn(["Incomplete"])]),
-    getErrorMessage: pipe([get("statusReason", "Incomplete")]),
+    pickCreated: ({ payload }) => pipe(identity),
+    isInstanceUp: pipe(get("portalStatus"), isIn(["Active"])),
+    isInstanceError: pipe(get("portalStatus"), isIn(["Incomplete"])),
+    getErrorMessage: pipe(get("statusReason", "Incomplete")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WorkSpacesWeb.html#updatePortal-property
   update: {
     method: "updatePortal",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WorkSpacesWeb.html#deletePortal-property
   destroy: {
@@ -123,7 +130,7 @@ export const WorkSpacesWebPortal = () => ({
     },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTags({ name, config, namespace, UserTags: tags }),
@@ -160,6 +167,6 @@ export const WorkSpacesWebPortal = () => ({
         defaultsDeep({
           userSettingsArn: getField(userSettings, "userSettingsArn"),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

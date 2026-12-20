@@ -1,27 +1,24 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, when } = rubicoX;
+import { defaultsDeep, get, pick, pipe, tap, when } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ UserName }) => {
     assert(UserName);
   }),
   pick(["UserName", "Namespace", "AwsAccountId"]),
-  defaultsDeep({ Namespace: "default" }),
-]);
+  defaultsDeep({ Namespace: "default" })
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    defaultsDeep({ AwsAccountId: config.accountId() }),
-  ]);
+    defaultsDeep({ AwsAccountId: config.accountId() })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html
 export const QuickSightUser = () => ({
@@ -31,29 +28,29 @@ export const QuickSightUser = () => ({
   propertiesDefault: { Namespace: "default" },
   omitProperties: ["IamArn", "AwsAccountId"],
   inferName: () =>
-    pipe([
+    pipe(
       get("UserName"),
       tap((Name) => {
         assert(Name);
-      }),
-    ]),
+      })
+    ),
   findName: () =>
-    pipe([
+    pipe(
       get("UserName"),
       tap((name) => {
         assert(name);
-      }),
-    ]),
+      })
+    ),
   findId: () =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(params);
       }),
       get("UserName"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#describeUser-property
   getById: {
@@ -75,19 +72,19 @@ export const QuickSightUser = () => ({
     iamRole: {
       type: "Role",
       group: "IAM",
-      dependencyId: ({ lives, config }) => pipe([get("IamArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("IamArn")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#registerUser-property
   create: {
     method: "registerUser",
-    pickCreated: ({ payload }) => pipe([get("User")]),
+    pickCreated: ({ payload }) => pipe(get("User")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#updateUser-property
   update: {
     method: "updateUser",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#deleteUser-property
   destroy: {
@@ -102,7 +99,7 @@ export const QuickSightUser = () => ({
     dependencies: { iamRole },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({ AwsAccountId: config.accountId() }),
       when(
@@ -110,6 +107,6 @@ export const QuickSightUser = () => ({
         defaultsDeep({
           IamArn: getField(iamRole, "Arn"),
         })
-      ),
-    ])(),
+      )
+    )(),
 });

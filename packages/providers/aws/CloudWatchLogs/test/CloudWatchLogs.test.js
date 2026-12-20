@@ -1,37 +1,36 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("CloudWatchLogs", async function () {
   it("Destination", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "CloudWatchLogs::Destination",
         livesNotFound: ({ config }) => [{ destinationName: "lg-124" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("DestinationPolicy", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "CloudWatchLogs::DestinationPolicy",
         livesNotFound: ({ config }) => [{ destinationName: "lg-124" }],
         skipDelete: true,
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("LogGroup", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "CloudWatchLogs::LogGroup",
         livesNotFound: ({ config }) => [{ logGroupName: "lg-124" }],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("LogStream", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "CloudWatchLogs::LogStream",
         livesNotFound: ({ config }) => [
@@ -42,30 +41,30 @@ describe("CloudWatchLogs", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("MetricFilter", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "CloudWatchLogs::MetricFilter",
         livesNotFound: ({ config }) => [
           { filterName: "f123", logGroupName: "lg-124" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("QueryDefinition", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "CloudWatchLogs::QueryDefinition",
         livesNotFound: ({ config }) => [
           { name: "a123", queryDefinitionId: "q-124" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("ResourcePolicy", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "CloudWatchLogs::ResourcePolicy",
         livesNotFound: ({ config }) => [
@@ -74,16 +73,16 @@ describe("CloudWatchLogs", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("SubscriptionFilter", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "CloudWatchLogs::SubscriptionFilter",
         livesNotFound: ({ config }) => [
           { filterName: "a123", logGroupName: "123" },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

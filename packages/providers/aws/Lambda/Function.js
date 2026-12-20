@@ -1,35 +1,31 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const {
-  map,
-  pipe,
-  tap,
-  get,
-  assign,
-  tryCatch,
-  pick,
-  eq,
-  omit,
-  any,
-  reduce,
-  switchCase,
+import {
   and,
-  filter,
-  or,
-  set,
-} = rubico;
-import rubicoX from "rubico/x/index.js";
-const {
-  defaultsDeep,
-  callProp,
-  when,
-  unless,
-  isEmpty,
-  pluck,
   append,
-  isIn,
+  assign,
+  callProp,
+  defaultsDeep,
+  eq,
+  filter,
+  get,
   includes,
-} = rubicoX;
+  isEmpty,
+  isIn,
+  map,
+  omit,
+  or,
+  pick,
+  pipe,
+  pluck,
+  reduce,
+  set,
+  some,
+  switchCase,
+  tap,
+  tryCatch,
+  unless,
+  when,
+} from "riocuru";
 import path from "node:path";
 
 import AdmZip from "adm-zip";
@@ -59,27 +55,27 @@ const findId = () => get("Configuration.FunctionArn");
 const findName = () => get("Configuration.FunctionName");
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("Configuration.FunctionArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap((params) => {
     assert(params);
   }),
   ({ Configuration: { FunctionArn } }) => ({
     FunctionName: FunctionArn,
-  }),
-]);
+  })
+);
 
-const removeVersion = pipe([
+const removeVersion = pipe(
   callProp("split", ":"),
   callProp("slice", 0, -1),
-  callProp("join", ":"),
-]);
+  callProp("join", ":")
+);
 export { removeVersion };
 
 const eventInvokeConfigDependencies = [
@@ -100,7 +96,7 @@ const buildInvokeConfigDependency =
     },
   });
 
-const buildEventInvokeConfigDependencies = pipe([
+const buildEventInvokeConfigDependencies = pipe(
   () => eventInvokeConfigDependencies,
   reduce(
     (acc, dep) => ({
@@ -109,73 +105,68 @@ const buildEventInvokeConfigDependencies = pipe([
       ...buildInvokeConfigDependency(dep)("OnFailure"),
     }),
     {}
-  ),
-]);
+  )
+);
 
 export { buildEventInvokeConfigDependencies };
 
 const managedByOther =
   ({ lives, config }) =>
   (live) =>
-    or([
+    or(
       //CloudWatch Synthetics
-      pipe([
+      pipe(
         () => live,
         get("Configuration.FunctionName"),
-        callProp("startsWith", "cwsyn"),
-      ]),
-      pipe([
+        callProp("startsWith", "cwsyn")
+      ),
+      pipe(
         lives.getByType({
           type: "Stack",
           group: "CloudFormation",
           providerName: config.providerName,
         }),
-        any(
-          pipe([
-            get("name"),
-            append("-AWS"),
-            (stackName) => live.Configuration.FunctionName.includes(stackName),
-          ])
-        ),
-      ]),
-    ])();
+        some(
+          pipe(get("name"), append("-AWS"), (stackName) =>
+            live.Configuration.FunctionName.includes(stackName)
+          )
+        )
+      )
+    )();
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     pick(["Configuration", "Code", "Tags"]),
     assign({
       Configuration: ({ Configuration, Code }) =>
-        pipe([
+        pipe(
           () => Configuration,
           assign({
-            Code: pipe([
+            Code: pipe(
               () => Code,
-              omit(["RepositoryType", "ResolvedImageUri", "Location"]),
-            ]),
+              omit(["RepositoryType", "ResolvedImageUri", "Location"])
+            ),
           }),
           when(get("Code.ImageUri"), omit(["CodeSha256"])),
           unless(
-            pipe([get("Layers"), isEmpty]),
+            pipe(get("Layers"), isEmpty),
             assign({
-              Layers: pipe([get("Layers"), pluck("Arn")]),
+              Layers: pipe(get("Layers"), pluck("Arn")),
             })
           ),
           when(
-            pipe([
+            pipe(
               get("LoggingConfig"),
-              and([
+              and(
                 eq(get("LogFormat"), "Text"),
-                eq(
-                  get("LogGroup"),
-                  `/aws/lambda/${Configuration.FunctionName}`
-                ),
-              ]),
-            ]),
+                eq(get("LogGroup"), `/aws/lambda/${Configuration.FunctionName}`)
+              )
+            ),
             omit(["LoggingConfig"])
-          ),
-        ])(),
+          )
+        )(),
       EventInvokeConfig: tryCatch(
-        pipe([
+        pipe(
           get("Configuration"),
           pick(["FunctionName"]),
           endpoint().getFunctionEventInvokeConfig,
@@ -183,31 +174,31 @@ const decorate = ({ endpoint }) =>
             "DestinationConfig",
             "MaximumRetryAttempts",
             "MaximumEventAgeInSeconds",
-          ]),
-        ]),
+          ])
+        ),
         (error, params) => {
           return;
         }
       ),
       FunctionUrlConfig: tryCatch(
-        pipe([
+        pipe(
           get("Configuration"),
           pick(["FunctionName"]),
           endpoint().getFunctionUrlConfig,
           // For Cloudfront Distribution
           assign({
-            DomainName: pipe([
+            DomainName: pipe(
               get("FunctionUrl"),
               callProp("replace", "https://", ""),
-              callProp("replace", "/", ""),
-            ]),
-          }),
-        ]),
+              callProp("replace", "/", "")
+            ),
+          })
+        ),
         (error, params) => {
           return;
         }
       ),
-      Code: pipe([
+      Code: pipe(
         tap((params) => {
           assert(true);
         }),
@@ -215,14 +206,14 @@ const decorate = ({ endpoint }) =>
         when(
           get("Location"),
           assign({
-            Data: pipe([get("Location"), fetchZip()]),
+            Data: pipe(get("Location"), fetchZip()),
           })
         ),
         omit(["RepositoryType", "ResolvedImageUri"]),
         tap((params) => {
           assert(true);
-        }),
-      ]),
+        })
+      ),
       //TODO
       // ReservedConcurrentExecutions: pipe([
       //   get("Configuration"),
@@ -238,30 +229,30 @@ const decorate = ({ endpoint }) =>
     unless(
       get("Code.ImageUri"),
       assign({
-        CodeSigningConfig: pipe([
+        CodeSigningConfig: pipe(
           tap((params) => {
             assert(true);
           }),
           get("Configuration"),
           pick(["FunctionName"]),
           endpoint().getFunctionCodeSigningConfig,
-          get("CodeSigningConfigArn"),
-        ]),
+          get("CodeSigningConfigArn")
+        ),
       })
     ),
     omitIfEmpty(["Policy", "Layers"]),
     tap((params) => {
       assert(true);
-    }),
-  ]);
+    })
+  );
 
-const compareFunction = pipe([
+const compareFunction = pipe(
   tap((params) => {
     assert(true);
   }),
   compareLambda({
     filterTarget: () => (target) =>
-      pipe([
+      pipe(
         () => target,
         tap((params) => {
           assert(target);
@@ -270,19 +261,19 @@ const compareFunction = pipe([
           get("Configuration.Code.ZipFile"),
           set(
             "Configuration.CodeSha256",
-            pipe([
+            pipe(
               () => target,
               get("Configuration.Code.ZipFile"),
-              computeHash256,
-            ])
+              computeHash256
+            )
           )
-        ),
-      ])(),
+        )
+      )(),
   }),
   tap((diff) => {
     assert(true);
-  }),
-]);
+  })
+);
 
 export const LambdaFunction = () => ({
   type: "Function",
@@ -291,15 +282,15 @@ export const LambdaFunction = () => ({
   inferName: () => get("Configuration.FunctionName"),
   findName,
   findId,
-  displayResource: () => pipe([omit(["Configuration.Code.ZipFile"])]),
+  displayResource: () => pipe(omit(["Configuration.Code.ZipFile"])),
   ignoreResource: () =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(true);
       }),
       get("name"),
-      includes("AWSCDK"),
-    ]),
+      includes("AWSCDK")
+    ),
   compare: compareFunction,
   managedByOther,
   omitProperties: [
@@ -358,7 +349,7 @@ export const LambdaFunction = () => ({
   filterLive:
     ({ resource, programOptions, lives, providerConfig }) =>
     (live) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(resource.name);
         }),
@@ -367,68 +358,68 @@ export const LambdaFunction = () => ({
           get("Configuration.Code.ImageUri"),
           set(
             "Configuration.Code.ImageUri",
-            pipe([
+            pipe(
               get("Configuration.Code.ImageUri"),
-              replaceAccountAndRegion({ lives, providerConfig }),
-            ])
+              replaceAccountAndRegion({ lives, providerConfig })
+            )
           )
         ),
         when(
           get("EventInvokeConfig"),
           assign({
-            EventInvokeConfig: pipe([
+            EventInvokeConfig: pipe(
               get("EventInvokeConfig"),
               assign({
-                DestinationConfig: pipe([
+                DestinationConfig: pipe(
                   get("DestinationConfig"),
                   when(
                     get("OnSuccess"),
                     assign({
-                      OnSuccess: pipe([
+                      OnSuccess: pipe(
                         get("OnSuccess"),
                         assign({
-                          Destination: pipe([
+                          Destination: pipe(
                             get("Destination"),
                             replaceAccountAndRegion({
                               lives,
                               providerConfig,
-                            }),
-                          ]),
-                        }),
-                      ]),
+                            })
+                          ),
+                        })
+                      ),
                     })
                   ),
                   when(
                     get("OnFailure"),
                     assign({
-                      OnFailure: pipe([
+                      OnFailure: pipe(
                         get("OnFailure"),
                         assign({
-                          Destination: pipe([
+                          Destination: pipe(
                             get("Destination"),
                             replaceAccountAndRegion({
                               lives,
                               providerConfig,
-                            }),
-                          ]),
-                        }),
-                      ]),
+                            })
+                          ),
+                        })
+                      ),
                     })
-                  ),
-                ]),
-              }),
-            ]),
+                  )
+                ),
+              })
+            ),
           })
         ),
         assign({
-          Configuration: pipe([
+          Configuration: pipe(
             get("Configuration"),
             omit(["CodeSha256"]),
 
             unless(
-              pipe([get("Layers"), isEmpty]),
+              pipe(get("Layers"), isEmpty),
               assign({
-                Layers: pipe([
+                Layers: pipe(
                   get("Layers"),
                   map(
                     replaceWithName({
@@ -438,46 +429,46 @@ export const LambdaFunction = () => ({
                       providerConfig,
                       lives,
                     })
-                  ),
-                ]),
+                  )
+                ),
               })
             ),
             when(
               get("FileSystemConfigs"),
               assign({
-                FileSystemConfigs: pipe([
+                FileSystemConfigs: pipe(
                   get("FileSystemConfigs"),
                   map(
                     assign({
-                      Arn: pipe([
+                      Arn: pipe(
                         get("Arn"),
                         replaceWithName({
                           groupType: "EFS::AccessPoint",
                           path: "id",
                           providerConfig,
                           lives,
-                        }),
-                      ]),
+                        })
+                      ),
                     })
-                  ),
-                ]),
+                  )
+                ),
               })
             ),
             when(
               get("Environment"),
               assign({
-                Environment: pipe([
+                Environment: pipe(
                   get("Environment"),
                   assign({
-                    Variables: pipe([
+                    Variables: pipe(
                       get("Variables"),
-                      map(replaceEnv({ lives, providerConfig })),
-                    ]),
-                  }),
-                ]),
+                      map(replaceEnv({ lives, providerConfig }))
+                    ),
+                  })
+                ),
               })
-            ),
-          ]),
+            )
+          ),
         }),
         omitIfEmpty(["FunctionUrlConfig"]),
         tap((params) => {
@@ -486,17 +477,17 @@ export const LambdaFunction = () => ({
         tap(
           when(
             get("Code.Data"),
-            pipe([
+            pipe(
               () => new AdmZip(Buffer.from(live.Code.Data, "base64")),
               (zip) =>
                 zip.extractAllTo(
                   path.resolve(programOptions.workingDirectory, resource.name),
                   true
-                ),
-            ])
+                )
+            )
           )
-        ),
-      ])(),
+        )
+      )(),
   // TODO SigningJobArn
   dependencies: {
     ...buildEventInvokeConfigDependencies(),
@@ -505,30 +496,30 @@ export const LambdaFunction = () => ({
       group: "Lambda",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("Configuration.Layers"),
           (layersArn) =>
-            pipe([
+            pipe(
               lives.getByType({
                 providerName: config.providerName,
                 type: "Layer",
                 group: "Lambda",
               }),
               filter(
-                pipe([
+                pipe(
                   get("live.LayerVersionArn"),
                   removeVersion,
                   (layerVersionArn) =>
-                    pipe([
+                    pipe(
                       () => layersArn,
                       map(removeVersion),
-                      includes(layerVersionArn),
-                    ])(),
-                ])
-              ),
-            ])(),
-          pluck("id"),
-        ]),
+                      includes(layerVersionArn)
+                    )()
+                )
+              )
+            )(),
+          pluck("id")
+        ),
     },
     role: {
       type: "Role",
@@ -564,7 +555,7 @@ export const LambdaFunction = () => ({
       group: "EFS",
       list: true,
       dependencyIds: () =>
-        pipe([get("Configuration.FileSystemConfigs"), pluck("Arn")]),
+        pipe(get("Configuration.FileSystemConfigs"), pluck("Arn")),
     },
     ...buildDependenciesFromEnv({
       pathEnvironment: "Configuration.Environment.Variables",
@@ -582,39 +573,36 @@ export const LambdaFunction = () => ({
     method: "listFunctions",
     getParam: "Functions",
     decorate: ({ getById }) =>
-      pipe([
-        ({ FunctionArn }) => ({ Configuration: { FunctionArn } }),
-        getById,
-      ]),
+      pipe(({ FunctionArn }) => ({ Configuration: { FunctionArn } }), getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lambda.html#createMyResource-property
   create: {
     method: "createFunction",
     filterPayload: ({ Configuration, Tags }) =>
-      pipe([
+      pipe(
         tap(() => {
           assert(Configuration);
         }),
-        () => ({ ...Configuration, Tags }),
-      ])(),
+        () => ({ ...Configuration, Tags })
+      )(),
     pickCreated: () =>
-      pipe([
+      pipe(
         tap(({ FunctionArn }) => {
           assert(FunctionArn);
         }),
-        ({ FunctionArn }) => ({ Configuration: { FunctionArn } }),
-      ]),
-    isInstanceUp: pipe([
-      and([
-        pipe([get("Configuration.State"), isIn(["Active"])]),
-        switchCase([
+        ({ FunctionArn }) => ({ Configuration: { FunctionArn } })
+      ),
+    isInstanceUp: pipe(
+      and(
+        pipe(get("Configuration.State"), isIn(["Active"])),
+        switchCase(
           get("FunctionUrlConfig"),
           get("FunctionUrlConfig.DomainName"),
-          () => true,
-        ]),
-      ]),
-    ]),
-    isInstanceError: pipe([get("Configuration.State"), isIn(["Failed"])]),
+          () => true
+        )
+      )
+    ),
+    isInstanceError: pipe(get("Configuration.State"), isIn(["Failed"])),
     getErrorMessage: get("Configuration.StateReason", "failed"),
     shouldRetryOnExceptionMessages: [
       "Lambda was unable to configure access to your environment variables because the KMS key is invalid for CreateGrant.",
@@ -631,34 +619,34 @@ export const LambdaFunction = () => ({
         EventInvokeConfig,
       },
     }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(endpoint);
           assert(FunctionName);
         }),
         when(
           () => FunctionUrlConfig,
-          pipe([
+          pipe(
             () => FunctionUrlConfig,
             defaultsDeep({ FunctionName }),
-            endpoint().createFunctionUrlConfig,
-          ])
+            endpoint().createFunctionUrlConfig
+          )
         ),
         when(
           () => EventInvokeConfig,
-          pipe([
+          pipe(
             () => EventInvokeConfig,
             defaultsDeep({ FunctionName }),
-            endpoint().putFunctionEventInvokeConfig,
-          ])
-        ),
-      ]),
+            endpoint().putFunctionEventInvokeConfig
+          )
+        )
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lambda.html#updateFunctionCode-property
   update:
     ({ endpoint }) =>
     ({ name, payload, diff, live }) =>
-      pipe([
+      pipe(
         tap(() => {
           logger.info(`update function: ${name}`);
           assert(diff);
@@ -676,7 +664,7 @@ export const LambdaFunction = () => ({
         () =>
           retryCall({
             name: `update function code ${name}`,
-            fn: pipe([
+            fn: pipe(
               () => payload,
               tap((params) => {
                 assert(true);
@@ -690,25 +678,25 @@ export const LambdaFunction = () => ({
               tap((params) => {
                 assert(true);
               }),
-              eq(get("Configuration.LastUpdateStatus"), "Successful"),
-            ]),
+              eq(get("Configuration.LastUpdateStatus"), "Successful")
+            ),
           }),
         // updateFunctionConfiguration
         when(
           () => get("liveDiff.updated.Configuration")(diff),
-          pipe([
+          pipe(
             () => payload,
             get("Configuration"),
             endpoint().updateFunctionConfiguration,
             tap(() => {
               logger.info(`updated function done ${name}`);
-            }),
-          ])
+            })
+          )
         ),
         // putFunctionEventInvokeConfig
         when(
           () => get("liveDiff.updated.EventInvokeConfig")(diff),
-          pipe([
+          pipe(
             tap((params) => {
               assert(true);
             }),
@@ -716,13 +704,13 @@ export const LambdaFunction = () => ({
               FunctionName: payload.Configuration.FunctionName,
               ...payload.EventInvokeConfig,
             }),
-            endpoint().putFunctionEventInvokeConfig,
-          ])
+            endpoint().putFunctionEventInvokeConfig
+          )
         ),
         // updateFunctionUrlConfig
         when(
           () => get("liveDiff.updated.FunctionUrlConfig")(diff),
-          pipe([
+          pipe(
             tap((params) => {
               assert(true);
             }),
@@ -730,27 +718,27 @@ export const LambdaFunction = () => ({
               FunctionName: payload.Configuration.FunctionName,
               ...payload.FunctionUrlConfig,
             }),
-            endpoint().updateFunctionUrlConfig,
-          ])
+            endpoint().updateFunctionUrlConfig
+          )
         ),
         tap(() => {
           logger.info(`updated function done ${name}`);
-        }),
-      ])(),
+        })
+      )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lambda.html#deleteFunction-property
   destroy: {
     preDestroy: ({ endpoint }) =>
       tap(
-        pipe([
+        pipe(
           when(
             get("FunctionUrlConfig"),
-            pipe([
+            pipe(
               get("Configuration"),
               pick(["FunctionName"]),
-              endpoint().deleteFunctionUrlConfig,
-            ])
-          ),
-        ])
+              endpoint().deleteFunctionUrlConfig
+            )
+          )
+        )
       ),
     pickId,
     method: "deleteFunction",
@@ -760,10 +748,7 @@ export const LambdaFunction = () => ({
     configIsDown: { retryCount: 40 * 12, retryDelay: 5e3 },
   },
   getByName: ({ getById }) =>
-    pipe([
-      ({ name }) => ({ Configuration: { FunctionArn: name } }),
-      getById({}),
-    ]),
+    pipe(({ name }) => ({ Configuration: { FunctionArn: name } }), getById({})),
   tagger: ({ config }) =>
     Tagger({
       buildArn: buildArn({ config }),
@@ -776,7 +761,7 @@ export const LambdaFunction = () => ({
     programOptions,
     config,
   }) =>
-    pipe([
+    pipe(
       tap(() => {
         assert(programOptions);
         assert(otherProps);
@@ -799,12 +784,12 @@ export const LambdaFunction = () => ({
         get("Configuration.Code.ImageUri"),
         set(
           "Configuration.Code.ZipFile",
-          pipe([
+          pipe(
             () => ({
               localPath: path.resolve(programOptions.workingDirectory, name),
             }),
-            createZipBuffer,
-          ])
+            createZipBuffer
+          )
         )
       ),
       when(() => kmsKey, defaultsDeep({ KMSKeyArn: getField(kmsKey, "Arn") })),
@@ -813,10 +798,10 @@ export const LambdaFunction = () => ({
         defaultsDeep({
           Configuration: {
             VpcConfig: {
-              SubnetIds: pipe([
+              SubnetIds: pipe(
                 () => subnets,
-                map((subnet) => getField(subnet, "SubnetId")),
-              ])(),
+                map((subnet) => getField(subnet, "SubnetId"))
+              )(),
             },
           },
         })
@@ -826,21 +811,21 @@ export const LambdaFunction = () => ({
         defaultsDeep({
           Configuration: {
             VpcConfig: {
-              SecurityGroupIds: pipe([
+              SecurityGroupIds: pipe(
                 () => securityGroups,
-                map((sg) => getField(sg, "GroupId")),
-              ])(),
+                map((sg) => getField(sg, "GroupId"))
+              )(),
             },
           },
         })
       ),
       tap((params) => {
         assert(true);
-      }),
-    ])(),
+      })
+    )(),
 });
 
-const filterFunctionUrlConfig = pipe([
+const filterFunctionUrlConfig = pipe(
   get("FunctionUrlConfig"),
   omit([
     "CreationTime",
@@ -848,7 +833,7 @@ const filterFunctionUrlConfig = pipe([
     "FunctionArn",
     "FunctionUrl",
     "DomainName",
-  ]),
-]);
+  ])
+);
 
 export { filterFunctionUrlConfig };

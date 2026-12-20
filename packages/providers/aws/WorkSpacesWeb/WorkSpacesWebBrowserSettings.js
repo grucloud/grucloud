@@ -1,8 +1,14 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, assign, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, identity } = rubicoX;
+import {
+  assign,
+  defaultsDeep,
+  get,
+  identity,
+  map,
+  pick,
+  pipe,
+  tap,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
@@ -15,32 +21,32 @@ import {
 } from "./WorkSpacesWebCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("browserSettingsArn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ browserSettingsArn }) => {
     assert(browserSettingsArn);
   }),
-  pick(["browserSettingsArn"]),
-]);
+  pick(["browserSettingsArn"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assign({ browserPolicy: pipe([get("browserPolicy"), JSON.parse]) }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assign({ browserPolicy: pipe(get("browserPolicy"), JSON.parse) }),
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
-const filterPayload = pipe([
-  assign({ browserPolicy: pipe([get("browserPolicy"), JSON.stringify]) }),
-]);
+const filterPayload = pipe(
+  assign({ browserPolicy: pipe(get("browserPolicy"), JSON.stringify) })
+);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WorkSpacesWeb.html
 export const WorkSpacesWebBrowserSettings = () => ({
@@ -49,22 +55,22 @@ export const WorkSpacesWebBrowserSettings = () => ({
   client: "WorkSpacesWeb",
   propertiesDefault: {},
   omitProperties: ["browserSettingsArn", "associatedPortalArns"],
-  inferName: () => pipe([() => "default"]),
-  findName: () => pipe([() => "default"]),
+  inferName: () => pipe(() => "default"),
+  findName: () => pipe(() => "default"),
   findId: () =>
-    pipe([
+    pipe(
       get("browserSettingsArn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     portals: {
       type: "Portal",
       group: "WorkSpacesWeb",
       list: true,
-      dependencyIds: ({ lives, config }) => pipe([get("associatedPortalArns")]),
+      dependencyIds: ({ lives, config }) => pipe(get("associatedPortalArns")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WorkSpacesWeb.html#getBrowserSettings-property
@@ -78,28 +84,28 @@ export const WorkSpacesWebBrowserSettings = () => ({
   getList: {
     method: "listBrowserSettings",
     getParam: "browserSettings",
-    decorate: ({ getById }) => pipe([getById]),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WorkSpacesWeb.html#createBrowserSettings-property
   create: {
     filterPayload,
     method: "createBrowserSettings",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
     postCreate: ({ endpoint, resolvedDependencies: { portals } }) =>
-      pipe([
+      pipe(
         associate({
           endpoint,
           portals,
           method: "associateBrowserSettings",
           arnKey: "browserSettingsArn",
-        }),
-      ]),
+        })
+      ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WorkSpacesWeb.html#updateBrowserSettings-property
   update: {
     method: "updateBrowserSettings",
     filterParams: ({ payload, diff, live }) =>
-      pipe([() => payload, filterPayload, defaultsDeep(pickId(live))])(),
+      pipe(() => payload, filterPayload, defaultsDeep(pickId(live)))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WorkSpacesWeb.html#deleteBrowserSettings-property
   destroy: {
@@ -120,10 +126,10 @@ export const WorkSpacesWebBrowserSettings = () => ({
     dependencies: {},
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         tags: buildTags({ name, config, namespace, UserTags: tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

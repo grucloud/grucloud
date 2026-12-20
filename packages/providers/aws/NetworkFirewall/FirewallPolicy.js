@@ -1,8 +1,14 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, assign, map } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, pluck } = rubicoX;
+import {
+  assign,
+  defaultsDeep,
+  get,
+  map,
+  pick,
+  pipe,
+  pluck,
+  tap,
+} from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { replaceWithName } from "@grucloud/core/Common.js";
 
@@ -13,22 +19,22 @@ import {
   omitEncryptionConfiguration,
 } from "./NetworkFirewallCommon.js";
 
-const pickId = pipe([pick(["FirewallPolicyArn"])]);
+const pickId = pipe(pick(["FirewallPolicyArn"]));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkFirewallPolicy.html
 export const FirewallPolicy = ({ compare }) => ({
   type: "Policy",
   package: "network-firewall",
   client: "NetworkFirewall",
-  findName: () => pipe([get("FirewallPolicyName")]),
-  findId: () => pipe([get("FirewallPolicyArn")]),
+  findName: () => pipe(get("FirewallPolicyName")),
+  findId: () => pipe(get("FirewallPolicyArn")),
   ignoreErrorCodes: [
     "ResourceNotFoundException",
     "InvalidFirewallPolicyID.NotFound",
   ],
-  inferName: () => pipe([get("FirewallPolicyName")]),
+  inferName: () => pipe(get("FirewallPolicyName")),
   compare: compare({
-    filterLive: () => pipe([omitEncryptionConfiguration]),
+    filterLive: () => pipe(omitEncryptionConfiguration),
   }),
   omitProperties: [
     "ConsumedStatefulRuleCapacity",
@@ -40,52 +46,52 @@ export const FirewallPolicy = ({ compare }) => ({
     "NumberOfAssociations",
   ],
   filterLive: ({ lives, providerConfig }) =>
-    pipe([
+    pipe(
       omitEncryptionConfiguration,
       assign({
-        FirewallPolicy: pipe([
+        FirewallPolicy: pipe(
           get("FirewallPolicy"),
           assign({
-            StatefulRuleGroupReferences: pipe([
+            StatefulRuleGroupReferences: pipe(
               get("StatefulRuleGroupReferences"),
               map(
-                pipe([
+                pipe(
                   assign({
-                    ResourceArn: pipe([
+                    ResourceArn: pipe(
                       get("ResourceArn"),
                       replaceWithName({
                         groupType: "NetworkFirewall::RuleGroup",
                         path: "id",
                         providerConfig,
                         lives,
-                      }),
-                    ]),
-                  }),
-                ])
-              ),
-            ]),
-            StatelessRuleGroupReferences: pipe([
+                      })
+                    ),
+                  })
+                )
+              )
+            ),
+            StatelessRuleGroupReferences: pipe(
               get("StatelessRuleGroupReferences"),
               map(
-                pipe([
+                pipe(
                   assign({
-                    ResourceArn: pipe([
+                    ResourceArn: pipe(
                       get("ResourceArn"),
                       replaceWithName({
                         groupType: "NetworkFirewall::RuleGroup",
                         path: "id",
                         providerConfig,
                         lives,
-                      }),
-                    ]),
-                  }),
-                ])
-              ),
-            ]),
-          }),
-        ]),
-      }),
-    ]),
+                      })
+                    ),
+                  })
+                )
+              )
+            ),
+          })
+        ),
+      })
+    ),
   dependencies: {
     kmsKey: {
       type: "Key",
@@ -97,7 +103,7 @@ export const FirewallPolicy = ({ compare }) => ({
       group: "NetworkFirewall",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("FirewallPolicy"),
           ({
             StatefulRuleGroupReferences = [],
@@ -106,8 +112,8 @@ export const FirewallPolicy = ({ compare }) => ({
             ...StatefulRuleGroupReferences,
             ...StatelessRuleGroupReferences,
           ],
-          pluck("ResourceArn"),
-        ]),
+          pluck("ResourceArn")
+        ),
     },
   },
   getById: {
@@ -115,29 +121,29 @@ export const FirewallPolicy = ({ compare }) => ({
     decorate:
       ({ endpoint, live }) =>
       ({ FirewallPolicy, FirewallPolicyResponse }) =>
-        pipe([
+        pipe(
           () => ({ FirewallPolicy, ...FirewallPolicyResponse }),
           tap((params) => {
             assert(true);
-          }),
-        ])(),
+          })
+        )(),
     pickId,
   },
   getList: {
     method: "listFirewallPolicies",
     getParam: "FirewallPolicies",
     decorate: ({ endpoint, getById }) =>
-      pipe([({ Arn }) => ({ FirewallPolicyArn: Arn }), getById]),
+      pipe(({ Arn }) => ({ FirewallPolicyArn: Arn }), getById),
   },
   create: {
     method: "createFirewallPolicy",
     pickCreated: ({ payload }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(true);
         }),
-        get("FirewallPolicyResponse"),
-      ]),
+        get("FirewallPolicyResponse")
+      ),
   },
   //TODO update test
   update: { method: "updateFirewallPolicy" },
@@ -159,10 +165,10 @@ export const FirewallPolicy = ({ compare }) => ({
     dependencies: { kmskey },
     config,
   }) =>
-    pipe([
+    pipe(
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ config, namespace, name, UserTags: Tags }),
-      }),
-    ])(),
+      })
+    )(),
 });

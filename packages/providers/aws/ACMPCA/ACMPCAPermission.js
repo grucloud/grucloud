@@ -1,27 +1,37 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, tryCatch, not } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, unless, isEmpty, find } = rubicoX;
+import {
+  append,
+  defaultsDeep,
+  eq,
+  find,
+  get,
+  isEmpty,
+  not,
+  pick,
+  pipe,
+  tap,
+  tryCatch,
+  unless,
+} from "riocuru";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { managedByOtherAccount } from "./ACMPCACommon.js";
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ CertificateAuthorityArn, Principal, SourceAccount }) => {
     assert(CertificateAuthorityArn);
     assert(Principal);
   }),
-  pick(["CertificateAuthorityArn", "Principal", "SourceAccount"]),
-]);
+  pick(["CertificateAuthorityArn", "Principal", "SourceAccount"])
+);
 
 const decorate = ({ endpoint }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ACMPCA.html
 export const ACMPCAPermission = ({ compare }) => ({
@@ -33,17 +43,17 @@ export const ACMPCAPermission = ({ compare }) => ({
   inferName:
     ({ dependenciesSpec: { certificateAuthority } }) =>
     ({ Principal }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(certificateAuthority);
           assert(Principal);
         }),
-        () => `${certificateAuthority}::${Principal}`,
-      ])(),
+        () => `${certificateAuthority}::${Principal}`
+      )(),
   findName:
     ({ lives, config }) =>
     (live) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(live.Principal);
         }),
@@ -61,17 +71,17 @@ export const ACMPCAPermission = ({ compare }) => ({
         tap((name) => {
           assert(name);
         }),
-        append(`::${live.Principal}`),
-      ])(),
+        append(`::${live.Principal}`)
+      )(),
   findId:
     () =>
     ({ CertificateAuthorityArn, Principal }) =>
-      pipe([
+      pipe(
         () => `${CertificateAuthorityArn}::${Principal}`,
         tap((id) => {
           assert(id);
-        }),
-      ])(),
+        })
+      )(),
   managedByOther: managedByOtherAccount,
   cannotBeDeleted: managedByOtherAccount,
   ignoreErrorCodes: ["ResourceNotFoundException"],
@@ -81,12 +91,12 @@ export const ACMPCAPermission = ({ compare }) => ({
       group: "ACMPCA",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe([
+        pipe(
           get("CertificateAuthorityArn"),
           tap((id) => {
             assert(id);
-          }),
-        ]),
+          })
+        ),
     },
   },
   getById:
@@ -94,7 +104,7 @@ export const ACMPCAPermission = ({ compare }) => ({
     ({ lives, config }) =>
     (live) =>
       tryCatch(
-        pipe([
+        pipe(
           tap((params) => {
             assert(endpoint);
             assert(live);
@@ -106,44 +116,43 @@ export const ACMPCAPermission = ({ compare }) => ({
           get("Permissions"),
           // TODO source
           find(eq(get("Principal"), live.Principal)),
-          unless(isEmpty, decorate({ endpoint, live })),
-        ]),
+          unless(isEmpty, decorate({ endpoint, live }))
+        ),
         // TODO ResourceNotFoundException
         (error) =>
-          pipe([
+          pipe(
             tap(() => {
               assert(error);
             }),
-            () => undefined,
-          ])()
+            () => undefined
+          )()
       )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ACMPCA.html#listPermissions-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "CertificateAuthority", group: "ACMPCA" },
-          pickKey: pipe([
-            pick(["CertificateAuthorityArn"]),
-            tap((CertificateAuthorityArn) => {
-              assert(CertificateAuthorityArn);
-            }),
-          ]),
-          method: "listPermissions",
-          getParam: "Permissions",
-          config,
-          decorate: ({ parent }) =>
-            pipe([
-              tap((params) => {
-                assert(true);
-              }),
-            ]),
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "CertificateAuthority", group: "ACMPCA" },
+        pickKey: pipe(
+          pick(["CertificateAuthorityArn"]),
+          tap((CertificateAuthorityArn) => {
+            assert(CertificateAuthorityArn);
+          })
+        ),
+        method: "listPermissions",
+        getParam: "Permissions",
+        config,
+        decorate: ({ parent }) =>
+          pipe(
+            tap((params) => {
+              assert(true);
+            })
+          ),
+      })
+    )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ACMPCA.html#createPermission-property
   create: {
     method: "createPermission",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ACMPCA.html#deletePermission-property
   destroy: {
@@ -158,7 +167,7 @@ export const ACMPCAPermission = ({ compare }) => ({
     dependencies: { certificateAuthority },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(certificateAuthority);
         assert(properties.Principal);
@@ -169,6 +178,6 @@ export const ACMPCAPermission = ({ compare }) => ({
           certificateAuthority,
           "CertificateAuthorityArn"
         ),
-      }),
-    ])(),
+      })
+    )(),
 });

@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick, eq, and } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, find } = rubicoX;
+import { and, defaultsDeep, eq, find, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -11,28 +8,28 @@ import { buildTags } from "../AwsCommon.js";
 import { Tagger, omitPropertiesMesh, assignTags } from "./AppMeshCommon.js";
 
 const buildArn = () =>
-  pipe([
+  pipe(
     get("metadata.arn"),
     tap((arn) => {
       assert(arn);
-    }),
-  ]);
+    })
+  );
 
-const pickId = pipe([
+const pickId = pipe(
   tap(({ meshName, virtualServiceName }) => {
     assert(meshName);
     assert(virtualServiceName);
   }),
-  pick(["meshName", "virtualServiceName"]),
-]);
+  pick(["meshName", "virtualServiceName"])
+);
 
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
     }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-  ]);
+    assignTags({ buildArn: buildArn(config), endpoint })
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppMesh.html
 export const AppMeshVirtualService = () => ({
@@ -44,33 +41,33 @@ export const AppMeshVirtualService = () => ({
   inferName:
     ({ dependenciesSpec: { mesh } }) =>
     ({ virtualServiceName }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(mesh);
           assert(virtualServiceName);
         }),
-        () => `${mesh}::${virtualServiceName}`,
-      ])(),
+        () => `${mesh}::${virtualServiceName}`
+      )(),
   findName:
     ({ lives, config }) =>
     ({ meshName, virtualServiceName }) =>
-      pipe([
+      pipe(
         tap((params) => {
           assert(meshName);
           assert(virtualServiceName);
         }),
-        () => `${meshName}::${virtualServiceName}`,
-      ])(),
+        () => `${meshName}::${virtualServiceName}`
+      )(),
   findId: () =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(true);
       }),
       get("metadata.arn"),
       tap((id) => {
         assert(id);
-      }),
-    ]),
+      })
+    ),
   ignoreErrorCodes: ["NotFoundException"],
   dependencies: {
     mesh: {
@@ -85,7 +82,7 @@ export const AppMeshVirtualService = () => ({
       dependencyId:
         ({ lives, config }) =>
         ({ meshName, spec }) =>
-          pipe([
+          pipe(
             tap((params) => {
               assert(meshName);
               assert(spec);
@@ -96,15 +93,15 @@ export const AppMeshVirtualService = () => ({
               group: "AppMesh",
             }),
             find(
-              and([
+              and(
                 eq(get("live.meshName"), meshName),
                 eq(
                   get("live.virtualRouterName"),
                   get("provider.virtualRouter.virtualRouterName")(spec)
-                ),
-              ])
-            ),
-          ])(),
+                )
+              )
+            )
+          )(),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppMesh.html#describeVirtualService-property
@@ -116,26 +113,25 @@ export const AppMeshVirtualService = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppMesh.html#listVirtualServices-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "Mesh", group: "AppMesh" },
-          pickKey: pipe([pick(["meshName"])]),
-          method: "listVirtualServices",
-          getParam: "virtualServices",
-          config,
-          decorate: () => pipe([getById({})]),
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "Mesh", group: "AppMesh" },
+        pickKey: pipe(pick(["meshName"])),
+        method: "listVirtualServices",
+        getParam: "virtualServices",
+        config,
+        decorate: () => pipe(getById({})),
+      })
+    )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppMesh.html#createVirtualService-property
   create: {
     method: "createVirtualService",
-    pickCreated: ({ payload }) => pipe([get("virtualService")]),
+    pickCreated: ({ payload }) => pipe(get("virtualService")),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppMesh.html#updateVirtualService-property
   update: {
     method: "updateVirtualService",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppMesh.html#deleteVirtualService-property
   destroy: {
@@ -154,7 +150,7 @@ export const AppMeshVirtualService = () => ({
     dependencies: { mesh },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(mesh);
         assert(mesh.config.meshName);
@@ -170,6 +166,6 @@ export const AppMeshVirtualService = () => ({
           value: "value",
           key: "key",
         }),
-      }),
-    ])(),
+      })
+    )(),
 });

@@ -1,9 +1,6 @@
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, get, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
 const pickId = pick(["BackupVaultName"]);
 
@@ -11,37 +8,35 @@ export const BackupBackupVaultNotification = ({}) => ({
   type: "BackupVaultNotification",
   package: "backup",
   client: "Backup",
-  inferName: ({ dependenciesSpec: { backupVault } }) =>
-    pipe([() => backupVault]),
-  findName: () => pipe([get("BackupVaultName")]),
-  findId: () => pipe([get("BackupVaultName")]),
+  inferName: ({ dependenciesSpec: { backupVault } }) => pipe(() => backupVault),
+  findName: () => pipe(get("BackupVaultName")),
+  findId: () => pipe(get("BackupVaultName")),
   omitProperties: ["BackupVaultName", "BackupVaultArn", "SNSTopicArn"],
   dependencies: {
     backupVault: {
       type: "BackupVault",
       group: "Backup",
       parent: true,
-      dependencyId: ({ lives, config }) => pipe([get("BackupVaultName")]),
+      dependencyId: ({ lives, config }) => pipe(get("BackupVaultName")),
     },
     snsTopic: {
       type: "Topic",
       group: "SNS",
-      dependencyId: ({ lives, config }) => pipe([get("SNSTopicArn")]),
+      dependencyId: ({ lives, config }) => pipe(get("SNSTopicArn")),
     },
   },
   getByName: ({ getById }) =>
-    pipe([({ name }) => ({ BackupVaultName: name }), getById({})]),
+    pipe(({ name }) => ({ BackupVaultName: name }), getById({})),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Backup.html#getBackupVaultNotifications-property
   getList: ({ client, endpoint, getById, config }) =>
-    pipe([
-      () =>
-        client.getListWithParent({
-          parent: { type: "BackupVault", group: "Backup" },
-          pickKey: pipe([pickId]),
-          method: "getBackupVaultNotifications",
-          config,
-        }),
-    ])(),
+    pipe(() =>
+      client.getListWithParent({
+        parent: { type: "BackupVault", group: "Backup" },
+        pickKey: pipe(pickId),
+        method: "getBackupVaultNotifications",
+        config,
+      })
+    )(),
   ignoreErrorCodes: ["ResourceNotFoundException", "AccessDeniedException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Backup.html#getBackupVaultNotifications-property
   getById: {
@@ -51,11 +46,11 @@ export const BackupBackupVaultNotification = ({}) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Backup.html#putBackupVaultNotifications-property
   create: {
     method: "putBackupVaultNotifications",
-    pickCreated: ({ payload }) => pipe([() => payload]),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   update: {
     method: "putBackupVaultNotifications",
-    filterParams: ({ payload, live, diff }) => pipe([() => payload])(),
+    filterParams: ({ payload, live, diff }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Backup.html#deleteBackupVaultNotifications-property
   destroy: {
@@ -69,7 +64,7 @@ export const BackupBackupVaultNotification = ({}) => ({
     dependencies: { backupVault, snsTopic },
     config,
   }) =>
-    pipe([
+    pipe(
       tap((params) => {
         assert(backupVault);
         assert(snsTopic);
@@ -78,6 +73,6 @@ export const BackupBackupVaultNotification = ({}) => ({
       defaultsDeep({
         BackupVaultName: backupVault.config.BackupVaultName,
         SNSTopicArn: getField(snsTopic, "Attributes.TopicArn"),
-      }),
-    ])(),
+      })
+    )(),
 });

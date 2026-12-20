@@ -1,12 +1,9 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, pick } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep, identity, isDeepEqual } = rubicoX;
+import { defaultsDeep, identity, isDeepEqual, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 
-const pickId = pipe([() => ({})]);
+const pickId = pipe(() => ({}));
 
 const defaultBlock = {
   BlockPublicAccessConfiguration: {
@@ -15,22 +12,22 @@ const defaultBlock = {
   },
 };
 const decorate = ({ endpoint, config }) =>
-  pipe([
+  pipe(
     tap((params) => {
       assert(endpoint);
-    }),
-  ]);
+    })
+  );
 
 const findName = () => () => "default";
 
-const isDisabled = pipe([
+const isDisabled = pipe(
   pick(["BlockPublicAccessConfiguration"]),
   JSON.stringify,
   JSON.parse,
-  (live) => isDeepEqual(live, defaultBlock),
-]);
+  (live) => isDeepEqual(live)(defaultBlock)
+);
 
-const cannotBeDeleted = () => pipe([isDisabled]);
+const cannotBeDeleted = () => pipe(isDisabled);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMR.html
 export const EMRBlockPublicAccessConfiguration = () => ({
@@ -62,17 +59,17 @@ export const EMRBlockPublicAccessConfiguration = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMR.html#putBlockPublicAccessConfiguration-property
   create: {
     method: "putBlockPublicAccessConfiguration",
-    pickCreated: ({ payload }) => pipe([identity]),
+    pickCreated: ({ payload }) => pipe(identity),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMR.html#putBlockPublicAccessConfiguration-property
   update: {
     method: "putBlockPublicAccessConfiguration",
-    filterParams: ({ payload, diff, live }) => pipe([() => payload])(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMR.html#putBlockPublicAccessConfiguration-property
   destroy: {
     method: "putBlockPublicAccessConfiguration",
-    pickId: pipe([() => defaultBlock]),
+    pickId: pipe(() => defaultBlock),
     isInstaceDown: () => true,
   },
   getByName: getByNameCore,
@@ -82,5 +79,5 @@ export const EMRBlockPublicAccessConfiguration = () => ({
     properties: { ...otherProps },
     dependencies: {},
     config,
-  }) => pipe([() => otherProps, defaultsDeep({})])(),
+  }) => pipe(() => otherProps, defaultsDeep({}))(),
 });

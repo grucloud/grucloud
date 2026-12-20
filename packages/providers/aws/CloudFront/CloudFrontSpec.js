@@ -1,6 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap, assign, map } = rubico;
+import { assign, defaultsDeep, map, pipe, tap } from "riocuru";
 
 import { createAwsService } from "../AwsService.js";
 
@@ -22,13 +21,11 @@ import { CloudFrontOriginRequestPolicy } from "./CloudFrontOriginRequestPolicy.j
 import { CloudFrontPublicKey } from "./CloudFrontPublicKey.js";
 
 import { CloudFrontResponseHeadersPolicy } from "./CloudFrontResponseHeadersPolicy.js";
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
 
 const GROUP = "CloudFront";
 const compare = compareAws({});
 
-export default pipe([
+export default pipe(
   () => [
     CloudFrontContinuousDeploymentPolicy({ compare }),
     CloudFrontCachePolicy({ compare }),
@@ -43,10 +40,10 @@ export default pipe([
     CloudFrontResponseHeadersPolicy({ compare }),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({ compare: compare({}) }),
-      assign({ group: () => GROUP }),
-    ])
-  ),
-]);
+      assign({ group: () => GROUP })
+    )
+  )
+);

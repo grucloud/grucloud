@@ -1,12 +1,11 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, tap } = rubico;
+import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Keyspaces", async function () {
   it("Keyspace", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Keyspaces::Keyspace",
         livesNotFound: ({ config }) => [
@@ -15,10 +14,10 @@ describe("Keyspaces", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
   it("Table", () =>
-    pipe([
+    pipe(
       () => ({
         groupType: "Keyspaces::Table",
         livesNotFound: ({ config }) => [
@@ -28,6 +27,6 @@ describe("Keyspaces", async function () {
           },
         ],
       }),
-      awsResourceTest,
-    ])());
+      awsResourceTest
+    )());
 });

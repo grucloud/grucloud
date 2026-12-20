@@ -1,8 +1,5 @@
 import assert from "node:assert";
-import rubico from "rubico";
-const { pipe, map, tap } = rubico;
-import rubicoX from "rubico/x/index.js";
-const { defaultsDeep } = rubicoX;
+import { defaultsDeep, map, pipe, tap } from "riocuru";
 import { createAwsService } from "../AwsService.js";
 
 import { compareAws } from "../AwsCommon.js";
@@ -20,7 +17,7 @@ import { NetworkManagerVpcAttachment } from "./NetworkManagerVpcAttachment.js";
 const GROUP = "NetworkManager";
 const compareNetworkManager = compareAws({});
 
-export default pipe([
+export default pipe(
   () => [
     NetworkManagerCoreNetwork({}),
     NetworkManagerDevice({}),
@@ -32,12 +29,12 @@ export default pipe([
     NetworkManagerVpcAttachment({}),
   ],
   map(
-    pipe([
+    pipe(
       createAwsService,
       defaultsDeep({
         group: GROUP,
         compare: compareNetworkManager({}),
-      }),
-    ])
-  ),
-]);
+      })
+    )
+  )
+);
