@@ -1,4 +1,5 @@
 import assert from "node:assert";
+import { pipe } from "riocuru";
 import { K8sProvider } from "../K8sProvider.js";
 import {
   testPlanDeploy,
@@ -49,7 +50,7 @@ describe("K8sProvider", function () {
     label: "db",
   };
 
-  before(async function () {
+  before(function () {
     provider = K8sProvider({
       config: () => ({}),
     });
@@ -362,15 +363,12 @@ describe("K8sProvider", function () {
           pvName: pv.name,
         }),
     });
-    await provider.start();
+    return provider.start();
   });
 
-  it("k8s deployment apply and destroy", async function () {
-    try {
-      await testPlanDeploy({ provider });
-      await testPlanDestroy({ provider });
-    } catch (error) {
-      throw error;
-    }
-  });
+  it("k8s deployment apply and destroy", () =>
+    pipe(
+      () => testPlanDeploy({ provider }),
+      () => testPlanDestroy({ provider })
+    )());
 });

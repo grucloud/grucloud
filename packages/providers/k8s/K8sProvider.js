@@ -1069,12 +1069,7 @@ const getAuthToken = ({ kubeConfig }) =>
 
 const providerType = "k8s";
 
-const getListHof = ({ getList, spec }) =>
-  tryCatch(getList, (error, params) =>
-    pipe(() => {
-      throw error;
-    })()
-  );
+const getListHof = ({ getList, spec }) => getList;
 
 export const K8sProvider = ({
   name = providerType,

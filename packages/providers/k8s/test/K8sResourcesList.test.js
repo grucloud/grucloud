@@ -6,7 +6,7 @@ import { callProp, pipe, tap } from "riocuru";
 import { K8sProvider } from "../K8sProvider.js";
 
 describe("K8sResourcesList", function () {
-  it("resourcesList", async function () {
+  it("resourcesList", () =>
     pipe(
       () => ({
         config: () => ({}),
@@ -21,6 +21,5 @@ describe("K8sResourcesList", function () {
           ),
           content
         )
-    )();
-  });
+    )());
 });

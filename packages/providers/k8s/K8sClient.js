@@ -97,9 +97,7 @@ export default ({
   const findMeta = () => (live) =>
     pipe(
       tap(() => {
-        if (!live) {
-          assert(live, `findMeta: no live`);
-        }
+        assert(live, `findMeta: no live`);
       }),
       () => live,
       get("metadata", {}),
@@ -171,7 +169,7 @@ export default ({
     ),
     (error) => {
       logError(`getList ${type}`, error);
-      throw Error(axiosErrorToJSON(error));
+      return Promise.reject(Error(axiosErrorToJSON(error)));
     }
   );
 
@@ -201,7 +199,7 @@ export default ({
         () => {},
         (error) => {
           logError("getByKey", error);
-          throw axiosErrorToJSON(error);
+          return Promise.reject(axiosErrorToJSON(error));
         }
       )
     )();
@@ -283,7 +281,7 @@ export default ({
       ),
       (error) => {
         logError(`create ${type}/${name}`, error);
-        throw axiosErrorToJSON(error);
+        return Promise.reject(axiosErrorToJSON(error));
       }
     )();
 
@@ -327,7 +325,7 @@ export default ({
       ),
       (error) => {
         logError(`update ${type}/${name}`, error);
-        throw axiosErrorToJSON(error);
+        return Promise.reject(axiosErrorToJSON(error));
       }
     )();
 
@@ -368,7 +366,7 @@ export default ({
       ),
       (error) => {
         logError(`delete ${type} ${tos({ live })}`, error);
-        throw axiosErrorToJSON(error);
+        return Promise.reject(axiosErrorToJSON(error));
       }
     )();
 

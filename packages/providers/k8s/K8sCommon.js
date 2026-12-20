@@ -167,8 +167,12 @@ export const getServerUrl = (kubeConfig) =>
     get("clusters"),
     find(eq(get("name"), kubeConfig["current-context"])),
     get("cluster.server"),
-    tap.if(isEmpty, () => {
-      throw Error(`missing clusters[0].server ${tos({ kubeConfig })}`);
+    // Stays synchronous: callers pass the url to urljoin inline.
+    tap((server) => {
+      assert(
+        !isEmpty(server),
+        `missing clusters[0].server ${tos({ kubeConfig })}`
+      );
     }),
     tap((server) => {
       logger.debug(`getServerUrl ${server}`);

@@ -28,7 +28,7 @@ export const createResourceNamespaceless =
       apiVersionDefault
     )(config);
 
-    const configDefault = async ({ name, properties, dependencies }) =>
+    const configDefault = ({ name, properties, dependencies }) =>
       defaultsDeep({
         apiVersion,
         kind,
@@ -79,7 +79,7 @@ export const createResourceNamespace =
   ({ spec, config }) => {
     const getApiVersion = () =>
       get(`${configKey}.apiVersion`, apiVersion)(config);
-    const configDefault = async ({ name, properties, dependencies }) =>
+    const configDefault = ({ name, properties, dependencies }) =>
       defaultsDeep({
         apiVersion: getApiVersion(),
         kind,

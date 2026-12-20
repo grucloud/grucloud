@@ -1,4 +1,5 @@
 import assert from "node:assert";
+import { pipe } from "riocuru";
 import { K8sProvider } from "../K8sProvider.js";
 import {
   testPlanDeploy,
@@ -23,7 +24,7 @@ describe.skip("K8sCustomResourceDefinition", function () {
     "MutatingWebhookConfiguration",
   ];
 
-  before(async function () {
+  before(function () {
     provider = K8sProvider({
       config: () => ({}),
     });
@@ -349,16 +350,12 @@ describe.skip("K8sCustomResourceDefinition", function () {
       }),
     });
 
-    await provider.start();
+    return provider.start();
   });
 
-  it("k8s crd apply and destroy", async function () {
-    try {
-      await testPlanDeploy({ provider, types });
-
-      await testPlanDestroy({ provider, types });
-    } catch (error) {
-      throw error;
-    }
-  });
+  it("k8s crd apply and destroy", () =>
+    pipe(
+      () => testPlanDeploy({ provider, types }),
+      () => testPlanDestroy({ provider, types })
+    )());
 });

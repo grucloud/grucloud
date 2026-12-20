@@ -1,4 +1,5 @@
 import assert from "node:assert";
+import { pipe } from "riocuru";
 import { K8sProvider } from "../K8sProvider.js";
 import {
   testPlanDeploy,
@@ -26,7 +27,7 @@ describe.skip("K8sStatefulSet", function () {
     "PersistentVolumeClaim",
   ];
 
-  before(async function () {
+  before(function () {
     provider = K8sProvider({
       config: config.k8s,
     });
@@ -123,12 +124,12 @@ describe.skip("K8sStatefulSet", function () {
           pvName: pv.name,
         }),
     });
-    await provider.start();
+    return provider.start();
   });
 
-  it("k8s statefulset apply and destroy", async function () {
-    await testPlanDeploy({ provider, types });
-
-    await testPlanDestroy({ provider, types });
-  });
+  it("k8s statefulset apply and destroy", () =>
+    pipe(
+      () => testPlanDeploy({ provider, types }),
+      () => testPlanDestroy({ provider, types })
+    )());
 });
