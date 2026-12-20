@@ -4,7 +4,6 @@ import { findNameInTagsOrId } from "../AwsCommon.js";
 import { AwsClient } from "../AwsClient.js";
 import { createEC2, tagResource, untagResource } from "./EC2Common.js";
 
-// TODO
 const ec2NetworkAclEc2 = ({ config }) => createEC2()(config);
 
 const ec2NetworkAclClient = ({ spec, config, ec2 }) =>
@@ -24,6 +23,7 @@ const ec2NetworkAclGetList = ({ client }) =>
     getParam: "NetworkAcls",
   });
 
+// TODO
 export const EC2NetworkAcl = ({ spec, config }) =>
   pipe(
     {

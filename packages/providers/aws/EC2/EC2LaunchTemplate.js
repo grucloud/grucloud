@@ -59,7 +59,6 @@ const ignoreErrorCodes = [
   "InvalidLaunchTemplateName.NotFoundException",
 ];
 
-// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
 const ec2LaunchTemplateEc2 = ({ config }) => createEC2()(config);
 
 const ec2LaunchTemplateClient = ({ spec, config, ec2 }) =>
@@ -266,6 +265,7 @@ const ec2LaunchTemplateConfigDefault =
         )
     )();
 
+// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
 export const EC2LaunchTemplate = ({ spec, config }) =>
   pipe(
     {

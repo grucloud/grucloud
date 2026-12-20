@@ -53,7 +53,6 @@ const untagResource = untagResourceIam({
 const pickId = pipe(({ Arn }) => ({ PolicyArn: Arn }));
 const findId = () => get("Arn");
 
-// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html
 const iamPolicyIam = pipe(get("config"), createIAM);
 
 const iamPolicyClient = ({ spec, config, iam }) =>
@@ -368,6 +367,7 @@ const iamPolicyCannotBeDeleted = () =>
       )()
   );
 
+// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html
 export const IAMPolicy = ({ spec, config }) =>
   pipe(
     {

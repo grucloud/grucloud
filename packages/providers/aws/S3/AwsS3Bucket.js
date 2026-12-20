@@ -137,7 +137,6 @@ const getPublicAccessBlock = ({ endpoint }) =>
     (error) => undefined
   );
 
-// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html
 const s3BucketS3 = ({ config }) => createS3()(config);
 
 const s3BucketClientConfig = ({ config }) => ({
@@ -1056,6 +1055,7 @@ const s3BucketDestroy =
 const s3BucketConfigDefault = ({ name, properties, config }) =>
   pipe(properties, defaultsDeep({ Bucket: name }));
 
+// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html
 export const AwsS3Bucket = ({ spec, config }) =>
   pipe(
     {
