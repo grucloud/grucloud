@@ -34,11 +34,9 @@ export const createZipBuffer = ({ localPath }) =>
     }),
     () => localPath,
     tap(fileExist),
-    () => {
-      const zip = new AdmZip();
-      zip.addLocalFolder(localPath);
-      return zip.toBuffer();
-    }
+    () => new AdmZip(),
+    tap(callProp("addLocalFolder", localPath)),
+    callProp("toBuffer")
   )();
 
 export const computeHash256 = (ZipFile) =>
