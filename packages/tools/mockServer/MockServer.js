@@ -8,7 +8,7 @@ import Promise from "bluebird";
 import { koaBody } from "koa-body";
 import Logger from "./logger.js";
 const logger = Logger({ prefix: "MockServer" });
-import { map } from "riocuru";
+import { callProp, map, pipe, switchCase, tap, when } from "riocuru";
 const portDefault = 7089;
 
 export { portDefault };
@@ -20,26 +20,38 @@ export const MockServer = (config) => {
   let httpHandle;
   koa.use(koaBody());
 
-  koa.use(async (ctx, next) => {
-    const start = new Date();
-    logger.debug(`${ctx.method} ${ctx.url} begins`);
-    //logger.debug(`${JSON.stringify(ctx.header, 4, null)}`);
-    await next();
-    const ms = new Date() - start;
+  koa.use((ctx, next) =>
+    pipe(
+      () => new Date(),
+      tap(() => {
+        logger.debug(`${ctx.method} ${ctx.url} begins`);
+      }),
+      tap(() => next()),
+      (start) => {
+        logger.debug(
+          `${ctx.method} ${ctx.url} ends in ${new Date() - start}ms, code: ${
+            ctx.status
+          }`
+        );
+      }
+    )()
+  );
 
-    logger.debug(
-      `${ctx.method} ${ctx.url} ends in ${ms}ms, code: ${ctx.status}`
-    );
-  });
-
-  koa.use(async (ctx, next) => {
-    await next();
-    if (config.delay) {
-      const delay = chance.integer(config.delay);
-      logger.debug(`${ctx.method} ${ctx.url} delay ${delay}`);
-      await Promise.delay(delay);
-    }
-  });
+  koa.use((ctx, next) =>
+    pipe(
+      () => next(),
+      when(
+        () => config.delay,
+        pipe(
+          () => chance.integer(config.delay),
+          tap((delay) => {
+            logger.debug(`${ctx.method} ${ctx.url} delay ${delay}`);
+          }),
+          (delay) => Promise.delay(delay)
+        )
+      )
+    )()
+  );
 
   const mapRoutes = new Map();
   routes.map((route) => mapRoutes.set(route, new Map()));
@@ -53,6 +65,18 @@ export const MockServer = (config) => {
       mapResources.set(id, { ...object, id });
     })(objects);
   })(config.seeds || []);
+
+  const respond = ({ context, id }) =>
+    switchCase(
+      Boolean,
+      (data) => {
+        context.body = { id, data };
+        context.status = 200;
+      },
+      () => {
+        context.status = 404;
+      }
+    );
 
   const createRouter = ({ path }) => {
     logger.info(`createRouter ${path}`);
@@ -70,16 +94,11 @@ export const MockServer = (config) => {
         } = context;
         logger.debug(`get ${path}, id: ${id}`);
 
-        const mapResources = mapRoutes.get(path);
-        if (mapResources.has(id)) {
-          context.body = {
-            id,
-            data: mapResources.get(id),
-          };
-          context.status = 200;
-        } else {
-          context.status = 404;
-        }
+        pipe(
+          mapRoutes.get(path),
+          callProp("get", id),
+          respond({ context, id })
+        );
       })
       .del(path, `${path}/:id`, (context, next) => {
         const {
@@ -90,15 +109,7 @@ export const MockServer = (config) => {
         logger.debug(`delete path: ${path}, id: ${id}`);
 
         mapResources.delete(id);
-        if (data) {
-          context.body = {
-            id,
-            data,
-          };
-          context.status = 200;
-        } else {
-          context.status = 404;
-        }
+        pipe(data, respond({ context, id }));
       })
       .post(`${path}`, (context) => {
         const { request } = context;
@@ -116,7 +127,7 @@ export const MockServer = (config) => {
 
   routes.forEach((route) => koa.use(createRouter({ path: route }).routes()));
 
-  const start = async () =>
+  const start = () =>
     new Promise((resolve) => {
       httpHandle = koa.listen(port, () => {
         logger.info(`start on port ${port}`);
@@ -124,16 +135,19 @@ export const MockServer = (config) => {
       });
     });
 
-  const stop = async () => {
-    if (!httpHandle) {
-      return;
-    }
-    return new Promise((resolve) => {
-      httpHandle.close(() => {
-        resolve();
-      });
-    });
-  };
+  const stop = () =>
+    pipe(
+      () => httpHandle,
+      when(
+        Boolean,
+        (handle) =>
+          new Promise((resolve) => {
+            handle.close(() => {
+              resolve();
+            });
+          })
+      )
+    )();
 
   return {
     start,

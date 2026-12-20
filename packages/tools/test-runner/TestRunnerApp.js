@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import assert from "node:assert";
-import { pipe, tap } from "riocuru";
+import { pipe, tap, tryCatch } from "riocuru";
 import path from "node:path";
 import { Command } from "commander";
 
@@ -41,12 +41,21 @@ const main = (options) =>
 const program = createProgram({ version: "1.0" });
 const options = program.opts();
 
-main(options)
-  .then(() => {
-    console.log("done");
-  })
-  .catch((error) => {
-    console.error("error");
-    console.error(error);
-    throw error;
-  });
+pipe(
+  options,
+  tryCatch(
+    pipe(
+      main,
+      tap(() => {
+        console.log("done");
+      })
+    ),
+    pipe(
+      tap((error) => {
+        console.error("error");
+        console.error(error);
+      }),
+      (error) => Promise.reject(error)
+    )
+  )
+);

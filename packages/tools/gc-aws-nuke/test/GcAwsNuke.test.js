@@ -4,7 +4,7 @@ import assert from "node:assert";
 import { GcAwsNuke } from "../GcAwsNuke.js";
 
 describe("GcAwsNuke", () => {
-  it("list groups", async () =>
+  it("list groups", () =>
     pipe(
       tap((result) => {
         assert(true);
@@ -15,7 +15,7 @@ describe("GcAwsNuke", () => {
         assert(true);
       })
     )());
-  it("list all groups", async () =>
+  it("list all groups", () =>
     pipe(
       tap((result) => {
         assert(true);
@@ -26,7 +26,7 @@ describe("GcAwsNuke", () => {
         assert(true);
       })
     )());
-  it("wrong-region", async () =>
+  it("wrong-region", () =>
     pipe(
       () => ({ argv: ["", "", "--regions", "wrong-region"] }),
       GcAwsNuke,
@@ -35,7 +35,7 @@ describe("GcAwsNuke", () => {
         assert(error.message.includes("no service for region"));
       })
     )());
-  it("wrong-profile", async () =>
+  it("wrong-profile", () =>
     pipe(
       () => ({
         argv: ["", "", "--regions", "us-east-1", "--profile", "wrong-profile"],

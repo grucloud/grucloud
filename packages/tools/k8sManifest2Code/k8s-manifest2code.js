@@ -143,17 +143,16 @@ export const main = (options) =>
                 dir: options.input,
                 fullYamlFile: options.fullYamlFile,
               }),
-            () => {
-              throw Error(`'${options.input}' is not a file or directory`);
-            }
+            () =>
+              Promise.reject(
+                Error(`'${options.input}' is not a file or directory`)
+              )
           )
         ),
         switchCase(
           () => isValidUrl(options.input),
           pipe(() => Axios.get(options.input), get("data")),
-          (error) => {
-            throw error;
-          }
+          (error) => Promise.reject(error)
         )
       ),
       tap((content) => {

@@ -4,6 +4,7 @@ import {
   filter,
   find,
   get,
+  identity,
   isEmpty,
   isIn,
   map,
@@ -73,11 +74,7 @@ const executeCommand = ({ command, environment }) =>
         });
         child.on("exit", (code) => {
           console.log(directory, "exit", code);
-          if (code !== 0) {
-            reject(code);
-          } else {
-            resolve(code);
-          }
+          pipe(code, switchCase(eq(identity, 0), resolve, reject));
         });
       }),
     tap((directory) => {

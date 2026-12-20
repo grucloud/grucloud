@@ -1,6 +1,7 @@
 import assert from "assert";
 import { spawn } from "node:child_process";
 import Path from "node:path";
+import { eq, get, pipe, switchCase } from "riocuru";
 
 const wsSendLogs = (ws, data) =>
   ws.send(JSON.stringify({ command: "logs", data: data.toString() }));
@@ -38,11 +39,7 @@ export const runCommand =
         console.error("Error running", command, "code: ", code);
         reject({ code });
       });
-      child.on("exit", (code) => {
-        if (code !== 0) {
-          reject({ code });
-        } else {
-          resolve({ code });
-        }
-      });
+      child.on("exit", (code) =>
+        pipe({ code }, switchCase(eq(get("code"), 0), resolve, reject))
+      );
     });

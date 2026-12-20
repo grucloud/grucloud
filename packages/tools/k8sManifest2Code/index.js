@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { last } from "riocuru";
+import { last, pipe, tap, tryCatch } from "riocuru";
 import path from "node:path";
 import { Command } from "commander";
 import { main } from "./k8s-manifest2code.js";
@@ -31,12 +31,21 @@ const createProgram = ({ version }) => {
 const program = createProgram({ version: "1.0" });
 const options = program.opts();
 
-main(options)
-  .then(() => {
-    console.log("done");
-  })
-  .catch((error) => {
-    console.error("error");
-    console.error(error);
-    throw error;
-  });
+pipe(
+  options,
+  tryCatch(
+    pipe(
+      main,
+      tap(() => {
+        console.log("done");
+      })
+    ),
+    pipe(
+      tap((error) => {
+        console.error("error");
+        console.error(error);
+      }),
+      (error) => Promise.reject(error)
+    )
+  )
+);

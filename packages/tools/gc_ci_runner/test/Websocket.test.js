@@ -28,7 +28,7 @@ describe("Websocket", () => {
       connectToWebSocketServer,
       (ws) =>
         pipe(
-          tap(async () => {
+          tap(() => {
             assert(ws);
             ws.send(
               JSON.stringify({
@@ -38,8 +38,8 @@ describe("Websocket", () => {
               })
             );
             ws.close();
-            await promisifyWsClient(ws);
-          })
+          }),
+          tap(() => promisifyWsClient(ws))
         )()
     )());
 });

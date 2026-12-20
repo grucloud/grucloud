@@ -15,7 +15,7 @@ const flowSimple = {
 };
 
 describe("GcRunner", () => {
-  it("happy case", async () =>
+  it("happy case", () =>
     pipe(
       tap((result) => {
         assert(process.env.S3_BUCKET);

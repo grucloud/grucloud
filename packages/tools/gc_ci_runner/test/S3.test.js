@@ -1,7 +1,7 @@
 import assert from "assert";
 import { describe, it } from "node:test";
 import Stream from "node:stream";
-import { pipe, tap, tryCatch } from "riocuru";
+import { pipe, tap } from "riocuru";
 import { ListObjectsV2Command } from "@aws-sdk/client-s3";
 import { createS3Client, createUploadStream } from "../src/S3Client.js";
 
@@ -30,35 +30,30 @@ describe("S3", () => {
     )());
 
   it("stream to s3 bucket", () =>
-    tryCatch(
-      pipe(
-        () => ({}),
-        createS3Client(process.env),
-        (s3Client) =>
-          pipe(
-            () => ({
-              s3Client,
-              stream,
-              S3_BUCKET,
-              S3_BUCKET_KEY: "test/stream-to-S3-test.txt",
-            }),
-            createUploadStream,
-            (uploadStream) =>
-              pipe(
-                tap((params) => {
-                  assert(true);
-                  stream.write("toto");
-                  stream.end("toto");
-                }),
-                () => uploadStream.done()
-              )(),
-            tap((params) => {
-              assert(true);
-            })
-          )()
-      ),
-      (error) => {
-        throw error;
-      }
+    pipe(
+      () => ({}),
+      createS3Client(process.env),
+      (s3Client) =>
+        pipe(
+          () => ({
+            s3Client,
+            stream,
+            S3_BUCKET,
+            S3_BUCKET_KEY: "test/stream-to-S3-test.txt",
+          }),
+          createUploadStream,
+          (uploadStream) =>
+            pipe(
+              tap((params) => {
+                assert(true);
+                stream.write("toto");
+                stream.end("toto");
+              }),
+              () => uploadStream.done()
+            )(),
+          tap((params) => {
+            assert(true);
+          })
+        )()
     )());
 });

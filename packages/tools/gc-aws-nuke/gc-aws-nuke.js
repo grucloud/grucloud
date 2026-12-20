@@ -1,16 +1,28 @@
 #!/usr/bin/env node
+import { get, pipe, switchCase, tap, tryCatch } from "riocuru";
 import { GcAwsNuke } from "./GcAwsNuke.js";
-GcAwsNuke({ argv: process.argv })
-  .then((result) => {
-    if (result.error) {
-      result.error.message && console.error(result.error.message);
-      return -1;
-    } else {
-      return 0;
-    }
-  })
-  .catch((error) => {
-    console.error("error");
-    console.error(error);
-    return -2;
-  });
+
+pipe(
+  { argv: process.argv },
+  tryCatch(
+    pipe(
+      GcAwsNuke,
+      switchCase(
+        get("error"),
+        pipe(
+          get("error.message"),
+          tap.if(Boolean, (message) => console.error(message)),
+          () => -1
+        ),
+        0
+      )
+    ),
+    pipe(
+      tap((error) => {
+        console.error("error");
+        console.error(error);
+      }),
+      () => -2
+    )
+  )
+);

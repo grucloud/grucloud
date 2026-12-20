@@ -12,7 +12,7 @@ import {
 
 import GcRunner from "./src/GcRunner.js";
 
-export const handler = async (event, _context) =>
+export const handler = (event, _context) =>
   tryCatch(
     pipe(
       () => event,

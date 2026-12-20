@@ -58,37 +58,33 @@ const createStack = ({
 
 const commands = {
   destroyResources: ({ program, commandOptions }) =>
-    tryCatch(
-      pipe(
-        tap(() => {
-          assert(program);
-        }),
-        () => ({ options: program.opts() }),
-        isAwsPresent,
-        assign({
-          sts: pipe(get("options"), isAuthenticated),
-        }),
-        when(get("sts.error"), ({ sts }) => {
-          throw Error(sts.error);
-        }),
-        assign({
-          account: pipe(get("options"), getContactInformation),
-        }),
-        when(
-          pipe(get("options.regions"), isEmpty),
-          set("options.regions", pipe(promptRegion))
-        ),
-        ({ options }) => ({
-          commandOptions,
-          programOptions: options,
-          createStack: createStack(options),
-        }),
-        Cli,
-        callProp("planDestroy", { commandOptions: { all: true } })
+    pipe(
+      tap(() => {
+        assert(program);
+      }),
+      () => ({ options: program.opts() }),
+      isAwsPresent,
+      assign({
+        sts: pipe(get("options"), isAuthenticated),
+      }),
+      when(
+        get("sts.error"),
+        pipe(get("sts.error"), (message) => Promise.reject(Error(message)))
       ),
-      (error) => {
-        throw error;
-      }
+      assign({
+        account: pipe(get("options"), getContactInformation),
+      }),
+      when(
+        pipe(get("options.regions"), isEmpty),
+        set("options.regions", pipe(promptRegion))
+      ),
+      ({ options }) => ({
+        commandOptions,
+        programOptions: options,
+        createStack: createStack(options),
+      }),
+      Cli,
+      callProp("planDestroy", { commandOptions: { all: true } })
     )(),
   //
   listGroups: ({ program, commandOptions = {} }) =>
@@ -118,8 +114,6 @@ export const GcAwsNuke = ({ argv }) =>
           assert(true);
         })
       ),
-      (error) => {
-        return { error };
-      }
+      (error) => ({ error })
     )
   )();

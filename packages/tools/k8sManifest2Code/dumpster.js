@@ -1,4 +1,3 @@
-import assert from "node:assert";
 import path from "node:path";
 import { readdir } from "node:fs/promises";
 import {
@@ -10,21 +9,13 @@ import {
   map,
   pipe,
   switchCase,
-  tap,
 } from "riocuru";
 
 const exludesFiles = [".DS_Store"];
 //TODO include pattern
 
 const fileMatch = ({ includePattern, name }) =>
-  pipe(
-    () => (!isEmpty(includePattern) ? name.match(includePattern) : true),
-    tap((match) => {
-      if (!match) {
-        assert(true);
-      }
-    })
-  );
+  pipe(() => (!isEmpty(includePattern) ? name.match(includePattern) : true));
 
 const getFilesWalk = ({ dir, dirResolved, includePattern }) =>
   pipe(
