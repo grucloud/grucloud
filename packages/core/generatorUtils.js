@@ -1042,31 +1042,28 @@ const removeDefaultDependencies =
                           () => ({ group, type }),
                           findDependencySpec({ writersSpec, resource }),
                           first,
-                          switchCase(
-                            isEmpty,
-
-                            ({ excludeDefaultDependencies }) =>
-                              pipe(
-                                () => ids,
-                                filterOut(
-                                  pipe(
-                                    findLiveById({
-                                      lives,
-                                      type,
-                                      group,
-                                      providerName,
-                                    }),
-                                    //TODO isDefault ?
-                                    and(
-                                      or(
-                                        get("managedByOther")
-                                        //get("isDefault"),
-                                      ),
-                                      () => excludeDefaultDependencies
-                                    )
+                          unless(isEmpty, ({ excludeDefaultDependencies }) =>
+                            pipe(
+                              () => ids,
+                              filterOut(
+                                pipe(
+                                  findLiveById({
+                                    lives,
+                                    type,
+                                    group,
+                                    providerName,
+                                  }),
+                                  //TODO isDefault ?
+                                  and(
+                                    or(
+                                      get("managedByOther")
+                                      //get("isDefault"),
+                                    ),
+                                    () => excludeDefaultDependencies
                                   )
                                 )
-                              )()
+                              )
+                            )()
                           )
                         )
                       )

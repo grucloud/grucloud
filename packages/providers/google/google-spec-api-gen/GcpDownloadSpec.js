@@ -267,14 +267,12 @@ const buildDependenciesFromBody = ({ specs }) =>
             assert(dep.depId);
           }),
           () => specs,
-          filter(
+          find(
             pipe(
               get("type"),
               callProp("match", new RegExp(`^${dep.depId}$`, "ig"))
             )
           ),
-
-          first,
           get("group"),
           switchCase(
             isEmpty,

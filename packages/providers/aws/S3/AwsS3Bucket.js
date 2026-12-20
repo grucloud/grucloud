@@ -891,16 +891,12 @@ export const AwsS3Bucket = ({ spec, config }) => {
       tap(
         switchCase(
           pipe(get("Versions"), not(isEmpty)),
-          (object) =>
-            s3().deleteObjects({
-              Bucket,
-              Delete: {
-                Objects: object.Versions.map((version) => ({
-                  Key: version.Key,
-                  VersionId: version.VersionId,
-                })),
-              },
-            }),
+          pipe(
+            get("Versions"),
+            map(pick(["Key", "VersionId"])),
+            (Objects) => ({ Bucket, Delete: { Objects } }),
+            s3().deleteObjects
+          ),
           () => {
             logger.debug(`listObjectVersions: not versions`);
           }
@@ -909,16 +905,12 @@ export const AwsS3Bucket = ({ spec, config }) => {
       tap(
         switchCase(
           pipe(get("DeleteMarkers"), not(isEmpty)),
-          (object) =>
-            s3().deleteObjects({
-              Bucket,
-              Delete: {
-                Objects: object.DeleteMarkers.map((version) => ({
-                  Key: version.Key,
-                  VersionId: version.VersionId,
-                })),
-              },
-            }),
+          pipe(
+            get("DeleteMarkers"),
+            map(pick(["Key", "VersionId"])),
+            (Objects) => ({ Bucket, Delete: { Objects } }),
+            s3().deleteObjects
+          ),
           () => {
             logger.debug(`listObjectVersions: no DeleteMarkers `);
           }

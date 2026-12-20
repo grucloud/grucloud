@@ -1,3 +1,4 @@
+import { and, eq, first, last, pipe, some } from "riocuru";
 import assert from "node:assert";
 import Logger from "@grucloud/core/logger.js";
 const logger = Logger({ prefix: "AzTag" });
@@ -8,12 +9,8 @@ export const isOurMinion = ({ live, config }) => {
   assert(managedByKey);
   const { tags = {} } = live;
 
-  const isGruLabel = (key, value) =>
-    key === managedByKey && value === managedByValue;
-
-  const isMinion = !!Object.keys(tags).some((key) =>
-    isGruLabel(key, tags[key])
-  );
+  const isGruLabel = and(eq(first, managedByKey), eq(last, managedByValue));
+  const isMinion = pipe(tags, Object.entries, some(isGruLabel));
 
   logger.debug(`isOurMinion isMinion: ${isMinion}`);
   return isMinion;

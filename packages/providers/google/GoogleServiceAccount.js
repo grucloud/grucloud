@@ -106,10 +106,8 @@ export const serviceAccountDelete = ({
         }),
         tryCatch(
           (account) => axios.delete(`/${account.uniqueId}`),
-          switchCase(
-            eq(get("response.status"), 404),
-            () => undefined,
-            (error) => Promise.reject(error)
+          switchCase(eq(get("response.status"), 404), undefined, (error) =>
+            Promise.reject(error)
           )
         ),
         () => {

@@ -1,6 +1,7 @@
 import {
   all,
   and,
+  callProp,
   defaultsDeep,
   eq,
   filter,
@@ -8,6 +9,7 @@ import {
   first,
   get,
   isEmpty,
+  keys,
   last,
   map,
   not,
@@ -44,7 +46,8 @@ export const K8sUtils = ({ config }) => {
       }),
       () => labels,
       map.entries(([key, value]) => [`labelSelector=${key}%3D${value}`]),
-      (queries) => Object.keys(queries).join("&"),
+      keys,
+      callProp("join", "&"),
       prepend(`/api/v1/namespaces/${namespace}/pods?`),
       (path) => urljoin(getServerUrl(kubeConfig()), path),
       (fullPath) =>

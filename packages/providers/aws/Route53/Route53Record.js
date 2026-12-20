@@ -413,16 +413,11 @@ export const Route53Record = ({ spec, config }) => {
         )
       )();
 
-  const findName =
-    ({ lives, config }) =>
-    (live) =>
-      pipe(
-        live,
-        findFirstName([
-          findNameInDependencies({ lives, config }),
-          findId({ lives, config }),
-        ])
-      );
+  const findName = ({ lives, config }) =>
+    findFirstName([
+      findNameInDependencies({ lives, config }),
+      findId({ lives, config }),
+    ]);
 
   const findNamespace = () => get("namespace", "");
 

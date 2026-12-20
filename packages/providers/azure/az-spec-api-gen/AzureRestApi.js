@@ -146,9 +146,6 @@ const findGetAllByOutputSchema =
       (schema) =>
         pipe(
           () => paths,
-          filter(
-            get("get.responses.200.schema.properties.value.items.description")
-          ),
 
           // tap(
           //   forEach(
@@ -162,11 +159,16 @@ const findGetAllByOutputSchema =
           //   )
           // ),
           filter(
-            eq(
+            and(
               get(
                 "get.responses.200.schema.properties.value.items.description"
               ),
-              schema.description
+              eq(
+                get(
+                  "get.responses.200.schema.properties.value.items.description"
+                ),
+                schema.description
+              )
             )
           ),
           tap.if(gte(size, 1), (results) => {
@@ -508,19 +510,15 @@ const findResourcesByParameterType = ({ path, group, resources, index }) =>
       pipe(pluralize.singular, (paramType) =>
         pipe(
           () => resources,
-          filter(
-            pipe(
-              and(
-                pipe(
-                  get("parentName", ""),
-                  callProp("match", new RegExp(paramType, "gi"))
-                ),
-                eq(get("group"), group)
-              )
+          find(
+            and(
+              pipe(
+                get("parentName", ""),
+                callProp("match", new RegExp(paramType, "gi"))
+              ),
+              eq(get("group"), group)
             )
-          ),
-
-          first
+          )
         )()
       )
     )
@@ -567,15 +565,14 @@ const addDependencyFromPath = ({
       assert(group);
     }),
     () => parameters,
-    filter(get("required")),
-    filter(eq(get("in"), "path")),
+    filter(and(get("required"), eq(get("in"), "path"))),
     filterOut(eq(get("name"), "resourceGroupName")),
     filterOut(eq(get("name"), "subscriptionId")),
     filterOut(eq(get("name"), "scope")),
     filterOut(pipe(get("name"), isParamLastOfUrl({ path }))),
 
     switchCase(
-      eq(size, 0),
+      isEmpty,
       undefined,
       // eq(size, 1),
       // () => undefined,
@@ -664,11 +661,7 @@ const findDependenciesSameGroup = ({ depName, group, type }) =>
 
 const findDependenciesAllGroup = ({ depName }) =>
   pipe(
-    filter((resource) =>
-      pipe(() => depName.match(new RegExp(`^${resource.type}$`, "ig")))()
-    ),
-
-    first
+    find((resource) => depName.match(new RegExp(`^${resource.type}$`, "ig")))
   );
 
 const microsoftTypeToGruCloud = pipe(

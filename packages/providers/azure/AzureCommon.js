@@ -264,7 +264,10 @@ const configDefaultGeneric = ({ properties, dependencies, config, spec }) =>
 
             unless(
               isEmpty,
-              reduce((acc, id) => ({ ...acc, [id]: {} }), {})
+              pipe(
+                map((id) => [id, {}]),
+                Object.fromEntries
+              )
             )
           )(),
         },

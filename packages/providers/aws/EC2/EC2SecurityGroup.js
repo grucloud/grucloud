@@ -1,6 +1,7 @@
 import assert from "node:assert";
 import {
   all,
+  and,
   append,
   assign,
   callProp,
@@ -241,41 +242,41 @@ const getIpPermissions =
       tap((params) => {
         assert(Array.isArray(targetResources));
       }),
-      filter(eq(get("type"), type)),
       filter(
-        eq(
-          ({ dependencies }) =>
-            pipe(
-              dependencies,
-              get("securityGroup.name"),
-              callProp("split", "::"),
-              ([sg, vpcName]) =>
-                pipe(
-                  () => vpcName,
-                  lives.getByName({
-                    type: "Vpc",
-                    group: "EC2",
-                    providerName: config.providerName,
-                  }),
-                  get("id")
-                )(),
-              tap((vpcName) => {
-                assert(vpcName);
-              })
-            )(),
-          VpcId
-        )
-      ),
-      filter(
-        eq(
-          ({ dependencies }) =>
-            pipe(
-              dependencies,
-              get("securityGroup.name"),
-              callProp("split", "::"),
-              last
-            )(),
-          GroupName
+        and(
+          eq(get("type"), type),
+          eq(
+            ({ dependencies }) =>
+              pipe(
+                dependencies,
+                get("securityGroup.name"),
+                callProp("split", "::"),
+                ([sg, vpcName]) =>
+                  pipe(
+                    () => vpcName,
+                    lives.getByName({
+                      type: "Vpc",
+                      group: "EC2",
+                      providerName: config.providerName,
+                    }),
+                    get("id")
+                  )(),
+                tap((vpcName) => {
+                  assert(vpcName);
+                })
+              )(),
+            VpcId
+          ),
+          eq(
+            ({ dependencies }) =>
+              pipe(
+                dependencies,
+                get("securityGroup.name"),
+                callProp("split", "::"),
+                last
+              )(),
+            GroupName
+          )
         )
       ),
       map(({ properties }) =>

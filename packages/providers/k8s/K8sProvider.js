@@ -808,8 +808,7 @@ const fnSpecs = pipe(
                     pipe(
                       () => target,
                       get("data", {}),
-                      // Cannnot use rubico 'get' because the key may contain a dot
-                      (data) => data[key],
+                      get([key]),
                       unless(isEmpty, () => value)
                     )(),
                   ])

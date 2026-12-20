@@ -156,20 +156,19 @@ export const GoogleVmInstance = ({ spec, config: configProvider }) => {
       ...otherProperties
     } = properties;
 
-    const buildServiceAccount = ({ serviceAccount }) =>
-      pipe(
-        serviceAccount,
-        switchCase(
-          Boolean,
-          (serviceAccount) => [
-            {
-              email: getField(serviceAccount, "email"),
-              scopes: ["https://www.googleapis.com/auth/cloud-platform"],
-            },
-          ],
-          undefined
-        )
-      );
+    const buildServiceAccount = pipe(
+      get("serviceAccount"),
+      switchCase(
+        Boolean,
+        (serviceAccount) => [
+          {
+            email: getField(serviceAccount, "email"),
+            scopes: ["https://www.googleapis.com/auth/cloud-platform"],
+          },
+        ],
+        undefined
+      )
+    );
 
     const buildSubNetwork = switchCase(
       isEmpty,

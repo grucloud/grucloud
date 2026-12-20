@@ -121,7 +121,7 @@ export const LightsailInstance = ({ compare }) => ({
       pipe(
         () => diff,
         tap.if(
-          or([get("liveDiff.updated.metadataOptions")]),
+          get("liveDiff.updated.metadataOptions"),
           pipe(
             () => ({
               instanceName: payload.instanceName,

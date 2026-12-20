@@ -5,6 +5,7 @@ import {
   filterOut,
   get,
   isEmpty,
+  keys,
   map,
   not,
   pipe,
@@ -44,7 +45,7 @@ export const serviceEnable = ({
   assert(region);
   const axiosService = createAxiosService({ accessToken, projectId });
   const axios = createAxiosGeneric({ accessToken, projectId });
-  const servicesApis = Object.keys(servicesApiMap);
+  const servicesApis = keys(servicesApiMap);
   return pipe(
     tap(() => {
       console.log(
@@ -116,7 +117,7 @@ export const serviceEnable = ({
 
 export const serviceDisable = ({ accessToken, projectId, servicesApiMap }) => {
   const axios = createAxiosService({ accessToken, projectId });
-  const servicesApis = Object.keys(servicesApiMap);
+  const servicesApis = keys(servicesApiMap);
 
   return pipe(
     tap(() => {

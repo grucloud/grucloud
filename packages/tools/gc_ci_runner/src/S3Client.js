@@ -60,13 +60,11 @@ export const createUploadStream = ({
             });
           })
         )(),
-      (error) =>
-        pipe(
-          error,
-          tap((error) => {
-            console.log(error);
-          }),
-          (error) => Promise.reject(error)
-        )
+      pipe(
+        tap((error) => {
+          console.log(error);
+        }),
+        (error) => Promise.reject(error)
+      )
     )
   )();

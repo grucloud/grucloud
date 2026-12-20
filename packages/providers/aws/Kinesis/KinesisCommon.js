@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { assign, get, pick, pipe, reduce, tap } from "riocuru";
+import { assign, get, map, pick, pipe, reduce, tap } from "riocuru";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kinesis.html#addTagsToStream-property
 export const tagResource =
@@ -9,7 +9,8 @@ export const tagResource =
       tap((params) => {
         assert(live.StreamName);
       }),
-      reduce((acc, elem) => ({ ...acc, [elem.Key]: elem.Value }), {}),
+      map(({ Key, Value }) => [Key, Value]),
+      Object.fromEntries,
       (Tags) => ({ StreamName: live.StreamName, Tags }),
       endpoint().addTagsToStream
     );

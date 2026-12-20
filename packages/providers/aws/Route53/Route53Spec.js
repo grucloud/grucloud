@@ -192,7 +192,8 @@ export default pipe(
                     get("ResourceRecords"),
                     first,
                     get("Value"),
-                    (dnsServer) => includes(dnsServer)(findDnsServers(live))
+                    (dnsServer) =>
+                      pipe(live, findDnsServers, includes(dnsServer))
                   )
                 ),
                 pluck("id")

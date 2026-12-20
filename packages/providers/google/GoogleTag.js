@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { switchCase } from "riocuru";
+import { and, eq, first, last, pipe, some, switchCase } from "riocuru";
 import Logger from "@grucloud/core/logger.js";
 const logger = Logger({ prefix: "GoogleTag" });
 import { tos } from "@grucloud/core/tos.js";
@@ -11,13 +11,12 @@ export const isOurMinion = ({ live, config }) => {
   assert(managedByKey);
   const { labels = {}, description } = live;
 
-  const isGruLabel = (key, value) =>
-    key === managedByKey && value === managedByValue;
+  const isGruLabel = and(eq(first, managedByKey), eq(last, managedByValue));
 
   const isMinion = switchCase(
     () => hasTag(description, managedByDescription),
     true,
-    () => Object.keys(labels).some((key) => isGruLabel(key, labels[key])),
+    () => pipe(labels, Object.entries, some(isGruLabel)),
     true,
     false
   )();

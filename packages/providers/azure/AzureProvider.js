@@ -175,7 +175,7 @@ export const AzureProvider = ({
     listTypes
   );
   const configProviderDefault = {
-    bearerToken: pipe((audience) => bearerTokenMap[audience]),
+    bearerToken: (audience) => pipe(bearerTokenMap, get([audience])),
     retryCount: 15 * 12,
     retryDelay: 10e3,
     subscriptionId: process.env.AZURE_SUBSCRIPTION_ID,
