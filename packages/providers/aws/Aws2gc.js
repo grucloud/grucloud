@@ -315,8 +315,10 @@ export const generateCode = ({
           })
       )
     ),
-    (error) => {
-      console.error(error);
-      return Promise.reject(error);
-    }
+    pipe(
+      tap((error) => {
+        console.error(error);
+      }),
+      (error) => Promise.reject(error)
+    )
   )();
