@@ -152,10 +152,12 @@ const writeGraphqlSchema =
             }),
             (filePath) => fs.writeFile(filePath, content)
           ),
-          (error) => {
-            console.error("Error writing graphql schema", error);
-            return Promise.reject(error);
-          }
+          pipe(
+            tap((error) => {
+              console.error("Error writing graphql schema", error);
+            }),
+            (error) => Promise.reject(error)
+          )
         )()
     )();
 
@@ -378,13 +380,15 @@ export const AppSyncGraphqlApi = ({ compare }) => ({
           (schemaFileFull) =>
             tryCatch(
               pipe(() => fs.readFile(schemaFileFull, "utf-8")),
-              (error) => {
-                console.error(
-                  `Problem reading or parsing ${schemaFileFull}, error:`,
-                  error
-                );
-                return Promise.reject(error);
-              }
+              pipe(
+                tap((error) => {
+                  console.error(
+                    `Problem reading or parsing ${schemaFileFull}, error:`,
+                    error
+                  );
+                }),
+                (error) => Promise.reject(error)
+              )
             )()
         ),
       }),
