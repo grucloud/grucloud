@@ -380,9 +380,7 @@ export const Route53Record = ({ spec, config }) => {
       pipe(
         () => Route53RecordDependencies,
         values,
-        tap((params) => {
-          assert(true);
-        }),
+
         //TODO
         map(({ type, typeDisplay, group, dependencyId }) =>
           pipe(
@@ -391,9 +389,7 @@ export const Route53Record = ({ spec, config }) => {
             (id) => ({ type, group, id, typeDisplay })
           )()
         ),
-        tap((params) => {
-          assert(true);
-        }),
+
         find(pipe(get("id"), not(isEmpty))),
         unless(
           isEmpty,
@@ -463,18 +459,14 @@ export const Route53Record = ({ spec, config }) => {
         logger.info(`getByName ${name}`);
         assert(dependencies, "dependencies");
       }),
-      tap((params) => {
-        assert(true);
-      }),
+
       () =>
         configDefault({
           name,
           properties: properties({ getId: () => undefined, config }),
           dependencies: resolvedDependencies,
         }),
-      tap((params) => {
-        assert(true);
-      }),
+
       buildRecordName,
       (targetRecordName) =>
         pipe(
@@ -869,10 +861,7 @@ export const Route53Record = ({ spec, config }) => {
         tap.if(isEmpty, () => {
           logger.error(`missing hostedZone ${live.HostedZoneId} in cache`);
         }),
-        get("managedByUs"),
-        tap((params) => {
-          assert(true);
-        })
+        get("managedByUs")
       )();
 
   return {

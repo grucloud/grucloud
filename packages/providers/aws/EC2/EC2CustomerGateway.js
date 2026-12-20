@@ -41,9 +41,6 @@ export const EC2CustomerGateway = ({ compare }) => ({
   compare: compare({ filterAll: () => pick([]) }),
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      tap((params) => {
-        assert(true);
-      }),
       assign({
         IpAddress: ({ IpAddress }) =>
           pipe(

@@ -72,10 +72,7 @@ export const CloudFrontOriginAccessControl = ({ compare }) => ({
           assert(live.Id);
           assert(live.ETag);
         }),
-        defaultsDeep({ Id: live.Id, IfMatch: live.ETag }),
-        tap((params) => {
-          assert(true);
-        })
+        defaultsDeep({ Id: live.Id, IfMatch: live.ETag })
       )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudFront.html#deleteOriginAccessControl-property

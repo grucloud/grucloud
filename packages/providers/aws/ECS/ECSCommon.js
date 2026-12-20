@@ -72,9 +72,6 @@ export const dependencyTaskDefinition = {
   group: "ECS",
   dependencyId: ({ lives, config }) =>
     pipe(
-      tap((params) => {
-        assert(true);
-      }),
       get("taskDefinition"),
       unless(
         isEmpty,

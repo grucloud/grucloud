@@ -85,9 +85,7 @@ export const FSxStorageVirtualMachine = () => ({
           providerName: config.providerName,
         }),
         get("name"),
-        tap((params) => {
-          assert(true);
-        }),
+
         (fileSystemName) => `${fileSystemName}::${Name}`
       )(),
 

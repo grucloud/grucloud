@@ -74,13 +74,7 @@ const getIntrospectionSchema = ({ endpoint }) =>
       Buffer.from,
       callProp("toString")
     ),
-    (error) =>
-      pipe(
-        tap((params) => {
-          assert(true);
-        }),
-        () => ""
-      )()
+    (error) => pipe(() => "")()
   );
 
 const createApiKeys =
@@ -335,10 +329,7 @@ export const AppSyncGraphqlApi = ({ compare }) => ({
         }),
         () => payload,
         omit(["schema", "schemaFile", "tags", "apiKeys"]),
-        defaultsDeep(pick(["apiId", "name"])(live)),
-        tap((params) => {
-          assert(true);
-        })
+        defaultsDeep(pick(["apiId", "name"])(live))
       )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppSync.html#deleteGraphqlApi-property

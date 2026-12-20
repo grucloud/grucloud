@@ -62,9 +62,6 @@ const buildDependencies =
   ({ inventory, parentPath = [], accumulator = [] }) =>
   (properties = {}) =>
     pipe(
-      tap((params) => {
-        assert(true);
-      }),
       () => properties,
       map.entries(([key, obj]) => [
         key,
@@ -84,9 +81,6 @@ const buildDependencies =
             () => [],
             and(get("selfLink"), () => !isEmpty(parentPath)),
             pipe(
-              tap((params) => {
-                assert(true);
-              }),
               () => [...parentPath, key, "selfLink"],
               callProp("join", "."),
               (pathId) => [
@@ -103,9 +97,6 @@ const buildDependencies =
               eq(get("type"), "string")
             ),
             pipe(
-              tap((params) => {
-                assert(true);
-              }),
               all({
                 pathId: pipe(
                   switchCase(
@@ -129,12 +120,7 @@ const buildDependencies =
             pipe(eq(get("type"), "string")),
             () => [],
             Array.isArray,
-            pipe(
-              tap((params) => {
-                assert(true);
-              }),
-              () => []
-            ),
+            pipe(() => []),
             isObject,
             buildDependenciesObject({
               key,
@@ -143,12 +129,7 @@ const buildDependencies =
               accumulator,
             }),
             // None of the above
-            pipe(
-              tap((params) => {
-                assert(true);
-              }),
-              () => []
-            )
+            pipe(() => [])
           )
         )(),
       ]),

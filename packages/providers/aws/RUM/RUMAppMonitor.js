@@ -154,13 +154,8 @@ export const RUMAppMonitor = () => ({
     filterParams: ({ payload, diff, live }) =>
       pipe(
         () => payload,
-        tap((params) => {
-          assert(true);
-        }),
-        defaultsDeep(pickId(live)),
-        tap((params) => {
-          assert(true);
-        })
+
+        defaultsDeep(pickId(live))
       )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RUM.html#deleteAppMonitor-property

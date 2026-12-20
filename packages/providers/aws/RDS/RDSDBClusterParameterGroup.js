@@ -41,14 +41,9 @@ const decorate = ({ endpoint }) =>
         defaultsDeep({ Source: "user" }),
         endpoint().describeDBClusterParameters,
         get("Parameters"),
-        tap((params) => {
-          assert(true);
-        }),
+
         map(pick(["ParameterName", "ParameterValue"]))
       ),
-    }),
-    tap((params) => {
-      assert(true);
     })
   );
 
@@ -98,13 +93,7 @@ export const RDSDBClusterParameterGroup = ({ compare }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html#modifyDBClusterParameterGroup-property
   update: {
     method: "modifyDBClusterParameterGroup",
-    filterParams: ({ payload, diff, live }) =>
-      pipe(
-        tap((params) => {
-          assert(true);
-        }),
-        () => payload
-      )(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html#deleteDBClusterParameterGroup-property
   destroy: {

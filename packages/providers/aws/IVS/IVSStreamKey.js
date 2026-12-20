@@ -44,9 +44,6 @@ export const IVSStreamKey = ({ compare }) => ({
     ),
   findName: () =>
     pipe(
-      tap((params) => {
-        assert(true);
-      }),
       get("value"),
       tap((name) => {
         assert(name);

@@ -22,9 +22,6 @@ const managedByOther = () =>
 
 const decorate = ({ endpoint, live }) =>
   pipe(
-    tap((params) => {
-      assert(true);
-    }),
     assign({
       FunctionCode: ({ FunctionCode }) =>
         pipe(
@@ -62,10 +59,7 @@ const findName = () =>
       () => FunctionMetadata,
       get("Stage", "LIVE"),
       switchCase((Stage) => Stage === "DEVELOPMENT", "::DEVELOPMENT", ""),
-      prepend(Name),
-      tap((params) => {
-        assert(true);
-      })
+      prepend(Name)
     )()
   );
 
@@ -79,9 +73,6 @@ export const CloudFrontFunction = ({ compare }) => ({
   findName,
   findId: () =>
     pipe(
-      tap((params) => {
-        assert(true);
-      }),
       tap(({ FunctionMetadata }) => {
         assert(FunctionMetadata);
       }),
@@ -102,9 +93,6 @@ export const CloudFrontFunction = ({ compare }) => ({
   getById: {
     method: "getFunction",
     pickId: pipe(
-      tap((params) => {
-        assert(true);
-      }),
       ({ Name, FunctionMetadata: { Stage } }) => ({ Name, Stage }),
       tap(({ Name, Stage }) => {
         assert(Name);
@@ -121,13 +109,7 @@ export const CloudFrontFunction = ({ compare }) => ({
   create: {
     filterPayload,
     method: "createFunction",
-    pickCreated: ({ payload }) =>
-      pipe(
-        tap((params) => {
-          assert(true);
-        }),
-        get("FunctionSummary")
-      ),
+    pickCreated: ({ payload }) => pipe(get("FunctionSummary")),
     postCreate:
       ({ endpoint, payload, created }) =>
       (live) =>
@@ -139,10 +121,7 @@ export const CloudFrontFunction = ({ compare }) => ({
           () => payload,
           pick(["Name"]),
           defaultsDeep({ IfMatch: created.ETag }),
-          endpoint().publishFunction,
-          tap((params) => {
-            assert(true);
-          })
+          endpoint().publishFunction
         )(),
   },
   update:
@@ -160,14 +139,9 @@ export const CloudFrontFunction = ({ compare }) => ({
             filterPayload,
             defaultsDeep({ IfMatch: live.ETag }),
             endpoint().updateFunction,
-            tap((params) => {
-              assert(true);
-            }),
+
             ({ ETag }) => ({ IfMatch: ETag, Name: payload.Name }),
-            endpoint().publishFunction,
-            tap((params) => {
-              assert(true);
-            })
+            endpoint().publishFunction
           )
         )
       )(),

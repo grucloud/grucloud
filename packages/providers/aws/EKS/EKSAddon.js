@@ -103,10 +103,7 @@ export const EKSAddon = () => ({
           tap(({ name }) => {
             assert(name);
           }),
-          ({ name }) => ({ clusterName: name }),
-          tap((params) => {
-            assert(true);
-          })
+          ({ name }) => ({ clusterName: name })
         ),
         method: "listAddons",
         getParam: "addons",
@@ -117,10 +114,7 @@ export const EKSAddon = () => ({
             tap((params) => {
               assert(getById);
             }),
-            getById({}),
-            tap((params) => {
-              assert(true);
-            })
+            getById({})
           ),
       })
     )(),

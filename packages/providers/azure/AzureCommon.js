@@ -64,18 +64,13 @@ export const isSubstituable = callProp("startsWith", "{");
 
 export const replaceSubscription = ({ providerConfig }) =>
   pipe(
-    tap((params) => {
-      assert(true);
-    }),
     callProp("split", "/"),
     (items) => {
       items[2] = "${config.subscriptionId}";
       return items;
     },
     callProp("join", "/"),
-    tap((params) => {
-      assert(true);
-    }),
+
     (resource) => () => "`" + resource + "`"
   );
 
@@ -165,10 +160,7 @@ export const findDependenciesResourceGroup = ({ live, lives, config }) => ({
       callProp("split", "/"),
       callProp("slice", 0, 5),
       callProp("join", "/"),
-      callProp("replace", "resourcegroups", "resourceGroups"),
-      tap((params) => {
-        assert(true);
-      })
+      callProp("replace", "resourcegroups", "resourceGroups")
     )(),
   ],
 });
@@ -229,9 +221,6 @@ const configDefaultDependenciesId = ({ dependencies, spec }) =>
         when(
           () => dependencies[varName],
           pipe(
-            tap((params) => {
-              assert(true);
-            }),
             switchCase(
               () => list,
               pipe(
@@ -246,10 +235,7 @@ const configDefaultDependenciesId = ({ dependencies, spec }) =>
       )(),
     ]),
     values,
-    reduce((acc, value) => pipe(() => acc, defaultsDeep(value))(), {}),
-    tap((params) => {
-      assert(true);
-    })
+    reduce((acc, value) => pipe(() => acc, defaultsDeep(value))(), {})
   )();
 
 export { configDefaultDependenciesId };
@@ -273,20 +259,13 @@ const configDefaultGeneric = ({ properties, dependencies, config, spec }) =>
           type: "UserAssigned",
           userAssignedIdentities: pipe(
             () => dependencies.managedIdentities,
-            tap((params) => {
-              assert(true);
-            }),
+
             map((managedIdentity) => getField(managedIdentity, "id")),
-            tap((params) => {
-              assert(true);
-            }),
+
             unless(
               isEmpty,
               reduce((acc, id) => ({ ...acc, [id]: {} }), {})
-            ),
-            tap((params) => {
-              assert(true);
-            })
+            )
           )(),
         },
       })
@@ -296,10 +275,7 @@ const configDefaultGeneric = ({ properties, dependencies, config, spec }) =>
         dependencies,
         spec,
       })
-    ),
-    tap((params) => {
-      assert(true);
-    })
+    )
   )();
 
 export { configDefaultGeneric };

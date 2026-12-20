@@ -42,12 +42,7 @@ const decorate = ({ endpoint, config }) =>
   );
 
 const filterPayload = ({ CatalogId, Tags, ...other }) =>
-  pipe(
-    () => ({ DatabaseInput: other, CatalogId, Tags }),
-    tap((params) => {
-      assert(true);
-    })
-  )();
+  pipe(() => ({ DatabaseInput: other, CatalogId, Tags }))();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html
 export const GlueDatabase = () => ({

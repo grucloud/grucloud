@@ -56,9 +56,6 @@ export const SchemasRegistry = () => ({
     ),
   findId: () =>
     pipe(
-      tap((params) => {
-        assert(true);
-      }),
       get("RegistryName"),
       tap((RegistryName) => {
         assert(RegistryName);

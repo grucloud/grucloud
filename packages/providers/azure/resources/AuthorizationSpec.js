@@ -50,30 +50,19 @@ const roleAssignmentManagedByOther = ({ lives, config }) =>
       // ]),
       pipe(
         // dependency scope starting with mc_ , mamaged by the aks cluster
-        tap((params) => {
-          assert(true);
-        }),
+
         get("id"),
         includes("resourceGroups/MC_")
       ),
-      pipe(
-        get("properties.scope"),
-        callProp("toUpperCase"),
-        (scope) =>
-          pipe(
-            () => lives.getByProvider(config),
-            pluck("resources"),
-            flatten,
-            not(some(eq(pipe(get("id"), callProp("toUpperCase")), scope)))
-          )(),
-        tap((params) => {
-          assert(true);
-        })
+      pipe(get("properties.scope"), callProp("toUpperCase"), (scope) =>
+        pipe(
+          () => lives.getByProvider(config),
+          pluck("resources"),
+          flatten,
+          not(some(eq(pipe(get("id"), callProp("toUpperCase")), scope)))
+        )()
       )
-    ),
-    tap((params) => {
-      assert(true);
-    })
+    )
   );
 
 export const fnSpecs = ({ config }) =>
@@ -168,9 +157,7 @@ export const fnSpecs = ({ config }) =>
                     type: "RoleDefinition",
                     group: "Authorization",
                   }),
-                  tap((params) => {
-                    assert(true);
-                  }),
+
                   get("name")
                 )()
               ),
@@ -303,9 +290,6 @@ export const fnSpecs = ({ config }) =>
               properties: {
                 scope: `/subscriptions/${config.subscriptionId}`,
               },
-            }),
-            tap((params) => {
-              assert(true);
             })
           )(),
         filterLive: ({}) =>

@@ -165,9 +165,6 @@ export const SNSTopic = ({ compare }) => ({
   }),
   filterLive: ({ providerConfig, lives }) =>
     pipe(
-      tap((params) => {
-        assert(true);
-      }),
       assign({
         Attributes: pipe(
           get("Attributes"),
@@ -179,9 +176,6 @@ export const SNSTopic = ({ compare }) => ({
           }),
           omitDefaultPolicy
         ),
-      }),
-      tap((params) => {
-        assert(true);
       })
     ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SNS.html#getTopicAttributes-property
@@ -219,7 +213,6 @@ export const SNSTopic = ({ compare }) => ({
       pipe(
         () => diff,
         tap((params) => {
-          assert(true);
           return Promise.reject(Error("TODO update topic"));
         })
         // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SNS.html#setTopicAttributes-property

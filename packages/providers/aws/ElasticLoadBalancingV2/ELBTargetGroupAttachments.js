@@ -46,9 +46,7 @@ const decorate = ({ endpoint, live }) =>
     }),
     get("TargetHealthDescriptions"),
     pluck("Target"),
-    tap((params) => {
-      assert(true);
-    }),
+
     (Targets) => ({
       TargetGroupArn: live.TargetGroupArn,
       Targets,
@@ -163,10 +161,6 @@ export const ElasticLoadBalancingV2TargetGroupAttachments = () => ({
       client.getListWithParent({
         parent: { type: "TargetGroup", group: "ElasticLoadBalancingV2" },
         pickKey: pipe(
-          tap((params) => {
-            assert(true);
-          }),
-
           tap(({ TargetGroupArn }) => {
             assert(TargetGroupArn);
           }),
@@ -207,10 +201,7 @@ export const ElasticLoadBalancingV2TargetGroupAttachments = () => ({
         get("live"),
         pick(["TargetGroupArn"]),
         endpoint().describeTargetHealth,
-        decorate({ endpoint, live: elbTargetGroup.live }),
-        tap((params) => {
-          assert(true);
-        })
+        decorate({ endpoint, live: elbTargetGroup.live })
       )(),
   configDefault: ({
     name,

@@ -138,9 +138,6 @@ export const SSMAssociation = () => ({
     config,
   }) =>
     pipe(
-      tap((params) => {
-        assert(true);
-      }),
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),

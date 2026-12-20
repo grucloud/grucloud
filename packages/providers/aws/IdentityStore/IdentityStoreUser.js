@@ -81,20 +81,11 @@ export const IdentityStoreUser = () => ({
         pickId,
         assign({
           Operations: pipe(
-            tap((params) => {
-              assert(true);
-            }),
             () => diff,
             get("liveDiff.updated"),
-            tap((params) => {
-              assert(true);
-            }),
 
             () => []
           ),
-        }),
-        tap((params) => {
-          assert(true);
         })
       )(),
   },

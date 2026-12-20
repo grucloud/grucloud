@@ -191,10 +191,7 @@ export const ServiceCatalogProvisioningArtifact = () => ({
             }),
             toProvisioningArtifactId,
             defaultsDeep({ ProductId: parent.Id }),
-            getById({}),
-            tap((params) => {
-              assert(true);
-            })
+            getById({})
           ),
       })
     )(),

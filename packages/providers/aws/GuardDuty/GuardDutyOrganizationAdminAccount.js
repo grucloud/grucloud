@@ -93,14 +93,9 @@ export const GuardDutyOrganizationAdminAccount = () => ({
           assert(live.AdminAccountId);
         }),
         get("AdminAccounts"),
-        tap((params) => {
-          assert(true);
-        }),
 
         find(eq(get("AdminAccountId"), live.AdminAccountId)),
-        tap((params) => {
-          assert(true);
-        }),
+
         unless(isEmpty, decorate({ endpoint, live }))
       ),
   },

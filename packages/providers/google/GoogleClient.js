@@ -105,9 +105,6 @@ const pathListDefaultNoDeps = ({ spec, config }) =>
     getListMethod,
     (method) =>
       pipe(
-        tap((params) => {
-          assert(true);
-        }),
         () => method,
         getMethodPath,
         tap((path) => {
@@ -136,9 +133,7 @@ const pathListDefaultWithDeps = ({ lives, spec, config }) =>
         type,
         group,
       })(),
-    tap((params) => {
-      assert(true);
-    }),
+
     map(({ id, live }) =>
       pipe(
         tap((params) => {
@@ -154,10 +149,7 @@ const pathListDefaultWithDeps = ({ lives, spec, config }) =>
         substituteProjectRegionZone({ config }),
         spec.pathLiveFromParent({ live, id })
       )()
-    ),
-    tap((params) => {
-      assert(true);
-    })
+    )
   );
 
 //Look into the url query for dependencies
@@ -183,9 +175,7 @@ const pathGetDefault =
     pipe(
       () => spec,
       get("methods.get"),
-      tap((params) => {
-        assert(true);
-      }),
+
       tap((getMethod) => {
         assert(getMethod, `missing methods.get for ${spec.groupType}`);
       }),
@@ -228,19 +218,14 @@ const pathDeleteDefault =
   ({ id }) =>
     pipe(
       () => spec,
-      tap((params) => {
-        assert(true);
-      }),
+
       get("methods.delete"),
       tap((deleteMethod) => {
         assert(deleteMethod, `missing methods.delete for ${spec.groupType}`);
       }),
       get("path"),
       substituteProjectRegionZone({ config }),
-      substitutePathId({ config, id }),
-      tap((params) => {
-        assert(true);
-      })
+      substitutePathId({ config, id })
     )();
 
 const pathUpdateDefault =
@@ -261,10 +246,7 @@ const pathUpdateDefault =
         assert(path, `missing put or patch for ${spec.groupType}`);
       }),
       substituteProjectRegionZone({ config }),
-      substitutePathId({ config, id }),
-      tap((params) => {
-        assert(true);
-      })
+      substitutePathId({ config, id })
     )();
 
 const isDefaultDefault = () =>
@@ -374,10 +356,7 @@ const configDefaultDependenciesId = ({ dependencies, spec }) =>
       )(),
     ]),
     values,
-    reduce((acc, value) => pipe(() => acc, defaultsDeep(value))(), {}),
-    tap((params) => {
-      assert(true);
-    })
+    reduce((acc, value) => pipe(() => acc, defaultsDeep(value))(), {})
   )();
 
 const configDefaultGeneric = ({ properties, dependencies, config, spec }) =>
@@ -395,10 +374,7 @@ const configDefaultGeneric = ({ properties, dependencies, config, spec }) =>
         dependencies,
         spec,
       })
-    ),
-    tap((params) => {
-      assert(true);
-    })
+    )
   )();
 
 export default ({

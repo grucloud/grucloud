@@ -36,10 +36,7 @@ export const GcpRunServiceIamMember = ({ spec, config }) => {
     pipe(
       () => name,
       callProp("split", "::"),
-      ([service, location]) => ({ service, location }),
-      tap((params) => {
-        assert(true);
-      })
+      ([service, location]) => ({ service, location })
     )();
 
   const findDependencies = ({ live, lives }) => [
@@ -77,9 +74,6 @@ export const GcpRunServiceIamMember = ({ spec, config }) => {
       () => properties,
       defaultsDeep({
         service: service.resource.name,
-      }),
-      tap((params) => {
-        assert(true);
       })
     )();
 
@@ -111,10 +105,7 @@ export const GcpRunServiceIamMember = ({ spec, config }) => {
           })
         )
       ),
-      filter(not(isEmpty)),
-      tap((params) => {
-        assert(true);
-      })
+      filter(not(isEmpty))
     )();
 
   const create = ({ payload }) =>

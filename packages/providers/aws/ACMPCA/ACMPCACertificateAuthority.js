@@ -46,9 +46,6 @@ const pickProperties = [
 ];
 
 const findNameFromLive = pipe(
-  tap((params) => {
-    assert(true);
-  }),
   get("CertificateAuthorityConfiguration.Subject.CommonName"),
   tap((CommonName) => {
     assert(CommonName);
@@ -85,13 +82,7 @@ export const ACMPCACertificateAuthority = ({ compare }) => ({
   ignoreErrorCodes: ["ResourceNotFoundException"],
   managedByOther: managedByOtherAccount,
   compare: compare({ filterAll: () => pipe(pick(pickProperties)) }),
-  filterLive: ({}) =>
-    pipe(
-      tap((params) => {
-        assert(true);
-      }),
-      pick(pickProperties)
-    ),
+  filterLive: ({}) => pipe(pick(pickProperties)),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ACMPCA.html#getCertificateAuthority-property
   getById: {
     method: "describeCertificateAuthority",

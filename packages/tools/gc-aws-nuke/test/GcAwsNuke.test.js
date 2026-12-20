@@ -5,27 +5,9 @@ import { GcAwsNuke } from "../GcAwsNuke.js";
 
 describe("GcAwsNuke", () => {
   it("list groups", () =>
-    pipe(
-      tap((result) => {
-        assert(true);
-      }),
-      () => ({ argv: ["", "", "groups"] }),
-      GcAwsNuke,
-      tap((result) => {
-        assert(true);
-      })
-    )());
+    pipe(() => ({ argv: ["", "", "groups"] }), GcAwsNuke)());
   it("list all groups", () =>
-    pipe(
-      tap((result) => {
-        assert(true);
-      }),
-      () => ({ argv: ["", "", "groups", "--all"] }),
-      GcAwsNuke,
-      tap((result) => {
-        assert(true);
-      })
-    )());
+    pipe(() => ({ argv: ["", "", "groups", "--all"] }), GcAwsNuke)());
   it("wrong-region", () =>
     pipe(
       () => ({ argv: ["", "", "--regions", "wrong-region"] }),

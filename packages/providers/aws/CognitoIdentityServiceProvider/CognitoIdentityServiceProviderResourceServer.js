@@ -83,13 +83,7 @@ export const CognitoIdentityServiceProviderResourceServer = () => ({
         method: "listResourceServers",
         getParam: "ResourceServers",
         config,
-        decorate: () =>
-          pipe(
-            tap((params) => {
-              assert(true);
-            }),
-            getById({})
-          ),
+        decorate: () => pipe(getById({})),
       })
     )(),
 

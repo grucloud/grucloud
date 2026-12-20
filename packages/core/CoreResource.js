@@ -383,16 +383,12 @@ export const ResourceMaker = ({
                   isString,
                   (name) => dependencyNameToResource({ key, value: name }),
                   isObject,
-                  pipe(
-                    tap((params) => {
-                      assert(true);
-                    }),
-                    ({ name, provider: providerName }) =>
-                      dependencyNameToResource({
-                        key,
-                        value: name,
-                        providerName,
-                      })
+                  pipe(({ name, provider: providerName }) =>
+                    dependencyNameToResource({
+                      key,
+                      value: name,
+                      providerName,
+                    })
                   ),
                   (elem) => {
                     assert(
@@ -527,9 +523,6 @@ export const ResourceMaker = ({
 
   const customizerMergeArray = (objValue, srcValue) =>
     pipe(
-      tap((result) => {
-        assert(true);
-      }),
       when(
         () => Array.isArray(objValue),
         () => srcValue
@@ -663,9 +656,6 @@ export const ResourceMaker = ({
 
   const updateTags = ({ diff, live }) =>
     pipe(
-      tap((params) => {
-        assert(true);
-      }),
       tap.if(
         () => diff.hasTagsDiff,
         pipe(

@@ -39,12 +39,7 @@ const decorate = ({ endpoint, config, live }) =>
   );
 
 const filterPayload = ({ TableName, Key, Attributes }) =>
-  pipe(
-    () => ({ TableName, Item: { ...Key, ...Attributes } }),
-    tap((params) => {
-      assert(true);
-    })
-  )();
+  pipe(() => ({ TableName, Item: { ...Key, ...Attributes } }))();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DynamoDB.html
 export const DynamoDBTableItem = () => ({
@@ -176,14 +171,8 @@ export const DynamoDBTableItem = () => ({
           assert(Key);
         }),
         defaultsDeep({ TableName: table.config.TableName }),
-        tap((params) => {
-          assert(true);
-        }),
 
-        getById({}),
-        tap((params) => {
-          assert(true);
-        })
+        getById({})
       )(),
   configDefault: ({
     properties: { ...otherProps },

@@ -58,8 +58,5 @@ export const decorateCluster = ({ endpoint, config, lives }) =>
             HsmName: `${ClusterName}::${hsm.AvailabilityZone}`,
           }))
         )(),
-    }),
-    tap((params) => {
-      assert(true);
     })
   );

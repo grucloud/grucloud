@@ -96,10 +96,7 @@ export const Account = ({}) => ({
         assert(getById);
       }),
       () => ({}),
-      getById({}),
-      tap((params) => {
-        assert(true);
-      })
+      getById({})
     ),
   configDefault: ({
     name,

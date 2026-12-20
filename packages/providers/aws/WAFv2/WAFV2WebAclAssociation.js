@@ -195,9 +195,7 @@ export const WAFV2WebACLAssociation = () => ({
                       () => ({ ResourceArn }),
                       endpoint().getWebACLForResource,
                       get("WebACL.ARN"),
-                      tap((ARN) => {
-                        assert(true);
-                      }),
+
                       unless(isEmpty, (WebACLArn) => ({
                         WebACLArn,
                         ResourceArn,

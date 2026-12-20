@@ -34,9 +34,6 @@ const buildDefaultPropertiesObject = ({
   accumulator,
 }) =>
   pipe(
-    tap((params) => {
-      assert(true);
-    }),
     all({
       fromAllOf: pipe(
         get("allOf", []),
@@ -54,9 +51,7 @@ const buildDefaultPropertiesObject = ({
       ),
       fromProperties: pipe(
         get("properties"),
-        tap((params) => {
-          assert(true);
-        }),
+
         buildDefaultProperties({
           swagger,
           parentPath: buildParentPath(key)(parentPath),
@@ -76,10 +71,7 @@ const buildDefaultPropertiesObject = ({
       ...fromAllOf,
       ...fromProperties,
       ...fromAditionalProperties,
-    ],
-    tap((params) => {
-      assert(true);
-    })
+    ]
   );
 
 export { buildDefaultPropertiesObject };
@@ -91,23 +83,13 @@ const buildDefaultPropertiesArray = ({
   accumulator,
 }) =>
   pipe(
-    tap((params) => {
-      assert(true);
-      //console.log("array", key, parentPath.join("."));
-    }),
     get("items"),
     tap((items) => {
       assert(items);
     }),
     switchCase(
       isPreviousProperties({ parentPath, key }),
-      pipe(
-        tap((params) => {
-          assert(true);
-          //console.log("buildDefaultPropertiesArray loop detected ", key, "\n");
-        }),
-        () => []
-      ),
+      pipe(() => []),
       isSwaggerObject,
       // array of objects
       buildDefaultPropertiesObject({
@@ -171,43 +153,18 @@ const buildDefaultProperties =
           () => obj,
           switchCase(
             isKeyExcluded({ key }),
-            pipe(
-              tap((params) => {
-                assert(true);
-              }),
-              () => undefined
-            ),
+            pipe(() => undefined),
             // loop detection
             isPreviousProperties({ parentPath, key }),
-            pipe(
-              tap((params) => {
-                assert(true);
-                //console.log("buildDefaultProperties loop detected ", key, "\n");
-              }),
-              () => undefined
-            ),
+            pipe(() => undefined),
             // is omit ?
             or(isOmit({ key, obj })),
-            pipe(
-              tap((params) => {
-                assert(true);
-              }),
-              () => []
-            ),
+            pipe(() => []),
             // default ?
-            pipe(
-              tap((params) => {
-                assert(true);
-              }),
-              callProp("hasOwnProperty", "default")
-            ),
-            pipe(
-              tap((params) => {
-                assert(true);
-              }),
-              get("default"),
-              (defaultValue) => [[[...parentPath, key], defaultValue]]
-            ),
+            pipe(callProp("hasOwnProperty", "default")),
+            pipe(get("default"), (defaultValue) => [
+              [[...parentPath, key], defaultValue],
+            ]),
             // is Array ?
             pipe(get("items")),
             buildDefaultPropertiesArray({
@@ -233,12 +190,7 @@ const buildDefaultProperties =
               parentPath,
               accumulator,
             }),
-            pipe(
-              tap((params) => {
-                assert(true);
-              }),
-              () => []
-            )
+            pipe(() => [])
           )
         )(),
       ]),

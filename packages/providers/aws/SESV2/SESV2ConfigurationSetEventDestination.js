@@ -140,9 +140,6 @@ export const SESV2ConfigurationSetEventDestination = () => ({
         config,
         decorate: ({ parent }) =>
           pipe(
-            tap((params) => {
-              assert(true);
-            }),
             defaultsDeep({
               ConfigurationSetName: parent.ConfigurationSetName,
             }),

@@ -50,9 +50,6 @@ const pickId = pipe(
 
 const decorate = () =>
   pipe(
-    tap((params) => {
-      assert(true);
-    }),
     ({ taskDefinition, tags }) => ({ ...taskDefinition, tags }),
     omitIfEmpty(["placementConstraints", "volumes"]),
     unless(
@@ -261,9 +258,7 @@ export const ECSTaskDefinition = ({ compare }) => ({
                   assign({
                     efsVolumeConfiguration: pipe(
                       get("efsVolumeConfiguration"),
-                      tap((params) => {
-                        assert(true);
-                      }),
+
                       assign({
                         fileSystemId: pipe(
                           get("fileSystemId"),

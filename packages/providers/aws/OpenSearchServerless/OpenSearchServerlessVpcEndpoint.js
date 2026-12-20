@@ -57,13 +57,7 @@ export const OpenSearchServerlessVpcEndpoint = ({ compare }) => ({
     vpc: {
       type: "Vpc",
       group: "EC2",
-      dependencyId: ({ lives, config }) =>
-        pipe(
-          tap((params) => {
-            assert(true);
-          }),
-          get("vpcId")
-        ),
+      dependencyId: ({ lives, config }) => pipe(get("vpcId")),
     },
   },
   ignoreErrorCodes: ["ResourceNotFoundException"],

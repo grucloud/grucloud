@@ -54,9 +54,6 @@ export const DAXSubnetGroup = ({ compare }) => ({
     ),
   findId: () =>
     pipe(
-      tap((params) => {
-        assert(true);
-      }),
       get("SubnetGroupName"),
       tap((id) => {
         assert(id);

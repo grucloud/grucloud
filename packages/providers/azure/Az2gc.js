@@ -81,9 +81,7 @@ const downloadAssets = ({ specs, commandOptions, programOptions }) =>
         programOptions,
       }),
     }),
-    tap((params) => {
-      assert(true);
-    }),
+
     ({ lives }) =>
       pipe(() => downloadBlobs({ lives, commandOptions, programOptions }))()
   )();
@@ -120,17 +118,9 @@ const replaceLocation = (providerConfig) =>
 
 const azFilterModel = ({ providerConfig }) =>
   pipe(
-    tap((params) => {
-      assert(true);
-    }),
     filterModel({ field: "tags" }),
-    tap((params) => {
-      assert(true);
-    }),
-    map(assign({ live: pipe(get("live"), replaceLocation(providerConfig)) })),
-    tap((params) => {
-      assert(true);
-    })
+
+    map(assign({ live: pipe(get("live"), replaceLocation(providerConfig)) }))
   );
 
 export const generateCode = ({
@@ -164,8 +154,5 @@ export const generateCode = ({
         specs,
         commandOptions,
         programOptions,
-      }),
-    tap((params) => {
-      assert(true);
-    })
+      })
   )();

@@ -306,12 +306,7 @@ function CoreProvider({
   };
 
   const targetResourceAdd = (resource) =>
-    pipe(
-      tap((params) => {
-        assert(true);
-      }),
-      () => targetResourceAddToMap(resource)
-    )();
+    pipe(() => targetResourceAddToMap(resource))();
 
   const findSpecByGroupType = ({ type, group }) =>
     pipe(

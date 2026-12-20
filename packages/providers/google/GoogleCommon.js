@@ -91,14 +91,8 @@ export const compareGoogle = ({ filterAll, filterTarget, filterLive } = {}) =>
           "tags.fingerprint",
           "name",
         ]),
-        omitIfEmpty(["tags", "metadata.labels", "metadata"]),
-        tap((params) => {
-          assert(true);
-        })
+        omitIfEmpty(["tags", "metadata.labels", "metadata"])
       ),
-    }),
-    tap((params) => {
-      assert(true);
     })
   );
 

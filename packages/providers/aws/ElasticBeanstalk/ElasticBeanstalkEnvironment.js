@@ -68,10 +68,7 @@ export const ElasticBeanstalkEnvironment = ({ spec, config }) =>
     findName: () =>
       pipe(
         ({ ApplicationName, EnvironmentName }) =>
-          `${ApplicationName}::${EnvironmentName}`,
-        tap((params) => {
-          assert(true);
-        })
+          `${ApplicationName}::${EnvironmentName}`
       ),
     findId: () => pipe(get("EnvironmentArn")),
     // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EMRServerless.html#describeEnvironments-property
@@ -79,12 +76,7 @@ export const ElasticBeanstalkEnvironment = ({ spec, config }) =>
       pipe(() =>
         client.getListWithParent({
           parent: { type: "Application", group: "ElasticBeanstalk" },
-          pickKey: pipe(
-            pick(["ApplicationName"]),
-            tap((params) => {
-              assert(true);
-            })
-          ),
+          pickKey: pipe(pick(["ApplicationName"])),
           method: "describeEnvironments",
           getParam: "Environments",
           config,

@@ -79,9 +79,6 @@ const findNameKubernetes = ({ lives, config }) =>
     switchCase(
       managedByOther({ lives, config }),
       pipe(
-        tap((params) => {
-          assert(true);
-        }),
         findValueInTags({ key: "kubernetes.io/created-for/pvc/name" }),
         tap((pvcName) => {
           //assert(pvcName);
@@ -212,9 +209,7 @@ export const EC2Volume = () => ({
           get("managedByOther"),
           pipe(
             get("live.Attachments"),
-            tap((params) => {
-              assert(true);
-            }),
+
             some(({ Device, InstanceId }) =>
               pipe(
                 () => InstanceId,
@@ -226,10 +221,7 @@ export const EC2Volume = () => ({
                 }),
                 eq(get("live.RootDeviceName"), Device)
               )()
-            ),
-            tap((params) => {
-              assert(true);
-            })
+            )
           )
         )
       )(),

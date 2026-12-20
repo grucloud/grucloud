@@ -61,9 +61,7 @@ const writeResources = map((manifest) =>
     properties: () => (${JSON.stringify(omit(["kind"])(manifest), null, 4)})
 })
 `,
-        tap((code) => {
-          assert(true);
-        }),
+
         (code) => ({ manifest, code })
       )
     )
@@ -73,9 +71,7 @@ const writeResources = map((manifest) =>
 const processDirectory = ({ dir, fullYamlFile }) =>
   pipe(
     () => getFiles({ dir, includePattern: new RegExp("^.*(yml|yaml)$") }),
-    tap((xxx) => {
-      assert(true);
-    }),
+
     map((file) =>
       pipe(
         () => fs.readFile(path.resolve(dir, file), "utf-8"),
@@ -83,9 +79,7 @@ const processDirectory = ({ dir, fullYamlFile }) =>
       )()
     ),
     callProp("join", "\n---\n"),
-    tap((xxx) => {
-      assert(true);
-    }),
+
     tap((content) => fs.writeFile(fullYamlFile, content))
   )();
 
@@ -98,17 +92,11 @@ const isValidUrl = tryCatch(
 );
 
 const displayManifests = pipe(
-  tap((xxx) => {
-    assert(true);
-  }),
   pluck("manifest"),
   groupBy("kind"),
   values,
   map((manifests) =>
     pipe(
-      tap((result) => {
-        assert(true);
-      }),
       () => manifests,
       map(({ metadata: { name, namespace } }) => `${namespace}::${name}`),
       callProp("join", ", "),
@@ -128,9 +116,7 @@ export const main = (options) =>
         assert(options.input, "missing input");
       }),
       () => path.resolve(process.cwd(), options.input),
-      tap((xxx) => {
-        assert(true);
-      }),
+
       tryCatch(
         pipe(
           (file) => fs.lstat(file),
@@ -155,13 +141,9 @@ export const main = (options) =>
           (error) => Promise.reject(error)
         )
       ),
-      tap((content) => {
-        assert(true);
-      }),
+
       yaml.loadAll,
-      tap((code) => {
-        assert(true);
-      }),
+
       writeResources,
       callProp("flat"),
       tap((result) => {
@@ -177,17 +159,11 @@ ${map(get("code"))(results).join("\n")}
 return {
     ${pipe(
       () => results,
-      tap((xxx) => {
-        assert(true);
-      }),
+
       pluck("manifest"),
-      tap((xxx) => {
-        assert(true);
-      }),
+
       filter(not(isEmpty)),
-      tap((xxx) => {
-        assert(true);
-      }),
+
       map(pipe(buildResourceVariableName, (name) => `${name},`)),
       (results) => results.join("\n")
     )()}
@@ -198,9 +174,7 @@ return {
         assert(formatted);
       }),
       (output) => prettier.format(output, { parser: "babel" }),
-      tap((formatted) => {
-        assert(true);
-      }),
+
       (formatted) => fs.writeFile(options.output || "./resources.js", formatted)
     ),
     (error) => {

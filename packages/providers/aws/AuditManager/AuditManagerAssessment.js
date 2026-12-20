@@ -42,10 +42,7 @@ const decorate = ({ endpoint, config }) =>
     }),
     ({ metadata, ...other }) => ({ ...other, ...metadata }),
     ({ framework, ...other }) => ({ frameworkId: framework.id, ...other }),
-    ({ id, ...other }) => ({ assessmentId: id, ...other }),
-    tap((params) => {
-      assert(true);
-    })
+    ({ id, ...other }) => ({ assessmentId: id, ...other })
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AuditManager.html

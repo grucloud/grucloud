@@ -45,9 +45,6 @@ const assignArn = ({ config }) =>
 
 const decorate = ({ config }) =>
   pipe(
-    tap((params) => {
-      assert(true);
-    }),
     assignArn({ config }),
     when(
       get("PrivateDnsNameConfiguration.Name"),

@@ -72,13 +72,7 @@ export const SecurityHubFindingAggregator = () => ({
   getList: {
     method: "listFindingAggregators",
     getParam: "FindingAggregators",
-    decorate: ({ getById }) =>
-      pipe(
-        tap((params) => {
-          assert(true);
-        }),
-        getById
-      ),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html#createFindingAggregator-property
   create: {

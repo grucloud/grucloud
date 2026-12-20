@@ -233,9 +233,6 @@ export const VpcLatticeTargetGroup = () => ({
     preDestroy: ({ endpoint }) =>
       tap(
         pipe(
-          tap((params) => {
-            assert(true);
-          }),
           pick(["targetGroupIdentifier", "targets"]),
           unless(pipe(get("targets"), isEmpty), endpoint().deregisterTargets)
         )

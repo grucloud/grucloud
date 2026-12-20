@@ -277,9 +277,6 @@ export const SyntheticsCanary = () => ({
     programOptions,
   }) =>
     pipe(
-      tap((params) => {
-        assert(true);
-      }),
       () => ({
         localPath: path.resolve(programOptions.workingDirectory, name),
       }),

@@ -88,10 +88,7 @@ export default ({
           () => namespace,
           switchCase(isEmpty, "", append("::")),
           append(name)
-        )(),
-      tap((params) => {
-        assert(true);
-      })
+        )()
     )();
 
   const findMeta = () => (live) =>
@@ -128,9 +125,7 @@ export default ({
       pipe(
         get("items"),
         map(omit(["metadata.managedFields"])),
-        tap((items) => {
-          assert(true);
-        }),
+
         (items) => assign({ type: () => type, items: () => items })(data),
         tap((result) => {
           //logger.debug(`filterList result ${tos(result)}`);

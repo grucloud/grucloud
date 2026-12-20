@@ -244,9 +244,6 @@ export const EC2FlowLogs = ({ compare }) => ({
   }),
   filterLive: ({ providerConfig, lives }) =>
     pipe(
-      tap((params) => {
-        assert(true);
-      }),
       switchCase(
         ({ DeliverLogsPermissionArn }) =>
           pipe(() => lives, find(eq(get("id"), DeliverLogsPermissionArn)))(),
@@ -294,9 +291,6 @@ export const EC2FlowLogs = ({ compare }) => ({
     config,
   }) =>
     pipe(
-      tap((params) => {
-        assert(true);
-      }),
       () => otherProps,
       when(
         () => iamRole,

@@ -58,13 +58,7 @@ export const XRayEncryptionConfig = () => ({
   update: {
     method: "putEncryptionConfig",
     isInstanceUp,
-    filterParams: ({ payload, diff, live }) =>
-      pipe(
-        () => payload,
-        tap((params) => {
-          assert(true);
-        })
-      )(),
+    filterParams: ({ payload, diff, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/XRay.html#putEncryptionConfig-property
   destroy: {

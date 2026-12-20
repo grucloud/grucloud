@@ -208,9 +208,7 @@ export const RAMPrincipalAssociation = ({}) => ({
     pipe(
       ({ name }) => ({ params: { name, resourceShareStatus: "ACTIVE" } }),
       getList,
-      tap((params) => {
-        assert(true);
-      }),
+
       first
     ),
   configDefault: ({

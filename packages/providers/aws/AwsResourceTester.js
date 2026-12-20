@@ -18,9 +18,6 @@ const testDelete = ({ provider, client, livesNotFound }) =>
     livesNotFound,
     map.series(
       pipe(
-        tap((params) => {
-          assert(true);
-        }),
         (live) => ({
           live,
           lives: provider.lives,
@@ -40,9 +37,6 @@ const testGetById = ({ provider, client, livesNotFound }) =>
     livesNotFound,
     map.series(
       pipe(
-        tap((params) => {
-          assert(true);
-        }),
         client.getById({ lives: provider.lives, config: provider.getConfig() }),
         tap((result) => {
           assert(result == undefined, "getById");
@@ -92,29 +86,21 @@ export const awsResourceTest = ({
           groupType,
         }),
         provider.getClient,
-        tap((params) => {
-          assert(true);
-        }),
+
         (client) =>
           pipe(
             when(() => !skipList, testList({ provider, client })),
-            tap((params) => {
-              assert(true);
-            }),
+
             when(
               () => !skipGetByName,
               () => testGetByName({ provider, client, nameNotFound })
             ),
-            tap((params) => {
-              assert(true);
-            }),
+
             when(
               () => !skipDelete && livesNotFound,
               () => testDelete({ provider, client, livesNotFound })
             ),
-            tap((params) => {
-              assert(true);
-            }),
+
             when(
               () => !skipGetById && livesNotFound,
               () => testGetById({ provider, client, livesNotFound })

@@ -55,13 +55,8 @@ const associateExternalConnection =
         repository,
         domainOwner,
       }),
-      tap((params) => {
-        assert(true);
-      }),
-      endpoint().associateExternalConnection,
-      tap((params) => {
-        assert(true);
-      })
+
+      endpoint().associateExternalConnection
     )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeArtifact.html

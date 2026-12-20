@@ -29,10 +29,7 @@ const decorate = ({ endpoint, config, endpointConfig }) =>
       assert(endpointConfig);
       assert(endpoint);
     }),
-    assignTags({ buildArn: buildArn(config), endpoint, endpointConfig }),
-    tap((params) => {
-      assert(true);
-    })
+    assignTags({ buildArn: buildArn(config), endpoint, endpointConfig })
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaConvert.html

@@ -186,10 +186,6 @@ export const AppConfigHostedConfigurationVersion = () => ({
         config,
         transformListPost: () =>
           pipe(
-            tap((params) => {
-              assert(true);
-            }),
-
             callProp("sort", (a, b) => b.VersionNumber - a.VersionNumber),
             unless(isEmpty, ([latest, ...others]) => [
               { ...latest, Latest: true },

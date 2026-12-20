@@ -39,9 +39,6 @@ const assignStringifyJson = (property) =>
 
 const decorate = ({}) =>
   pipe(
-    tap((params) => {
-      assert(true);
-    }),
     assignParseJson("DeliveryPolicy"),
     assignParseJson("FilterPolicy"),
     when(eq(get("RawMessageDelivery"), "false"), omit(["RawMessageDelivery"])),
@@ -62,9 +59,7 @@ const decorate = ({}) =>
       SubscriptionPrincipal,
       Attributes: Attributes,
     }),
-    tap((params) => {
-      assert(true);
-    }),
+
     omitIfEmpty(["Attributes"])
   );
 
@@ -113,10 +108,7 @@ export const SNSSubscription = () => ({
           // () => {
           //   assert(false, "TODO: missing SNS deps");
           // },
-        ),
-        tap((params) => {
-          assert(true);
-        })
+        )
       )(),
   findName: () =>
     pipe(
@@ -163,12 +155,7 @@ export const SNSSubscription = () => ({
     },
   },
   ignoreResource: () =>
-    pipe(
-      tap((params) => {
-        assert(true);
-      }),
-      eq(get("live.SubscriptionArn"), "PendingConfirmation")
-    ),
+    pipe(eq(get("live.SubscriptionArn"), "PendingConfirmation")),
   omitProperties: [
     "Name",
     "TopicArn",
@@ -181,9 +168,6 @@ export const SNSSubscription = () => ({
   ],
   filterLive: ({ providerConfig }) =>
     pipe(
-      tap((params) => {
-        assert(true);
-      }),
       when(
         ({ Protocol }) =>
           pipe(() => ["lambda", "sqs", "firehose"], includes(Protocol))(),
@@ -200,12 +184,7 @@ export const SNSSubscription = () => ({
     method: "listSubscriptions",
     getParam: "Subscriptions",
     decorate: ({ endpoint, getById }) =>
-      pipe(
-        tap((params) => {
-          assert(true);
-        }),
-        unless(eq(get("SubscriptionArn"), "PendingConfirmation"), getById)
-      ),
+      pipe(unless(eq(get("SubscriptionArn"), "PendingConfirmation"), getById)),
   },
   create: {
     method: "subscribe",

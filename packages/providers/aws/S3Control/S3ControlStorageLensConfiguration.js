@@ -84,12 +84,7 @@ export const S3ControlStorageLensConfiguration = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3Control.html#listStorageLensConfigurations-property
   getList: {
     enhanceParams: ({ config }) =>
-      pipe(
-        tap((params) => {
-          assert(true);
-        }),
-        () => ({ AccountId: config.accountId() })
-      ),
+      pipe(() => ({ AccountId: config.accountId() })),
     method: "listStorageLensConfigurations",
     getParam: "StorageLensConfigurationList",
     decorate: ({ getById, config }) =>

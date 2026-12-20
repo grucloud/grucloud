@@ -176,12 +176,7 @@ export const MediaLiveChannel = () => ({
   destroy: {
     method: "deleteChannel",
     pickId,
-    isInstanceDown: pipe(
-      tap((params) => {
-        assert(true);
-      }),
-      eq(get("State"), "DELETED")
-    ),
+    isInstanceDown: pipe(eq(get("State"), "DELETED")),
   },
   getByName: getByNameCore,
   tagger: ({ config }) =>

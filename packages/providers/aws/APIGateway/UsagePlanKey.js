@@ -15,12 +15,7 @@ const pickId = pipe(
 );
 
 const decorate = () =>
-  pipe(
-    tap((params) => {
-      assert(true);
-    }),
-    ({ value, ...other }) => ({ keyId: value, ...other })
-  );
+  pipe(({ value, ...other }) => ({ keyId: value, ...other }));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/APIGateway.html
 export const UsagePlanKey = ({}) => ({

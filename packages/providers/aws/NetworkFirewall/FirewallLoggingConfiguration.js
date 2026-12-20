@@ -169,10 +169,7 @@ export const FirewallLoggingConfiguration = ({ compare }) => ({
           decorate: ({ lives, parent }) =>
             pipe(defaultsDeep(pick(["FirewallName", "FirewallArn"])(parent))),
           config,
-        }),
-      tap((params) => {
-        assert(true);
-      })
+        })
     )(),
   getByName: getByNameCore,
   configDefault: ({

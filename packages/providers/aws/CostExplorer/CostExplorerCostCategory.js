@@ -73,13 +73,7 @@ export const CostExplorerCostCategory = () => ({
       group: "Organisations",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe(
-          get("Rules"),
-          flatMap(get("Rule.Dimensions.Values")),
-          tap((params) => {
-            assert(true);
-          })
-        ),
+        pipe(get("Rules"), flatMap(get("Rule.Dimensions.Values"))),
     },
   },
   filterLive: ({ lives, providerConfig }) =>

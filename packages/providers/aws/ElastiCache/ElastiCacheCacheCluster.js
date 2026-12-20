@@ -1,4 +1,3 @@
-import assert from "node:assert";
 import {
   assign,
   defaultsDeep,
@@ -9,7 +8,6 @@ import {
   pick,
   pipe,
   pluck,
-  tap,
   when,
 } from "riocuru";
 import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
@@ -156,9 +154,7 @@ export const ElastiCacheCacheCluster = () => ({
   }) =>
     pipe(
       () => otherProps,
-      tap((params) => {
-        assert(true);
-      }),
+
       defaultsDeep({
         Tags: buildTags({
           name,

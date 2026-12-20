@@ -130,9 +130,6 @@ export const EC2RouteTable = ({ compare }) => ({
   cannotBeDeleted: isDefault,
   getResourceName: () =>
     pipe(
-      tap((params) => {
-        assert(true);
-      }),
       switchCase(
         pipe(get("Associations"), some(get("Main"))),
         pipe(() => "rt-default"),

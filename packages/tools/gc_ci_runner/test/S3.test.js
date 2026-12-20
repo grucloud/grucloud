@@ -22,10 +22,7 @@ describe("S3", () => {
               Bucket: S3_BUCKET,
               MaxKeys: 1,
             }),
-          (cmd) => s3Client.send(cmd),
-          tap((params) => {
-            assert(true);
-          })
+          (cmd) => s3Client.send(cmd)
         )()
     )());
 
@@ -45,15 +42,11 @@ describe("S3", () => {
           (uploadStream) =>
             pipe(
               tap((params) => {
-                assert(true);
                 stream.write("toto");
                 stream.end("toto");
               }),
               () => uploadStream.done()
-            )(),
-          tap((params) => {
-            assert(true);
-          })
+            )()
         )()
     )());
 });

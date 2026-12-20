@@ -54,13 +54,7 @@ export const QuickSightGroup = () => ({
       group: "QuickSight",
       parent: true,
       excludeDefaultDependencies: true,
-      dependencyId: ({ lives, config }) =>
-        pipe(
-          get("Namespace"),
-          tap((Namespace) => {
-            assert(true);
-          })
-        ),
+      dependencyId: ({ lives, config }) => pipe(get("Namespace")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#describeGroup-property

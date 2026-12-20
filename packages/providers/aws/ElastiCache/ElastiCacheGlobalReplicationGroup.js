@@ -108,9 +108,6 @@ export const ElastiCacheGlobalReplicationGroup = () => ({
     ),
   findName: () =>
     pipe(
-      tap((params) => {
-        assert(true);
-      }),
       get("GlobalReplicationGroupIdSuffix"),
       tap((name) => {
         assert(name);

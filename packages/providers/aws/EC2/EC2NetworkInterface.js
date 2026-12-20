@@ -30,9 +30,7 @@ const findName =
         type: "Instance",
         group: "EC2",
       }),
-      tap((params) => {
-        assert(true);
-      }),
+
       get("name"),
       switchCase(isEmpty, () => live.NetworkInterfaceId, prepend("eni::"))
     )();

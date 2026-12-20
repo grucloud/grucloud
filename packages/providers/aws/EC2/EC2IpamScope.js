@@ -1,4 +1,3 @@
-import assert from "node:assert";
 import {
   append,
   defaultsDeep,
@@ -31,10 +30,7 @@ const findName =
         () => "ipam-scope",
       ],
       map((fn) => fn(live)),
-      find(not(isEmpty)),
-      tap((params) => {
-        assert(true);
-      })
+      find(not(isEmpty))
     )();
 
 const findId = () => pipe(get("IpamScopeId"));
@@ -49,9 +45,6 @@ export const EC2IpamScope = ({ compare }) => ({
   ignoreErrorCodes: ["InvalidIpamScopeId.NotFound"],
   findName: ({ lives, config }) =>
     pipe(
-      tap((params) => {
-        assert(true);
-      }),
       switchCase(
         get("IsDefault"),
         (live) =>
@@ -85,12 +78,7 @@ export const EC2IpamScope = ({ compare }) => ({
     "PoolCount",
   ],
   filterLive: ({ providerConfig }) =>
-    pipe(
-      tap((params) => {
-        assert(true);
-      }),
-      assignIpamRegion({ providerConfig })
-    ),
+    pipe(assignIpamRegion({ providerConfig })),
   dependencies: {
     ipam: {
       type: "Ipam",

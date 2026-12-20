@@ -117,9 +117,7 @@ const replaceDependency =
           )
         )()
       ),
-      tap((params) => {
-        assert(true);
-      }),
+
       switchCase(
         isEmpty,
         pipe(() => idToMatch, replaceAccountAndRegion({ providerConfig })),
@@ -173,10 +171,7 @@ const buildDependencyFromEnv =
 export const buildDependenciesFromEnv = ({ pathEnvironment }) =>
   pipe(
     () => dependenciesFromEnv,
-    map(buildDependencyFromEnv({ pathEnvironment })),
-    tap((params) => {
-      assert(true);
-    })
+    map(buildDependencyFromEnv({ pathEnvironment }))
   )();
 
 const sortObject = pipe(
@@ -331,27 +326,20 @@ const compareAwsTags = ({ getTargetTags, getLiveTags, tagsKey, key }) =>
         filterTags
       ),
     }),
-    tap((params) => {
-      assert(true);
-    }),
+
     assign({
       diffTags: ({ targetTags = [], liveTags = [] }) =>
         Diff.diffJson(liveTags, targetTags),
       targetKeys: pipe(get("targetTags"), extractKeys({ key })),
       liveKeys: pipe(get("liveTags"), extractKeys({ key })),
     }),
-    tap((params) => {
-      assert(true);
-    }),
+
     assign({
       removedKeys: ({ targetKeys, liveKeys }) =>
         pipe(
           () => targetKeys,
           differenceWith((left, right) => isDeepEqual(left)(right), liveKeys)
         )(),
-    }),
-    tap((params) => {
-      assert(true);
     })
   );
 
@@ -365,9 +353,6 @@ export const compareAws =
   }) =>
   ({ filterAll, filterTarget, filterLive } = {}) =>
     pipe(
-      tap((params) => {
-        assert(true);
-      }),
       all({
         tags: compareAwsTags({ getTargetTags, getLiveTags, tagsKey, key }),
         payloadDiff: compare({
@@ -378,17 +363,10 @@ export const compareAws =
           filterLiveDefault: omit([tagsKey, "$metadata"]),
         }),
       }),
-      tap((params) => {
-        assert(true);
-      }),
+
       ({ payloadDiff, tags }) => ({ ...payloadDiff, tags }),
-      tap((params) => {
-        assert(true);
-      }),
-      assignHasDiff,
-      tap((params) => {
-        assert(true);
-      })
+
+      assignHasDiff
     );
 
 const proxyHandler = ({ endpointName, endpoint }) => ({
@@ -402,9 +380,7 @@ const proxyHandler = ({ endpointName, endpoint }) => ({
         //name: `${endpointName}.${name} ${JSON.stringify(args)}`,
         fn: pipe(
           () => endpoint[name](...args),
-          tap((params) => {
-            assert(true);
-          }),
+
           omit(["$metadata"])
         ),
         isExpectedResult: () => true,
@@ -501,10 +477,7 @@ const createEndpointOption = (config) =>
         forcePathStyle: true,
       })
     ),
-    defaultsDeep(pick(["endpoint", "forcePathStyle"])(config)),
-    tap((params) => {
-      assert(true);
-    })
+    defaultsDeep(pick(["endpoint", "forcePathStyle"])(config))
   );
 
 export { createEndpointOption };
@@ -544,9 +517,7 @@ const createEndpoint = (packageName, entryPoint, regionForce) =>
     }),
     () => `@aws-sdk/client-${packageName}`,
     require,
-    tap((params) => {
-      assert(true);
-    }),
+
     get(entryPoint),
     tap((endpoint) => {
       assert(endpoint, `no endpoint ${packageName}:${entryPoint}`);
@@ -575,10 +546,7 @@ const hasKeyValueInTags =
       }),
       () => live,
       get("Tags"),
-      some(and(eq(get("Key"), key), eq(get("Value"), value))),
-      tap((result) => {
-        assert(true);
-      })
+      some(and(eq(get("Key"), key), eq(get("Value"), value)))
     )();
 
 export { hasKeyValueInTags };
@@ -596,10 +564,7 @@ const hasKeyInTags =
       tap((Tags) => {
         //assert(Tags, `not Tags in ${tos(live)}`);
       }),
-      some((tag) => new RegExp(`^${key}*`, "i").test(tag.Key)),
-      tap((result) => {
-        assert(true);
-      })
+      some((tag) => new RegExp(`^${key}*`, "i").test(tag.Key))
     )();
 
 export { hasKeyInTags };
@@ -647,9 +612,7 @@ const findNamespaceEksCluster =
       }),
       () => live,
       findEksCluster({ config, lives, key }),
-      tap((param) => {
-        assert(true);
-      }),
+
       unless(isEmpty, () => findNamespaceInTagsObject({ config })(live)),
       tap((namespace) => {
         //  logger.debug(`findNamespace`, namespace);
@@ -862,20 +825,14 @@ export const tagsExtractFromDescription = pipe(
   get("Description", ""),
   callProp("split", "tags:"),
   last,
-  tryCatch(JSON.parse, () => ({})),
-  tap((Tags) => {
-    assert(true);
-  })
+  tryCatch(JSON.parse, () => ({}))
 );
 
 export const tagsRemoveFromDescription = pipe(
   get("Description", ""),
   callProp("split", "tags:"),
   first,
-  callProp("trim"),
-  tap((Description) => {
-    assert(true);
-  })
+  callProp("trim")
 );
 //TODO
 const findNamespaceInTags =
@@ -903,10 +860,7 @@ const findNamespaceInTagsObject =
       }),
       () => live,
       get("tags"),
-      get(config.namespaceKey, ""),
-      tap(() => {
-        assert(true);
-      })
+      get(config.namespaceKey, "")
     )();
 
 export { findNamespaceInTagsObject };
@@ -946,9 +900,7 @@ const findNameInTags =
       }),
       () => live,
       get(tags, []),
-      tap((params) => {
-        assert(true);
-      }),
+
       switchCase(
         Array.isArray,
         findFirstName([findNameInKeyName, findNameInKeyCloudFormation]),
@@ -1180,9 +1132,6 @@ const replaceArnWithAccountAndRegion =
           )
         ),
         pipe(
-          tap((params) => {
-            assert(true);
-          }),
           () => Id,
           replaceWithName({
             path: "id",
@@ -1193,9 +1142,6 @@ const replaceArnWithAccountAndRegion =
 
         // Default - replace region and account
         pipe(
-          tap((params) => {
-            assert(true);
-          }),
           () => Id,
           callProp(
             "replace",
@@ -1209,10 +1155,7 @@ const replaceArnWithAccountAndRegion =
           ),
           when(not(eq(identity, Id)), (resource) => () => "`" + resource + "`")
         )
-      ),
-      tap((params) => {
-        assert(true);
-      })
+      )
     )();
 
 export { replaceArnWithAccountAndRegion };

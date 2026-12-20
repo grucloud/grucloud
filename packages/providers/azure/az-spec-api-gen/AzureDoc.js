@@ -93,9 +93,6 @@ const buildDependencies = ({ example, dependencies }) =>
 
 const prettierMakeResource = ({ group, type, example, dependencies }) =>
   pipe(
-    tap((params) => {
-      assert(true);
-    }),
     () =>
       `exports.createResources = () => [{ type: "${type}", group: "${group}",
         name: "my${type}",
@@ -103,9 +100,7 @@ const prettierMakeResource = ({ group, type, example, dependencies }) =>
         example,
         dependencies,
       })}}]`,
-    tap((params) => {
-      assert(true);
-    }),
+
     (content) => prettier.format(content, { parser: "babel" })
   )();
 
@@ -131,9 +126,7 @@ const createExamplesSection = ({ methods, type, group, dependencies }) =>
     () => methods,
     get("put"),
     get("x-ms-examples", {}),
-    tap((params) => {
-      assert(true);
-    }),
+
     map.entries(([name, example]) => [
       name,
       createExampleSection({ name, example, type, group, dependencies }),
@@ -151,9 +144,7 @@ const createSchemaSection = ({ methods }) =>
     () => methods,
     get("put.parameters"),
     find(eq(get("in"), "body")),
-    tap((params) => {
-      assert(true);
-    }),
+
     get("schema", ""),
     (schema) => util.inspect(schema, { depth: 24 }),
     (content) => `\`\`\`json
@@ -197,10 +188,7 @@ const createDocContent =
       append(createExamplesSection({ methods, type, group, dependencies })),
       append(createDependenciesSection({ dependencies })),
       append(createSchemaSection({ methods, type, group, dependencies })),
-      append(createMisc({ dir, apiVersion })),
-      tap((params) => {
-        assert(true);
-      })
+      append(createMisc({ dir, apiVersion }))
     )();
 
 const writeDocResource =
@@ -231,17 +219,10 @@ export const writeDoc = ({ directoryDoc }) =>
         () => ({}),
         createSpecsOveride,
         findByGroupAndType(specGen),
-        tap((specOveride) => {
-          assert(true);
-        }),
-        (specOveride) => ({ ...specGen, ...specOveride }),
-        tap((params) => {
-          assert(true);
-        })
+
+        (specOveride) => ({ ...specGen, ...specOveride })
       )()
     ),
-    tap((params) => {
-      assert(true);
-    }),
+
     map(writeDocResource({ directoryDoc }))
   );

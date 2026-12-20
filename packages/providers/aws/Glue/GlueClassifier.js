@@ -24,10 +24,7 @@ const getName = (live) =>
   pipe(
     () => classiferNames,
     map((path) => get(`${path}.Name`)(live)),
-    find(not(isEmpty)),
-    tap((params) => {
-      assert(true);
-    })
+    find(not(isEmpty))
   )();
 
 const pickId = pipe(

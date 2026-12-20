@@ -55,9 +55,6 @@ const pickId = pipe(pick(["ResourceSetName"]));
 
 const findDependenciesResourceSet = ({ live, lives, config }) =>
   pipe(
-    tap((params) => {
-      assert(true);
-    }),
     () => live,
     get("ResourceSetType"),
     tap((ResourceSetType) => {
@@ -99,9 +96,6 @@ const findDependenciesReadinessScope = ({ live, lives, config }) =>
     get("Resources"),
     flatMap(({ ReadinessScopes }) =>
       pipe(
-        tap((params) => {
-          assert(true);
-        }),
         () => ReadinessScopes,
         map(
           pipe(
@@ -119,9 +113,7 @@ const findDependenciesReadinessScope = ({ live, lives, config }) =>
         )
       )()
     ),
-    tap((params) => {
-      assert(true);
-    }),
+
     (ids) => ({ type: "Cell", group: "Route53RecoveryReadiness", ids })
   )();
 
@@ -214,13 +206,7 @@ export const Route53RecoveryReadinessResourceSet = ({}) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryReadiness.html#deleteResourceSet-property
   destroy: { method: "deleteResourceSet", pickId },
   getByName: ({ getList, endpoint, getById }) =>
-    pipe(
-      ({ name }) => ({ ResourceSetName: name }),
-      getById({}),
-      tap((params) => {
-        assert(true);
-      })
-    ),
+    pipe(({ name }) => ({ ResourceSetName: name }), getById({})),
   findDependencies: ({ live, lives, config }) => [
     findDependenciesResourceSet({ live, lives, config }),
     findDependenciesReadinessScope({ live, lives, config }),

@@ -50,22 +50,12 @@ export const WorkSpacesWebUserAccessLoggingSettings = () => ({
   inferName:
     ({}) =>
     ({}) =>
-      pipe(
-        tap((params) => {
-          assert(true);
-        }),
-        () => "default"
-      )(),
+      pipe(() => "default")(),
   // TODO
   findName:
     ({ lives, config }) =>
     ({}) =>
-      pipe(
-        tap(() => {
-          assert(true);
-        }),
-        () => "default"
-      )(),
+      pipe(() => "default")(),
   findId: () =>
     pipe(
       get("userAccessLoggingSettingsArn"),

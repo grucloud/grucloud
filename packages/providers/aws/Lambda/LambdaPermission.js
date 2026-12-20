@@ -88,9 +88,7 @@ const decorate = ({ endpoint, config, live }) =>
         JSON.parse,
         get("Statement"),
         callProp("sort", (a, b) => a.Sid.localeCompare(b.Sid)),
-        tap((params) => {
-          assert(true);
-        }),
+
         map(({ Principal, Sid, Condition }) =>
           pipe(
             () => ({
@@ -120,9 +118,6 @@ const decorate = ({ endpoint, config, live }) =>
           )()
         )
       ),
-    }),
-    tap((params) => {
-      assert(true);
     })
   );
 
@@ -240,17 +235,7 @@ export const LambdaPermission = () => ({
       pipe(
         () => payload,
         get("Permissions"),
-        map(
-          pipe(
-            tap((params) => {
-              assert(true);
-            }),
-            endpoint().addPermission,
-            tap((params) => {
-              assert(true);
-            })
-          )
-        )
+        map(pipe(endpoint().addPermission))
       )(),
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lambda.html#updatePermission-property
@@ -265,9 +250,6 @@ export const LambdaPermission = () => ({
     ({ endpoint, getById }) =>
     ({ live }) =>
       pipe(
-        tap((params) => {
-          assert(true);
-        }),
         () => live,
         get("Permissions"),
         map(
@@ -276,10 +258,7 @@ export const LambdaPermission = () => ({
               assert(FunctionName);
               assert(StatementId);
             }),
-            endpoint().removePermission,
-            tap((params) => {
-              assert(true);
-            })
+            endpoint().removePermission
           )
         )
       )(),

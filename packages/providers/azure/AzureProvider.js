@@ -181,12 +181,7 @@ export const AzureProvider = ({
     listTypes
   );
   const configProviderDefault = {
-    bearerToken: pipe(
-      (audience) => bearerTokenMap[audience],
-      tap((params) => {
-        assert(true);
-      })
-    ),
+    bearerToken: pipe((audience) => bearerTokenMap[audience]),
     retryCount: 15 * 12,
     retryDelay: 10e3,
     subscriptionId: process.env.AZURE_SUBSCRIPTION_ID,
@@ -252,9 +247,6 @@ export const AzureProvider = ({
     );
 
   const filterClient = pipe(
-    tap((params) => {
-      assert(true);
-    }),
     switchCase(
       or(
         () => isEmpty(_livesTypes),
@@ -273,10 +265,7 @@ export const AzureProvider = ({
           some((dep) => pipe(() => _livesTypes, isGroupTypeIncluded(dep))())
         )()
       )
-    ),
-    tap((params) => {
-      assert(true);
-    })
+    )
   );
 
   return {

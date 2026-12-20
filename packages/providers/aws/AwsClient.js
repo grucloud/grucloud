@@ -157,13 +157,9 @@ const AwsClient =
               }),
               (params) =>
                 endpoint(getEndpointConfig(getContext()))[method](params),
-              tap((params) => {
-                assert(true);
-              }),
+
               when(() => getField, get(getField)),
-              tap((params) => {
-                assert(true);
-              }),
+
               when(Array.isArray, first),
               unless(
                 isEmpty,
@@ -183,9 +179,6 @@ const AwsClient =
             ),
             // Error
             pipe(
-              tap((params) => {
-                assert(true);
-              }),
               switchCase(
                 or(
                   ({ message }) =>
@@ -269,14 +262,10 @@ const AwsClient =
                       getEndpointConfig(getEndpointConfig(getContext()))
                     )[method]({ ...params, ...tokens }),
                 }),
-              tap((params) => {
-                assert(true);
-              }),
+
               transformListPre({ lives, endpoint, config }),
               filter(filterResource),
-              tap((params) => {
-                assert(true);
-              }),
+
               map((item, index) =>
                 pipe(
                   () => item,
@@ -287,20 +276,14 @@ const AwsClient =
                     getById: getById ? getById({ lives, config }) : undefined,
                     config,
                   }),
-                  tap((params) => {
-                    assert(true);
-                  }),
+
                   unless(() => noSortKey, myDeepSortKey),
-                  tap((params) => {
-                    assert(true);
-                  }),
+
                   myDeepReject
                 )()
               ),
               transformListPost({ lives, endpoint }),
-              tap((params) => {
-                assert(true);
-              }),
+
               map(assignTagsSort),
               tap((items) => {
                 assert(Array.isArray(items));
@@ -315,12 +298,7 @@ const AwsClient =
             pipe(
               switchCase(
                 (error) => pipe(() => ignoreErrorCodes, includes(error.name))(),
-                pipe(
-                  tap((result) => {
-                    assert(true);
-                  }),
-                  () => []
-                ),
+                pipe(() => []),
                 (error) => Promise.reject(error)
               )
             )
@@ -359,22 +337,16 @@ const AwsClient =
                 () => !isEmpty(method),
                 pipe(
                   pickKey,
-                  tap((params) => {
-                    assert(true);
-                  }),
+
                   tryCatch(
                     pipe(
                       (param) =>
                         endpoint(getEndpointConfig(getContext()))[method](
                           param
                         ),
-                      tap((params) => {
-                        assert(true);
-                      }),
+
                       when(() => getParam, get(getParam)),
-                      tap((params) => {
-                        assert(true);
-                      }),
+
                       switchCase(
                         Array.isArray,
                         pipe(
@@ -387,15 +359,10 @@ const AwsClient =
                               config,
                             })
                           ),
-                          tap((params) => {
-                            assert(true);
-                          }),
+
                           when(pipe(first, Array.isArray), flatten)
                         ),
                         pipe(
-                          tap((params) => {
-                            assert(true);
-                          }),
                           decorate({
                             name,
                             parent: live,
@@ -403,13 +370,8 @@ const AwsClient =
                             endpoint,
                             config,
                           }),
-                          tap((params) => {
-                            assert(true);
-                          }),
-                          unless(Array.isArray, (result) => [result]),
-                          tap((params) => {
-                            assert(true);
-                          })
+
+                          unless(Array.isArray, (result) => [result])
                         )
                       )
                     ),
@@ -418,10 +380,7 @@ const AwsClient =
                       assert(true);
                       //throw error;
                     }
-                  ),
-                  tap((params) => {
-                    assert(true);
-                  })
+                  )
                 ),
                 pipe(
                   decorate({
@@ -435,9 +394,7 @@ const AwsClient =
                   unless(Array.isArray, (result) => [result])
                 )
               ),
-              tap((params) => {
-                assert(true);
-              }),
+
               transformListPost({ lives, endpoint })
             )()
           ),
@@ -490,9 +447,7 @@ const AwsClient =
               fn: pipe(
                 () => payload,
                 filterPayload,
-                tap((params) => {
-                  assert(true);
-                }),
+
                 endpoint(getEndpointConfig(getContext()))[
                   isFunction(method) ? method()(payload) : method
                 ],
@@ -514,9 +469,7 @@ const AwsClient =
                 })
               ),
             }),
-          tap((params) => {
-            assert(true);
-          }),
+
           (created) =>
             pipe(
               () => created,
@@ -624,9 +577,7 @@ const AwsClient =
           () => live,
           preUpdate({ endpoint, name, payload, diff, programOptions }),
           () => filterParams({ pickId, extraParam, payload, diff, live }),
-          tap((params) => {
-            assert(true);
-          }),
+
           defaultsDeep(extraParam),
           tap((input) => {
             // logger.debug(
@@ -671,9 +622,7 @@ const AwsClient =
                     fn: pipe(
                       () => live,
                       getById({ lives, config }),
-                      tap((params) => {
-                        assert(true);
-                      }),
+
                       filterAll({ name }),
                       and(
                         isInstanceUp,
@@ -769,9 +718,7 @@ const AwsClient =
                 endpoint,
                 getById: getById ? getById({ lives, config }) : undefined,
               }),
-              tap((params) => {
-                assert(true);
-              }),
+
               pickId,
               tap((params) => {
                 logger.debug(
@@ -785,9 +732,7 @@ const AwsClient =
                   name: `destroying ${type}`,
                   fn: pipe(
                     () => params,
-                    tap((params) => {
-                      assert(true);
-                    }),
+
                     endpoint(getEndpointConfig(getContext()))[method],
                     () => live,
                     tap(postDestroy({ name, endpoint, lives, config })),
@@ -798,13 +743,9 @@ const AwsClient =
                           name: `isDestroyed ${type}`,
                           fn: pipe(
                             () => live,
-                            tap((params) => {
-                              assert(true);
-                            }),
+
                             getById({ lives, config }),
-                            tap((params) => {
-                              assert(true);
-                            }),
+
                             tap.if(isInstanceError, (live) => {
                               logger.error(
                                 `isInstanceError: ${JSON.stringify(
@@ -834,10 +775,7 @@ const AwsClient =
                       shouldRetryOnExceptionMessages,
                     })
                   ),
-                }),
-              tap((params) => {
-                assert(true);
-              })
+                })
             ),
             (error = {}, params) =>
               pipe(
@@ -1048,9 +986,6 @@ export const createAwsResource = ({
             defaultsDeep({
               cannotBeDeleted,
               findNamespace,
-            }),
-            tap((params) => {
-              assert(true);
             })
           )()
       )()

@@ -66,21 +66,13 @@ export const Route53ResolverEndpoint = ({}) => ({
   findId: () => pipe(get("Arn")),
   getByName: ({ getList, endpoint }) =>
     pipe(
-      tap((params) => {
-        assert(true);
-      }),
       ({ name }) => ({ Filters: [{ Name: "Name", Values: [name] }] }),
       endpoint().listResolverEndpoints,
       get("ResolverEndpoints"),
-      tap((params) => {
-        assert(true);
-      }),
+
       //TODO getList,
       first,
-      unless(isEmpty, decorate({ endpoint })),
-      tap((params) => {
-        assert(true);
-      })
+      unless(isEmpty, decorate({ endpoint }))
     ),
   propertiesDefault: { ResolverEndpointType: "IPV4" },
   omitProperties: [
@@ -118,9 +110,6 @@ export const Route53ResolverEndpoint = ({}) => ({
   },
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      tap((params) => {
-        assert(true);
-      }),
       assign({
         IpAddresses: pipe(
           get("IpAddresses"),

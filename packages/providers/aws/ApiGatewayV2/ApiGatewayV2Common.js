@@ -11,13 +11,7 @@ export const Tagger = createTagger({
   UnTagsKey: "TagKeys",
 });
 
-export const managedByOther = () =>
-  pipe(
-    tap((params) => {
-      assert(true);
-    }),
-    get("ApiGatewayManaged")
-  );
+export const managedByOther = () => pipe(get("ApiGatewayManaged"));
 
 export const dependencyIdApi = ({ lives, config }) =>
   pipe(
@@ -30,9 +24,6 @@ export const dependencyIdApi = ({ lives, config }) =>
 export const ignoreErrorCodes = ["NotFoundException"];
 
 export const buildPayloadDescriptionTags = pipe(
-  tap((params) => {
-    assert(true);
-  }),
   assign({
     Description: pipe(
       ({ Description = "", Tags }) =>

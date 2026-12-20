@@ -36,13 +36,8 @@ export { isSecret };
 export const resolveSwaggerObject = ({ allOf = [], ...other }) =>
   pipe(
     () => allOf,
-    tap((params) => {
-      assert(true);
-    }),
-    reduce((acc, value) => defaultsDeep(value)(acc), other),
-    tap((params) => {
-      assert(true);
-    })
+
+    reduce((acc, value) => defaultsDeep(value)(acc), other)
   )();
 
 export const getAllProperties = ({ allOf = [], properties = {} }) =>
@@ -52,16 +47,10 @@ export const getAllProperties = ({ allOf = [], properties = {} }) =>
       assert(properties);
     }),
     reduce((acc, value) => ({ ...acc, ...value.properties }), {}),
-    defaultsDeep(properties),
-    tap((params) => {
-      assert(true);
-    })
+    defaultsDeep(properties)
   )();
 
 export const isSwaggerObject = pipe(
-  tap((params) => {
-    assert(true);
-  }),
   or(get("properties"), get("allOf"), get("additionalProperties"))
 );
 
@@ -126,9 +115,4 @@ export const findTypesByDiscriminator =
     )();
 
 export const buildParentPath = (key) =>
-  pipe(
-    unless(() => isEmpty(key), append(key)),
-    tap((params) => {
-      assert(true);
-    })
-  );
+  pipe(unless(() => isEmpty(key), append(key)));

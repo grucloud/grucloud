@@ -25,9 +25,7 @@ export const createTagger =
             () => additionalParams,
             (input) => ({ ...input, ...additionalParams(live) })
           ),
-          tap((params) => {
-            assert(true);
-          }),
+
           endpoint(endpointConfig)[methodTagResource]
         ),
     untagResource:

@@ -106,15 +106,10 @@ export const CloudHSMV2Hsm = () => ({
         }),
         endpoint().describeClusters,
         get("Clusters"),
-        tap((params) => {
-          assert(true);
-        }),
+
         first,
         get("Hsms"),
-        find(eq(get("HsmId"), live.HsmId)),
-        tap((params) => {
-          assert(true);
-        })
+        find(eq(get("HsmId"), live.HsmId))
       )(),
   getList:
     ({ client, endpoint, getById, config }) =>

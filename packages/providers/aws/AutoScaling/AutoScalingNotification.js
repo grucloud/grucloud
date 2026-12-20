@@ -57,10 +57,7 @@ const formatNotificationConfigurations = pipe(
     )(),
   ]),
   values,
-  flatten,
-  tap((params) => {
-    assert(true);
-  })
+  flatten
 );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AutoScaling.html

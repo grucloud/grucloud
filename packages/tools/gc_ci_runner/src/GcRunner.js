@@ -47,9 +47,7 @@ const GcRunner = ({
           S3_BUCKET,
           S3_BUCKET_KEY,
         }),
-        tap((params) => {
-          assert(true);
-        }),
+
         createUploadStream
       ),
       ws: pipe(
@@ -77,7 +75,6 @@ const GcRunner = ({
           (error) =>
             pipe(
               tap((params) => {
-                assert(true);
                 console.error("GcRunner error", error);
                 console.error("message", error.message);
                 console.error("stack", error.stack);
@@ -94,9 +91,7 @@ const GcRunner = ({
               () => ({ error: error.toString() })
             )()
         ),
-        tap((params) => {
-          assert(true);
-        }),
+
         all({
           streamEnd: () => stream.end(),
           uploadStreamDone: () => uploadStream.done(),

@@ -120,9 +120,7 @@ export default pipe(
           assign({
             policies: pipe(
               get("policies", []),
-              tap((params) => {
-                assert(true);
-              }),
+
               forEach(
                 when(isString, (name) =>
                   provider.IAM.usePolicy({
@@ -234,10 +232,7 @@ export default pipe(
                 )()
               ),
               filter(not(isEmpty)),
-              (dependencyVarNames) => ({ list: true, dependencyVarNames }),
-              tap((params) => {
-                assert(true);
-              })
+              (dependencyVarNames) => ({ list: true, dependencyVarNames })
             )(),
         },
         openIdConnectProvider: {

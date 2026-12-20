@@ -73,12 +73,7 @@ export const QuickSightAccountSubscription = () => ({
   destroy: {
     method: "deleteAccountSubscription",
     pickId,
-    isInstanceDown: pipe(
-      tap((params) => {
-        assert(true);
-      }),
-      () => true
-    ),
+    isInstanceDown: pipe(() => true),
   },
   getByName: getByNameCore,
   configDefault: ({

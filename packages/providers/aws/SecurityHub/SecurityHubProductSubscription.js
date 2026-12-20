@@ -96,16 +96,9 @@ export const SecurityHubProductSubscription = () => ({
     getParam: "ProductSubscriptions",
     decorate: ({ config }) =>
       pipe(
-        tap((params) => {
-          assert(true);
-        }),
-
         all({
           ProductArn: subscriptionToProduct({ config }),
           ProductSubscriptionArn: identity,
-        }),
-        tap((params) => {
-          assert(true);
         })
       ),
   },

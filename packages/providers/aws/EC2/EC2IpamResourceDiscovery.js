@@ -28,10 +28,7 @@ const findName =
         () => "ipam-resourcediscovery",
       ],
       map((fn) => fn(live)),
-      find(not(isEmpty)),
-      tap((params) => {
-        assert(true);
-      })
+      find(not(isEmpty))
     )();
 
 const findId = () =>
@@ -52,12 +49,7 @@ export const EC2IpamResourceDiscovery = ({ compare }) => ({
   client: "EC2",
   ignoreErrorCodes: ["InvalidIpamResourceDiscoveryId.NotFound"],
   findName: ({ lives, config }) =>
-    pipe(
-      tap((params) => {
-        assert(true);
-      }),
-      switchCase(get("IsDefault"), "default", findName({ lives, config }))
-    ),
+    pipe(switchCase(get("IsDefault"), "default", findName({ lives, config }))),
   findId,
   cannotBeDeleted: managedByOther,
   managedByOther,

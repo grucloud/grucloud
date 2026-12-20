@@ -86,12 +86,7 @@ export const NetworkManagerTransitGatewayRegistration = () => ({
     pipe(() =>
       client.getListWithParent({
         parent: { type: "GlobalNetwork", group: "NetworkManager" },
-        pickKey: pipe(
-          tap((params) => {
-            assert(true);
-          }),
-          pick(["GlobalNetworkId"])
-        ),
+        pickKey: pipe(pick(["GlobalNetworkId"])),
         method: "getTransitGatewayRegistrations",
         getParam: "TransitGatewayRegistrations",
         config,

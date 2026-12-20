@@ -36,10 +36,7 @@ const decorate =
         assert(other);
       }),
       () => ({ ...ServiceActionSummary, Definition }),
-      parseParameter,
-      tap((params) => {
-        assert(true);
-      })
+      parseParameter
     )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html

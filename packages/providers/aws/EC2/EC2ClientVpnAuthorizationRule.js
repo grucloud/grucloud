@@ -65,13 +65,7 @@ export const EC2ClientVpnAuthorizationRule = ({ compare }) => ({
       )(),
   propertiesDefault: {},
   compare: compare({ filterAll: () => pick([]) }),
-  filterLive: () =>
-    pipe(
-      tap((params) => {
-        assert(true);
-      }),
-      omitIfEmpty(["GroupId"])
-    ),
+  filterLive: () => pipe(omitIfEmpty(["GroupId"])),
   dependencies: {
     clientVpnEndpoint: {
       type: "ClientVpnEndpoint",

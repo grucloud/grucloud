@@ -1,5 +1,4 @@
-import assert from "node:assert";
-import { defaultsDeep, get, not, omit, pick, pipe, tap } from "riocuru";
+import { defaultsDeep, get, not, omit, pick, pipe } from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchEvents.html
@@ -70,13 +69,7 @@ export const CloudWatchEventConnection = ({ compare }) => ({
   },
   update: {
     method: "updateConnection",
-    filterParams: ({ payload }) =>
-      pipe(
-        tap((params) => {
-          assert(true);
-        }),
-        () => payload
-      ),
+    filterParams: ({ payload }) => pipe(() => payload),
   },
   destroy: { method: "deleteConnection", pickId },
   getByName: getByNameCore,

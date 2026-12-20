@@ -55,9 +55,7 @@ const findName =
   (live) =>
     pipe(
       () => live,
-      tap((params) => {
-        assert(true);
-      }),
+
       all({
         vpcName: pipe(get("RequesterVpcInfo.VpcId"), (id) =>
           pipe(

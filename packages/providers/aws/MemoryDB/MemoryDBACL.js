@@ -1,5 +1,4 @@
-import assert from "node:assert";
-import { assign, defaultsDeep, eq, get, map, pipe, tap } from "riocuru";
+import { assign, defaultsDeep, eq, get, map, pipe } from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
@@ -14,12 +13,7 @@ const managedByOther = () => pipe(eq(get("Name"), "open-access"));
 const buildArn = () => pipe(get("ARN"));
 
 const decorate = ({ endpoint, config }) =>
-  pipe(
-    tap((params) => {
-      assert(true);
-    }),
-    assignTags({ buildArn: buildArn(config), endpoint })
-  );
+  pipe(assignTags({ buildArn: buildArn(config), endpoint }));
 
 export const MemoryDBACL = ({}) => ({
   package: "memorydb",
@@ -42,13 +36,7 @@ export const MemoryDBACL = ({}) => ({
       type: "User",
       group: "MemoryDB",
       list: true,
-      dependencyIds: ({ lives, config }) =>
-        pipe(
-          get("UserNames"),
-          tap((params) => {
-            assert(true);
-          })
-        ),
+      dependencyIds: ({ lives, config }) => pipe(get("UserNames")),
     },
   },
   ignoreErrorCodes: ["ACLNotFoundFault"],

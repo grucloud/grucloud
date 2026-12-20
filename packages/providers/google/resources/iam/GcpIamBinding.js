@@ -93,9 +93,6 @@ export const GcpIamBinding = ({ spec, config }) => {
         members: map((sa) => `serviceAccount:${getField(sa, "email")}`)(
           dependencies.serviceAccounts
         ),
-      }),
-      tap((params) => {
-        assert(true);
       })
     )();
 

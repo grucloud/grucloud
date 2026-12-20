@@ -23,10 +23,7 @@ const decorate =
         "ResponseHeadersPolicyConfig.SecurityHeadersConfig.ContentSecurityPolicy",
         "ResponseHeadersPolicyConfig.SecurityHeadersConfig.ContentTypeOptions",
         "ResponseHeadersPolicyConfig.SecurityHeadersConfig.StrictTransportSecurity",
-      ]),
-      tap((params) => {
-        assert(true);
-      })
+      ])
     )();
 
 const managedByOther = () => pipe(eq(get("Type"), "managed"));

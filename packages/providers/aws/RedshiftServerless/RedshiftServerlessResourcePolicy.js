@@ -46,10 +46,7 @@ const decorate = ({ endpoint, config }) =>
   );
 
 const filterPayload = pipe(
-  assign({ policy: pipe(get("policy"), JSON.stringify) }),
-  tap((params) => {
-    assert(true);
-  })
+  assign({ policy: pipe(get("policy"), JSON.stringify) })
 );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RedshiftServerless.html
@@ -69,9 +66,7 @@ export const RedshiftServerlessResourcePolicy = () => ({
   findName: ({ lives, config }) =>
     pipe(
       get("resourceArn"),
-      tap((params) => {
-        assert(true);
-      }),
+
       lives.getById({
         type: "Snapshot",
         group: "RedshiftServerless",
@@ -86,15 +81,10 @@ export const RedshiftServerlessResourcePolicy = () => ({
   ignoreErrorCodes: ["ResourceNotFoundException"],
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      tap((params) => {
-        assert(true);
-      }),
       assign({
         policy: pipe(
           get("policy"),
-          tap((params) => {
-            assert(true);
-          }),
+
           assignPolicyAccountAndRegion({ providerConfig, lives })
         ),
       })

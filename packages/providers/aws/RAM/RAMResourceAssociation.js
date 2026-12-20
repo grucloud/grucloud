@@ -150,9 +150,7 @@ const findNameByDependency =
       }),
       lives.getByType({ type, group, providerName: config.providerName }),
       find(eq(get(`live.${arnKey}`), live.associatedEntity)),
-      tap((params) => {
-        assert(true);
-      }),
+
       get("name")
     )();
 

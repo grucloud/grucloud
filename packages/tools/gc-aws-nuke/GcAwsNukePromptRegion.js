@@ -84,9 +84,7 @@ const selectRegions = ({ regionsAvailable, currentRegion }) =>
       hint: "- Space to select. Return to submit",
     }),
     (question) => prompts(question, { onCancel: promptOnCancel }),
-    tap((params) => {
-      assert(true);
-    }),
+
     get("regions")
   )();
 
@@ -120,8 +118,5 @@ export const promptRegion = pipe(
       }),
       pipe(({ currentRegion }) => [currentRegion])
     )
-  ),
-  tap((params) => {
-    assert(true);
-  })
+  )
 );

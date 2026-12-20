@@ -49,13 +49,7 @@ const assignArn = ({ config }) =>
     })
   );
 
-const decorate = ({ config }) =>
-  pipe(
-    tap((params) => {
-      assert(true);
-    }),
-    assignArn({ config })
-  );
+const decorate = ({ config }) => pipe(assignArn({ config }));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/APIGateway.html
 export const APIGatewayClientCertificate = ({}) => ({

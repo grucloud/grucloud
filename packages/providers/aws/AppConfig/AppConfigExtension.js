@@ -139,12 +139,7 @@ export const AppConfigExtension = () => ({
   getList: {
     method: "listExtensions",
     getParam: "Items",
-    filterResource: pipe(
-      tap((params) => {
-        assert(true);
-      }),
-      get("Arn")
-    ),
+    filterResource: pipe(get("Arn")),
     decorate: ({ getById }) => pipe(idToExtensionIdentifier, getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppConfig.html#createExtension-property

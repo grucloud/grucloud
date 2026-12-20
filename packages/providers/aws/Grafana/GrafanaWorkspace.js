@@ -322,9 +322,6 @@ export const GrafanaWorkspace = () => ({
             )(),
           },
         })
-      ),
-      tap((params) => {
-        assert(true);
-      })
+      )
     )(),
 });

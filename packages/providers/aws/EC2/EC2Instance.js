@@ -154,10 +154,7 @@ const configDefault =
             assign({
               KeyName: () => keyPair.resource.name,
             })
-          ),
-          tap((params) => {
-            assert(true);
-          })
+          )
         )()
     )();
 
@@ -167,10 +164,7 @@ const pickId = pipe(
   tap(({ InstanceId }) => {
     assert(InstanceId);
   }),
-  ({ InstanceId }) => ({ InstanceIds: [InstanceId] }),
-  tap((params) => {
-    assert(true);
-  })
+  ({ InstanceId }) => ({ InstanceIds: [InstanceId] })
 );
 
 const managedByOther = ({ lives, config }) =>
@@ -301,11 +295,7 @@ const decorate = ({ endpoint, config }) =>
     when(
       not(eq(get("CreditSpecification.CpuCredits"), "unlimited")),
       omit(["CreditSpecification"])
-    ),
-
-    tap((params) => {
-      assert(true);
-    })
+    )
   );
 
 const updateAttributes =
@@ -331,15 +321,9 @@ const updateAttributes =
             (Value) => Buffer.from(Value, "utf-8")
           ),
           (Value) => ({ InstanceId, [key]: { Value } }),
-          endpoint().modifyInstanceAttribute,
-          tap((params) => {
-            assert(true);
-          })
+          endpoint().modifyInstanceAttribute
         )()
-      ),
-      tap((params) => {
-        assert(true);
-      })
+      )
     )();
 
 const instanceStart =
@@ -376,12 +360,7 @@ const instanceStop =
     )();
 
 const isInOurCluster = ({ config, lives }) =>
-  pipe(
-    findEksCluster({ lives, config, key: "eks:cluster-name" }),
-    tap((cluster) => {
-      assert(true);
-    })
-  );
+  pipe(findEksCluster({ lives, config, key: "eks:cluster-name" }));
 
 export const isOurMinionEC2Instance =
   ({ lives, config }) =>
@@ -395,9 +374,6 @@ export const isOurMinionEC2Instance =
     )();
 
 const compare = pipe(
-  tap((params) => {
-    assert(true);
-  }),
   compareAws({
     getTargetTags: pipe(get("TagSpecifications"), first, get("Tags")),
     omitTargetKey: "TagSpecifications",
@@ -440,10 +416,7 @@ const compare = pipe(
             (omitProps) => pipe(() => live, omit(omitProps))()
           )()
         ),
-        omitIfEmpty(["UserData"]),
-        tap((params) => {
-          assert(true);
-        })
+        omitIfEmpty(["UserData"])
       ),
   }),
   tap((diff) => {
@@ -468,9 +441,6 @@ const compare = pipe(
       keys,
       some((key) => pipe(() => AttributesNoRestart, includes(key))())
     ),
-  }),
-  tap((diff) => {
-    assert(true);
   })
 );
 
@@ -489,9 +459,7 @@ const omitNetworkInterfacesForDefaultSubnetAndSecurityGroup = ({ lives }) =>
           pipe(
             get("SubnetId"),
             getByIdFromLives({ lives, groupType: "EC2::Subnet" }),
-            tap((params) => {
-              assert(true);
-            }),
+
             get("isDefault")
           ),
           // only one default security group ?
@@ -614,9 +582,7 @@ export const EC2Instance = () => ({
             get("live.LaunchTemplateData")
           )()
         ),
-        tap((params) => {
-          assert(true);
-        }),
+
         switchCase(
           or(
             pipe(
@@ -696,9 +662,6 @@ export const EC2Instance = () => ({
               AvailabilityZone: buildAvailabilityZone,
             })
           ),
-        }),
-        tap((params) => {
-          assert(true);
         })
       )(),
   compare,

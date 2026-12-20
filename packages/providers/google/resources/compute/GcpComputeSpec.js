@@ -65,9 +65,6 @@ const findVpnConnectionIndex = ({ peerIp }) =>
 
 const findVirtualNetworkGatewayIndex = ({ peerIp }) =>
   pipe(
-    tap((params) => {
-      assert(true);
-    }),
     get("properties.bgpSettings.bgpPeeringAddresses"),
     findIndex(eq(pipe(get("tunnelIpAddresses"), first), peerIp)),
     tap((index) => {
@@ -307,13 +304,7 @@ export default pipe(
     },
     {
       type: "Subnetwork",
-      filterLive: () =>
-        pipe(
-          pick(["name", "ipCidrRange"]),
-          tap((params) => {
-            assert(true);
-          })
-        ),
+      filterLive: () => pipe(pick(["name", "ipCidrRange"])),
       Client: GcpSubNetwork,
       dependencies: {
         network: { type: "Network", group: "compute" },

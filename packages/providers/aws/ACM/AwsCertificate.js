@@ -234,9 +234,6 @@ export const AwsCertificate = ({ compare }) => ({
           DomainName: name,
           ValidationMethod: "DNS",
         })
-      ),
-      tap((params) => {
-        assert(true);
-      })
+      )
     )(),
 });

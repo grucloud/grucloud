@@ -53,9 +53,6 @@ export const SecretsManagerSecretRotation = ({ compare }) => ({
     ),
   findName: () =>
     pipe(
-      tap((params) => {
-        assert(true);
-      }),
       get("SecretId"),
       tap((name) => {
         assert(name);

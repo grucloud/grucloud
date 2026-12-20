@@ -144,9 +144,6 @@ export const EC2TransitGatewayRouteTablePropagation = ({ compare }) => ({
         () => {
           assert(false, "missing attachment dependency");
         }
-      ),
-      tap((params) => {
-        assert(true);
-      })
+      )
     )(),
 });

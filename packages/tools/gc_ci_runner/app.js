@@ -16,9 +16,7 @@ export const handler = (event, _context) =>
   tryCatch(
     pipe(
       () => event,
-      tap((result) => {
-        assert(true);
-      }),
+
       defaultsDeep({ ...process.env }),
       tap((env) => {
         process.env = { ...process.env, ...event };
@@ -43,10 +41,7 @@ export const handler = (event, _context) =>
           GC_FLOW: pipe(() => process.env.GC_FLOW, JSON.parse),
         })
       ),
-      GcRunner,
-      tap((result) => {
-        assert(true);
-      })
+      GcRunner
     ),
     (error) => {
       console.error(error);

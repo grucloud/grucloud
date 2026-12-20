@@ -89,13 +89,7 @@ export const EC2InternetGateway = ({ compare }) => ({
   },
   create: {
     method: "createInternetGateway",
-    pickCreated: () =>
-      pipe(
-        get("InternetGateway"),
-        tap((params) => {
-          assert(true);
-        })
-      ),
+    pickCreated: () => pipe(get("InternetGateway")),
   },
   destroy: {
     pickId,

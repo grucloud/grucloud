@@ -80,9 +80,7 @@ export const Route53ResolverFirewallRule = () => ({
           pick(["FirewallRuleGroupId"]),
           endpoint().listFirewallRules,
           get("FirewallRules"),
-          tap((params) => {
-            assert(true);
-          }),
+
           find(eq(get("Name"), live.Name)),
           unless(isEmpty, decorate({ endpoint }))
         ),

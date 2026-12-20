@@ -364,9 +364,6 @@ const doExcludeGroups = ({
   config: { includeGroups = [], includeAllResources, excludeGroups = [] },
 }) =>
   pipe(
-    tap((params) => {
-      assert(true);
-    }),
     switchCase(
       () => includeAllResources,
       identity,
@@ -374,10 +371,7 @@ const doExcludeGroups = ({
       filterOut(isIn(defaultExcludes)),
       filter(isIn([...defaultIncludes, ...includeGroups]))
     ),
-    filterOut(isIn(excludeGroups)),
-    tap((params) => {
-      assert(true);
-    })
+    filterOut(isIn(excludeGroups))
   );
 
 const excludeResources = ({ config }) =>
@@ -393,10 +387,7 @@ const excludeResources = ({ config }) =>
         }),
         isIn(config.excludeResources)
       )
-    ),
-    tap((params) => {
-      assert(true);
-    })
+    )
   );
 
 export const fnSpecs = (config) =>
@@ -420,13 +411,9 @@ export const fnSpecs = (config) =>
         append(GROUPS_MISSING),
         unless(() => config.noGlobalEndpoint, append(GROUPS_GLOBAL)),
         appendMissingServices(config),
-        tap((params) => {
-          assert(true);
-        }),
+
         doExcludeGroups({ config }),
-        tap((params) => {
-          assert(true);
-        }),
+
         uniq,
         callProp("sort", (a, b) => a.localeCompare(b)),
         flatMap(
@@ -435,9 +422,7 @@ export const fnSpecs = (config) =>
             (fn) => fn()
           )
         ),
-        tap((params) => {
-          assert(true);
-        }),
+
         filterOut(isEmpty),
         filter(({ group }) =>
           pipe(
@@ -451,9 +436,7 @@ export const fnSpecs = (config) =>
             tryCatch(require, (error) => false)
           )()
         ),
-        tap((params) => {
-          assert(true);
-        }),
+
         map(
           assign({
             groupType: ({ type, group }) =>

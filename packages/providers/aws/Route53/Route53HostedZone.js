@@ -125,10 +125,7 @@ const findDnsServers = (live) =>
     () => live.RecordSet,
     findNsRecordByName(live.Name),
     get("ResourceRecords"),
-    pluck("Value"),
-    tap((params) => {
-      assert(true);
-    })
+    pluck("Value")
   )();
 
 export { findDnsServers };
@@ -486,10 +483,7 @@ export const Route53HostedZone = ({ spec, config }) => {
             return Promise.reject(axiosErrorToJSON(error));
           }
         )
-      ),
-      tap((params) => {
-        assert(true);
-      })
+      )
     )();
 
   const configDefault = ({
@@ -519,10 +513,7 @@ export const Route53HostedZone = ({ spec, config }) => {
       when(
         () => delegationSet,
         defaultsDeep({ DelegationSetId: getField(delegationSet, "Id") })
-      ),
-      tap((params) => {
-        assert(true);
-      })
+      )
     )();
 
   const ResourceType = "hostedzone";

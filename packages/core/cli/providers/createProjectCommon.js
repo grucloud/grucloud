@@ -106,10 +106,7 @@ export const createConfig = ({}) =>
 module.exports = () => ({
   projectName: pkg.name,
 });
-`,
-    tap((params) => {
-      assert(true);
-    })
+`
   )();
 
 export { execCommand };

@@ -65,9 +65,6 @@ export const EC2ClientVpnEndpoint = ({ compare }) => ({
   compare: compare({ filterAll: () => pick([]) }),
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      tap((params) => {
-        assert(true);
-      }),
       omitIfEmpty(["Description"]),
       assign({
         AuthenticationOptions: pipe(
@@ -83,9 +80,7 @@ export const EC2ClientVpnEndpoint = ({ compare }) => ({
                       assign({
                         ClientRootCertificateChainArn: pipe(
                           get("ClientRootCertificateChain"),
-                          tap((params) => {
-                            assert(true);
-                          }),
+
                           replaceWithName({
                             groupType: "ACM::Certificate",
                             path: "id",

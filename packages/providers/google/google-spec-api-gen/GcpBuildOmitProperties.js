@@ -28,17 +28,11 @@ import {
 
 const buildOmitPropertiesObject = ({ key, swagger, parentPath, accumulator }) =>
   pipe(
-    tap((params) => {
-      assert(true);
-    }),
     getAllProperties,
     buildOmitProperties({
       swagger,
       parentPath: buildParentPath(key)(parentPath),
       accumulator,
-    }),
-    tap((params) => {
-      assert(true);
     })
   );
 
@@ -108,28 +102,13 @@ const buildOmitProperties =
           () => obj,
           switchCase(
             isKeyExcluded({ key }),
-            pipe(
-              tap((params) => {
-                assert(true);
-              }),
-              () => undefined
-            ),
+            pipe(() => undefined),
             // loop detection
             isPreviousProperties({ parentPath, key }),
-            pipe(
-              tap((params) => {
-                assert(true);
-              }),
-              () => undefined
-            ),
+            pipe(() => undefined),
             // omit ?
             or(isOmit({ key, obj }) /*, get("x-ms-mutability")*/),
-            pipe(
-              tap((params) => {
-                assert(true);
-              }),
-              () => [[...parentPath, key]]
-            ),
+            pipe(() => [[...parentPath, key]]),
             // is Array ?
             pipe(get("items")),
             buildOmitPropertiesArray({ key, swagger, parentPath, accumulator }),
@@ -145,22 +124,14 @@ const buildOmitProperties =
               parentPath,
               accumulator,
             }),
-            pipe(
-              tap((params) => {
-                assert(true);
-              }),
-              () => []
-            )
+            pipe(() => [])
           )
         )(),
       ]),
       values,
       filter(not(isEmpty)),
       flatten,
-      (results) => [...accumulator, ...results],
-      tap((params) => {
-        assert(true);
-      })
+      (results) => [...accumulator, ...results]
     )();
 
 export { buildOmitProperties };

@@ -226,9 +226,6 @@ export const CodeDeployDeploymentGroup = ({ compare }) => ({
   //compare: compare({ filterLive: () => pipe([]) }),
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      tap((params) => {
-        assert(true);
-      }),
       assign({
         loadBalancerInfo: pipe(
           get("loadBalancerInfo"),
@@ -284,12 +281,7 @@ export const CodeDeployDeploymentGroup = ({ compare }) => ({
             get("triggerConfigurations"),
             map(
               assign({
-                triggerTargetArn: pipe(
-                  get("triggerTargetArn"),
-                  tap((params) => {
-                    assert(true);
-                  })
-                ),
+                triggerTargetArn: pipe(get("triggerTargetArn")),
               })
             )
           ),

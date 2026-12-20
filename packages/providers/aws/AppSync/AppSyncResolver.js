@@ -168,9 +168,7 @@ export const AppSyncResolver = ({ compare }) => ({
     filterParams: ({ payload, diff, live }) =>
       pipe(
         () => payload,
-        tap((params) => {
-          assert(true);
-        }),
+
         defaultsDeep(pickId(live))
       )(),
   },

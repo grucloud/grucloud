@@ -192,15 +192,11 @@ const revokePermissionDelete =
       differenceWith(ipPermissionsEquals, live[types]),
       unless(
         isEmpty,
-        pipe(
-          tap((params) => {
-            assert(true);
-          }),
-          (IpPermissions) =>
-            endpoint()[method]({
-              GroupId: liveIn.GroupId,
-              IpPermissions,
-            })
+        pipe((IpPermissions) =>
+          endpoint()[method]({
+            GroupId: liveIn.GroupId,
+            IpPermissions,
+          })
         )
       )
     )();
@@ -358,9 +354,6 @@ export const EC2SecurityGroup = ({ compare }) => ({
             filterPermissions,
             filter(
               pipe(
-                tap((params) => {
-                  assert(true);
-                }),
                 not(eq(get("IpProtocol"), "-1"))
                 // assign({
                 //   IpRanges: pipe([

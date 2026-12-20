@@ -115,10 +115,7 @@ const findEC2VpcConnection = ({ value }) =>
           some(eq(get("PreSharedKey"), value))
         )
       )
-    ),
-    tap((params) => {
-      assert(true);
-    })
+    )
   );
 
 export const fnSpecs = ({ config }) => {
@@ -179,10 +176,7 @@ export const fnSpecs = ({ config }) => {
             ids: pipe(
               () => live,
               get("properties.gatewayIPConfigurations"),
-              pluck("properties.subnet.id"),
-              tap((params) => {
-                assert(true);
-              })
+              pluck("properties.subnet.id")
             )(),
           },
         ],
@@ -566,9 +560,6 @@ export const fnSpecs = ({ config }) => {
                     get("inboundNatPools"),
                     map(
                       pipe(
-                        tap((params) => {
-                          assert(true);
-                        }),
                         pick(["name", "properties"]),
                         assign({
                           properties: pipe(
@@ -852,9 +843,6 @@ export const fnSpecs = ({ config }) => {
         compare: compare({
           filterAll: () =>
             pipe(
-              tap((params) => {
-                assert(true);
-              }),
               omit([
                 "properties.provisioningState",
                 "properties.ipConfigurations",
@@ -878,9 +866,6 @@ export const fnSpecs = ({ config }) => {
                   ),
                   omitIfEmpty(["serviceEndpoints"])
                 ),
-              }),
-              tap((params) => {
-                assert(true);
               })
             ),
         }),
@@ -947,22 +932,13 @@ export const fnSpecs = ({ config }) => {
         type: "VirtualNetworkGateway",
         filterLiveExtra: () =>
           pipe(
-            tap((params) => {
-              assert(true);
-            }),
             //OmitIfEmpty
             omit(["properties.bgpSettings.bgpPeeringAddresses"])
           ),
         // Refresh the ip addresses which should now contain the ip address property
         create: {
           postCreate: ({ dependencies: { publicIpAddresses = [] } }) =>
-            pipe(
-              tap((params) => {
-                assert(true);
-              }),
-              () => publicIpAddresses,
-              map(callProp("getLive"))
-            ),
+            pipe(() => publicIpAddresses, map(callProp("getLive"))),
         },
         configDefault: ({ properties, dependencies, config, spec }) =>
           pipe(
@@ -1182,10 +1158,7 @@ export const fnSpecs = ({ config }) => {
                             })
                           )()
                       )()
-                  ),
-                  tap((params) => {
-                    assert(true);
-                  })
+                  )
                 )(),
             })
           ),

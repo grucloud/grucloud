@@ -100,9 +100,7 @@ const findDependenciesConfig = ({ live }) =>
     pluck("valueFrom"),
     pluck("configMapKeyRef"),
     filter(not(isEmpty)),
-    tap((xxx) => {
-      assert(true);
-    }),
+
     pluck("name"),
     uniq,
     map((name) => ({ name, namespace: findNamespace(live) }))
@@ -115,10 +113,7 @@ const resourceKey = pipe(
     assert(resource.name);
   }),
   ({ providerName, type, properties, name, id }) =>
-    `${providerName}${type}::${name || id}`,
-  tap((params) => {
-    assert(true);
-  })
+    `${providerName}${type}::${name || id}`
 );
 
 const fnSpecs = pipe(
@@ -199,10 +194,7 @@ const fnSpecs = pipe(
             ids: pipe(
               () => live,
               get("subjects"),
-              filter(eq(get("kind"), "ServiceAccount")),
-              tap((xxx) => {
-                assert(true);
-              })
+              filter(eq(get("kind"), "ServiceAccount"))
             )(),
           },
         ],
@@ -599,10 +591,7 @@ const fnSpecs = pipe(
                 }),
                 get("spec.volumeName"),
                 (volumeName) => [{ namespace: "default", name: volumeName }],
-                filter(not(isEmpty)),
-                tap((xxx) => {
-                  assert(true);
-                })
+                filter(not(isEmpty))
               )(),
             },
           ],
@@ -676,9 +665,6 @@ const fnSpecs = pipe(
           {
             type: "ConfigMap",
             ids: pipe(
-              tap(() => {
-                assert(true);
-              }),
               () => live,
               get("spec.volumes"),
               filter(get("configMap")),
@@ -994,10 +980,7 @@ const fnSpecs = pipe(
       }),
     },
   ],
-  map(defaultsDeep({ resourceKey, isOurMinion, compare: compareK8s() })),
-  tap((params) => {
-    assert(true);
-  })
+  map(defaultsDeep({ resourceKey, isOurMinion, compare: compareK8s() }))
 );
 
 const readKubeConfig = ({
@@ -1025,10 +1008,7 @@ const getAuthTokenExec = pipe(
   ({ command, args }) => `${command} ${args.join(" ")}`,
   shellRun,
   JSON.parse,
-  get("status.token"),
-  tap((params) => {
-    assert(true);
-  })
+  get("status.token")
 );
 
 //GCP GKE
@@ -1044,9 +1024,7 @@ const getAuthToken = ({ kubeConfig }) =>
   pipe(
     () => kubeConfig,
     findUser,
-    tap((params) => {
-      assert(true);
-    }),
+
     switchCase(
       // GCP GKE
       get("auth-provider.config"),
@@ -1061,10 +1039,7 @@ const getAuthToken = ({ kubeConfig }) =>
         logger.error(`getAuthToken: cannot get token`);
         return undefined;
       }
-    ),
-    tap((params) => {
-      assert(true);
-    })
+    )
   )();
 
 const providerType = "k8s";

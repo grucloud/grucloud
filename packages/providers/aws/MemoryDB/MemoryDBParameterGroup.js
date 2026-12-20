@@ -333,9 +333,6 @@ const defaultParameters = {
 };
 
 const pickId = pipe(
-  tap((params) => {
-    assert(true);
-  }),
   tap(({ ParameterGroupName }) => {
     assert(ParameterGroupName);
   }),

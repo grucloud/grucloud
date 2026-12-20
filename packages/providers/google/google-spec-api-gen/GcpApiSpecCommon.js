@@ -20,9 +20,6 @@ import {
 } from "riocuru";
 
 export const isSwaggerObject = pipe(
-  tap((params) => {
-    assert(true);
-  }),
   or(get("properties"), get("allOf"), get("additionalProperties"))
 );
 
@@ -46,12 +43,7 @@ export const getAllProperties = ({ allOf = [], properties = {} }) =>
   )();
 
 export const buildParentPath = (key) =>
-  pipe(
-    unless(() => isEmpty(key), append(key)),
-    tap((params) => {
-      assert(true);
-    })
-  );
+  pipe(unless(() => isEmpty(key), append(key)));
 
 export const isPreviousProperties = ({ parentPath, key }) =>
   pipe(

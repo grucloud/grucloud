@@ -92,10 +92,7 @@ export const LightsailStaticIpAttachment = ({ compare }) => ({
             decorate({})
           )
         ),
-        filter(not(isEmpty)),
-        tap((params) => {
-          assert(true);
-        })
+        filter(not(isEmpty))
       )(),
   configDefault: ({
     name,

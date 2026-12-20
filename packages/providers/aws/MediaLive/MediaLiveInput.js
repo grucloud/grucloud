@@ -89,9 +89,6 @@ export const MediaLiveInput = () => ({
     ),
   findId: () =>
     pipe(
-      tap((params) => {
-        assert(true);
-      }),
       get("InputId"),
       tap((id) => {
         assert(id);
@@ -182,12 +179,7 @@ export const MediaLiveInput = () => ({
   destroy: {
     method: "deleteInput",
     pickId,
-    isInstanceDown: pipe(
-      tap((params) => {
-        assert(true);
-      }),
-      eq(get("State"), "DELETED")
-    ),
+    isInstanceDown: pipe(eq(get("State"), "DELETED")),
     shouldRetryOnExceptionMessages: ["is busy, it cannot be deleted"],
   },
   getByName: getByNameCore,

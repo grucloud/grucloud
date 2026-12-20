@@ -1,14 +1,4 @@
-import assert from "node:assert";
-import {
-  assign,
-  defaultsDeep,
-  get,
-  map,
-  pick,
-  pipe,
-  pluck,
-  tap,
-} from "riocuru";
+import { assign, defaultsDeep, get, map, pick, pipe, pluck } from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { replaceWithName } from "@grucloud/core/Common.js";
 
@@ -121,12 +111,7 @@ export const FirewallPolicy = ({ compare }) => ({
     decorate:
       ({ endpoint, live }) =>
       ({ FirewallPolicy, FirewallPolicyResponse }) =>
-        pipe(
-          () => ({ FirewallPolicy, ...FirewallPolicyResponse }),
-          tap((params) => {
-            assert(true);
-          })
-        )(),
+        pipe(() => ({ FirewallPolicy, ...FirewallPolicyResponse }))(),
     pickId,
   },
   getList: {
@@ -137,13 +122,7 @@ export const FirewallPolicy = ({ compare }) => ({
   },
   create: {
     method: "createFirewallPolicy",
-    pickCreated: ({ payload }) =>
-      pipe(
-        tap((params) => {
-          assert(true);
-        }),
-        get("FirewallPolicyResponse")
-      ),
+    pickCreated: ({ payload }) => pipe(get("FirewallPolicyResponse")),
   },
   //TODO update test
   update: { method: "updateFirewallPolicy" },

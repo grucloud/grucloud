@@ -75,10 +75,7 @@ const assignAccessPolicy =
           (Policy) => ({ ...live, policy: { Policy } })
         ),
         (error) => live
-      ),
-      tap((params) => {
-        assert(true);
-      })
+      )
     )();
 
 const decorate = ({ endpoint, config }) =>

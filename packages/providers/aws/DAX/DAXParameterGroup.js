@@ -28,9 +28,6 @@ const managedByOther = () => pipe(isDefaultParameterGroup);
 
 const decorate = ({ endpoint }) =>
   pipe(
-    tap((params) => {
-      assert(true);
-    }),
     assign({
       ParameterNameValues: pipe(
         pickId,

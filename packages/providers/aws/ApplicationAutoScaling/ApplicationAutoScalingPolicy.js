@@ -45,9 +45,6 @@ export const ApplicationAutoScalingPolicy = ({}) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApplicationAutoScaling.html#describeScalingPolicies-property
   getById: {
     pickId: pipe(
-      tap((params) => {
-        assert(true);
-      }),
       ({ ServiceNamespace, ScalableDimension, ResourceId, PolicyName }) => ({
         ServiceNamespace,
         ScalableDimension,
@@ -76,9 +73,6 @@ export const ApplicationAutoScalingPolicy = ({}) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApplicationAutoScaling.html#describeScalingPolicies-property
   getList: ({ endpoint }) =>
     pipe(
-      tap((params) => {
-        assert(true);
-      }),
       //TODO
       () => ServiceList,
       flatMap(

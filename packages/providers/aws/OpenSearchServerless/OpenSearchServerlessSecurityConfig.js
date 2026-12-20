@@ -73,11 +73,5 @@ export const OpenSearchServerlessSecurityConfig = ({ compare }) => ({
     properties: { tag, ...otherProps },
     dependencies: {},
     config,
-  }) =>
-    pipe(
-      tap((params) => {
-        assert(true);
-      }),
-      () => otherProps
-    )(),
+  }) => pipe(() => otherProps)(),
 });

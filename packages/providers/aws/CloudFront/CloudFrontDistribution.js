@@ -71,9 +71,6 @@ const replaceWithBucketName = ({ providerConfig, lives }) =>
 
 const decorate = ({ endpoint, live }) =>
   pipe(
-    tap((params) => {
-      assert(true);
-    }),
     tap(({ ARN }) => {
       assert(ARN);
     }),
@@ -118,9 +115,6 @@ const findId = () =>
 
 const findName = () => (live) =>
   pipe(
-    tap((params) => {
-      assert(true);
-    }),
     () => live,
     get("Origins.Items"),
     first,
@@ -562,13 +556,7 @@ export const CloudFrontDistribution = ({ compare }) => ({
     Staging: false,
   },
   compare: compare({
-    filterTarget: () =>
-      pipe(
-        tap((params) => {
-          assert(true);
-        }),
-        omit(["CallerReference"])
-      ),
+    filterTarget: () => pipe(omit(["CallerReference"])),
     filterAll: () => pipe(omitIfEmpty(["WebACLId"])),
   }),
   omitProperties: [

@@ -26,9 +26,6 @@ describe("Lambda utils", function () {
     )());
   it("computeHash256", () =>
     pipe(
-      tap((params) => {
-        assert(true);
-      }),
       () => Buffer.from("test"),
       computeHash256,
       tap((result) => {

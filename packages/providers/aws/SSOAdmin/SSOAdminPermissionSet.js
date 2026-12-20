@@ -313,9 +313,6 @@ export const SSOAdminPermissionSet = ({}) => ({
     ({ endpoint, getById }) =>
     ({ payload, live, diff }) =>
       pipe(
-        tap((params) => {
-          assert(true);
-        }),
         // ManagedPolicies
         () => ({ payload, live, diff }),
         updateResourceArray({

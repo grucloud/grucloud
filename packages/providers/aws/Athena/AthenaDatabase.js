@@ -37,15 +37,10 @@ const findName =
       () => `${CatalogName}::${DatabaseName}`
     )();
 
-const filterPayload = pipe(
-  tap((params) => {
-    assert(true);
-  }),
-  ({ CatalogName, DatabaseName, ...other }) => ({
-    QueryExecutionContext: { Catalog: CatalogName, Database: DatabaseName },
-    ...other,
-  })
-);
+const filterPayload = pipe(({ CatalogName, DatabaseName, ...other }) => ({
+  QueryExecutionContext: { Catalog: CatalogName, Database: DatabaseName },
+  ...other,
+}));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Athena.html
 export const AthenaDatabase = () => ({

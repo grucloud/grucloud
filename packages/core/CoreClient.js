@@ -178,12 +178,7 @@ const CoreClient = ({
               switchCase(
                 Array.isArray,
                 map(decorate({ axios, lives })),
-                pipe(
-                  tap((params) => {
-                    assert(true);
-                  }),
-                  () => []
-                )
+                pipe(() => [])
               )
             )()
           ),

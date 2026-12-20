@@ -79,13 +79,7 @@ export const SESV2DedicatedIp = () => ({
         method: "getDedicatedIps",
         getParam: "DedicatedIps",
         config,
-        decorate: () =>
-          pipe(
-            tap((params) => {
-              assert(true);
-            }),
-            decorate({ endpoint, config })
-          ),
+        decorate: () => pipe(decorate({ endpoint, config })),
       })
     )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SESv2.html#putDedicatedIpInPool-property

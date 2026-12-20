@@ -102,13 +102,7 @@ export const ServiceDiscoveryPrivateDnsNamespace = () => ({
       type: "Vpc",
       group: "EC2",
       parent: true,
-      dependencyId: ({ lives, config }) =>
-        pipe(
-          tap((params) => {
-            assert(true);
-          }),
-          get("Vpc")
-        ),
+      dependencyId: ({ lives, config }) => pipe(get("Vpc")),
     },
     hostedZone: {
       type: "HostedZone",

@@ -153,10 +153,7 @@ export const AutoScalingAttachment = ({}) => ({
             TargetGroupARN: live.TargetGroupARN,
           }),
           undefined
-        ),
-        tap((params) => {
-          assert(true);
-        })
+        )
       ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AutoScaling.html#describeAutoScalingGroups-property

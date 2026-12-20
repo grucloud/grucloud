@@ -44,10 +44,7 @@ const decorate = ({ endpoint, config }) =>
       assert(endpoint);
     }),
     toContainerName,
-    assignTags({ buildArn: buildArn(config), endpoint }),
-    tap((params) => {
-      assert(true);
-    })
+    assignTags({ buildArn: buildArn(config), endpoint })
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaStore.html

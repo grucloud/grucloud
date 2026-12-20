@@ -153,9 +153,7 @@ export const TransferServer = () => ({
       dependencyIds: ({ lives, config }) =>
         pipe(
           get("WorkflowDetails"),
-          tap((params) => {
-            assert(true);
-          }),
+
           unless(
             isEmpty,
             pipe(

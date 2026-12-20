@@ -1,5 +1,4 @@
-import assert from "node:assert";
-import { assign, defaultsDeep, get, pipe, pluck, tap } from "riocuru";
+import { assign, defaultsDeep, get, pipe, pluck } from "riocuru";
 
 const decorate = ({ endpoint }) =>
   pipe(
@@ -48,10 +47,8 @@ export const OrganisationsOrganisation = ({}) => ({
   //TODO
   getByName: ({ getList, endpoint }) =>
     pipe(
-      getList,
-      tap((params) => {
-        assert(true);
-      })
+      getList
+
       //first,
     ),
   configDefault: ({

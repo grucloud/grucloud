@@ -109,9 +109,7 @@ export const AppConfigDeployment = () => ({
           providerName: config.providerName,
         }),
         get("name", live.EnvironmentId),
-        tap((params) => {
-          assert(true);
-        }),
+
         unless(() => live.Latest, append(`::${live.DeploymentNumber}`))
       )(),
   findId: ({ config }) => pipe(buildArn({ config })),
@@ -121,15 +119,10 @@ export const AppConfigDeployment = () => ({
     pipe(() =>
       client.getListWithParent({
         parent: { type: "Environment", group: "AppConfig" },
-        pickKey: pipe(
-          tap((params) => {
-            assert(true);
-          }),
-          ({ Id, ApplicationId }) => ({
-            EnvironmentId: Id,
-            ApplicationId,
-          })
-        ),
+        pickKey: pipe(({ Id, ApplicationId }) => ({
+          EnvironmentId: Id,
+          ApplicationId,
+        })),
         method: "listDeployments",
         getParam: "Items",
         config,

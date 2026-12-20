@@ -112,9 +112,7 @@ export const EC2VpcPeeringConnectionAccepter = ({ compare }) => ({
                 }),
                 endpoint().describeVpcPeeringConnections,
                 get("VpcPeeringConnections"),
-                tap((params) => {
-                  assert(true);
-                }),
+
                 //What if multiple peer connections ? for instance in the same region
                 first,
                 tap.if(

@@ -132,10 +132,7 @@ export const Route53HealthCheck = ({ compare }) => ({
             prepend("heathcheck::RECOVERY_CONTROL::")
           ),
           undefined
-        ),
-        tap((params) => {
-          assert(true);
-        })
+        )
       )(),
   findId: () => pipe(get("Id")),
   dependencies: {

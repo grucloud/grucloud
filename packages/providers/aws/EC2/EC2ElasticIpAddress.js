@@ -92,9 +92,6 @@ export const EC2ElasticIpAddress = ({ compare }) => ({
             Tags: buildTags({ config, namespace, name, UserTags: Tags }),
           },
         ],
-      }),
-      tap((params) => {
-        assert(true);
       })
     )(),
 });

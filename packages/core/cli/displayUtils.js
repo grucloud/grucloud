@@ -440,9 +440,6 @@ const addSymbol = ({ symbol, color }) =>
   );
 
 const contentFromChange = pipe(
-  tap((params) => {
-    assert(true);
-  }),
   switchCase(
     get("added"),
     addSymbol({ symbol: "+", color: "bold" }),

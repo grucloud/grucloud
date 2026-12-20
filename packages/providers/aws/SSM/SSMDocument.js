@@ -105,9 +105,6 @@ export const SSMDocument = () => ({
   },
   filterLive: ({ providerConfig, lives }) =>
     pipe(
-      tap((params) => {
-        assert(true);
-      }),
       assign({
         Name: pipe(
           get("Name"),

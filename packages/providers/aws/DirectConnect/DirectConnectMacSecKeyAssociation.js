@@ -58,10 +58,7 @@ const fetchLagOrConnection = ({ endpoint }) =>
         assert(false, "should be connection or a lag");
       }
     ),
-    first,
-    tap((params) => {
-      assert(true);
-    })
+    first
   );
 
 const isInstanceDisassociated = pipe(eq(get("state"), "disassociated"));
@@ -150,10 +147,7 @@ export const DirectConnectMacSecKeyAssociation = ({ compare }) => ({
         }),
         get("macSecKeys"),
         find(eq(get("ckn"), ckn)),
-        defaultsDeep({ connectionId }),
-        tap((params) => {
-          assert(true);
-        })
+        defaultsDeep({ connectionId })
       ),
     isInstanceUp: pipe(eq(get("state"), "associated")),
   },
@@ -177,17 +171,12 @@ export const DirectConnectMacSecKeyAssociation = ({ compare }) => ({
         get("live"),
         pick(["lagId"]),
         endpoint().describeLags,
-        tap((params) => {
-          assert(true);
-        }),
+
         get("lags"),
         first,
         get("macSecKeys"),
         find(eq(get("ckn"), name)),
-        unless(isEmpty, decorate({ endpoint })),
-        tap((params) => {
-          assert(true);
-        })
+        unless(isEmpty, decorate({ endpoint }))
       )(),
   configDefault: ({
     name,

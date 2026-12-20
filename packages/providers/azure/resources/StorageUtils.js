@@ -46,10 +46,7 @@ export { getBlobName };
 const storageAccountNameFromId = pipe(
   get("id"),
   callProp("split", "/"),
-  (ids) => `${ids[4]}::${ids[8]}`,
-  tap((params) => {
-    assert(true);
-  })
+  (ids) => `${ids[4]}::${ids[8]}`
 );
 
 export const getSharedAccessKeys =
@@ -68,13 +65,7 @@ export const getSharedAccessKeys =
             assert(keys);
           })
         ),
-        (error) =>
-          pipe(
-            tap((params) => {
-              assert(true);
-            }),
-            () => error
-          )()
+        (error) => pipe(() => error)()
       )
     )();
 
@@ -169,10 +160,7 @@ export const getBlobsByContainer =
         containerName: name,
         id: `${live.id}/${blob.name}`,
         ...blob,
-      })),
-      tap((params) => {
-        assert(true);
-      })
+      }))
     )();
 
 const getContainerClient = ({ name, config, lives }) =>

@@ -92,12 +92,7 @@ export const IdentityStoreGroup = ({}) => ({
     pipe(() =>
       client.getListWithParent({
         parent: { type: "Instance", group: "SSOAdmin" },
-        pickKey: pipe(
-          tap((params) => {
-            assert(true);
-          }),
-          pick(["IdentityStoreId", "InstanceArn"])
-        ),
+        pickKey: pipe(pick(["IdentityStoreId", "InstanceArn"])),
         method: "listGroups",
         getParam: "Groups",
         config,

@@ -137,9 +137,6 @@ export const EC2DhcpOptions = ({ compare }) => ({
     config,
   }) =>
     pipe(
-      tap((params) => {
-        assert(true);
-      }),
       () => otherProps,
       defaultsDeep({
         TagSpecifications: [
@@ -148,9 +145,6 @@ export const EC2DhcpOptions = ({ compare }) => ({
             Tags: buildTags({ config, namespace, name, UserTags: Tags }),
           },
         ],
-      }),
-      tap((params) => {
-        assert(true);
       })
     )(),
 });

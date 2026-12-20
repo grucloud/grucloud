@@ -66,16 +66,12 @@ const decorate = ({ endpoint, config }) =>
     assign({
       ReplicationTaskSettings: pipe(
         get("ReplicationTaskSettings"),
-        tap((params) => {
-          assert(true);
-        }),
+
         JSON.parse
       ),
       TableMappings: pipe(
         get("TableMappings"),
-        tap((params) => {
-          assert(true);
-        }),
+
         JSON.parse
       ),
     })

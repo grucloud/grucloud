@@ -103,9 +103,6 @@ export const LambdaLayer = () => ({
   compare: compareLayer,
   displayResource: () =>
     pipe(
-      tap((params) => {
-        assert(true);
-      }),
       //TODO check
       omit(["Content.Data", "Content.ZipFile"])
     ),
@@ -221,9 +218,6 @@ const compareLayer = pipe(
   compareAws({})({
     filterTarget: () =>
       pipe(
-        tap((params) => {
-          assert(true);
-        }),
         assign({
           Content: pipe(
             get("Content"),
@@ -241,16 +235,10 @@ const compareLayer = pipe(
           "Content.CodeSize",
           "Description",
           "CompatibleRuntimes",
-        ]),
-        tap((params) => {
-          assert(true);
-        })
+        ])
       ),
     filterLive: () =>
       pipe(
-        tap((params) => {
-          assert(true);
-        }),
         pick([
           "CompatibleRuntimes",
           "Description",

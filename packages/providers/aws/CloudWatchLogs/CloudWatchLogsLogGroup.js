@@ -203,10 +203,7 @@ export const CloudWatchLogsLogGroup = ({ compare }) => ({
             putDataProtectionPolicy({ endpoint }),
             deleteDataProtectionPolicy({ endpoint })
           )
-        ),
-        tap((params) => {
-          assert(true);
-        })
+        )
       )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchLogs.html#deleteLogGroup-property
   destroy: {

@@ -370,15 +370,10 @@ const replaceStatement = ({ providerConfig, lives }) =>
 
 const assignPolicyAccountAndRegion = ({ providerConfig, lives }) =>
   pipe(
-    tap((params) => {
-      assert(true);
-    }),
     assign({
       Statement: pipe(
         get("Statement"),
-        tap((params) => {
-          assert(true);
-        }),
+
         switchCase(
           Array.isArray,
           map(replaceStatement({ providerConfig, lives })),
@@ -396,9 +391,6 @@ export const assignPolicyDocumentAccountAndRegion = ({
 }) =>
   assign({
     PolicyDocument: pipe(
-      tap((params) => {
-        assert(true);
-      }),
       get("PolicyDocument"),
       assignPolicyAccountAndRegion({ providerConfig, lives })
     ),
@@ -565,10 +557,7 @@ const findInStatement =
           )
         )()
       ),
-      filter(not(isEmpty)),
-      tap((param) => {
-        assert(true);
-      })
+      filter(not(isEmpty))
     )();
 
 export { findInStatement };
@@ -612,18 +601,12 @@ const buildDependencyPolicy =
         tap((Statement) => {
           assert(Statement);
         }),
-        flatMap(findInStatement({ type, group, lives, config, pathLive })),
-        tap((params) => {
-          assert(true);
-        })
+        flatMap(findInStatement({ type, group, lives, config, pathLive }))
       ),
   });
 
 export const buildDependenciesPolicy = ({ policyKey }) =>
   pipe(
     () => dependenciesFromPolicies,
-    map(buildDependencyPolicy({ policyKey })),
-    tap((params) => {
-      assert(true);
-    })
+    map(buildDependencyPolicy({ policyKey }))
   )();

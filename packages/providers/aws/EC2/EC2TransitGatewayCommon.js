@@ -131,10 +131,7 @@ export const findNameRouteTableArm =
           ),
           append(`::${transitGatewayRouteTable}`),
           prepend(`${prefix}::`)
-        )(),
-      tap((params) => {
-        assert(true);
-      })
+        )()
     )();
 
 export const inferNameRouteTableArm =

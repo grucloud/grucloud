@@ -144,9 +144,6 @@ export const CloudWatchLogsStream = ({ compare }) => ({
   destroy: {
     method: "deleteLogStream",
     pickId: pipe(
-      tap((params) => {
-        assert(true);
-      }),
       all({
         logGroupName: pipe(logGroupNameFromArn),
         logStreamName: pipe(logStreamNameFromArn),

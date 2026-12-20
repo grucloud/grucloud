@@ -105,14 +105,8 @@ const deleteLoggingConfiguration = ({ endpoint, config }) =>
 // decorate
 const decorate = ({ endpoint, config }) =>
   pipe(
-    tap((params) => {
-      assert(true);
-    }),
-    assignLogGroupArn({ endpoint, config }),
-    // assignAlertManagerDefinition({ endpoint, config }),
-    tap((params) => {
-      assert(true);
-    })
+    assignLogGroupArn({ endpoint, config })
+    // assignAlertManagerDefinition({ endpoint, config })
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Amp.html
@@ -168,13 +162,7 @@ export const AmpWorkspace = () => ({
   getList: {
     method: "listWorkspaces",
     getParam: "workspaces",
-    decorate: ({ getById }) =>
-      pipe(
-        tap((params) => {
-          assert(true);
-        }),
-        getById
-      ),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Amp.html#createWorkspace-property
   create: {

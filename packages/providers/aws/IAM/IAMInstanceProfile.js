@@ -88,10 +88,7 @@ const managedByOther =
         //
         callProp("startsWith", "eks-"),
         callProp("startsWith", "AWSCloud9")
-      ),
-      tap((params) => {
-        assert(true);
-      })
+      )
     )();
 
 const decorate = ({ endpoint }) =>

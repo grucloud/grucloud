@@ -21,9 +21,6 @@ const pickId = pipe(
 
 const decorate = ({ endpoint, config }) =>
   pipe(
-    tap((params) => {
-      assert(true);
-    }),
     when(
       get("Manifest"),
       assign({ Manifest: pipe(get("Manifest"), JSON.parse) })

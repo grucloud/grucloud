@@ -120,9 +120,6 @@ export const InternetMonitorMonitor = () => ({
   },
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      tap((params) => {
-        assert(true);
-      }),
       assign({
         Resources: pipe(
           get("Resources"),
@@ -159,9 +156,6 @@ export const InternetMonitorMonitor = () => ({
             )
           )
         ),
-      }),
-      tap((params) => {
-        assert(true);
       })
     ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/InternetMonitor.html#getMonitor-property

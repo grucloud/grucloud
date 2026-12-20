@@ -67,10 +67,7 @@ export const Route53VpcAssociationAuthorization = ({ compare }) => ({
           assert(hostedZoneName);
         }),
         ({ hostedZoneName, vpcName }) =>
-          `vpc-assoc-auth::${hostedZoneName}::${vpcName}`,
-        tap((params) => {
-          assert(true);
-        })
+          `vpc-assoc-auth::${hostedZoneName}::${vpcName}`
       )(),
   findId: () =>
     pipe(({ HostedZoneId, VPC: { VPCId } }) => `${HostedZoneId}::${VPCId}`),
@@ -91,17 +88,12 @@ export const Route53VpcAssociationAuthorization = ({ compare }) => ({
       group: "EC2",
       parent: true,
       dependencyId: ({ lives, config }) =>
-        pipe(
-          tap((params) => {
-            assert(true);
-          }),
-          get("VPC"),
-          ({ VPCRegion, VPCId }) =>
-            pipe(
-              () => VPCId,
-              lives.getById({ type: "Vpc", group: "EC2" }),
-              pick(["id", "providerName"])
-            )()
+        pipe(get("VPC"), ({ VPCRegion, VPCId }) =>
+          pipe(
+            () => VPCId,
+            lives.getById({ type: "Vpc", group: "EC2" }),
+            pick(["id", "providerName"])
+          )()
         ),
     },
   },
@@ -124,13 +116,8 @@ export const Route53VpcAssociationAuthorization = ({ compare }) => ({
             ({ HostedZoneId, VPCs }) =>
               pipe(
                 () => VPCs,
-                tap((params) => {
-                  assert(true);
-                }),
-                map((VPC) => ({ HostedZoneId, VPC })),
-                tap((params) => {
-                  assert(true);
-                })
+
+                map((VPC) => ({ HostedZoneId, VPC }))
               )(),
           config,
         })
@@ -155,23 +142,16 @@ export const Route53VpcAssociationAuthorization = ({ compare }) => ({
     ({ getList, endpoint }) =>
     ({ name, resolvedDependencies: { hostedZone, vpc } }) =>
       pipe(
-        tap((params) => {
-          assert(true);
-        }),
         () => hostedZone,
         get("live.Id"),
         (Id) => ({ HostedZoneId: Id }),
         endpoint().listVPCAssociationAuthorizations,
-        tap((params) => {
-          assert(true);
-        }),
+
         ({ HostedZoneId, VPCs }) =>
           pipe(
             () => VPCs,
             find(eq(get("VPCId"), vpc.live.VpcId)),
-            tap((params) => {
-              assert(true);
-            }),
+
             unless(isEmpty, (VPC) => ({ HostedZoneId, VPC }))
           )()
       )(),

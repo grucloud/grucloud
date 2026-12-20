@@ -191,21 +191,12 @@ export const VpcLatticeAccessLogSubscription = () => ({
                 }),
                 map(
                   pipe(
-                    tap((params) => {
-                      assert(true);
-                    }),
                     get("id"),
                     (resourceIdentifier) => ({ resourceIdentifier }),
                     endpoint().listAccessLogSubscriptions,
-                    get("items"),
-                    tap((params) => {
-                      assert(true);
-                    })
+                    get("items")
                   )
-                ),
-                tap((params) => {
-                  assert(true);
-                })
+                )
               )(),
             (error) =>
               pipe(
@@ -216,9 +207,7 @@ export const VpcLatticeAccessLogSubscription = () => ({
               )()
           )
         ),
-        tap((params) => {
-          assert(true);
-        }),
+
         filter(not(isEmpty))
       )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/VPCLattice.html#createAccessLogSubscription-property

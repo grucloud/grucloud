@@ -40,10 +40,7 @@ const findName =
         pipe(({ live }) => "ipam-pool"),
       ],
       map((fn) => fn(live)),
-      find(not(isEmpty)),
-      tap((params) => {
-        assert(true);
-      })
+      find(not(isEmpty))
     )();
 
 const findId = () => pipe(get("IpamPoolId"));

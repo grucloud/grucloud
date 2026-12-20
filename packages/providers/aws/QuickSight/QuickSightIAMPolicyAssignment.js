@@ -59,26 +59,14 @@ export const QuickSightIAMPolicyAssignment = () => ({
     iamPolicy: {
       type: "Policy",
       group: "IAM",
-      dependencyId: ({ lives, config }) =>
-        pipe(
-          get("PolicyArn"),
-          tap((PolicyArn) => {
-            assert(true);
-          })
-        ),
+      dependencyId: ({ lives, config }) => pipe(get("PolicyArn")),
     },
     namespace: {
       type: "Namespace",
       group: "QuickSight",
       parent: true,
       excludeDefaultDependencies: true,
-      dependencyId: ({ lives, config }) =>
-        pipe(
-          get("Namespace"),
-          tap((Namespace) => {
-            assert(true);
-          })
-        ),
+      dependencyId: ({ lives, config }) => pipe(get("Namespace")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/QuickSight.html#describeIAMPolicyAssignment-property

@@ -1,4 +1,3 @@
-import assert from "node:assert";
 import {
   assign,
   defaultsDeep,
@@ -8,7 +7,6 @@ import {
   map,
   pick,
   pipe,
-  tap,
   when,
 } from "riocuru";
 import { buildTagsObject } from "@grucloud/core/Common.js";
@@ -23,12 +21,7 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 
 const buildArn = () => get("BrokerArn");
 
-const pickId = pipe(
-  tap((params) => {
-    assert(true);
-  }),
-  pick(["BrokerId"])
-);
+const pickId = pipe(pick(["BrokerId"]));
 
 export const MQBroker = ({ compare }) => ({
   type: "Broker",

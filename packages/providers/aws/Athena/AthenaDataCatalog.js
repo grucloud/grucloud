@@ -87,13 +87,7 @@ export const AthenaDataCatalog = ({ compare }) => ({
     method: "listDataCatalogs",
     getParam: "DataCatalogsSummary",
     decorate: ({ getById }) =>
-      pipe(
-        tap((params) => {
-          assert(true);
-        }),
-        ({ CatalogName }) => ({ Name: CatalogName }),
-        getById
-      ),
+      pipe(({ CatalogName }) => ({ Name: CatalogName }), getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Athena.html#createDataCatalog-property
   create: {

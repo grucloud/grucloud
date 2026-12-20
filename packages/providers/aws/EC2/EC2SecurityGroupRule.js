@@ -167,11 +167,8 @@ const inferNameSecurityGroupRule =
       append("-rule-"),
       append(kind),
       append("-"),
-      append(protocolFromToPortToName(IpPermission)),
-      //when(() => securityGroupFrom, append(`-from-${securityGroupFrom}`)),
-      tap((params) => {
-        assert(true);
-      })
+      append(protocolFromToPortToName(IpPermission))
+      //when(() => securityGroupFrom, append(`-from-${securityGroupFrom}`))
     )();
 
 const findName =
@@ -188,10 +185,7 @@ const findName =
       findFirstName([
         /*findNameInTags({ findId })({ lives, kind, config }),*/
         ruleDefaultToName({ lives, kind, config }),
-      ]),
-      tap((name) => {
-        assert(true);
-      })
+      ])
     )();
 
 const isDefault =
@@ -390,9 +384,7 @@ const SecurityGroupRuleBase = ({ config }) => {
             },
           ],
         }),
-        tap((params) => {
-          assert(true);
-        }),
+
         endpoint().describeSecurityGroups,
         get("SecurityGroups"),
         tap((SecurityGroups) => {
@@ -403,9 +395,7 @@ const SecurityGroupRuleBase = ({ config }) => {
           //logger.debug(`getByName ${name} rules: ${tos(rules)}`);
         }),
         //map(ruleDefaultToName({ kind, lives, config })),
-        tap((params) => {
-          assert(true);
-        }),
+
         tap(
           pipe(
             map(ruleDefaultToName({ kind, lives, config })),
@@ -598,9 +588,6 @@ export const EC2SecurityGroupRuleEgress = ({ spec, config }) => {
     findNamespace,
     findId: () =>
       pipe(
-        tap((params) => {
-          assert(true);
-        }),
         ({ GroupId, ...IpPermission }) =>
           `egress::${GroupId}::${JSON.stringify(IpPermission)}`
       ),

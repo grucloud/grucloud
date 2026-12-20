@@ -75,10 +75,7 @@ const findName =
         ),
       }),
       ({ routeTableName, subnetName }) =>
-        `rt-assoc::${routeTableName}::${subnetName}`,
-      tap((params) => {
-        assert(true);
-      })
+        `rt-assoc::${routeTableName}::${subnetName}`
     )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
@@ -125,9 +122,6 @@ export const EC2RouteTableAssociation = ({ compare }) => ({
   cannotBeDeleted: isDefault,
   getResourceName: () =>
     pipe(
-      tap((params) => {
-        assert(true);
-      }),
       switchCase(
         pipe(get("Associations"), some(get("Main"))),
         pipe(() => "rt-default"),

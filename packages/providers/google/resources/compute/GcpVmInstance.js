@@ -392,9 +392,6 @@ const filterItem = ({ config }) =>
           `${GCP_COMPUTE_BASE_URL}/projects/${config.projectId}/zones/${config.zone}/machineTypes/`,
           ""
         ),
-    }),
-    tap((xxx) => {
-      assert(true);
     })
   );
 

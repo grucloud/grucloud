@@ -78,18 +78,13 @@ export const LightsailLoadBalancerCertificate = ({ compare }) => ({
         getParam: "tlsCertificates",
         config,
         decorate: ({ parent }) =>
-          pipe(
-            tap((params) => {
-              assert(true);
-            }),
-            ({ name, domainName, subjectAlternativeNames, ...other }) => ({
-              certificateDomainName: domainName,
-              certificateAlternativeNames: subjectAlternativeNames,
-              loadBalancerName: parent.loadBalancerName,
-              certificateName: name,
-              ...other,
-            })
-          ),
+          pipe(({ name, domainName, subjectAlternativeNames, ...other }) => ({
+            certificateDomainName: domainName,
+            certificateAlternativeNames: subjectAlternativeNames,
+            loadBalancerName: parent.loadBalancerName,
+            certificateName: name,
+            ...other,
+          })),
       })
     )(),
   configDefault: ({

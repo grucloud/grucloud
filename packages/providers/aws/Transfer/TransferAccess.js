@@ -169,12 +169,7 @@ export const TransferAccess = () => ({
         getParam: "Accesses",
         config,
         decorate: ({ parent }) =>
-          pipe(
-            tap((params) => {
-              assert(true);
-            }),
-            decorate({ endpoint, config, live: parent })
-          ),
+          pipe(decorate({ endpoint, config, live: parent })),
       })
     )(),
 

@@ -74,10 +74,7 @@ const assignVersions = ({ uri, config }) =>
           }),
           createAxiosAzure,
           callProp("get", "/versions?api-version=7.2"),
-          get("data.value"),
-          tap((params) => {
-            assert(true);
-          })
+          get("data.value")
         ),
         (error) =>
           pipe(
@@ -154,15 +151,9 @@ export const fnSpecs = ({ config }) =>
         decorate: () =>
           pipe(
             decorateKey({ config }),
-            assignVersions({ uri: "keyUri", config }),
-            tap((params) => {
-              assert(true);
-            })
+            assignVersions({ uri: "keyUri", config })
           ),
         onCreateExpectedException: pipe(
-          tap((error) => {
-            assert(true);
-          }),
           eq(
             get("response.data.error.code"),
             "KeyCreationParametersDidNotMatchExistingKey"
@@ -218,9 +209,6 @@ export const fnSpecs = ({ config }) =>
         ],
         configDefault: ({ properties, dependencies, config, spec }) =>
           pipe(
-            tap(() => {
-              assert(true);
-            }),
             () => properties,
             when(
               () => dependencies.subnets,

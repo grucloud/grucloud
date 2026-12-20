@@ -30,10 +30,7 @@ const pickId = pipe(
   tap(({ PolicyName, PolicyRevisionId }) => {
     assert(PolicyName);
   }),
-  pick(["PolicyName", "PolicyRevisionId"]),
-  tap((params) => {
-    assert(true);
-  })
+  pick(["PolicyName", "PolicyRevisionId"])
 );
 
 const decorate = ({ endpoint, config }) =>

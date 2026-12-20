@@ -60,9 +60,6 @@ export const AppMeshVirtualService = () => ({
       )(),
   findId: () =>
     pipe(
-      tap((params) => {
-        assert(true);
-      }),
       get("metadata.arn"),
       tap((id) => {
         assert(id);

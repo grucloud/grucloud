@@ -265,9 +265,6 @@ export const RDSDBInstance = ({ compare }) => ({
   }),
   filterLive: () =>
     pipe(
-      tap((params) => {
-        assert(true);
-      }),
       switchCase(
         isAuroraEngine,
         omit(["AllocatedStorage"]),

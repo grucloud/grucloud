@@ -63,10 +63,6 @@ export const DataSyncLocationFsxWindows = ({ compare }) => ({
     ),
   findName: ({ lives, config }) =>
     pipe(
-      tap((params) => {
-        assert(true);
-      }),
-
       findFsxFromLocation({ lives, config }),
       get("name"),
       tap((name) => {

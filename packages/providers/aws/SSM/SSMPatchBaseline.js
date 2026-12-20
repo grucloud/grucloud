@@ -177,13 +177,8 @@ export const SSMPatchBaseline = () => ({
         ),
         () => payload,
         defaultsDeep(pickId(live)),
-        tap((params) => {
-          assert(true);
-        }),
-        endpoint().updatePatchBaseline,
-        tap((params) => {
-          assert(true);
-        })
+
+        endpoint().updatePatchBaseline
       )(),
   destroy: {
     preDestroy: registerDefaultPatchBaselineDefault,
@@ -204,9 +199,6 @@ export const SSMPatchBaseline = () => ({
     config,
   }) =>
     pipe(
-      tap((params) => {
-        assert(true);
-      }),
       () => otherProps,
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),

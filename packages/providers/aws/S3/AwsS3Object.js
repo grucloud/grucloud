@@ -119,19 +119,12 @@ export const AwsS3Object = ({ spec, config }) => {
           all({
             ACL: pipe(s3().getObjectAcl, pick(["Grants", "Owner"])),
             signedUrl: tryCatch(
-              pipe(
-                tap((params) => {
-                  assert(true);
-                }),
-                (input) =>
-                  getSignedUrl(
-                    new S3Client(config),
-                    new GetObjectCommand(input),
-                    {}
-                  ),
-                tap((params) => {
-                  assert(true);
-                })
+              pipe((input) =>
+                getSignedUrl(
+                  new S3Client(config),
+                  new GetObjectCommand(input),
+                  {}
+                )
               ),
               (error, bucket) =>
                 pipe(
@@ -159,9 +152,6 @@ export const AwsS3Object = ({ spec, config }) => {
             Key,
             ...content,
             ...others,
-          }),
-          tap((params) => {
-            assert(true);
           })
         ),
         (error) =>
@@ -317,9 +307,6 @@ export const AwsS3Object = ({ spec, config }) => {
 };
 
 export const compareS3Object = pipe(
-  tap((params) => {
-    assert(true);
-  }),
   compareAws({ getTargetTags: () => [], getLiveTags: () => [] })({
     filterTarget: ({ programOptions }) =>
       pipe(
@@ -344,8 +331,5 @@ export const compareS3Object = pipe(
       ),
     filterLive: () =>
       pipe(get("ETag"), callProp("replaceAll", '"', ""), (ETag) => ({ ETag })),
-  }),
-  tap((params) => {
-    assert(true);
   })
 );

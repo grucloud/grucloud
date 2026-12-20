@@ -170,14 +170,10 @@ export const GoogleProvider = ({
           Authorization: `Bearer ${serviceAccountAccessToken}`,
         }),
       }),
-      tap((params) => {
-        assert(true);
-      }),
+
       AxiosMaker,
       (axiosService) => axiosService.get("/"),
-      tap((params) => {
-        assert(true);
-      }),
+
       get("data"),
       tap(({ projectNumber }) => {
         logger.debug(`started`);

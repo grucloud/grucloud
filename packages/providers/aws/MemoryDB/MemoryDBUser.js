@@ -1,5 +1,4 @@
-import assert from "node:assert";
-import { defaultsDeep, eq, get, not, omit, pipe, tap, when } from "riocuru";
+import { defaultsDeep, eq, get, not, omit, pipe, when } from "riocuru";
 
 import { buildTags } from "../AwsCommon.js";
 
@@ -13,9 +12,6 @@ const buildArn = () => pipe(get("ARN"));
 
 const decorate = ({ endpoint, config }) =>
   pipe(
-    tap((params) => {
-      assert(true);
-    }),
     ({ Authentication, ...other }) => ({
       AuthenticationMode: Authentication,
       ...other,

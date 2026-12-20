@@ -142,18 +142,12 @@ export const VpcLatticeAuthPolicy = () => ({
                 }),
                 map(
                   pipe(
-                    tap((params) => {
-                      assert(true);
-                    }),
                     get("id"),
                     (resourceIdentifier) => ({ resourceIdentifier }),
                     endpoint().getAuthPolicy,
                     decorate({})
                   )
-                ),
-                tap((params) => {
-                  assert(true);
-                })
+                )
               )(),
             (error) =>
               pipe(
@@ -164,9 +158,7 @@ export const VpcLatticeAuthPolicy = () => ({
               )()
           )
         ),
-        tap((params) => {
-          assert(true);
-        }),
+
         filter(not(isEmpty))
       )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/VPCLattice.html#putAuthPolicy-property

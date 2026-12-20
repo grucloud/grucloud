@@ -351,9 +351,6 @@ const walkDirectoryUnit =
       () => readdir(path.resolve(directory, name), { withFileTypes: true }),
       filterExcludeFiles({ excludeDirs }),
 
-      tap((params) => {
-        assert(true);
-      }),
       (dirs) =>
         pipe(
           () => dirs,
@@ -377,9 +374,7 @@ const walkDirectoryUnit =
             )
           )
         )(),
-      tap((params) => {
-        assert(true);
-      }),
+
       filterOut(isEmpty)
     )();
 
@@ -395,8 +390,5 @@ export const walkDirectory =
       filterExcludeFiles({ excludeDirs }),
       //filterIncludeDir({ IncludeList }),
       //filterIncludeDir({ IncludeList: IncludeListExpensive }),
-      flatMap(pipe(get("name"), walkDirectoryUnit({ excludeDirs, directory }))),
-      tap((directory) => {
-        assert(true);
-      })
+      flatMap(pipe(get("name"), walkDirectoryUnit({ excludeDirs, directory })))
     )();

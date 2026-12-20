@@ -44,9 +44,6 @@ const pickId = pipe(
 
 const filterLiveRule = ({ lives, providerConfig }) =>
   pipe(
-    tap((params) => {
-      assert(true);
-    }),
     assign({
       AssertedControls: pipe(
         get("AssertedControls"),
@@ -187,9 +184,6 @@ export const Route53RecoveryControlConfigSafetyRule = ({}) => ({
           getParam: "SafetyRules",
           decorate: ({ endpoint, lives, parent }) =>
             pipe(
-              tap((params) => {
-                assert(true);
-              }),
               ({ ASSERTION, GATING }) => ({
                 AssertionRule: ASSERTION,
                 GatingRule: GATING,

@@ -91,9 +91,6 @@ export const WAFV2IPSet = () => ({
       flatMap((Scope) =>
         tryCatch(
           pipe(
-            tap((params) => {
-              assert(true);
-            }),
             () => ({ Scope }),
             endpoint().listIPSets,
             get("IPSets"),
@@ -108,9 +105,7 @@ export const WAFV2IPSet = () => ({
             )()
         )()
       ),
-      tap((params) => {
-        assert(true);
-      }),
+
       filterOut(isEmpty)
     ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WAFV2.html#createIPSet-property

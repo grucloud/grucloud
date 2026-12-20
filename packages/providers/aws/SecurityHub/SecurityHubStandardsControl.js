@@ -30,13 +30,7 @@ const decorate = ({ endpoint }) =>
     })
   );
 
-const managedByOther = () =>
-  pipe(
-    tap((params) => {
-      assert(true);
-    }),
-    eq(get("ControlStatus"), "ENABLED")
-  );
+const managedByOther = () => pipe(eq(get("ControlStatus"), "ENABLED"));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html
 export const SecurityHubStandardsControl = () => ({
@@ -144,13 +138,7 @@ export const SecurityHubStandardsControl = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html#updateStandardsControl-property
   create: {
     method: "updateStandardsControl",
-    pickCreated: ({ payload }) =>
-      pipe(
-        () => payload,
-        tap((params) => {
-          assert(true);
-        })
-      ),
+    pickCreated: ({ payload }) => pipe(() => payload),
     isInstanceUp: pipe(() => true),
     shouldRetryOnExceptionCodes: ["ResourceNotFoundException"],
   },

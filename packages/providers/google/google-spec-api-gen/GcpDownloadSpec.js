@@ -115,9 +115,6 @@ const filterMethods = pipe(
 
 const processRest = (inventory) =>
   pipe(
-    tap((params) => {
-      assert(true);
-    }),
     () => inventory,
     getResourcesDeep(),
     discoveryDereference(inventory),
@@ -140,10 +137,7 @@ const processRest = (inventory) =>
         baseUrl: () => inventory.baseUrl,
       })
     ),
-    callProp("sort", (a, b) => a.groupType.localeCompare(b.groupType)),
-    tap((params) => {
-      assert(true);
-    })
+    callProp("sort", (a, b) => a.groupType.localeCompare(b.groupType))
   )();
 
 const downloadRest = pipe(
@@ -161,7 +155,6 @@ const saveToFile = ({
 }) =>
   pipe(
     tap((params) => {
-      assert(true);
       console.log(`Saving to ${filename}`);
     }),
     (json) => JSON.stringify(json, null, 4),
@@ -267,9 +260,6 @@ const buildDependenciesFromPath = ({ specs }) =>
 
 const buildDependenciesFromBody = ({ specs }) =>
   pipe(
-    tap((params) => {
-      assert(true);
-    }),
     get("dependenciesPaths"),
     reduce(
       (acc, dep) =>
@@ -284,9 +274,7 @@ const buildDependenciesFromBody = ({ specs }) =>
               callProp("match", new RegExp(`^${dep.depId}$`, "ig"))
             )
           ),
-          tap((params) => {
-            assert(true);
-          }),
+
           first,
           get("group"),
           switchCase(
@@ -303,10 +291,7 @@ const buildDependenciesFromBody = ({ specs }) =>
           )
         )(),
       {}
-    ),
-    tap((params) => {
-      assert(true);
-    })
+    )
   );
 
 const addDependencies = (specs) =>
@@ -314,9 +299,6 @@ const addDependencies = (specs) =>
     () => specs,
     map(
       pipe(
-        tap((params) => {
-          assert(true);
-        }),
         assign({
           dependencies: pipe(
             all({
@@ -334,9 +316,6 @@ const addDependencies = (specs) =>
   )();
 
 const processSchema = pipe(
-  tap((params) => {
-    assert(true);
-  }),
   flatten,
   callProp("sort", (a, b) => a.groupType.localeCompare(b.groupType)),
   filter(({ groupType }) =>
@@ -351,30 +330,18 @@ const processSchema = pipe(
   addDependencies
 );
 
-const mergeRest = pipe(
-  tap((params) => {
-    assert(true);
-  }),
-  processSchema,
-  tap((params) => {
-    assert(true);
-  })
-);
+const mergeRest = pipe(processSchema);
 
 const downloadDiscovery = () =>
   pipe(
     () => DiscoveryUrl,
     Axios.get,
     get("data.items"),
-    tap((params) => {
-      assert(true);
-    }),
+
     //TODO rubico isIn
     filter(({ id }) => pipe(() => ApisIncludes, some(eq(identity, id)))()),
     map.pool(5, downloadRest),
-    tap((params) => {
-      assert(true);
-    }),
+
     mergeRest,
     tap(saveToFile({}))
   )();

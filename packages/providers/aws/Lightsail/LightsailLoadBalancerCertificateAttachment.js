@@ -64,9 +64,7 @@ export const LightsailLoadBalancerCertificateAttachment = ({ compare }) => ({
         loadBalancerName: certificate.live.loadbalancerName,
         certificateName: certificate.live.certificateName,
       }),
-      tap((params) => {
-        assert(true);
-      }),
+
       getById({})
     ),
   getList: ({ client, endpoint, getById, config }) =>

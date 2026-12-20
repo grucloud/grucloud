@@ -34,17 +34,11 @@ const buildArn = () =>
 
 const decorate = ({ endpoint, config }) =>
   pipe(
-    tap((params) => {
-      assert(true);
-    }),
     assign({
       SecurityGroupIds: pipe(get("SecurityGroups"), pluck("SecurityGroupId")),
     }),
     ({ NumberOfShards, ...other }) => ({ NumShards: NumberOfShards, ...other }),
-    assignTags({ buildArn: buildArn(config), endpoint }),
-    tap((params) => {
-      assert(true);
-    })
+    assignTags({ buildArn: buildArn(config), endpoint })
   );
 
 const filterPayload = pipe(({ Name, ...other }) => ({
@@ -207,9 +201,6 @@ export const MemoryDBCluster = ({}) => ({
             map((sg) => getField(sg, "GroupId"))
           ),
         })
-      ),
-      tap((params) => {
-        assert(true);
-      })
+      )
     )(),
 });

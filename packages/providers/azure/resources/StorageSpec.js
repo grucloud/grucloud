@@ -145,9 +145,6 @@ export const fnSpecs = ({ config }) =>
           "properties.contentLanguage",
         ],
         compare: pipe(
-          tap((params) => {
-            assert(true);
-          }),
           all({
             targetMd5: ({ target, programOptions }) =>
               pipe(
@@ -226,9 +223,7 @@ export const fnSpecs = ({ config }) =>
             destroy: ({ name, lives }) =>
               pipe(
                 getContainerClient({ name, config, lives }),
-                tap((params) => {
-                  assert(true);
-                }),
+
                 callProp("deleteBlob", getBlobName(name))
               )(),
             getByName: ({ lives, name }) =>

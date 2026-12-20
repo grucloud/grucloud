@@ -41,10 +41,7 @@ export const inferNameNamespace = () =>
     tap((metadata) => {
       assert(metadata);
     }),
-    ({ name, namespace = "default" }) => `${namespace}::${name}`,
-    tap((params) => {
-      assert(true);
-    })
+    ({ name, namespace = "default" }) => `${namespace}::${name}`
   );
 
 export const inferNameNamespaceLess = () =>
@@ -110,9 +107,7 @@ export const compareK8s = ({ filterAll, filterTarget, filterLive } = {}) =>
         ])
       ),
     }),
-    tap((params) => {
-      assert(true);
-    }),
+
     assign({
       targetDiff: pipe(
         get("targetDiff"),
@@ -221,10 +216,7 @@ const findUser = (kubeConfig) =>
       //assert(user);
     }),
     (user) =>
-      pipe(() => kubeConfig.users, find(eq(get("name"), user)), get("user"))(),
-    tap((params) => {
-      assert(true);
-    })
+      pipe(() => kubeConfig.users, find(eq(get("name"), user)), get("user"))()
   )();
 export { findUser };
 

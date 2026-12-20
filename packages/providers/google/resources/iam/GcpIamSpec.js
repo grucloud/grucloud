@@ -60,30 +60,13 @@ export default () =>
       isOurMinion: isOurMinionServiceAccount,
       resourceVarName: pipe(prepend("sa_"), camelCase),
       filterLive: () =>
-        pipe(
-          ({ email, description, displayName }) => ({
-            accountId: pipe(() => email, callProp("split", "@"), first)(),
-            serviceAccount: { displayName, description },
-          }),
-          tap((params) => {
-            assert(true);
-          })
-        ),
+        pipe(({ email, description, displayName }) => ({
+          accountId: pipe(() => email, callProp("split", "@"), first)(),
+          serviceAccount: { displayName, description },
+        })),
       compare: compareGoogle({
-        filterTarget: () =>
-          pipe(
-            tap(({ serviceAccount }) => {
-              assert(true);
-            }),
-            ({ serviceAccount }) => serviceAccount
-          ),
-        filterLive: () =>
-          pipe(
-            tap((params) => {
-              assert(true);
-            }),
-            pick(["displayName", "description", "name"])
-          ),
+        filterTarget: () => pipe(({ serviceAccount }) => serviceAccount),
+        filterLive: () => pipe(pick(["displayName", "description", "name"])),
       }),
     },
     {

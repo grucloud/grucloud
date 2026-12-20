@@ -29,40 +29,25 @@ const gcloudExecCommand =
 
 const isGcloudPresent = pipe(
   () => "version",
-  tryCatch(
-    pipe(
-      gcloudExecCommand(),
-      tap((params) => {
-        assert(true);
-      })
-    ),
-    (error) => {
-      console.error(
-        "The gcloud CLI is not installed.\nVisit https://cloud.google.com/sdk/docs/install to install gcloud\n"
-      );
-      process.exit(-1);
-    }
-  )
+  tryCatch(pipe(gcloudExecCommand()), (error) => {
+    console.error(
+      "The gcloud CLI is not installed.\nVisit https://cloud.google.com/sdk/docs/install to install gcloud\n"
+    );
+    process.exit(-1);
+  })
 );
 
 const authLogin = pipe(
   () => "auth login",
-  tryCatch(
+  tryCatch(pipe(gcloudExecCommand()), (error) =>
     pipe(
-      gcloudExecCommand(),
-      tap((account) => {
-        assert(true);
-      })
-    ),
-    (error) =>
-      pipe(
-        tap((params) => {
-          assert(error);
-        }),
-        () => {
-          console.error("not authenticated");
-        }
-      )()
+      tap((params) => {
+        assert(error);
+      }),
+      () => {
+        console.error("not authenticated");
+      }
+    )()
   )
 );
 

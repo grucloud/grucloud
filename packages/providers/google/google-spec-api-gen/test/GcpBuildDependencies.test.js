@@ -1,6 +1,4 @@
-import assert from "node:assert";
-
-import { get, pipe, tap, tryCatch } from "riocuru";
+import { get, pipe, tryCatch } from "riocuru";
 
 import { buildDependenciesObject } from "../GcpBuildDependencies.js";
 import { SubnetworkSchema } from "./fixture/fixture.js";
@@ -8,15 +6,6 @@ import { SubnetworkSchema } from "./fixture/fixture.js";
 describe("GcpBuildDependencies", function () {
   it(
     "subnetwork",
-    pipe(
-      tap((params) => {
-        assert(true);
-      }),
-      () => SubnetworkSchema,
-      buildDependenciesObject({}),
-      tap((params) => {
-        assert(true);
-      })
-    )
+    pipe(() => SubnetworkSchema, buildDependenciesObject({}))
   );
 });

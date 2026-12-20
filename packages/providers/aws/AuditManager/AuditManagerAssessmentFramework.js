@@ -94,9 +94,7 @@ export const AuditManagerAssessmentFramework = () => ({
       assign({
         controlSets: pipe(
           get("controlSets"),
-          tap((params) => {
-            assert(true);
-          }),
+
           map(
             assign({
               controls: pipe(
@@ -105,9 +103,6 @@ export const AuditManagerAssessmentFramework = () => ({
                   all({
                     name: get("name"),
                     id: pipe(
-                      tap((params) => {
-                        assert(true);
-                      }),
                       get("id"),
                       replaceWithName({
                         groupType: "AuditManager::Control",
@@ -138,18 +133,11 @@ export const AuditManagerAssessmentFramework = () => ({
       dependencyIds: ({ lives, config }) =>
         pipe(
           get("controlSets"),
-          tap((params) => {
-            assert(true);
-          }),
+
           pluck("controls"),
-          tap((params) => {
-            assert(true);
-          }),
+
           flatten,
-          pluck("id"),
-          tap((params) => {
-            assert(true);
-          })
+          pluck("id")
         ),
     },
   },

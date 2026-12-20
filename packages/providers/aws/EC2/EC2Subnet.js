@@ -154,16 +154,11 @@ const filterLiveSubnetV6 = when(
   assign({
     Ipv6SubnetPrefix: pipe(
       getFirstIpv6CidrBlock,
-      tap((params) => {
-        assert(true);
-      }),
+
       callProp("split", "/"),
       first,
       callProp("replaceAll", "::", ""),
-      callProp("slice", -2),
-      tap((params) => {
-        assert(true);
-      })
+      callProp("slice", -2)
     ),
   })
 );
@@ -200,9 +195,7 @@ const modifySubnetAttribute = ({ endpoint, SubnetId }) =>
           )()
       )
     ),
-    tap((params) => {
-      assert(true);
-    }),
+
     tap.if(some(get("error")), (results) =>
       Promise.reject(Error(`modifySubnetAttribute error: ${tos(results)}`))
     )
@@ -283,10 +276,7 @@ export const EC2Subnet = ({ compare }) => ({
             Ipv6CidrBlock: pipe(
               get("Ipv6CidrBlockAssociationSet"),
               first,
-              get("Ipv6CidrBlock"),
-              tap((params) => {
-                assert(true);
-              })
+              get("Ipv6CidrBlock")
             ),
           })
         )
@@ -310,10 +300,7 @@ export const EC2Subnet = ({ compare }) => ({
         assert(dependencies.vpc);
       }),
       () => resources,
-      find(and(get("isDefault"), eq(get("name"), name))),
-      tap((params) => {
-        assert(true);
-      })
+      find(and(get("isDefault"), eq(get("name"), name)))
     )(),
   dependencies: {
     vpc: {

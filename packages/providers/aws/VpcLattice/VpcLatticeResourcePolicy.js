@@ -139,18 +139,12 @@ export const VpcLatticeResourcePolicy = () => ({
                 }),
                 map(
                   pipe(
-                    tap((params) => {
-                      assert(true);
-                    }),
                     get("id"),
                     (resourceArn) => ({ resourceArn }),
                     endpoint().getResourcePolicy,
                     decorate({})
                   )
-                ),
-                tap((params) => {
-                  assert(true);
-                })
+                )
               )(),
             (error) =>
               pipe(
@@ -161,9 +155,7 @@ export const VpcLatticeResourcePolicy = () => ({
               )()
           )
         ),
-        tap((params) => {
-          assert(true);
-        }),
+
         filter(not(isEmpty))
       )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/VPCLattice.html#putResourcePolicy-property

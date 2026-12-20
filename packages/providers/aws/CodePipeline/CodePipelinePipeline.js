@@ -200,9 +200,7 @@ export const CodePipelinePipeline = ({}) => ({
                               assign({
                                 ConnectionArn: pipe(
                                   get("ConnectionArn"),
-                                  tap((params) => {
-                                    assert(true);
-                                  }),
+
                                   replaceWithName({
                                     groupType:
                                       "CodeStarConnections::Connection",
@@ -248,13 +246,7 @@ export const CodePipelinePipeline = ({}) => ({
   //TODO
   update: {
     method: "updatePipeline",
-    filterParams: ({ payload, live }) =>
-      pipe(
-        tap((params) => {
-          assert(true);
-        }),
-        () => payload
-      )(),
+    filterParams: ({ payload, live }) => pipe(() => payload)(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodePipeline.html#deletePipeline-property
   destroy: {

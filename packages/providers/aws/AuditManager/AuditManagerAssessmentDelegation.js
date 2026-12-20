@@ -32,10 +32,7 @@ const decorate = ({ endpoint, config }) =>
     tap((params) => {
       assert(endpoint);
     }),
-    toAssessmentDelegationId,
-    tap((params) => {
-      assert(true);
-    })
+    toAssessmentDelegationId
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AuditManager.html

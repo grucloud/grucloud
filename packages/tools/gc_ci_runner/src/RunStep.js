@@ -17,9 +17,6 @@ const RunStep =
         ws,
         workingDirectory: step.workingDirectory,
         stream,
-      }),
-      tap((result) => {
-        assert(true);
       })
     )();
 

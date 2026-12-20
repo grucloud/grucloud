@@ -145,15 +145,10 @@ export const ApplicationAutoScalingTarget = ({}) => ({
   ignoreErrorCodes: ["ObjectNotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApplicationAutoScaling.html#describeScalableTargets-property
   getById: {
-    pickId: pipe(
-      tap((params) => {
-        assert(true);
-      }),
-      ({ ServiceNamespace, ResourceId }) => ({
-        ServiceNamespace,
-        ResourceIds: [ResourceId],
-      })
-    ),
+    pickId: pipe(({ ServiceNamespace, ResourceId }) => ({
+      ServiceNamespace,
+      ResourceIds: [ResourceId],
+    })),
     method: "describeScalableTargets",
     getField: "ScalableTargets",
     decorate,

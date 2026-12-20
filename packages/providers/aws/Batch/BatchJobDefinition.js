@@ -67,12 +67,7 @@ export const BatchJobDefinition = ({}) => ({
   cannotBeDeleted,
   ignoreErrorCodes: ["ResourceNotFoundException"],
   ignoreResource: () =>
-    pipe(
-      tap((params) => {
-        assert(true);
-      }),
-      or(not(get("live.latest")), not(eq(get("live.status"), "ACTIVE")))
-    ),
+    pipe(or(not(get("live.latest")), not(eq(get("live.status"), "ACTIVE")))),
   propertiesDefault: {
     propagateTags: false,
     containerOrchestrationType: "ECS",

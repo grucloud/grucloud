@@ -111,10 +111,7 @@ export const imageDescriptionFromId =
       createEC2()(config)().describeImages,
       get("Images"),
       first,
-      pick(["Description"]),
-      tap((params) => {
-        assert(true);
-      })
+      pick(["Description"])
     )();
 
 export const fetchImageIdFromDescription = ({ config }) =>

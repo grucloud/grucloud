@@ -32,9 +32,6 @@ const decorate = ({ endpoint }) =>
   );
 
 const filterPayload = pipe(
-  tap((params) => {
-    assert(true);
-  }),
   assign({ policy: pipe(get("policy"), JSON.stringify) })
 );
 
@@ -121,11 +118,5 @@ export const OpenSearchServerlessSecurityPolicy = ({ compare }) => ({
     properties: { tag, ...otherProps },
     dependencies: {},
     config,
-  }) =>
-    pipe(
-      tap((params) => {
-        assert(true);
-      }),
-      () => otherProps
-    )(),
+  }) => pipe(() => otherProps)(),
 });

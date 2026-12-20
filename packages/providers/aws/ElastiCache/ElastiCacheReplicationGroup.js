@@ -235,16 +235,10 @@ export const ElastiCacheReplicationGroup = () => ({
     // TODO
     filterParams: ({ payload }) =>
       pipe(
-        tap((params) => {
-          assert(true);
-        }),
         () => payload,
         //TODO use UserGroupIdsToAdd and UserGroupIdsToRemove
         omit(["UserGroupIds", "Tags"]),
-        defaultsDeep({ ApplyImmediately: true }),
-        tap((params) => {
-          assert(true);
-        })
+        defaultsDeep({ ApplyImmediately: true })
       )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElastiCache.html#deleteReplicationGroup-property
@@ -291,9 +285,7 @@ export const ElastiCacheReplicationGroup = () => ({
   }) =>
     pipe(
       () => otherProps,
-      tap((params) => {
-        assert(true);
-      }),
+
       defaultsDeep({
         Tags: buildTags({
           name,

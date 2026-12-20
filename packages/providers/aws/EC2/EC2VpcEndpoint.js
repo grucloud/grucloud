@@ -353,9 +353,6 @@ export const EC2VpcEndpoint = ({ compare }) => ({
         assign({
           VpcEndpointId: () => live.VpcEndpointId,
           PolicyDocument: pipe(get("PolicyDocument"), JSON.stringify),
-        }),
-        tap((params) => {
-          assert(true);
         })
       )(),
   },

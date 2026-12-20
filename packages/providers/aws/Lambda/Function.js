@@ -199,9 +199,6 @@ const decorate = ({ endpoint }) =>
         }
       ),
       Code: pipe(
-        tap((params) => {
-          assert(true);
-        }),
         get("Code"),
         when(
           get("Location"),
@@ -209,10 +206,7 @@ const decorate = ({ endpoint }) =>
             Data: pipe(get("Location"), fetchZip()),
           })
         ),
-        omit(["RepositoryType", "ResolvedImageUri"]),
-        tap((params) => {
-          assert(true);
-        })
+        omit(["RepositoryType", "ResolvedImageUri"])
       ),
       //TODO
       // ReservedConcurrentExecutions: pipe([
@@ -222,17 +216,12 @@ const decorate = ({ endpoint }) =>
       //   get("ReservedConcurrentExecutions"),
       // ]),
     }),
-    tap((params) => {
-      assert(true);
-    }),
+
     // Code signing is not supported for functions created with container images.
     unless(
       get("Code.ImageUri"),
       assign({
         CodeSigningConfig: pipe(
-          tap((params) => {
-            assert(true);
-          }),
           get("Configuration"),
           pick(["FunctionName"]),
           endpoint().getFunctionCodeSigningConfig,
@@ -240,16 +229,10 @@ const decorate = ({ endpoint }) =>
         ),
       })
     ),
-    omitIfEmpty(["Policy", "Layers"]),
-    tap((params) => {
-      assert(true);
-    })
+    omitIfEmpty(["Policy", "Layers"])
   );
 
 const compareFunction = pipe(
-  tap((params) => {
-    assert(true);
-  }),
   compareLambda({
     filterTarget: () => (target) =>
       pipe(
@@ -269,9 +252,6 @@ const compareFunction = pipe(
           )
         )
       )(),
-  }),
-  tap((diff) => {
-    assert(true);
   })
 );
 
@@ -283,14 +263,7 @@ export const LambdaFunction = () => ({
   findName,
   findId,
   displayResource: () => pipe(omit(["Configuration.Code.ZipFile"])),
-  ignoreResource: () =>
-    pipe(
-      tap((params) => {
-        assert(true);
-      }),
-      get("name"),
-      includes("AWSCDK")
-    ),
+  ignoreResource: () => pipe(get("name"), includes("AWSCDK")),
   compare: compareFunction,
   managedByOther,
   omitProperties: [
@@ -471,9 +444,7 @@ export const LambdaFunction = () => ({
           ),
         }),
         omitIfEmpty(["FunctionUrlConfig"]),
-        tap((params) => {
-          assert(true);
-        }),
+
         tap(
           when(
             get("Code.Data"),
@@ -666,18 +637,12 @@ export const LambdaFunction = () => ({
             name: `update function code ${name}`,
             fn: pipe(
               () => payload,
-              tap((params) => {
-                assert(true);
-              }),
+
               get("Configuration"),
               pick(["FunctionName"]),
-              tap((params) => {
-                assert(true);
-              }),
+
               endpoint().getFunction,
-              tap((params) => {
-                assert(true);
-              }),
+
               eq(get("Configuration.LastUpdateStatus"), "Successful")
             ),
           }),
@@ -697,9 +662,6 @@ export const LambdaFunction = () => ({
         when(
           () => get("liveDiff.updated.EventInvokeConfig")(diff),
           pipe(
-            tap((params) => {
-              assert(true);
-            }),
             () => ({
               FunctionName: payload.Configuration.FunctionName,
               ...payload.EventInvokeConfig,
@@ -711,9 +673,6 @@ export const LambdaFunction = () => ({
         when(
           () => get("liveDiff.updated.FunctionUrlConfig")(diff),
           pipe(
-            tap((params) => {
-              assert(true);
-            }),
             () => ({
               FunctionName: payload.Configuration.FunctionName,
               ...payload.FunctionUrlConfig,
@@ -818,10 +777,7 @@ export const LambdaFunction = () => ({
             },
           },
         })
-      ),
-      tap((params) => {
-        assert(true);
-      })
+      )
     )(),
 });
 

@@ -56,25 +56,13 @@ export const LakeFormationResourceLFTags = () => ({
     database: {
       type: "Database",
       group: "Glue",
-      dependencyId: ({ lives, config }) =>
-        pipe(
-          get("Resource.Database.Name"),
-          tap((DatabaseName) => {
-            assert(true);
-          })
-        ),
+      dependencyId: ({ lives, config }) => pipe(get("Resource.Database.Name")),
     },
     table: {
       type: "Table",
       group: "Glue",
       parent: true,
-      dependencyId: ({ lives, config }) =>
-        pipe(
-          get("Resource.Table.Name"),
-          tap((TableName) => {
-            assert(true);
-          })
-        ),
+      dependencyId: ({ lives, config }) => pipe(get("Resource.Table.Name")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/LakeFormation.html#getResourceLFTags-property

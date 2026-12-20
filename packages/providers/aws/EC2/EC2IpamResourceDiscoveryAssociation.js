@@ -40,9 +40,6 @@ export const EC2IpamResourceDiscoveryAssociation = ({ compare }) => ({
       )(),
   findName: ({ lives, config }) =>
     pipe(
-      tap((params) => {
-        assert(true);
-      }),
       switchCase(get("IsDefault"), "default", (live) =>
         pipe(
           tap((params) => {

@@ -105,9 +105,6 @@ export const Route53ResolverRule = ({ spec, config }) => ({
   ],
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      tap((params) => {
-        assert(true);
-      }),
       when(
         ({ ResolverEndpointId, TargetIps }) =>
           pipe(

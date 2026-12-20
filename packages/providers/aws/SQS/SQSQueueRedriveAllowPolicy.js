@@ -52,9 +52,6 @@ export const SQSQueueRedriveAllowPolicy = () => ({
       list: true,
       dependencyIds: () =>
         pipe(
-          tap((params) => {
-            assert(true);
-          }),
           get("Attributes.RedriveAllowPolicy.sourceQueueArns"),
           tap((id) => {
             assert(id);

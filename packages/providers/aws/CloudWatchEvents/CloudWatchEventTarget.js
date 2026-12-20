@@ -67,9 +67,6 @@ const findTargetDependency =
         type,
         group,
         providerName: config.providerName,
-      }),
-      tap((params) => {
-        assert(true);
       })
     );
 
@@ -276,9 +273,6 @@ export const CloudWatchEventTarget = () => ({
   omitProperties: ["EventBusName", "Rule", "RoleArn", "Arn"],
   filterLive: () =>
     pipe(
-      tap((params) => {
-        assert(true);
-      }),
       unless(
         pipe(get("Arn"), callProp("startsWith", "arn:aws:autoscaling")),
         omit(["Arn"])
@@ -364,13 +358,7 @@ export const CloudWatchEventTarget = () => ({
       EventBusName,
       Targets: [otherProps],
     })),
-    pickCreated: ({ payload }) =>
-      pipe(
-        () => payload,
-        tap((params) => {
-          assert(true);
-        })
-      ),
+    pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchEvents.html#updateTarget-property
   update: {

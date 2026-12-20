@@ -94,10 +94,7 @@ export const findId = () =>
 const findNameInTags = pipe(
   get("Tags"),
   find(eq(get("Key"), configProviderDefault.nameKey)),
-  get("Value"),
-  tap((params) => {
-    assert(true);
-  })
+  get("Value")
 );
 // TODO Description ?
 const findNames = [
@@ -227,9 +224,6 @@ export const update =
       tap.if(
         () => get("liveDiff.updated.Enabled")(diff),
         pipe(
-          tap((params) => {
-            assert(true);
-          }),
           pickId,
           // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/KMS.html#enableKey-property
           tap(endpoint().enableKey),
@@ -262,9 +256,7 @@ export const update =
         () => get("liveDiff.updated.Description")(diff) != undefined,
         pipe(
           () => ({ KeyId: live.KeyId, Description: payload.Description }),
-          tap((params) => {
-            assert(true);
-          }),
+
           // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/KMS.html#disableKey-property
           tap(endpoint().updateKeyDescription)
         )

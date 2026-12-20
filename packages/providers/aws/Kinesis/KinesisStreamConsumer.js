@@ -108,10 +108,7 @@ export const KinesisStreamConsumer = ({}) => ({
             tap((params) => {
               assert(parent.StreamARN);
             }),
-            decorate({ endpoint, live: parent }),
-            tap((params) => {
-              assert(true);
-            })
+            decorate({ endpoint, live: parent })
           ),
       })
     )(),

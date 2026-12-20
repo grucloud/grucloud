@@ -62,14 +62,8 @@ const isAzPresent = pipe(
 // az account show
 const isAuthenticated = pipe(
   () => "az account show",
-  tryCatch(
-    pipe(
-      execCommandShell(),
-      tap((params) => {
-        assert(true);
-      })
-    ),
-    (error) => pipe(azLogin, isAuthenticated)()
+  tryCatch(pipe(execCommandShell()), (error) =>
+    pipe(azLogin, isAuthenticated)()
   )
 );
 

@@ -17,9 +17,6 @@ import { buildTagsObject } from "@grucloud/core/Common.js";
 import { replaceWithName } from "@grucloud/core/Common.js";
 
 const toListenerIdentifier = pipe(
-  tap((params) => {
-    assert(true);
-  }),
   tap(({ id, serviceId }) => {
     assert(id);
     assert(serviceId);
@@ -193,9 +190,7 @@ export const VpcLatticeListener = () => ({
             }),
             defaultsDeep({ serviceId: parent.serviceIdentifier }),
             toListenerIdentifier,
-            tap((params) => {
-              assert(true);
-            }),
+
             getById({})
           ),
       })

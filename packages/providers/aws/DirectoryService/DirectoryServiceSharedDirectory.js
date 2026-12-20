@@ -117,9 +117,6 @@ export const DirectoryServiceSharedDirectory = () => ({
     method: "describeSharedDirectories",
     getField: "SharedDirectories",
     pickId: pipe(
-      tap((params) => {
-        assert(true);
-      }),
       tap(({ OwnerDirectoryId, SharedDirectoryId }) => {
         assert(SharedDirectoryId);
         assert(OwnerDirectoryId);
@@ -151,13 +148,7 @@ export const DirectoryServiceSharedDirectory = () => ({
       ShareTarget: { Id: SharedAccountId, Type: "ACCOUNT" },
     })),
     method: "shareDirectory",
-    pickCreated: ({ payload }) =>
-      pipe(
-        tap((params) => {
-          assert(true);
-        }),
-        defaultsDeep(payload)
-      ),
+    pickCreated: ({ payload }) => pipe(defaultsDeep(payload)),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectoryService.html#deleteSharedDirectory-property
   destroy: {

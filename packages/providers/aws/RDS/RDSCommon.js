@@ -1,4 +1,3 @@
-import assert from "node:assert";
 import {
   assign,
   callProp,
@@ -9,7 +8,6 @@ import {
   omit,
   or,
   pipe,
-  tap,
   tryCatch,
   when,
 } from "riocuru";
@@ -22,9 +20,6 @@ const isNeptune = pipe(get("Engine"), callProp("startsWith", "neptune"));
 export { isNeptune };
 
 export const assignManageMasterUserPassword = pipe(
-  tap((params) => {
-    assert(true);
-  }),
   when(
     get("MasterUserSecret"),
     pipe(

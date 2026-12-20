@@ -157,9 +157,6 @@ export const EC2VolumeAttachment = () => ({
     isInstanceUp: eq(get("State"), "attached"),
     postCreate: ({ dependencies, lives, resolvedDependencies }) =>
       pipe(
-        tap((params) => {
-          assert(true);
-        }),
         tap(() =>
           dependencies().volume.getLive({ lives, resolvedDependencies })
         )

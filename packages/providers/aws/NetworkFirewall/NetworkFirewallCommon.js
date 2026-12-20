@@ -1,5 +1,4 @@
-import assert from "node:assert";
-import { eq, get, omit, pipe, tap, when } from "riocuru";
+import { eq, get, omit, pipe, when } from "riocuru";
 
 import { createTagger } from "../AwsTagger.js";
 
@@ -15,13 +14,7 @@ export const Tagger = createTagger({
 export const tagResource =
   ({ endpoint }) =>
   ({ id }) =>
-    pipe(
-      tap((params) => {
-        assert(true);
-      }),
-      (Tags) => ({ ResourceArn: id, Tags }),
-      endpoint().tagResource
-    );
+    pipe((Tags) => ({ ResourceArn: id, Tags }), endpoint().tagResource);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkFirewall.html#untagResource-property
 export const untagResource =

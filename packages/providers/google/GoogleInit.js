@@ -84,9 +84,7 @@ export const init = ({
             destination: path.resolve(programOptions.workingDirectory),
           }),
         }),
-        tap((params) => {
-          assert(true);
-        }),
+
         createProjectGoogle({}),
         () => {
           console.log(`Initializing project ${projectId}`);
@@ -152,9 +150,6 @@ export const init = ({
         )
       ),
       pipe(
-        tap((error) => {
-          assert(true);
-        }),
         (error) => convertError({ error }),
         tap((error) => {
           console.error(YAML.stringify(error));

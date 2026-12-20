@@ -154,10 +154,7 @@ export const KendraQuerySuggestionsBlockList = () => ({
               assert(Id);
             }),
             defaultsDeep({ IndexId: parent.Id }),
-            getById({}),
-            tap((params) => {
-              assert(true);
-            })
+            getById({})
           ),
       })
     )(),

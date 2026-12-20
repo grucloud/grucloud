@@ -109,10 +109,7 @@ export const GcAwsNuke = ({ argv }) =>
       pipe(
         () => ({ version: pkg.version, argv, commands }),
         createProgram,
-        callProp("parseAsync", argv),
-        tap((params) => {
-          assert(true);
-        })
+        callProp("parseAsync", argv)
       ),
       (error) => ({ error })
     )

@@ -159,10 +159,7 @@ const findId =
             prepend(`${id}::`)
           )(),
         appendCidrSuffix(live)
-      ),
-      tap((params) => {
-        assert(true);
-      })
+      )
     )();
 
 const findName = (params) =>
@@ -536,13 +533,7 @@ export const EC2Route = ({ compare }) => ({
     decorate: ({ live }) => pipe(findRoute(live)),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeRoutes-property
-  getList: ({ endpoint }) =>
-    pipe(
-      tap((params) => {
-        assert(true);
-      }),
-      getListFromLive
-    ),
+  getList: ({ endpoint }) => pipe(getListFromLive),
   create: ({ client, endpoint, getById }) =>
     pipe(
       tap(({ payload, resolvedDependencies }) => {

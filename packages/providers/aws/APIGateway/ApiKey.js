@@ -51,14 +51,7 @@ export const ApiKey = ({}) => ({
     method: "deleteApiKey",
   },
   getByName: ({ getList }) =>
-    pipe(
-      tap((params) => {
-        assert(true);
-      }),
-      ({ name }) => ({ params: { nameQuery: name } }),
-      getList,
-      first
-    ),
+    pipe(({ name }) => ({ params: { nameQuery: name } }), getList, first),
   tagger: ({ config }) =>
     Tagger({
       buildArn: buildArn({ config }),

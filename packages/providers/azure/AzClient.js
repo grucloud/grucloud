@@ -139,9 +139,7 @@ const substituteDependency =
       () => dependencies,
       map.entries(([varName, resource]) => [varName, { varName, resource }]),
       values,
-      tap((params) => {
-        assert(true);
-      }),
+
       find(
         or(
           eq(
@@ -183,9 +181,6 @@ const substituteSubscriptionId = () =>
   );
 const substituteScope = ({ payload }) =>
   pipe(
-    tap((params) => {
-      assert(true);
-    }),
     map(
       when(
         eq(identity, "{scope}"),
@@ -195,10 +190,7 @@ const substituteScope = ({ payload }) =>
           callProp("substring", 1) //remove first slash
         )
       )
-    ),
-    tap((params) => {
-      assert(true);
-    })
+    )
   );
 
 const substitutePath = ({ dependencies }) =>
@@ -220,10 +212,7 @@ const pathCreate =
       substitutePath({ dependencies }),
       map(when(isSubstituable, () => shortName(name))),
       callProp("join", "/"),
-      append(queryParameters({ apiVersion })),
-      tap((params) => {
-        assert(true);
-      })
+      append(queryParameters({ apiVersion }))
     )();
 
 export { pathCreate };
@@ -295,10 +284,7 @@ export const AzClient = ({
           callProp("slice", 0, index + 1),
           callProp("join", "/"),
           callProp("replace", "resourcegroups", "resourceGroups")
-        )(),
-      tap((params) => {
-        assert(true);
-      })
+        )()
     )();
 
   const findDependenciesFromList = ({ live, lives }) =>
@@ -324,10 +310,7 @@ export const AzClient = ({
           ],
         },
       ]),
-      values,
-      tap((params) => {
-        assert(true);
-      })
+      values
     )();
 
   const findDependenciesFromCreate = ({ live, lives }) =>
@@ -349,34 +332,20 @@ export const AzClient = ({
           })
         )(),
       ]),
-      values,
-      tap((params) => {
-        assert(true);
-      })
+      values
     )();
 
   const findDependenciesDefault = ({ live, lives }) =>
     pipe(
-      tap((params) => {
-        assert(true);
-      }),
       () => [
         ...findDependenciesFromList({ live, lives }),
         findDependenciesUserAssignedIdentity({ live, lives }),
         ...findDependenciesFromCreate({ live, lives }),
       ],
-      filter(not(isEmpty)),
-      tap((params) => {
-        assert(true);
-      })
+      filter(not(isEmpty))
     )();
 
-  const pathGet = pipe(
-    tap((params) => {
-      assert(true);
-    }),
-    ({ id }) => `${id}${queryParameters({ apiVersion })}`
-  );
+  const pathGet = pipe(({ id }) => `${id}${queryParameters({ apiVersion })}`);
 
   const getPathsListNoDeps = ({ methods }) =>
     pipe(
@@ -400,9 +369,7 @@ export const AzClient = ({
         "{scope}",
         `subscriptions/${process.env.AZURE_SUBSCRIPTION_ID}`
       ),
-      tap((params) => {
-        assert(true);
-      }),
+
       (url) => [url]
     );
 
@@ -421,9 +388,7 @@ export const AzClient = ({
           type,
           group,
         }),
-        tap((params) => {
-          assert(true);
-        }),
+
         map(({ id }) =>
           pipe(
             tap((params) => {
@@ -439,10 +404,7 @@ export const AzClient = ({
             callProp("join", "/"),
             prepend(`${id}/`)
           )()
-        ),
-        tap((params) => {
-          assert(true);
-        })
+        )
       )();
 
   const numberOfDependenciesInPath = (path = "") =>
@@ -464,10 +426,7 @@ export const AzClient = ({
             )
           )(),
         0
-      ),
-      tap((params) => {
-        assert(true);
-      })
+      )
     )();
 
   const pathList = ({ lives }) =>
@@ -502,10 +461,7 @@ export const AzClient = ({
             queryParameters: operations.getAll.queryParameters,
           })
         )
-      ),
-      tap((params) => {
-        assert(true);
-      })
+      )
     )();
 
   const axios = createAxiosAzure({
@@ -562,17 +518,11 @@ export const AzClient = ({
     isDefault: spec.isDefault,
     cannotBeDeleted: ({ lives, config }) =>
       pipe(
-        tap((params) => {
-          assert(true);
-        }),
         or(
           managedByOther({ lives, config }),
           cannotBeDeleted({ lives, config }),
           pipe(() => methods, get("delete"), isEmpty)
-        ),
-        tap((params) => {
-          assert(true);
-        })
+        )
       ),
     managedByOther,
     axios,

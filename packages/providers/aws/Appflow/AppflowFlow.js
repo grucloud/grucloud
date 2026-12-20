@@ -43,10 +43,7 @@ const decorate = ({ endpoint }) =>
       "metadataCatalogConfig",
       "triggerConfig.triggerProperties.Scheduled",
       "triggerConfig.triggerProperties",
-    ]),
-    tap((params) => {
-      assert(true);
-    })
+    ])
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Appflow.html
@@ -120,10 +117,7 @@ export const AppflowFlow = () => ({
       dependencyIds: ({ lives, config }) =>
         pipe(
           get("destinationFlowConfigList"),
-          pluck("destinationConnectorProperties.EventBridge.TODO"), //TODO
-          tap((params) => {
-            assert(true);
-          })
+          pluck("destinationConnectorProperties.EventBridge.TODO") //TODO
         ),
       dependencyId: ({ lives, config }) =>
         pipe(get("destination_flow_config.eventBus")), // TODO
@@ -141,10 +135,7 @@ export const AppflowFlow = () => ({
       dependencyIds: ({ lives, config }) =>
         pipe(
           get("destinationFlowConfigList"),
-          pluck("destinationConnectorProperties.Redshift.TODO"), //TODO
-          tap((params) => {
-            assert(true);
-          })
+          pluck("destinationConnectorProperties.Redshift.TODO") //TODO
         ),
     },
     s3BucketSource: {
@@ -178,10 +169,7 @@ export const AppflowFlow = () => ({
               }),
               get("id")
             )
-          ),
-          tap((params) => {
-            assert(true);
-          })
+          )
         ),
     },
   },
@@ -196,13 +184,7 @@ export const AppflowFlow = () => ({
   getList: {
     method: "listFlows",
     getParam: "flows",
-    decorate: ({ getById }) =>
-      pipe(
-        tap((params) => {
-          assert(true);
-        }),
-        getById
-      ),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Appflow.html#createFlow-property
   create: {

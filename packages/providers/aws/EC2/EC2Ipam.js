@@ -1,4 +1,3 @@
-import assert from "node:assert";
 import {
   assign,
   defaultsDeep,
@@ -10,7 +9,6 @@ import {
   not,
   pick,
   pipe,
-  tap,
 } from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 
@@ -30,10 +28,7 @@ const findName =
         () => "ipam",
       ],
       map((fn) => fn(live)),
-      find(not(isEmpty)),
-      tap((params) => {
-        assert(true);
-      })
+      find(not(isEmpty))
     )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html

@@ -1,5 +1,4 @@
-import assert from "node:assert";
-import { get, map, pipe, tap } from "riocuru";
+import { get, map, pipe } from "riocuru";
 
 import { createTagger } from "../AwsTagger.js";
 
@@ -16,9 +15,6 @@ export const tagResource =
   ({ endpoint }) =>
   ({ id }) =>
     pipe(
-      tap((params) => {
-        assert(true);
-      }),
       (Tags) => ({ CertificateArn: id, Tags }),
       endpoint().addTagsToCertificate
     );

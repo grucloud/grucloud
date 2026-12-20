@@ -507,10 +507,7 @@ export const IAMRole = ({ spec, config }) => {
               (policies) => [...policies, ...AttachedPolicies]
             )(),
         })
-      ),
-      tap((params) => {
-        assert(true);
-      })
+      )
     )();
 
   return {

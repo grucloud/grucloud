@@ -1,4 +1,3 @@
-import assert from "assert";
 import {
   callProp,
   eq,
@@ -14,7 +13,6 @@ import {
   reduce,
   set,
   switchCase,
-  tap,
   unless,
   when,
 } from "riocuru";
@@ -69,20 +67,7 @@ const deepOmitByPath =
               switchCase(
                 () => isEmpty(remainingKeys),
                 // no remaining keys
-                pipe(
-                  tap((params) => {
-                    assert(true);
-                  }),
-                  when(
-                    isObject,
-                    pipe(
-                      omit([firstKeyArray]),
-                      tap((params) => {
-                        assert(true);
-                      })
-                    )
-                  )
-                ),
+                pipe(when(isObject, pipe(omit([firstKeyArray])))),
                 // has remaining keys
                 pipe(
                   get(firstKeyArray),

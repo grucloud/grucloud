@@ -79,10 +79,7 @@ const findGroupInPath = pipe(
     assert(path);
   }),
   callProp("split", "."),
-  last,
-  tap((params) => {
-    assert(true);
-  })
+  last
 );
 
 //TODO do we still need this ?
@@ -93,9 +90,6 @@ const selectMethod = (methods) =>
     when(isEmpty, () => methods.delete),
     tap.if(isEmpty, () => {
       assert("method should have put or delete");
-    }),
-    tap((params) => {
-      assert(true);
     })
   )();
 
@@ -204,9 +198,6 @@ const findGetAllByOutputSchema =
             //   ])
             // )(paths);
             //console.log(`done`);
-          }),
-          tap((params) => {
-            assert(true);
           })
         )()
     )();
@@ -230,13 +221,9 @@ const findGetAllOnSubscription =
             pipe(
               () => pathArray,
               callProp("slice", index, index + 3),
-              tap((params) => {
-                assert(true);
-              }),
+
               callProp("join", "/"),
-              tap((params) => {
-                assert(true);
-              }),
+
               prepend("/subscriptions/{subscriptionId}/"),
               (path) =>
                 when(
@@ -251,10 +238,7 @@ const findGetAllOnSubscription =
                     ),
                     values,
                     first,
-                    get("get"),
-                    tap((params) => {
-                      assert(true);
-                    })
+                    get("get")
                   )
                 )()
             )()
@@ -287,9 +271,7 @@ const findGetAllByOperationId =
                 () => results,
                 values,
                 map(get("get.operationId")),
-                tap((params) => {
-                  assert(true);
-                }),
+
                 callProp("join", ", ")
               )()}`
             );
@@ -351,15 +333,11 @@ const findResources = ({
   pipe(
     () => paths,
     filter(or(and(get("get"), get("put")), and(get("get"), get("delete")))),
-    tap((params) => {
-      assert(true);
-    }),
+
     map((methods) =>
       pipe(
         () => resourceNameFromOperationId(methods.get),
-        tap((params) => {
-          assert(true);
-        }),
+
         (names) => ({
           ...names,
           group: findGroupInPath(filename),
@@ -396,10 +374,7 @@ const findResources = ({
         })
       )()
     ),
-    values,
-    tap((params) => {
-      assert(true);
-    })
+    values
   )();
 
 const processSwagger = (filename) =>
@@ -413,9 +388,7 @@ const processSwagger = (filename) =>
       pipe(
         () => swagger,
         assignSwaggerPaths,
-        tap((params) => {
-          assert(true);
-        }),
+
         (paths) =>
           findResources({
             filename,
@@ -423,10 +396,7 @@ const processSwagger = (filename) =>
             swagger,
             apiVersion: swagger.info.version,
           })
-      )(),
-    tap((params) => {
-      assert(true);
-    })
+      )()
   )();
 
 export { processSwagger };
@@ -480,9 +450,6 @@ const listPerGroup =
     )();
 
 const addResourceGroupDependency = pipe(
-  tap((params) => {
-    assert(true);
-  }),
   get("get.parameters"),
   filter(get("required")),
   switchCase(
@@ -529,9 +496,7 @@ const findResourcesByParentPath = ({ path, resources, index }) =>
     callProp("split", "/"),
     callProp("slice", 0, index + 1),
     callProp("join", "/"),
-    tap((params) => {
-      assert(true);
-    }),
+
     (pathParent) =>
       pipe(() => resources, find(eq(get("methods.get.path"), pathParent)))()
   )();
@@ -564,9 +529,7 @@ const findResourcesByParameterType = ({ path, group, resources, index }) =>
               )
             )
           ),
-          tap((params) => {
-            assert(true);
-          }),
+
           first
         )()
       )
@@ -586,9 +549,7 @@ const findParameterTypeFromPath =
       (index) =>
         pipe(
           () => findResourcesByParentPath({ path, resources, index }),
-          tap((params) => {
-            assert(true);
-          }),
+
           when(isEmpty, () =>
             findResourcesByParameterType({ path, resources, index, group })
           ),
@@ -622,9 +583,7 @@ const addDependencyFromPath = ({
     filter(not(eq(get("name"), "subscriptionId"))),
     filter(not(eq(get("name"), "scope"))),
     filter(not(pipe(get("name"), isParamLastOfUrl({ path })))),
-    tap((params) => {
-      assert(true);
-    }),
+
     switchCase(
       eq(size, 0),
       () => {
@@ -633,9 +592,6 @@ const addDependencyFromPath = ({
       // eq(size, 1),
       // () => undefined,
       pipe(
-        tap((params) => {
-          assert(true);
-        }),
         //callProp("slice", 0, -1),
         map(
           assign({
@@ -666,10 +622,7 @@ const addDependencyFromPath = ({
               })
             )(),
           {}
-        ),
-        tap((params) => {
-          assert(true);
-        })
+        )
       )
     )
   )();
@@ -759,9 +712,6 @@ const microsoftTypeToGruCloud = pipe(
   all({
     group: pipe(first, callProp("split", "."), last),
     type: pipe(last, pluralize.singular, pascalCase),
-  }),
-  tap((params) => {
-    assert(true);
   })
 );
 
@@ -799,9 +749,7 @@ const findDependenciesFromResources = ({
         callProp("replace", /Resource$/i, ""),
         callProp("replace", "[]", ""),
         pluralize.singular,
-        tap((params) => {
-          assert(true);
-        }),
+
         unless(isEmpty, (depName) =>
           pipe(
             () => resources,
@@ -828,9 +776,7 @@ const findDependenciesFromResources = ({
                 when(isEmpty, () => undefined)
               ),
             pick(["group", "type", "parent"]),
-            tap((params) => {
-              assert(true);
-            }),
+
             unless(isEmpty, defaultsDeep({ pathId }))
           )()
         )
@@ -845,18 +791,8 @@ const findPreDefinedDependencies = ({ depId, pathId }) =>
       assert(pathId);
     }),
     () => PreDefinedDependenciesMap[depId],
-    tap((params) => {
-      assert(true);
-    }),
-    unless(
-      isEmpty,
-      pipe(
-        tap((params) => {
-          assert(true);
-        }),
-        defaultsDeep({ pathId })
-      )
-    )
+
+    unless(isEmpty, pipe(defaultsDeep({ pathId })))
   )();
 
 const addDependencyFromBody = ({ resources, type, group, method, swagger }) =>
@@ -897,9 +833,7 @@ const addDependencyFromBody = ({ resources, type, group, method, swagger }) =>
         ),
         filter(not(and(eq(get("type"), type), eq(get("group"), group)))),
         filter(not(isEmpty)),
-        tap((params) => {
-          assert(true);
-        }),
+
         reduce(
           (acc, { group, type, pathId, list }) =>
             pipe(
@@ -918,10 +852,7 @@ const addDependencyFromBody = ({ resources, type, group, method, swagger }) =>
               })
             )(),
           {}
-        ),
-        tap((params) => {
-          assert(true);
-        })
+        )
       )()
   )();
 
@@ -949,9 +880,6 @@ const addDependencies = ({ resources }) =>
             methods,
             method: methods.get,
           }),
-        }),
-        tap((params) => {
-          assert(true);
         })
       )(),
   });
@@ -1037,7 +965,7 @@ const getSchemaFromMethods = ({ method }) =>
           eq(get("properties"), undefined),
           get("allOf[1].properties"),
           get("properties")
-        ),
+        )
         //TODO
         // tap.if(
         //   (properties) => !properties,
@@ -1047,10 +975,7 @@ const getSchemaFromMethods = ({ method }) =>
         //       `no properties: schema: ${JSON.stringify(schema, null, 4)}`
         //     );
         //   }
-        // ),
-        tap((params) => {
-          assert(true);
-        })
+        // )
       )()
   );
 
@@ -1149,9 +1074,7 @@ const pickResourceInfo = ({ swagger, ...other }) =>
           get("methods.put"),
           get("parameters"),
           find(eq(get("in"), "body")),
-          tap((params) => {
-            assert(true);
-          }),
+
           get("schema"),
           when(
             isEmpty,
@@ -1176,23 +1099,15 @@ const pickResourceInfo = ({ swagger, ...other }) =>
             parentPath: [],
             accumulator: [],
           }),
-          tap((params) => {
-            assert(true);
-          }),
+
           filter(([keys, defaultValue]) => defaultValue != null),
           map(([keys, defaultValue]) =>
             pipe(
-              tap((params) => {
-                assert(true);
-              }),
               () => keys,
               callProp("join", "."),
               (path) => [path, defaultValue]
             )()
-          ),
-          tap((params) => {
-            assert(true);
-          })
+          )
         )(),
       methods: pipe(
         get("methods"),
@@ -1200,25 +1115,17 @@ const pickResourceInfo = ({ swagger, ...other }) =>
           key,
           pipe(
             () => value,
-            tap((params) => {
-              assert(true);
-            }),
+
             pick(["path", "operationId"])
           )(),
-        ]),
-        tap((params) => {
-          assert(true);
-        })
+        ])
       ),
     }),
     omitIfEmpty([
       "environmentVariables",
       "omitProperties",
       "propertiesDefaultArray",
-    ]),
-    tap((params) => {
-      assert(true);
-    })
+    ])
   )();
 
 const filterGetAll = ({ name, dependencies, methods }) =>
@@ -1281,9 +1188,7 @@ const writeSchema = ({ outputSchemaFile }) =>
       assert(outputSchemaFile);
     }),
     map(pickResourceInfo),
-    tap((params) => {
-      assert(true);
-    }),
+
     (json) => JSON.stringify(json, null, 4),
     //TODO prettier
     (content) => fs.writeFile(outputSchemaFile, content)
@@ -1318,15 +1223,11 @@ const processSwaggerFiles = ({
     filter(not(isEmpty)),
     //filter(filterNoSubscription),
     filter(filterExclusion),
-    tap((params) => {
-      assert(true);
-    }),
+
     (resources) => pipe(() => resources, map(addDependencies({ resources })))(),
     //filter(filterNoDependency),
     filter(filterGetAll),
-    tap((params) => {
-      assert(true);
-    }),
+
     all({
       doc: writeDoc({ directoryDoc }),
       schema: writeSchema({ outputSchemaFile }),

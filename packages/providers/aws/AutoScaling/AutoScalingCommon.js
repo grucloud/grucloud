@@ -37,9 +37,7 @@ export const tagResource =
           ResourceId: live[property],
         })
       ),
-      tap((params) => {
-        assert(true);
-      }),
+
       (Tags) => ({ Tags }),
       endpoint().createOrUpdateTags
     );

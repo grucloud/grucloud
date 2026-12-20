@@ -62,9 +62,7 @@ const decorate = ({ endpoint }) =>
   pipe(
     ({ TargetGroupName, ...other }) => ({ Name: TargetGroupName, ...other }),
     assignTags({ endpoint }),
-    tap((params) => {
-      assert(true);
-    }),
+
     assign({
       Targets: pipe(
         pick(["TargetGroupArn"]),

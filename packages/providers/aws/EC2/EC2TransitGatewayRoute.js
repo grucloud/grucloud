@@ -70,10 +70,7 @@ export const EC2TransitGatewayRoute = ({ compare }) => ({
         findNameRouteTableArm({
           prefix: "tgw-route",
         })({ lives, config }),
-        append(`::${live.DestinationCidrBlock}`),
-        tap((params) => {
-          assert(true);
-        })
+        append(`::${live.DestinationCidrBlock}`)
       )(),
   findId,
   findDependencies: ({ live, lives, config }) => [
@@ -197,9 +194,6 @@ export const EC2TransitGatewayRoute = ({ compare }) => ({
         () => {
           assert(false, "missing attachment dependency");
         }
-      ),
-      tap((params) => {
-        assert(true);
-      })
+      )
     )(),
 });

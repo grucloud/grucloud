@@ -80,9 +80,6 @@ const buildDependenciesFromBodyObject = ({
       swagger,
       parentPath: buildParentPath(key)(parentPath),
       accumulator,
-    }),
-    tap((params) => {
-      assert(true);
     })
   );
 
@@ -119,9 +116,6 @@ const preDefinedDependenciesPathId = ({ parentPath, key }) =>
       pathId: pipe(
         () => PreDefinedDependenciesMap,
         get(`${key}.keyId`, key),
-        tap((params) => {
-          assert(true);
-        }),
 
         (keyId) => [...parentPath, keyId],
         callProp("join", ".")
@@ -142,20 +136,10 @@ const buildDependenciesFromBody =
           resolveSwaggerObject,
           switchCase(
             isKeyExcluded({ key }),
-            pipe(
-              tap((params) => {
-                assert(true);
-              }),
-              () => undefined
-            ),
+            pipe(() => undefined),
             // readOnly
             pipe(get("readOnly")),
-            pipe(
-              tap((params) => {
-                assert(true);
-              }),
-              () => undefined
-            ),
+            pipe(() => undefined),
             // loop detection
             isPreviousProperties({ parentPath, key }),
             pipe(() => undefined),
@@ -168,9 +152,6 @@ const buildDependenciesFromBody =
 
             pipe(get("x-ms-azure-resource")),
             pipe(
-              tap((params) => {
-                assert(true);
-              }),
               () => [...parentPath, key, "id"],
               callProp("join", "."),
               (pathId) => [
@@ -182,9 +163,6 @@ const buildDependenciesFromBody =
             ),
             pipe(get("x-ms-arm-id-details")),
             pipe(
-              tap((params) => {
-                assert(true);
-              }),
               () => [...parentPath, key],
               callProp("join", "."),
               (pathId) => [
@@ -225,9 +203,6 @@ const buildDependenciesFromBody =
             // Find MyPropId
             pipe(() => key, callProp("match", new RegExp("Id$", "gi"))),
             pipe(
-              tap((params) => {
-                assert(true);
-              }),
               all({
                 pathId: pipe(() => [...parentPath, key], callProp("join", ".")),
                 depId: () => key,
@@ -254,12 +229,7 @@ const buildDependenciesFromBody =
               accumulator,
             }),
             // None of the above
-            pipe(
-              tap((params) => {
-                assert(true);
-              }),
-              () => []
-            )
+            pipe(() => [])
           )
         )(),
       ]),

@@ -68,9 +68,6 @@ const isAwsPresent = tap(
             ({ textStart, result = "" }) =>
               `${textStart}\n${result.replace(EOL, "")}`
           ),
-        }),
-        tap((params) => {
-          assert(true);
         })
       ),
       (error) => {

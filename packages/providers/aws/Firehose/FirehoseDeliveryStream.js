@@ -109,9 +109,6 @@ export const FirehoseDeliveryStream = ({}) => ({
   ],
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      tap((params) => {
-        assert(true);
-      }),
       when(
         get("HttpEndpointDestinationConfiguration"),
         assign({
@@ -170,9 +167,6 @@ export const FirehoseDeliveryStream = ({}) => ({
                             get("Parameters"),
                             map(
                               pipe(
-                                tap((params) => {
-                                  assert(true);
-                                }),
                                 switchCase(
                                   eq(get("ParameterName"), "LambdaArn"),
                                   assign({
@@ -290,10 +284,7 @@ export const FirehoseDeliveryStream = ({}) => ({
           flatten,
           filter(eq(get("ParameterName"), "LambdaArn")),
           pluck("ParameterValue"),
-          map(callProp("replace", ":$LATEST", "")),
-          tap((params) => {
-            assert(true);
-          })
+          map(callProp("replace", ":$LATEST", ""))
         ),
     },
     cloudWatchLogStreams: {

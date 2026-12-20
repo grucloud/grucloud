@@ -90,9 +90,6 @@ export const EC2KeyPair = () => ({
         payload,
     postCreate: ({ programOptions, created }) =>
       pipe(
-        tap((params) => {
-          assert(true);
-        }),
         () => created,
         saveKeyToFile({ directory: programOptions.workingDirectory })
       ),

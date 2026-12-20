@@ -67,9 +67,6 @@ export const GuardDutyPublishingDestination = () => ({
     ({ lives, config }) =>
     (live) =>
       pipe(
-        tap((params) => {
-          assert(true);
-        }),
         () => live,
         get("DetectorId"),
         tap((id) => {

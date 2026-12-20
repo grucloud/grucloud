@@ -92,17 +92,11 @@ const isTypesMatch = ({ typeToMatch }) =>
   );
 
 const isTypeMatch = pipe(
-  tap((params) => {
-    assert(true);
-  }),
   or(
     ({ type, typeToMatch }) => new RegExp(`^${type}`, "i").test(typeToMatch),
     ({ type, groupTypeToMatch }) =>
       new RegExp(`^${type}`, "i").test(groupTypeToMatch)
-  ),
-  tap((params) => {
-    assert(true);
-  })
+  )
 );
 
 const findDependentType =

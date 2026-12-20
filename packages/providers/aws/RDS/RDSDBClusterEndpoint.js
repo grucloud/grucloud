@@ -44,9 +44,6 @@ const findNameClusterEndpoint = pipe(
     get("DBClusterEndpointIdentifier"),
     get("DBClusterEndpointIdentifier"),
     pipe(
-      tap((params) => {
-        assert(true);
-      }),
       ({ DBClusterIdentifier, EndpointType }) =>
         `${DBClusterIdentifier}::${EndpointType}`
     )

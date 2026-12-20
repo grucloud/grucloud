@@ -50,9 +50,6 @@ export const MediaLiveInputSecurityGroup = () => ({
     ),
   findName: () =>
     pipe(
-      tap((params) => {
-        assert(true);
-      }),
       () => "isg",
       tap((name) => {
         assert(name);
@@ -60,9 +57,6 @@ export const MediaLiveInputSecurityGroup = () => ({
     ),
   findId: () =>
     pipe(
-      tap((params) => {
-        assert(true);
-      }),
       get("InputSecurityGroupId"),
       tap((id) => {
         assert(id);
@@ -98,12 +92,7 @@ export const MediaLiveInputSecurityGroup = () => ({
   destroy: {
     method: "deleteInputSecurityGroup",
     pickId,
-    isInstanceDown: pipe(
-      tap((params) => {
-        assert(true);
-      }),
-      eq(get("State"), "DELETED")
-    ),
+    isInstanceDown: pipe(eq(get("State"), "DELETED")),
   },
   getByName: getByNameCore,
   tagger: ({ config }) =>

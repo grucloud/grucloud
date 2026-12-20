@@ -69,9 +69,6 @@ const ignoredTags = [
 
 export const filterModel = ({ field }) =>
   pipe(
-    tap((params) => {
-      assert(true);
-    }),
     map(
       assign({
         live: pipe(
@@ -104,10 +101,7 @@ export const filterModel = ({ field }) =>
           omitIfEmpty([field])
         ),
       })
-    ),
-    tap((params) => {
-      assert(true);
-    })
+    )
   );
 
 const ResourceVarNameDefault = pipe(
@@ -527,9 +521,6 @@ const dependencyValue = ({ key, list, resource, providerConfig }) =>
     callProp("sort"),
     map(
       pipe(
-        tap((params) => {
-          assert(true);
-        }),
         switchCase(
           isString,
           pipe(
@@ -1053,9 +1044,7 @@ const removeDefaultDependencies =
                           first,
                           switchCase(
                             isEmpty,
-                            tap((params) => {
-                              assert(true);
-                            }),
+
                             ({ excludeDefaultDependencies }) =>
                               pipe(
                                 () => ids,
@@ -1530,38 +1519,34 @@ const writeResources =
       }),
       map(
         tryCatch(
-          pipe(
-            tap((params) => {
-              assert(true);
-            }),
-            (resource) =>
-              writeResource({
-                providerType,
-                providerConfig,
-                environmentVariables,
-                commandOptions,
-                programOptions,
-                type,
-                typeTarget,
-                group,
-                providerName,
-                properties,
-                filterLive,
-                inferName,
-                dependencies,
-                ignoreResource,
-                resourceVarName,
-                resourceName,
-                codeBuildProperties,
-                configBuildProperties,
-                hasNoProperty,
-                addCode,
-                spec,
-              })({
-                resource,
-                lives,
-                mapping,
-              })
+          pipe((resource) =>
+            writeResource({
+              providerType,
+              providerConfig,
+              environmentVariables,
+              commandOptions,
+              programOptions,
+              type,
+              typeTarget,
+              group,
+              providerName,
+              properties,
+              filterLive,
+              inferName,
+              dependencies,
+              ignoreResource,
+              resourceVarName,
+              resourceName,
+              codeBuildProperties,
+              configBuildProperties,
+              hasNoProperty,
+              addCode,
+              spec,
+            })({
+              resource,
+              lives,
+              mapping,
+            })
           ),
           (error) => {
             console.error("Error ", error);

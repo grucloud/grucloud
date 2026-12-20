@@ -106,9 +106,7 @@ export const conformanceDecorate =
         // ]),
       }),
       ({ Details, ...other }) => ({ ...Details, ...other }),
-      tap((params) => {
-        assert(true);
-      }),
+
       defaultsDeep(live)
     )();
 

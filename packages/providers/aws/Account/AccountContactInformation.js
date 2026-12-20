@@ -47,13 +47,7 @@ export const AccountContactInformation = () => ({
         assert(name);
       })
     ),
-  findName: () =>
-    pipe(
-      get("Name"),
-      tap((name) => {
-        assert(true);
-      })
-    ),
+  findName: () => pipe(get("Name")),
   findId: () =>
     pipe(
       get("AccountId"),
@@ -66,13 +60,7 @@ export const AccountContactInformation = () => ({
       type: "Account",
       group: "Organisations",
       parent: true,
-      dependencyId: () =>
-        pipe(
-          get("AccountId"),
-          tap((params) => {
-            assert(true);
-          })
-        ),
+      dependencyId: () => pipe(get("AccountId")),
     },
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Account.html#getContactInformation-property
@@ -89,13 +77,7 @@ export const AccountContactInformation = () => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AccessAnalyzer.html#putContactInformation-property
   update: {
     method: "putContactInformation",
-    filterParams: ({ payload }) =>
-      pipe(
-        () => payload,
-        tap((params) => {
-          assert(true);
-        })
-      )(),
+    filterParams: ({ payload }) => pipe(() => payload)(),
   },
   getList:
     ({ endpoint, config }) =>
@@ -118,9 +100,7 @@ export const AccountContactInformation = () => ({
                   AccountId: Id,
                 }),
                 endpoint().getContactInformation,
-                tap((params) => {
-                  assert(true);
-                }),
+
                 defaultsDeep({ AccountId: live.Id, Name: live.Name })
               )(),
             // is not authorized to perform: account:GetContactInformation
@@ -137,10 +117,7 @@ export const AccountContactInformation = () => ({
               )()
           )
         ),
-        filter(not(isEmpty)),
-        tap((params) => {
-          assert(true);
-        })
+        filter(not(isEmpty))
       )(),
   getByName: getByNameCore,
   configDefault: ({

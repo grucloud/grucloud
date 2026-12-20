@@ -208,15 +208,9 @@ export const CloudTrail = ({ compare }) => ({
         tap.if(
           not(pipe(get("liveDiff.updated"), isEmpty)),
           pipe(
-            tap((params) => {
-              assert(true);
-            }),
             () => payload,
             omit(["AdvancedEventSelectors", "EventSelectors", "TagsList"]),
-            endpoint().updateTrail,
-            tap((params) => {
-              assert(true);
-            })
+            endpoint().updateTrail
           )
         )
       )(),

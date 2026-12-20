@@ -107,9 +107,7 @@ const filterVirtualMachineProperties =
         "diagnosticsProfile",
         "networkProfile",
       ]),
-      tap((params) => {
-        assert(true);
-      }),
+
       omit([
         "storageProfile.imageReference.exactVersion",
         "osProfile.requireGuestProvisionSignal",
@@ -122,9 +120,7 @@ const filterVirtualMachineProperties =
             assign({
               imageReference: pipe(
                 get("imageReference"),
-                tap((params) => {
-                  assert(true);
-                }),
+
                 when(
                   get("id"),
                   assign({
@@ -456,10 +452,7 @@ export const fnSpecs = ({ config }) =>
                 spec,
               })
             ),
-            omit(["publicKeyFile"]),
-            tap((params) => {
-              assert(true);
-            })
+            omit(["publicKeyFile"])
           )(),
       },
       {
@@ -714,16 +707,10 @@ export const fnSpecs = ({ config }) =>
           ),
         configDefault: ({ properties, dependencies, config, spec }) =>
           pipe(
-            tap(() => {
-              assert(true);
-            }),
             () => properties,
             defaultsDeep(
               configDefaultGeneric({ properties, dependencies, config, spec })
-            ),
-            tap((params) => {
-              assert(true);
-            })
+            )
           )(),
       },
       {

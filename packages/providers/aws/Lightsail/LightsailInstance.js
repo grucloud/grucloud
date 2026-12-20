@@ -123,9 +123,6 @@ export const LightsailInstance = ({ compare }) => ({
         tap.if(
           or([get("liveDiff.updated.metadataOptions")]),
           pipe(
-            tap((params) => {
-              assert(true);
-            }),
             () => ({
               instanceName: payload.instanceName,
               ...payload.metadataOptions,
@@ -174,15 +171,10 @@ export const LightsailInstance = ({ compare }) => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html#createInstance-property
   create: {
-    filterPayload: pipe(
-      tap(({ instanceName }) => {
-        assert(true);
-      }),
-      ({ instanceName, ...other }) => ({
-        instanceNames: [instanceName],
-        ...other,
-      })
-    ),
+    filterPayload: pipe(({ instanceName, ...other }) => ({
+      instanceNames: [instanceName],
+      ...other,
+    })),
     method: "createInstances",
     pickCreated: ({ payload }) => pipe(() => payload),
     isInstanceUp: pipe(eq(get("state.name"), "running")),

@@ -67,13 +67,7 @@ export const Route53RecoveryReadinessReadinessCheck = ({}) => ({
   getList: {
     method: "listReadinessChecks",
     getParam: "ReadinessChecks",
-    decorate: ({ getById }) =>
-      pipe(
-        tap((param) => {
-          assert(true);
-        }),
-        getById
-      ),
+    decorate: ({ getById }) => pipe(getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryReadiness.html#createReadinessCheck-property
   create: {
@@ -93,13 +87,7 @@ export const Route53RecoveryReadinessReadinessCheck = ({}) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryReadiness.html#deleteReadinessCheck-property
   destroy: { method: "deleteReadinessCheck", pickId },
   getByName: ({ getList, endpoint, getById }) =>
-    pipe(
-      ({ name }) => ({ ReadinessCheckName: name }),
-      getById({}),
-      tap((params) => {
-        assert(true);
-      })
-    ),
+    pipe(({ name }) => ({ ReadinessCheckName: name }), getById({})),
   tagger: ({ config }) =>
     Tagger({
       buildArn: buildArn({ config }),

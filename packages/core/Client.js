@@ -325,17 +325,13 @@ const decorateLive =
       tap((resource) =>
         Object.defineProperty(resource, "managedByUs", {
           enumerable: true,
-          get: pipe(
-            () =>
-              client.isOurMinion({
-                uri: resource.uri,
-                resource,
-                lives,
-                config,
-              })(live),
-            tap((params) => {
-              assert(true);
-            })
+          get: pipe(() =>
+            client.isOurMinion({
+              uri: resource.uri,
+              resource,
+              lives,
+              config,
+            })(live)
           ),
         })
       ),
@@ -426,18 +422,8 @@ const createClient = ({
       )(),
     defaultsDeep({
       retryConfigs: { isUp: { retryDelay: 10e3, retryCount: 6 * 25 } },
-      displayName: pipe(
-        tap((xxx) => {
-          assert(true);
-        }),
-        get("name")
-      ),
-      displayNameResource: pipe(
-        tap((xxx) => {
-          assert(true);
-        }),
-        get("name")
-      ),
+      displayName: pipe(get("name")),
+      displayNameResource: pipe(get("name")),
       findMeta: () => () => undefined,
       findDependencies: () => [],
       findNamespace: () => () => "",

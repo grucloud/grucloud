@@ -26,9 +26,6 @@ describe("GcRunner", () => {
         ...process.env,
         GC_FLOW: flowSimple,
       }),
-      GcRunner,
-      tap((result) => {
-        assert(true);
-      })
+      GcRunner
     )());
 });

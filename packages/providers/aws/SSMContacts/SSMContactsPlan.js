@@ -23,13 +23,7 @@ const pickId = pipe(
   pick(["ContactId"])
 );
 
-const decorate = ({ endpoint, config }) =>
-  pipe(
-    tap((params) => {
-      assert(true);
-    }),
-    pick(["ContactId", "Plan"])
-  );
+const decorate = ({ endpoint, config }) => pipe(pick(["ContactId", "Plan"]));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSMContacts.html
 export const SSMContactsPlan = () => ({

@@ -49,10 +49,7 @@ const decorate = ({ endpoint, config }) =>
 
 const filterPayload = pipe(
   pick(["QuotaCode", "ServiceCode", "Value"]),
-  ({ Value, ...other }) => ({ ...other, DesiredValue: Value }),
-  tap((params) => {
-    assert(true);
-  })
+  ({ Value, ...other }) => ({ ...other, DesiredValue: Value })
 );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceQuotas.html

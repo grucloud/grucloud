@@ -1,5 +1,4 @@
-import assert from "node:assert";
-import { defaultsDeep, get, identity, pick, pipe, tap } from "riocuru";
+import { defaultsDeep, get, identity, pick, pipe } from "riocuru";
 import { buildTagsObject } from "@grucloud/core/Common.js";
 import { getByNameCore } from "@grucloud/core/Common.js";
 
@@ -20,14 +19,9 @@ export const BatchSchedulingPolicy = ({}) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Batch.html#describeSchedulingPolicies-property
   getById: {
     method: "describeSchedulingPolicies",
-    pickId: pipe(
-      tap((params) => {
-        assert(true);
-      }),
-      ({ arn }) => ({
-        arns: [arn],
-      })
-    ),
+    pickId: pipe(({ arn }) => ({
+      arns: [arn],
+    })),
     getField: "schedulingPolicies",
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Batch.html#listSchedulingPolicies-property

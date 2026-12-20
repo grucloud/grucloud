@@ -87,9 +87,6 @@ const findArnKeyFromName = (name) =>
 // side : Target  or Source
 const buildDependencies = ({ side, sourceTargetDependencies }) =>
   pipe(
-    tap((params) => {
-      assert(true);
-    }),
     () => sourceTargetDependencies,
     reduce(
       (acc, { type, group }) =>
@@ -274,9 +271,7 @@ export const PipesPipe = () => ({
       dependencyId: ({ lives, config }) =>
         pipe(
           get("Target"),
-          tap((params) => {
-            assert(true);
-          }),
+
           switchCase(
             callProp("startsWith", "arn:aws:logs"),
             callProp("replace", ":*", ""),

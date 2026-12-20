@@ -82,10 +82,8 @@ export const SSMServiceSetting = () => ({
             SettingId,
           }),
           endpoint().getServiceSetting,
-          get("ServiceSetting"),
-          tap((params) => {
-            assert(true);
-          })
+          get("ServiceSetting")
+
           // when(
           //   eq(get("SettingValue"), SettingList[SettingId]),
           //   () => undefined

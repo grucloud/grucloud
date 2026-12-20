@@ -94,11 +94,5 @@ export const LakeFormationLFTag = () => ({
     properties: { Tags, ...otherProps },
     dependencies: {},
     config,
-  }) =>
-    pipe(
-      () => otherProps,
-      tap((params) => {
-        assert(true);
-      })
-    )(),
+  }) => pipe(() => otherProps)(),
 });

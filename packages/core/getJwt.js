@@ -29,14 +29,7 @@ const requestJwt = ({ tokenUrl, subject, client_secret, audience }) =>
     tap((access_token) => {
       assert(access_token);
     }),
-    tap(
-      pipe(
-        decodeJwt,
-        tap((pcarams) => {
-          assert(true);
-        })
-      )
-    )
+    tap(pipe(decodeJwt))
   )();
 
 export const getWebIdentityToken = async ({ audience }) => {

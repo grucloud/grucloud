@@ -522,11 +522,8 @@ export const compare = ({
         ({ target, live }) => detailedDiff(live, target),
         omitIfEmpty(["added", "updated", "deleted"])
       ),
-      jsonDiff: pipe(
-        ({ target = {}, live = {} }) => Diff.diffJson(live, target),
-        tap((params) => {
-          assert(true);
-        })
+      jsonDiff: pipe(({ target = {}, live = {} }) =>
+        Diff.diffJson(live, target)
       ),
     }),
     assignHasDiff,

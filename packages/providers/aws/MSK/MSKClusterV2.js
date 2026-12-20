@@ -35,9 +35,6 @@ const pickId = pipe(
 
 const decorate = () =>
   pipe(
-    tap((params) => {
-      assert(true);
-    }),
     when(
       get("Provisioned.CurrentBrokerSoftwareInfo.KafkaVersion"),
       pipe(
@@ -127,9 +124,6 @@ export const MSKClusterV2 = ({}) => ({
   },
   filterLive: ({ lives, providerConfig }) =>
     pipe(
-      tap((params) => {
-        assert(true);
-      }),
       when(
         get("Provisioned"),
         assign({

@@ -89,10 +89,7 @@ const getRegion = (config) =>
             `using region '${region}', regionFromCredential: ${regionFromCredentialFiles}, AWS_REGION:${process.env.AWS_REGION}`
           );
         })
-      )(),
-    tap((params) => {
-      assert(true);
-    })
+      )()
   )();
 
 const createAwsProvider = ({
@@ -128,27 +125,23 @@ const createAwsProvider = ({
       (error) => Promise.reject(error)
     )();
 
-  const makeConfig = pipe(
-    tap((params) => {
-      assert(true);
-    }),
-    () =>
-      mergeConfig({
-        configDefault: {
-          credentials: _credentials,
-          stage,
-          accountId: pipe(
-            () => accountId,
-            tap(() => {
-              assert(accountId);
-            })
-          ),
-          region,
-          partition: "aws",
-        },
-        config,
-        configs,
-      })
+  const makeConfig = pipe(() =>
+    mergeConfig({
+      configDefault: {
+        credentials: _credentials,
+        stage,
+        accountId: pipe(
+          () => accountId,
+          tap(() => {
+            assert(accountId);
+          })
+        ),
+        region,
+        partition: "aws",
+      },
+      config,
+      configs,
+    })
   );
 
   const assumeRoleWebIdentity = ({ RoleArn, RoleSessionName }) =>

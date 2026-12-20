@@ -1,13 +1,7 @@
 import assert from "node:assert";
 import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
-const findName = () =>
-  pipe(
-    get("instanceName"),
-    tap((params) => {
-      assert(true);
-    })
-  );
+const findName = () => pipe(get("instanceName"));
 
 const pickId = pipe(
   tap(({ instanceName }) => {
@@ -103,13 +97,7 @@ export const LightsailInstancePublicPorts = ({ compare }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html#closeInstancePublicPorts-property
   destroy: {
     method: "putInstancePublicPorts",
-    pickId: pipe(
-      tap((params) => {
-        assert(true);
-      }),
-      pickId,
-      defaultsDeep({ portInfos: [] })
-    ),
+    pickId: pipe(pickId, defaultsDeep({ portInfos: [] })),
     isInstanceDown: () => true,
   },
 });

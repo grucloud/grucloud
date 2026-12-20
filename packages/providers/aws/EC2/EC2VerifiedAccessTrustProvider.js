@@ -82,9 +82,6 @@ export const EC2VerifiedAccessTrustProvider = () => ({
     config,
   }) =>
     pipe(
-      tap((params) => {
-        assert(true);
-      }),
       () => otherProps,
       defaultsDeep({
         TagSpecifications: [

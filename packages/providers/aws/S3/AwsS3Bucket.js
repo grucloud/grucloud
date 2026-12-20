@@ -161,9 +161,7 @@ export const AwsS3Bucket = ({ spec, config }) => {
       pipe(
         s3().getBucketAcl,
         get("Grants"),
-        tap((params) => {
-          assert(true);
-        }),
+
         switchCase(
           some(
             and(
@@ -186,10 +184,7 @@ export const AwsS3Bucket = ({ spec, config }) => {
           ),
           "public-write",
           undefined
-        ),
-        tap((params) => {
-          assert(true);
-        })
+        )
       ),
       (error) => Promise.reject(error)
     );
@@ -240,9 +235,7 @@ export const AwsS3Bucket = ({ spec, config }) => {
     tryCatch(
       pipe(
         s3().getBucketLogging,
-        tap((params) => {
-          assert(true);
-        }),
+
         omitIfEmpty(["LoggingEnabled"]),
         when(isEmpty, () => undefined)
       ),

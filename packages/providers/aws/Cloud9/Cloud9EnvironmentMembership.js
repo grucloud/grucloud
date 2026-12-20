@@ -122,10 +122,7 @@ export const Cloud9EnvironmentMembership = () => ({
           assert(live.userArn);
         }),
         get("memberships"),
-        find(eq(get("userArn"), live.userArn)),
-        tap((params) => {
-          assert(true);
-        })
+        find(eq(get("userArn"), live.userArn))
       ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Cloud9.html#listEnvironmentMemberships-property

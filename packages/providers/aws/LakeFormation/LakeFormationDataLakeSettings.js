@@ -15,12 +15,7 @@ import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { replaceAccountAndRegion } from "../AwsCommon.js";
 
-const pickId = pipe(
-  tap((params) => {
-    assert(true);
-  }),
-  () => ({})
-);
+const pickId = pipe(() => ({}));
 
 const decorate = ({ endpoint, config }) =>
   pipe(
@@ -86,12 +81,7 @@ export const LakeFormationDataLakeSettings = () => ({
   update: {
     method: "putDataLakeSettings",
     filterParams: ({ payload, diff, live }) =>
-      pipe(
-        () => ({ DataLakeSettings: payload }),
-        tap((params) => {
-          assert(true);
-        })
-      )(),
+      pipe(() => ({ DataLakeSettings: payload }))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/LakeFormation.html#deleteDataLakeSettings-property
   getByName: getByNameCore,
@@ -101,11 +91,5 @@ export const LakeFormationDataLakeSettings = () => ({
     properties: { Tags, ...otherProps },
     dependencies: {},
     config,
-  }) =>
-    pipe(
-      () => otherProps,
-      tap((params) => {
-        assert(true);
-      })
-    )(),
+  }) => pipe(() => otherProps)(),
 });

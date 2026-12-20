@@ -303,18 +303,9 @@ export const EC2Vpc = ({ compare }) => ({
   propertiesDefault: { DnsSupport: true, DnsHostnames: false },
   ignoreErrorCodes: ["InvalidVpcID.NotFound"],
   compare: compare({
-    filterAll: () =>
-      pipe(
-        tap((params) => {
-          assert(true);
-        }),
-        omit(["CidrBlock"])
-      ),
+    filterAll: () => pipe(omit(["CidrBlock"])),
     filterTarget: () =>
       pipe(
-        tap((params) => {
-          assert(true);
-        }),
         omit([
           "AmazonProvidedIpv6CidrBlock",
           "Ipv4NetmaskLength",
@@ -325,9 +316,6 @@ export const EC2Vpc = ({ compare }) => ({
   }),
   filterLive: ({ resource }) =>
     pipe(
-      tap((params) => {
-        assert(true);
-      }),
       when(
         pipe(
           () => resource.dependencies,

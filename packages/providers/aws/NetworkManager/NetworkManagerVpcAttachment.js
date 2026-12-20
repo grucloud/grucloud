@@ -109,9 +109,7 @@ export const NetworkManagerVpcAttachment = () => ({
               type: "Vpc",
               group: "EC2",
             }),
-            tap((params) => {
-              assert(true);
-            }),
+
             find(eq(get("live.VpcArn"), live.ResourceArn)),
             get("id")
           )(),

@@ -193,10 +193,7 @@ export const CloudWatchEventRule = ({ compare }) => ({
         () => payload,
         omit(["Tags"]),
         assignEvenPattern,
-        defaultsDeep(pickId(live)),
-        tap((params) => {
-          assert(true);
-        })
+        defaultsDeep(pickId(live))
       )(),
     method: "putRule",
   },

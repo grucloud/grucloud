@@ -142,21 +142,16 @@ export const RedshiftCluster = ({ compare }) => ({
       type: "ElasticIpAddress",
       group: "EC2",
       dependencyId: ({ lives, config }) =>
-        pipe(
-          tap((params) => {
-            assert(true);
-          }),
-          get("ElasticIpStatus.ElasticIp"),
-          (ElasticIp) =>
-            pipe(
-              lives.getByType({
-                type: "ElasticIpAddress",
-                group: "EC2",
-                providerName: config.providerName,
-              }),
-              find(eq(get("live.PublicIp"), ElasticIp)),
-              get("id")
-            )()
+        pipe(get("ElasticIpStatus.ElasticIp"), (ElasticIp) =>
+          pipe(
+            lives.getByType({
+              type: "ElasticIpAddress",
+              group: "EC2",
+              providerName: config.providerName,
+            }),
+            find(eq(get("live.PublicIp"), ElasticIp)),
+            get("id")
+          )()
         ),
     },
     iamRoles: {

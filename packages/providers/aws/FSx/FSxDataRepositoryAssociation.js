@@ -87,10 +87,7 @@ export const FSxDataRepositoryAssociation = () => ({
           get("DataRepositoryPath"),
           callProp("replace", "s3://"),
           callProp("spit", "/"),
-          first,
-          tap((params) => {
-            assert(true);
-          })
+          first
         ),
     },
   },

@@ -45,10 +45,7 @@ const decorate = ({ endpoint, config, endpointConfig }) =>
       assert(endpointConfig);
       assert(endpoint);
     }),
-    assignArn({ config }),
-    tap((params) => {
-      assert(true);
-    })
+    assignArn({ config })
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaTailor.html

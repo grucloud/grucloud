@@ -87,9 +87,6 @@ export const Route53ZoneVpcAssociation = ({ compare }) => ({
   cannotBeDeleted: cannotBeDeleted,
   inferName: ({ dependenciesSpec: { hostedZone, vpc } }) =>
     pipe(
-      tap((params) => {
-        assert(true);
-      }),
       () => hostedZone,
       when(isObject, get("name")),
       (hostedZone) => `zone-assoc::${hostedZone}::${vpc}`

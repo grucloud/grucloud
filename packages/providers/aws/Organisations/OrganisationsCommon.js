@@ -21,13 +21,8 @@ export const tagResource =
         assert(live);
       }),
       (Tags) => ({ ResourceId: buildArn(live), Tags }),
-      tap((params) => {
-        assert(true);
-      }),
-      endpoint().tagResource,
-      tap((params) => {
-        assert(true);
-      })
+
+      endpoint().tagResource
     );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Organizations.html#untagResource-property

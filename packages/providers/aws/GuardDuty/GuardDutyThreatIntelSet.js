@@ -137,14 +137,8 @@ export const GuardDutyThreatIntelSet = () => ({
               ThreatIntelSetId,
               DetectorId: parent.DetectorId,
             }),
-            tap((params) => {
-              assert(true);
-            }),
 
-            getById({}),
-            tap((params) => {
-              assert(true);
-            })
+            getById({})
           ),
       })
     )(),

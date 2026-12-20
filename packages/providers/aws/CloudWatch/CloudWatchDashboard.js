@@ -41,12 +41,7 @@ export const CloudWatchDashboard = ({}) => ({
   create: {
     method: "putDashboard",
     pickCreated: ({ payload }) => pipe(() => payload),
-    filterPayload: pipe(
-      tap((params) => {
-        assert(true);
-      }),
-      stringifyDashboardBody
-    ),
+    filterPayload: pipe(stringifyDashboardBody),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatch.html#putDashboard-property
   update: {

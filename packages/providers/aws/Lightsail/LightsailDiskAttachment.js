@@ -14,9 +14,6 @@ import {
 
 const findName = () =>
   pipe(
-    tap((params) => {
-      assert(true);
-    }),
     get("diskName"),
     tap((name) => {
       assert(name);
@@ -43,10 +40,7 @@ const decorate = ({ endpoint }) =>
         diskPath: path,
       }),
       undefined
-    ),
-    tap((params) => {
-      assert(true);
-    })
+    )
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html

@@ -79,12 +79,7 @@ const createActions = ({ endpoint, live }) =>
             endpoint().createBudgetAction
           ),
           // IAM not ready yet
-          shouldRetryOnException: pipe(
-            tap((params) => {
-              assert(true);
-            }),
-            () => true
-          ),
+          shouldRetryOnException: pipe(() => true),
         })
       )()
     )
@@ -108,12 +103,7 @@ const deleteActions = ({ endpoint, live }) =>
               endpoint().deleteBudgetAction
             ),
             // ResourceLockedException: This method is not allowed during [ActionStatus: Execution_In_Progress]
-            shouldRetryOnException: pipe(
-              tap((params) => {
-                assert(true);
-              }),
-              () => true
-            ),
+            shouldRetryOnException: pipe(() => true),
           })
       )()
     )
@@ -449,9 +439,7 @@ export const BudgetsBudget = ({ compare }) => ({
     ({ payload: { ...NewBudget }, live, diff }) =>
       pipe(
         () => diff,
-        tap((params) => {
-          assert(true);
-        }),
+
         tap.if(
           or(
             get("liveDiff.added.Actions"),

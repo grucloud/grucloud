@@ -76,10 +76,7 @@ const executeCommand = ({ command, environment }) =>
           console.log(directory, "exit", code);
           pipe(code, switchCase(eq(identity, 0), resolve, reject));
         });
-      }),
-    tap((directory) => {
-      assert(true);
-    })
+      })
   );
 
 const buildContextSummary = ({ total, completed }) => ({

@@ -63,9 +63,6 @@ export const ECSTask = () => ({
   findName,
   findId: () =>
     pipe(
-      tap((params) => {
-        assert(true);
-      }),
       get("taskArn"),
       tap((id) => {
         assert(id);

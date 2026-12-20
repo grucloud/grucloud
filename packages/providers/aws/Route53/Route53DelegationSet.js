@@ -26,9 +26,6 @@ export const Route53DelegationSet = () => ({
   omitProperties: ["Id", "NameServers"],
   inferName: () =>
     pipe(
-      tap((params) => {
-        assert(true);
-      }),
       get("CallerReference"),
       tap((Name) => {
         assert(Name);
@@ -36,9 +33,6 @@ export const Route53DelegationSet = () => ({
     ),
   findName: () =>
     pipe(
-      tap((params) => {
-        assert(true);
-      }),
       get("CallerReference"),
       tap((name) => {
         assert(name);

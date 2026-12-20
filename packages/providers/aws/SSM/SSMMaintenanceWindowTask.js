@@ -195,9 +195,7 @@ export const SSMMaintenanceWindowTask = () => ({
               assign({
                 Values: pipe(
                   get("Values", []),
-                  tap((params) => {
-                    assert(true);
-                  }),
+
                   map(
                     replaceWithName({
                       groupType: "SSM::MaintenanceWindowTarget",

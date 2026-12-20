@@ -85,9 +85,7 @@ const downloadAsset = ({ url, assetPath }) =>
       () => isString(url),
       pipe(
         () => path.resolve(assetPath),
-        tap((params) => {
-          assert(true);
-        }),
+
         tap(
           pipe(
             path.dirname,
@@ -113,10 +111,7 @@ const downloadAsset = ({ url, assetPath }) =>
                 new Promise((resolve, reject) => {
                   writer.on("finish", resolve);
                   writer.on("error", reject);
-                }),
-              tap((params) => {
-                assert(true);
-              })
+                })
             ),
             (error) =>
               pipe(tap((params) => Promise.reject(Error(error.message))))()
@@ -130,15 +125,10 @@ const downloadS3Objects = ({ lives, commandOptions, programOptions }) =>
     () => lives,
     filter(eq(get("groupType"), "S3::Object")),
     pluck("live"),
-    tap((params) => {
-      assert(true);
-    }),
+
     filter(
       not(
         pipe(
-          tap((params) => {
-            assert(true);
-          }),
           or(
             pipe(
               get("Bucket"),
@@ -188,10 +178,8 @@ const createS3Buckets = ({ lives, commandOptions, programOptions }) =>
         tap((bucketFileName) => {
           assert(bucketFileName);
         }),
-        (bucketFileName) => fs.mkdir(bucketFileName, { recursive: true }),
-        tap((params) => {
-          assert(true);
-        })
+        (bucketFileName) => fs.mkdir(bucketFileName, { recursive: true })
+
         // (assetPath) =>
         //   downloadAsset({ url: live.signedUrl, assetPath, options }),
       )()
@@ -212,9 +200,7 @@ const downloadAssets = ({ specs, commandOptions, programOptions }) =>
       }),
       mapping: readMapping({ commandOptions, programOptions }),
     }),
-    tap((params) => {
-      assert(true);
-    }),
+
     ({ lives }) =>
       pipe(
         () => createS3Buckets({ lives, commandOptions, programOptions }),
@@ -239,17 +225,13 @@ const removeTagsArray = ({ tagsKey, key }) =>
       assign({
         [tagsKey]: pipe(
           get(tagsKey),
-          tap((params) => {
-            assert(true);
-          }),
+
           filter(
             not(
               or((tag) =>
                 pipe(
                   () => tag,
-                  tap((params) => {
-                    assert(true);
-                  }),
+
                   get(key, tag.TagKey),
                   tap((value) => {
                     // if (!value) {
@@ -275,9 +257,6 @@ const removeTagsArray = ({ tagsKey, key }) =>
 
 const filterModel = ({ commandOptions }) =>
   pipe(
-    tap((params) => {
-      assert(true);
-    }),
     unless(
       () => commandOptions.download,
       filter(not(eq(get("groupType"), "S3::Object")))
@@ -305,10 +284,7 @@ const filterModel = ({ commandOptions }) =>
           removeTagsArray({ tagsKey: "tags", key: "key" })
         ),
       })
-    ),
-    tap((params) => {
-      assert(true);
-    })
+    )
   );
 
 export const generateCode = ({
@@ -338,9 +314,7 @@ export const generateCode = ({
           configTpl,
           filterModel: filterModel({ commandOptions }),
         }),
-      tap((params) => {
-        assert(true);
-      }),
+
       tap.if(
         () => commandOptions.download,
         () =>

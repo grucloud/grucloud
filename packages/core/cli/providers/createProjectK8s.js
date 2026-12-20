@@ -1,4 +1,3 @@
-import assert from "assert";
 import { assign, pipe, tap, tryCatch } from "riocuru";
 import { execCommandShell, createConfig } from "./createProjectCommon.js";
 
@@ -14,20 +13,12 @@ const k8sExecCommand =
 
 const isKubectlPresent = pipe(
   () => "help",
-  tryCatch(
-    pipe(
-      k8sExecCommand(),
-      tap((params) => {
-        assert(true);
-      })
-    ),
-    (error) => {
-      console.error(
-        "The kubectl CLI is not installed.\nVisit https://kubernetes.io/docs/tasks/tools/ to install kubectl\n"
-      );
-      process.exit(-1);
-    }
-  )
+  tryCatch(pipe(k8sExecCommand()), (error) => {
+    console.error(
+      "The kubectl CLI is not installed.\nVisit https://kubernetes.io/docs/tasks/tools/ to install kubectl\n"
+    );
+    process.exit(-1);
+  })
 );
 
 export const createProjectK8s = ({}) =>

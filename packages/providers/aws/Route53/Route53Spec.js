@@ -86,9 +86,7 @@ const findRecordByValue =
       }),
       () => lives,
       filter(eq(get("groupType"), groupType)),
-      tap((params) => {
-        assert(true);
-      }),
+
       find(eq(get(`live.${path}`), resourceRecord.Value))
     )();
 
@@ -313,10 +311,7 @@ export default pipe(
             when(
               () => properties.SetIdentifier,
               append(`::${properties.SetIdentifier}`)
-            ),
-            tap((params) => {
-              assert(true);
-            })
+            )
           )(),
       filterLive: ({ lives, providerConfig }) =>
         pipe(

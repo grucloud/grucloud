@@ -1,7 +1,6 @@
-import assert from "node:assert";
 import path from "node:path";
 
-import { eq, get, pipe, tap, tryCatch } from "riocuru";
+import { eq, get, pipe, tryCatch } from "riocuru";
 
 import { SpecGroupDirs } from "../../AzureSpecDirs.js";
 
@@ -25,9 +24,6 @@ describe("AzureRestApi", function () {
         group: "Microsoft.Compute",
         groupDir: "compute",
         apiVersion: "2021-07-01",
-      }),
-      tap((params) => {
-        assert(true);
       })
     )());
 
@@ -45,9 +41,6 @@ describe("AzureRestApi", function () {
         group: "Microsoft.Web",
         groupDir: "web",
         apiVersion: "2021-02-01",
-      }),
-      tap((params) => {
-        assert(true);
       })
     )());
   it.only("processSwaggerFiles", () =>
@@ -66,9 +59,6 @@ describe("AzureRestApi", function () {
         ),
         filterDirs: SpecGroupDirs,
       }),
-      processSwaggerFiles,
-      tap((params) => {
-        assert(true);
-      })
+      processSwaggerFiles
     )());
 });

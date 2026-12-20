@@ -16,23 +16,15 @@ const decorate = ({ endpoint, config }) =>
     assign({
       delegatedAdminAccount: pipe(
         endpoint().getOrganizationAdminAccount,
-        get("adminAccountId"),
-        tap((params) => {
-          assert(true);
-        })
+        get("adminAccountId")
       ),
       kmsKey: pipe(
         () => ({ attribute: "ALL" }),
         endpoint().getSettings,
-        tap((params) => {
-          assert(true);
-        }),
+
         get("settings"),
         get("kmsKey")
       ),
-    }),
-    tap((params) => {
-      assert(true);
     })
   );
 

@@ -3,12 +3,7 @@ import { defaultsDeep, eq, get, pipe, switchCase, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 
-const pickId = pipe(
-  tap((params) => {
-    assert(true);
-  }),
-  () => ({})
-);
+const pickId = pipe(() => ({}));
 const isDisabled = eq(get("AccessStatus"), "DISABLED");
 const cannotBeDeleted = () => pipe(isDisabled);
 

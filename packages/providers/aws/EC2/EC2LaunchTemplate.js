@@ -41,9 +41,6 @@ const findId = () => get("LaunchTemplateId");
 const pickId = pick(["LaunchTemplateId"]);
 
 const findNameEks = pipe(
-  tap((params) => {
-    assert(true);
-  }),
   findValueInTags({ key: "eks:nodegroup-name" }),
   unless(isEmpty, prepend("lt-"))
 );
@@ -257,10 +254,7 @@ export const EC2LaunchTemplate = ({ spec, config }) => {
           }),
           defaultsDeep({ LaunchTemplateData }),
           defaultsDeep(otherProps),
-          omit(["LaunchTemplateData.Image"]),
-          tap((params) => {
-            assert(true);
-          })
+          omit(["LaunchTemplateData.Image"])
         )
     )();
 

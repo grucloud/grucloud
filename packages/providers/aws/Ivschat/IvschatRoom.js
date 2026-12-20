@@ -25,9 +25,6 @@ const buildArn = () =>
   );
 
 const pickId = pipe(
-  tap((params) => {
-    assert(true);
-  }),
   ({ arn }) => ({ identifier: arn }),
   tap(({ identifier }) => {
     assert(identifier);
@@ -89,12 +86,7 @@ export const IvschatRoom = ({ compare }) => ({
       group: "Ivschat",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe(
-          get("loggingConfigurationIdentifiers"),
-          tap((params) => {
-            assert(true);
-          })
-        ),
+        pipe(get("loggingConfigurationIdentifiers")),
     },
   },
   ignoreErrorCodes: ["ResourceNotFoundException"],
@@ -139,9 +131,6 @@ export const IvschatRoom = ({ compare }) => ({
     config,
   }) =>
     pipe(
-      tap((params) => {
-        assert(true);
-      }),
       () => otherProps,
       defaultsDeep({
         tags: buildTagsObject({ name, config, namespace, userTags: tags }),

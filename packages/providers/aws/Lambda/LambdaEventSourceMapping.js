@@ -425,9 +425,6 @@ export const LambdaEventSourceMapping = ({ compare }) => ({
         () => {
           assert(false, "missing EventSourceMapping dependency");
         }
-      ),
-      tap((params) => {
-        assert(true);
-      })
+      )
     )(),
 });

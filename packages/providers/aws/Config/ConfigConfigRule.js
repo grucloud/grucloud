@@ -30,12 +30,7 @@ const pickId = pipe(
 );
 
 const decorate = ({ endpoint, config }) =>
-  pipe(
-    tap((params) => {
-      assert(true);
-    }),
-    assignTags({ buildArn: buildArn({ config }), endpoint })
-  );
+  pipe(assignTags({ buildArn: buildArn({ config }), endpoint }));
 
 export const ConfigConfigRule = ({}) => ({
   type: "ConfigRule",

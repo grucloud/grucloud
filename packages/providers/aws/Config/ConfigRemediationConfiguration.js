@@ -133,9 +133,6 @@ export const ConfigRemediationConfiguration = () => ({
     config,
   }) =>
     pipe(
-      tap(() => {
-        assert(true);
-      }),
       () => otherProps,
       when(
         () => ssmDocument,

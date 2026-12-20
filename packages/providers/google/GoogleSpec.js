@@ -122,10 +122,8 @@ const buildDefaultSpec = all({
           assert(dependencies);
         }),
         deepOmit(omitProperties),
-        omit(["labelFingerprint", "fingerprint"]),
-        tap((params) => {
-          assert(true);
-        })
+        omit(["labelFingerprint", "fingerprint"])
+
         //filterLiveDependencyArray({ dependencies, providerConfig, lives }),
       ),
   compare: ({
@@ -142,48 +140,30 @@ const buildDefaultSpec = all({
           })
         ),
       filterLive: ({ live, config, filterLiveExtra = () => identity }) =>
-        pipe(
-          tap((params) => {
-            assert(true);
-          }),
-          filterLiveExtra({ live, providerConfig: config }),
-          tap((params) => {
-            assert(true);
-          })
-        ),
+        pipe(filterLiveExtra({ live, providerConfig: config })),
       filterAll: () =>
         pipe(
           tap((params) => {
             assert(pickPropertiesCreate);
           }),
           deepPick(pickPropertiesCreate),
-          tap((params) => {
-            assert(true);
-          }),
+
           deepDefaults(propertiesDefaultArray),
-          tap((params) => {
-            assert(true);
-          }),
+
           omit(omitProperties),
           omit(omitPropertiesExtra),
           omit([
             //TODO keep the name and add inferName
             "name",
           ]),
-          omitIfEmpty(["properties"]),
-          tap((params) => {
-            assert(true);
-          })
+          omitIfEmpty(["properties"])
         ),
     }),
   //isOurMinion: () => AzTag.isOurMinion,
 });
 
 const addDefaultSpecs = pipe(
-  map((spec) => ({ ...buildDefaultSpec(spec), ...spec })),
-  tap((params) => {
-    assert(true);
-  })
+  map((spec) => ({ ...buildDefaultSpec(spec), ...spec }))
 );
 
 const findByGroupAndType = ({ group, type }) =>
@@ -232,8 +212,5 @@ export const fnSpecs = (config) =>
     ({ specsGen, specsOveride }) => [...specsGen, ...specsOveride],
     map(assign({ groupType: pipe(({ group, type }) => `${group}::${type}`) })),
     callProp("sort", (a, b) => a.groupType.localeCompare(b.groupType)),
-    addDefaultSpecs,
-    tap((params) => {
-      assert(true);
-    })
+    addDefaultSpecs
   )();

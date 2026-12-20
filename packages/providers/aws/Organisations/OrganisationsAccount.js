@@ -41,13 +41,7 @@ export const OrganisationsAccount = ({}) => ({
       AccountName: Name,
       ...other,
     })),
-    pickCreated: ({ payload }) =>
-      pipe(
-        tap((params) => {
-          assert(true);
-        }),
-        get("CreateAccountStatus")
-      ),
+    pickCreated: ({ payload }) => pipe(get("CreateAccountStatus")),
     isInstanceUp: pipe(() => true),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Organizations.html#closeAccount-property

@@ -279,10 +279,7 @@ const buildOpenApiMethodResponses = ({ method }) =>
                   $ref: `#/components/schemas/${value}`,
                 },
               },
-            ]),
-            tap((params) => {
-              assert(true);
-            })
+            ])
           )(),
         }),
       },
@@ -477,9 +474,6 @@ const buildModelSchema = ({ models, refPrefix }) =>
 // openapi v3
 const buildSecuritySchemes = ({ authorizers }) =>
   pipe(
-    tap((params) => {
-      assert(true);
-    }),
     () => authorizers,
     reduce(
       (acc, { name, token, authType, id, ...other }) =>
@@ -506,10 +500,7 @@ const buildSecuritySchemes = ({ authorizers }) =>
           })
         )(),
       {}
-    ),
-    tap((params) => {
-      assert(true);
-    })
+    )
   )();
 
 // const generateSwagger2Schema =
@@ -563,10 +554,7 @@ const generateOpenApi2Schema =
           }),
         },
       }),
-      omitIfEmpty(["components.securitySchemes"]),
-      tap((params) => {
-        assert(true);
-      })
+      omitIfEmpty(["components.securitySchemes"])
     )();
 
 const fetchRestApiChilds =
@@ -656,17 +644,10 @@ const setPrivatePolicyDefault = ({ endpoint, config, live }) =>
             ],
           },
         }),
-        tap((params) => {
-          assert(true);
-        }),
+
         filterPayloadRestApiPolicy,
-        tap((params) => {
-          assert(true);
-        }),
-        endpoint().updateRestApi,
-        tap((params) => {
-          assert(true);
-        })
+
+        endpoint().updateRestApi
       )
     )
   );
@@ -693,9 +674,6 @@ const decorate = ({ endpoint, config }) =>
           fetchRestApiChilds({ endpoint }),
           generateOpenApi2Schema({ name, description })
         )(),
-    }),
-    tap((params) => {
-      assert(true);
     })
   );
 
@@ -876,9 +854,6 @@ export const RestApi = ({ compare }) => ({
                           assign({
                             ["x-amazon-apigateway-authorizer"]: pipe(
                               get("x-amazon-apigateway-authorizer"),
-                              tap((params) => {
-                                assert(true);
-                              }),
 
                               when(
                                 get("authorizerCredentials"),

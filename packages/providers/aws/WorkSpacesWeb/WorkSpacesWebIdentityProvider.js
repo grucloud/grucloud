@@ -90,14 +90,7 @@ export const WorkSpacesWebIdentityProvider = () => ({
         method: "listIdentityProviders",
         getParam: "identityProviders",
         config,
-        decorate: ({ parent }) =>
-          pipe(
-            tap((params) => {
-              assert(true);
-            }),
-            defaultsDeep(parent),
-            getById({})
-          ),
+        decorate: ({ parent }) => pipe(defaultsDeep(parent), getById({})),
       })
     )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/WorkSpacesWeb.html#createIdentityProvider-property

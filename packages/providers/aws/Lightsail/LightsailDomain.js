@@ -82,14 +82,9 @@ export const LightsailDomain = ({ compare }) => ({
           or(get("added.domainEntries")),
           pipe(
             get("added.domainEntries"),
-            tap((params) => {
-              assert(true);
-            }),
+
             map(
               pipe(
-                tap((params) => {
-                  assert(true);
-                }),
                 (domainEntry) => ({
                   domainEntry,
                   domainName: payload.domainName,
@@ -103,14 +98,9 @@ export const LightsailDomain = ({ compare }) => ({
           or(get("deleted.domainEntries")),
           pipe(
             get("deleted.domainEntries"),
-            tap((params) => {
-              assert(true);
-            }),
+
             map(
               pipe(
-                tap((params) => {
-                  assert(true);
-                }),
                 (domainEntry) => ({
                   domainEntry,
                   domainName: payload.domainName,
@@ -167,18 +157,12 @@ export const LightsailDomain = ({ compare }) => ({
         get("domainEntries"),
         map(
           pipe(
-            tap((params) => {
-              assert(true);
-            }),
             pick(["id", "isAlias", "name", "target", "type"]),
             (domainEntry) => ({
               domainEntry,
               domainName: payload.domainName,
             }),
-            endpoint().createDomainEntry,
-            tap((params) => {
-              assert(true);
-            })
+            endpoint().createDomainEntry
           )
         )
       ),

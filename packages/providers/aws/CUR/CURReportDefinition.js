@@ -21,12 +21,7 @@ const pickId = pipe(
 );
 
 const decorate = ({ endpoint, config }) =>
-  pipe(
-    tap((params) => {
-      assert(true);
-    }),
-    omitIfEmpty(["AdditionalArtifacts"])
-  );
+  pipe(omitIfEmpty(["AdditionalArtifacts"]));
 
 export const CURReportDefinition = ({}) => ({
   type: "ReportDefinition",
@@ -80,10 +75,7 @@ export const CURReportDefinition = ({}) => ({
         () => ({}),
         endpoint().describeReportDefinitions,
         get("ReportDefinitions"),
-        find(eq(get("ReportName"), live.ReportName)),
-        tap((params) => {
-          assert(true);
-        })
+        find(eq(get("ReportName"), live.ReportName))
       )(),
   configDefault: ({
     name,

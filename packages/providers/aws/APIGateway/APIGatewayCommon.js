@@ -26,9 +26,6 @@ export const Tagger = createTagger({
 export const ignoreErrorCodes = ["NotFoundException"];
 
 export const buildPayloadDescriptionTags = pipe(
-  tap((params) => {
-    assert(true);
-  }),
   assign({
     description: pipe(
       ({ Description = "", Tags }) =>
@@ -42,9 +39,6 @@ export const buildPayloadDescriptionTags = pipe(
 export const diffToPatch = ({ diff }) =>
   pipe(
     () => diff,
-    tap((params) => {
-      assert(true);
-    }),
 
     all({
       add: pipe(

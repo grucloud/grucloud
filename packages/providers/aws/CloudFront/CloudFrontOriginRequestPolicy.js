@@ -15,10 +15,7 @@ const decorate =
         assert(live.Id);
       }),
       defaultsDeep({ Id: live.Id, Type: get("Type", "custom")(live) }),
-      omitIfEmpty(["OriginRequestPolicyConfig.Comment"]),
-      tap((params) => {
-        assert(true);
-      })
+      omitIfEmpty(["OriginRequestPolicyConfig.Comment"])
     )();
 
 const managedByOther = () => pipe(eq(get("Type"), "managed"));

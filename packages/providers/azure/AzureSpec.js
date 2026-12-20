@@ -80,10 +80,7 @@ const createSpecsOveride = (config) =>
       StorageSpec,
       WebSpec,
     ],
-    flatMap(callProp("fnSpecs", { config })),
-    tap((params) => {
-      assert(true);
-    })
+    flatMap(callProp("fnSpecs", { config }))
   )();
 
 export { createSpecsOveride };
@@ -270,10 +267,7 @@ const buildDefaultSpec = all({
         unless(
           () => isEmpty(name),
           pipe(unless(isEmpty, append("::")), append(name))
-        ),
-        tap((params) => {
-          assert(true);
-        })
+        )
       )(),
   Client:
     ({ dependencies }) =>
@@ -329,28 +323,16 @@ const buildDefaultSpec = all({
           })
         ),
       filterLive: ({ live, config, filterLiveExtra = () => identity }) =>
-        pipe(
-          tap((params) => {
-            assert(true);
-          }),
-          filterLiveExtra({ live, providerConfig: config }),
-          tap((params) => {
-            assert(true);
-          })
-        ),
+        pipe(filterLiveExtra({ live, providerConfig: config })),
       filterAll: () =>
         pipe(
           tap((params) => {
             assert(pickPropertiesCreate);
           }),
           deepPick(pickPropertiesCreate),
-          tap((params) => {
-            assert(true);
-          }),
+
           deepDefaults(propertiesDefaultArray),
-          tap((params) => {
-            assert(true);
-          }),
+
           omit(omitProperties),
           omit(omitPropertiesExtra),
           omit([
@@ -362,23 +344,14 @@ const buildDefaultSpec = all({
             "location", // feed 'uksouth' in, get 'UK South' out.
             "identity", //TODO
           ]),
-          omitIfEmpty(["properties"]),
-          tap((params) => {
-            assert(true);
-          })
+          omitIfEmpty(["properties"])
         ),
     }),
   isOurMinion: () => AzTag.isOurMinion,
 });
 
 const addDefaultSpecs = pipe(
-  tap((params) => {
-    assert(true);
-  }),
-  map((spec) => ({ ...buildDefaultSpec(spec), ...spec })),
-  tap((params) => {
-    assert(true);
-  })
+  map((spec) => ({ ...buildDefaultSpec(spec), ...spec }))
 );
 
 const findByGroupAndType = ({ group, type }) =>
@@ -402,15 +375,9 @@ const mergeSpec = ({ specsGen, specsOveride }) =>
       pipe(
         () => specsGen,
         findByGroupAndType(overideSpec),
-        (found) => ({ ...found, ...overideSpec }),
-        tap((params) => {
-          assert(true);
-        })
+        (found) => ({ ...found, ...overideSpec })
       )()
-    ),
-    tap((params) => {
-      assert(true);
-    })
+    )
   )();
 
 export { mergeSpec };
@@ -436,8 +403,5 @@ export const fnSpecs = (config) =>
     ({ specsGen, specsOveride }) => [...specsGen, ...specsOveride],
     map(assign({ groupType: pipe(({ group, type }) => `${group}::${type}`) })),
     callProp("sort", (a, b) => a.groupType.localeCompare(b.groupType)),
-    addDefaultSpecs,
-    tap((params) => {
-      assert(true);
-    })
+    addDefaultSpecs
   )();

@@ -77,9 +77,6 @@ export const MediaLiveMultiplex = () => ({
     ),
   findId: () =>
     pipe(
-      tap((params) => {
-        assert(true);
-      }),
       get("MultiplexId"),
       tap((id) => {
         assert(id);

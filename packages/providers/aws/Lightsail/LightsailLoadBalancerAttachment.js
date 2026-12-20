@@ -60,16 +60,11 @@ export const LightsailLoadBalancerAttachment = ({ compare }) => ({
   findId: findName,
   getByName: ({ getById }) =>
     pipe(
-      tap((params) => {
-        assert(true);
-      }),
       ({ resolvedDependencies: { loadBalancer, instance } }) => ({
         loadBalancerName: loadBalancer.config.loadBalancerName,
         instanceName: instance.config.instanceName,
       }),
-      tap((params) => {
-        assert(true);
-      }),
+
       getById({})
     ),
   getList:

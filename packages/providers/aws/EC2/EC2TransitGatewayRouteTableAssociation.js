@@ -76,10 +76,7 @@ export const EC2TransitGatewayRouteTableAssociation = ({ compare }) => ({
           TransitGatewayAttachmentId,
           TransitGatewayRouteTableId,
         })
-      ),
-      tap((params) => {
-        assert(true);
-      })
+      )
     ),
 
   ignoreErrorCodes: ["InvalidRouteTableID.NotFound"],
@@ -146,9 +143,6 @@ export const EC2TransitGatewayRouteTableAssociation = ({ compare }) => ({
             "TransitGatewayAttachmentId"
           ),
         })
-      ),
-      tap((params) => {
-        assert(true);
-      })
+      )
     )(),
 });

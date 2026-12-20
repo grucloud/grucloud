@@ -185,10 +185,7 @@ export const ServiceCatalogPortfolioShare = () => ({
           isEmpty,
           pipe(
             defaultsDeep({ PortfolioId: live.PortfolioId }), //
-            decorate({}),
-            tap((params) => {
-              assert(true);
-            })
+            decorate({})
           )
         )
       ),

@@ -34,9 +34,6 @@ const decorate = ({ endpoint, live }) =>
 
 const filterPayloadSNSAttribute = ({ attributeName }) =>
   pipe(
-    tap((params) => {
-      assert(true);
-    }),
     set(
       `Attributes.${attributeName}`,
       pipe(get(`Attributes.${attributeName}`), JSON.stringify)
@@ -94,9 +91,7 @@ export const getListSQSAttribute =
         group: "SQS",
         providerName: config.providerName,
       }),
-      tap((params) => {
-        assert(true);
-      }),
+
       filter(get(`live.Attributes.${attributeName}`)),
       map(
         pipe(
@@ -123,9 +118,7 @@ export const getByNameSQSAttribute =
         pipe(
           ({ name }) => ({ QueueName: name }),
           endpoint().getQueueUrl,
-          tap((params) => {
-            assert(true);
-          }),
+
           getById({})
         ),
         throwIfNotAwsError("QueueDoesNotExist")

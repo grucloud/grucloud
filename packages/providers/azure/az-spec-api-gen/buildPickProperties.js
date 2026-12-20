@@ -92,10 +92,7 @@ const buildPickPropertiesObject = ({ key, swagger, parentPath, accumulator }) =>
       ...fromAllOf,
       ...fromProperties,
       ...fromAditionalProperties,
-    ],
-    tap((params) => {
-      assert(true);
-    })
+    ]
   );
 
 export { buildPickPropertiesObject };
@@ -135,12 +132,7 @@ const buildPickProperties =
           switchCase(
             // loop detection
             isPreviousProperties({ parentPath, key }),
-            pipe(
-              tap((params) => {
-                assert(true);
-              }),
-              () => undefined
-            ),
+            pipe(() => undefined),
             // omit ?
             or(isOmit({ key, obj }) /*, get("x-ms-mutability")*/),
             undefined,
@@ -158,12 +150,7 @@ const buildPickProperties =
               parentPath,
               accumulator,
             }),
-            pipe(
-              tap((params) => {
-                assert(true);
-              }),
-              () => [buildParentPath(key)(parentPath)]
-            )
+            pipe(() => [buildParentPath(key)(parentPath)])
           )
         )(),
       ]),
