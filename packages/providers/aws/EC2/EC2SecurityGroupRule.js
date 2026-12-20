@@ -10,6 +10,7 @@ import {
   first,
   flatMap,
   get,
+  identity,
   includes,
   isDeepEqual,
   isEmpty,
@@ -21,6 +22,7 @@ import {
   pick,
   pipe,
   pluck,
+  prepend,
   size,
   switchCase,
   tap,
@@ -86,7 +88,12 @@ const securityGroupRuleDependencies = {
 const protocolFromToPortToName = ({ IpProtocol, FromPort, ToPort }) =>
   switchCase(
     () => includes(IpProtocol)(["tcp", "udp"]),
-    () => `${IpProtocol}-${FromPort}${ToPort != FromPort ? `-${ToPort}` : ""}`,
+    () =>
+      pipe(
+        ToPort,
+        switchCase(eq(identity, FromPort), "", prepend("-")),
+        prepend(`${IpProtocol}-${FromPort}`)
+      ),
     eq(() => IpProtocol, "-1"),
     "all",
     () => IpProtocol

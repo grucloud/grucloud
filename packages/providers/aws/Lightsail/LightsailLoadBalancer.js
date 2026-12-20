@@ -101,9 +101,12 @@ export const LightsailLoadBalancer = () => ({
             () => ({
               loadBalancerName: payload.loadBalancerName,
               attributeName: "HttpsRedirectionEnabled",
-              attributeValue: payload.httpsRedirectionEnabled
-                ? "true"
-                : "false",
+              attributeValue: pipe(
+                payload,
+                get("httpsRedirectionEnabled"),
+                Boolean,
+                String
+              ),
             }),
             endpoint().updateLoadBalancerAttribute
           )

@@ -13,6 +13,7 @@ import {
   flatten,
   forEach,
   get,
+  gt,
   identity,
   includes,
   isEmpty,
@@ -306,7 +307,11 @@ export const IAMRole = ({ spec, config }) => {
     getParam: "Roles",
     filterResource: pipe(
       and(
-        ({ CreateDate }) => new Date(CreateDate) > new Date("2021-09-11"),
+        pipe(
+          get("CreateDate"),
+          (createDate) => new Date(createDate),
+          gt(identity, new Date("2021-09-11"))
+        ),
         pipe(
           get("RoleName"),
           or(

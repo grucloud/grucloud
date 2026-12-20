@@ -9,7 +9,9 @@ import {
   isEmpty,
   isFunction,
   map,
+  not,
   omit,
+  or,
   pipe,
   prepend,
   size,
@@ -97,7 +99,13 @@ const createAwsProvider = ({
   mapGloblalNameToResource,
   ...other
 }) => {
-  assert(config ? isFunction(config) : true, "config must be a function");
+  assert(
+    or(
+      not(() => config),
+      () => isFunction(config)
+    )(),
+    "config must be a function"
+  );
 
   let accountId;
   let _credentials;
@@ -280,7 +288,10 @@ export const AwsProvider = (options) =>
   pipe(
     tap(() => {
       assert(
-        options.config ? isFunction(options.config) : true,
+        or(
+          not(() => options.config),
+          () => isFunction(options.config)
+        )(),
         "config must be a function"
       );
     }),

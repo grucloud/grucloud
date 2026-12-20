@@ -22,6 +22,7 @@ import {
   switchCase,
   tap,
   tryCatch,
+  unless,
 } from "riocuru";
 
 import Logger from "@grucloud/core/logger.js";
@@ -184,9 +185,11 @@ export const GoogleVmInstance = ({ spec, config: configProvider }) => {
         zone: `${GCP_COMPUTE_BASE_URL}/projects/${projectId}/zones/${zone}`,
         machineType: `${GCP_COMPUTE_BASE_URL}/projects/${projectId}/zones/${zone}/machineTypes/${machineType}`,
         labels: buildLabel(configProvider),
-        metadata: defaultsDeep({
-          kind: "compute#metadata",
-        })(metadata ?? {}),
+        metadata: pipe(
+          metadata,
+          unless(Boolean, () => ({})),
+          defaultsDeep({ kind: "compute#metadata" })
+        ),
         serviceAccounts: buildServiceAccount({ serviceAccount }),
         disks: [
           {

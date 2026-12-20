@@ -269,7 +269,7 @@ const AwsClient =
                     lives,
                     index,
                     endpoint,
-                    getById: getById ? getById({ lives, config }) : undefined,
+                    getById: getById?.({ lives, config }),
                     config,
                   }),
 
@@ -445,7 +445,10 @@ const AwsClient =
                 filterPayload,
 
                 endpoint(getEndpointConfig(getContext()))[
-                  isFunction(method) ? method()(payload) : method
+                  pipe(
+                    () => method,
+                    when(isFunction, (method) => method()(payload))
+                  )()
                 ],
                 tap((params) => {
                   logger.debug(
@@ -694,7 +697,7 @@ const AwsClient =
                 lives,
                 config,
                 endpoint,
-                getById: getById ? getById({ lives, config }) : undefined,
+                getById: getById?.({ lives, config }),
               }),
 
               pickId,

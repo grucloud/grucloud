@@ -619,7 +619,7 @@ const findDependenciesSameGroupStrict = ({ depName, group }) =>
       pipe(
         and(
           () => depName.match(new RegExp(`${resource.type}$`, "ig")),
-          () => group === resource.group
+          eq(group, resource.group)
         )
       )()
     ),
@@ -1103,7 +1103,7 @@ const filterGetAll = ({ name, dependencies, methods }) =>
       ),
     }),
     ({ dependenciesCountComputed, dependenciesCountInPath }) =>
-      dependenciesCountComputed >= dependenciesCountInPath
+      gte(dependenciesCountComputed, dependenciesCountInPath)()
   )();
 
 //const filterNoDependency = pipe([get("dependencies"), not(isEmpty)]);
