@@ -177,9 +177,7 @@ const decorate = ({ endpoint }) =>
             "MaximumEventAgeInSeconds",
           ])
         ),
-        (error, params) => {
-          return;
-        }
+        () => undefined
       ),
       FunctionUrlConfig: tryCatch(
         pipe(
@@ -195,9 +193,7 @@ const decorate = ({ endpoint }) =>
             ),
           })
         ),
-        (error, params) => {
-          return;
-        }
+        () => undefined
       ),
       Code: pipe(
         get("Code"),
