@@ -6,6 +6,7 @@ import {
   find,
   get,
   map,
+  not,
   pick,
   pipe,
   tap,
@@ -145,7 +146,7 @@ export const EC2VolumeAttachment = () => ({
             }),
             () => undefined,
             when(
-              () => !managedByOther,
+              not(() => managedByOther),
               pipe(() => Attachments, map(defaultsDeep({ VolumeId })))
             )
           ),

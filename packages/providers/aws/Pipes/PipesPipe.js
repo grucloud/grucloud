@@ -10,6 +10,7 @@ import {
   includes,
   isEmpty,
   map,
+  not,
   pick,
   pipe,
   reduce,
@@ -109,7 +110,7 @@ const findSourceTargetDeps = ({ side, optional }) =>
     Object.entries,
     find(([name, dep]) => name.startsWith(side)),
     tap.if(
-      () => !optional,
+      not(() => optional),
       ([name, dep]) => {
         assert(name);
         assert(dep);

@@ -2,6 +2,7 @@ import assert from "node:assert";
 
 import {
   filter,
+  filterOut,
   get,
   isEmpty,
   map,
@@ -66,7 +67,7 @@ export const serviceEnable = ({
     (servicesEnabled = []) =>
       pipe(
         servicesApis,
-        filter((service) => !servicesEnabled.includes(service))
+        filterOut((service) => servicesEnabled.includes(service))
       ),
     switchCase(
       not(isEmpty),
@@ -135,7 +136,7 @@ export const serviceDisable = ({ accessToken, projectId, servicesApiMap }) => {
         filter((service) => servicesEnabled.includes(service))
       ),
     switchCase(
-      (serviceIds) => !isEmpty(serviceIds),
+      not((serviceIds) => isEmpty(serviceIds)),
       pipe(
         tap((serviceIds) => {
           logger.info(`Disabled ${serviceIds.length} services`);

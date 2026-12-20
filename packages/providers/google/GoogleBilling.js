@@ -45,7 +45,7 @@ export const billingEnable = ({ accessToken, projectId }) => {
             `billingEnable billingAccounts: ${tos(billingAccounts)}`
           );
         }),
-        filter(({ open }) => open),
+        filter(get("open")),
         switchCase(
           isEmpty,
           () => Promise.reject("no active billing account"),

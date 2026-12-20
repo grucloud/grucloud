@@ -919,11 +919,12 @@ export const revokeSecurityGroupIngress =
     tryCatch(
       () => endpoint().revokeSecurityGroupIngress(params),
       tap.if(
-        ({ name }) =>
-          !includes(name)([
+        not(({ name }) =>
+          includes(name)([
             "InvalidPermission.NotFound",
             "InvalidGroup.NotFound",
-          ]),
+          ])
+        ),
         (error) => Promise.reject(Error(error.message))
       )
     )();

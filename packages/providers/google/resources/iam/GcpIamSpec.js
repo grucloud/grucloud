@@ -61,7 +61,7 @@ export default () =>
             serviceAccount: { displayName, description },
           })),
         compare: compareGoogle({
-          filterTarget: () => pipe(({ serviceAccount }) => serviceAccount),
+          filterTarget: () => pipe(get("serviceAccount")),
           filterLive: () => pipe(pick(["displayName", "description", "name"])),
         }),
       },

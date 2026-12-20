@@ -167,7 +167,7 @@ export const NetworkManagerSiteToSiteVpnAttachment = () => ({
     enhanceParams: () => () => ({ AttachmentType: "SITE_TO_SITE_VPN" }),
     method: "listAttachments",
     getParam: "Attachments",
-    decorate: ({ getById }) => getById,
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html#createSiteToSiteVpnAttachment-property
   create: {

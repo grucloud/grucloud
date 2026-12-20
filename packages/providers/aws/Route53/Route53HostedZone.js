@@ -303,7 +303,7 @@ export const Route53HostedZone = ({ spec, config }) => {
             differenceWith(
               isDeepEqual,
               DelegationSet.NameServers
-            )(domain.live.Nameservers.map(({ Name }) => Name))
+            )(domain.live.Nameservers.map(get("Name")))
           ),
         pipe(
           get("DelegationSet.NameServers"),

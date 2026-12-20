@@ -327,7 +327,7 @@ const AwsClient =
             pipe(
               () => live,
               switchCase(
-                () => !isEmpty(method),
+                not(() => isEmpty(method)),
                 pipe(
                   pickKey,
 

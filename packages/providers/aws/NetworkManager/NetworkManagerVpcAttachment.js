@@ -178,7 +178,7 @@ export const NetworkManagerVpcAttachment = () => ({
     enhanceParams: () => () => ({ AttachmentType: "VPC" }),
     method: "listAttachments",
     getParam: "Attachments",
-    decorate: ({ getById }) => getById,
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html#createVpcAttachment-property
   create: {

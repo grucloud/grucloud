@@ -79,7 +79,10 @@ const buildDependencies =
             () => [],
             pipe(eq(get("type"), "number")),
             () => [],
-            and(get("selfLink"), () => !isEmpty(parentPath)),
+            and(
+              get("selfLink"),
+              not(() => isEmpty(parentPath))
+            ),
             pipe(
               () => [...parentPath, key, "selfLink"],
               callProp("join", "."),

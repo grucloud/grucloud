@@ -8,6 +8,7 @@ import {
   get,
   isEmpty,
   map,
+  not,
   omit,
   pick,
   pipe,
@@ -127,7 +128,7 @@ const assignObjectId =
         pipe(
           () => policy,
           when(
-            () => !isEmpty(resource),
+            not(() => isEmpty(resource)),
             assign({
               objectId: pipe(
                 () => resource,

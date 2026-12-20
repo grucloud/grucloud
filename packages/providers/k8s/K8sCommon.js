@@ -123,7 +123,7 @@ export const compareK8s = ({ filterAll, filterTarget, filterLive } = {}) =>
     assignHasDiff
   );
 
-export const displayNameResourceDefault = ({ name }) => name;
+export const displayNameResourceDefault = get("name");
 export const displayNameResourceNamespace = ({
   name,
   dependencies,

@@ -72,7 +72,7 @@ export const AppConfigApplication = () => ({
   getList: {
     method: "listApplications",
     getParam: "Items",
-    decorate: ({ getById }) => getById,
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppConfig.html#createApplication-property
   create: {

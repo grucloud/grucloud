@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { callProp, map, pipe, tap, when } from "riocuru";
+import { callProp, map, not, pipe, tap, when } from "riocuru";
 
 import { AwsProvider } from "./AwsProvider.js";
 
@@ -86,10 +86,13 @@ export const awsResourceTest = ({
 
         (client) =>
           pipe(
-            when(() => !skipList, testList({ provider, client })),
+            when(
+              not(() => skipList),
+              testList({ provider, client })
+            ),
 
             when(
-              () => !skipGetByName,
+              not(() => skipGetByName),
               () => testGetByName({ provider, client, nameNotFound })
             ),
 

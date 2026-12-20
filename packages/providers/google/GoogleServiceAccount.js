@@ -1,7 +1,7 @@
 import assert from "node:assert";
 import fs from "node:fs/promises";
 
-import { eq, find, get, pipe, switchCase, tap, tryCatch } from "riocuru";
+import { eq, find, get, not, pipe, switchCase, tap, tryCatch } from "riocuru";
 import Logger from "@grucloud/core/logger.js";
 const logger = Logger({
   prefix: "GoogleServiceAccount",
@@ -42,7 +42,7 @@ export const serviceAccountCreate = ({
       logger.debug("serviceAccountCreate");
     }),
     switchCase(
-      (account) => !account,
+      not((account) => account),
       pipe(
         () => {
           logger.debug(`creating service account ${serviceAccountName}`);

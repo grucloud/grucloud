@@ -5,11 +5,13 @@ import {
   defaultsDeep,
   eq,
   filter,
+  filterOut,
   find,
   flatten,
   get,
   isEmpty,
   map,
+  not,
   omit,
   or,
   pipe,
@@ -56,8 +58,8 @@ export const compareDnsManagedZone = ({ target, live }) =>
     }),
     assign({
       needUpdateRecordSet: or(
-        (diff) => !isEmpty(diff.additions),
-        (diff) => !isEmpty(diff.deletions)
+        not((diff) => isEmpty(diff.additions)),
+        not((diff) => isEmpty(diff.deletions))
       ),
       needUpdateManagedZone: () => target.dnsName !== live.dnsName,
     }),
@@ -77,12 +79,11 @@ const filterNonDeletableRecords = ({ targetRecordSet, liveRecordSet }) =>
     () =>
       pipe(
         ["SOA", "NS"],
-        filter(
-          (type) =>
-            !pipe(
-              targetRecordSet,
-              find((targetRecord) => targetRecord.type === type)
-            )
+        filterOut((type) =>
+          pipe(
+            targetRecordSet,
+            find((targetRecord) => targetRecord.type === type)
+          )
         )
       ),
     tap((types) => {
@@ -91,7 +92,7 @@ const filterNonDeletableRecords = ({ targetRecordSet, liveRecordSet }) =>
     (types) =>
       pipe(
         liveRecordSet,
-        filter((record) => !types.includes(record.type))
+        filterOut((record) => types.includes(record.type))
       ),
     map(omit(["kind", "signatureRrdatas"])),
     tap((liveRecordSet) => {

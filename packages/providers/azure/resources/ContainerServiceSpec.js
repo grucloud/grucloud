@@ -6,6 +6,7 @@ import {
   defaultsDeep,
   get,
   map,
+  not,
   omit,
   pick,
   pipe,
@@ -26,7 +27,7 @@ const kubeConfigUpdate = ({ id, name }) =>
       assert(id);
     }),
     tap.if(
-      () => !process.env.CONTINUOUS_INTEGRATION,
+      not(() => process.env.CONTINUOUS_INTEGRATION),
       pipe(
         () => id,
         callProp("split", "/"),

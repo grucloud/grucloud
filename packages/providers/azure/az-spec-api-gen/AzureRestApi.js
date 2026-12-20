@@ -115,7 +115,7 @@ const resourceNameFromOperationId = ({ operationId }) =>
       type: switchCase(
         ({ parentName, subName }) =>
           subName && includes(pluralize.singular(parentName))(subName),
-        ({ subName }) => subName,
+        get("subName"),
         ({ parentName, subName }) => `${parentName}${subName}`
       ),
     }),

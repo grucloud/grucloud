@@ -8,6 +8,7 @@ import {
   get,
   isIn,
   map,
+  not,
   omit,
   pick,
   pipe,
@@ -165,7 +166,7 @@ export const DocDBDBCluster = ({ compare }) => ({
             switchCase(
               and(
                 get("managedByOther"),
-                () => !live.ReplicationSourceIdentifier
+                not(() => live.ReplicationSourceIdentifier)
               ),
               undefined,
               get("id")

@@ -202,7 +202,7 @@ export const SecretsManagerSecret = ({ compare }) => ({
   getList: {
     method: "listSecrets",
     getParam: "SecretList",
-    decorate: ({ getById }) => getById,
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecretsManager.html#createSecret-property
   create:

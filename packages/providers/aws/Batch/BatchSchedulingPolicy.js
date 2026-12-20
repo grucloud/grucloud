@@ -28,7 +28,7 @@ export const BatchSchedulingPolicy = ({}) => ({
   getList: {
     method: "listSchedulingPolicies",
     getParam: "schedulingPolicies",
-    decorate: ({ getById }) => getById,
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Batch.html#createSchedulingPolicy-property
   create: {

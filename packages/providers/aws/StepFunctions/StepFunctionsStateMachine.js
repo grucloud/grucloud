@@ -297,7 +297,7 @@ export const StepFunctionsStateMachine = () => ({
   getList: {
     method: "listStateMachines",
     getParam: "stateMachines",
-    decorate: ({ getById }) => getById,
+    decorate: get("getById"),
     noSortKey: true,
   },
   create: {

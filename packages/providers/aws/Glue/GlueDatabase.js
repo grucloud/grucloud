@@ -105,7 +105,7 @@ export const GlueDatabase = () => ({
   getList: {
     method: "getDatabases",
     getParam: "DatabaseList",
-    decorate: ({ getById }) => getById,
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#createDatabase-property
   create: {

@@ -3,6 +3,7 @@ import { readdir } from "node:fs/promises";
 import {
   callProp,
   filter,
+  filterOut,
   identity,
   includes,
   isEmpty,
@@ -20,7 +21,7 @@ const fileMatch = ({ includePattern, name }) =>
 const getFilesWalk = ({ dir, dirResolved, includePattern }) =>
   pipe(
     () => readdir(dir, { withFileTypes: true }),
-    filter(({ name }) => !includes(name)(exludesFiles)),
+    filterOut(({ name }) => includes(name)(exludesFiles)),
     filter(({ name }) => fileMatch({ name, includePattern })),
     map((dirEntry) =>
       pipe(

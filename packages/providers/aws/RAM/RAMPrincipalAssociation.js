@@ -10,6 +10,7 @@ import {
   get,
   isEmpty,
   keys,
+  not,
   omit,
   pipe,
   prepend,
@@ -225,7 +226,7 @@ export const RAMPrincipalAssociation = ({}) => ({
         resourceShareArn: getField(resourceShare, "resourceShareArn"),
       }),
       when(
-        () => !isEmpty(principalDependencies),
+        not(() => isEmpty(principalDependencies)),
         assign({
           associatedEntity: pipe(
             () => principalDependencies,

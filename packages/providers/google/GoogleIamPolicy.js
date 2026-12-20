@@ -1,10 +1,12 @@
 import {
   filter,
+  filterOut,
   find,
   get,
   isDeepEqual,
   isEmpty,
   map,
+  not,
   pipe,
   switchCase,
   tap,
@@ -62,8 +64,8 @@ const bindingsAdd = ({ currentBindings, rolesToAdd, member }) =>
             () =>
               pipe(
                 rolesToAddPrefixed,
-                filter(
-                  (role) => !find((binding) => binding.role === role)(bindings)
+                filterOut((role) =>
+                  find((binding) => binding.role === role)(bindings)
                 )
               ),
             map((role) => ({ role, members: [member] })),
@@ -86,10 +88,10 @@ const bindingsRemove = ({ currentBindings, memberToRemove }) =>
       members: pipe(
         members,
         filter((member) => member != memberToRemove),
-        filter((member) => !member.startsWith("deleted:"))
+        filterOut((member) => member.startsWith("deleted:"))
       ),
     })),
-    filter((binding) => !isEmpty(binding.members)),
+    filterOut((binding) => isEmpty(binding.members)),
     tap((xx) => {
       logger.debug("bindingsRemove");
     })
@@ -134,8 +136,9 @@ export const iamPolicyAdd = ({
           }),
         }),
         switchCase(
-          (newPolicy) =>
-            !isDeepEqual(currentPolicy.bindings)(newPolicy.bindings),
+          not((newPolicy) =>
+            isDeepEqual(currentPolicy.bindings)(newPolicy.bindings)
+          ),
           pipe(
             tap((newPolicy) => {
               logger.debug(`updating iam policy`);
@@ -188,8 +191,9 @@ export const iamPolicyRemove = ({
           }),
         }),
         switchCase(
-          (newPolicy) =>
-            !isDeepEqual(currentPolicy.bindings)(newPolicy.bindings),
+          not((newPolicy) =>
+            isDeepEqual(currentPolicy.bindings)(newPolicy.bindings)
+          ),
           pipe(
             tap((newPolicy) => {
               logger.debug(`updating iam policy`);

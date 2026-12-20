@@ -105,7 +105,7 @@ export const ApiGatewayV2DomainName = () => ({
   getList: {
     method: "getDomainNames",
     getParam: "Items",
-    decorate: ({ getById }) => getById,
+    decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html#createDomainName-property
   create: {

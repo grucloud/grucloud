@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { eq, get, pipe, switchCase, tap } from "riocuru";
+import { eq, get, not, pipe, switchCase, tap } from "riocuru";
 
 import Logger from "@grucloud/core/logger.js";
 const logger = Logger({ prefix: "EKSCluster" });
@@ -62,7 +62,7 @@ export const kubeConfigUpdate = ({ name, config }) =>
       logger.debug(`kubeConfigUpdate: ${name}, region ${config.region}`);
     }),
     tap.if(
-      () => !process.env.CONTINUOUS_INTEGRATION,
+      not(() => process.env.CONTINUOUS_INTEGRATION),
       pipe(
         () =>
           `aws eks --region ${config.region} update-kubeconfig --name ${name}`,

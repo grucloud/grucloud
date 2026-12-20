@@ -58,7 +58,7 @@ export const CloudWatchEventConnection = ({ compare }) => ({
   getList: {
     method: "listConnections",
     getParam: "Connections",
-    decorate: ({ getById }) => getById,
+    decorate: get("getById"),
   },
   create: {
     method: "createConnection",
