@@ -12,8 +12,8 @@ importers:
         specifier: 10.17.0
         version: 10.17.0(supports-color@8.1.1)
       eslint-plugin-riocuru:
-        specifier: 0.29.0
-        version: 0.29.0(eslint@10.17.0(supports-color@8.1.1))
+        specifier: 0.30.0
+        version: 0.30.0(eslint@10.17.0(supports-color@8.1.1))
       eslint-scope:
         specifier: 7.2.2
         version: 7.2.2
@@ -7470,30 +7470,6 @@ importers:
         specifier: 1.9.6
         version: 1.9.6
 
-  examples/aws/QLDB/qldb-simple:
-    dependencies:
-      '@aws-sdk/client-api-gateway':
-        specifier: 3.332.0
-        version: 3.332.0
-      '@aws-sdk/client-kinesis':
-        specifier: 3.332.0
-        version: 3.332.0
-      '@aws-sdk/client-lambda':
-        specifier: 3.332.0
-        version: 3.332.0
-      '@aws-sdk/client-qldb':
-        specifier: 3.332.0
-        version: 3.332.0
-      '@grucloud/core':
-        specifier: ^13.2.5
-        version: link:../../../../packages/core
-      '@grucloud/provider-aws':
-        specifier: ^13.2.5
-        version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
-
   examples/aws/QuickSight/quicksight-simple:
     dependencies:
       '@aws-sdk/client-quicksight':
@@ -10568,9 +10544,6 @@ importers:
       '@aws-sdk/client-pipes':
         specifier: 3.332.0
         version: 3.332.0
-      '@aws-sdk/client-qldb':
-        specifier: 3.332.0
-        version: 3.332.0
       '@aws-sdk/client-quicksight':
         specifier: 3.332.0
         version: 3.332.0
@@ -12449,9 +12422,6 @@ importers:
       '@aws-sdk/client-pipes':
         specifier: 3.332.0
         version: 3.332.0
-      '@aws-sdk/client-qldb':
-        specifier: 3.332.0
-        version: 3.332.0
       '@aws-sdk/client-quicksight':
         specifier: 3.332.0
         version: 3.332.0
@@ -13151,9 +13121,6 @@ importers:
         specifier: 3.332.0
         version: 3.332.0
       '@aws-sdk/client-pipes':
-        specifier: 3.332.0
-        version: 3.332.0
-      '@aws-sdk/client-qldb':
         specifier: 3.332.0
         version: 3.332.0
       '@aws-sdk/client-quicksight':
@@ -13965,11 +13932,6 @@ packages:
   '@aws-sdk/client-pipes@3.332.0':
     resolution: {integrity: sha512-4/wvurBUBDpAs3fDYYkt7U8RNVRy666n2BLYFtZ4I+G4Hm0W+Y6Pc0oSCxPFptk3aL22FnsGs5kEWtnh+5InFw==}
     engines: {node: '>=14.0.0'}
-
-  '@aws-sdk/client-qldb@3.332.0':
-    resolution: {integrity: sha512-TQDCKPbGzA0AvQQKXcoC+JbpjeMZWHYzg9TfBFDUJEMAlST0yUgyga3qOIuG2/yCxSRpRFBmvxJb03HZ1wm+8w==}
-    engines: {node: '>=14.0.0'}
-    deprecated: The QLDB client was removed from the SDK.
 
   '@aws-sdk/client-quicksight@3.332.0':
     resolution: {integrity: sha512-jZhH+oQAlOmX9gDIxzfbfcN0PMBxWtOa1EvpmXSUjTHxMc2LpvRyI11HpKbwcad0CnATnGKhZlyT6nGdtgt0Vg==}
@@ -16719,6 +16681,12 @@ packages:
 
   eslint-plugin-riocuru@0.29.0:
     resolution: {integrity: sha512-E/QYZMmBt2LthBe7N3h3x8RU3QS+EOMyOc/rY+xOLteBaOx2onJIBtixNfcWgBAP4XZfljVEO8JYePm7TNTjNw==}
+    engines: {node: '>=26'}
+    peerDependencies:
+      eslint: '>=8.0.0'
+
+  eslint-plugin-riocuru@0.30.0:
+    resolution: {integrity: sha512-toh+K/N+XhXB2crIzpEsOAYq9vs/42SHPvGUkM4ExlL9mvRrj1Y3/b89r4opNHq4dfik+uH1WjJ6XeZTbukw3Q==}
     engines: {node: '>=26'}
     peerDependencies:
       eslint: '>=8.0.0'
@@ -24665,46 +24633,6 @@ snapshots:
     transitivePeerDependencies:
       - aws-crt
 
-  '@aws-sdk/client-qldb@3.332.0':
-    dependencies:
-      '@aws-crypto/sha256-browser': 3.0.0
-      '@aws-crypto/sha256-js': 3.0.0
-      '@aws-sdk/client-sts': 3.332.0
-      '@aws-sdk/config-resolver': 3.329.0
-      '@aws-sdk/credential-provider-node': 3.332.0
-      '@aws-sdk/fetch-http-handler': 3.329.0
-      '@aws-sdk/hash-node': 3.329.0
-      '@aws-sdk/invalid-dependency': 3.329.0
-      '@aws-sdk/middleware-content-length': 3.329.0
-      '@aws-sdk/middleware-endpoint': 3.329.0
-      '@aws-sdk/middleware-host-header': 3.329.0
-      '@aws-sdk/middleware-logger': 3.329.0
-      '@aws-sdk/middleware-recursion-detection': 3.329.0
-      '@aws-sdk/middleware-retry': 3.329.0
-      '@aws-sdk/middleware-serde': 3.329.0
-      '@aws-sdk/middleware-signing': 3.329.0
-      '@aws-sdk/middleware-stack': 3.329.0
-      '@aws-sdk/middleware-user-agent': 3.332.0
-      '@aws-sdk/node-config-provider': 3.329.0
-      '@aws-sdk/node-http-handler': 3.329.0
-      '@aws-sdk/protocol-http': 3.329.0
-      '@aws-sdk/smithy-client': 3.329.0
-      '@aws-sdk/types': 3.329.0
-      '@aws-sdk/url-parser': 3.329.0
-      '@aws-sdk/util-base64': 3.310.0
-      '@aws-sdk/util-body-length-browser': 3.310.0
-      '@aws-sdk/util-body-length-node': 3.310.0
-      '@aws-sdk/util-defaults-mode-browser': 3.329.0
-      '@aws-sdk/util-defaults-mode-node': 3.329.0
-      '@aws-sdk/util-endpoints': 3.332.0
-      '@aws-sdk/util-retry': 3.329.0
-      '@aws-sdk/util-user-agent-browser': 3.329.0
-      '@aws-sdk/util-user-agent-node': 3.329.0
-      '@aws-sdk/util-utf8': 3.310.0
-      tslib: 2.9.1
-    transitivePeerDependencies:
-      - aws-crt
-
   '@aws-sdk/client-quicksight@3.332.0':
     dependencies:
       '@aws-crypto/sha256-browser': 3.0.0
@@ -29805,15 +29733,15 @@ snapshots:
       lodash: 4.18.1
       string-similarity: 4.0.4
 
-  eslint-plugin-riocuru@0.29.0(eslint@10.17.0(supports-color@8.1.1)):
-    dependencies:
-      eslint: 10.17.0(supports-color@8.1.1)
-      riocuru: 0.3.0
-
   eslint-plugin-riocuru@0.29.0(eslint@8.54.0(supports-color@8.1.1)):
     dependencies:
       eslint: 8.54.0(supports-color@8.1.1)
       riocuru: 0.3.0
+
+  eslint-plugin-riocuru@0.30.0(eslint@10.17.0(supports-color@8.1.1)):
+    dependencies:
+      eslint: 10.17.0(supports-color@8.1.1)
+      riocuru: 0.6.0
 
   eslint-rule-composer@0.3.0: {}
 
