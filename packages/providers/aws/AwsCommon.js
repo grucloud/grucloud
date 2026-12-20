@@ -1078,31 +1078,37 @@ const replaceArnWithAccountAndRegion =
             and(
               ({ id }) => Id.startsWith(id),
               //TODO
-              () =>
-                //!Id.endsWith("amazonaws.com") &&
-                Id != providerConfig.accountId() &&
-                !Id.startsWith("arn:aws:ecr") &&
-                !Id.startsWith("arn:aws:kinesis") &&
-                !Id.startsWith("budgets.amazonaws.com") &&
-                !Id.startsWith("arn:aws:lambda") &&
-                !Id.startsWith("arn:aws:dynamodb") &&
-                !Id.startsWith("arn:aws:es") &&
-                !Id.startsWith("arn:aws:firehose") &&
-                !Id.startsWith("arn:aws:events") &&
-                !Id.startsWith("arn:aws:rds") &&
-                !Id.startsWith("arn:aws:sqs") &&
-                !Id.startsWith("arn:aws:code") &&
-                !Id.startsWith("arn:aws:logs") &&
-                !Id.startsWith("arn:aws:glacier") &&
-                !Id.startsWith("arn:aws:states") &&
-                !Id.startsWith("arn:aws:ssm") &&
-                !Id.startsWith(
-                  `arn:${
-                    providerConfig.partition
-                  }:iam::${providerConfig.accountId()}`
-                ) &&
-                !Id.startsWith("arn:aws:sns") &&
-                !Id.startsWith("arn:aws:s3")
+              //!Id.endsWith("amazonaws.com") &&
+              and(
+                () => Id != providerConfig.accountId(),
+                not(
+                  pipe(
+                    () => [
+                      "arn:aws:ecr",
+                      "arn:aws:kinesis",
+                      "budgets.amazonaws.com",
+                      "arn:aws:lambda",
+                      "arn:aws:dynamodb",
+                      "arn:aws:es",
+                      "arn:aws:firehose",
+                      "arn:aws:events",
+                      "arn:aws:rds",
+                      "arn:aws:sqs",
+                      "arn:aws:code",
+                      "arn:aws:logs",
+                      "arn:aws:glacier",
+                      "arn:aws:states",
+                      "arn:aws:ssm",
+                      `arn:${
+                        providerConfig.partition
+                      }:iam::${providerConfig.accountId()}`,
+                      "arn:aws:sns",
+                      "arn:aws:s3",
+                    ],
+                    some((prefix) => Id.startsWith(prefix))
+                  )
+                )
+              )
             )
           )
         ),

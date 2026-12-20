@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { callProp, map, not, pipe, tap, when } from "riocuru";
+import { and, callProp, map, not, pipe, tap, when } from "riocuru";
 
 import { AwsProvider } from "./AwsProvider.js";
 
@@ -97,12 +97,18 @@ export const awsResourceTest = ({
             ),
 
             when(
-              () => !skipDelete && livesNotFound,
+              and(
+                not(() => skipDelete),
+                () => livesNotFound
+              ),
               () => testDelete({ provider, client, livesNotFound })
             ),
 
             when(
-              () => !skipGetById && livesNotFound,
+              and(
+                not(() => skipGetById),
+                () => livesNotFound
+              ),
               () => testGetById({ provider, client, livesNotFound })
             )
           )()

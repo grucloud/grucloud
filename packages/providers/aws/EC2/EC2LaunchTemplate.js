@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  and,
   assign,
   callProp,
   defaultsDeep,
@@ -8,6 +9,7 @@ import {
   includes,
   isEmpty,
   map,
+  not,
   omit,
   or,
   pick,
@@ -203,7 +205,10 @@ export const EC2LaunchTemplate = ({ spec, config }) => {
             ),
             // Security Groups
             when(
-              () => securityGroups && !subnets,
+              and(
+                () => securityGroups,
+                not(() => subnets)
+              ),
               assign({
                 SecurityGroupIds: pipe(
                   () => securityGroups,

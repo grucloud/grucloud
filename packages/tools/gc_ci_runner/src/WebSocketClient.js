@@ -1,5 +1,5 @@
 import WebSocket from "ws";
-import { pipe, switchCase, tap, tryCatch } from "riocuru";
+import { and, pipe, switchCase, tap, tryCatch } from "riocuru";
 
 const websockerMock = { close: () => undefined, send: (message) => undefined };
 
@@ -9,7 +9,10 @@ export const connectToWebSocketServer = ({ wsUrl, wsRoom }) =>
       console.log("connectToWebSocketServer", wsUrl, "wsRoom", wsRoom);
     }),
     switchCase(
-      () => wsUrl && wsRoom,
+      and(
+        () => wsUrl,
+        () => wsRoom
+      ),
       pipe(
         () => new WebSocket(wsUrl),
         tryCatch(

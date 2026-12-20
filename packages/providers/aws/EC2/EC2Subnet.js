@@ -415,7 +415,10 @@ export const EC2Subnet = ({ compare }) => ({
         ],
       }),
       when(
-        () => NewBits && vpc.live,
+        and(
+          () => NewBits,
+          () => vpc.live
+        ),
         assign({
           CidrBlock: () =>
             cidrSubnetV4({

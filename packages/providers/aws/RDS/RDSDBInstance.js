@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  and,
   assign,
   callProp,
   defaultsDeep,
@@ -7,6 +8,7 @@ import {
   first,
   get,
   map,
+  not,
   omit,
   or,
   pick,
@@ -318,7 +320,10 @@ export const RDSDBInstance = ({ compare }) => ({
           assert(config);
         }),
         when(
-          () => secret && !dbCluster,
+          and(
+            () => secret,
+            not(() => dbCluster)
+          ),
           pipe(
             tap(({ DBInstanceIdentifier, Endpoint, Port }) => {
               assert(DBInstanceIdentifier);

@@ -1,6 +1,7 @@
 import assert from "node:assert";
 import {
   all,
+  and,
   assign,
   callProp,
   defaultsDeep,
@@ -48,7 +49,10 @@ const kubeConfigRemove = ({ name }) =>
       logger.debug(`kubeConfigRemove: ${name}`);
     }),
     tap.if(
-      () => !process.env.CONTINUOUS_INTEGRATION && name,
+      and(
+        not(() => process.env.CONTINUOUS_INTEGRATION),
+        () => name
+      ),
       pipe(
         () =>
           `kubectl config delete-context ${name}; kubectl config delete-cluster ${name}`,

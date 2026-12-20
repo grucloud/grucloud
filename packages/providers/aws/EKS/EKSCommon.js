@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { eq, get, not, pipe, switchCase, tap } from "riocuru";
+import { and, eq, get, not, pipe, switchCase, tap } from "riocuru";
 
 import Logger from "@grucloud/core/logger.js";
 const logger = Logger({ prefix: "EKSCluster" });
@@ -80,7 +80,10 @@ export const kubeConfigRemove =
         logger.debug(`kubeConfigRemove: ${arn}`);
       }),
       tap.if(
-        () => !process.env.CONTINUOUS_INTEGRATION && arn,
+        and(
+          not(() => process.env.CONTINUOUS_INTEGRATION),
+          () => arn
+        ),
         pipe(
           () =>
             `kubectl config delete-context ${arn}; kubectl config delete-cluster ${arn}`,

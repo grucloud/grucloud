@@ -114,8 +114,9 @@ const resourceNameFromOperationId = ({ operationId }) =>
     assign({
       shortName: switchCase(get("subName"), get("subName"), get("parentName")),
       type: switchCase(
-        ({ parentName, subName }) =>
-          subName && includes(pluralize.singular(parentName))(subName),
+        and(get("subName"), ({ parentName, subName }) =>
+          pipe(subName, includes(pluralize.singular(parentName)))
+        ),
         get("subName"),
         ({ parentName, subName }) => `${parentName}${subName}`
       ),

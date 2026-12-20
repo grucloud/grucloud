@@ -170,10 +170,12 @@ const decorate = ({ config }) =>
 const extractGroupName = pipe(callProp("split", "::"), last);
 
 const ipPermissionsEquals = (a, b) =>
-  a.FromPort === b.FromPort &&
-  a.ToPort === b.ToPort &&
-  a.IpProtocol &&
-  b.IpProtocol;
+  and(
+    eq(a.FromPort, b.FromPort),
+    eq(a.ToPort, b.ToPort),
+    () => a.IpProtocol,
+    () => b.IpProtocol
+  )();
 
 const revokePermissionDelete =
   ({ types, method, endpoint }) =>

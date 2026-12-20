@@ -292,15 +292,18 @@ export const Route53HostedZone = ({ spec, config }) => {
         )
       ),
       tap.if(
-        ({ DelegationSet }) =>
-          domain &&
-          DelegationSet &&
-          !isEmpty(
-            differenceWith(
-              isDeepEqual,
-              DelegationSet.NameServers
-            )(domain.live.Nameservers.map(get("Name")))
-          ),
+        and(
+          () => domain,
+          get("DelegationSet"),
+          not(({ DelegationSet }) =>
+            isEmpty(
+              differenceWith(
+                isDeepEqual,
+                DelegationSet.NameServers
+              )(domain.live.Nameservers.map(get("Name")))
+            )
+          )
+        ),
         pipe(
           get("DelegationSet.NameServers"),
           tap((NameServers) => {
