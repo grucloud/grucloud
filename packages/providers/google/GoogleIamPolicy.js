@@ -1,4 +1,5 @@
 import {
+  all,
   callProp,
   eq,
   filter,
@@ -108,101 +109,105 @@ const MemberServiceAccount = ({ serviceAccountName, projectId }) =>
     projectId,
   })}`;
 
-export const iamPolicyAdd = ({
-  accessToken,
-  projectId,
-  serviceAccountName,
-}) => {
-  const axios = createAxiosIam({ projectId, accessToken });
-  const member = MemberServiceAccount({ serviceAccountName, projectId });
-
-  return pipe(
-    tap(() => {
-      logger.debug("getting iam policy");
+export const iamPolicyAdd = ({ accessToken, projectId, serviceAccountName }) =>
+  pipe(
+    all({
+      axios: () => createAxiosIam({ projectId, accessToken }),
+      member: () => MemberServiceAccount({ serviceAccountName, projectId }),
     }),
-    () => axios.post(":getIamPolicy"),
-    get("data"),
-    (currentPolicy) =>
+    ({ axios, member }) =>
       pipe(
-        () => ({
-          etag: currentPolicy.etag,
-          bindings: bindingsAdd({
-            currentBindings: currentPolicy.bindings,
-            rolesToAdd: rolesDefault,
-            member,
-          }),
+        tap(() => {
+          logger.debug("getting iam policy");
         }),
-        switchCase(
-          not(pipe(get("bindings"), isDeepEqual(currentPolicy.bindings))),
+        () => axios.post(":getIamPolicy"),
+        get("data"),
+        (currentPolicy) =>
           pipe(
-            tap((newPolicy) => {
-              logger.debug(`updating iam policy`);
-              logger.debug(tos(currentPolicy));
-              logger.debug(`new policy:`);
-              logger.debug(tos(newPolicy));
+            () => ({
+              etag: currentPolicy.etag,
+              bindings: bindingsAdd({
+                currentBindings: currentPolicy.bindings,
+                rolesToAdd: rolesDefault,
+                member,
+              }),
             }),
-            (policy) => axios.post(":setIamPolicy", { policy }),
-            tap((xx) => {
-              logger.debug("iam policy updated");
-            })
-          ),
-          tap(() => {
-            console.log(`Iam policy already up to date`);
-          })
-        )
+            switchCase(
+              not(pipe(get("bindings"), isDeepEqual(currentPolicy.bindings))),
+              pipe(
+                tap((newPolicy) => {
+                  logger.debug(`updating iam policy`);
+                  logger.debug(tos(currentPolicy));
+                  logger.debug(`new policy:`);
+                  logger.debug(tos(newPolicy));
+                }),
+                (policy) => axios.post(":setIamPolicy", { policy }),
+                tap((xx) => {
+                  logger.debug("iam policy updated");
+                })
+              ),
+              tap(() => {
+                console.log(`Iam policy already up to date`);
+              })
+            )
+          )()
       )()
   )();
-};
 
 export const iamPolicyRemove = ({
   accessToken,
   projectId,
   serviceAccountName,
-}) => {
-  const axios = createAxiosIam({ projectId, accessToken });
-  const memberToRemove = MemberServiceAccount({
-    serviceAccountName,
-    projectId,
-  });
-
-  console.log(`Removing Iam binding for member ${memberToRemove} `);
-
-  return pipe(
-    tap(() => {
-      logger.debug("getting iam policy");
+}) =>
+  pipe(
+    all({
+      axios: () => createAxiosIam({ projectId, accessToken }),
+      memberToRemove: () =>
+        MemberServiceAccount({
+          serviceAccountName,
+          projectId,
+        }),
     }),
-    () => axios.post(":getIamPolicy"),
-    get("data"),
-    (currentPolicy) =>
+    tap(({ memberToRemove }) => {
+      console.log(`Removing Iam binding for member ${memberToRemove} `);
+    }),
+    ({ axios, memberToRemove }) =>
       pipe(
         tap(() => {
-          logger.debug("iamPolicyRemove ");
+          logger.debug("getting iam policy");
         }),
-        () => ({
-          etag: currentPolicy.etag,
-          bindings: bindingsRemove({
-            currentBindings: currentPolicy.bindings,
-            memberToRemove,
-          }),
-        }),
-        switchCase(
-          not(pipe(get("bindings"), isDeepEqual(currentPolicy.bindings))),
+        () => axios.post(":getIamPolicy"),
+        get("data"),
+        (currentPolicy) =>
           pipe(
-            tap((newPolicy) => {
-              logger.debug(`updating iam policy`);
-              logger.debug(tos(currentPolicy));
-              logger.debug(`new policy:`);
-              logger.debug(tos(newPolicy));
+            tap(() => {
+              logger.debug("iamPolicyRemove ");
             }),
-            (policy) => axios.post(":setIamPolicy", { policy }),
-            tap((xx) => {
-              logger.debug("iam policy updated");
-            })
-          ),
-          tap(() => {
-            console.log(`Iam policy already up to date`);
-          })
-        )
+            () => ({
+              etag: currentPolicy.etag,
+              bindings: bindingsRemove({
+                currentBindings: currentPolicy.bindings,
+                memberToRemove,
+              }),
+            }),
+            switchCase(
+              not(pipe(get("bindings"), isDeepEqual(currentPolicy.bindings))),
+              pipe(
+                tap((newPolicy) => {
+                  logger.debug(`updating iam policy`);
+                  logger.debug(tos(currentPolicy));
+                  logger.debug(`new policy:`);
+                  logger.debug(tos(newPolicy));
+                }),
+                (policy) => axios.post(":setIamPolicy", { policy }),
+                tap((xx) => {
+                  logger.debug("iam policy updated");
+                })
+              ),
+              tap(() => {
+                console.log(`Iam policy already up to date`);
+              })
+            )
+          )()
       )()
   )();
-};

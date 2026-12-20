@@ -2,6 +2,8 @@ import assert from "node:assert";
 import fs from "node:fs/promises";
 
 import {
+  all,
+  assign,
   eq,
   find,
   get,
@@ -32,94 +34,104 @@ export const serviceAccountCreate = ({
   accessToken,
   projectId,
   serviceAccountName,
-}) => {
-  const axios = createAxiosServiceAccount({ accessToken, projectId });
-  const serviceAccountEmail = ServiceAccountEmail({
-    serviceAccountName,
-    projectId,
-  });
-
-  console.log(`Creating service account ${serviceAccountEmail}`);
-
-  return pipe(
-    tap((xx) => {
-      logger.debug("getting service accounts");
+}) =>
+  pipe(
+    all({
+      axios: () => createAxiosServiceAccount({ accessToken, projectId }),
+      serviceAccountEmail: () =>
+        ServiceAccountEmail({
+          serviceAccountName,
+          projectId,
+        }),
     }),
-    () => axios.get("/"),
-    get("data.accounts"),
-    find(eq(get("email"), serviceAccountEmail)),
-    tap((xx) => {
-      logger.debug("serviceAccountCreate");
+    tap(({ serviceAccountEmail }) => {
+      console.log(`Creating service account ${serviceAccountEmail}`);
     }),
-    switchCase(
-      not(identity),
+    ({ axios, serviceAccountEmail }) =>
       pipe(
-        () => {
-          logger.debug(`creating service account ${serviceAccountName}`);
-        },
-        () =>
-          axios.post("/", {
-            accountId: serviceAccountName,
-            serviceAccount: {
-              displayName: `${serviceAccountName} service account`,
+        tap((xx) => {
+          logger.debug("getting service accounts");
+        }),
+        () => axios.get("/"),
+        get("data.accounts"),
+        find(eq(get("email"), serviceAccountEmail)),
+        tap((xx) => {
+          logger.debug("serviceAccountCreate");
+        }),
+        switchCase(
+          not(identity),
+          pipe(
+            () => {
+              logger.debug(`creating service account ${serviceAccountName}`);
             },
-          }),
-        () => {
-          logger.debug(`Service account ${serviceAccountEmail} created`);
-        }
-      ),
-      tap((account) => {
-        logger.debug("service account already created");
-      })
-    )
+            () =>
+              axios.post("/", {
+                accountId: serviceAccountName,
+                serviceAccount: {
+                  displayName: `${serviceAccountName} service account`,
+                },
+              }),
+            () => {
+              logger.debug(`Service account ${serviceAccountEmail} created`);
+            }
+          ),
+          tap((account) => {
+            logger.debug("service account already created");
+          })
+        )
+      )()
   )();
-};
 
 export const serviceAccountDelete = ({
   accessToken,
   projectId,
   serviceAccountName,
-}) => {
-  const axios = createAxiosServiceAccount({ accessToken, projectId });
-  const serviceAccountEmail = ServiceAccountEmail({
-    serviceAccountName,
-    projectId,
-  });
-
-  console.log(`Deleting service account ${serviceAccountEmail}`);
-
-  return pipe(
-    tap((xx) => {
-      logger.debug("getting service accounts");
-    }),
-    () => axios.get("/"),
-    get("data.accounts"),
-    find(eq(get("email"), serviceAccountEmail)),
-    tap((xx) => {
-      logger.debug("serviceAccountDelete");
-    }),
-    switchCase(
-      identity,
-      pipe(
-        tap((account) => {
-          logger.debug(`deleting service account ${serviceAccountName}`);
+}) =>
+  pipe(
+    all({
+      axios: () => createAxiosServiceAccount({ accessToken, projectId }),
+      serviceAccountEmail: () =>
+        ServiceAccountEmail({
+          serviceAccountName,
+          projectId,
         }),
-        tryCatch(
-          (account) => axios.delete(`/${account.uniqueId}`),
-          switchCase(eq(get("response.status"), 404), undefined, (error) =>
-            Promise.reject(error)
-          )
-        ),
-        () => {
-          console.log(`Service account ${serviceAccountEmail} deleted`);
-        }
-      ),
-      tap(() => {
-        console.log("service account already deleted");
-      })
-    )
+    }),
+    tap(({ serviceAccountEmail }) => {
+      console.log(`Deleting service account ${serviceAccountEmail}`);
+    }),
+    ({ axios, serviceAccountEmail }) =>
+      pipe(
+        tap((xx) => {
+          logger.debug("getting service accounts");
+        }),
+        () => axios.get("/"),
+        get("data.accounts"),
+        find(eq(get("email"), serviceAccountEmail)),
+        tap((xx) => {
+          logger.debug("serviceAccountDelete");
+        }),
+        switchCase(
+          identity,
+          pipe(
+            tap((account) => {
+              logger.debug(`deleting service account ${serviceAccountName}`);
+            }),
+            tryCatch(
+              (account) => axios.delete(`/${account.uniqueId}`),
+              switchCase(eq(get("response.status"), 404), undefined, (error) =>
+                Promise.reject(error)
+              )
+            ),
+            () => {
+              console.log(`Service account ${serviceAccountEmail} deleted`);
+            }
+          ),
+          tap(() => {
+            console.log("service account already deleted");
+          })
+        )
+      )()
   )();
-};
 
 const createAxiosServiceAccountKey = ({
   accessToken,
@@ -138,110 +150,123 @@ export const serviceAccountKeyCreate = ({
   projectId,
   serviceAccountName,
   applicationCredentialsFile,
-}) => {
-  const serviceAccountEmail = ServiceAccountEmail({
-    serviceAccountName,
-    projectId,
-  });
-
-  const axios = createAxiosServiceAccountKey({
-    accessToken,
-    projectId,
-    serviceAccountEmail,
-  });
-
-  return pipe(
-    switchCase(
-      tryCatch(
-        pipe(
-          () => fs.access(applicationCredentialsFile),
-          () => false
-        ),
-        () => true
-      ),
+}) =>
+  pipe(
+    all({
+      serviceAccountEmail: () =>
+        ServiceAccountEmail({
+          serviceAccountName,
+          projectId,
+        }),
+    }),
+    assign({
+      axios: ({ serviceAccountEmail }) =>
+        createAxiosServiceAccountKey({
+          accessToken,
+          projectId,
+          serviceAccountEmail,
+        }),
+    }),
+    ({ axios, serviceAccountEmail }) =>
       pipe(
-        tap((xx) => {
-          logger.debug(
-            `creating service account keys for ${serviceAccountEmail}`
-          );
-        }),
-        () => axios.post("/", {}),
-        get("data"),
-        tap((xx) => {
-          logger.debug("service account keys created");
-        }),
-        ({ privateKeyData }) =>
-          Buffer.from(privateKeyData, "base64").toString("utf-8"),
-        (credentials) => fs.writeFile(applicationCredentialsFile, credentials),
-        tap((xx) => {
-          logger.debug(
-            `service account keys saved in ${applicationCredentialsFile}`
-          );
-        })
-      ),
-      tap(() => {
-        console.log("Service account key already created");
-      })
-    )
+        switchCase(
+          tryCatch(
+            pipe(
+              () => fs.access(applicationCredentialsFile),
+              () => false
+            ),
+            () => true
+          ),
+          pipe(
+            tap((xx) => {
+              logger.debug(
+                `creating service account keys for ${serviceAccountEmail}`
+              );
+            }),
+            () => axios.post("/", {}),
+            get("data"),
+            tap((xx) => {
+              logger.debug("service account keys created");
+            }),
+            ({ privateKeyData }) =>
+              Buffer.from(privateKeyData, "base64").toString("utf-8"),
+            (credentials) =>
+              fs.writeFile(applicationCredentialsFile, credentials),
+            tap((xx) => {
+              logger.debug(
+                `service account keys saved in ${applicationCredentialsFile}`
+              );
+            })
+          ),
+          tap(() => {
+            console.log("Service account key already created");
+          })
+        )
+      )()
   )();
-};
 
 export const serviceAccountKeyDelete = ({
   accessToken,
   projectId,
   serviceAccountName,
   applicationCredentialsFile,
-}) => {
-  const serviceAccountEmail = ServiceAccountEmail({
-    serviceAccountName,
-    projectId,
-  });
-
-  const axios = createAxiosServiceAccountKey({
-    accessToken,
-    projectId,
-    serviceAccountEmail,
-  });
-
-  return pipe(
-    switchCase(
-      tryCatch(
-        pipe(
-          () => fs.access(applicationCredentialsFile),
-          () => true
-        ),
-        () => false
-      ),
+}) =>
+  pipe(
+    all({
+      serviceAccountEmail: () =>
+        ServiceAccountEmail({
+          serviceAccountName,
+          projectId,
+        }),
+    }),
+    assign({
+      axios: ({ serviceAccountEmail }) =>
+        createAxiosServiceAccountKey({
+          accessToken,
+          projectId,
+          serviceAccountEmail,
+        }),
+    }),
+    ({ axios, serviceAccountEmail }) =>
       pipe(
-        tap((xx) => {
-          logger.debug(
-            `delete service account keys for ${serviceAccountEmail}`
-          );
-        }),
-        () => fs.readFile(applicationCredentialsFile, "utf-8"),
-        JSON.parse,
-        tap((content) => {
-          logger.debug(`serviceAccountKeyDelete`);
-        }),
-        tryCatch(
-          ({ private_key_id }) => axios.delete(`/${private_key_id}`),
-          (error, { private_key_id }) => {
-            logger.error(`error deleting key ${private_key_id}`);
-          }
-        ),
-        tap((xx) => {
-          logger.debug("service account keys deleted");
-        }),
-        () => fs.unlink(applicationCredentialsFile),
-        tap((xx) => {
-          console.log(
-            `service account keys file '${applicationCredentialsFile}' deleted`
-          );
-        })
-      ),
-      tap(() => {
-        console.log("Service account key already deleted");
-      })
-    )
+        switchCase(
+          tryCatch(
+            pipe(
+              () => fs.access(applicationCredentialsFile),
+              () => true
+            ),
+            () => false
+          ),
+          pipe(
+            tap((xx) => {
+              logger.debug(
+                `delete service account keys for ${serviceAccountEmail}`
+              );
+            }),
+            () => fs.readFile(applicationCredentialsFile, "utf-8"),
+            JSON.parse,
+            tap((content) => {
+              logger.debug(`serviceAccountKeyDelete`);
+            }),
+            tryCatch(
+              ({ private_key_id }) => axios.delete(`/${private_key_id}`),
+              (error, { private_key_id }) => {
+                logger.error(`error deleting key ${private_key_id}`);
+              }
+            ),
+            tap((xx) => {
+              logger.debug("service account keys deleted");
+            }),
+            () => fs.unlink(applicationCredentialsFile),
+            tap((xx) => {
+              console.log(
+                `service account keys file '${applicationCredentialsFile}' deleted`
+              );
+            })
+          ),
+          tap(() => {
+            console.log("Service account key already deleted");
+          })
+        )
+      )()
   )();
-};

@@ -41,13 +41,15 @@ export const createAxiosMakerGoogle = ({
       AxiosMaker({
         baseURL,
         contentType,
-        onHeaders: () => {
-          const accessToken = config.accessToken();
-          assert(accessToken, "accessToken not set");
-          return {
+        onHeaders: pipe(
+          () => config.accessToken(),
+          tap((accessToken) => {
+            assert(accessToken, "accessToken not set");
+          }),
+          (accessToken) => ({
             Authorization: `Bearer ${accessToken}`,
-          };
-        },
+          })
+        ),
       })
   )();
 
@@ -96,10 +98,12 @@ export const compareGoogle = ({ filterAll, filterTarget, filterLive } = {}) =>
     })
   );
 
-const toCommandError = (error) => {
-  logger.info(`runGCloudCommand: ${JSON.stringify(error)}`);
-  return { error };
-};
+const toCommandError = pipe(
+  tap((error) => {
+    logger.info(`runGCloudCommand: ${JSON.stringify(error)}`);
+  }),
+  (error) => ({ error })
+);
 
 // Synchronous: shell.exec runs the command before returning.
 const runGCloudCommand = tryCatch(

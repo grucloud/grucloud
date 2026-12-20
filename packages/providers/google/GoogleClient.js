@@ -416,45 +416,49 @@ export default ({
     )
   ),
   findDependencies,
-}) => {
-  assert(spec);
-  assert(spec.type);
-  assert(config);
-  assert(config.accessToken);
-
-  return CoreClient({
-    type: "google",
-    spec,
-    config,
-    findName: findName ?? spec.findName,
-    findId: spec.findId ?? findId,
-    pathGet,
-    pathList,
-    pathCreate,
-    pathUpdate,
-    pathDelete,
-    verbUpdate,
-    findTargetId,
-    isInstanceUp,
-    isInstanceDown,
-    onResponseGet,
-    onResponseList,
-    onResponseDelete,
-    configDefault: configDefault ?? spec.configDefault ?? configDefaultGeneric,
-    isDefault,
-    managedByOther,
-    findTargetId,
-    cannotBeDeleted,
-    shouldRetryOnExceptionCreate:
-      spec.shouldRetryOnExceptionCreate ?? shouldRetryOnExceptionCreate,
-    onCreateExpectedException,
-    findDependencies:
-      findDependencies ??
-      spec.findDependencies ??
-      findDependenciesDefault({ spec }),
-    axios: createAxiosMakerGoogle({
-      baseURL: baseURL ?? spec.baseUrl,
-      config,
+}) =>
+  pipe(
+    tap(() => {
+      assert(spec);
+      assert(spec.type);
+      assert(config);
+      assert(config.accessToken);
     }),
-  });
-};
+    () =>
+      CoreClient({
+        type: "google",
+        spec,
+        config,
+        findName: findName ?? spec.findName,
+        findId: spec.findId ?? findId,
+        pathGet,
+        pathList,
+        pathCreate,
+        pathUpdate,
+        pathDelete,
+        verbUpdate,
+        findTargetId,
+        isInstanceUp,
+        isInstanceDown,
+        onResponseGet,
+        onResponseList,
+        onResponseDelete,
+        configDefault:
+          configDefault ?? spec.configDefault ?? configDefaultGeneric,
+        isDefault,
+        managedByOther,
+        findTargetId,
+        cannotBeDeleted,
+        shouldRetryOnExceptionCreate:
+          spec.shouldRetryOnExceptionCreate ?? shouldRetryOnExceptionCreate,
+        onCreateExpectedException,
+        findDependencies:
+          findDependencies ??
+          spec.findDependencies ??
+          findDependenciesDefault({ spec }),
+        axios: createAxiosMakerGoogle({
+          baseURL: baseURL ?? spec.baseUrl,
+          config,
+        }),
+      })
+  )();

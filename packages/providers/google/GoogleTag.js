@@ -1,26 +1,38 @@
 import assert from "node:assert";
-import { and, eq, first, last, pipe, some, switchCase } from "riocuru";
+import {
+  and,
+  eq,
+  first,
+  get,
+  last,
+  pipe,
+  some,
+  switchCase,
+  tap,
+} from "riocuru";
 import Logger from "@grucloud/core/logger.js";
 const logger = Logger({ prefix: "GoogleTag" });
 import { tos } from "@grucloud/core/tos.js";
 import { hasTag } from "@grucloud/core/TagName.js";
 
-export const isOurMinion = ({ live, config }) => {
-  //logger.info(`isOurMinion ? ${tos({ config, resource })}`);
-  const { managedByKey, managedByValue, managedByDescription } = config;
-  assert(managedByKey);
-  const { labels = {}, description } = live;
+const isGruLabel = ({ managedByKey, managedByValue }) =>
+  and(eq(first, managedByKey), eq(last, managedByValue));
 
-  const isGruLabel = and(eq(first, managedByKey), eq(last, managedByValue));
-
-  const isMinion = switchCase(
-    () => hasTag(description, managedByDescription),
-    true,
-    () => pipe(labels, Object.entries, some(isGruLabel)),
-    true,
-    false
+export const isOurMinion = ({ live, config }) =>
+  pipe(
+    tap(() => {
+      //logger.info(`isOurMinion ? ${tos({ config, resource })}`);
+      assert(config.managedByKey);
+    }),
+    switchCase(
+      () => hasTag(live.description, config.managedByDescription),
+      true,
+      () =>
+        pipe(live, get("labels", {}), Object.entries, some(isGruLabel(config))),
+      true,
+      false
+    ),
+    tap((isMinion) => {
+      logger.debug(`isOurMinion: ${isMinion}`);
+    })
   )();
-
-  logger.debug(`isOurMinion: ${isMinion}`);
-  return isMinion;
-};

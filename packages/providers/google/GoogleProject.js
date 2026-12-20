@@ -7,49 +7,50 @@ import AxiosMaker from "@grucloud/core/AxiosMaker.js";
 import Logger from "@grucloud/core/logger.js";
 const logger = Logger({ prefix: "GoogleProject" });
 
-export const createProject = ({
-  accessToken,
-  projectName,
-  projectId,
-}) => {
-  console.log(`Creating project ${projectName}, projectId: ${projectId}`);
-
-  assert(projectName);
-  const axiosProject = AxiosMaker({
+const axiosProjectMaker = ({ accessToken }) =>
+  AxiosMaker({
     baseURL: `https://cloudresourcemanager.googleapis.com/v1/projects`,
     onHeaders: () => ({
       Authorization: `Bearer ${accessToken}`,
     }),
   });
 
-  return pipe(
-    () => axiosProject.get("/"),
-    get("data.projects"),
-    tap((projects) => {
-      logger.debug(`Current projects: ${JSON.stringify(projects)}`);
+export const createProject = ({ accessToken, projectName, projectId }) =>
+  pipe(
+    tap(() => {
+      console.log(`Creating project ${projectName}, projectId: ${projectId}`);
+      assert(projectName);
     }),
-    filter(eq(get("lifecycleState"), "ACTIVE")),
-    find(eq(get("projectId"), projectId)),
-    switchCase(
-      isEmpty,
+    () => axiosProjectMaker({ accessToken }),
+    (axiosProject) =>
       pipe(
-        tap(() => {
-          logger.debug(
-            `Creating project ${projectName}, projectId: ${projectId}`
-          );
+        () => axiosProject.get("/"),
+        get("data.projects"),
+        tap((projects) => {
+          logger.debug(`Current projects: ${JSON.stringify(projects)}`);
         }),
-        () =>
-          axiosProject.post("/", {
-            name: projectName,
-            projectId,
-          }),
-        tap(() => {
-          logger.debug(`project ${projectName} created`);
-        })
-      ),
-      tap((project) => {
-        console.log(`project ${projectId} already exist`);
-      })
-    )
+        filter(eq(get("lifecycleState"), "ACTIVE")),
+        find(eq(get("projectId"), projectId)),
+        switchCase(
+          isEmpty,
+          pipe(
+            tap(() => {
+              logger.debug(
+                `Creating project ${projectName}, projectId: ${projectId}`
+              );
+            }),
+            () =>
+              axiosProject.post("/", {
+                name: projectName,
+                projectId,
+              }),
+            tap(() => {
+              logger.debug(`project ${projectName} created`);
+            })
+          ),
+          tap((project) => {
+            console.log(`project ${projectId} already exist`);
+          })
+        )
+      )()
   )();
-};
