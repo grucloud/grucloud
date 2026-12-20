@@ -38,14 +38,14 @@ export const CloudWatchEventApiDestination = ({}) => ({
         assert(getById);
         assert(config);
       }),
-      () =>
-        client.getListWithParent({
-          parent: { type: "Connection", group: "CloudWatchEvents" },
-          pickKey: pipe(pick(["ConnectionArn"])),
-          method: "listApiDestinations",
-          getParam: "ApiDestinations",
-          config,
-        })
+      () => ({
+        parent: { type: "Connection", group: "CloudWatchEvents" },
+        pickKey: pipe(pick(["ConnectionArn"])),
+        method: "listApiDestinations",
+        getParam: "ApiDestinations",
+        config,
+      }),
+      client.getListWithParent
     )(),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   getById: {

@@ -3,7 +3,8 @@ import { get, pipe, switchCase, tap, tryCatch } from "riocuru";
 import { GcAwsNuke } from "./GcAwsNuke.js";
 
 pipe(
-  { argv: process.argv },
+  process.argv,
+  (argv) => ({ argv }),
   tryCatch(
     pipe(
       GcAwsNuke,

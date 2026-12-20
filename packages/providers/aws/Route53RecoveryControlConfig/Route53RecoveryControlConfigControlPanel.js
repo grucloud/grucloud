@@ -65,24 +65,24 @@ export const Route53RecoveryControlConfigControlPanel = ({}) => ({
         assert(getById);
         assert(config);
       }),
-      () =>
-        client.getListWithParent({
-          parent: { type: "Cluster", group: "Route53RecoveryControlConfig" },
-          pickKey: pipe(
-            tap(({ ClusterArn }) => {
-              assert(ClusterArn);
-            }),
-            pick(["ClusterArn"])
-          ),
-          method: "listControlPanels",
-          getParam: "ControlPanels",
-          decorate: ({ lives, parent }) =>
-            pipe(assignTags({ findId, endpoint }), ({ Name, ...other }) => ({
-              ControlPanelName: Name,
-              ...other,
-            })),
-          config,
-        })
+      () => ({
+        parent: { type: "Cluster", group: "Route53RecoveryControlConfig" },
+        pickKey: pipe(
+          tap(({ ClusterArn }) => {
+            assert(ClusterArn);
+          }),
+          pick(["ClusterArn"])
+        ),
+        method: "listControlPanels",
+        getParam: "ControlPanels",
+        decorate: ({ lives, parent }) =>
+          pipe(assignTags({ findId, endpoint }), ({ Name, ...other }) => ({
+            ControlPanelName: Name,
+            ...other,
+          })),
+        config,
+      }),
+      client.getListWithParent
     )(),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryControlConfig.html#describeControlPanel-property

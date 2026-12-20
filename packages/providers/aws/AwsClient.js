@@ -890,8 +890,9 @@ export const createAwsResource = ({
                   getList({ client, endpoint, getById, config })
                 ),
                 () => isFunction(model.getList),
-                pipe(({ getById }) =>
-                  model.getList({ client, endpoint, getById, config })
+                pipe(
+                  ({ getById }) => ({ client, endpoint, getById, config }),
+                  model.getList
                 ),
                 () => isObject(model.getList),
                 ({ getById }) =>

@@ -1,6 +1,16 @@
 import assert from "node:assert";
 import { GoogleProvider } from "../../GoogleProvider.js";
-import { filter, find, get, isDeepEqual, map, pipe, tap } from "riocuru";
+import {
+  callProp,
+  filter,
+  find,
+  get,
+  isDeepEqual,
+  map,
+  pipe,
+  prepend,
+  tap,
+} from "riocuru";
 import Chance from "chance";
 const chance = Chance();
 import {
@@ -26,7 +36,12 @@ describe.skip("GcpIamPolicy", function () {
       }),
     });
 
-    const saName = `sa-${chance.guid().slice(0, 15)}`;
+    const saName = pipe(
+      chance,
+      callProp("guid"),
+      callProp("slice", 0, 15),
+      prepend("sa-")
+    );
     serviceAccount = provider.iam.makeServiceAccount({
       name: saName,
       properties: () => ({

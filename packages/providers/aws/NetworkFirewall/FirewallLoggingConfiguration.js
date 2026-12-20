@@ -161,17 +161,17 @@ export const FirewallLoggingConfiguration = ({ compare }) => ({
         assert(getById);
         assert(config);
       }),
-      () =>
-        client.getListWithParent({
-          parent: { type: "Firewall", group: "NetworkFirewall" },
-          pickKey: pipe(pick(["FirewallArn"])),
-          method: "describeLoggingConfiguration",
-          decorate: ({ lives, parent }) =>
-            pipe(
-              defaultsDeep(pipe(parent, pick(["FirewallName", "FirewallArn"])))
-            ),
-          config,
-        })
+      () => ({
+        parent: { type: "Firewall", group: "NetworkFirewall" },
+        pickKey: pipe(pick(["FirewallArn"])),
+        method: "describeLoggingConfiguration",
+        decorate: ({ lives, parent }) =>
+          pipe(
+            defaultsDeep(pipe(parent, pick(["FirewallName", "FirewallArn"])))
+          ),
+        config,
+      }),
+      client.getListWithParent
     )(),
   getByName: getByNameCore,
   configDefault: ({

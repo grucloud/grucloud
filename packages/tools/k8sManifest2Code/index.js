@@ -1,10 +1,16 @@
 #!/usr/bin/env node
-import { last, pipe, tap, tryCatch } from "riocuru";
+import { append, callProp, last, pipe, tap, tryCatch } from "riocuru";
 import path from "node:path";
 import { Command } from "commander";
 import { main } from "./k8s-manifest2code.js";
 
-const defautFullYamlFile = `${last(process.cwd().split(path.sep))}.yaml`;
+const defautFullYamlFile = pipe(
+  process,
+  callProp("cwd"),
+  callProp("split", path.sep),
+  last,
+  append(".yaml")
+);
 
 const createProgram = ({ version }) => {
   const program = new Command();
@@ -29,10 +35,9 @@ const createProgram = ({ version }) => {
 };
 
 const program = createProgram({ version: "1.0" });
-const options = program.opts();
-
 pipe(
-  options,
+  program,
+  callProp("opts"),
   tryCatch(
     pipe(
       main,

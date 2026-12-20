@@ -26,8 +26,10 @@ describe("GoogleProviderInit", function () {
       (cli) =>
         pipe(
           () => cli.init(),
-          () => cli.unInit({}),
-          () => cli.unInit({}),
+          () => ({}),
+          cli.unInit,
+          () => ({}),
+          cli.unInit,
           () => cli.init(),
           () => cli.init()
         )()

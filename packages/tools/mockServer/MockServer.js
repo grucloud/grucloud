@@ -102,7 +102,8 @@ export const MockServer = (config) => {
         logger.debug(`get ${path}, id: ${id}`);
 
         pipe(
-          mapRoutes.get(path),
+          mapRoutes,
+          callProp("get", path),
           callProp("get", id),
           respond({ context, id })
         );

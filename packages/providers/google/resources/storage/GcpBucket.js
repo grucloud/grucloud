@@ -78,7 +78,8 @@ export const GcpBucket = ({ spec, config: configProvider }) => {
       tap(() => {
         logger.info(`getById ${JSON.stringify({ id, name })}`);
       }),
-      () => client.getById({ id, name }),
+      () => ({ id, name }),
+      client.getById,
       when(
         and(identity, () => deep),
         assignIam
@@ -96,7 +97,8 @@ export const GcpBucket = ({ spec, config: configProvider }) => {
         logger.info(`create bucket ${name}`);
         logger.debug(`bucket create payload ${tos(payload)}`);
       }),
-      () => client.create({ name, payload, dependencies }),
+      () => ({ name, payload, dependencies }),
+      client.create,
       tap((result) => {
         logger.debug(`created bucket ${name}`);
       }),
@@ -131,7 +133,8 @@ export const GcpBucket = ({ spec, config: configProvider }) => {
       tap(() => {
         logger.info(`getList bucket, deep: ${deep}`);
       }),
-      () => client.getList({ deep }),
+      () => ({ deep }),
+      client.getList,
       when(() => deep, map.pool(mapPoolSize, assignIam)),
       tap((result) => {
         logger.debug(`getList bucket result: ${tos(result)}`);

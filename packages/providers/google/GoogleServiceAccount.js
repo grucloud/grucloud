@@ -152,11 +152,13 @@ export const serviceAccountKeyCreate = ({
 
   return pipe(
     switchCase(
-      () =>
-        fs
-          .access(applicationCredentialsFile)
-          .then(() => false)
-          .catch(() => true),
+      tryCatch(
+        pipe(
+          () => fs.access(applicationCredentialsFile),
+          () => false
+        ),
+        () => true
+      ),
       pipe(
         tap((xx) => {
           logger.debug(
@@ -203,11 +205,13 @@ export const serviceAccountKeyDelete = ({
 
   return pipe(
     switchCase(
-      () =>
-        fs
-          .access(applicationCredentialsFile)
-          .then(() => true)
-          .catch(() => false),
+      tryCatch(
+        pipe(
+          () => fs.access(applicationCredentialsFile),
+          () => true
+        ),
+        () => false
+      ),
       pipe(
         tap((xx) => {
           logger.debug(
@@ -219,10 +223,12 @@ export const serviceAccountKeyDelete = ({
         tap((content) => {
           logger.debug(`serviceAccountKeyDelete`);
         }),
-        ({ private_key_id }) =>
-          axios.delete(`/${private_key_id}`).catch((error) => {
+        tryCatch(
+          ({ private_key_id }) => axios.delete(`/${private_key_id}`),
+          (error, { private_key_id }) => {
             logger.error(`error deleting key ${private_key_id}`);
-          }),
+          }
+        ),
         tap((xx) => {
           logger.debug("service account keys deleted");
         }),

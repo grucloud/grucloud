@@ -107,21 +107,21 @@ export const Route53VpcAssociationAuthorization = ({ compare }) => ({
         assert(endpoint);
         assert(config);
       }),
-      () =>
-        client.getListWithParent({
-          parent: { type: "HostedZone", group: "Route53" },
-          pickKey: pipe(pick(["HostedZoneId"])),
-          method: "listVPCAssociationAuthorizations",
-          decorate:
-            ({ lives, parent }) =>
-            ({ HostedZoneId, VPCs }) =>
-              pipe(
-                () => VPCs,
+      () => ({
+        parent: { type: "HostedZone", group: "Route53" },
+        pickKey: pipe(pick(["HostedZoneId"])),
+        method: "listVPCAssociationAuthorizations",
+        decorate:
+          ({ lives, parent }) =>
+          ({ HostedZoneId, VPCs }) =>
+            pipe(
+              () => VPCs,
 
-                map((VPC) => ({ HostedZoneId, VPC }))
-              )(),
-          config,
-        })
+              map((VPC) => ({ HostedZoneId, VPC }))
+            )(),
+        config,
+      }),
+      client.getListWithParent
     )(),
   ignoreErrorCodes: ["UnknownResourceException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#createVPCAssociationAuthorization-property

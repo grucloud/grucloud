@@ -9,7 +9,8 @@ const mockServer = MockServer(config);
 before(() =>
   pipe(
     () => mockServer.start(),
-    () => Axios.create({ baseURL: `http://localhost:${config.port}` }),
+    () => ({ baseURL: `http://localhost:${config.port}` }),
+    Axios.create,
     callProp("post", "/ip", { name: "toto" })
   )()
 );

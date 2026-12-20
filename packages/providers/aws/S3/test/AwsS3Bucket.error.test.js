@@ -1,3 +1,4 @@
+import { callProp, pipe, prepend } from "riocuru";
 import assert from "node:assert";
 import { AwsProvider } from "../../AwsProvider.js";
 import { Cli } from "@grucloud/core/cli/cliCommands.js";
@@ -6,7 +7,12 @@ import Chance from "chance";
 const chance = Chance();
 
 const types = ["Bucket"];
-const bucketPrefix = `grucloud-${chance.guid().slice(0, 8)}`;
+const bucketPrefix = pipe(
+  chance,
+  callProp("guid"),
+  callProp("slice", 0, 8),
+  prepend("grucloud-")
+);
 
 describe.skip("AwsS3BucketErrors", function () {
   let config;

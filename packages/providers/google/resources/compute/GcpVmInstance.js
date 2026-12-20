@@ -318,7 +318,8 @@ export const GoogleVmInstance = ({ spec, config: configProvider }) => {
         tap(() => {
           logger.debug(`create ${name}, payload: ${tos({ payload })}`);
         }),
-        () => client.create({ name, payload, dependencies }),
+        () => ({ name, payload, dependencies }),
+        client.create,
         tap(() => disksAttach({ disks: dependencies().disks, name })),
         tap(({ id }) => {
           logger.debug(`created vm ${name}, id: ${id}`);
@@ -347,7 +348,8 @@ export const GoogleVmInstance = ({ spec, config: configProvider }) => {
               logger.debug(`updateNeedRestart`);
             }),
             () => instanceStop({ name, id }),
-            () => client.getById({ id }),
+            () => ({ id }),
+            client.getById,
             ({ fingerprint }) =>
               axios.put(`/${name}`, {
                 ...payload,

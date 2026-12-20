@@ -1,4 +1,4 @@
-import { callProp, pipe, tap, tryCatch } from "riocuru";
+import { callProp, pipe, prepend, tap, tryCatch } from "riocuru";
 import assert from "node:assert";
 import { GoogleProvider } from "../../GoogleProvider.js";
 import Chance from "chance";
@@ -26,7 +26,12 @@ describe.skip("GcpIamBinding", function () {
       }),
     });
 
-    const saName = `sa-${chance.guid().slice(0, 15)}`;
+    const saName = pipe(
+      chance,
+      callProp("guid"),
+      callProp("slice", 0, 15),
+      prepend("sa-")
+    );
     serviceAccount = provider.iam.makeServiceAccount({
       name: saName,
       properties: () => ({
@@ -68,7 +73,12 @@ describe.skip("GcpIamBinding", function () {
               createStack: () => ({ provider }),
             }),
           tap(() => {
-            const saName = `sa-${chance.guid().slice(0, 15)}`;
+            const saName = pipe(
+              chance,
+              callProp("guid"),
+              callProp("slice", 0, 15),
+              prepend("sa-")
+            );
             const serviceAccount = provider.iam.makeServiceAccount({
               name: saName,
               properties: () => ({

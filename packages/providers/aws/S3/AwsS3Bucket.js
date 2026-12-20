@@ -364,7 +364,8 @@ export const AwsS3Bucket = ({ spec, config }) => {
               () => deep,
               (bucket) =>
                 pipe(
-                  { name: bucket.Name, getTags: false },
+                  bucket,
+                  all({ name: get("Name"), getTags: false }),
                   getByName,
                   (details) => ({ ...bucket, ...details })
                 )

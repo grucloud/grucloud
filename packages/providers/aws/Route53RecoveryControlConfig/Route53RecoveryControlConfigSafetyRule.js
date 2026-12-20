@@ -170,30 +170,30 @@ export const Route53RecoveryControlConfigSafetyRule = ({}) => ({
         assert(getById);
         assert(config);
       }),
-      () =>
-        client.getListWithParent({
-          parent: {
-            type: "ControlPanel",
-            group: "Route53RecoveryControlConfig",
-          },
-          pickKey: pipe(
-            pick(["ControlPanelArn"]),
-            tap(({ ControlPanelArn }) => {
-              assert(ControlPanelArn);
-            })
+      () => ({
+        parent: {
+          type: "ControlPanel",
+          group: "Route53RecoveryControlConfig",
+        },
+        pickKey: pipe(
+          pick(["ControlPanelArn"]),
+          tap(({ ControlPanelArn }) => {
+            assert(ControlPanelArn);
+          })
+        ),
+        method: "listSafetyRules",
+        getParam: "SafetyRules",
+        decorate: ({ endpoint, lives, parent }) =>
+          pipe(
+            ({ ASSERTION, GATING }) => ({
+              AssertionRule: ASSERTION,
+              GatingRule: GATING,
+            }),
+            assignTags({ endpoint, findId: findId() })
           ),
-          method: "listSafetyRules",
-          getParam: "SafetyRules",
-          decorate: ({ endpoint, lives, parent }) =>
-            pipe(
-              ({ ASSERTION, GATING }) => ({
-                AssertionRule: ASSERTION,
-                GatingRule: GATING,
-              }),
-              assignTags({ endpoint, findId: findId() })
-            ),
-          config,
-        })
+        config,
+      }),
+      client.getListWithParent
     )(),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53RecoveryControlConfig.html#describeSafetyRule-property
