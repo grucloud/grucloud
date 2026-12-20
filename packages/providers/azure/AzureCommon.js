@@ -65,10 +65,7 @@ export const isSubstituable = callProp("startsWith", "{");
 export const replaceSubscription = ({ providerConfig }) =>
   pipe(
     callProp("split", "/"),
-    (items) => {
-      items[2] = "${config.subscriptionId}";
-      return items;
-    },
+    callProp("with", 2, "${config.subscriptionId}"),
     callProp("join", "/"),
 
     (resource) => () => "`" + resource + "`"
