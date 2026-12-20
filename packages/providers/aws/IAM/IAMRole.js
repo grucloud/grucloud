@@ -296,13 +296,14 @@ const removeAttachedPolicies = ({ endpoint, live }) =>
     endpoint().detachRolePolicy
   );
 
-// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html
-export const IAMRole = ({ spec, config }) => {
-  const iam = createIAM(config);
-  const client = AwsClient({ spec, config })(iam);
+const iamRoleIam = pipe(get("config"), createIAM);
 
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#listRoles-property
-  const getList = client.getList({
+const iamRoleClient = ({ spec, config, iam }) =>
+  AwsClient({ spec, config })(iam);
+
+// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#listRoles-property
+const iamRoleGetList = ({ client }) =>
+  client.getList({
     method: "listRoles",
     getParam: "Roles",
     filterResource: pipe(
@@ -325,14 +326,17 @@ export const IAMRole = ({ spec, config }) => {
     decorate,
   });
 
-  const getByName = getByNameCore({ getList, findName });
+const iamRoleGetByName = ({ getList }) => getByNameCore({ getList, findName });
 
-  const getById = () => pipe(({ RoleName }) => ({ name: RoleName }), getByName);
+const iamRoleGetById =
+  ({ getByName }) =>
+  () =>
+    pipe(({ RoleName }) => ({ name: RoleName }), getByName);
 
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#createRole-property
-
-  //TODO getById
-  const create = client.create({
+// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#createRole-property
+//TODO getById
+const iamRoleCreate = ({ client, config }) =>
+  client.create({
     method: "createRole",
     pickCreated:
       ({ payload }) =>
@@ -378,10 +382,11 @@ export const IAMRole = ({ spec, config }) => {
     config,
   });
 
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#updateAssumeRolePolicy-property
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#updateRole-property
-
-  const update = (params) =>
+// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#updateAssumeRolePolicy-property
+// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#updateRole-property
+const iamRoleUpdate =
+  ({ iam }) =>
+  (params) =>
     pipe(
       tap(() => {
         assert(params);
@@ -409,8 +414,9 @@ export const IAMRole = ({ spec, config }) => {
       })
     )();
 
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#deleteRole-property
-  const destroy = client.destroy({
+// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#deleteRole-property
+const iamRoleDestroy = ({ client, getById, config }) =>
+  client.destroy({
     pickId,
     preDestroy: ({ endpoint }) =>
       tap((live) =>
@@ -469,55 +475,89 @@ export const IAMRole = ({ spec, config }) => {
     config,
   });
 
-  const configDefault = ({
-    name,
-    properties: { Tags, ...otherProps },
-    namespace,
-    dependencies: { policies },
-    config,
-  }) =>
-    pipe(
-      tap(() => {
-        assert(name);
+const iamRoleConfigDefault = ({
+  name,
+  properties: { Tags, ...otherProps },
+  namespace,
+  dependencies: { policies },
+  config,
+}) =>
+  pipe(
+    tap(() => {
+      assert(name);
+    }),
+    () => otherProps,
+    defaultsDeep({
+      Tags: buildTags({
+        name,
+        config,
+        namespace,
+        UserTags: Tags,
       }),
-      () => otherProps,
-      defaultsDeep({
-        Tags: buildTags({
-          name,
-          config,
-          namespace,
-          UserTags: Tags,
-        }),
-      }),
-      when(
-        () => policies,
-        assign({
-          AttachedPolicies: ({ AttachedPolicies = [] }) =>
-            pipe(
-              () => policies,
-              pluck("live"),
-              filterOut(isEmpty),
-              map(({ Arn, PolicyName }) => ({ PolicyArn: Arn, PolicyName })),
-              (policies) => [...policies, ...AttachedPolicies]
-            )(),
-        })
-      )
-    )();
+    }),
+    when(
+      () => policies,
+      assign({
+        AttachedPolicies: ({ AttachedPolicies = [] }) =>
+          pipe(
+            () => policies,
+            pluck("live"),
+            filterOut(isEmpty),
+            map(({ Arn, PolicyName }) => ({ PolicyArn: Arn, PolicyName })),
+            (policies) => [...policies, ...AttachedPolicies]
+          )(),
+      })
+    )
+  )();
 
-  return {
-    spec,
-    findId,
-    getByName,
-    getById,
-    cannotBeDeleted,
-    findName,
-    create,
-    destroy,
-    update,
-    getList,
-    configDefault,
-    managedByOther,
-    tagResource: tagResource({ endpoint: iam }),
-    untagResource: untagResource({ endpoint: iam }),
-  };
-};
+// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html
+export const IAMRole = ({ spec, config }) =>
+  pipe(
+    { spec, config, configDefault: iamRoleConfigDefault },
+    assign({
+      iam: iamRoleIam,
+    }),
+    assign({
+      client: iamRoleClient,
+      update: iamRoleUpdate,
+    }),
+    assign({
+      getList: iamRoleGetList,
+      create: iamRoleCreate,
+    }),
+    assign({
+      getByName: iamRoleGetByName,
+    }),
+    assign({
+      getById: iamRoleGetById,
+    }),
+    assign({
+      destroy: iamRoleDestroy,
+    }),
+    ({
+      spec,
+      getByName,
+      getById,
+      create,
+      destroy,
+      update,
+      getList,
+      configDefault,
+      iam,
+    }) => ({
+      spec,
+      findId,
+      getByName,
+      getById,
+      cannotBeDeleted,
+      findName,
+      create,
+      destroy,
+      update,
+      getList,
+      configDefault,
+      managedByOther,
+      tagResource: tagResource({ endpoint: iam }),
+      untagResource: untagResource({ endpoint: iam }),
+    })
+  );
