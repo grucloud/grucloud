@@ -113,7 +113,7 @@ export const Route53RecoveryControlConfigSafetyRule = ({}) => ({
       dependencyId: ({ lives, config }) =>
         pipe(
           (live) =>
-            pipe(live, get("AssertionRule.ControlPanelArn")) ||
+            pipe(live, get("AssertionRule.ControlPanelArn")) ??
             pipe(live, get("GatingRule.ControlPanelArn"))
         ),
     },

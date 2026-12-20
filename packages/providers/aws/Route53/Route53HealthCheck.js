@@ -78,7 +78,7 @@ export const Route53HealthCheck = ({ compare }) => ({
               includes(Type)
             )(),
           ({ Type, FullyQualifiedDomainName, IPAddress }) =>
-            `heathcheck::${Type}::${FullyQualifiedDomainName || IPAddress}`,
+            `heathcheck::${Type}::${FullyQualifiedDomainName ?? IPAddress}`,
           //TODO
           eq(get("Type"), "CALCULATED"),
           pipe(get("ResourcePath"), prepend("heathcheck::CALCULATED::")),
@@ -111,7 +111,7 @@ export const Route53HealthCheck = ({ compare }) => ({
               includes(Type)
             )(),
           ({ Type, FullyQualifiedDomainName, IPAddress }) =>
-            `heathcheck::${Type}::${FullyQualifiedDomainName || IPAddress}`,
+            `heathcheck::${Type}::${FullyQualifiedDomainName ?? IPAddress}`,
           //TODO
           eq(get("Type"), "CALCULATED"),
           pipe(get("ResourcePath"), prepend("heathcheck::CALCULATED::")),

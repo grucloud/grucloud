@@ -228,7 +228,7 @@ export const EC2VpcEndpoint = ({ compare }) => ({
           pipe(
             append(dependenciesSpec.vpc),
             append("::"),
-            append(resourceName || properties.ServiceName)
+            append(resourceName ?? properties.ServiceName)
           )
         )
       )(),

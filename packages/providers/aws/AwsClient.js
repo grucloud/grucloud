@@ -91,7 +91,10 @@ const shouldRetryOnExceptionDefault = ({
   );
 
 const myDeepReject = deepReject(
-  ([key, value]) => value == undefined || value == null || key.startsWith("__")
+  or(
+    ([, value]) => value == null,
+    ([key]) => key.startsWith("__")
+  )
 );
 
 // Lists every page: calls list with the NextToken and Marker of the previous page until there are none,

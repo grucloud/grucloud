@@ -186,7 +186,7 @@ export const GoogleVmInstance = ({ spec, config: configProvider }) => {
         labels: buildLabel(configProvider),
         metadata: defaultsDeep({
           kind: "compute#metadata",
-        })(metadata || {}),
+        })(metadata ?? {}),
         serviceAccounts: buildServiceAccount({ serviceAccount }),
         disks: [
           {

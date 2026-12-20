@@ -113,7 +113,7 @@ const resourceKey = pipe(
     assert(resource.name);
   }),
   ({ providerName, type, properties, name, id }) =>
-    `${providerName}${type}::${name || id}`
+    `${providerName}${type}::${name ?? id}`
 );
 
 const fnSpecs = pipe(

@@ -9,6 +9,7 @@ import {
   identity,
   includes,
   isEmpty,
+  or,
   pick,
   pipe,
   switchCase,
@@ -75,9 +76,9 @@ export const QuickSightFolderMembership = () => ({
       pipe(
         tap(() => {
           assert(folder);
-          assert(analysis || dashboard || dataSet);
+          assert(or(analysis, dashboard, dataSet)());
         }),
-        () => `${folder}::${analysis || dashboard || dataSet}`
+        () => `${folder}::${analysis ?? dashboard ?? dataSet}`
       )(),
   findName:
     ({ lives, config }) =>
@@ -129,7 +130,7 @@ export const QuickSightFolderMembership = () => ({
           ),
         }),
         ({ folder, analysis, dashboard, dataSet }) =>
-          `${folder}::${analysis || dashboard || dataSet}`
+          `${folder}::${analysis ?? dashboard ?? dataSet}`
       )(),
   findId: () =>
     pipe(

@@ -193,7 +193,7 @@ export const arnFromId = ({ config, service }) =>
     }),
     // Gathered at each call: the account id is only known once the provider has started.
     all({
-      partition: () => config.partition || "aws",
+      partition: () => config.partition ?? "aws",
       region: () => config.region,
       accountId: () => config.accountId(),
       id: identity,

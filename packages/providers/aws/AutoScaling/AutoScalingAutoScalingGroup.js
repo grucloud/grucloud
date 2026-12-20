@@ -252,7 +252,7 @@ export const AutoScalingAutoScalingGroup = ({}) => ({
       () => otherProps,
       tap(() => {
         assert(
-          launchTemplate || launchConfiguration,
+          or(launchTemplate, launchConfiguration)(),
           "missing 'launchTemplate' or 'launchConfiguration' dependency"
         );
         assert(Array.isArray(subnets), "missing 'subnets' dependency");

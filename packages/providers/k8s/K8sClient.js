@@ -209,7 +209,7 @@ export default ({
 
   const getById = ({ live }) =>
     getByKey({
-      resolvePath: pathGetStatus || pathGet,
+      resolvePath: pathGetStatus ?? pathGet,
       name: findNameShort({ live }),
       namespace: pipe(live, findMeta(), get("namespace")),
     });
@@ -287,7 +287,7 @@ export default ({
               pathUpdate({
                 name: payload.metadata.name,
                 namespace:
-                  payload.metadata.namespace ||
+                  payload.metadata.namespace ??
                   getNamespace(dependencies().namespace),
               }),
             tap((path) => {

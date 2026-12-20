@@ -6,6 +6,7 @@ import {
   eq,
   find,
   get,
+  or,
   pick,
   pipe,
   switchCase,
@@ -122,10 +123,10 @@ export const AppConfigExtensionAssociation = () => ({
   }) =>
     pipe(
       tap((params) => {
-        assert(application || configurationProfile || environment);
+        assert(or(application, configurationProfile, environment)());
       }),
       () =>
-        `${extension}::${application || configurationProfile || environment}`,
+        `${extension}::${application ?? configurationProfile ?? environment}`,
       tap((Name) => {
         assert(Name);
       })
@@ -162,7 +163,7 @@ export const AppConfigExtensionAssociation = () => ({
         }),
       }),
       ({ extension, application, configurationProfile, environment }) =>
-        `${extension}::${application || configurationProfile || environment}`
+        `${extension}::${application ?? configurationProfile ?? environment}`
     ),
   findId: () =>
     pipe(

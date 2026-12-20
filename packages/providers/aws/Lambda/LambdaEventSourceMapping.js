@@ -10,6 +10,7 @@ import {
   get,
   map,
   omit,
+  or,
   pick,
   pipe,
   pluck,
@@ -130,12 +131,12 @@ const findName =
         EventSourceArn,
       }) =>
         `mapping::${functionName}::${
-          dynamoDbTable ||
-          sqsQueueName ||
-          kinesisStreamName ||
-          kinesisStreamConsumerName ||
-          mqBrokerName ||
-          mskClusterName ||
+          dynamoDbTable ??
+          sqsQueueName ??
+          kinesisStreamName ??
+          kinesisStreamConsumerName ??
+          mqBrokerName ??
+          mskClusterName ??
           EventSourceArn
         }`
     )();
@@ -189,12 +190,14 @@ export const LambdaEventSourceMapping = ({ compare }) => ({
         tap((params) => {
           assert(lambdaFunction);
           assert(
-            dynamoDbTable ||
-              sqsQueue ||
-              kinesisStream ||
-              kinesisStreamConsumer ||
-              mqBroker ||
+            or(
+              dynamoDbTable,
+              sqsQueue,
+              kinesisStream,
+              kinesisStreamConsumer,
+              mqBroker,
               mskCluster
+            )()
           );
         }),
         switchCase(

@@ -152,7 +152,7 @@ export const ShieldProtection = pipe(() => ({
           (depKey) =>
             getField(
               otherDependencies[depKey],
-              shieldDependencies[depKey].arnKey || "Arn"
+              shieldDependencies[depKey].arnKey ?? "Arn"
             )
         ),
       })

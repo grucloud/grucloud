@@ -39,7 +39,7 @@ export const ServiceCatalogPortfolioShare = () => ({
       tap((params) => {
         assert(portfolio);
       }),
-      () => `${portfolio}::${account || organisationalUnit || organisation}`
+      () => `${portfolio}::${account ?? organisationalUnit ?? organisation}`
     ),
   findName:
     ({ lives, config }) =>

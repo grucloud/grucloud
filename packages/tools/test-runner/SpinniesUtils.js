@@ -70,8 +70,8 @@ const onStateChange =
     const onSpinnerError = ({ state }) => {
       //assert(error, `should have set the error, id: ${uri}`);
       const textWithError = `${displayText(state).padEnd(30, " ")} ${
-        error.Message || ""
-      } ${error.message || ""}`;
+        error.Message ?? ""
+      } ${error.message ?? ""}`;
 
       spinnies.fail(uri, { text: textWithError });
       onError({ uri, displayText, state, spinnerMap, spinnies });

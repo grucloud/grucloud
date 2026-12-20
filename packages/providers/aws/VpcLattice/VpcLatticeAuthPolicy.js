@@ -8,6 +8,7 @@ import {
   get,
   isEmpty,
   map,
+  or,
   pick,
   pipe,
   switchCase,
@@ -57,9 +58,9 @@ export const VpcLatticeAuthPolicy = () => ({
     ({}) =>
       pipe(
         tap((params) => {
-          assert(service || serviceNetwork);
+          assert(or(service, serviceNetwork)());
         }),
-        () => service || serviceNetwork
+        () => service ?? serviceNetwork
       )(),
   findName:
     ({ lives, config }) =>
@@ -89,9 +90,9 @@ export const VpcLatticeAuthPolicy = () => ({
           ),
         }),
         tap(({ service, serviceNetwork }) => {
-          assert(service || serviceNetwork);
+          assert(or(service, serviceNetwork)());
         }),
-        ({ service, serviceNetwork }) => service || serviceNetwork
+        ({ service, serviceNetwork }) => service ?? serviceNetwork
       )(),
   findId: () =>
     pipe(
@@ -187,7 +188,7 @@ export const VpcLatticeAuthPolicy = () => ({
   }) =>
     pipe(
       tap((params) => {
-        assert(service || serviceNetwork);
+        assert(or(service, serviceNetwork)());
       }),
       () => otherProps,
       switchCase(

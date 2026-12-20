@@ -5,6 +5,7 @@ import {
   eq,
   get,
   not,
+  or,
   pick,
   pipe,
   prepend,
@@ -134,7 +135,7 @@ export const EC2VpnConnection = ({ compare }) => ({
       tap((params) => {
         assert(customerGateway);
         assert(
-          vpnGateway || transitGateway,
+          or(vpnGateway, transitGateway)(),
           "either vpnGateway or transitGateway is required"
         );
       }),

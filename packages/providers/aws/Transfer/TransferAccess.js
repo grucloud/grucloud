@@ -7,6 +7,7 @@ import {
   get,
   identity,
   isIn,
+  or,
   pick,
   pipe,
   tap,
@@ -45,9 +46,9 @@ export const TransferAccess = () => ({
     pipe(
       tap((params) => {
         assert(server);
-        assert(s3Bucket || efsFileSystem);
+        assert(or(s3Bucket, efsFileSystem)());
       }),
-      () => `${server}::${s3Bucket || efsFileSystem}`
+      () => `${server}::${s3Bucket ?? efsFileSystem}`
     ),
   findName:
     ({ lives, config }) =>
@@ -85,10 +86,10 @@ export const TransferAccess = () => ({
         }),
         tap(({ server, s3Bucket, efsFileSystem }) => {
           assert(server);
-          assert(s3Bucket || efsFileSystem);
+          assert(or(s3Bucket, efsFileSystem)());
         }),
         ({ server, s3Bucket, efsFileSystem }) =>
-          `${server}::${s3Bucket || efsFileSystem}`
+          `${server}::${s3Bucket ?? efsFileSystem}`
       )(),
   findId: () =>
     pipe(({ ServerId, ExternalId }) => `${ServerId}::${ExternalId}`),

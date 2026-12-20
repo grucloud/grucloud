@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { defaultsDeep, get, isIn, pick, pipe, tap, when } from "riocuru";
+import { defaultsDeep, get, isIn, or, pick, pipe, tap, when } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -20,7 +20,7 @@ const pickId = pipe(
     assert(AppName);
     assert(AppType);
     assert(DomainId);
-    assert(SpaceName || UserProfileName);
+    assert(or(SpaceName, UserProfileName)());
   }),
   pick(["AppName", "AppType", "DomainId", "SpaceName", "UserProfileName"])
 );

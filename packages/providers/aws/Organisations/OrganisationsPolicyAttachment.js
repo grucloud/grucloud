@@ -50,7 +50,7 @@ export const OrganisationsPolicyAttachment = () => ({
       tap((params) => {
         assert(policy);
       }),
-      () => `policy-attach::${policy}::${account || root || organisationalUnit}`
+      () => `policy-attach::${policy}::${account ?? root ?? organisationalUnit}`
     ),
   findName:
     ({ lives, config }) =>

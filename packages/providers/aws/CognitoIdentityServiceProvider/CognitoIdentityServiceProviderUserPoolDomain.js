@@ -79,7 +79,7 @@ export const CognitoIdentityServiceProviderUserPoolDomain = () => ({
       {
         parent: { type: "UserPool", group: "CognitoIdentityServiceProvider" },
         pickKey: pipe(({ Domain, CustomDomain }) => ({
-          Domain: CustomDomain || Domain,
+          Domain: CustomDomain ?? Domain,
         })),
         filterParent: or(get("live.Domain"), get("live.CustomDomain")),
         method: "describeUserPoolDomain",

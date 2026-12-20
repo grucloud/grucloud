@@ -449,7 +449,7 @@ export const tagResourceIam =
         assert(live[field]);
       }),
       (Tags) => ({
-        [propertyName || field]: live[field],
+        [propertyName ?? field]: live[field],
         Tags,
       }),
       endpoint()[method]
@@ -463,7 +463,7 @@ export const untagResourceIam =
   ({ live }) =>
     pipe(
       (TagKeys) => ({
-        [propertyName || field]: live[field],
+        [propertyName ?? field]: live[field],
         TagKeys,
       }),
       endpoint()[method]

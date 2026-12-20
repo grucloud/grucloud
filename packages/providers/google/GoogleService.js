@@ -93,7 +93,7 @@ export const serviceEnable = ({
                 fn: () =>
                   axios.request({
                     url,
-                    method: servicesApiMap[serviceId].method || "GET",
+                    method: servicesApiMap[serviceId].method ?? "GET",
                   }),
                 config: { retryCount: 120, retryDelay: 10e3 },
                 shouldRetryOnException: ({ error }) =>

@@ -16,7 +16,7 @@ export { portDefault };
 export const MockServer = (config) => {
   const koa = new Koa();
   const { routes } = config;
-  const port = config.port || portDefault;
+  const port = config.port ?? portDefault;
   let httpHandle;
   koa.use(koaBody());
 

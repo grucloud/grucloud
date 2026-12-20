@@ -25,7 +25,7 @@ const findName = () =>
       DatabaseName: get("Database.Name"),
       TableName: get("Table.Name"),
     }),
-    ({ DatabaseName, TableName }) => DatabaseName || TableName
+    ({ DatabaseName, TableName }) => DatabaseName ?? TableName
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/LakeFormation.html
@@ -43,7 +43,7 @@ export const LakeFormationResourceLFTags = () => ({
           assert(database);
           assert(table);
         }),
-        () => database || table
+        () => database ?? table
       )(),
   findName,
   findId: findName,

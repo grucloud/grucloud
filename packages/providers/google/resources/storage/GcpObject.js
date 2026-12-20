@@ -233,7 +233,7 @@ export const GcpObject = ({ spec, config: configProvider }) => {
           name: `upload ${name} content`,
           fn: () =>
             pipe(
-              () => payload.content || fs.readFile(payload.source),
+              () => payload.content ?? fs.readFile(payload.source),
               (content) => axiosUpload.put(sessionUri, content)
             )(),
           config: configProvider,

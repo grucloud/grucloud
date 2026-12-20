@@ -7,6 +7,7 @@ import {
   isEmpty,
   map,
   not,
+  or,
   pipe,
   prepend,
   switchCase,
@@ -109,10 +110,12 @@ export const findNameRouteTableArm =
         pipe(
           tap((params) => {
             assert(
-              transitGatewayVpcAttachment ||
-                transitGatewayVpnAttachment ||
-                transitGatewayPeeringAttachment ||
+              or(
+                transitGatewayVpcAttachment,
+                transitGatewayVpnAttachment,
+                transitGatewayPeeringAttachment,
                 transitGatewayAttachment
+              )()
             );
             assert(transitGatewayRouteTable);
           }),
@@ -149,10 +152,12 @@ export const inferNameRouteTableArm =
     pipe(
       tap(() => {
         assert(
-          transitGatewayVpcAttachment ||
-            transitGatewayVpnAttachment ||
-            transitGatewayPeeringAttachment ||
+          or(
+            transitGatewayVpcAttachment,
+            transitGatewayVpnAttachment,
+            transitGatewayPeeringAttachment,
             transitGatewayAttachment
+          )()
         );
         assert(transitGatewayRouteTable);
       }),

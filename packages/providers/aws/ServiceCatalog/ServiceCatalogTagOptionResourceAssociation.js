@@ -7,6 +7,7 @@ import {
   find,
   get,
   isEmpty,
+  or,
   pick,
   pipe,
   switchCase,
@@ -55,9 +56,9 @@ export const ServiceCatalogTagOptionResourceAssociation = () => ({
     pipe(
       tap((params) => {
         assert(tagOption);
-        assert(portfolio || product);
+        assert(or(portfolio, product)());
       }),
-      () => `${tagOption}::${portfolio || product}`
+      () => `${tagOption}::${portfolio ?? product}`
     ),
   findName:
     ({ lives, config }) =>

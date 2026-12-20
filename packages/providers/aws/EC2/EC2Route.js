@@ -667,14 +667,16 @@ export const EC2Route = ({ compare }) => ({
       tap((params) => {
         assert(routeTable, "Route is missing the dependency 'routeTable'");
         assert(
-          ig ||
-            natGateway ||
-            vpcEndpoint ||
-            transitGateway ||
-            egressOnlyInternetGateway ||
-            ec2Instance ||
-            vpcPeeringConnection ||
-            vpnGateway,
+          or(
+            ig,
+            natGateway,
+            vpcEndpoint,
+            transitGateway,
+            egressOnlyInternetGateway,
+            ec2Instance,
+            vpcPeeringConnection,
+            vpnGateway
+          )(),
           "Route needs the dependency 'ig', or 'natGateway' or 'vpcEndpoint', or 'transitGateway' or 'egressOnlyInternetGateway' or 'ec2Instance', or 'vpcPeeringConnection' or 'vpnGateway'"
         );
       }),

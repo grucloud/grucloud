@@ -1,5 +1,15 @@
 import assert from "node:assert";
-import { defaultsDeep, filter, get, map, pick, pipe, tap, when } from "riocuru";
+import {
+  defaultsDeep,
+  filter,
+  get,
+  map,
+  or,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
@@ -105,9 +115,11 @@ export const EC2TransitGatewayRouteTableAssociation = ({ compare }) => ({
         assert(transitGatewayRouteTable);
         //TODO direct connect
         assert(
-          transitGatewayVpcAttachment ||
-            transitGatewayVpnAttachment ||
+          or(
+            transitGatewayVpcAttachment,
+            transitGatewayVpnAttachment,
             transitGatewayAttachment
+          )()
         );
       }),
       () => properties,

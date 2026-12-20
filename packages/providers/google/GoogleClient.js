@@ -426,8 +426,8 @@ export default ({
     type: "google",
     spec,
     config,
-    findName: findName || spec.findName,
-    findId: spec.findId || findId,
+    findName: findName ?? spec.findName,
+    findId: spec.findId ?? findId,
     pathGet,
     pathList,
     pathCreate,
@@ -440,20 +440,20 @@ export default ({
     onResponseGet,
     onResponseList,
     onResponseDelete,
-    configDefault: configDefault || spec.configDefault || configDefaultGeneric,
+    configDefault: configDefault ?? spec.configDefault ?? configDefaultGeneric,
     isDefault,
     managedByOther,
     findTargetId,
     cannotBeDeleted,
     shouldRetryOnExceptionCreate:
-      spec.shouldRetryOnExceptionCreate || shouldRetryOnExceptionCreate,
+      spec.shouldRetryOnExceptionCreate ?? shouldRetryOnExceptionCreate,
     onCreateExpectedException,
     findDependencies:
-      findDependencies ||
-      spec.findDependencies ||
+      findDependencies ??
+      spec.findDependencies ??
       findDependenciesDefault({ spec }),
     axios: createAxiosMakerGoogle({
-      baseURL: baseURL || spec.baseUrl,
+      baseURL: baseURL ?? spec.baseUrl,
       config,
     }),
   });

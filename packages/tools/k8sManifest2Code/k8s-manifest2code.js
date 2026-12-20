@@ -184,7 +184,7 @@ return {
       }),
       (output) => prettier.format(output, { parser: "babel" }),
 
-      (formatted) => fs.writeFile(options.output || "./resources.js", formatted)
+      (formatted) => fs.writeFile(options.output ?? "./resources.js", formatted)
     ),
     (error) => {
       console.error(error);

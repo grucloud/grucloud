@@ -150,7 +150,7 @@ export const ShieldProtectionGroup = pipe(() => ({
                 }),
                 () => otherDependencies[depKey],
                 map((resource) =>
-                  getField(resource, shieldDependencies[depKey].arnKey || "Arn")
+                  getField(resource, shieldDependencies[depKey].arnKey ?? "Arn")
                 )
               )()
           ),

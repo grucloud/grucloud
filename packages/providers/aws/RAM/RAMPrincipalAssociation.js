@@ -235,7 +235,7 @@ export const RAMPrincipalAssociation = ({}) => ({
             (depKey) =>
               getField(
                 principalDependencies[depKey],
-                PrincipalAssociationDependencies[depKey].arnKey || "Arn"
+                PrincipalAssociationDependencies[depKey].arnKey ?? "Arn"
               )
           ),
         })

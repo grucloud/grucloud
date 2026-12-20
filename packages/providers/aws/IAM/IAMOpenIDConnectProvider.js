@@ -17,6 +17,7 @@ import {
   prepend,
   switchCase,
   tap,
+  when,
 } from "riocuru";
 import tls from "node:tls";
 import { updateResourceArray } from "@grucloud/core/updateResourceArray.js";
@@ -75,7 +76,10 @@ const fetchThumbprint = ({ Url }) =>
     () => new URL(Url),
     ({ port, hostname }) => ({
       host: hostname,
-      port: port || 443,
+      port: pipe(
+        port,
+        when(isEmpty, () => 443)
+      ),
       rejectUnauthorized: false,
     }),
     (tlsOptions) =>

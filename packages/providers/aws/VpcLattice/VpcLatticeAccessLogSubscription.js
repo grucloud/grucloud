@@ -11,6 +11,7 @@ import {
   isEmpty,
   map,
   omit,
+  or,
   pick,
   pipe,
   switchCase,
@@ -79,9 +80,9 @@ export const VpcLatticeAccessLogSubscription = () => ({
     ({}) =>
       pipe(
         tap((params) => {
-          assert(service || serviceNetwork);
+          assert(or(service, serviceNetwork)());
         }),
-        () => service || serviceNetwork
+        () => service ?? serviceNetwork
       )(),
   findName:
     ({ lives, config }) =>
@@ -111,9 +112,9 @@ export const VpcLatticeAccessLogSubscription = () => ({
           ),
         }),
         tap(({ service, serviceNetwork }) => {
-          assert(service || serviceNetwork);
+          assert(or(service, serviceNetwork)());
         }),
-        ({ service, serviceNetwork }) => service || serviceNetwork
+        ({ service, serviceNetwork }) => service ?? serviceNetwork
       )(),
   findId: () =>
     pipe(

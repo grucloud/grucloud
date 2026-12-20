@@ -115,7 +115,7 @@ export const SSOAdminAccountAssignment = ({ compare }) => ({
         tap((params) => {
           assert(permissionSet);
           assert(targetAccount);
-          assert(user || group || PrincipalId);
+          assert(or(user, group, PrincipalId)());
         }),
         () => `${permissionSet}::${targetAccount}::${user ?? group}`,
         prepend("assignment::")
