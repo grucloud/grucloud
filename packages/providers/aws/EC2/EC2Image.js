@@ -18,14 +18,16 @@ const logger = Logger({ prefix: "AwsImage" });
 import { findNameInTagsOrId, getByIdCore, buildTags } from "../AwsCommon.js";
 import { createEC2, tagResource, untagResource } from "./EC2Common.js";
 
-export const EC2Image = ({ spec, config }) => {
-  const ec2 = createEC2()(config);
+const ec2ImageEc2 = ({ config }) => createEC2()(config);
 
-  const findId = () => get("ImageId");
-  const findName = findNameInTagsOrId({ findId });
+const ec2ImageFindId = () => get("ImageId");
 
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeImages-property
-  const getList = ({ resources = [] } = {}) =>
+const ec2ImageFindName = ({ findId }) => findNameInTagsOrId({ findId });
+
+// https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeImages-property
+const ec2ImageGetList =
+  ({ getByName }) =>
+  ({ resources = [] } = {}) =>
     pipe(
       () => resources,
       map(
@@ -47,7 +49,9 @@ export const EC2Image = ({ spec, config }) => {
       )
     )();
 
-  const getByName = ({ name, properties }) =>
+const ec2ImageGetByName =
+  ({ ec2, config }) =>
+  ({ name, properties }) =>
     pipe(
       properties,
 
@@ -62,20 +66,51 @@ export const EC2Image = ({ spec, config }) => {
       unless(isEmpty, assign({ Tags: () => buildTags({ name, config }) }))
     )();
 
-  const getById = getByIdCore({ fieldIds: "ImageIds", getList });
+const ec2ImageGetById = ({ getList }) =>
+  getByIdCore({ fieldIds: "ImageIds", getList });
 
-  const configDefault = get("properties", {});
+const ec2ImageConfigDefault = get("properties", {});
 
-  return {
-    spec,
-    findId,
-    getByName,
-    getById,
-    findName,
-    getList,
-    configDefault,
-    cannotBeDeleted: () => () => true,
-    tagResource: tagResource({ endpoint: ec2 }),
-    untagResource: untagResource({ endpoint: ec2 }),
-  };
-};
+export const EC2Image = ({ spec, config }) =>
+  pipe(
+    {
+      spec,
+      config,
+      findId: ec2ImageFindId,
+      configDefault: ec2ImageConfigDefault,
+    },
+    assign({
+      ec2: ec2ImageEc2,
+      findName: ec2ImageFindName,
+    }),
+    assign({
+      getByName: ec2ImageGetByName,
+    }),
+    assign({
+      getList: ec2ImageGetList,
+    }),
+    assign({
+      getById: ec2ImageGetById,
+    }),
+    ({
+      spec,
+      findId,
+      getByName,
+      getById,
+      findName,
+      getList,
+      configDefault,
+      ec2,
+    }) => ({
+      spec,
+      findId,
+      getByName,
+      getById,
+      findName,
+      getList,
+      configDefault,
+      cannotBeDeleted: () => () => true,
+      tagResource: tagResource({ endpoint: ec2 }),
+      untagResource: untagResource({ endpoint: ec2 }),
+    })
+  );
