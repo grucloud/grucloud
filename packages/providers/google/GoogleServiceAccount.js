@@ -1,7 +1,17 @@
 import assert from "node:assert";
 import fs from "node:fs/promises";
 
-import { eq, find, get, not, pipe, switchCase, tap, tryCatch } from "riocuru";
+import {
+  eq,
+  find,
+  get,
+  identity,
+  not,
+  pipe,
+  switchCase,
+  tap,
+  tryCatch,
+} from "riocuru";
 import Logger from "@grucloud/core/logger.js";
 const logger = Logger({
   prefix: "GoogleServiceAccount",
@@ -42,7 +52,7 @@ export const serviceAccountCreate = ({
       logger.debug("serviceAccountCreate");
     }),
     switchCase(
-      not((account) => account),
+      not(identity),
       pipe(
         () => {
           logger.debug(`creating service account ${serviceAccountName}`);
@@ -89,7 +99,7 @@ export const serviceAccountDelete = ({
       logger.debug("serviceAccountDelete");
     }),
     switchCase(
-      (account) => account,
+      identity,
       pipe(
         tap((account) => {
           logger.debug(`deleting service account ${serviceAccountName}`);
@@ -207,7 +217,7 @@ export const serviceAccountKeyDelete = ({
           );
         }),
         () => fs.readFile(applicationCredentialsFile, "utf-8"),
-        (content) => JSON.parse(content),
+        JSON.parse,
         tap((content) => {
           logger.debug(`serviceAccountKeyDelete`);
         }),

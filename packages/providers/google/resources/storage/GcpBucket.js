@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  and,
   assign,
   defaultsDeep,
   eq,
@@ -7,7 +8,6 @@ import {
   identity,
   map,
   pipe,
-  switchCase,
   tap,
   when,
 } from "riocuru";
@@ -79,7 +79,10 @@ export const GcpBucket = ({ spec, config: configProvider }) => {
         logger.info(`getById ${JSON.stringify({ id, name })}`);
       }),
       () => client.getById({ id, name }),
-      switchCase((result) => result && deep, assignIam, identity),
+      when(
+        and(identity, () => deep),
+        assignIam
+      ),
       tap((result) => {
         logger.debug(`getById result: ${tos(result)}`);
       })

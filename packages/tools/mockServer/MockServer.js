@@ -8,7 +8,7 @@ import Promise from "bluebird";
 import { koaBody } from "koa-body";
 import Logger from "./logger.js";
 const logger = Logger({ prefix: "MockServer" });
-import { callProp, map, pipe, switchCase, tap, when } from "riocuru";
+import { callProp, get, map, pipe, switchCase, tap, when } from "riocuru";
 const portDefault = 7089;
 
 export { portDefault };
@@ -39,7 +39,7 @@ export const MockServer = (config) => {
 
   koa.use((ctx, next) =>
     pipe(
-      () => next(),
+      next,
       when(
         () => config.delay,
         pipe(
@@ -56,18 +56,22 @@ export const MockServer = (config) => {
   const mapRoutes = new Map();
   routes.map((route) => mapRoutes.set(route, new Map()));
 
-  map(({ route, objects }) => {
-    const mapResources = mapRoutes.get(route);
-    assert(mapResources, `mapResources: no route ${route}`);
+  pipe(
+    config,
+    get("seeds", []),
+    map(({ route, objects }) => {
+      const mapResources = mapRoutes.get(route);
+      assert(mapResources, `mapResources: no route ${route}`);
 
-    pipe(
-      objects,
-      map((object) => {
-        const id = shortid.generate();
-        mapResources.set(id, { ...object, id });
-      })
-    );
-  })(config.seeds || []);
+      pipe(
+        objects,
+        map((object) => {
+          const id = shortid.generate();
+          mapResources.set(id, { ...object, id });
+        })
+      );
+    })
+  );
 
   const respond = ({ context, id }) =>
     switchCase(

@@ -166,7 +166,7 @@ const createAwsProvider = ({
   const information = () => ({
     accountId,
     region,
-    config: omit(["accountId"])(makeConfig()),
+    config: pipe(makeConfig, omit(["accountId"]))(),
   });
 
   const start = pipe(

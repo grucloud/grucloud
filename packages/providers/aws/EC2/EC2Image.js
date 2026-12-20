@@ -50,7 +50,7 @@ export const EC2Image = ({ spec, config }) => {
 
   const getByName = ({ name, properties }) =>
     pipe(
-      () => properties(),
+      properties,
 
       ec2().describeImages,
       get("Images"),
@@ -63,11 +63,7 @@ export const EC2Image = ({ spec, config }) => {
         )()
       ),
       last,
-      switchCase(
-        isEmpty,
-        identity,
-        assign({ Tags: () => buildTags({ name, config }) })
-      )
+      unless(isEmpty, assign({ Tags: () => buildTags({ name, config }) }))
     )();
 
   const getById = getByIdCore({ fieldIds: "ImageIds", getList });

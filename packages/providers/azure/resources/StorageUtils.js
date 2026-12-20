@@ -155,7 +155,7 @@ export const getBlobsByContainer =
       getStorageAccountByName({ lives, config }),
       createContainerClient({ containerName: live.name }),
       callProp("listBlobsFlat"),
-      (blobsIt) => Array.fromAsync(blobsIt),
+      Array.fromAsync,
       map((blob) => ({
         containerName: name,
         id: `${live.id}/${blob.name}`,

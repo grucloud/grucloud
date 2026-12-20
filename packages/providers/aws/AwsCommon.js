@@ -1140,11 +1140,7 @@ const replaceAccountAndRegion =
         new RegExp(providerConfig.region, "g"),
         "${config.region}"
       ),
-      switchCase(
-        eq(identity, prop),
-        identity,
-        (resource) => () => "`" + resource + "`"
-      )
+      unless(eq(identity, prop), (resource) => () => "`" + resource + "`")
     )();
 
 export { replaceAccountAndRegion };

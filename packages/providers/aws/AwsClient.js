@@ -102,7 +102,7 @@ const listAllPages = ({ list, getParam, NextToken, Marker, data = [] }) =>
     (results) =>
       pipe(
         results,
-        switchCase(() => getParam, get(getParam), identity),
+        when(() => getParam, get(getParam)),
         switchCase(
           Boolean,
           unless(Array.isArray, (item) => [item]),

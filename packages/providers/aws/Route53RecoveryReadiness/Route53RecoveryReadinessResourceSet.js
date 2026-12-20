@@ -5,6 +5,7 @@ import {
   defaultsDeep,
   flatMap,
   get,
+  identity,
   map,
   omit,
   pick,
@@ -99,7 +100,7 @@ const findDependenciesReadinessScope = ({ live, lives, config }) =>
         () => ReadinessScopes,
         map(
           pipe(
-            (id) => id,
+            identity,
             lives.getById({
               type: "Cell",
               group: "Route53RecoveryReadiness",

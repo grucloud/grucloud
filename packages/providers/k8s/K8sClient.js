@@ -115,7 +115,7 @@ export default ({
     )();
 
   const findNamespaceFromTarget = ({ properties }) =>
-    get("live.metadata.namespace", "")(properties({ dependencies: {} }));
+    pipe({ dependencies: {} }, properties, get("live.metadata.namespace", ""));
 
   const axios = () => createAxiosMakerK8s({ config });
 
@@ -187,14 +187,10 @@ export default ({
           logger.debug(`getByKey result ${name}: ${tos(data.status)}`);
         })
       ),
-      switchCase(
-        eq(get("response.status"), 404),
-        undefined,
-        (error) => {
-          logError("getByKey", error);
-          return Promise.reject(axiosErrorToJSON(error));
-        }
-      )
+      switchCase(eq(get("response.status"), 404), undefined, (error) => {
+        logError("getByKey", error);
+        return Promise.reject(axiosErrorToJSON(error));
+      })
     )();
 
   const getByName = ({ name, dependencies, properties = ({}) => ({}) }) =>
@@ -215,7 +211,7 @@ export default ({
     getByKey({
       resolvePath: pathGetStatus || pathGet,
       name: findNameShort({ live }),
-      namespace: get("namespace")(findMeta()(live)),
+      namespace: pipe(live, findMeta(), get("namespace")),
     });
 
   const isUpById = pipe(getById, isInstanceUp);

@@ -45,7 +45,7 @@ const decorate = ({ endpoint, live }) =>
     when(
       get("data"),
       assign({
-        data: pipe(get("data"), (data) => Buffer.from(data).toString()),
+        data: pipe(get("data"), Buffer.from.toString()),
       })
     ),
     defaultsDeep({ workspaceId: live.workspaceId }),
@@ -59,7 +59,7 @@ const filterPayload = pipe(
       tap((data) => {
         assert(data);
       }),
-      (data) => Buffer.from(data)
+      Buffer.from
     ),
   })
 );

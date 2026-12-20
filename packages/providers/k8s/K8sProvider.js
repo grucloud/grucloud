@@ -27,6 +27,7 @@ import {
   tap,
   tryCatch,
   uniq,
+  unless,
   when,
 } from "riocuru";
 import os from "node:os";
@@ -809,7 +810,7 @@ const fnSpecs = pipe(
                       get("data", {}),
                       // Cannnot use rubico 'get' because the key may contain a dot
                       (data) => data[key],
-                      switchCase(isEmpty, identity, () => value)
+                      unless(isEmpty, () => value)
                     )(),
                   ])
                 )()
@@ -1053,7 +1054,7 @@ export const K8sProvider = ({
   const mergeConfig = ({ config, configs }) =>
     pipe(
       () => [...configs, config],
-      filter((x) => x),
+      filter(identity),
       reduce((acc, config) => pipe(acc, defaultsDeep(config(acc))), {
         stage,
         accessToken: () => accessToken,

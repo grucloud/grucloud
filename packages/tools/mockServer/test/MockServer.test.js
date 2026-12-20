@@ -71,17 +71,20 @@ describe("MockServer", function () {
               }),
               // Delete again
               () =>
-                tryCatch(
-                  pipe(
-                    (id) => axios.delete(`${route}/${id}`),
-                    () => {
-                      assert(false);
+                pipe(
+                  id,
+                  tryCatch(
+                    pipe(
+                      (id) => axios.delete(`${route}/${id}`),
+                      () => {
+                        assert(false);
+                      }
+                    ),
+                    (error) => {
+                      assert.equal(error.response.status, 404);
                     }
-                  ),
-                  (error) => {
-                    assert.equal(error.response.status, 404);
-                  }
-                )(id)
+                  )
+                )
             )
         )
       )

@@ -7,6 +7,7 @@ import {
   defaultsDeep,
   filter,
   get,
+  identity,
   isEmpty,
   omit,
   pick,
@@ -81,8 +82,8 @@ export const GoogleProvider = ({
   const mergeConfig = ({ config, configs }) =>
     pipe(
       () => [...configs, config],
-      filter((x) => x),
-      reduce((acc, config) => defaultsDeep(acc)(config(acc)), {
+      filter(identity),
+      reduce((acc, config) => pipe(acc, config, defaultsDeep(acc)), {
         stage,
         managedByTag: "-managed-by-gru",
         managedByKey: "gc-managed-by",

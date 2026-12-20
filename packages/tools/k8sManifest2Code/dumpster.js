@@ -4,12 +4,11 @@ import {
   callProp,
   filter,
   filterOut,
-  identity,
   includes,
   isEmpty,
   map,
   pipe,
-  switchCase,
+  when,
 } from "riocuru";
 
 const exludesFiles = [".DS_Store"];
@@ -26,10 +25,9 @@ const getFilesWalk = ({ dir, dirResolved, includePattern }) =>
     map((dirEntry) =>
       pipe(
         () => path.resolve(dir, dirEntry.name),
-        switchCase(
+        when(
           () => dirEntry.isDirectory(),
-          (res) => getFilesWalk({ dir: res, dirResolved }),
-          identity
+          (res) => getFilesWalk({ dir: res, dirResolved })
         )
       )()
     ),

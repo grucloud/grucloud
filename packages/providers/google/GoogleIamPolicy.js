@@ -1,5 +1,6 @@
 import {
   callProp,
+  eq,
   filter,
   filterOut,
   find,
@@ -62,9 +63,7 @@ const bindingsAdd = ({ currentBindings, rolesToAdd, member }) =>
             () =>
               pipe(
                 rolesToAddPrefixed,
-                filterOut((role) =>
-                  find((binding) => binding.role === role)(bindings)
-                )
+                filterOut((role) => pipe(bindings, find(eq(get("role"), role))))
               ),
             map((role) => ({ role, members: [member] })),
             (newBindings) => [...bindings, ...newBindings]

@@ -2,7 +2,7 @@ import assert from "node:assert";
 import { SSM } from "@aws-sdk/client-ssm";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { callProp, identity, map, pipe, pluck, switchCase, tap } from "riocuru";
+import { callProp, map, pipe, pluck, tap, when } from "riocuru";
 
 const ssm = new SSM({});
 
@@ -13,7 +13,7 @@ const listPages = ({ client, method, property, payload, NextToken, data }) =>
     (result) =>
       pipe(
         [...data, ...result[property]],
-        switchCase(
+        when(
           () => result.NextToken,
           (data) =>
             listPages({
@@ -23,8 +23,7 @@ const listPages = ({ client, method, property, payload, NextToken, data }) =>
               payload,
               NextToken: result.NextToken,
               data,
-            }),
-          identity
+            })
         )
       )
   )();

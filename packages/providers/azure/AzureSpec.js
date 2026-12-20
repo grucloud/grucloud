@@ -179,8 +179,10 @@ const filterLiveDependencyArray =
       }),
       reduce(
         (acc, value) =>
-          defaultsDeep(acc)(
-            filterLiveOneDependency({ providerConfig, lives, live: acc })(value)
+          pipe(
+            value,
+            filterLiveOneDependency({ providerConfig, lives, live: acc }),
+            defaultsDeep(acc)
           ),
         live
       )
