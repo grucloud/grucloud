@@ -268,9 +268,7 @@ const isAuthenticated = ({ profile = "", regionMain = "us-east-1" }) =>
         switchCase(
           includes("could not be found"),
           objOf("error"),
-          pipe(execAwsConfigure({ profile }), () =>
-            isAuthenticated({ profile })
-          )
+          pipe(execAwsConfigure({ profile }), () => ({ profile }), isAuthenticated)
         )
       )
     )

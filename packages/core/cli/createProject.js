@@ -134,7 +134,8 @@ const npmInstall = ({ provider, dirs: { destination } }) =>
     tap((params) => {
       console.log(`npm install`);
     }),
-    () => live(["npm", "install"])
+    () => ["npm", "install"],
+    live
   )();
 
 const writeToFile = (filename) => (content) =>

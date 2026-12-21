@@ -1247,7 +1247,8 @@ const writeResourcesToFile =
         resourcesVarNames: pluck("resourceVarName"),
         resourcesCode: pipe(pluck("code"), callProp("join", "\n")),
       }),
-      ({ resourcesCode }) => resourcesTpl({ resourcesCode }),
+      pick(["resourcesCode"]),
+      resourcesTpl,
       writeToFile({
         filename: buildFilename({
           providerName,
@@ -1423,27 +1424,28 @@ const writeResource =
             resourceVarName: () => resourceVarName(resource.name),
             resourceName: () => resourceName(resource.name),
             properties: pipe(
-              () =>
-                buildProperties({
-                  providerConfig,
-                  lives,
-                  resource,
-                  filterLive,
-                  tagsKey,
-                  propertiesDefault,
-                  dependencies,
-                  environmentVariables,
-                  commandOptions,
-                  programOptions,
-                  spec,
-                }),
+              () => ({
+                providerConfig,
+                lives,
+                resource,
+                filterLive,
+                tagsKey,
+                propertiesDefault,
+                dependencies,
+                environmentVariables,
+                commandOptions,
+                programOptions,
+                spec,
+              }),
+              buildProperties,
               (props) =>
                 pipe(
-                  () => properties({ resource, mapping }),
+                  () => ({ resource, mapping }),
+                  properties,
                   defaultsDeep(props)
                 )()
             ),
-            additionalCode: () => addCode({ resource, lives }),
+            additionalCode: pipe(() => ({ resource, lives }), addCode),
           }),
           ({
             providerName,

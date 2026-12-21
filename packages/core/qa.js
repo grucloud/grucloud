@@ -44,8 +44,13 @@ export const testEnd2End = ({
       tap((step) => {
         assert(step, `missing first step`);
       }),
-      ({ createStack, createResources, configs }) =>
-        Cli({ programOptions, createStack, createResources, configs }),
+      all({
+        createStack: get("createStack"),
+        createResources: get("createResources"),
+        configs: get("configs"),
+        programOptions: () => programOptions,
+      }),
+      Cli,
       (cli) =>
         pipe(
           () => ({}),
@@ -92,13 +97,13 @@ export const testEnd2End = ({
             },
           }),
           cli.genCode,
-          () =>
-            retryCall({
-              name: `planQuery`,
-              fn: pipe(() => ({}), cli.planQuery),
-              config: { retryCount: 2, retryDelay: 5e3 },
-              isExpectedResult: isEmptyPlan,
-            }),
+          () => ({
+            name: `planQuery`,
+            fn: pipe(() => ({}), cli.planQuery),
+            config: { retryCount: 2, retryDelay: 5e3 },
+            isExpectedResult: isEmptyPlan,
+          }),
+          retryCall,
           // () =>
           //   cli.list({
           //     programOptions: {
@@ -126,8 +131,13 @@ export const testEnd2End = ({
           callProp("splice", 1),
           map.series(({ createStack, createResources, configs }) =>
             pipe(
-              () =>
-                Cli({ programOptions, createStack, createResources, configs }),
+              () => ({
+                programOptions,
+                createStack,
+                createResources,
+                configs,
+              }),
+              Cli,
               (cliNext) =>
                 pipe(
                   () => ({}),
@@ -141,17 +151,17 @@ export const testEnd2End = ({
                     },
                   }),
                   cli.list,
-                  () =>
-                    retryCall({
-                      name: `planQuery`,
-                      fn: pipe(() => ({}), cliNext.planQuery),
-                      config: {
-                        repeatCount: 1,
-                        retryCount: 6 * 5,
-                        retryDelay: 10e3,
-                      },
-                      isExpectedResult: isEmptyPlan,
-                    })
+                  () => ({
+                    name: `planQuery`,
+                    fn: pipe(() => ({}), cliNext.planQuery),
+                    config: {
+                      repeatCount: 1,
+                      retryCount: 6 * 5,
+                      retryDelay: 10e3,
+                    },
+                    isExpectedResult: isEmptyPlan,
+                  }),
+                  retryCall
                 )()
             )()
           ),

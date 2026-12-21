@@ -130,19 +130,21 @@ const CoreClient = ({
               assert(!isEmpty(id), `getById ${type}: invalid id`);
               assert(!spec.listOnly);
             }),
-            () => pathGet({ id }),
-            (path) =>
-              retryCallOnError({
-                name: `getById type ${spec.type}, name: ${name}, path: ${path}`,
-                fn: () =>
-                  axios.request(path, {
-                    method: verbGet,
-                  }),
-                shouldRetryOnException: shouldRetryOnExceptionGetById,
-                config,
-              }),
+            () => ({ id }),
+            pathGet,
+            (path) => ({
+              name: `getById type ${spec.type}, name: ${name}, path: ${path}`,
+              fn: () =>
+                axios.request(path, {
+                  method: verbGet,
+                }),
+              shouldRetryOnException: shouldRetryOnExceptionGetById,
+              config,
+            }),
+            retryCallOnError,
             get("data"),
-            (data) => onResponseGet({ id, data }),
+            (data) => ({ id, data }),
+            onResponseGet,
             decorate({ axios, lives })
           ),
           switchCase(
@@ -162,17 +164,17 @@ const CoreClient = ({
           unless(Array.isArray, (path) => [path]),
           map.pool(5, (path) =>
             pipe(
-              () =>
-                retryCallOnError({
-                  name: `getList type: ${spec.groupType}, path ${path}`,
-                  fn: () =>
-                    axios.request(path, {
-                      method: verbList,
-                    }),
-                  isExpectedException: listIsExpectedException,
-                  shouldRetryOnException: shouldRetryOnExceptionList,
-                  config,
-                }),
+              () => ({
+                name: `getList type: ${spec.groupType}, path ${path}`,
+                fn: () =>
+                  axios.request(path, {
+                    method: verbList,
+                  }),
+                isExpectedException: listIsExpectedException,
+                shouldRetryOnException: shouldRetryOnExceptionList,
+                config,
+              }),
+              retryCallOnError,
               get("data"),
               onResponseList({ axios, lives, path }),
               switchCase(
@@ -224,18 +226,18 @@ const CoreClient = ({
               }),
               (path) =>
                 pipe(
-                  () =>
-                    retryCallOnError({
-                      name: `create ${spec.type}/${name}`,
-                      isExpectedException: onCreateExpectedException,
-                      shouldRetryOnException: shouldRetryOnExceptionCreate,
-                      fn: () =>
-                        axios.request(path, {
-                          method: verbCreate,
-                          data: onCreateFilterPayload(payload),
-                        }),
-                      config: { ...config, repeatCount: 0 },
-                    }),
+                  () => ({
+                    name: `create ${spec.type}/${name}`,
+                    isExpectedException: onCreateExpectedException,
+                    shouldRetryOnException: shouldRetryOnExceptionCreate,
+                    fn: () =>
+                      axios.request(path, {
+                        method: verbCreate,
+                        data: onCreateFilterPayload(payload),
+                      }),
+                    config: { ...config, repeatCount: 0 },
+                  }),
+                  retryCallOnError,
                   switchCase(
                     eq(get("response.status"), 409),
                     () => {
@@ -267,13 +269,16 @@ const CoreClient = ({
                           }),
                           (id) =>
                             pipe(
-                              () =>
-                                retryCall({
-                                  name: `create isUpById ${spec.type}/${name}, id: ${id}`,
-                                  fn: () =>
-                                    isUpById({ type: spec.type, name, id }),
-                                  config,
-                                }),
+                              () => ({
+                                name: `create isUpById ${spec.type}/${name}, id: ${id}`,
+                                fn: () =>
+                                  pipe(
+                                    () => ({ type: spec.type, name, id }),
+                                    isUpById
+                                  )(),
+                                config,
+                              }),
+                              retryCall,
                               () => data,
                               spec.create.postCreate({
                                 name,
@@ -303,25 +308,28 @@ const CoreClient = ({
               }),
               () => ({ id, name, payload, dependencies: dependencies() }),
               pathUpdate,
-              (path) =>
-                retryCallOnError({
-                  name: `update type ${spec.type}, path: ${path}`,
-                  fn: () =>
-                    axios.request(path, {
-                      method: verbUpdate,
-                      data: payload,
-                    }),
-                  isExpectedResult: () => true,
-                  config: { ...config, repeatCount: 0 },
-                }),
+              (path) => ({
+                name: `update type ${spec.type}, path: ${path}`,
+                fn: () =>
+                  axios.request(path, {
+                    method: verbUpdate,
+                    data: payload,
+                  }),
+                isExpectedResult: () => true,
+                config: { ...config, repeatCount: 0 },
+              }),
+              retryCallOnError,
               get("data"),
               onResponseUpdate,
-              tap(() =>
-                retryCall({
-                  name: `update type: ${spec.type}, name: ${name}, isDownById`,
-                  fn: () => isUpById({ id, name }),
-                  config,
-                })
+              tap(
+                pipe(
+                  () => ({
+                    name: `update type: ${spec.type}, name: ${name}, isDownById`,
+                    fn: () => pipe(() => ({ id, name }), isUpById)(),
+                    config,
+                  }),
+                  retryCall
+                )
               ),
               spec.destroy.postDestroy({ name, id }),
               tap((data) => {
@@ -346,23 +354,26 @@ const CoreClient = ({
               }),
               () => ({ id, name, dependencies: dependencies() }),
               pathDelete,
-              (path) =>
-                retryCallOnError({
-                  name: `destroy type ${spec.groupType}, path: ${path}`,
-                  fn: () => axios.delete(path),
-                  isExpectedResult: () => true,
-                  config: { ...config, repeatCount: 0 },
-                  isExpectedException: eq(get("response.status"), 404),
-                  shouldRetryOnException: shouldRetryOnExceptionDelete,
-                }),
+              (path) => ({
+                name: `destroy type ${spec.groupType}, path: ${path}`,
+                fn: () => axios.delete(path),
+                isExpectedResult: () => true,
+                config: { ...config, repeatCount: 0 },
+                isExpectedException: eq(get("response.status"), 404),
+                shouldRetryOnException: shouldRetryOnExceptionDelete,
+              }),
+              retryCallOnError,
               get("data"),
               onResponseDelete,
-              tap(() =>
-                retryCall({
-                  name: `destroy type: ${spec.type}, name: ${name}, isDownById`,
-                  fn: () => isDownById({ id, name }),
-                  config,
-                })
+              tap(
+                pipe(
+                  () => ({
+                    name: `destroy type: ${spec.type}, name: ${name}, isDownById`,
+                    fn: () => pipe(() => ({ id, name }), isDownById)(),
+                    config,
+                  }),
+                  retryCall
+                )
               )
             ),
             (error) => {

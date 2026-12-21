@@ -134,15 +134,15 @@ export const createProgram = () => {
                     () => programOptions,
                     infraOptions,
                     createInfra({ commandOptions, programOptions }),
-                    ({ createStack, createResources, config, stage }) =>
-                      Cli({
-                        createStack,
-                        createResources,
-                        config,
-                        stage,
-                        programOptions,
-                        ws,
-                      }),
+                    ({ createStack, createResources, config, stage }) => ({
+                      createStack,
+                      createResources,
+                      config,
+                      stage,
+                      programOptions,
+                      ws,
+                    }),
+                    Cli,
                     tap((cli) => {
                       assert(cli[commandName]);
                     }),

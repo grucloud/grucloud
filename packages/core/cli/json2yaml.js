@@ -128,8 +128,8 @@ const handlers = {
 const stringify = unless(
   isString,
   pipe(
-    (value) =>
-      toYaml({ value, name: true, inArray: true, rootNode: true, indent: "" }),
+    (value) => ({ value, name: true, inArray: true, rootNode: true, indent: "" }),
+    toYaml,
     append("\n"),
     trimWhitespace
   )

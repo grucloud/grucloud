@@ -193,7 +193,8 @@ const filterByType =
             or(
               isEmpty,
               pipe(
-                (groupTypes) => findDependentTypes({ groupTypes, specs }),
+                (groupTypes) => ({ groupTypes, specs }),
+                findDependentTypes,
                 tap((dependentTypes) => {
                   assert(dependentTypes);
                 }),
@@ -370,7 +371,7 @@ export const contextFromClient = ({ spec, title }) => {
   return {
     hide: true,
     uri: `${providerName}::${title}::${displayType({ group, type })}`,
-    displayText: () => displayType({ group, type }),
+    displayText: pipe(() => ({ group, type }), displayType),
     onDone: ({ spinnerMap, spinnies }) => {
       const context = spinnerMap.get(uri);
       if (!context) {

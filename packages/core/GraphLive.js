@@ -336,21 +336,26 @@ const buildGraphAssociationLive = ({ resourcesPerType, options }) =>
                         );
                       }),
                       get("name"),
-                      switchCase(isEmpty, "", (nameTo) =>
-                        associationIdString({
-                          options,
-                          type,
-                          idFrom: id,
-                          nameFrom: name,
-                          idTo,
-                          nameTo,
-                          namespace,
-                          dependency,
-                          resources: getResourceByType({
-                            resourcesPerType,
-                            groupType: dependency.groupType,
+                      switchCase(
+                        isEmpty,
+                        "",
+                        pipe(
+                          (nameTo) => ({
+                            options,
+                            type,
+                            idFrom: id,
+                            nameFrom: name,
+                            idTo,
+                            nameTo,
+                            namespace,
+                            dependency,
+                            resources: getResourceByType({
+                              resourcesPerType,
+                              groupType: dependency.groupType,
+                            }),
                           }),
-                        })
+                          associationIdString
+                        )
                       )
                     )(),
                   isObject,

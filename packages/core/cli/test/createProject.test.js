@@ -5,11 +5,14 @@ import prompts from "prompts";
 import path from "path";
 import { createProject } from "../createProject.js";
 import { promises as fs } from "fs";
+const mkdtemp = (prefix) => fs.mkdtemp(prefix);
+
 const runProject = ({ injects, commandOptions = {} }) =>
   tryCatch(
     pipe(
       tap(() => prompts.inject(injects)),
-      () => fs.mkdtemp(path.join(os.tmpdir(), "gc-")),
+      () => path.join(os.tmpdir(), "gc-"),
+      mkdtemp,
       (tempPath) =>
         createProject({
           programOptions: {

@@ -27,17 +27,23 @@ export const runShellCommands =
             () => commands,
             map((command, index) =>
               pipe(
-                tap(() =>
-                  onStateChange({
-                    context: buildContext({ command, index }),
-                    nextState: "WAITING",
-                  })
+                tap(
+                  pipe(
+                    () => ({
+                      context: buildContext({ command, index }),
+                      nextState: "WAITING",
+                    }),
+                    onStateChange
+                  )
                 ),
-                tap(() =>
-                  onStateChange({
-                    context: buildContext({ command, index }),
-                    nextState: "RUNNING",
-                  })
+                tap(
+                  pipe(
+                    () => ({
+                      context: buildContext({ command, index }),
+                      nextState: "RUNNING",
+                    }),
+                    onStateChange
+                  )
                 ),
                 () =>
                   new Promise((resolve, reject) =>
@@ -52,11 +58,14 @@ export const runShellCommands =
                           switchCase(
                             eq(() => code, 0),
                             pipe(
-                              tap(() =>
-                                onStateChange({
-                                  context: buildContext({ command, index }),
-                                  nextState: "DONE",
-                                })
+                              tap(
+                                pipe(
+                                  () => ({
+                                    context: buildContext({ command, index }),
+                                    nextState: "DONE",
+                                  }),
+                                  onStateChange
+                                )
                               ),
                               () => ({ stdout }),
                               resolve
@@ -66,11 +75,14 @@ export const runShellCommands =
                                 logger.error(stderr);
                               }),
                               switchCase(ignoreError(stderr), "DONE", "ERROR"),
-                              tap((nextState) =>
-                                onStateChange({
-                                  context: buildContext({ command, index }),
-                                  nextState,
-                                })
+                              tap(
+                                pipe(
+                                  (nextState) => ({
+                                    context: buildContext({ command, index }),
+                                    nextState,
+                                  }),
+                                  onStateChange
+                                )
                               ),
                               () => ({ stderr, error: true }),
                               resolve

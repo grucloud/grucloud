@@ -44,8 +44,8 @@ const hasPlan = or(
 
 const displayManagedByUs = switchCase(
   get("managedByUs"),
-  () => colors.green("Yes"),
-  () => colors.red("NO")
+  pipe(() => "Yes", colors.green),
+  pipe(() => "NO", colors.red)
 );
 
 const getColumnSize = () => process.stdout.columns ?? 140;
@@ -150,11 +150,11 @@ const displayResourcePerType = ({
             pushRow(table)
           )
         ),
-        () =>
-          planToResourcesPerType({
-            providerName,
-            plans,
-          }),
+        () => ({
+          providerName,
+          plans,
+        }),
+        planToResourcesPerType,
         map((resourcesPerType) =>
           pipe(
             () => [
@@ -210,23 +210,29 @@ export const displayPlanSummary = pipe(
           pushRow(table)
         )
       ),
-      tap((table) =>
-        displayResourcePerType({
-          table,
-          providerName,
-          plans: resultCreate,
-          title: "DEPLOY RESOURCES",
-          colorName: "brightGreen",
-        })
+      tap(
+        pipe(
+          (table) => ({
+            table,
+            providerName,
+            plans: resultCreate,
+            title: "DEPLOY RESOURCES",
+            colorName: "brightGreen",
+          }),
+          displayResourcePerType
+        )
       ),
-      tap((table) =>
-        displayResourcePerType({
-          table,
-          providerName,
-          plans: resultDestroy,
-          title: "DESTROY RESOURCES",
-          colorName: "brightRed",
-        })
+      tap(
+        pipe(
+          (table) => ({
+            table,
+            providerName,
+            plans: resultDestroy,
+            title: "DESTROY RESOURCES",
+            colorName: "brightRed",
+          }),
+          displayResourcePerType
+        )
       ),
       tap((table) => {
         console.log(table.toString());
@@ -422,13 +428,15 @@ const displayLiveItem =
       () => resource.hideResource(),
       undefined,
       () => resource.error,
-      () =>
-        table.push([
+      pipe(
+        () => [
           {
             content: colors.red(stringifyLimit(resource)),
           },
-        ]),
-      () => table.push(tableDefinitions.fields.map(applyTo(resource)))
+        ],
+        pushRow(table)
+      ),
+      pipe(() => tableDefinitions.fields.map(applyTo(resource)), pushRow(table))
     )();
   };
 
@@ -629,12 +637,14 @@ const displayTablePerType = ({
       pushRow(table),
       switchCase(
         () => error,
-        () =>
-          table.push([
+        pipe(
+          () => [
             {
               content: colors.red(stringify(util.inspect(error))),
             },
-          ]),
+          ],
+          pushRow(table)
+        ),
         pipe(
           () => resources,
           forEach(displayLiveItem({ table, tableDefinitions }))

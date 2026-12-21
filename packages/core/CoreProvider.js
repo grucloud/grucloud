@@ -439,11 +439,14 @@ const CoreProvider = ({
           `runScriptCommands hookName: ${hookName}, type: ${hookType}`
         );
       }),
-      tap((x) =>
-        onStateChange({
-          context: contextFromHook({ providerName, hookName, hookType }),
-          nextState: "RUNNING",
-        })
+      tap(
+        pipe(
+          () => ({
+            context: contextFromHook({ providerName, hookName, hookType }),
+            nextState: "RUNNING",
+          }),
+          onStateChange
+        )
       ),
       tryCatch(
         pipe(
@@ -526,11 +529,14 @@ const CoreProvider = ({
               `runScriptCommands ${tos({ hookName, hookType })} ${tos(xx)}`
             );
           }),
-          tap(({ error }) =>
-            onStateChange({
-              context: contextFromHook({ providerName, hookName, hookType }),
-              nextState: nextStateOnError(error),
-            })
+          tap(
+            pipe(
+              ({ error }) => ({
+                context: contextFromHook({ providerName, hookName, hookType }),
+                nextState: nextStateOnError(error),
+              }),
+              onStateChange
+            )
           ),
           tap((xx) => {
             logger.info(`runScriptCommands DONE ${tos(xx)}`);
@@ -644,17 +650,17 @@ const CoreProvider = ({
   const spinnersStartProvider = ({ onStateChange }) =>
     tap(
       pipe(
-        () =>
-          onStateChange({
-            context: contextFromProvider({ providerName: displayName() }),
-            nextState: "WAITING",
-          }),
-        () =>
-          onStateChange({
-            context: contextFromProviderInit({ providerName }),
-            nextState: "WAITING",
-            indent: 2,
-          })
+        () => ({
+          context: contextFromProvider({ providerName: displayName() }),
+          nextState: "WAITING",
+        }),
+        onStateChange,
+        () => ({
+          context: contextFromProviderInit({ providerName }),
+          nextState: "WAITING",
+          indent: 2,
+        }),
+        onStateChange
       )
     );
 
@@ -683,16 +689,16 @@ const CoreProvider = ({
           //   )}`
           // );
         }),
-        () =>
-          onStateChange({
-            context: contextFromPlanner({
-              providerName,
-              title,
-              total: resourcesPerType.length,
-            }),
-            nextState: "WAITING",
-            indent: 2,
+        () => ({
+          context: contextFromPlanner({
+            providerName,
+            title,
+            total: resourcesPerType.length,
           }),
+          nextState: "WAITING",
+          indent: 2,
+        }),
+        onStateChange,
         () =>
           pipe(
             resourcesPerType,
@@ -717,16 +723,19 @@ const CoreProvider = ({
           assert(Array.isArray(specs), "specs must be an array");
           //logger.debug(`spinnersStartClient ${title}, #specs ${size(specs)}`);
         }),
-        tap(() =>
-          onStateChange({
-            context: contextFromPlanner({
-              providerName,
-              title,
-              total: size(specs),
+        tap(
+          pipe(
+            () => ({
+              context: contextFromPlanner({
+                providerName,
+                title,
+                total: size(specs),
+              }),
+              nextState: "WAITING",
+              indent: 2,
             }),
-            nextState: "WAITING",
-            indent: 2,
-          })
+            onStateChange
+          )
         ),
         () => specs,
         map((spec) =>
@@ -745,12 +754,15 @@ const CoreProvider = ({
           assert(title, "title");
           //logger.debug(`spinnersStopClient ${title}, error: ${error}`);
         }),
-        tap(() =>
-          onStateChange({
-            context: contextFromPlanner({ providerName, title }),
-            nextState: nextStateOnError(error),
-            error,
-          })
+        tap(
+          pipe(
+            () => ({
+              context: contextFromPlanner({ providerName, title }),
+              nextState: nextStateOnError(error),
+              error,
+            }),
+            onStateChange
+          )
         )
       )
     );
@@ -769,7 +781,7 @@ const CoreProvider = ({
               () => onDeployed,
               eq(() => hookType, HookType.ON_DESTROYED),
               () => onDestroyed,
-              () => assert(`Invalid hook type '${hookType}'`)
+              pipe(() => `Invalid hook type '${hookType}'`, assert)
             ),
             setHookWaitingState({ onStateChange, hookType, hookName: name })
           )()
@@ -963,12 +975,12 @@ const CoreProvider = ({
           tap(() => {
             assert(isFunction(hook), "hook must be a function.");
           }),
-          () =>
-            hook({
-              resources,
-              config: getProviderConfig(),
-              provider,
-            }),
+          () => ({
+            resources,
+            config: getProviderConfig(),
+            provider,
+          }),
+          hook,
           tap((hookInstance) => {
             assert(
               !isFunction(hookInstance),
@@ -979,7 +991,8 @@ const CoreProvider = ({
             pipe(
               () => hookInstance,
               get("name", "default"),
-              (name) => hookAdd({ name, hookInstance })
+              (name) => ({ name, hookInstance }),
+              hookAdd
             )()
         )()
       )
@@ -1021,22 +1034,28 @@ const CoreProvider = ({
         tap(() => {
           logger.debug(`start ${providerName}`);
         }),
-        tap(() =>
-          onStateChange({
-            context: contextFromProviderInit({ providerName }),
-            nextState: "RUNNING",
-          })
+        tap(
+          pipe(
+            () => ({
+              context: contextFromProviderInit({ providerName }),
+              nextState: "RUNNING",
+            }),
+            onStateChange
+          )
         ),
         start,
         tap(
           pipe(
             validate,
-            tap((result) =>
-              onStateChange({
-                context: contextFromProviderInit({ providerName }),
-                nextState: "DONE",
-                result,
-              })
+            tap(
+              pipe(
+                (result) => ({
+                  context: contextFromProviderInit({ providerName }),
+                  nextState: "DONE",
+                  result,
+                }),
+                onStateChange
+              )
             ),
             () => createResources,
             unless(
@@ -1050,7 +1069,8 @@ const CoreProvider = ({
                         "createResources should be a function"
                       );
                     }),
-                    () => cr({ provider })
+                    () => ({ provider }),
+                    cr
                   )()
                 ),
                 filterOut(isEmpty),
@@ -1297,7 +1317,8 @@ const CoreProvider = ({
               `no resources for type ${groupType}`
             );
           }),
-          () => getClient({ groupType }),
+          () => ({ groupType }),
+          getClient,
           (client) =>
             pipe(
               () => resources,
@@ -1334,21 +1355,24 @@ const CoreProvider = ({
       () => ({ providerName }),
       assign({
         //TODO
-        plans: () => planFindDestroy({ livesData, options }),
+        plans: pipe(() => ({ livesData, options }), planFindDestroy),
       }),
       assign({ error: some(get("error")) })
     )();
 
   const planUpsert = ({ onStateChange = noop, lives }) =>
     pipe(
-      tap(() =>
-        onStateChange({
-          context: contextFromPlanner({
-            providerName: providerName,
-            title: TitleQuery,
+      tap(
+        pipe(
+          () => ({
+            context: contextFromPlanner({
+              providerName: providerName,
+              title: TitleQuery,
+            }),
+            nextState: "RUNNING",
           }),
-          nextState: "RUNNING",
-        })
+          onStateChange
+        )
       ),
       getTargetResources,
       tap(
@@ -1410,11 +1434,14 @@ const CoreProvider = ({
       ),
       filterOut(isEmpty),
       flatten,
-      tap((plans) =>
-        onStateChange({
-          context: contextFromPlanner({ providerName, title: TitleQuery }),
-          nextState: nextStateOnError(hasResultError(plans)),
-        })
+      tap(
+        pipe(
+          (plans) => ({
+            context: contextFromPlanner({ providerName, title: TitleQuery }),
+            nextState: nextStateOnError(hasResultError(plans)),
+          }),
+          onStateChange
+        )
       ),
       callProp("sort", (a, b) =>
         a.resource.groupType.localeCompare(b.resource.groupType)
@@ -1435,18 +1462,22 @@ const CoreProvider = ({
       providerRunning({ onStateChange, providerName }),
       () => ({ providerName }),
       assign({
-        resultDestroy: () =>
-          planFindDestroy({
+        resultDestroy: pipe(
+          () => ({
             livesData,
             direction: PlanDirection.UP,
             options: commandOptions,
           }),
+          planFindDestroy
+        ),
       }),
       assign({
-        resultCreate: () =>
-          planUpsert({
+        resultCreate: pipe(
+          () => ({
             onStateChange,
           }),
+          planUpsert
+        ),
       }),
       assign({
         error: or(
@@ -1454,11 +1485,14 @@ const CoreProvider = ({
           pipe(get("resultDestroy"), some(get("error")))
         ),
       }),
-      tap(({ error }) =>
-        onStateChange({
-          context: contextFromProvider({ providerName: displayName() }),
-          nextState: nextStateOnError(error),
-        })
+      tap(
+        pipe(
+          ({ error }) => ({
+            context: contextFromProvider({ providerName: displayName() }),
+            nextState: nextStateOnError(error),
+          }),
+          onStateChange
+        )
       )
     );
 
@@ -1491,25 +1525,30 @@ const CoreProvider = ({
         assert(client, `Cannot find endpoint ${resource.toString()}}`);
         assert(client.spec);
       }),
-      tap((client) =>
-        retryCall({
-          name: `destroy ${client.spec.groupType}/${resource.name}`,
-          fn: () =>
-            client.destroy({
-              live,
-              id: client.findId({
+      tap(
+        pipe(
+          (client) => ({
+            name: `destroy ${client.spec.groupType}/${resource.name}`,
+            fn: pipe(
+              () => ({
+                live,
+                id: client.findId({
+                  lives: getLives(),
+                  config: getProviderConfig(),
+                })(live), // TODO remove id, only use live
+                name: resource.name,
+                resource,
                 lives: getLives(),
                 config: getProviderConfig(),
-              })(live), // TODO remove id, only use live
-              name: resource.name,
-              resource,
-              lives: getLives(),
-              config: getProviderConfig(),
-            }),
-          isExpectedResult: () => true,
-          shouldRetryOnException: client.shouldRetryOnExceptionDelete,
-          config: getProviderConfig(),
-        })
+              }),
+              client.destroy
+            ),
+            isExpectedResult: () => true,
+            shouldRetryOnException: client.shouldRetryOnExceptionDelete,
+            config: getProviderConfig(),
+          }),
+          retryCall
+        )
       )
     )();
 
@@ -1527,14 +1566,17 @@ const CoreProvider = ({
         //logger.debug(`planDestroy ${tos({ plans, direction })}`);
       }),
       providerRunning({ onStateChange, providerName }),
-      tap(() =>
-        onStateChange({
-          context: contextFromPlanner({
-            providerName,
-            title: TitleDestroying,
+      tap(
+        pipe(
+          () => ({
+            context: contextFromPlanner({
+              providerName,
+              title: TitleDestroying,
+            }),
+            nextState: "RUNNING",
           }),
-          nextState: "RUNNING",
-        })
+          onStateChange
+        )
       ),
       () => planAll,
       get("results"),
@@ -1545,10 +1587,13 @@ const CoreProvider = ({
         dependsOnType: getSpecs(),
         dependsOnInstance: mapToGraph(getMapNameToResource()),
         executor: ({ item }) =>
-          destroyById({
-            resource: item.resource,
-            live: item.live,
-          }),
+          pipe(
+            () => ({
+              resource: item.resource,
+              live: item.live,
+            }),
+            destroyById
+          )(),
         down: true,
         onStateChange: onStateChangeResource({
           operation: TitleDestroying,
@@ -1557,11 +1602,14 @@ const CoreProvider = ({
       }),
       Planner,
       callProp("run"),
-      tap(({ error }) =>
-        onStateChange({
-          context: contextFromPlanner({ providerName, title: TitleDestroying }),
-          nextState: nextStateOnError(error),
-        })
+      tap(
+        pipe(
+          ({ error }) => ({
+            context: contextFromPlanner({ providerName, title: TitleDestroying }),
+            nextState: nextStateOnError(error),
+          }),
+          onStateChange
+        )
       )
     )();
 

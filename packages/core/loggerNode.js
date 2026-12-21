@@ -57,9 +57,18 @@ logger.add(
 const loggerNode = ({ prefix = "" }) => {
   return {
     logger,
-    error: (...args) => logger.error(`${prefix.padEnd(12, " ")} ${args}`),
-    info: (...args) => logger.info(`${prefix.padEnd(12, " ")} ${args}`),
-    debug: (...args) => logger.debug(`${prefix.padEnd(12, " ")} ${args}`),
+    error: (...args) => {
+      const msg = `${prefix.padEnd(12, " ")} ${args}`;
+      return logger.error(msg);
+    },
+    info: (...args) => {
+      const msg = `${prefix.padEnd(12, " ")} ${args}`;
+      return logger.info(msg);
+    },
+    debug: (...args) => {
+      const msg = `${prefix.padEnd(12, " ")} ${args}`;
+      return logger.debug(msg);
+    },
   };
 };
 export default loggerNode;

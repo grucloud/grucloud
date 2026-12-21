@@ -97,7 +97,7 @@ export const ResourceMaker = ({
   const resourceNameToString = (resourceName) =>
     switchCase(
       () => isFunction(resourceName),
-      pipe(() => resourceName({ config: provider.getConfig() })),
+      pipe(() => ({ config: provider.getConfig() }), resourceName),
       () => resourceName
     )();
 
@@ -126,13 +126,13 @@ export const ResourceMaker = ({
           resourceNameToString,
           (resourceNameString) =>
             pipe(
-              () =>
-                properties({
-                  config,
-                  getId,
-                  generatePassword: generator.generate,
-                  multiline,
-                }),
+              () => ({
+                config,
+                getId,
+                generatePassword: generator.generate,
+                multiline,
+              }),
+              properties,
               spec.inferName({
                 resourceName: resourceNameString,
                 dependenciesSpec: dependencies({ config }),
@@ -144,7 +144,7 @@ export const ResourceMaker = ({
           })
         ),
         () => isFunction(resourceName),
-        () => resourceName({ config: provider.getConfig() }),
+        pipe(() => ({ config: provider.getConfig() }), resourceName),
         () => isString(resourceName),
         () => resourceName,
         (resourceName) => {
@@ -382,14 +382,18 @@ export const ResourceMaker = ({
               pipe(
                 switchCase(
                   isString,
-                  (name) => dependencyNameToResource({ key, value: name }),
+                  pipe(
+                    all({ key: () => key, value: identity }),
+                    dependencyNameToResource
+                  ),
                   isObject,
-                  pipe(({ name, provider: providerName }) =>
-                    dependencyNameToResource({
-                      key,
-                      value: name,
-                      providerName,
-                    })
+                  pipe(
+                    all({
+                      key: () => key,
+                      value: get("name"),
+                      providerName: get("provider"),
+                    }),
+                    dependencyNameToResource
                   ),
                   (elem) => {
                     assert(
@@ -408,12 +412,12 @@ export const ResourceMaker = ({
               assert(provider);
               assert(isString(provider));
             }),
-            ({ name, provider }) =>
-              dependencyNameToResource({
-                key,
-                value: name,
-                providerName: provider,
-              })
+            all({
+              key: () => key,
+              value: get("name"),
+              providerName: get("provider"),
+            }),
+            dependencyNameToResource
           ),
           identity
         )
@@ -466,7 +470,7 @@ export const ResourceMaker = ({
                 switchCase(
                   // TODO readOnly : spec.findResource, useDefault: spec.findDefault
                   () => dependency.filterLives,
-                  () => dependency.resolveConfig({ deep: true }),
+                  pipe(() => ({ deep: true }), dependency.resolveConfig),
                   pipe(() => ({}), dependency.findLive)
                 ),
                 tap.if(
@@ -541,11 +545,13 @@ export const ResourceMaker = ({
         () => ({}),
         not(() => isEmpty(resolvedDependencies)),
         () => resolvedDependencies,
-        () =>
-          resolveDependencies({
+        pipe(
+          () => ({
             resourceName: getResourceName(),
             dependencies: getDependencies(),
-          })
+          }),
+          resolveDependencies
+        )
       ),
       (resolvedDependencies) =>
         switchCase(
@@ -561,26 +567,26 @@ export const ResourceMaker = ({
             //     `resolveConfig ${type} #resources ${size(resources)}`
             //   );
             // }),
-            (resources) =>
-              filterLives({
-                name: getResourceName(),
-                dependencies: resolvedDependencies,
-                resources,
-                configProvider: provider.config,
-                live,
-                lives: provider.lives,
-              }),
+            (resources) => ({
+              name: getResourceName(),
+              dependencies: resolvedDependencies,
+              resources,
+              configProvider: provider.config,
+              live,
+              lives: provider.lives,
+            }),
+            filterLives,
             get("live")
           ),
           pipe(
-            () =>
-              properties({
-                config: provider.getConfig(),
-                dependencies: resolvedDependencies,
-                getId,
-                generatePassword: generator.generate,
-                multiline,
-              }),
+            () => ({
+              config: provider.getConfig(),
+              dependencies: resolvedDependencies,
+              getId,
+              generatePassword: generator.generate,
+              multiline,
+            }),
+            properties,
             (properties = {}) =>
               getClient().configDefault({
                 name: getResourceName(),
@@ -640,13 +646,13 @@ export const ResourceMaker = ({
           lives: provider.lives,
           programOptions,
         }),
-      () =>
-        retryCall({
-          name: `getLive ${toString()}`,
-          fn: async () => getLive({ deep: true, resolvedDependencies }),
-          config: { retryCount: 10, retryDelay: 5e3 },
-          isExpectedResult: not(isEmpty),
-        }),
+      () => ({
+        name: `getLive ${toString()}`,
+        fn: async () => getLive({ deep: true, resolvedDependencies }),
+        config: { retryCount: 10, retryDelay: 5e3 },
+        isExpectedResult: not(isEmpty),
+      }),
+      retryCall,
       tap((live) => {
         if (!live) {
           assert(false, `no live after create ${getResourceName()}`);
@@ -700,7 +706,8 @@ export const ResourceMaker = ({
 
   const update = ({ payload, diff, live, resolvedDependencies }) =>
     pipe(
-      () => getLive({ resolvedDependencies }),
+      () => ({ resolvedDependencies }),
+      getLive,
       tap.if(isEmpty, () => {
         throw Error(`Resource ${toString()} does not exist`);
       }),
@@ -714,10 +721,9 @@ export const ResourceMaker = ({
               `client ${client.spec.groupType} has no update function`
             );
           }),
-          (client) =>
-            retryCall({
-              name: `update ${toString()}`,
-              fn: tryCatch(
+          (client) => ({
+            name: `update ${toString()}`,
+            fn: tryCatch(
                 pipe(
                   () => ({
                     name: getResourceName(),
@@ -747,6 +753,7 @@ export const ResourceMaker = ({
               shouldRetryOnException: client.shouldRetryOnException,
               config: provider.config,
             }),
+          retryCall,
           tap((params) => {
             logger.info(`updated: ${toString()}`);
           })
@@ -784,7 +791,7 @@ export const ResourceMaker = ({
         pipe(
           () => ({}),
           assign({
-            live: () => resource.findLive({}),
+            live: pipe(() => ({}), resource.findLive),
           }),
           assign({
             target: pipe(
@@ -803,8 +810,10 @@ export const ResourceMaker = ({
                 providerName: resource.toJSON().providerName,
               },
             ],
-            ({ live, target }) =>
-              planUpdate({ live, target, resource, targetResources })
+            pipe(
+              ({ live, target }) => ({ live, target, resource, targetResources }),
+              planUpdate
+            )
           )
         )
       )
@@ -817,10 +826,9 @@ export const ResourceMaker = ({
         assert(lives);
       }),
       getClient,
-      (client) =>
-        retryCall({
-          name: `waitForResourceUp ${toString()}`,
-          fn: tryCatch(
+      (client) => ({
+        name: `waitForResourceUp ${toString()}`,
+        fn: tryCatch(
             pipe(
               all({
                 resources: pipe(
@@ -835,19 +843,21 @@ export const ResourceMaker = ({
                     );
                   })
                 ),
-                resolveDependencies: () =>
-                  resolveDependencies({
+                resolveDependencies: pipe(
+                  () => ({
                     resourceName: getResourceName(),
                     dependencies: getDependencies(),
                   }),
+                  resolveDependencies
+                ),
               }),
-              ({ resources, resolveDependencies }) =>
-                filterLives({
-                  name: getResourceName(),
-                  resources,
-                  lives,
-                  dependencies: resolveDependencies,
-                }),
+              ({ resources, resolveDependencies }) => ({
+                name: getResourceName(),
+                resources,
+                lives,
+                dependencies: resolveDependencies,
+              }),
+              filterLives,
               tap((params) => {
                 logger.debug(
                   `waitForResourceUp: ${toString()}, filterLives: ${tos(
@@ -866,6 +876,7 @@ export const ResourceMaker = ({
           isExpectedResult: not(isEmpty),
           config: client.retryConfigs.isUp,
         }),
+      retryCall,
       tap((params) => {
         logger.info(`waitForResourceUp: ${toString()}, done`);
       })
@@ -934,11 +945,14 @@ export const ResourceMaker = ({
     findLive,
     getDependencyList,
     resolveDependencies: ({ dependenciesMustBeUp }) =>
-      resolveDependencies({
-        resourceName,
-        dependencies: getDependencies(),
-        dependenciesMustBeUp,
-      }),
+      pipe(
+        () => ({
+          resourceName,
+          dependencies: getDependencies(),
+          dependenciesMustBeUp,
+        }),
+        resolveDependencies
+      )(),
     isUp: ({ live }) =>
       pipe(
         tap(() => {

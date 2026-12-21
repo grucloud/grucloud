@@ -60,22 +60,24 @@ const AxiosMaker = ({
       get:
         () =>
         (...args) =>
-          pipe(() =>
-            retryCallOnError({
+          pipe(
+            () => ({
               name: `get url ${args[0]}`,
               fn: () => axios.get(...args),
               config: { retryDelay: 10e3 },
-            })
+            }),
+            retryCallOnError
           )(),
       post:
         () =>
         (...args) =>
-          pipe(() =>
-            retryCallOnError({
+          pipe(
+            () => ({
               name: `post url ${args[0]}`,
               fn: () => axios.post(...args),
               config: { retryDelay: 10e3 },
-            })
+            }),
+            retryCallOnError
           )(),
     })
   )();

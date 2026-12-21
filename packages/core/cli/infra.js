@@ -63,18 +63,18 @@ const createProviderMaker =
       () => [configOverride, ...configsOverride, configUser, ...configsUser],
       // isEmpty does not work with function
       filter(identity),
-      (configs) =>
-        provider({
-          configs,
-          programOptions,
-          stage,
-          createResources: buildCreateResources({
-            createResources,
-            createResourcesUpdate,
-          }),
-          mapGloblalNameToResource,
-          ...otherProps,
-        })
+      (configs) => ({
+        configs,
+        programOptions,
+        stage,
+        createResources: buildCreateResources({
+          createResources,
+          createResourcesUpdate,
+        }),
+        mapGloblalNameToResource,
+        ...otherProps,
+      }),
+      provider
     )();
 
 const createStackFromFile = ({ infraFileName }) => {

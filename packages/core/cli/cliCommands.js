@@ -430,19 +430,18 @@ const runAsyncCommandHook = ({ hookType, commandTitle, providerGru }) =>
       //logger.debug(`runAsyncCommandHook hookType: ${hookType}`);
       assert(providerGru);
     }),
-    () =>
-      runAsyncCommand({
-        text: displayCommandHeader({
-          providers: providerGru.getProviders(),
-          verb: commandTitle,
-        }),
-        command: ({ onStateChange }) =>
-          pipe(
-            providerGru,
-            callProp("getProviders"),
-            map(callProp("spinnersStartHook", { onStateChange, hookType })),
-            () => ({
-              onStateChange,
+    () => ({
+      text: displayCommandHeader({
+        providers: providerGru.getProviders(),
+        verb: commandTitle,
+      }),
+      command: ({ onStateChange }) =>
+        pipe(
+          providerGru,
+          callProp("getProviders"),
+          map(callProp("spinnersStartHook", { onStateChange, hookType })),
+          () => ({
+            onStateChange,
               functionName: commandToFunction(hookType),
             }),
             providerGru.runCommand
@@ -500,12 +499,14 @@ const planRunScript = ({
               commandTitle: `Running OnDeployed`,
             })({}),
           () => commandOptions.onDeployedGlobal,
-          () =>
-            runAsyncCommandHookGlobal({
+          pipe(
+            () => ({
               providerGru,
               hookType: HookType.ON_DEPLOYED,
               commandTitle: `Running OnDeployedGlobal`,
             }),
+            runAsyncCommandHookGlobal
+          ),
           () => commandOptions.onDestroyed,
           () =>
             runAsyncCommandHook({
@@ -514,12 +515,14 @@ const planRunScript = ({
               commandTitle: `Running OnDestroyed`,
             })({}),
           () => commandOptions.onDestroyedGlobal,
-          () =>
-            runAsyncCommandHookGlobal({
+          pipe(
+            () => ({
               providerGru,
               hookType: HookType.ON_DESTROYED,
               commandTitle: `Running OnDestroyedGlobal`,
             }),
+            runAsyncCommandHookGlobal
+          ),
           () => {
             throw { code: 422, message: "no command found" };
           }
@@ -554,28 +557,28 @@ const promptConfirmDeploy = (result) =>
     () => result,
     get("resultQuery.results"),
     countDeployResources,
-    ({ providers, types, create, destroy }) =>
-      prompts({
-        type: "confirm",
-        name: "confirmDeploy",
-        message: `Are you sure to deploy ${plu(
-          "resource",
-          create,
-          true
-        )}, ${plu("type", types, true)} on ${plu(
-          "provider",
-          providers,
-          true
-        )}${pipe(
-          destroy,
-          switchCase(
-            gt(identity, 0),
-            (count) => ` and destroy ${plu("resource", count, true)}`,
-            ""
-          )
-        )}?`,
-        initial: false,
-      }),
+    ({ providers, types, create, destroy }) => ({
+      type: "confirm",
+      name: "confirmDeploy",
+      message: `Are you sure to deploy ${plu(
+        "resource",
+        create,
+        true
+      )}, ${plu("type", types, true)} on ${plu(
+        "provider",
+        providers,
+        true
+      )}${pipe(
+        destroy,
+        switchCase(
+          gt(identity, 0),
+          (count) => ` and destroy ${plu("resource", count, true)}`,
+          ""
+        )
+      )}?`,
+      initial: false,
+    }),
+    prompts,
     get("confirmDeploy"),
     tap((confirmDeploy) => {
       logger.debug(`promptConfirmDeploy ${confirmDeploy}`);
@@ -781,12 +784,14 @@ const planApply = ({
             ),
           }),
           assign({
-            resultHook: () =>
-              runAsyncCommandHookGlobal({
+            resultHook: pipe(
+              () => ({
                 providerGru,
                 hookType: HookType.ON_DEPLOYED,
                 commandTitle: `Running OnDeployedGlobal`,
               }),
+              runAsyncCommandHookGlobal
+            ),
           }),
           assign({ error: some(get("error")) }),
           tap((result) => {
@@ -847,19 +852,19 @@ const promptConfirmDestroy = (result) =>
       //logger.debug(`promptConfirmDestroy`);
     }),
     countDestroyed,
-    ({ providers, types, resources }) =>
-      prompts({
-        type: "confirm",
-        name: "confirmDestroy",
-        message: colors.red(
-          `Are you sure to destroy ${plu("resource", resources, true)}, ${plu(
-            "type",
-            types,
-            true
-          )} on ${plu("provider", providers, true)}?`
-        ),
-        initial: false,
-      }),
+    ({ providers, types, resources }) => ({
+      type: "confirm",
+      name: "confirmDestroy",
+      message: colors.red(
+        `Are you sure to destroy ${plu("resource", resources, true)}, ${plu(
+          "type",
+          types,
+          true
+        )} on ${plu("provider", providers, true)}?`
+      ),
+      initial: false,
+    }),
+    prompts,
     get("confirmDestroy"),
     tap((confirmDestroy) => {
       logger.debug(`promptConfirmDestroy ${confirmDestroy}`);
@@ -940,14 +945,16 @@ const processDestroyPlans = ({
     () => resultQueryDestroy.results,
     switchCase(
       or(() => commandOptions.force, promptConfirmDestroy),
-      () =>
-        doPlansDestroy({
+      pipe(
+        () => ({
           ws,
           commandOptions,
           programOptions,
           providerGru,
           resultQueryDestroy,
         }),
+        doPlansDestroy
+      ),
       tap(() => {
         console.log("Abort destroying plan");
       })
@@ -1030,25 +1037,29 @@ const planDestroy = ({
                 get("results"),
                 switchCase(
                   find(pipe(get("plans"), not(isEmpty))),
-                  () =>
-                    processDestroyPlans({
+                  pipe(
+                    () => ({
                       ws,
                       providerGru,
                       commandOptions,
                       programOptions,
                       resultQueryDestroy,
                     }),
+                    processDestroyPlans
+                  ),
                   processHasNoPlan
                 )
               )(),
           }),
           assign({
-            resultHook: () =>
-              runAsyncCommandHookGlobal({
+            resultHook: pipe(
+              () => ({
                 providerGru,
                 hookType: HookType.ON_DESTROYED,
                 commandTitle: `Running OnDestroyedGlobal`,
               }),
+              runAsyncCommandHookGlobal
+            ),
           }),
           assign({ error: some(get("error")) }),
           assign({
@@ -1632,23 +1643,26 @@ export const Cli = ({
         defaultsDeep({ workingDirectory: process.cwd() })
       )(),
     }),
-    tap(({ programOptions }) =>
-      envLoader({ configDir: programOptions.workingDirectory })
+    tap(
+      pipe(
+        ({ programOptions }) => ({ configDir: programOptions.workingDirectory }),
+        envLoader
+      )
     ),
     assign({
       infra: pipe(
-        ({ programOptions }) =>
-          createStack({
-            // TODO remove later on
-            createProvider: createProviderMaker({
-              createResources,
-              programOptions,
-              config,
-              configs,
-              stage,
-              mapGloblalNameToResource,
-            }),
+        ({ programOptions }) => ({
+          // TODO remove later on
+          createProvider: createProviderMaker({
+            createResources,
+            programOptions,
+            config,
+            configs,
+            stage,
+            mapGloblalNameToResource,
           }),
+        }),
+        createStack,
         unless(get("stacks"), ({ hookGlobal, ...stack }) => ({
           hookGlobal,
           stacks: [{ ...stack }],
@@ -1709,69 +1723,93 @@ export const Cli = ({
           list
         )(),
       planApply: ({ commandOptions } = {}) =>
-        planApply({
-          ws,
-          mapGloblalNameToResource,
-          infra,
-          programOptions,
-          commandOptions,
-        }),
+        pipe(
+          () => ({
+            ws,
+            mapGloblalNameToResource,
+            infra,
+            programOptions,
+            commandOptions,
+          }),
+          planApply
+        )(),
       planQuery: ({ commandOptions } = {}) =>
-        planQuery({
-          ws,
-          mapGloblalNameToResource,
-          infra,
-          programOptions,
-          commandOptions,
-        }),
+        pipe(
+          () => ({
+            ws,
+            mapGloblalNameToResource,
+            infra,
+            programOptions,
+            commandOptions,
+          }),
+          planQuery
+        )(),
       planDestroy: ({ commandOptions } = {}) =>
-        planDestroy({
-          ws,
-          mapGloblalNameToResource,
-          infra,
-          programOptions,
-          commandOptions,
-        }),
+        pipe(
+          () => ({
+            ws,
+            mapGloblalNameToResource,
+            infra,
+            programOptions,
+            commandOptions,
+          }),
+          planDestroy
+        )(),
       planRunScript: ({ commandOptions } = {}) =>
-        planRunScript({
-          ws,
-          mapGloblalNameToResource,
-          infra,
-          programOptions,
-          commandOptions,
-        }),
+        pipe(
+          () => ({
+            ws,
+            mapGloblalNameToResource,
+            infra,
+            programOptions,
+            commandOptions,
+          }),
+          planRunScript
+        )(),
       info: ({ commandOptions } = {}) =>
-        information({
-          ws,
-          mapGloblalNameToResource,
-          infra,
-          programOptions,
-          commandOptions,
-        }),
+        pipe(
+          () => ({
+            ws,
+            mapGloblalNameToResource,
+            infra,
+            programOptions,
+            commandOptions,
+          }),
+          information
+        )(),
       init: ({ commandOptions } = {}) =>
-        init({
-          ws,
-          mapGloblalNameToResource,
-          infra,
-          programOptions,
-          commandOptions,
-        }),
+        pipe(
+          () => ({
+            ws,
+            mapGloblalNameToResource,
+            infra,
+            programOptions,
+            commandOptions,
+          }),
+          init
+        )(),
       unInit: ({ commandOptions } = {}) =>
-        unInit({
-          ws,
-          mapGloblalNameToResource,
-          infra,
-          programOptions,
-          commandOptions,
-        }),
+        pipe(
+          () => ({
+            ws,
+            mapGloblalNameToResource,
+            infra,
+            programOptions,
+            commandOptions,
+          }),
+          unInit
+        )(),
       output: ({ commandOptions } = {}) =>
-        output({
-          ws,
-          mapGloblalNameToResource,
-          infra,
-          programOptions,
-          commandOptions,
-        }),
+        pipe(
+          () => ({
+            ws,
+            mapGloblalNameToResource,
+            infra,
+            programOptions,
+            commandOptions,
+          }),
+          output
+        )(),
       graphTree: ({
         ws,
         commandOptions,
@@ -1825,8 +1863,11 @@ export const Cli = ({
       genCode: ({ commandOptions } = {}) =>
         pipe(
           all({
-            projectName: () => projectNameDefault({ programOptions }),
-            projectId: () => projectIdDefault({ programOptions, stage }),
+            projectName: pipe(() => ({ programOptions }), projectNameDefault),
+            projectId: pipe(
+              () => ({ programOptions, stage }),
+              projectIdDefault
+            ),
           }),
           (projectDefaults) =>
             pipe(commandOptions, defaultsDeep(projectDefaults)),

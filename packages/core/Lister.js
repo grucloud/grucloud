@@ -52,13 +52,19 @@ export const Lister =
           }),
           tryCatch(
             pipe(
-              tap(() =>
-                onStateChange({ key, meta, nextState: STATES.RUNNING })
+              tap(
+                pipe(
+                  () => ({ key, meta, nextState: STATES.RUNNING }),
+                  onStateChange
+                )
               ),
               () => ({ results: [...resultMap.values()] }),
               executor,
-              tap((result) =>
-                onStateChange({ key, meta, result, nextState: STATES.DONE })
+              tap(
+                pipe(
+                  (result) => ({ key, meta, result, nextState: STATES.DONE }),
+                  onStateChange
+                )
               )
             ),
             (error) => {

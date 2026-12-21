@@ -48,7 +48,7 @@ const execCommand =
                     textEnd,
                     switchCase(
                       identity,
-                      () => textEnd({ textStart, result }),
+                      pipe(() => ({ textStart, result }), textEnd),
                       () => textStart
                     )
                   ),

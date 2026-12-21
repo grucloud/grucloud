@@ -283,7 +283,8 @@ export const getByNameCore =
         assert(findName, "findName");
         assert(getList, "getList");
       }),
-      () => getList({ deep, lives, config, resources }),
+      () => ({ deep, lives, config, resources }),
+      getList,
       tap((items) => {
         assert(Array.isArray(items));
         //logger.debug(`getByNameCore ${name}: #${size(items)}`);

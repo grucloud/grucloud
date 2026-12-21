@@ -440,7 +440,7 @@ const createClient = ({
       providerName,
     }),
     assign({
-      getList: ({ getList }) => getListHof({ getList, spec }),
+      getList: ({ getList }) => pipe(() => ({ getList, spec }), getListHof)(),
       //TODO
       //getList: ({ getList }) => provider.getListHof({ getList, spec }),
       cannotBeDeleted:
@@ -455,8 +455,7 @@ const createClient = ({
     }),
     assign({
       getLives: (client) =>
-        pipe(
-          tryCatch(
+        tryCatch(
             ({ lives, options }) =>
               pipe(
                 () => ({
@@ -491,8 +490,7 @@ const createClient = ({
               pick(["message", "code", "stack", "config", "response"]),
               objOf("error")
             )
-          )
-        ),
+          ),
     })
   )();
 
