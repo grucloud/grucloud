@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="334" height="85" viewBox="0 0 334 85">
+  <rect width="100%" height="100%" fill="#FFFFFF"/>
+  <g class="title"><text x="166.98" y="20.8" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="18" font-weight="bold" fill="#000000">Resources for project aks-vault</text></g>
+  <g class="diagram" transform="translate(77.5,32)">
+    <g class="edges">
+      <path d="M70,26.5 C90,26.5 90,26.5 110,26.5" fill="none" stroke="#181818" stroke-width="1"/>
+    </g>
+    <g class="nodes">
+      <g class="node depth-1"><rect x="10" y="10" width="60" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="40" y="26.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Infra</text></g>
+      <g class="node depth-2"><rect x="110" y="10" width="59" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="139.5" y="26.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">azure</text></g>
+    </g>
+  </g>
+</svg>
