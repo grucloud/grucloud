@@ -56,6 +56,7 @@ exports.createResources = () => [
                   "application/json":
                     '{"TableName":"ApiDynamoStack-ApiDynamoTable66095DD3-1B90VIOP8H5XN","KeyConditionExpression":"pk = :v1","ExpressionAttributeValues":{":v1":{"S":"$input.params(\'id\')"}}}',
                 },
+                responseTransferMode: "BUFFERED",
                 type: "AWS",
                 uri: `arn:aws:apigateway:${config.region}:dynamodb:action/Query`,
                 responses: {
@@ -89,6 +90,7 @@ exports.createResources = () => [
                   "application/json":
                     '{"TableName":"ApiDynamoStack-ApiDynamoTable66095DD3-1B90VIOP8H5XN","Item":{"pk":{"S":"$input.path(\'$.pk\')"},"data":{"S":"$input.path(\'$.data\')"}}}',
                 },
+                responseTransferMode: "BUFFERED",
                 type: "AWS",
                 uri: `arn:aws:apigateway:${config.region}:dynamodb:action/PutItem`,
                 responses: {

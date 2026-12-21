@@ -40,6 +40,7 @@ exports.createResources = () => [
                 requestTemplates: {
                   "application/json": '{"statusCode": 200}',
                 },
+                responseTransferMode: "BUFFERED",
                 type: "MOCK",
                 responses: {
                   default: {

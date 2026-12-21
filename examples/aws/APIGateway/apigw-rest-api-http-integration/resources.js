@@ -26,6 +26,7 @@ exports.createResources = () => [
               "x-amazon-apigateway-integration": {
                 httpMethod: "GET",
                 passthroughBehavior: "WHEN_NO_MATCH",
+                responseTransferMode: "BUFFERED",
                 type: "HTTP_PROXY",
                 uri: "https://api.grucloud.org",
               },

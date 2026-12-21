@@ -24,6 +24,7 @@ exports.createResources = () => [
               "x-amazon-apigateway-integration": {
                 httpMethod: "POST",
                 passthroughBehavior: "WHEN_NO_MATCH",
+                responseTransferMode: "BUFFERED",
                 type: "AWS_PROXY",
                 uri: `arn:aws:apigateway:${
                   config.region
@@ -128,6 +129,7 @@ exports.createResources = () => [
     properties: ({}) => ({
       Configuration: {
         Architectures: ["arm64"],
+        Code: {},
         FunctionName: "sam-app-HelloWorldFunction-mNxHkrOxjPyE",
         Handler: "app.lambda_handler",
         Runtime: "python3.9",

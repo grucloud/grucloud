@@ -50,6 +50,7 @@ exports.createResources = () => [
                   "application/json":
                     '{"TableName":"Pets","Item":{"id":{"S":"$context.requestId"},"PetType":{"S":"$input.path(\'$.PetType\')"},"PetName":{"S":"$input.path(\'$.PetName\')"},"PetPrice":{"N":"$input.path(\'$.PetPrice\')"}}}',
                 },
+                responseTransferMode: "BUFFERED",
                 type: "AWS",
                 uri: `arn:aws:apigateway:${config.region}:dynamodb:action/PutItem`,
                 responses: {
@@ -92,6 +93,7 @@ exports.createResources = () => [
                   "application/json":
                     '{"TableName":"Pets","IndexName":"PetType-index","KeyConditionExpression":"PetType=:v1","ExpressionAttributeValues":{":v1":{"S":"$util.urlDecode($input.params(\'PetType\'))"}}}',
                 },
+                responseTransferMode: "BUFFERED",
                 type: "AWS",
                 uri: `arn:aws:apigateway:${config.region}:dynamodb:action/Query`,
                 responses: {

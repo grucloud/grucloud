@@ -39,6 +39,7 @@ exports.createResources = () => [
               "x-amazon-apigateway-integration": {
                 httpMethod: "POST",
                 passthroughBehavior: "WHEN_NO_MATCH",
+                responseTransferMode: "BUFFERED",
                 type: "AWS",
                 uri: `arn:aws:apigateway:${
                   config.region

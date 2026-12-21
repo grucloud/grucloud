@@ -77,6 +77,7 @@ exports.createResources = () => [
 }
 `,
                 },
+                responseTransferMode: "BUFFERED",
                 type: "AWS",
                 uri: `arn:aws:apigateway:${config.region}:events:action/PutEvents`,
                 responses: {

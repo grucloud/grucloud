@@ -37,6 +37,7 @@ exports.createResources = () => [
                 contentHandling: "CONVERT_TO_TEXT",
                 httpMethod: "POST",
                 passthroughBehavior: "WHEN_NO_TEMPLATES",
+                responseTransferMode: "BUFFERED",
                 type: "AWS",
                 uri: `arn:aws:apigateway:${
                   config.region

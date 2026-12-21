@@ -61,6 +61,7 @@ exports.createResources = () => [
                   "integration.request.header.x-api-key":
                     "'12345678901234567890'",
                 },
+                responseTransferMode: "BUFFERED",
                 type: "HTTP_PROXY",
                 uri: `https://emxkmiruk0.execute-api.${config.region}.amazonaws.com/Prod`,
                 responses: {
@@ -102,6 +103,7 @@ exports.createResources = () => [
                   "integration.request.header.x-api-key":
                     "'12345678901234567890'",
                 },
+                responseTransferMode: "BUFFERED",
                 type: "HTTP_PROXY",
                 uri: `https://k3ti627zq7.execute-api.${config.region}.amazonaws.com/Prod`,
                 responses: {
@@ -148,6 +150,7 @@ exports.createResources = () => [
               "x-amazon-apigateway-integration": {
                 httpMethod: "POST",
                 passthroughBehavior: "WHEN_NO_MATCH",
+                responseTransferMode: "BUFFERED",
                 type: "AWS_PROXY",
                 uri: `arn:aws:apigateway:${
                   config.region
@@ -188,6 +191,7 @@ exports.createResources = () => [
               "x-amazon-apigateway-integration": {
                 httpMethod: "POST",
                 passthroughBehavior: "WHEN_NO_MATCH",
+                responseTransferMode: "BUFFERED",
                 type: "AWS_PROXY",
                 uri: `arn:aws:apigateway:${
                   config.region
