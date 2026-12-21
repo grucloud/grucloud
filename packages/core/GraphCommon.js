@@ -49,7 +49,7 @@ export const formatNodeName = ({ name }) =>
     )
   );
 
-export const formatNamespace = when(isEmpty, () => "");
+export const formatNamespace = when(isEmpty, "");
 
 const rootTitle = ({ titleLabel, title, titleKind, kind }) =>
   pipe(

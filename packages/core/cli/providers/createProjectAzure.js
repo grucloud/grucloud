@@ -1,5 +1,6 @@
 import assert from "assert";
 import {
+  all,
   append,
   assign,
   callProp,
@@ -99,7 +100,7 @@ const promptSubscribtionId = (params) =>
           initial: pipe(
             () => accounts,
             findIndex(get("isDefault")),
-            when(eq(identity, -1), () => 0)
+            when(eq(identity, -1), 0)
           ),
         }),
         myPrompts,
@@ -252,7 +253,7 @@ const findDefaultLocation = ({ config, choices }) =>
   pipe(
     () => choices,
     findIndex(eq(get("value"), config.location)),
-    when(eq(identity, -1), () => 0)
+    when(eq(identity, -1), 0)
   )();
 
 const promptLocation = ({ config = {} }) =>
@@ -262,11 +263,13 @@ const promptLocation = ({ config = {} }) =>
     callProp("sort", (a, b) =>
       a.regionalDisplayName.localeCompare(b.regionalDisplayName)
     ),
-    map(({ regionalDisplayName, name }) => ({
-      title: name,
-      description: regionalDisplayName,
-      value: name,
-    })),
+    map(
+      all({
+        title: get("name"),
+        description: get("regionalDisplayName"),
+        value: get("name"),
+      })
+    ),
     (choices) => ({
       type: "autocomplete",
       limit: 40,

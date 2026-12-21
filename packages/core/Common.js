@@ -188,12 +188,14 @@ export const planToResourcesPerType = ({ providerName, plans = [] }) =>
     pluck("resource"),
     groupBy("groupType"),
     values,
-    map((resources) => ({
-      type: typeFromResources(resources),
-      group: groupFromResources(resources),
-      provider: providerName,
-      resources,
-    }))
+    map(
+      all({
+        type: typeFromResources,
+        group: groupFromResources,
+        provider: providerName,
+        resources: identity,
+      })
+    )
   )();
 
 export const axiosErrorToJSON = (error = {}) => {
@@ -327,7 +329,7 @@ export const isUpByIdCore = ({ isInstanceUp, getById }) =>
       deep: false,
     }),
     getById,
-    unless(and(identity, isInstanceUp ?? (() => true)), () => undefined)
+    unless(and(identity, isInstanceUp ?? (() => true)), undefined)
   );
 
 export const isDownByIdCore =
@@ -374,10 +376,12 @@ export const logError = (prefix, error = {}) => {
   //logger.error(`${prefix} stack:${error.stack}`);
 };
 
+const logErrorWithPrefix = (prefix) => (error) => logError(prefix, error);
+
 // A tryCatch catcher: logs the error, then rejects with its JSON form.
 export const rejectAxiosError = ({ prefix }) =>
   pipe(
-    tap((error) => logError(prefix, error)),
+    tap(logErrorWithPrefix(prefix)),
     axiosErrorToJSON,
     (error) => Promise.reject(error)
   );

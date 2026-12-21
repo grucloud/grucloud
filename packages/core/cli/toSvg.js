@@ -9,6 +9,9 @@ import createLogger from "../logger.js";
 process.env.GV_FONT_QUIET = "1";
 const logger = createLogger({ prefix: "dot2Svg" });
 
+const renderSvgFormat = (format) => (content) => renderSvg(content, format);
+const outputToFile = (file) => (content) => fse.outputFile(file, content);
+
 export const dotToSvg = ({
   commandOptions: { svgFile = "diagram.svg" },
   programOptions: { workingDirectory = process.cwd(), noOpen = false },
@@ -17,7 +20,7 @@ export const dotToSvg = ({
     tap((content) => {
       assert(content);
     }),
-    (content) => renderSvg(content, "dot"),
+    renderSvgFormat("dot"),
     tap((svg) => {
       assert(svg);
     }),
@@ -55,7 +58,7 @@ export const mindmapToSvg =
         pipe(
           () => puml,
           render(),
-          (svg) => fse.outputFile(svgFileFull, svg),
+          outputToFile(svgFileFull),
           unless(
             () => noOpen,
             () => {

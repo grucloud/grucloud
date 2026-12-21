@@ -93,7 +93,7 @@ const writeDirectory =
       }),
       tap(({ source, destination }) =>
         fse.copy(source, destination, {
-          filter: (sourceFile, destination) =>
+          filter: (sourceFile) =>
             pipe(
               () => sourceFile,
               not(includes(`${projectName}/node_modules`)),
@@ -137,6 +137,11 @@ const npmInstall = ({ provider, dirs: { destination } }) =>
     () => live(["npm", "install"])
   )();
 
+const writeToFile = (filename) => (content) =>
+  fs.writeFile(filename, content);
+const writeFileContent = (content) => (filename) =>
+  fs.writeFile(filename, content);
+
 const updatePackageJson = ({ projectName, dirs: { destination } }) =>
   pipe(
     tap(() => {
@@ -150,7 +155,7 @@ const updatePackageJson = ({ projectName, dirs: { destination } }) =>
         JSON.parse,
         assign({ name: () => projectName }),
         (content) => JSON.stringify(content, null, 2),
-        (content) => fs.writeFile(filename, content)
+        writeToFile(filename)
       )()
   )();
 
@@ -161,7 +166,7 @@ const writeConfigToFile = ({ config, dirs: { destination } }) =>
       assert(config);
     }),
     () => path.resolve(destination, "config.js"),
-    (filename) => fs.writeFile(filename, config)
+    writeFileContent(config)
   )();
 
 const writeGitIgnore = ({ dirs: { destination } }) =>
@@ -170,7 +175,7 @@ const writeGitIgnore = ({ dirs: { destination } }) =>
       assert(destination);
     }),
     () => path.resolve(destination, ".gitignore"),
-    (filename) => fs.writeFile(filename, GitIgnoreContent)
+    writeFileContent(GitIgnoreContent)
   )();
 
 export const createProject =

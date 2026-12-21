@@ -88,7 +88,7 @@ export const filterModel = ({ field }) =>
                         value,
                         when(
                           () => key.startsWith("gc-"),
-                          () => undefined
+                          undefined
                         )
                       ),
                     ]),
@@ -163,7 +163,10 @@ const findDependencyNames = ({
               // Same region
               ({ name }) => `${name}`,
               // Cross region
-              ({ name, providerName }) => ({ name, provider: providerName })
+              all({
+                name: get("name"),
+                provider: get("providerName"),
+              })
             )
           )
         ),
@@ -1258,6 +1261,9 @@ const writeResourcesToFile =
       })
     )();
 
+const writeFileContent = (content) => (filename) =>
+  fs.writeFile(filename, content);
+
 const writeEnv =
   ({ filename, programOptions }) =>
   (resourceMap) =>
@@ -1291,7 +1297,7 @@ const writeEnv =
           tap((filenameResolved) => {
             console.log(`Env file written to ${filenameResolved}`);
           }),
-          (filenameResolved) => fs.writeFile(filenameResolved, formatted)
+          writeFileContent(formatted)
         )()
       )
     )();

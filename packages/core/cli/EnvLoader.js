@@ -88,15 +88,12 @@ const envFromFile = (envFile) =>
     )
   )();
 
+const joinInDir = (configDir) => (filename) => npath.join(configDir, filename);
+
 export const envLoader = ({ configDir = process.cwd(), stage = "dev" }) =>
   pipe(
     () => [`default.env`, `auth.env`, `${stage}.env`],
-    forEach(
-      pipe(
-        (filename) => npath.join(configDir, filename),
-        when(fileExists, envFromFile)
-      )
-    )
+    forEach(pipe(joinInDir(configDir), when(fileExists, envFromFile)))
   )();
 
 export { envFromFile };

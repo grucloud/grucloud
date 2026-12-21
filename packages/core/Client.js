@@ -18,6 +18,7 @@ import {
   isString,
   map,
   not,
+  objOf,
   or,
   pick,
   pipe,
@@ -481,14 +482,14 @@ const createClient = ({
                     lives.addResources
                   )
                 ),
-                (resources) => ({ resources })
+                objOf("resources")
               )(),
             pipe(
               tap((error) => {
                 logger.error(`list error ${client.spec.groupType}`);
               }),
               pick(["message", "code", "stack", "config", "response"]),
-              (error) => ({ error })
+              objOf("error")
             )
           )
         ),

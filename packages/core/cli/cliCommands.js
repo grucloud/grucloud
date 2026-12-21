@@ -1565,11 +1565,14 @@ const genCode = ({
     DisplayAndThrow({ name: "genCode" })
   )();
 
+const readWithEncoding = (encoding) => (filename) =>
+  fs.readFile(filename, encoding);
+
 const projectNameDefault = ({ programOptions }) =>
   tryCatch(
     pipe(
       () => path.resolve(programOptions.workingDirectory, "package.json"),
-      (filename) => fs.readFile(filename, "utf-8"),
+      readWithEncoding("utf-8"),
       JSON.parse,
       get("name")
     ),

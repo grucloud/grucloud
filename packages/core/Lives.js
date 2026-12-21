@@ -93,6 +93,10 @@ export const createLives = () => {
       // }),
     );
 
+  const getMapValue = (mapById) => (key) => mapById.get(key);
+  const setMapValue = (mapById, resource) => (key) =>
+    mapById.set(key, resource);
+
   const getById =
     ({ providerName, type, group }) =>
     (id = "") =>
@@ -105,8 +109,7 @@ export const createLives = () => {
         () => ({ group, type }),
         toGroupType,
         getMapByIdByGroupType,
-        (mapById) =>
-          pipe(id, callProp("toLowerCase"), (key) => mapById.get(key))
+        (mapById) => pipe(id, callProp("toLowerCase"), getMapValue(mapById))
       )();
 
   const getByName =
@@ -162,8 +165,11 @@ export const createLives = () => {
         //   );
         // }),
         tap((mapById) =>
-          pipe(resource, get("id"), callProp("toLowerCase"), (key) =>
-            mapById.set(key, resource)
+          pipe(
+            resource,
+            get("id"),
+            callProp("toLowerCase"),
+            setMapValue(mapById, resource)
           )
         ),
         tap((mapById) => {

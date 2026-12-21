@@ -16,6 +16,7 @@ import {
   isEmpty,
   isFunction,
   map,
+  objOf,
   pick,
   pipe,
   pluck,
@@ -368,7 +369,7 @@ export const ProviderGru = ({
       listLives({ onStateChange }),
       switchCase(
         get("error"),
-        (livesData) => ({ lives: livesData }),
+        objOf("lives"),
         (livesData) =>
           pipe(
             () => stacks,
@@ -405,9 +406,9 @@ export const ProviderGru = ({
                 )
               ),
             }),
-            (result) => ({
+            all({
               lives: livesData,
-              resultQuery: result,
+              resultQuery: identity,
             }),
             assignErrorToObject
           )()
@@ -423,7 +424,7 @@ export const ProviderGru = ({
       () => plan,
       get("results"),
       filterOut(get("error")),
-      (plans) => ({ plans }),
+      objOf("plans"),
       assign({
         start: pipe(
           get("plans"),

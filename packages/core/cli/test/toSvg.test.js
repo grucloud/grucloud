@@ -6,6 +6,8 @@ import { renderSvg } from "@knowvah/dot-engine";
 import { dotToSvg, mindmapToSvg } from "../toSvg.js";
 process.env.GV_FONT_QUIET = "1";
 
+const readWithEncoding = (encoding) => (file) => fse.readFile(file, encoding);
+
 const dot = `
   digraph {
     a -> b;
@@ -62,7 +64,7 @@ skinparam monochrome true
         programOptions: { workingDirectory, noOpen: true },
       }),
       () => path.resolve(workingDirectory, "mindmap-test.svg"),
-      (svgFile) => fse.readFile(svgFile, "utf8"),
+      readWithEncoding("utf8"),
       tap((svg) => {
         assert(svg.includes("<svg"));
       })

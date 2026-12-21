@@ -1,6 +1,7 @@
 import assert from "assert";
 import { EOL } from "os";
 import {
+  all,
   append,
   assign,
   callProp,
@@ -11,6 +12,7 @@ import {
   includes,
   isEmpty,
   map,
+  objOf,
   pipe,
   prepend,
   switchCase,
@@ -109,7 +111,7 @@ const initialRegionIndex = ({ currentRegion, regions }) =>
     }),
     () => regions,
     findIndex(eq(get("RegionName"), currentRegion)),
-    when(eq(identity, -1), () => 0)
+    when(eq(identity, -1), 0)
   )();
 
 const promptProfile = pipe(
@@ -125,11 +127,13 @@ const promptProfile = pipe(
 
 const promptPartition = pipe(
   () => PARTITIONS,
-  map(({ description, title }) => ({
-    title,
-    description,
-    value: title,
-  })),
+  map(
+    all({
+      title: get("title"),
+      description: get("description"),
+      value: get("title"),
+    })
+  ),
   (choices) => ({
     type: "select",
     name: "partition",
@@ -158,7 +162,7 @@ const promptRegion = pipe(
         ({ profile }) => `configure get region ${buildProfileOption(profile)}`,
         awsExecCommand(),
         callProp("replace", EOL, ""),
-        when(includes("undefined"), () => undefined)
+        when(includes("undefined"), undefined)
       ),
       () => undefined
     ),
@@ -166,11 +170,13 @@ const promptRegion = pipe(
   ({ regions, currentRegion, profile }) =>
     pipe(
       () => regions,
-      map(({ RegionName }) => ({
-        title: RegionName,
-        description: RegionName,
-        value: RegionName,
-      })),
+      map(
+        all({
+          title: get("RegionName"),
+          description: get("RegionName"),
+          value: get("RegionName"),
+        })
+      ),
       (choices) => ({
         type: "autocomplete",
         limit: 40,
@@ -261,7 +267,7 @@ const isAuthenticated = ({ profile = "", regionMain = "us-east-1" }) =>
       pipe(
         switchCase(
           includes("could not be found"),
-          (error) => ({ error }),
+          objOf("error"),
           pipe(execAwsConfigure({ profile }), () =>
             isAuthenticated({ profile })
           )

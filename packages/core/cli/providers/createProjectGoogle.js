@@ -72,7 +72,7 @@ const initialProjectIndex = ({ projectCurrent, choices }) =>
   pipe(
     () => choices,
     findIndex(eq(get("value"), projectCurrent)),
-    when(eq(identity, -1), () => 0)
+    when(eq(identity, -1), 0)
   )();
 
 const promptGoogleProjectId = pipe(
@@ -83,11 +83,13 @@ const promptGoogleProjectId = pipe(
       () => `projects list`,
       gcloudExecCommand(),
       filter(eq(get("lifecycleState"), "ACTIVE")),
-      map(({ name, projectId }) => ({
-        title: projectId,
-        description: name,
-        value: projectId,
-      })),
+      map(
+        all({
+          title: get("projectId"),
+          description: get("name"),
+          value: get("projectId"),
+        })
+      ),
       (choices) => ({
         type: "autocomplete",
         limit: 40,
@@ -105,7 +107,7 @@ const initialRegionIndex = ({ regionCurrent, regions }) =>
   pipe(
     () => regions,
     findIndex(eq(get("name"), regionCurrent)),
-    when(eq(identity, -1), () => 0)
+    when(eq(identity, -1), 0)
   )();
 
 const promptRegion = pipe(
@@ -113,18 +115,20 @@ const promptRegion = pipe(
     regionCurrent: pipe(
       () => `config get-value compute/region`,
       gcloudExecCommand(),
-      when(isEmpty, () => undefined)
+      when(isEmpty, undefined)
     ),
     regions: pipe(() => `compute regions list`, gcloudExecCommand()),
   }),
   ({ regionCurrent, regions }) =>
     pipe(
       () => regions,
-      map(({ name, description }) => ({
-        title: name,
-        description: description,
-        value: name,
-      })),
+      map(
+        all({
+          title: get("name"),
+          description: get("description"),
+          value: get("name"),
+        })
+      ),
       (choices) => ({
         type: "autocomplete",
         limit: 40,
@@ -146,7 +150,7 @@ const initialZoneIndex = ({ zoneCurrent, zones }) =>
     }),
     () => zones,
     findIndex(eq(get("name"), zoneCurrent)),
-    when(eq(identity, -1), () => 0)
+    when(eq(identity, -1), 0)
   )();
 
 const promptZone = pipe(
@@ -154,7 +158,7 @@ const promptZone = pipe(
     zoneCurrent: pipe(
       () => `config get-value compute/zone`,
       gcloudExecCommand(),
-      when(isEmpty, () => undefined)
+      when(isEmpty, undefined)
     ),
   }),
   assign({
@@ -169,11 +173,13 @@ const promptZone = pipe(
   ({ zoneCurrent, zones }) =>
     pipe(
       () => zones,
-      map(({ name, description }) => ({
-        title: name,
-        description: description,
-        value: name,
-      })),
+      map(
+        all({
+          title: get("name"),
+          description: get("description"),
+          value: get("name"),
+        })
+      ),
       (choices) => ({
         type: "autocomplete",
         limit: 40,

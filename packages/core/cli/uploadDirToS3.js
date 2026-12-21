@@ -61,7 +61,7 @@ const uploadFileToS3 =
             pipe(
               filename,
               mime.lookup,
-              unless(identity, () => "text/plain")
+              unless(identity, "text/plain")
             ),
         }),
         tap(({ Key, ContentType }) => {

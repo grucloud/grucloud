@@ -3,6 +3,7 @@ import { typeOf } from "remedial";
 import {
   and,
   append,
+  applyTo,
   callProp,
   eq,
   get,
@@ -34,7 +35,7 @@ const toYaml = (params) =>
     tap((handler) => {
       assert(handler, "what the crap: " + typeOf(params.value));
     }),
-    (handler) => handler(params)
+    applyTo(params)
   );
 
 // The first key of an object in an array follows its "- " on the same line.

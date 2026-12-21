@@ -7,6 +7,7 @@ import {
   all,
   and,
   append,
+  applyTo,
   callProp,
   eq,
   filter,
@@ -206,7 +207,7 @@ export const displayPlanSummary = pipe(
           prepend("Plan summary for provider "),
           colors.yellow,
           (content) => [{ colSpan: 2, content }],
-          (row) => table.push(row)
+          pushRow(table)
         )
       ),
       tap((table) =>
@@ -256,7 +257,7 @@ export const displayPlanDestroySummary = forEach(
             error,
             colors.red,
             (content) => [{ colSpan: 2, content }],
-            (row) => table.push(row)
+            pushRow(table)
           )
       ),
       tap.if(
@@ -427,7 +428,7 @@ const displayLiveItem =
             content: colors.red(stringifyLimit(resource)),
           },
         ]),
-      () => table.push(tableDefinitions.fields.map((field) => field(resource)))
+      () => table.push(tableDefinitions.fields.map(applyTo(resource)))
     )();
   };
 

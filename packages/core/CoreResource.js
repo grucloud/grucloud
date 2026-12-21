@@ -19,6 +19,7 @@ import {
   isString,
   map,
   not,
+  objOf,
   or,
   pipe,
   pluck,
@@ -471,7 +472,7 @@ export const ResourceMaker = ({
                 tap.if(
                   and(
                     () => dependenciesMustBeUp,
-                    not(pipe((live) => ({ live }), dependency.isUp))
+                    not(pipe(objOf("live"), dependency.isUp))
                   ),
                   () => {
                     throw {
@@ -519,14 +520,6 @@ export const ResourceMaker = ({
           results,
         };
       })
-    )();
-
-  const customizerMergeArray = (objValue, srcValue) =>
-    pipe(
-      when(
-        () => Array.isArray(objValue),
-        () => srcValue
-      )
     )();
 
   const resolveConfig = ({ live, resolvedDependencies, deep = false } = {}) =>
@@ -596,7 +589,16 @@ export const ResourceMaker = ({
                 namespace,
                 properties: pipe(
                   () => properties,
-                  mergeWith(customizerMergeArray, spec.propertiesDefault),
+                  mergeWith(
+                    (objValue, srcValue) =>
+                      pipe(
+                        when(
+                          () => Array.isArray(objValue),
+                          () => srcValue
+                        )
+                      )(),
+                    spec.propertiesDefault
+                  ),
                   deepDefaults(spec.propertiesDefaultArray)
                 )(),
                 dependencies: resolvedDependencies,

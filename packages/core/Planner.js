@@ -332,7 +332,7 @@ export const Planner = ({
     return `${item.resource.uri}::${item.resource.id}`;
   };
 
-  const findDependsOn = (item, dependencyTree) =>
+  const findDependsOn = ({ item, dependencyTree }) =>
     pipe(
       () => dependencyTree,
       tap(() => {
@@ -348,12 +348,12 @@ export const Planner = ({
 
     statusMap.set(key, {
       item,
-      dependsOn: findDependsOn(item, dependencyTree),
+      dependsOn: findDependsOn({ item, dependencyTree }),
       state: STATES.WAITING,
     });
   });
 
-  const runItem = async (entry, onEnd) => {
+  const runItem = async ({ entry, onEnd }) => {
     assert(entry);
     assert(entry.item);
     logger.debug(`runItem begin ${tos(itemToKey(entry.item))}`);
@@ -442,7 +442,7 @@ export const Planner = ({
               switchCase(
                 isEmpty,
                 tryCatch(
-                  () => runItem(entry, onEnd),
+                  () => runItem({ entry, onEnd }),
                   (error) => {
                     logger.error(`Planner onEnd  ${tos({ error, entry })}`);
                     if (error.stack)
@@ -493,7 +493,7 @@ export const Planner = ({
       }),
       map(
         tryCatch(
-          (entry) => runItem(entry, onEnd),
+          (entry) => runItem({ entry, onEnd }),
           (error, entry) => {
             logger.error(`Planner error ${tos(error)}`);
             return { error, entry };

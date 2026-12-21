@@ -104,6 +104,8 @@ export const createProgram = () => {
     stage: stage ?? process.env.STAGE ?? "dev",
   });
 
+  const sendData = (ws) => (data) => ws.send(data);
+
   const sendEndCommand = ({ ws }) =>
     pipe(
       () => ({
@@ -113,7 +115,7 @@ export const createProgram = () => {
         },
       }),
       JSON.stringify,
-      (data) => ws.send(data)
+      sendData(ws)
     );
 
   const runCommand =

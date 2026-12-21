@@ -134,7 +134,7 @@ const getListHofDefault = ({ getList, spec }) =>
           assert(Array.isArray(items), JSON.stringify(spec));
         }
       }),
-      (items) => ({ items, total: size(items) }),
+      all({ items: identity, total: size }),
       tap(({ total }) => {
         logger.info(`getList ${spec.groupType} ${total}`);
       })
@@ -155,7 +155,7 @@ const getListHofDefault = ({ getList, spec }) =>
       )()
   );
 
-function CoreProvider({
+const CoreProvider = ({
   name: providerName,
   displayName = () => providerName,
   directory = "",
@@ -173,7 +173,7 @@ function CoreProvider({
   filterClient = () => true,
   createResources,
   mapGloblalNameToResource = new Map(),
-}) {
+}) => {
   assert(makeConfig);
 
   // The provider's mutable state: its context, its lives and its target resources.
@@ -200,6 +200,7 @@ function CoreProvider({
   //logger.debug(`CoreProvider name: ${providerName}, type ${type}`);
 
   const hookMap = new Map();
+  const setHook = (name) => (newHook) => hookMap.set(name, newHook);
 
   const hookAdd = ({ name, hookInstance }) =>
     pipe(
@@ -228,7 +229,7 @@ function CoreProvider({
           logger.info(`hook ${name} already added`);
         }
       ),
-      (newHook) => hookMap.set(name, newHook)
+      setHook(name)
     )();
 
   // Target Resources
@@ -518,7 +519,7 @@ function CoreProvider({
               `runScriptCommands ${tos({ hookName, hookType })} ${tos(xx)}`
             );
           }),
-          (results) => ({ results }),
+          objOf("results"),
           assign({ error: pipe(get("results"), some(get("error"))) }),
           tap((xx) => {
             logger.debug(
@@ -781,12 +782,14 @@ function CoreProvider({
       () => [...mapTypeToResources.values()],
       map(filterOut(get("spec.listOnly"))),
       filterOut(isEmpty),
-      map((resources) => ({
-        provider: providerName,
-        type: typeFromResources(resources),
-        group: groupFromResources(resources),
-        resources: pipe(resources, map(callProp("toJSON"))),
-      })),
+      map(
+        all({
+          provider: providerName,
+          type: typeFromResources,
+          group: groupFromResources,
+          resources: map(callProp("toJSON")),
+        })
+      ),
       map(assign({ groupType: buildGroupType })),
       callProp("sort", (a, b) => a.groupType.localeCompare(b.groupType)),
       spinnersStartProvider({ onStateChange }),
@@ -1705,7 +1708,7 @@ ${content}`
     // eslint-disable-next-line riocuru/no-object-assign-mutation
     (enhanced) => Object.assign(provider, enhanced)
   )();
-}
+};
 
 export default CoreProvider;
 export { CoreProvider as "module.exports" };
