@@ -33,7 +33,9 @@ describe("FSx", function () {
     pipe(
       () => ({
         groupType: "FSx::Snapshot",
-        livesNotFound: ({ config }) => [{ SnapshotId: "volsnap-12345678" }],
+        livesNotFound: ({ config }) => [
+          { SnapshotId: "fsvolsnap-0123456789abcdef0" },
+        ],
       }),
       awsResourceTest
     )());

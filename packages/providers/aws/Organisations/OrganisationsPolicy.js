@@ -104,7 +104,7 @@ export const OrganisationsPolicy = ({}) => ({
           ),
           //TODO
           // AccessDeniedException
-          (error) => undefined
+          () => []
         )
       )
     ),

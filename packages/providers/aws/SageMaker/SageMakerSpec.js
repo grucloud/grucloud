@@ -9,7 +9,6 @@ import { createAwsService } from "../AwsService.js";
 import { SageMakerApp } from "./SageMakerApp.js";
 import { SageMakerAppImageConfig } from "./SageMakerAppImageConfig.js";
 import { SageMakerCodeRepository } from "./SageMakerCodeRepository.js";
-import { SageMakerDevice } from "./SageMakerDevice.js";
 import { SageMakerDeviceFleet } from "./SageMakerDeviceFleet.js";
 import { SageMakerDataQualityJobDefinition } from "./SageMakerDataQualityJobDefinition.js";
 import { SageMakerDomain } from "./SageMakerDomain.js";
@@ -44,7 +43,6 @@ export default pipe(
     SageMakerApp({}),
     SageMakerAppImageConfig({}),
     SageMakerCodeRepository({}),
-    SageMakerDevice({}),
     SageMakerDeviceFleet({}),
     SageMakerDataQualityJobDefinition({}),
     SageMakerDomain({}),

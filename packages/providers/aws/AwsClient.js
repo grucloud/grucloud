@@ -1040,7 +1040,7 @@ export const createAwsResource = ({
                   getList: get("getList"),
                   findName: get("findName"),
                   getById: get("getById"),
-                  endpoint,
+                  endpoint: () => endpoint,
                 }),
                 getByName
               ),

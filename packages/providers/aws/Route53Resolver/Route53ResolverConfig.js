@@ -75,7 +75,11 @@ export const Route53ResolverConfig = () => ({
         assert(id);
       })
     ),
-  ignoreErrorCodes: ["InvalidParameterException", "InvalidRequestException"],
+  ignoreErrorCodes: [
+    "InvalidParameterException",
+    "InvalidRequestException",
+    "ResourceNotFoundException",
+  ],
   dependencies: {
     vpc: {
       type: "Vpc",

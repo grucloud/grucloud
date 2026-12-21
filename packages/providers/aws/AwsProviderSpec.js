@@ -183,7 +183,6 @@ const GROUPS = [
   ["Comprehend", "comprehend"],
   ["ControlTower", "controltower"],
   ["CostExplorer", "costexplorer", "cost-explorer"],
-  ["CUR", "cur", "cost-and-usage-report-service"],
   ["DataSync", "datasync"],
   ["DAX", "dax"],
   ["DataBrew", "databrew"],

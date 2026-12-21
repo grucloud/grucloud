@@ -1837,24 +1837,6 @@ importers:
         specifier: 1.9.6
         version: 1.9.6
 
-  examples/aws/CUR/cur-simple:
-    dependencies:
-      '@aws-sdk/client-cost-and-usage-report-service':
-        specifier: 3.332.0
-        version: 3.332.0
-      '@aws-sdk/client-s3':
-        specifier: 3.332.0
-        version: 3.332.0
-      '@grucloud/core':
-        specifier: ^13.2.5
-        version: link:../../../../packages/core
-      '@grucloud/provider-aws':
-        specifier: ^13.2.5
-        version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
-
   examples/aws/CloudFront/cloudfront-cachepolicy:
     dependencies:
       '@aws-sdk/client-cloudfront':
@@ -12075,9 +12057,6 @@ importers:
         specifier: 3.332.0
         version: 3.332.0
       '@aws-sdk/client-controltower':
-        specifier: 3.332.0
-        version: 3.332.0
-      '@aws-sdk/client-cost-and-usage-report-service':
         specifier: 3.332.0
         version: 3.332.0
       '@aws-sdk/client-cost-explorer':

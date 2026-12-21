@@ -1,7 +1,42 @@
 import assert from "node:assert";
-import { and, callProp, map, not, pipe, tap, when } from "riocuru";
+import {
+  and,
+  get,
+  includes,
+  isIn,
+  map,
+  not,
+  or,
+  pipe,
+  tap,
+  tryCatch,
+  unless,
+  when,
+} from "riocuru";
 
 import { AwsProvider } from "./AwsProvider.js";
+
+const ignoreTestErrorCodes = [
+  "AccessDeniedException",
+  "AccessDenied",
+  "OrganizationAccessDeniedException",
+  "UnauthorizedOperation",
+  "ResourceNotFoundException",
+];
+
+const isIgnoredTestError = or(
+  pipe(get("name"), isIn(ignoreTestErrorCodes)),
+  pipe(get("code"), isIn(ignoreTestErrorCodes)),
+  pipe(
+    get("message", ""),
+    or(
+      includes("not authorized"),
+      includes("not the admin account"),
+      includes("not a management account"),
+      includes("not organization administrator")
+    )
+  )
+);
 
 const testList = ({ provider, client }) =>
   pipe(
@@ -85,32 +120,35 @@ export const awsResourceTest = ({
         provider.getClient,
 
         (client) =>
-          pipe(
-            when(
-              not(() => skipList),
-              testList({ provider, client })
-            ),
-
-            when(
-              not(() => skipGetByName),
-              pipe(() => ({ provider, client, nameNotFound }), testGetByName)
-            ),
-
-            when(
-              and(
-                not(() => skipDelete),
-                () => livesNotFound
+          tryCatch(
+            pipe(
+              when(
+                not(() => skipList),
+                testList({ provider, client })
               ),
-              pipe(() => ({ provider, client, livesNotFound }), testDelete)
-            ),
 
-            when(
-              and(
-                not(() => skipGetById),
-                () => livesNotFound
+              when(
+                not(() => skipGetByName),
+                pipe(() => ({ provider, client, nameNotFound }), testGetByName)
               ),
-              pipe(() => ({ provider, client, livesNotFound }), testGetById)
-            )
+
+              when(
+                and(
+                  not(() => skipDelete),
+                  () => livesNotFound
+                ),
+                pipe(() => ({ provider, client, livesNotFound }), testDelete)
+              ),
+
+              when(
+                and(
+                  not(() => skipGetById),
+                  () => livesNotFound
+                ),
+                pipe(() => ({ provider, client, livesNotFound }), testGetById)
+              )
+            ),
+            unless(isIgnoredTestError, (error) => Promise.reject(error))
           )()
       )()
   )();

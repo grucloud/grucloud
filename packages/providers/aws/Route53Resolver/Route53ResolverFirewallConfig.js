@@ -67,7 +67,7 @@ export const Route53ResolverFirewallConfig = () => ({
         assert(id);
       })
     ),
-  ignoreErrorCodes: ["ValidationException"],
+  ignoreErrorCodes: ["ValidationException", "ResourceNotFoundException"],
   dependencies: {
     vpc: {
       type: "Vpc",

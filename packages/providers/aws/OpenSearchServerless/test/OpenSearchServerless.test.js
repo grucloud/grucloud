@@ -25,7 +25,7 @@ describe("OpenSearchServerless", function () {
       () => ({
         groupType: "OpenSearchServerless::SecurityConfig",
         livesNotFound: ({ config }) => [
-          { id: "saml/840541460064/mysamlprovider" },
+          { id: `saml/${config.accountId()}/mysamlprovider` },
         ],
       }),
       awsResourceTest
