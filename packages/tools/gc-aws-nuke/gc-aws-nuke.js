@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-import { get, pipe, switchCase, tap, tryCatch } from "riocuru";
+import { get, objOf, pipe, switchCase, tap, tryCatch } from "riocuru";
 import { GcAwsNuke } from "./GcAwsNuke.js";
 
 pipe(
   process.argv,
-  (argv) => ({ argv }),
+  objOf("argv"),
   tryCatch(
     pipe(
       GcAwsNuke,

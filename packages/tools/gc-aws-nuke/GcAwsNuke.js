@@ -1,10 +1,12 @@
 import assert from "node:assert";
 import {
+  all,
   assign,
   callProp,
   get,
   isEmpty,
   map,
+  objOf,
   pipe,
   set,
   tap,
@@ -53,7 +55,7 @@ const createStack = ({
         }),
       }))()
     ),
-    (stacks) => ({ stacks })
+    objOf("stacks")
   );
 
 const commands = {
@@ -78,10 +80,10 @@ const commands = {
         pipe(get("options.regions"), isEmpty),
         set("options.regions", pipe(promptRegion))
       ),
-      ({ options }) => ({
+      all({
         commandOptions,
-        programOptions: options,
-        createStack: createStack(options),
+        programOptions: get("options"),
+        createStack: pipe(get("options"), createStack),
       }),
       Cli,
       callProp("planDestroy", { commandOptions: { all: true } })
@@ -111,6 +113,6 @@ export const GcAwsNuke = ({ argv }) =>
         createProgram,
         callProp("parseAsync", argv)
       ),
-      (error) => ({ error })
+      objOf("error")
     )
   )();

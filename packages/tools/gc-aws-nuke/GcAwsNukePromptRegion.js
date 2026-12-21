@@ -30,7 +30,7 @@ const getCurrentRegion = pipe(
       ({ profile }) => `configure get region --profile ${profile}`,
       awsExecCommand(),
       callProp("replace", EOL, ""),
-      when(includes("undefined"), () => undefined)
+      when(includes("undefined"), undefined)
     ),
     () => undefined
   )
