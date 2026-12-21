@@ -149,7 +149,7 @@ const CoreClient = ({
             eq(get("response.status"), 404),
             () => {},
             (error) => {
-              logError("getById", error);
+              logError({ prefix: "getById", error });
               throw axiosErrorToJSON(error);
             },
             () => {},
@@ -185,7 +185,7 @@ const CoreClient = ({
           flatten
         ),
         (error) => {
-          logError(`getList ${spec.type}`, error);
+          logError({ prefix: `getList ${spec.type}`, error });
           throw axiosErrorToJSON(error);
         }
       ),
@@ -289,7 +289,7 @@ const CoreClient = ({
                 )()
             ),
             (error) => {
-              logError(`create ${type}/${name}`, error);
+              logError({ prefix: `create ${type}/${name}`, error });
               throw axiosErrorToJSON(error);
             }
           )(),
@@ -329,7 +329,7 @@ const CoreClient = ({
               })
             ),
             (error) => {
-              logError(`update ${type}/${name}`, error);
+              logError({ prefix: `update ${type}/${name}`, error });
               throw axiosErrorToJSON(error);
             }
           )(),
@@ -366,7 +366,7 @@ const CoreClient = ({
               )
             ),
             (error) => {
-              logError(`delete ${type}/${name}`, error);
+              logError({ prefix: `delete ${type}/${name}`, error });
               throw axiosErrorToJSON(error);
             }
           )(),

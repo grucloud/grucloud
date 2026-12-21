@@ -59,7 +59,7 @@ export const assignErrorToObject = pipe(
 const displayType = ({ group, type }) =>
   pipe(group, switchCase(isEmpty, "", append("::")), append(type));
 
-const notAvailable = (name, field) => {
+const notAvailable = ({ name, field }) => {
   assert(field);
   return `<< ${field} of ${name} not available yet >>`;
 };
@@ -82,7 +82,7 @@ export const mergeConfig = ({ configDefault = {}, config, configs = [] }) =>
   )();
 
 export const getField = ({ resource = {}, live } = {}, field) =>
-  pipe(live, get(field, notAvailable(resource.name, field)));
+  pipe(live, get(field, notAvailable({ name: resource.name, field })));
 
 const isTypesMatch = ({ typeToMatch }) =>
   switchCase(

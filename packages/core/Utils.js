@@ -15,7 +15,7 @@ export const checkEnv = (mandatoryEnv = []) => {
   }
 };
 //TODO do we need this ?
-export const checkConfig = (config, mandatoryConfigKeys = []) => {
+export const checkConfig = ({ config, mandatoryConfigKeys = [] }) => {
   const missingKeys = pipe(
     mandatoryConfigKeys,
     filterOut((key) => pipe(config, get([key])))

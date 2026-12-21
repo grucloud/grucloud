@@ -357,7 +357,7 @@ export const isDownByIdCore =
       })
     )();
 
-export const logError = (prefix, error = {}) => {
+export const logError = ({ prefix, error = {} }) => {
   //logger.error(`${prefix} error:${util.inspect(error)}`);
   if (error.stack) logger.error(error.stack);
 
@@ -376,7 +376,7 @@ export const logError = (prefix, error = {}) => {
   //logger.error(`${prefix} stack:${error.stack}`);
 };
 
-const logErrorWithPrefix = (prefix) => (error) => logError(prefix, error);
+const logErrorWithPrefix = (prefix) => (error) => logError({ prefix, error });
 
 // A tryCatch catcher: logs the error, then rejects with its JSON form.
 export const rejectAxiosError = ({ prefix }) =>

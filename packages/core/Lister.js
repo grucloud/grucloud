@@ -63,7 +63,7 @@ export const Lister =
             ),
             (error) => {
               logger.error(`runItem error with key: ${key}`);
-              logError("runItem", error);
+              logError({ prefix: "runItem", error });
               onStateChange({ key, meta, nextState: STATES.ERROR, error });
               return { key, error };
             }

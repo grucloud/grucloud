@@ -393,7 +393,7 @@ export const Planner = ({
     } catch (error) {
       entry.error = convertError({ error });
       //logger.error(`runItem error with: ${tos(entry.item.resource)}`);
-      logError("runItem", error);
+      logError({ prefix: "runItem", error });
       onStateChange({
         resource: entry.item.resource,
         previousState: entry.state,

@@ -2,13 +2,13 @@ import assert from "assert";
 import { checkConfig, checkEnv } from "../Utils.js";
 describe("checkConfig", function () {
   it("checkConfig empty", async function () {
-    checkConfig({}, []);
+    checkConfig({ config: {}, mandatoryConfigKeys: [] });
   });
   it("checkConfig ok", async function () {
-    checkConfig({ mykey: "aa" }, ["mykey"]);
+    checkConfig({ config: { mykey: "aa" }, mandatoryConfigKeys: ["mykey"] });
   });
   it("checkConfig throw", async function () {
-    assert.throws(() => checkConfig({}, ["iDoNotExist"]), Error);
+    assert.throws(() => checkConfig({ config: {}, mandatoryConfigKeys: ["iDoNotExist"] }), Error);
   });
 });
 describe("checkEnv", function () {
