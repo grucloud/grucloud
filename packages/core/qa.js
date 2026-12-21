@@ -31,6 +31,7 @@ const isEmptyPlan = pipe(
 export const testEnd2End = ({
   programOptions,
   commandOptions,
+  graphOptions,
   title,
   listOptions,
   outputDir = "",
@@ -68,7 +69,7 @@ export const testEnd2End = ({
             () => doGraph,
             () =>
               cli.graphTarget({
-                commandOptions: { title },
+                commandOptions: { title, ...graphOptions },
                 programOptions: { noOpen: true },
               })
           ),

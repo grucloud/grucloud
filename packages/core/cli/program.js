@@ -256,6 +256,10 @@ export const createProgram = () => {
       "-g, --graph",
       "create an SVG representation of the live infrastructure"
     )
+    .option(
+      "--include-all",
+      "include default-excluded groups (e.g. IAM) in the live diagram"
+    )
     .option("-a, --all", "List also read-only resources")
     .option("-n, --name <value>", "List by name")
     .option("--id <value>", "List by id")
@@ -299,6 +303,7 @@ export const createProgram = () => {
     .alias("g")
     .option(...optionDotFileTarget)
     .option("--title <value>", "diagram title", defautTitle)
+    .option(...optionExcludesByTypes)
     .option(...optionFilteredByProvider)
     .action(runCommand({ commandName: "graphTarget", program }));
 

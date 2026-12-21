@@ -5,7 +5,9 @@ import {
   get,
   groupBy,
   isEmpty,
+  isIn,
   map,
+  or,
   pipe,
   tap,
   tryCatch,
@@ -54,12 +56,22 @@ const buildNamespaceGraph = ({ options, providerName, namespace, resources }) =>
     buildSubGraphClusterNamespace({ namespace, providerName, options })
   )();
 
+const matchesAny = (list) =>
+  or(
+    pipe(get("group"), isIn(list)),
+    pipe(get("type"), isIn(list)),
+    pipe(get("groupType"), isIn(list))
+  );
+
+const excludeResources = (list = []) => filterOut(matchesAny(list));
+
 const buildSubGraphTargetNode = ({ providerName, resources, options }) =>
   pipe(
-    tap((xxx) => {
+    tap(() => {
       logger.debug(`buildSubGraphTargetNode`);
     }),
     () => resources,
+    excludeResources(options.typesExclude),
     groupBy("namespace"),
     map.entries(([namespace, resources]) => [
       namespace,
@@ -82,6 +94,7 @@ const buildSubGraphTargetNodeAssociation = ({ resources, options }) =>
       assert(Array.isArray(resources));
     }),
     () => resources,
+    excludeResources(options.typesExclude),
     map((resource) =>
       pipe(
         resource,
@@ -89,6 +102,7 @@ const buildSubGraphTargetNodeAssociation = ({ resources, options }) =>
         tap((deps) => {
           assert(Array.isArray(deps));
         }),
+        excludeResources(options.typesExclude),
         map(buildEdge({ options, resource })),
         callProp("join", "\n")
       )
@@ -151,7 +165,7 @@ export const buildGraphTarget = ({ providers, options }) =>
 
 ${buildGraphTargetAssociation({ providers, options })}
 }`,
-    tap((result) => {
+    tap(() => {
       logger.info(`buildGraphTarget done`);
     })
   )();

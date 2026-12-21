@@ -1,8 +1,11 @@
 import assert from "assert";
 import {
   and,
+  append,
+  assign,
   callProp,
   eq,
+  every,
   filter,
   filterOut,
   find,
@@ -16,10 +19,12 @@ import {
   isString,
   map,
   not,
+  or,
   pipe,
   size,
   switchCase,
   tap,
+  unless,
   values,
 } from "riocuru";
 import createLogger from "./logger.js";
@@ -35,6 +40,37 @@ const logger = createLogger({ prefix: "Graph" });
 const NamespacesHide = ["kube-system", "kube-public", "kube-node-lease"];
 
 const ResourceTypesHide = ["Namespace"];
+
+const defaultTypesExclude = ["IAM"];
+
+const matchesAny = (list) =>
+  or(
+    pipe(get("group"), isIn(list)),
+    pipe(get("type"), isIn(list)),
+    pipe(get("groupType"), isIn(list))
+  );
+
+const excludeResources = (list = []) => filterOut(matchesAny(list));
+
+const computeTypesExclude =
+  (lives) =>
+  ({ includeAll, typesExclude = [] } = {}) =>
+    pipe(
+      typesExclude,
+      unless(
+        or(
+          () => includeAll,
+          pipe(
+            () => lives,
+            flatMap(get("results")),
+            flatMap(get("resources")),
+            filterOut(isEmpty),
+            every(matchesAny(defaultTypesExclude))
+          )
+        ),
+        append(defaultTypesExclude)
+      )
+    );
 
 const matchId = (idToMatch) =>
   pipe(
@@ -112,11 +148,13 @@ const filterResources =
     namespacesHide = NamespacesHide,
     resourceTypesHide = ResourceTypesHide,
     resourceNameFilter = resourceNameFilterDefault,
+    typesExclude = [],
   }) =>
   (resources) =>
     pipe(
       () => resources,
       filterOut(isEmpty),
+      excludeResources(typesExclude),
       filter(
         and(
           get("show"),
@@ -307,6 +345,7 @@ const buildGraphAssociationLive = ({ resourcesPerType, options }) =>
             assert(name);
           }),
           () => dependencies,
+          excludeResources(options.typesExclude),
           map((dependency) =>
             pipe(
               tap(() => {
@@ -396,17 +435,20 @@ const buildGraphAssociationLive = ({ resourcesPerType, options }) =>
 
 export const buildGraphLive = ({ lives, options }) =>
   pipe(
-    tap(() => {
-      //logger.debug(`buildGraphLive`);
-    }),
-    () => `digraph graphname {
-  ${buildGraphRootLabel({ options })}
+    options,
+    assign({ typesExclude: computeTypesExclude(lives) }),
+    (resolvedOptions) => `digraph graphname {
+  ${buildGraphRootLabel({ options: resolvedOptions })}
 
   # Nodes
   ${pipe(
     lives,
     map(({ providerName, results }) =>
-      buildSubGraphLive({ providerName, resourcesPerType: results, options })
+      buildSubGraphLive({
+        providerName,
+        resourcesPerType: results,
+        options: resolvedOptions,
+      })
     ),
     callProp("join", "\n")
   )}
@@ -414,12 +456,12 @@ export const buildGraphLive = ({ lives, options }) =>
   ${pipe(
     lives,
     map(({ results }) =>
-      buildGraphAssociationLive({ resourcesPerType: results, options })
+      buildGraphAssociationLive({
+        resourcesPerType: results,
+        options: resolvedOptions,
+      })
     ),
     callProp("join", "\n")
   )}
-}`,
-    tap((result) => {
-      //logger.debug(`buildGraphLive done`);
-    })
-  )();
+}`
+  );
