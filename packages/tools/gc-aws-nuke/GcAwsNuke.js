@@ -71,7 +71,7 @@ const commands = {
       }),
       when(
         get("sts.error"),
-        pipe(get("sts.error"), (message) => Promise.reject(Error(message)))
+        pipe(get("sts.error"), Error, (err) => Promise.reject(err))
       ),
       assign({
         account: pipe(get("options"), getContactInformation),

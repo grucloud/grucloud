@@ -15,8 +15,8 @@ describe("GcAwsNukeProgram", () => {
           createProgram,
           callProp("parse", argv),
           callProp("opts"),
-          ({ regions }) =>
-            assert(isDeepEqual(regions)(["us-east-1", "us-west-2"]))
+          ({ regions }) => isDeepEqual(regions)(["us-east-1", "us-west-2"]),
+          assert
         )
     )());
 });
