@@ -6,6 +6,8 @@
   "homepage": "https://www.grucloud.com",
   "scripts": {
     "lint": "eslint packages",
+    "graph": "pnpm --filter './examples/**' -r --if-present --no-bail --workspace-concurrency=8 run graph --noOpen",
+    "tree": "pnpm --filter './examples/**' -r --if-present --no-bail --workspace-concurrency=8 run tree --noOpen",
     "cpd": "jscpd -i resource.js -i hook.js -i 'packages/core/template/**' -i '**/node_modules/**'  -r console --format 'javascript,typescript' ./packages/core ./packages/providers",
     "cpd:core": "jscpd  -i '**/node_modules/**' -r console --format 'javascript,typescript'  ./packages/core",
     "cpd:aws": "jscpd  -i '**/node_modules/**' -r console --format 'javascript,typescript'  ./packages/providers/aws",

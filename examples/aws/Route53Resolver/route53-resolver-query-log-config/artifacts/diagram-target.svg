@@ -56,6 +56,19 @@
 <text xml:space="preserve" text-anchor="start" x="454.27" y="-111.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">Route53Resolver::QueryLogConfig</text>
 <text xml:space="preserve" text-anchor="start" x="454.27" y="-84" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">my&#45;dns&#45;query&#45;config&#45;s3</text>
 </g>
+<!-- Bucket::gc&#45;dns&#45;query&#45;config -->
+<g id="node7" class="node">
+<title>Bucket::gc&#45;dns&#45;query&#45;config</title>
+<polygon fill="#e5e5e5" stroke="#dddddd" points="974.31,-133.2 808.91,-133.2 808.91,-72.8 974.31,-72.8 974.31,-133.2"/>
+<text xml:space="preserve" text-anchor="start" x="820.91" y="-111.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">S3::Bucket</text>
+<text xml:space="preserve" text-anchor="start" x="820.91" y="-84" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">gc&#45;dns&#45;query&#45;config</text>
+</g>
+<!-- QueryLogConfig::my&#45;dns&#45;query&#45;config&#45;s3&#45;&gt;Bucket::gc&#45;dns&#45;query&#45;config -->
+<g id="edge2" class="edge">
+<title>QueryLogConfig::my&#45;dns&#45;query&#45;config&#45;s3&#45;&gt;Bucket::gc&#45;dns&#45;query&#45;config</title>
+<path fill="none" stroke="#707070" d="M734.1,-103C755.64,-103 777.34,-103 797.43,-103"/>
+<polygon fill="#707070" stroke="#707070" points="797.22,-106.5 807.22,-103 797.22,-99.5 797.22,-106.5"/>
+</g>
 <!-- QueryLogConfigAssociation::my&#45;dns&#45;query&#45;config&#45;s3::vpc&#45;default -->
 <g id="node5" class="node">
 <title>QueryLogConfigAssociation::my&#45;dns&#45;query&#45;config&#45;s3::vpc&#45;default</title>
@@ -64,13 +77,13 @@
 <text xml:space="preserve" text-anchor="start" x="36" y="-84" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">my&#45;dns&#45;query&#45;config&#45;s3::vpc&#45;defa...</text>
 </g>
 <!-- QueryLogConfigAssociation::my&#45;dns&#45;query&#45;config&#45;s3::vpc&#45;default&#45;&gt;Vpc::vpc&#45;default -->
-<g id="edge3" class="edge">
+<g id="edge4" class="edge">
 <title>QueryLogConfigAssociation::my&#45;dns&#45;query&#45;config&#45;s3::vpc&#45;default&#45;&gt;Vpc::vpc&#45;default</title>
 <path fill="none" stroke="#707070" d="M361.94,-133.66C418.85,-145.63 481,-158.7 525.55,-168.06"/>
 <polygon fill="#707070" stroke="#707070" points="524.78,-171.48 535.28,-170.11 526.22,-164.63 524.78,-171.48"/>
 </g>
 <!-- QueryLogConfigAssociation::my&#45;dns&#45;query&#45;config&#45;s3::vpc&#45;default&#45;&gt;QueryLogConfig::my&#45;dns&#45;query&#45;config&#45;s3 -->
-<g id="edge2" class="edge">
+<g id="edge3" class="edge">
 <title>QueryLogConfigAssociation::my&#45;dns&#45;query&#45;config&#45;s3::vpc&#45;default&#45;&gt;QueryLogConfig::my&#45;dns&#45;query&#45;config&#45;s3</title>
 <path fill="none" stroke="#707070" d="M406.76,-103C414.7,-103 422.63,-103 430.48,-103"/>
 <polygon fill="#707070" stroke="#707070" points="430.42,-106.5 440.42,-103 430.42,-99.5 430.42,-106.5"/>
@@ -83,13 +96,13 @@
 <text xml:space="preserve" text-anchor="start" x="36" y="-201" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">my&#45;dns&#45;query&#45;config::vpc&#45;default...</text>
 </g>
 <!-- QueryLogConfigAssociation::my&#45;dns&#45;query&#45;config::vpc&#45;default&#45;&gt;Vpc::vpc&#45;default -->
-<g id="edge5" class="edge">
+<g id="edge6" class="edge">
 <title>QueryLogConfigAssociation::my&#45;dns&#45;query&#45;config::vpc&#45;default&#45;&gt;Vpc::vpc&#45;default</title>
 <path fill="none" stroke="#707070" d="M406.76,-199.96C449.68,-195.44 492.23,-190.97 525.21,-187.5"/>
 <polygon fill="#707070" stroke="#707070" points="525.37,-191.01 534.95,-186.48 524.64,-184.04 525.37,-191.01"/>
 </g>
 <!-- QueryLogConfigAssociation::my&#45;dns&#45;query&#45;config::vpc&#45;default&#45;&gt;QueryLogConfig::my&#45;dns&#45;query&#45;config -->
-<g id="edge4" class="edge">
+<g id="edge5" class="edge">
 <title>QueryLogConfigAssociation::my&#45;dns&#45;query&#45;config::vpc&#45;default&#45;&gt;QueryLogConfig::my&#45;dns&#45;query&#45;config</title>
 <path fill="none" stroke="#707070" d="M406.76,-240.04C414.79,-240.89 422.81,-241.73 430.76,-242.57"/>
 <polygon fill="#707070" stroke="#707070" points="430.12,-246.02 440.43,-243.58 430.85,-239.06 430.12,-246.02"/>

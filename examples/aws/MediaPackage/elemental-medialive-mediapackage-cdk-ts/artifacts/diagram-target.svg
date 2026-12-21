@@ -22,88 +22,101 @@
 <polygon fill="#eeeeee" stroke="#eeeeee" points="16,-56 16,-531 676.23,-531 676.23,-56 16,-56"/>
 <text xml:space="preserve" text-anchor="start" x="345.97" y="-60.2" font-family="Helvetica,sans-Serif" font-size="1.00" fill="#383838"> </text>
 </g>
-<!-- Channel::StreamingStack_MediaLiveChannel -->
+<!-- Role::StreamingStack&#45;MyMediaLiveChannelMediaLiveAccessRo&#45;OE2SQR0JQCHV -->
 <g id="node1" class="node">
+<title>Role::StreamingStack&#45;MyMediaLiveChannelMediaLiveAccessRo&#45;OE2SQR0JQCHV</title>
+<polygon fill="#e5e5e5" stroke="#dddddd" points="664.66,-133.2 358.76,-133.2 358.76,-72.8 664.66,-72.8 664.66,-133.2"/>
+<text xml:space="preserve" text-anchor="start" x="370.76" y="-111.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">IAM::Role</text>
+<text xml:space="preserve" text-anchor="start" x="370.76" y="-84" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">StreamingStack&#45;MyMediaLiveChanne...</text>
+</g>
+<!-- Channel::StreamingStack_MediaLiveChannel -->
+<g id="node2" class="node">
 <title>Channel::StreamingStack_MediaLiveChannel</title>
 <polygon fill="#e5e5e5" stroke="#dddddd" points="310.78,-133.2 32.41,-133.2 32.41,-72.8 310.78,-72.8 310.78,-133.2"/>
 <text xml:space="preserve" text-anchor="start" x="44.41" y="-111.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">MediaLive::Channel</text>
 <text xml:space="preserve" text-anchor="start" x="44.41" y="-84" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">StreamingStack_MediaLiveChannel</text>
 </g>
+<!-- Channel::StreamingStack_MediaLiveChannel&#45;&gt;Role::StreamingStack&#45;MyMediaLiveChannelMediaLiveAccessRo&#45;OE2SQR0JQCHV -->
+<g id="edge1" class="edge">
+<title>Channel::StreamingStack_MediaLiveChannel&#45;&gt;Role::StreamingStack&#45;MyMediaLiveChannelMediaLiveAccessRo&#45;OE2SQR0JQCHV</title>
+<path fill="none" stroke="#707070" d="M311.1,-103C322.91,-103 334.94,-103 346.92,-103"/>
+<polygon fill="#707070" stroke="#707070" points="346.88,-106.5 356.88,-103 346.88,-99.5 346.88,-106.5"/>
+</g>
 <!-- Input::StreamingStack_URL_PULL_MediaLiveInput -->
-<g id="node2" class="node">
+<g id="node3" class="node">
 <title>Input::StreamingStack_URL_PULL_MediaLiveInput</title>
-<polygon fill="#e5e5e5" stroke="#dddddd" points="668.23,-133.2 355.2,-133.2 355.2,-72.8 668.23,-72.8 668.23,-133.2"/>
-<text xml:space="preserve" text-anchor="start" x="367.2" y="-111.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">MediaLive::Input</text>
-<text xml:space="preserve" text-anchor="start" x="367.2" y="-84" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">StreamingStack_URL_PULL_MediaLiv...</text>
+<polygon fill="#e5e5e5" stroke="#dddddd" points="668.23,-211.2 355.2,-211.2 355.2,-150.8 668.23,-150.8 668.23,-211.2"/>
+<text xml:space="preserve" text-anchor="start" x="367.2" y="-189.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">MediaLive::Input</text>
+<text xml:space="preserve" text-anchor="start" x="367.2" y="-162" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">StreamingStack_URL_PULL_MediaLiv...</text>
 </g>
 <!-- Channel::StreamingStack_MediaLiveChannel&#45;&gt;Input::StreamingStack_URL_PULL_MediaLiveInput -->
-<g id="edge1" class="edge">
+<g id="edge2" class="edge">
 <title>Channel::StreamingStack_MediaLiveChannel&#45;&gt;Input::StreamingStack_URL_PULL_MediaLiveInput</title>
-<path fill="none" stroke="#707070" d="M311.1,-103C321.79,-103 332.65,-103 343.5,-103"/>
-<polygon fill="#707070" stroke="#707070" points="343.29,-106.5 353.29,-103 343.29,-99.5 343.29,-106.5"/>
+<path fill="none" stroke="#707070" d="M305.26,-133.6C325.49,-138.27 346.45,-143.11 366.9,-147.83"/>
+<polygon fill="#707070" stroke="#707070" points="365.87,-151.18 376.4,-150.02 367.45,-144.36 365.87,-151.18"/>
 </g>
 <!-- InputSecurityGroup::isg -->
-<g id="node3" class="node">
+<g id="node4" class="node">
 <title>InputSecurityGroup::isg</title>
 <polygon fill="#e5e5e5" stroke="#dddddd" points="302.72,-211.2 40.48,-211.2 40.48,-150.8 302.72,-150.8 302.72,-211.2"/>
 <text xml:space="preserve" text-anchor="start" x="52.48" y="-189.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">MediaLive::InputSecurityGroup</text>
 <text xml:space="preserve" text-anchor="start" x="52.48" y="-162" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">isg</text>
 </g>
 <!-- Channel::StreamingStack_MediaPackageChannel -->
-<g id="node4" class="node">
+<g id="node5" class="node">
 <title>Channel::StreamingStack_MediaPackageChannel</title>
 <polygon fill="#e5e5e5" stroke="#dddddd" points="667.79,-406.2 355.63,-406.2 355.63,-345.8 667.79,-345.8 667.79,-406.2"/>
 <text xml:space="preserve" text-anchor="start" x="367.63" y="-384.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">MediaPackage::Channel</text>
 <text xml:space="preserve" text-anchor="start" x="367.63" y="-357" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">StreamingStack_MediaPackageChann...</text>
 </g>
 <!-- OriginEndpoint::StreamingStack&#45;cmaf&#45;StreamingStack_MediaPackageChannel -->
-<g id="node5" class="node">
+<g id="node6" class="node">
 <title>OriginEndpoint::StreamingStack&#45;cmaf&#45;StreamingStack_MediaPackageChannel</title>
 <polygon fill="#e5e5e5" stroke="#dddddd" points="317.87,-289.2 25.33,-289.2 25.33,-228.8 317.87,-228.8 317.87,-289.2"/>
 <text xml:space="preserve" text-anchor="start" x="37.33" y="-267.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">MediaPackage::OriginEndpoint</text>
 <text xml:space="preserve" text-anchor="start" x="37.33" y="-240" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">StreamingStack&#45;cmaf&#45;StreamingSta...</text>
 </g>
 <!-- OriginEndpoint::StreamingStack&#45;cmaf&#45;StreamingStack_MediaPackageChannel&#45;&gt;Channel::StreamingStack_MediaPackageChannel -->
-<g id="edge2" class="edge">
+<g id="edge3" class="edge">
 <title>OriginEndpoint::StreamingStack&#45;cmaf&#45;StreamingStack_MediaPackageChannel&#45;&gt;Channel::StreamingStack_MediaPackageChannel</title>
 <path fill="none" stroke="#707070" d="M292.97,-289.7C301.88,-292.38 310.71,-295.15 319.2,-298 356.52,-310.51 397.01,-326.61 431.1,-340.94"/>
 <polygon fill="#707070" stroke="#707070" points="429.5,-344.06 440.07,-344.73 432.23,-337.61 429.5,-344.06"/>
 </g>
 <!-- OriginEndpoint::StreamingStack&#45;dash&#45;StreamingStack_MediaPackageChannel -->
-<g id="node6" class="node">
+<g id="node7" class="node">
 <title>OriginEndpoint::StreamingStack&#45;dash&#45;StreamingStack_MediaPackageChannel</title>
 <polygon fill="#e5e5e5" stroke="#dddddd" points="317.88,-367.2 25.32,-367.2 25.32,-306.8 317.88,-306.8 317.88,-367.2"/>
 <text xml:space="preserve" text-anchor="start" x="37.32" y="-345.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">MediaPackage::OriginEndpoint</text>
 <text xml:space="preserve" text-anchor="start" x="37.32" y="-318" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">StreamingStack&#45;dash&#45;StreamingSta...</text>
 </g>
 <!-- OriginEndpoint::StreamingStack&#45;dash&#45;StreamingStack_MediaPackageChannel&#45;&gt;Channel::StreamingStack_MediaPackageChannel -->
-<g id="edge3" class="edge">
+<g id="edge4" class="edge">
 <title>OriginEndpoint::StreamingStack&#45;dash&#45;StreamingStack_MediaPackageChannel&#45;&gt;Channel::StreamingStack_MediaPackageChannel</title>
 <path fill="none" stroke="#707070" d="M317.95,-353.77C326.54,-354.76 335.21,-355.76 343.87,-356.76"/>
 <polygon fill="#707070" stroke="#707070" points="343.41,-360.23 353.74,-357.89 344.21,-353.27 343.41,-360.23"/>
 </g>
 <!-- OriginEndpoint::StreamingStack&#45;hls&#45;StreamingStack_MediaPackageChannel -->
-<g id="node7" class="node">
+<g id="node8" class="node">
 <title>OriginEndpoint::StreamingStack&#45;hls&#45;StreamingStack_MediaPackageChannel</title>
 <polygon fill="#e5e5e5" stroke="#dddddd" points="314.76,-445.2 28.44,-445.2 28.44,-384.8 314.76,-384.8 314.76,-445.2"/>
 <text xml:space="preserve" text-anchor="start" x="40.44" y="-423.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">MediaPackage::OriginEndpoint</text>
 <text xml:space="preserve" text-anchor="start" x="40.44" y="-396" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">StreamingStack&#45;hls&#45;StreamingStac...</text>
 </g>
 <!-- OriginEndpoint::StreamingStack&#45;hls&#45;StreamingStack_MediaPackageChannel&#45;&gt;Channel::StreamingStack_MediaPackageChannel -->
-<g id="edge4" class="edge">
+<g id="edge5" class="edge">
 <title>OriginEndpoint::StreamingStack&#45;hls&#45;StreamingStack_MediaPackageChannel&#45;&gt;Channel::StreamingStack_MediaPackageChannel</title>
 <path fill="none" stroke="#707070" d="M315.01,-398.57C324.54,-397.47 334.19,-396.36 343.83,-395.25"/>
 <polygon fill="#707070" stroke="#707070" points="344.1,-398.74 353.64,-394.12 343.3,-391.79 344.1,-398.74"/>
 </g>
 <!-- OriginEndpoint::StreamingStack&#45;mss&#45;StreamingStack_MediaPackageChannel -->
-<g id="node8" class="node">
+<g id="node9" class="node">
 <title>OriginEndpoint::StreamingStack&#45;mss&#45;StreamingStack_MediaPackageChannel</title>
 <polygon fill="#e5e5e5" stroke="#dddddd" points="319.2,-523.2 24,-523.2 24,-462.8 319.2,-462.8 319.2,-523.2"/>
 <text xml:space="preserve" text-anchor="start" x="36" y="-501.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">MediaPackage::OriginEndpoint</text>
 <text xml:space="preserve" text-anchor="start" x="36" y="-474" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">StreamingStack&#45;mss&#45;StreamingStac...</text>
 </g>
 <!-- OriginEndpoint::StreamingStack&#45;mss&#45;StreamingStack_MediaPackageChannel&#45;&gt;Channel::StreamingStack_MediaPackageChannel -->
-<g id="edge5" class="edge">
+<g id="edge6" class="edge">
 <title>OriginEndpoint::StreamingStack&#45;mss&#45;StreamingStack_MediaPackageChannel&#45;&gt;Channel::StreamingStack_MediaPackageChannel</title>
 <path fill="none" stroke="#707070" d="M292.97,-462.3C301.88,-459.62 310.71,-456.85 319.2,-454 356.52,-441.49 397.01,-425.39 431.1,-411.06"/>
 <polygon fill="#707070" stroke="#707070" points="432.23,-414.39 440.07,-407.27 429.5,-407.94 432.23,-414.39"/>

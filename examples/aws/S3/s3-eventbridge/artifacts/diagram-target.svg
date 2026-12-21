@@ -29,6 +29,19 @@
 <text xml:space="preserve" text-anchor="start" x="49.34" y="-111.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">CloudTrail::Trail</text>
 <text xml:space="preserve" text-anchor="start" x="49.34" y="-84" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">CloudTrailForS3ImagePushEvents</text>
 </g>
+<!-- Bucket::gc&#45;s3&#45;eventbridge&#45;cloudtrail -->
+<g id="node5" class="node">
+<title>Bucket::gc&#45;s3&#45;eventbridge&#45;cloudtrail</title>
+<polygon fill="#e5e5e5" stroke="#dddddd" points="635.33,-133.2 413.9,-133.2 413.9,-72.8 635.33,-72.8 635.33,-133.2"/>
+<text xml:space="preserve" text-anchor="start" x="425.9" y="-111.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">S3::Bucket</text>
+<text xml:space="preserve" text-anchor="start" x="425.9" y="-84" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">gc&#45;s3&#45;eventbridge&#45;cloudtrail</text>
+</g>
+<!-- Trail::CloudTrailForS3ImagePushEvents&#45;&gt;Bucket::gc&#45;s3&#45;eventbridge&#45;cloudtrail -->
+<g id="edge1" class="edge">
+<title>Trail::CloudTrailForS3ImagePushEvents&#45;&gt;Bucket::gc&#45;s3&#45;eventbridge&#45;cloudtrail</title>
+<path fill="none" stroke="#707070" d="M308.12,-103C339.05,-103 371.77,-103 402.11,-103"/>
+<polygon fill="#707070" stroke="#707070" points="402.1,-106.5 412.1,-103 402.1,-99.5 402.1,-106.5"/>
+</g>
 <!-- Rule::sam&#45;app&#45;S3NewImageEvent&#45;WQBVMJ27U1IW -->
 <g id="node2" class="node">
 <title>Rule::sam&#45;app&#45;S3NewImageEvent&#45;WQBVMJ27U1IW</title>
@@ -44,10 +57,23 @@
 <text xml:space="preserve" text-anchor="start" x="36" y="-162" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">target::sam&#45;app&#45;S3NewImageEvent&#45;...</text>
 </g>
 <!-- Target::target::sam&#45;app&#45;S3NewImageEvent&#45;WQBVMJ27U1IW::S3NewImageEvent&#45;&gt;Rule::sam&#45;app&#45;S3NewImageEvent&#45;WQBVMJ27U1IW -->
-<g id="edge1" class="edge">
+<g id="edge2" class="edge">
 <title>Target::target::sam&#45;app&#45;S3NewImageEvent&#45;WQBVMJ27U1IW::S3NewImageEvent&#45;&gt;Rule::sam&#45;app&#45;S3NewImageEvent&#45;WQBVMJ27U1IW</title>
 <path fill="none" stroke="#707070" d="M321.48,-181C329.4,-181 337.41,-181 345.42,-181"/>
 <polygon fill="#707070" stroke="#707070" points="345.23,-184.5 355.23,-181 345.23,-177.5 345.23,-184.5"/>
+</g>
+<!-- Queue::sam&#45;app&#45;NewImageEventQueue&#45;xg4G9e9EBenI -->
+<g id="node6" class="node">
+<title>Queue::sam&#45;app&#45;NewImageEventQueue&#45;xg4G9e9EBenI</title>
+<polygon fill="#e5e5e5" stroke="#dddddd" points="686.02,-289.2 363.21,-289.2 363.21,-228.8 686.02,-228.8 686.02,-289.2"/>
+<text xml:space="preserve" text-anchor="start" x="375.21" y="-267.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">SQS::Queue</text>
+<text xml:space="preserve" text-anchor="start" x="375.21" y="-240" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">sam&#45;app&#45;NewImageEventQueue&#45;xg4G9...</text>
+</g>
+<!-- Target::target::sam&#45;app&#45;S3NewImageEvent&#45;WQBVMJ27U1IW::S3NewImageEvent&#45;&gt;Queue::sam&#45;app&#45;NewImageEventQueue&#45;xg4G9e9EBenI -->
+<g id="edge3" class="edge">
+<title>Target::target::sam&#45;app&#45;S3NewImageEvent&#45;WQBVMJ27U1IW::S3NewImageEvent&#45;&gt;Queue::sam&#45;app&#45;NewImageEventQueue&#45;xg4G9e9EBenI</title>
+<path fill="none" stroke="#707070" d="M311.12,-211.66C332.08,-216.33 353.78,-221.16 374.95,-225.88"/>
+<polygon fill="#707070" stroke="#707070" points="373.97,-229.25 384.49,-228.01 375.49,-222.41 373.97,-229.25"/>
 </g>
 <!-- Bucket::gc&#45;s3&#45;eventbridge -->
 <g id="node4" class="node">

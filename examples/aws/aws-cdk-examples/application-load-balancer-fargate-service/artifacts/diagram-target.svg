@@ -25,618 +25,631 @@
 <!-- LogGroup::ECSServiceStack&#45;amazonecssampleTaskDefwebLogGroup910AB31A&#45;Aka75VsMnKfI -->
 <g id="node1" class="node">
 <title>LogGroup::ECSServiceStack&#45;amazonecssampleTaskDefwebLogGroup910AB31A&#45;Aka75VsMnKfI</title>
-<polygon fill="#e5e5e5" stroke="#dddddd" points="336.1,-428.2 24,-428.2 24,-367.8 336.1,-367.8 336.1,-428.2"/>
-<text xml:space="preserve" text-anchor="start" x="36" y="-406.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">CloudWatchLogs::LogGroup</text>
-<text xml:space="preserve" text-anchor="start" x="36" y="-379" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">ECSServiceStack&#45;amazonecssampleT...</text>
+<polygon fill="#e5e5e5" stroke="#dddddd" points="336.1,-360.2 24,-360.2 24,-299.8 336.1,-299.8 336.1,-360.2"/>
+<text xml:space="preserve" text-anchor="start" x="36" y="-338.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">CloudWatchLogs::LogGroup</text>
+<text xml:space="preserve" text-anchor="start" x="36" y="-311" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">ECSServiceStack&#45;amazonecssampleT...</text>
 </g>
 <!-- ElasticIpAddress::ECSServiceStack/SkeletonVpc/publicSubnet1 -->
 <g id="node2" class="node">
 <title>ElasticIpAddress::ECSServiceStack/SkeletonVpc/publicSubnet1</title>
-<polygon fill="#e5e5e5" stroke="#dddddd" points="1039.39,-855.2 746.81,-855.2 746.81,-794.8 1039.39,-794.8 1039.39,-855.2"/>
-<text xml:space="preserve" text-anchor="start" x="758.81" y="-833.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::ElasticIpAddress</text>
-<text xml:space="preserve" text-anchor="start" x="758.81" y="-806" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">ECSServiceStack/SkeletonVpc/publ...</text>
+<polygon fill="#e5e5e5" stroke="#dddddd" points="1039.39,-543.2 746.81,-543.2 746.81,-482.8 1039.39,-482.8 1039.39,-543.2"/>
+<text xml:space="preserve" text-anchor="start" x="758.81" y="-521.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::ElasticIpAddress</text>
+<text xml:space="preserve" text-anchor="start" x="758.81" y="-494" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">ECSServiceStack/SkeletonVpc/publ...</text>
 </g>
 <!-- InternetGateway::ECSServiceStack/SkeletonVpc -->
 <g id="node3" class="node">
 <title>InternetGateway::ECSServiceStack/SkeletonVpc</title>
-<polygon fill="#e5e5e5" stroke="#dddddd" points="1015.37,-465.2 770.82,-465.2 770.82,-404.8 1015.37,-404.8 1015.37,-465.2"/>
-<text xml:space="preserve" text-anchor="start" x="782.82" y="-443.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::InternetGateway</text>
-<text xml:space="preserve" text-anchor="start" x="782.82" y="-416" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">ECSServiceStack/SkeletonVpc</text>
+<polygon fill="#e5e5e5" stroke="#dddddd" points="1015.37,-153.2 770.82,-153.2 770.82,-92.8 1015.37,-92.8 1015.37,-153.2"/>
+<text xml:space="preserve" text-anchor="start" x="782.82" y="-131.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::InternetGateway</text>
+<text xml:space="preserve" text-anchor="start" x="782.82" y="-104" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">ECSServiceStack/SkeletonVpc</text>
 </g>
 <!-- InternetGatewayAttachment::ig&#45;attach::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc -->
 <g id="node4" class="node">
 <title>InternetGatewayAttachment::ig&#45;attach::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc</title>
-<polygon fill="#e5e5e5" stroke="#dddddd" points="674.42,-387.2 396.09,-387.2 396.09,-326.8 674.42,-326.8 674.42,-387.2"/>
-<text xml:space="preserve" text-anchor="start" x="408.09" y="-365.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::InternetGatewayAttachment</text>
-<text xml:space="preserve" text-anchor="start" x="408.09" y="-338" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">ig&#45;attach::ECSServiceStack/Skele...</text>
+<polygon fill="#e5e5e5" stroke="#dddddd" points="674.42,-133.2 396.09,-133.2 396.09,-72.8 674.42,-72.8 674.42,-133.2"/>
+<text xml:space="preserve" text-anchor="start" x="408.09" y="-111.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::InternetGatewayAttachment</text>
+<text xml:space="preserve" text-anchor="start" x="408.09" y="-84" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">ig&#45;attach::ECSServiceStack/Skele...</text>
 </g>
 <!-- InternetGatewayAttachment::ig&#45;attach::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc&#45;&gt;InternetGateway::ECSServiceStack/SkeletonVpc -->
 <g id="edge2" class="edge">
 <title>InternetGatewayAttachment::ig&#45;attach::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc&#45;&gt;InternetGateway::ECSServiceStack/SkeletonVpc</title>
-<path fill="none" stroke="#707070" d="M674.85,-387.38C702.67,-393.48 731.85,-399.87 759.46,-405.93"/>
-<polygon fill="#707070" stroke="#707070" points="758.37,-409.27 768.89,-407.99 759.87,-402.43 758.37,-409.27"/>
+<path fill="none" stroke="#707070" d="M674.85,-110.79C702.55,-112.35 731.59,-113.98 759.1,-115.52"/>
+<polygon fill="#707070" stroke="#707070" points="758.68,-119.01 768.86,-116.07 759.07,-112.02 758.68,-119.01"/>
 </g>
 <!-- Vpc::ECSServiceStack/SkeletonVpc -->
 <g id="node33" class="node">
 <title>Vpc::ECSServiceStack/SkeletonVpc</title>
-<polygon fill="#e5e5e5" stroke="#dddddd" points="1366.11,-738.2 1121.57,-738.2 1121.57,-677.8 1366.11,-677.8 1366.11,-738.2"/>
-<text xml:space="preserve" text-anchor="start" x="1133.57" y="-716.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::Vpc</text>
-<text xml:space="preserve" text-anchor="start" x="1133.57" y="-689" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">ECSServiceStack/SkeletonVpc</text>
+<polygon fill="#e5e5e5" stroke="#dddddd" points="1366.11,-816.2 1121.57,-816.2 1121.57,-755.8 1366.11,-755.8 1366.11,-816.2"/>
+<text xml:space="preserve" text-anchor="start" x="1133.57" y="-794.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::Vpc</text>
+<text xml:space="preserve" text-anchor="start" x="1133.57" y="-767" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">ECSServiceStack/SkeletonVpc</text>
 </g>
 <!-- InternetGatewayAttachment::ig&#45;attach::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc&#45;&gt;Vpc::ECSServiceStack/SkeletonVpc -->
 <g id="edge1" class="edge">
 <title>InternetGatewayAttachment::ig&#45;attach::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc&#45;&gt;Vpc::ECSServiceStack/SkeletonVpc</title>
-<path fill="none" stroke="#707070" d="M674.78,-370.86C694.78,-372.7 715.11,-374.47 734.41,-376 769.63,-378.8 1021.52,-377.77 1051.79,-396 1154.09,-457.62 1209.18,-597.04 1231.22,-666.73"/>
-<polygon fill="#707070" stroke="#707070" points="1227.87,-667.72 1234.15,-676.25 1234.56,-665.66 1227.87,-667.72"/>
+<path fill="none" stroke="#707070" d="M613.55,-72.46C723.11,-34.73 924.41,13.35 1051.79,-84 1159.67,-166.44 1221.09,-605.49 1238.01,-744.06"/>
+<polygon fill="#707070" stroke="#707070" points="1234.52,-744.38 1239.19,-753.89 1241.47,-743.55 1234.52,-744.38"/>
 </g>
 <!-- NatGateway::ECSServiceStack/SkeletonVpc/publicSubnet1 -->
 <g id="node5" class="node">
 <title>NatGateway::ECSServiceStack/SkeletonVpc/publicSubnet1</title>
-<polygon fill="#e5e5e5" stroke="#dddddd" points="681.54,-855.2 388.96,-855.2 388.96,-794.8 681.54,-794.8 681.54,-855.2"/>
-<text xml:space="preserve" text-anchor="start" x="400.96" y="-833.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::NatGateway</text>
-<text xml:space="preserve" text-anchor="start" x="400.96" y="-806" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">ECSServiceStack/SkeletonVpc/publ...</text>
+<polygon fill="#e5e5e5" stroke="#dddddd" points="681.54,-601.2 388.96,-601.2 388.96,-540.8 681.54,-540.8 681.54,-601.2"/>
+<text xml:space="preserve" text-anchor="start" x="400.96" y="-579.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::NatGateway</text>
+<text xml:space="preserve" text-anchor="start" x="400.96" y="-552" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">ECSServiceStack/SkeletonVpc/publ...</text>
 </g>
 <!-- NatGateway::ECSServiceStack/SkeletonVpc/publicSubnet1&#45;&gt;ElasticIpAddress::ECSServiceStack/SkeletonVpc/publicSubnet1 -->
 <g id="edge4" class="edge">
 <title>NatGateway::ECSServiceStack/SkeletonVpc/publicSubnet1&#45;&gt;ElasticIpAddress::ECSServiceStack/SkeletonVpc/publicSubnet1</title>
-<path fill="none" stroke="#707070" d="M682.02,-825C699.58,-825 717.57,-825 735.28,-825"/>
-<polygon fill="#707070" stroke="#707070" points="735.05,-828.5 745.05,-825 735.05,-821.5 735.05,-828.5"/>
+<path fill="none" stroke="#707070" d="M682.02,-547.24C699.58,-544.38 717.57,-541.45 735.28,-538.56"/>
+<polygon fill="#707070" stroke="#707070" points="735.76,-542.03 745.07,-536.96 734.64,-535.12 735.76,-542.03"/>
 </g>
 <!-- Subnet::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet1 -->
 <g id="node31" class="node">
 <title>Subnet::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet1</title>
-<polygon fill="#e5e5e5" stroke="#dddddd" points="1042.93,-777.2 743.26,-777.2 743.26,-716.8 1042.93,-716.8 1042.93,-777.2"/>
-<text xml:space="preserve" text-anchor="start" x="755.26" y="-755.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::Subnet</text>
-<text xml:space="preserve" text-anchor="start" x="755.26" y="-728" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">ECSServiceStack/SkeletonVpc::ECS...</text>
+<polygon fill="#e5e5e5" stroke="#dddddd" points="1042.93,-465.2 743.26,-465.2 743.26,-404.8 1042.93,-404.8 1042.93,-465.2"/>
+<text xml:space="preserve" text-anchor="start" x="755.26" y="-443.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::Subnet</text>
+<text xml:space="preserve" text-anchor="start" x="755.26" y="-416" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">ECSServiceStack/SkeletonVpc::ECS...</text>
 </g>
 <!-- NatGateway::ECSServiceStack/SkeletonVpc/publicSubnet1&#45;&gt;Subnet::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet1 -->
 <g id="edge3" class="edge">
 <title>NatGateway::ECSServiceStack/SkeletonVpc/publicSubnet1&#45;&gt;Subnet::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet1</title>
-<path fill="none" stroke="#707070" d="M676.13,-794.34C697.42,-789.67 719.48,-784.84 741,-780.12"/>
-<polygon fill="#707070" stroke="#707070" points="741.7,-783.55 750.72,-777.99 740.2,-776.71 741.7,-783.55"/>
+<path fill="none" stroke="#707070" d="M681.69,-542.37C687.52,-539.26 693.13,-535.82 698.41,-532 723,-514.23 709.87,-491.85 734.41,-474 735.59,-473.14 736.8,-472.29 738.02,-471.47"/>
+<polygon fill="#707070" stroke="#707070" points="739.71,-474.53 746.37,-466.29 736.02,-468.59 739.71,-474.53"/>
 </g>
 <!-- Route::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet1::nat&#45;gateway::0.0.0.0/0 -->
 <g id="node6" class="node">
 <title>Route::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet1::nat&#45;gateway::0.0.0.0/0</title>
-<polygon fill="#e5e5e5" stroke="#dddddd" points="329.89,-891.2 30.21,-891.2 30.21,-830.8 329.89,-830.8 329.89,-891.2"/>
-<text xml:space="preserve" text-anchor="start" x="42.21" y="-869.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::Route</text>
-<text xml:space="preserve" text-anchor="start" x="42.21" y="-842" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">ECSServiceStack/SkeletonVpc::ECS...</text>
+<polygon fill="#e5e5e5" stroke="#dddddd" points="329.89,-813.2 30.21,-813.2 30.21,-752.8 329.89,-752.8 329.89,-813.2"/>
+<text xml:space="preserve" text-anchor="start" x="42.21" y="-791.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::Route</text>
+<text xml:space="preserve" text-anchor="start" x="42.21" y="-764" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">ECSServiceStack/SkeletonVpc::ECS...</text>
 </g>
 <!-- Route::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet1::nat&#45;gateway::0.0.0.0/0&#45;&gt;NatGateway::ECSServiceStack/SkeletonVpc/publicSubnet1 -->
 <g id="edge5" class="edge">
 <title>Route::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet1::nat&#45;gateway::0.0.0.0/0&#45;&gt;NatGateway::ECSServiceStack/SkeletonVpc/publicSubnet1</title>
-<path fill="none" stroke="#707070" d="M330.33,-845.78C345.86,-844.2 361.68,-842.59 377.29,-841"/>
-<polygon fill="#707070" stroke="#707070" points="377.51,-844.49 387.1,-840 376.8,-837.53 377.51,-844.49"/>
+<path fill="none" stroke="#707070" d="M206.11,-752.31C239.74,-713.22 303.26,-646.36 372.1,-610 374.53,-608.72 377,-607.47 379.51,-606.27"/>
+<polygon fill="#707070" stroke="#707070" points="380.95,-609.47 388.64,-602.18 378.08,-603.08 380.95,-609.47"/>
 </g>
 <!-- RouteTable::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet1 -->
 <g id="node10" class="node">
 <title>RouteTable::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet1</title>
-<polygon fill="#e5e5e5" stroke="#dddddd" points="1042.93,-933.2 743.26,-933.2 743.26,-872.8 1042.93,-872.8 1042.93,-933.2"/>
-<text xml:space="preserve" text-anchor="start" x="755.26" y="-911.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::RouteTable</text>
-<text xml:space="preserve" text-anchor="start" x="755.26" y="-884" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">ECSServiceStack/SkeletonVpc::ECS...</text>
+<polygon fill="#e5e5e5" stroke="#dddddd" points="1042.93,-777.2 743.26,-777.2 743.26,-716.8 1042.93,-716.8 1042.93,-777.2"/>
+<text xml:space="preserve" text-anchor="start" x="755.26" y="-755.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::RouteTable</text>
+<text xml:space="preserve" text-anchor="start" x="755.26" y="-728" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">ECSServiceStack/SkeletonVpc::ECS...</text>
 </g>
 <!-- Route::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet1::nat&#45;gateway::0.0.0.0/0&#45;&gt;RouteTable::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet1 -->
 <g id="edge6" class="edge">
 <title>Route::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet1::nat&#45;gateway::0.0.0.0/0&#45;&gt;RouteTable::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet1</title>
-<path fill="none" stroke="#707070" d="M330.31,-865.53C433.72,-869.18 574.54,-875.18 698.41,-884 709.21,-884.77 720.35,-885.64 731.57,-886.59"/>
-<polygon fill="#707070" stroke="#707070" points="731.03,-890.05 741.29,-887.42 731.63,-883.08 731.03,-890.05"/>
+<path fill="none" stroke="#707070" d="M258.28,-813.65C292.55,-825.68 333.74,-838.02 372.1,-844 443.75,-855.16 635.04,-879.25 698.41,-844 724.92,-829.25 709.87,-803.85 734.41,-786 735.59,-785.14 736.8,-784.29 738.02,-783.47"/>
+<polygon fill="#707070" stroke="#707070" points="739.71,-786.53 746.37,-778.29 736.02,-780.59 739.71,-786.53"/>
 </g>
 <!-- Route::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet2::nat&#45;gateway::0.0.0.0/0 -->
 <g id="node7" class="node">
 <title>Route::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet2::nat&#45;gateway::0.0.0.0/0</title>
-<polygon fill="#e5e5e5" stroke="#dddddd" points="329.89,-1254.2 30.21,-1254.2 30.21,-1193.8 329.89,-1193.8 329.89,-1254.2"/>
-<text xml:space="preserve" text-anchor="start" x="42.21" y="-1232.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::Route</text>
-<text xml:space="preserve" text-anchor="start" x="42.21" y="-1205" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">ECSServiceStack/SkeletonVpc::ECS...</text>
+<polygon fill="#e5e5e5" stroke="#dddddd" points="329.89,-1064.2 30.21,-1064.2 30.21,-1003.8 329.89,-1003.8 329.89,-1064.2"/>
+<text xml:space="preserve" text-anchor="start" x="42.21" y="-1042.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::Route</text>
+<text xml:space="preserve" text-anchor="start" x="42.21" y="-1015" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">ECSServiceStack/SkeletonVpc::ECS...</text>
 </g>
 <!-- Route::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet2::nat&#45;gateway::0.0.0.0/0&#45;&gt;NatGateway::ECSServiceStack/SkeletonVpc/publicSubnet1 -->
 <g id="edge7" class="edge">
 <title>Route::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet2::nat&#45;gateway::0.0.0.0/0&#45;&gt;NatGateway::ECSServiceStack/SkeletonVpc/publicSubnet1</title>
-<path fill="none" stroke="#707070" d="M190.13,-1193.41C211.21,-1127.49 269.65,-970.98 372.1,-884 382.93,-874.81 395.31,-867 408.29,-860.37"/>
-<polygon fill="#707070" stroke="#707070" points="409.48,-863.68 416.96,-856.19 406.43,-857.38 409.48,-863.68"/>
+<path fill="none" stroke="#707070" d="M210.63,-1003.5C246.42,-964.7 305.66,-894.03 336.1,-822 373.3,-733.97 306.85,-679.83 372.1,-610 374.42,-607.52 376.86,-605.19 379.42,-602.99"/>
+<polygon fill="#707070" stroke="#707070" points="381.49,-605.81 387.31,-596.96 377.24,-600.25 381.49,-605.81"/>
 </g>
 <!-- RouteTable::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet2 -->
 <g id="node11" class="node">
 <title>RouteTable::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet2</title>
-<polygon fill="#e5e5e5" stroke="#dddddd" points="1042.93,-1557.2 743.26,-1557.2 743.26,-1496.8 1042.93,-1496.8 1042.93,-1557.2"/>
-<text xml:space="preserve" text-anchor="start" x="755.26" y="-1535.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::RouteTable</text>
-<text xml:space="preserve" text-anchor="start" x="755.26" y="-1508" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">ECSServiceStack/SkeletonVpc::ECS...</text>
+<polygon fill="#e5e5e5" stroke="#dddddd" points="1042.93,-1167.2 743.26,-1167.2 743.26,-1106.8 1042.93,-1106.8 1042.93,-1167.2"/>
+<text xml:space="preserve" text-anchor="start" x="755.26" y="-1145.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::RouteTable</text>
+<text xml:space="preserve" text-anchor="start" x="755.26" y="-1118" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">ECSServiceStack/SkeletonVpc::ECS...</text>
 </g>
 <!-- Route::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet2::nat&#45;gateway::0.0.0.0/0&#45;&gt;RouteTable::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet2 -->
 <g id="edge8" class="edge">
 <title>Route::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet2::nat&#45;gateway::0.0.0.0/0&#45;&gt;RouteTable::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet2</title>
-<path fill="none" stroke="#707070" d="M192.08,-1254.41C215.15,-1313.01 274.59,-1440.57 372.1,-1495 480.99,-1555.78 623.41,-1560.37 731.67,-1551.67"/>
-<polygon fill="#707070" stroke="#707070" points="731.86,-1555.17 741.52,-1550.83 731.26,-1548.19 731.86,-1555.17"/>
+<path fill="none" stroke="#707070" d="M233.38,-1064.7C270.68,-1084.84 322.77,-1109.5 372.1,-1121 490.39,-1148.58 627.89,-1151.6 731.78,-1148.25"/>
+<polygon fill="#707070" stroke="#707070" points="731.61,-1151.76 741.48,-1147.91 731.37,-1144.76 731.61,-1151.76"/>
 </g>
 <!-- Route::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet1::igw::0.0.0.0/0 -->
 <g id="node8" class="node">
 <title>Route::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet1::igw::0.0.0.0/0</title>
-<polygon fill="#e5e5e5" stroke="#dddddd" points="685.09,-543.2 385.42,-543.2 385.42,-482.8 685.09,-482.8 685.09,-543.2"/>
-<text xml:space="preserve" text-anchor="start" x="397.42" y="-521.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::Route</text>
-<text xml:space="preserve" text-anchor="start" x="397.42" y="-494" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">ECSServiceStack/SkeletonVpc::ECS...</text>
+<polygon fill="#e5e5e5" stroke="#dddddd" points="685.09,-289.2 385.42,-289.2 385.42,-228.8 685.09,-228.8 685.09,-289.2"/>
+<text xml:space="preserve" text-anchor="start" x="397.42" y="-267.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::Route</text>
+<text xml:space="preserve" text-anchor="start" x="397.42" y="-240" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">ECSServiceStack/SkeletonVpc::ECS...</text>
 </g>
 <!-- Route::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet1::igw::0.0.0.0/0&#45;&gt;InternetGateway::ECSServiceStack/SkeletonVpc -->
 <g id="edge9" class="edge">
 <title>Route::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet1::igw::0.0.0.0/0&#45;&gt;InternetGateway::ECSServiceStack/SkeletonVpc</title>
-<path fill="none" stroke="#707070" d="M676.13,-482.34C703.49,-476.34 732.12,-470.07 759.25,-464.12"/>
-<polygon fill="#707070" stroke="#707070" points="759.87,-467.57 768.89,-462.01 758.37,-460.73 759.87,-467.57"/>
+<path fill="none" stroke="#707070" d="M685.16,-228.47C689.75,-225.87 694.18,-223.05 698.41,-220 723,-202.23 709.87,-179.85 734.41,-162 742.36,-156.21 751.07,-151.28 760.19,-147.08"/>
+<polygon fill="#707070" stroke="#707070" points="761.42,-150.36 769.25,-143.22 758.67,-143.92 761.42,-150.36"/>
 </g>
 <!-- RouteTable::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet1 -->
 <g id="node14" class="node">
 <title>RouteTable::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet1</title>
-<polygon fill="#e5e5e5" stroke="#dddddd" points="1042.93,-621.2 743.26,-621.2 743.26,-560.8 1042.93,-560.8 1042.93,-621.2"/>
-<text xml:space="preserve" text-anchor="start" x="755.26" y="-599.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::RouteTable</text>
-<text xml:space="preserve" text-anchor="start" x="755.26" y="-572" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">ECSServiceStack/SkeletonVpc::ECS...</text>
+<polygon fill="#e5e5e5" stroke="#dddddd" points="1042.93,-309.2 743.26,-309.2 743.26,-248.8 1042.93,-248.8 1042.93,-309.2"/>
+<text xml:space="preserve" text-anchor="start" x="755.26" y="-287.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::RouteTable</text>
+<text xml:space="preserve" text-anchor="start" x="755.26" y="-260" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">ECSServiceStack/SkeletonVpc::ECS...</text>
 </g>
 <!-- Route::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet1::igw::0.0.0.0/0&#45;&gt;RouteTable::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet1 -->
 <g id="edge10" class="edge">
 <title>Route::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet1::igw::0.0.0.0/0&#45;&gt;RouteTable::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet1</title>
-<path fill="none" stroke="#707070" d="M676.13,-543.66C697.42,-548.33 719.48,-553.16 741,-557.88"/>
-<polygon fill="#707070" stroke="#707070" points="740.2,-561.29 750.72,-560.01 741.7,-554.45 740.2,-561.29"/>
+<path fill="none" stroke="#707070" d="M685.36,-267.38C700.67,-268.24 716.28,-269.12 731.71,-269.99"/>
+<polygon fill="#707070" stroke="#707070" points="731.22,-273.46 741.4,-270.53 731.61,-266.47 731.22,-273.46"/>
 </g>
 <!-- Route::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet2::igw::0.0.0.0/0 -->
 <g id="node9" class="node">
 <title>Route::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet2::igw::0.0.0.0/0</title>
-<polygon fill="#e5e5e5" stroke="#dddddd" points="685.09,-465.2 385.42,-465.2 385.42,-404.8 685.09,-404.8 685.09,-465.2"/>
-<text xml:space="preserve" text-anchor="start" x="397.42" y="-443.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::Route</text>
-<text xml:space="preserve" text-anchor="start" x="397.42" y="-416" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">ECSServiceStack/SkeletonVpc::ECS...</text>
+<polygon fill="#e5e5e5" stroke="#dddddd" points="685.09,-211.2 385.42,-211.2 385.42,-150.8 685.09,-150.8 685.09,-211.2"/>
+<text xml:space="preserve" text-anchor="start" x="397.42" y="-189.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::Route</text>
+<text xml:space="preserve" text-anchor="start" x="397.42" y="-162" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">ECSServiceStack/SkeletonVpc::ECS...</text>
 </g>
 <!-- Route::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet2::igw::0.0.0.0/0&#45;&gt;InternetGateway::ECSServiceStack/SkeletonVpc -->
 <g id="edge11" class="edge">
 <title>Route::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet2::igw::0.0.0.0/0&#45;&gt;InternetGateway::ECSServiceStack/SkeletonVpc</title>
-<path fill="none" stroke="#707070" d="M685.36,-435C709.84,-435 735.07,-435 759.13,-435"/>
-<polygon fill="#707070" stroke="#707070" points="758.94,-438.5 768.94,-435 758.94,-431.5 758.94,-438.5"/>
+<path fill="none" stroke="#707070" d="M685.36,-156.7C709.84,-152.71 735.07,-148.59 759.13,-144.67"/>
+<polygon fill="#707070" stroke="#707070" points="759.66,-148.13 768.96,-143.07 758.53,-141.22 759.66,-148.13"/>
 </g>
 <!-- RouteTable::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet2 -->
 <g id="node15" class="node">
 <title>RouteTable::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet2</title>
-<polygon fill="#e5e5e5" stroke="#dddddd" points="1042.93,-543.2 743.26,-543.2 743.26,-482.8 1042.93,-482.8 1042.93,-543.2"/>
-<text xml:space="preserve" text-anchor="start" x="755.26" y="-521.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::RouteTable</text>
-<text xml:space="preserve" text-anchor="start" x="755.26" y="-494" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">ECSServiceStack/SkeletonVpc::ECS...</text>
+<polygon fill="#e5e5e5" stroke="#dddddd" points="1042.93,-231.2 743.26,-231.2 743.26,-170.8 1042.93,-170.8 1042.93,-231.2"/>
+<text xml:space="preserve" text-anchor="start" x="755.26" y="-209.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::RouteTable</text>
+<text xml:space="preserve" text-anchor="start" x="755.26" y="-182" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">ECSServiceStack/SkeletonVpc::ECS...</text>
 </g>
 <!-- Route::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet2::igw::0.0.0.0/0&#45;&gt;RouteTable::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet2 -->
 <g id="edge12" class="edge">
 <title>Route::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet2::igw::0.0.0.0/0&#45;&gt;RouteTable::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet2</title>
-<path fill="none" stroke="#707070" d="M676.13,-465.66C697.42,-470.33 719.48,-475.16 741,-479.88"/>
-<polygon fill="#707070" stroke="#707070" points="740.2,-483.29 750.72,-482.01 741.7,-476.45 740.2,-483.29"/>
+<path fill="none" stroke="#707070" d="M685.36,-189.38C700.67,-190.24 716.28,-191.12 731.71,-191.99"/>
+<polygon fill="#707070" stroke="#707070" points="731.22,-195.46 741.4,-192.53 731.61,-188.47 731.22,-195.46"/>
 </g>
 <!-- RouteTable::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet1&#45;&gt;Vpc::ECSServiceStack/SkeletonVpc -->
 <g id="edge13" class="edge">
 <title>RouteTable::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet1&#45;&gt;Vpc::ECSServiceStack/SkeletonVpc</title>
-<path fill="none" stroke="#707070" d="M1032.97,-872.42C1039.43,-869.83 1045.74,-867.03 1051.79,-864 1111.97,-833.91 1170.24,-782 1206.28,-746.38"/>
-<polygon fill="#707070" stroke="#707070" points="1208.4,-749.21 1213,-739.66 1203.45,-744.26 1208.4,-749.21"/>
+<path fill="none" stroke="#707070" d="M1043.26,-763.68C1065.39,-766.16 1088.08,-768.69 1109.86,-771.13"/>
+<polygon fill="#707070" stroke="#707070" points="1109.32,-774.59 1119.65,-772.22 1110.1,-767.63 1109.32,-774.59"/>
 </g>
 <!-- RouteTable::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet2&#45;&gt;Vpc::ECSServiceStack/SkeletonVpc -->
 <g id="edge14" class="edge">
 <title>RouteTable::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet2&#45;&gt;Vpc::ECSServiceStack/SkeletonVpc</title>
-<path fill="none" stroke="#707070" d="M1043.12,-1496.56C1046.19,-1493.92 1049.09,-1491.07 1051.79,-1488 1097.89,-1435.6 1072.74,-1244.15 1087.79,-1176 1123.49,-1014.36 1193.75,-829.84 1225.97,-749.27"/>
-<polygon fill="#707070" stroke="#707070" points="1229.21,-750.59 1229.69,-740 1222.71,-747.98 1229.21,-750.59"/>
+<path fill="none" stroke="#707070" d="M1038.94,-1106.33C1043.39,-1103.77 1047.69,-1101 1051.79,-1098 1147.43,-1027.99 1205.15,-894.26 1229.42,-826.91"/>
+<polygon fill="#707070" stroke="#707070" points="1232.63,-828.32 1232.66,-817.73 1226.03,-825.99 1232.63,-828.32"/>
 </g>
 <!-- RouteTable::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/dataSubnet1 -->
 <g id="node12" class="node">
 <title>RouteTable::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/dataSubnet1</title>
-<polygon fill="#e5e5e5" stroke="#dddddd" points="1042.93,-211.2 743.26,-211.2 743.26,-150.8 1042.93,-150.8 1042.93,-211.2"/>
-<text xml:space="preserve" text-anchor="start" x="755.26" y="-189.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::RouteTable</text>
-<text xml:space="preserve" text-anchor="start" x="755.26" y="-162" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">ECSServiceStack/SkeletonVpc::ECS...</text>
+<polygon fill="#e5e5e5" stroke="#dddddd" points="1042.93,-1323.2 743.26,-1323.2 743.26,-1262.8 1042.93,-1262.8 1042.93,-1323.2"/>
+<text xml:space="preserve" text-anchor="start" x="755.26" y="-1301.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::RouteTable</text>
+<text xml:space="preserve" text-anchor="start" x="755.26" y="-1274" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">ECSServiceStack/SkeletonVpc::ECS...</text>
 </g>
 <!-- RouteTable::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/dataSubnet1&#45;&gt;Vpc::ECSServiceStack/SkeletonVpc -->
 <g id="edge15" class="edge">
 <title>RouteTable::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/dataSubnet1&#45;&gt;Vpc::ECSServiceStack/SkeletonVpc</title>
-<path fill="none" stroke="#707070" d="M1040.72,-211.48C1044.59,-214.1 1048.29,-216.93 1051.79,-220 1188.88,-340.25 1228.42,-571.33 1239.12,-666"/>
-<polygon fill="#707070" stroke="#707070" points="1235.63,-666.3 1240.18,-675.87 1242.59,-665.55 1235.63,-666.3"/>
+<path fill="none" stroke="#707070" d="M1040.66,-1262.46C1044.55,-1259.86 1048.27,-1257.04 1051.79,-1254 1184.08,-1139.64 1226.18,-919.76 1238.34,-827.92"/>
+<polygon fill="#707070" stroke="#707070" points="1241.8,-828.46 1239.58,-818.1 1234.86,-827.58 1241.8,-828.46"/>
 </g>
 <!-- RouteTable::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/dataSubnet2 -->
 <g id="node13" class="node">
 <title>RouteTable::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/dataSubnet2</title>
-<polygon fill="#e5e5e5" stroke="#dddddd" points="1042.93,-367.2 743.26,-367.2 743.26,-306.8 1042.93,-306.8 1042.93,-367.2"/>
-<text xml:space="preserve" text-anchor="start" x="755.26" y="-345.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::RouteTable</text>
-<text xml:space="preserve" text-anchor="start" x="755.26" y="-318" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">ECSServiceStack/SkeletonVpc::ECS...</text>
+<polygon fill="#e5e5e5" stroke="#dddddd" points="1042.93,-1479.2 743.26,-1479.2 743.26,-1418.8 1042.93,-1418.8 1042.93,-1479.2"/>
+<text xml:space="preserve" text-anchor="start" x="755.26" y="-1457.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::RouteTable</text>
+<text xml:space="preserve" text-anchor="start" x="755.26" y="-1430" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">ECSServiceStack/SkeletonVpc::ECS...</text>
 </g>
 <!-- RouteTable::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/dataSubnet2&#45;&gt;Vpc::ECSServiceStack/SkeletonVpc -->
 <g id="edge16" class="edge">
 <title>RouteTable::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/dataSubnet2&#45;&gt;Vpc::ECSServiceStack/SkeletonVpc</title>
-<path fill="none" stroke="#707070" d="M1030.78,-367.56C1038.19,-371.51 1045.26,-375.97 1051.79,-381 1149.63,-456.48 1206.79,-597.38 1230.26,-666.96"/>
-<polygon fill="#707070" stroke="#707070" points="1226.8,-667.66 1233.26,-676.06 1233.45,-665.47 1226.8,-667.66"/>
+<path fill="none" stroke="#707070" d="M1041.72,-1418.37C1045.25,-1415.79 1048.61,-1413.01 1051.79,-1410 1222.26,-1248.6 1241.94,-939.69 1243.24,-827.78"/>
+<polygon fill="#707070" stroke="#707070" points="1246.74,-827.89 1243.31,-817.87 1239.74,-827.84 1246.74,-827.89"/>
 </g>
 <!-- RouteTable::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet1&#45;&gt;Vpc::ECSServiceStack/SkeletonVpc -->
 <g id="edge17" class="edge">
 <title>RouteTable::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet1&#45;&gt;Vpc::ECSServiceStack/SkeletonVpc</title>
-<path fill="none" stroke="#707070" d="M1024.46,-621.66C1033.75,-624.33 1042.94,-627.12 1051.79,-630 1089.45,-642.27 1130.22,-658.49 1164.38,-672.96"/>
-<polygon fill="#707070" stroke="#707070" points="1162.8,-676.09 1173.37,-676.8 1165.54,-669.65 1162.8,-676.09"/>
+<path fill="none" stroke="#707070" d="M1040.66,-309.54C1044.55,-312.14 1048.27,-314.96 1051.79,-318 1184.08,-432.36 1226.18,-652.24 1238.34,-744.08"/>
+<polygon fill="#707070" stroke="#707070" points="1234.86,-744.42 1239.58,-753.9 1241.8,-743.54 1234.86,-744.42"/>
 </g>
 <!-- RouteTable::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet2&#45;&gt;Vpc::ECSServiceStack/SkeletonVpc -->
 <g id="edge18" class="edge">
 <title>RouteTable::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet2&#45;&gt;Vpc::ECSServiceStack/SkeletonVpc</title>
-<path fill="none" stroke="#707070" d="M1032.97,-543.58C1039.43,-546.17 1045.74,-548.97 1051.79,-552 1111.97,-582.09 1170.24,-634 1206.28,-669.62"/>
-<polygon fill="#707070" stroke="#707070" points="1203.45,-671.74 1213,-676.34 1208.4,-666.79 1203.45,-671.74"/>
+<path fill="none" stroke="#707070" d="M1041.22,-231.55C1044.92,-234.15 1048.45,-236.96 1051.79,-240 1203.08,-377.68 1234.57,-641.92 1241.12,-744.16"/>
+<polygon fill="#707070" stroke="#707070" points="1237.62,-744.24 1241.7,-754.02 1244.61,-743.83 1237.62,-744.24"/>
 </g>
 <!-- RouteTableAssociation::rt&#45;assoc::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet1::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet1 -->
 <g id="node16" class="node">
 <title>RouteTableAssociation::rt&#45;assoc::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet1::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet1</title>
-<polygon fill="#e5e5e5" stroke="#dddddd" points="674.41,-953.2 396.1,-953.2 396.1,-892.8 674.41,-892.8 674.41,-953.2"/>
-<text xml:space="preserve" text-anchor="start" x="408.1" y="-931.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::RouteTableAssociation</text>
-<text xml:space="preserve" text-anchor="start" x="408.1" y="-904" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">rt&#45;assoc::ECSServiceStack/Skelet...</text>
+<polygon fill="#e5e5e5" stroke="#dddddd" points="674.41,-933.2 396.1,-933.2 396.1,-872.8 674.41,-872.8 674.41,-933.2"/>
+<text xml:space="preserve" text-anchor="start" x="408.1" y="-911.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::RouteTableAssociation</text>
+<text xml:space="preserve" text-anchor="start" x="408.1" y="-884" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">rt&#45;assoc::ECSServiceStack/Skelet...</text>
 </g>
 <!-- RouteTableAssociation::rt&#45;assoc::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet1::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet1&#45;&gt;RouteTable::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet1 -->
 <g id="edge19" class="edge">
 <title>RouteTableAssociation::rt&#45;assoc::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet1::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet1&#45;&gt;RouteTable::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet1</title>
-<path fill="none" stroke="#707070" d="M674.85,-915.21C693.44,-914.17 712.64,-913.09 731.57,-912.02"/>
-<polygon fill="#707070" stroke="#707070" points="731.69,-915.52 741.48,-911.47 731.3,-908.53 731.69,-915.52"/>
+<path fill="none" stroke="#707070" d="M674.89,-874.52C683.26,-870.07 691.2,-864.93 698.41,-859 726.33,-836.01 706.22,-808.68 734.41,-786 735.22,-785.34 736.05,-784.7 736.89,-784.06"/>
+<polygon fill="#707070" stroke="#707070" points="738.68,-787.07 744.92,-778.51 734.7,-781.31 738.68,-787.07"/>
 </g>
 <!-- Subnet::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet1 -->
 <g id="node27" class="node">
 <title>Subnet::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet1</title>
-<polygon fill="#e5e5e5" stroke="#dddddd" points="1042.93,-1089.2 743.26,-1089.2 743.26,-1028.8 1042.93,-1028.8 1042.93,-1089.2"/>
-<text xml:space="preserve" text-anchor="start" x="755.26" y="-1067.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::Subnet</text>
-<text xml:space="preserve" text-anchor="start" x="755.26" y="-1040" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">ECSServiceStack/SkeletonVpc::ECS...</text>
+<polygon fill="#e5e5e5" stroke="#dddddd" points="1042.93,-855.2 743.26,-855.2 743.26,-794.8 1042.93,-794.8 1042.93,-855.2"/>
+<text xml:space="preserve" text-anchor="start" x="755.26" y="-833.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::Subnet</text>
+<text xml:space="preserve" text-anchor="start" x="755.26" y="-806" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">ECSServiceStack/SkeletonVpc::ECS...</text>
 </g>
 <!-- RouteTableAssociation::rt&#45;assoc::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet1::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet1&#45;&gt;Subnet::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet1 -->
 <g id="edge20" class="edge">
 <title>RouteTableAssociation::rt&#45;assoc::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet1::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet1&#45;&gt;Subnet::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet1</title>
-<path fill="none" stroke="#707070" d="M674.59,-948.05C682.98,-952.04 691.01,-956.66 698.41,-962 723,-979.77 709.87,-1002.15 734.41,-1020 735.59,-1020.86 736.8,-1021.71 738.02,-1022.53"/>
-<polygon fill="#707070" stroke="#707070" points="736.02,-1025.41 746.37,-1027.71 739.71,-1019.47 736.02,-1025.41"/>
+<path fill="none" stroke="#707070" d="M674.85,-872.62C696.55,-867.86 719.08,-862.93 741.04,-858.11"/>
+<polygon fill="#707070" stroke="#707070" points="741.62,-861.57 750.64,-856.01 740.13,-854.73 741.62,-861.57"/>
 </g>
 <!-- RouteTableAssociation::rt&#45;assoc::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet2::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet2 -->
 <g id="node17" class="node">
 <title>RouteTableAssociation::rt&#45;assoc::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet2::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet2</title>
-<polygon fill="#e5e5e5" stroke="#dddddd" points="674.41,-1486.2 396.1,-1486.2 396.1,-1425.8 674.41,-1425.8 674.41,-1486.2"/>
-<text xml:space="preserve" text-anchor="start" x="408.1" y="-1464.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::RouteTableAssociation</text>
-<text xml:space="preserve" text-anchor="start" x="408.1" y="-1437" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">rt&#45;assoc::ECSServiceStack/Skelet...</text>
+<polygon fill="#e5e5e5" stroke="#dddddd" points="674.41,-1112.2 396.1,-1112.2 396.1,-1051.8 674.41,-1051.8 674.41,-1112.2"/>
+<text xml:space="preserve" text-anchor="start" x="408.1" y="-1090.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::RouteTableAssociation</text>
+<text xml:space="preserve" text-anchor="start" x="408.1" y="-1063" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">rt&#45;assoc::ECSServiceStack/Skelet...</text>
 </g>
 <!-- RouteTableAssociation::rt&#45;assoc::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet2::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet2&#45;&gt;RouteTable::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet2 -->
 <g id="edge21" class="edge">
 <title>RouteTableAssociation::rt&#45;assoc::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet2::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet2&#45;&gt;RouteTable::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet2</title>
-<path fill="none" stroke="#707070" d="M674.85,-1483.65C693.53,-1487.38 712.82,-1491.23 731.83,-1495.02"/>
-<polygon fill="#707070" stroke="#707070" points="731.01,-1498.43 741.51,-1496.95 732.38,-1491.56 731.01,-1498.43"/>
+<path fill="none" stroke="#707070" d="M674.85,-1103.42C693.53,-1106.31 712.82,-1109.29 731.83,-1112.23"/>
+<polygon fill="#707070" stroke="#707070" points="731.08,-1115.65 741.49,-1113.72 732.15,-1108.74 731.08,-1115.65"/>
 </g>
 <!-- Subnet::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet2 -->
 <g id="node28" class="node">
 <title>Subnet::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet2</title>
-<polygon fill="#e5e5e5" stroke="#dddddd" points="1042.93,-1479.2 743.26,-1479.2 743.26,-1418.8 1042.93,-1418.8 1042.93,-1479.2"/>
-<text xml:space="preserve" text-anchor="start" x="755.26" y="-1457.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::Subnet</text>
-<text xml:space="preserve" text-anchor="start" x="755.26" y="-1430" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">ECSServiceStack/SkeletonVpc::ECS...</text>
+<polygon fill="#e5e5e5" stroke="#dddddd" points="1042.93,-1089.2 743.26,-1089.2 743.26,-1028.8 1042.93,-1028.8 1042.93,-1089.2"/>
+<text xml:space="preserve" text-anchor="start" x="755.26" y="-1067.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::Subnet</text>
+<text xml:space="preserve" text-anchor="start" x="755.26" y="-1040" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">ECSServiceStack/SkeletonVpc::ECS...</text>
 </g>
 <!-- RouteTableAssociation::rt&#45;assoc::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet2::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet2&#45;&gt;Subnet::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet2 -->
 <g id="edge22" class="edge">
 <title>RouteTableAssociation::rt&#45;assoc::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet2::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet2&#45;&gt;Subnet::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet2</title>
-<path fill="none" stroke="#707070" d="M674.85,-1453.27C693.44,-1452.91 712.64,-1452.53 731.57,-1452.16"/>
-<polygon fill="#707070" stroke="#707070" points="731.55,-1455.66 741.48,-1451.96 731.41,-1448.66 731.55,-1455.66"/>
+<path fill="none" stroke="#707070" d="M674.85,-1073.04C693.44,-1071.84 712.64,-1070.6 731.57,-1069.38"/>
+<polygon fill="#707070" stroke="#707070" points="731.73,-1072.87 741.48,-1068.74 731.27,-1065.89 731.73,-1072.87"/>
 </g>
 <!-- RouteTableAssociation::rt&#45;assoc::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/dataSubnet1::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/dataSubnet1 -->
 <g id="node18" class="node">
 <title>RouteTableAssociation::rt&#45;assoc::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/dataSubnet1::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/dataSubnet1</title>
-<polygon fill="#e5e5e5" stroke="#dddddd" points="674.41,-172.2 396.1,-172.2 396.1,-111.8 674.41,-111.8 674.41,-172.2"/>
-<text xml:space="preserve" text-anchor="start" x="408.1" y="-150.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::RouteTableAssociation</text>
-<text xml:space="preserve" text-anchor="start" x="408.1" y="-123" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">rt&#45;assoc::ECSServiceStack/Skelet...</text>
+<polygon fill="#e5e5e5" stroke="#dddddd" points="674.41,-1284.2 396.1,-1284.2 396.1,-1223.8 674.41,-1223.8 674.41,-1284.2"/>
+<text xml:space="preserve" text-anchor="start" x="408.1" y="-1262.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::RouteTableAssociation</text>
+<text xml:space="preserve" text-anchor="start" x="408.1" y="-1235" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">rt&#45;assoc::ECSServiceStack/Skelet...</text>
 </g>
 <!-- RouteTableAssociation::rt&#45;assoc::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/dataSubnet1::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/dataSubnet1&#45;&gt;RouteTable::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/dataSubnet1 -->
 <g id="edge23" class="edge">
 <title>RouteTableAssociation::rt&#45;assoc::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/dataSubnet1::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/dataSubnet1&#45;&gt;RouteTable::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/dataSubnet1</title>
-<path fill="none" stroke="#707070" d="M674.85,-157.19C693.44,-159.23 712.64,-161.33 731.57,-163.41"/>
-<polygon fill="#707070" stroke="#707070" points="731.16,-166.88 741.49,-164.49 731.93,-159.92 731.16,-166.88"/>
+<path fill="none" stroke="#707070" d="M674.85,-1269.19C693.44,-1271.23 712.64,-1273.33 731.57,-1275.41"/>
+<polygon fill="#707070" stroke="#707070" points="731.16,-1278.88 741.49,-1276.49 731.93,-1271.92 731.16,-1278.88"/>
 </g>
 <!-- Subnet::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/dataSubnet1 -->
 <g id="node29" class="node">
 <title>Subnet::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/dataSubnet1</title>
-<polygon fill="#e5e5e5" stroke="#dddddd" points="1042.93,-133.2 743.26,-133.2 743.26,-72.8 1042.93,-72.8 1042.93,-133.2"/>
-<text xml:space="preserve" text-anchor="start" x="755.26" y="-111.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::Subnet</text>
-<text xml:space="preserve" text-anchor="start" x="755.26" y="-84" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">ECSServiceStack/SkeletonVpc::ECS...</text>
+<polygon fill="#e5e5e5" stroke="#dddddd" points="1042.93,-1245.2 743.26,-1245.2 743.26,-1184.8 1042.93,-1184.8 1042.93,-1245.2"/>
+<text xml:space="preserve" text-anchor="start" x="755.26" y="-1223.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::Subnet</text>
+<text xml:space="preserve" text-anchor="start" x="755.26" y="-1196" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">ECSServiceStack/SkeletonVpc::ECS...</text>
 </g>
 <!-- RouteTableAssociation::rt&#45;assoc::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/dataSubnet1::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/dataSubnet1&#45;&gt;Subnet::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/dataSubnet1 -->
 <g id="edge24" class="edge">
 <title>RouteTableAssociation::rt&#45;assoc::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/dataSubnet1::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/dataSubnet1&#45;&gt;Subnet::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/dataSubnet1</title>
-<path fill="none" stroke="#707070" d="M674.85,-126.81C693.44,-124.77 712.64,-122.67 731.57,-120.59"/>
-<polygon fill="#707070" stroke="#707070" points="731.93,-124.08 741.49,-119.51 731.16,-117.12 731.93,-124.08"/>
+<path fill="none" stroke="#707070" d="M674.85,-1238.81C693.44,-1236.77 712.64,-1234.67 731.57,-1232.59"/>
+<polygon fill="#707070" stroke="#707070" points="731.93,-1236.08 741.49,-1231.51 731.16,-1229.12 731.93,-1236.08"/>
 </g>
 <!-- RouteTableAssociation::rt&#45;assoc::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/dataSubnet2::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/dataSubnet2 -->
 <g id="node19" class="node">
 <title>RouteTableAssociation::rt&#45;assoc::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/dataSubnet2::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/dataSubnet2</title>
-<polygon fill="#e5e5e5" stroke="#dddddd" points="674.41,-299.2 396.1,-299.2 396.1,-238.8 674.41,-238.8 674.41,-299.2"/>
-<text xml:space="preserve" text-anchor="start" x="408.1" y="-277.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::RouteTableAssociation</text>
-<text xml:space="preserve" text-anchor="start" x="408.1" y="-250" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">rt&#45;assoc::ECSServiceStack/Skelet...</text>
+<polygon fill="#e5e5e5" stroke="#dddddd" points="674.41,-1440.2 396.1,-1440.2 396.1,-1379.8 674.41,-1379.8 674.41,-1440.2"/>
+<text xml:space="preserve" text-anchor="start" x="408.1" y="-1418.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::RouteTableAssociation</text>
+<text xml:space="preserve" text-anchor="start" x="408.1" y="-1391" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">rt&#45;assoc::ECSServiceStack/Skelet...</text>
 </g>
 <!-- RouteTableAssociation::rt&#45;assoc::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/dataSubnet2::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/dataSubnet2&#45;&gt;RouteTable::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/dataSubnet2 -->
 <g id="edge25" class="edge">
 <title>RouteTableAssociation::rt&#45;assoc::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/dataSubnet2::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/dataSubnet2&#45;&gt;RouteTable::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/dataSubnet2</title>
-<path fill="none" stroke="#707070" d="M674.85,-295.49C693.53,-299.05 712.82,-302.74 731.83,-306.37"/>
-<polygon fill="#707070" stroke="#707070" points="731.02,-309.78 741.5,-308.22 732.34,-302.91 731.02,-309.78"/>
+<path fill="none" stroke="#707070" d="M674.85,-1425.19C693.44,-1427.23 712.64,-1429.33 731.57,-1431.41"/>
+<polygon fill="#707070" stroke="#707070" points="731.16,-1434.88 741.49,-1432.49 731.93,-1427.92 731.16,-1434.88"/>
 </g>
 <!-- Subnet::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/dataSubnet2 -->
 <g id="node30" class="node">
 <title>Subnet::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/dataSubnet2</title>
-<polygon fill="#e5e5e5" stroke="#dddddd" points="1042.93,-289.2 743.26,-289.2 743.26,-228.8 1042.93,-228.8 1042.93,-289.2"/>
-<text xml:space="preserve" text-anchor="start" x="755.26" y="-267.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::Subnet</text>
-<text xml:space="preserve" text-anchor="start" x="755.26" y="-240" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">ECSServiceStack/SkeletonVpc::ECS...</text>
+<polygon fill="#e5e5e5" stroke="#dddddd" points="1042.93,-1401.2 743.26,-1401.2 743.26,-1340.8 1042.93,-1340.8 1042.93,-1401.2"/>
+<text xml:space="preserve" text-anchor="start" x="755.26" y="-1379.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::Subnet</text>
+<text xml:space="preserve" text-anchor="start" x="755.26" y="-1352" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">ECSServiceStack/SkeletonVpc::ECS...</text>
 </g>
 <!-- RouteTableAssociation::rt&#45;assoc::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/dataSubnet2::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/dataSubnet2&#45;&gt;Subnet::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/dataSubnet2 -->
 <g id="edge26" class="edge">
 <title>RouteTableAssociation::rt&#45;assoc::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/dataSubnet2::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/dataSubnet2&#45;&gt;Subnet::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/dataSubnet2</title>
-<path fill="none" stroke="#707070" d="M674.85,-265.11C693.44,-264.58 712.64,-264.04 731.57,-263.51"/>
-<polygon fill="#707070" stroke="#707070" points="731.58,-267.01 741.48,-263.23 731.38,-260.02 731.58,-267.01"/>
+<path fill="none" stroke="#707070" d="M674.85,-1394.81C693.44,-1392.77 712.64,-1390.67 731.57,-1388.59"/>
+<polygon fill="#707070" stroke="#707070" points="731.93,-1392.08 741.49,-1387.51 731.16,-1385.12 731.93,-1392.08"/>
 </g>
 <!-- RouteTableAssociation::rt&#45;assoc::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet1::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet1 -->
 <g id="node20" class="node">
 <title>RouteTableAssociation::rt&#45;assoc::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet1::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet1</title>
-<polygon fill="#e5e5e5" stroke="#dddddd" points="674.41,-699.2 396.1,-699.2 396.1,-638.8 674.41,-638.8 674.41,-699.2"/>
-<text xml:space="preserve" text-anchor="start" x="408.1" y="-677.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::RouteTableAssociation</text>
-<text xml:space="preserve" text-anchor="start" x="408.1" y="-650" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">rt&#45;assoc::ECSServiceStack/Skelet...</text>
+<polygon fill="#e5e5e5" stroke="#dddddd" points="674.41,-445.2 396.1,-445.2 396.1,-384.8 674.41,-384.8 674.41,-445.2"/>
+<text xml:space="preserve" text-anchor="start" x="408.1" y="-423.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::RouteTableAssociation</text>
+<text xml:space="preserve" text-anchor="start" x="408.1" y="-396" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">rt&#45;assoc::ECSServiceStack/Skelet...</text>
 </g>
 <!-- RouteTableAssociation::rt&#45;assoc::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet1::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet1&#45;&gt;RouteTable::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet1 -->
 <g id="edge27" class="edge">
 <title>RouteTableAssociation::rt&#45;assoc::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet1::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet1&#45;&gt;RouteTable::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet1</title>
-<path fill="none" stroke="#707070" d="M674.85,-638.62C696.55,-633.86 719.08,-628.93 741.04,-624.11"/>
-<polygon fill="#707070" stroke="#707070" points="741.62,-627.57 750.64,-622.01 740.13,-620.73 741.62,-627.57"/>
+<path fill="none" stroke="#707070" d="M674.59,-389.95C682.98,-385.96 691.01,-381.34 698.41,-376 723,-358.23 709.87,-335.85 734.41,-318 735.59,-317.14 736.8,-316.29 738.02,-315.47"/>
+<polygon fill="#707070" stroke="#707070" points="739.71,-318.53 746.37,-310.29 736.02,-312.59 739.71,-318.53"/>
 </g>
 <!-- RouteTableAssociation::rt&#45;assoc::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet1::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet1&#45;&gt;Subnet::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet1 -->
 <g id="edge28" class="edge">
 <title>RouteTableAssociation::rt&#45;assoc::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet1::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet1&#45;&gt;Subnet::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet1</title>
-<path fill="none" stroke="#707070" d="M674.85,-699.38C696.55,-704.14 719.08,-709.07 741.04,-713.89"/>
-<polygon fill="#707070" stroke="#707070" points="740.13,-717.27 750.64,-715.99 741.62,-710.43 740.13,-717.27"/>
+<path fill="none" stroke="#707070" d="M674.85,-422.79C693.44,-423.83 712.64,-424.91 731.57,-425.98"/>
+<polygon fill="#707070" stroke="#707070" points="731.3,-429.47 741.48,-426.53 731.69,-422.48 731.3,-429.47"/>
 </g>
 <!-- RouteTableAssociation::rt&#45;assoc::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet2::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet2 -->
 <g id="node21" class="node">
 <title>RouteTableAssociation::rt&#45;assoc::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet2::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet2</title>
-<polygon fill="#e5e5e5" stroke="#dddddd" points="674.41,-621.2 396.1,-621.2 396.1,-560.8 674.41,-560.8 674.41,-621.2"/>
-<text xml:space="preserve" text-anchor="start" x="408.1" y="-599.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::RouteTableAssociation</text>
-<text xml:space="preserve" text-anchor="start" x="408.1" y="-572" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">rt&#45;assoc::ECSServiceStack/Skelet...</text>
+<polygon fill="#e5e5e5" stroke="#dddddd" points="674.41,-367.2 396.1,-367.2 396.1,-306.8 674.41,-306.8 674.41,-367.2"/>
+<text xml:space="preserve" text-anchor="start" x="408.1" y="-345.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::RouteTableAssociation</text>
+<text xml:space="preserve" text-anchor="start" x="408.1" y="-318" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">rt&#45;assoc::ECSServiceStack/Skelet...</text>
 </g>
 <!-- RouteTableAssociation::rt&#45;assoc::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet2::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet2&#45;&gt;RouteTable::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet2 -->
 <g id="edge29" class="edge">
 <title>RouteTableAssociation::rt&#45;assoc::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet2::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet2&#45;&gt;RouteTable::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet2</title>
-<path fill="none" stroke="#707070" d="M674.85,-560.62C696.55,-555.86 719.08,-550.93 741.04,-546.11"/>
-<polygon fill="#707070" stroke="#707070" points="741.62,-549.57 750.64,-544.01 740.13,-542.73 741.62,-549.57"/>
+<path fill="none" stroke="#707070" d="M674.59,-311.95C682.98,-307.96 691.01,-303.34 698.41,-298 723,-280.23 709.87,-257.85 734.41,-240 735.59,-239.14 736.8,-238.29 738.02,-237.47"/>
+<polygon fill="#707070" stroke="#707070" points="739.71,-240.53 746.37,-232.29 736.02,-234.59 739.71,-240.53"/>
 </g>
 <!-- Subnet::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet2 -->
 <g id="node32" class="node">
 <title>Subnet::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet2</title>
-<polygon fill="#e5e5e5" stroke="#dddddd" points="1042.93,-699.2 743.26,-699.2 743.26,-638.8 1042.93,-638.8 1042.93,-699.2"/>
-<text xml:space="preserve" text-anchor="start" x="755.26" y="-677.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::Subnet</text>
-<text xml:space="preserve" text-anchor="start" x="755.26" y="-650" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">ECSServiceStack/SkeletonVpc::ECS...</text>
+<polygon fill="#e5e5e5" stroke="#dddddd" points="1042.93,-387.2 743.26,-387.2 743.26,-326.8 1042.93,-326.8 1042.93,-387.2"/>
+<text xml:space="preserve" text-anchor="start" x="755.26" y="-365.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::Subnet</text>
+<text xml:space="preserve" text-anchor="start" x="755.26" y="-338" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">ECSServiceStack/SkeletonVpc::ECS...</text>
 </g>
 <!-- RouteTableAssociation::rt&#45;assoc::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet2::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet2&#45;&gt;Subnet::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet2 -->
 <g id="edge30" class="edge">
 <title>RouteTableAssociation::rt&#45;assoc::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet2::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet2&#45;&gt;Subnet::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet2</title>
-<path fill="none" stroke="#707070" d="M674.85,-621.38C696.55,-626.14 719.08,-631.07 741.04,-635.89"/>
-<polygon fill="#707070" stroke="#707070" points="740.13,-639.27 750.64,-637.99 741.62,-632.43 740.13,-639.27"/>
+<path fill="none" stroke="#707070" d="M674.85,-344.79C693.44,-345.83 712.64,-346.91 731.57,-347.98"/>
+<polygon fill="#707070" stroke="#707070" points="731.3,-351.47 741.48,-348.53 731.69,-344.48 731.3,-351.47"/>
 </g>
 <!-- SecurityGroup::sg::ECSServiceStack/SkeletonVpc::ECSServiceStack&#45;amazonecssampleLBSecurityGroup55736652&#45;JJ7IOCR1OO4S -->
 <g id="node22" class="node">
 <title>SecurityGroup::sg::ECSServiceStack/SkeletonVpc::ECSServiceStack&#45;amazonecssampleLBSecurityGroup55736652&#45;JJ7IOCR1OO4S</title>
-<polygon fill="#e5e5e5" stroke="#dddddd" points="1037.16,-1011.2 749.04,-1011.2 749.04,-950.8 1037.16,-950.8 1037.16,-1011.2"/>
-<text xml:space="preserve" text-anchor="start" x="761.04" y="-989.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::SecurityGroup</text>
-<text xml:space="preserve" text-anchor="start" x="761.04" y="-962" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">sg::ECSServiceStack/SkeletonVpc:...</text>
+<polygon fill="#e5e5e5" stroke="#dddddd" points="1037.16,-621.2 749.04,-621.2 749.04,-560.8 1037.16,-560.8 1037.16,-621.2"/>
+<text xml:space="preserve" text-anchor="start" x="761.04" y="-599.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::SecurityGroup</text>
+<text xml:space="preserve" text-anchor="start" x="761.04" y="-572" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">sg::ECSServiceStack/SkeletonVpc:...</text>
 </g>
 <!-- SecurityGroup::sg::ECSServiceStack/SkeletonVpc::ECSServiceStack&#45;amazonecssampleLBSecurityGroup55736652&#45;JJ7IOCR1OO4S&#45;&gt;Vpc::ECSServiceStack/SkeletonVpc -->
 <g id="edge31" class="edge">
 <title>SecurityGroup::sg::ECSServiceStack/SkeletonVpc::ECSServiceStack&#45;amazonecssampleLBSecurityGroup55736652&#45;JJ7IOCR1OO4S&#45;&gt;Vpc::ECSServiceStack/SkeletonVpc</title>
-<path fill="none" stroke="#707070" d="M1036.9,-950.37C1042.04,-947.8 1047.02,-945.02 1051.79,-942 1129.64,-892.73 1190.61,-800.88 1221.21,-748.1"/>
-<polygon fill="#707070" stroke="#707070" points="1224.08,-750.14 1225.99,-739.72 1218,-746.67 1224.08,-750.14"/>
+<path fill="none" stroke="#707070" d="M1032.97,-621.58C1039.43,-624.17 1045.74,-626.97 1051.79,-630 1111.97,-660.09 1170.24,-712 1206.28,-747.62"/>
+<polygon fill="#707070" stroke="#707070" points="1203.45,-749.74 1213,-754.34 1208.4,-744.79 1203.45,-749.74"/>
 </g>
 <!-- SecurityGroup::sg::ECSServiceStack/SkeletonVpc::ECSServiceStack&#45;amazonecssampleServiceSecurityGroup120A1640&#45;WFLIEAOYUPIO -->
 <g id="node23" class="node">
 <title>SecurityGroup::sg::ECSServiceStack/SkeletonVpc::ECSServiceStack&#45;amazonecssampleServiceSecurityGroup120A1640&#45;WFLIEAOYUPIO</title>
-<polygon fill="#e5e5e5" stroke="#dddddd" points="1037.16,-1167.2 749.04,-1167.2 749.04,-1106.8 1037.16,-1106.8 1037.16,-1167.2"/>
-<text xml:space="preserve" text-anchor="start" x="761.04" y="-1145.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::SecurityGroup</text>
-<text xml:space="preserve" text-anchor="start" x="761.04" y="-1118" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">sg::ECSServiceStack/SkeletonVpc:...</text>
+<polygon fill="#e5e5e5" stroke="#dddddd" points="1037.16,-699.2 749.04,-699.2 749.04,-638.8 1037.16,-638.8 1037.16,-699.2"/>
+<text xml:space="preserve" text-anchor="start" x="761.04" y="-677.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::SecurityGroup</text>
+<text xml:space="preserve" text-anchor="start" x="761.04" y="-650" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">sg::ECSServiceStack/SkeletonVpc:...</text>
 </g>
 <!-- SecurityGroup::sg::ECSServiceStack/SkeletonVpc::ECSServiceStack&#45;amazonecssampleServiceSecurityGroup120A1640&#45;WFLIEAOYUPIO&#45;&gt;Vpc::ECSServiceStack/SkeletonVpc -->
 <g id="edge32" class="edge">
 <title>SecurityGroup::sg::ECSServiceStack/SkeletonVpc::ECSServiceStack&#45;amazonecssampleServiceSecurityGroup120A1640&#45;WFLIEAOYUPIO&#45;&gt;Vpc::ECSServiceStack/SkeletonVpc</title>
-<path fill="none" stroke="#707070" d="M1037.49,-1107.93C1042.5,-1104.93 1047.29,-1101.63 1051.79,-1098 1165.46,-1006.29 1216.5,-830.05 1234.6,-749.73"/>
-<polygon fill="#707070" stroke="#707070" points="1238,-750.59 1236.72,-740.07 1231.16,-749.1 1238,-750.59"/>
+<path fill="none" stroke="#707070" d="M1024.46,-699.66C1033.75,-702.33 1042.94,-705.12 1051.79,-708 1089.45,-720.27 1130.22,-736.49 1164.38,-750.96"/>
+<polygon fill="#707070" stroke="#707070" points="1162.8,-754.09 1173.37,-754.8 1165.54,-747.65 1162.8,-754.09"/>
 </g>
 <!-- SecurityGroupRuleIngress::sg::ECSServiceStack/SkeletonVpc::ECSServiceStack&#45;amazonecssampleLBSecurityGroup55736652&#45;JJ7IOCR1OO4S&#45;rule&#45;ingress&#45;tcp&#45;80 -->
 <g id="node24" class="node">
 <title>SecurityGroupRuleIngress::sg::ECSServiceStack/SkeletonVpc::ECSServiceStack&#45;amazonecssampleLBSecurityGroup55736652&#45;JJ7IOCR1OO4S&#45;rule&#45;ingress&#45;tcp&#45;80</title>
-<polygon fill="#e5e5e5" stroke="#dddddd" points="679.31,-1031.2 391.2,-1031.2 391.2,-970.8 679.31,-970.8 679.31,-1031.2"/>
-<text xml:space="preserve" text-anchor="start" x="403.2" y="-1009.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::SecurityGroupRuleIngress</text>
-<text xml:space="preserve" text-anchor="start" x="403.2" y="-982" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">sg::ECSServiceStack/SkeletonVpc:...</text>
+<polygon fill="#e5e5e5" stroke="#dddddd" points="679.31,-679.2 391.2,-679.2 391.2,-618.8 679.31,-618.8 679.31,-679.2"/>
+<text xml:space="preserve" text-anchor="start" x="403.2" y="-657.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::SecurityGroupRuleIngress</text>
+<text xml:space="preserve" text-anchor="start" x="403.2" y="-630" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">sg::ECSServiceStack/SkeletonVpc:...</text>
 </g>
 <!-- SecurityGroupRuleIngress::sg::ECSServiceStack/SkeletonVpc::ECSServiceStack&#45;amazonecssampleLBSecurityGroup55736652&#45;JJ7IOCR1OO4S&#45;rule&#45;ingress&#45;tcp&#45;80&#45;&gt;SecurityGroup::sg::ECSServiceStack/SkeletonVpc::ECSServiceStack&#45;amazonecssampleLBSecurityGroup55736652&#45;JJ7IOCR1OO4S -->
 <g id="edge33" class="edge">
 <title>SecurityGroupRuleIngress::sg::ECSServiceStack/SkeletonVpc::ECSServiceStack&#45;amazonecssampleLBSecurityGroup55736652&#45;JJ7IOCR1OO4S&#45;rule&#45;ingress&#45;tcp&#45;80&#45;&gt;SecurityGroup::sg::ECSServiceStack/SkeletonVpc::ECSServiceStack&#45;amazonecssampleLBSecurityGroup55736652&#45;JJ7IOCR1OO4S</title>
-<path fill="none" stroke="#707070" d="M679.71,-992.94C698.75,-991.87 718.33,-990.77 737.55,-989.69"/>
-<polygon fill="#707070" stroke="#707070" points="737.51,-993.19 747.3,-989.14 737.12,-986.21 737.51,-993.19"/>
+<path fill="none" stroke="#707070" d="M679.71,-625.62C698.75,-622.52 718.33,-619.32 737.55,-616.19"/>
+<polygon fill="#707070" stroke="#707070" points="738.01,-619.66 747.32,-614.6 736.88,-612.75 738.01,-619.66"/>
 </g>
 <!-- SecurityGroupRuleIngress::sg::ECSServiceStack/SkeletonVpc::ECSServiceStack&#45;amazonecssampleServiceSecurityGroup120A1640&#45;WFLIEAOYUPIO&#45;rule&#45;ingress&#45;tcp&#45;80 -->
 <g id="node25" class="node">
 <title>SecurityGroupRuleIngress::sg::ECSServiceStack/SkeletonVpc::ECSServiceStack&#45;amazonecssampleServiceSecurityGroup120A1640&#45;WFLIEAOYUPIO&#45;rule&#45;ingress&#45;tcp&#45;80</title>
-<polygon fill="#e5e5e5" stroke="#dddddd" points="679.31,-1109.2 391.2,-1109.2 391.2,-1048.8 679.31,-1048.8 679.31,-1109.2"/>
-<text xml:space="preserve" text-anchor="start" x="403.2" y="-1087.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::SecurityGroupRuleIngress</text>
-<text xml:space="preserve" text-anchor="start" x="403.2" y="-1060" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">sg::ECSServiceStack/SkeletonVpc:...</text>
+<polygon fill="#e5e5e5" stroke="#dddddd" points="679.31,-835.2 391.2,-835.2 391.2,-774.8 679.31,-774.8 679.31,-835.2"/>
+<text xml:space="preserve" text-anchor="start" x="403.2" y="-813.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::SecurityGroupRuleIngress</text>
+<text xml:space="preserve" text-anchor="start" x="403.2" y="-786" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">sg::ECSServiceStack/SkeletonVpc:...</text>
 </g>
 <!-- SecurityGroupRuleIngress::sg::ECSServiceStack/SkeletonVpc::ECSServiceStack&#45;amazonecssampleServiceSecurityGroup120A1640&#45;WFLIEAOYUPIO&#45;rule&#45;ingress&#45;tcp&#45;80&#45;&gt;SecurityGroup::sg::ECSServiceStack/SkeletonVpc::ECSServiceStack&#45;amazonecssampleLBSecurityGroup55736652&#45;JJ7IOCR1OO4S -->
 <g id="edge35" class="edge">
 <title>SecurityGroupRuleIngress::sg::ECSServiceStack/SkeletonVpc::ECSServiceStack&#45;amazonecssampleServiceSecurityGroup120A1640&#45;WFLIEAOYUPIO&#45;rule&#45;ingress&#45;tcp&#45;80&#45;&gt;SecurityGroup::sg::ECSServiceStack/SkeletonVpc::ECSServiceStack&#45;amazonecssampleLBSecurityGroup55736652&#45;JJ7IOCR1OO4S</title>
-<path fill="none" stroke="#707070" d="M675.04,-1048.3C683.01,-1045.71 690.85,-1042.94 698.41,-1040 715.46,-1033.35 717.37,-1026.7 734.41,-1020 738.5,-1018.39 742.67,-1016.83 746.91,-1015.33"/>
-<polygon fill="#707070" stroke="#707070" points="747.79,-1018.72 756.12,-1012.18 745.53,-1012.1 747.79,-1018.72"/>
+<path fill="none" stroke="#707070" d="M679.59,-780.56C686.37,-776.39 692.71,-771.57 698.41,-766 743.12,-722.29 689.83,-673.85 734.41,-630 736.2,-628.23 738.07,-626.54 739.99,-624.92"/>
+<polygon fill="#707070" stroke="#707070" points="741.71,-628.01 747.58,-619.19 737.49,-622.42 741.71,-628.01"/>
 </g>
 <!-- SecurityGroupRuleIngress::sg::ECSServiceStack/SkeletonVpc::ECSServiceStack&#45;amazonecssampleServiceSecurityGroup120A1640&#45;WFLIEAOYUPIO&#45;rule&#45;ingress&#45;tcp&#45;80&#45;&gt;SecurityGroup::sg::ECSServiceStack/SkeletonVpc::ECSServiceStack&#45;amazonecssampleServiceSecurityGroup120A1640&#45;WFLIEAOYUPIO -->
 <g id="edge34" class="edge">
 <title>SecurityGroupRuleIngress::sg::ECSServiceStack/SkeletonVpc::ECSServiceStack&#45;amazonecssampleServiceSecurityGroup120A1640&#45;WFLIEAOYUPIO&#45;rule&#45;ingress&#45;tcp&#45;80&#45;&gt;SecurityGroup::sg::ECSServiceStack/SkeletonVpc::ECSServiceStack&#45;amazonecssampleServiceSecurityGroup120A1640&#45;WFLIEAOYUPIO</title>
-<path fill="none" stroke="#707070" d="M679.71,-1102.38C698.75,-1105.48 718.33,-1108.68 737.55,-1111.81"/>
-<polygon fill="#707070" stroke="#707070" points="736.88,-1115.25 747.32,-1113.4 738.01,-1108.34 736.88,-1115.25"/>
+<path fill="none" stroke="#707070" d="M679.74,-777.4C686.27,-774.02 692.54,-770.24 698.41,-766 723,-748.23 709.87,-725.85 734.41,-708 735.97,-706.86 737.57,-705.75 739.2,-704.68"/>
+<polygon fill="#707070" stroke="#707070" points="740.75,-707.83 747.48,-699.65 737.11,-701.85 740.75,-707.83"/>
 </g>
 <!-- SecurityGroupRuleEgress::sg::ECSServiceStack/SkeletonVpc::ECSServiceStack&#45;amazonecssampleLBSecurityGroup55736652&#45;JJ7IOCR1OO4S&#45;rule&#45;egress&#45;tcp&#45;80 -->
 <g id="node26" class="node">
 <title>SecurityGroupRuleEgress::sg::ECSServiceStack/SkeletonVpc::ECSServiceStack&#45;amazonecssampleLBSecurityGroup55736652&#45;JJ7IOCR1OO4S&#45;rule&#45;egress&#45;tcp&#45;80</title>
-<polygon fill="#e5e5e5" stroke="#dddddd" points="679.31,-1187.2 391.2,-1187.2 391.2,-1126.8 679.31,-1126.8 679.31,-1187.2"/>
-<text xml:space="preserve" text-anchor="start" x="403.2" y="-1165.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::SecurityGroupRuleEgress</text>
-<text xml:space="preserve" text-anchor="start" x="403.2" y="-1138" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">sg::ECSServiceStack/SkeletonVpc:...</text>
+<polygon fill="#e5e5e5" stroke="#dddddd" points="679.31,-757.2 391.2,-757.2 391.2,-696.8 679.31,-696.8 679.31,-757.2"/>
+<text xml:space="preserve" text-anchor="start" x="403.2" y="-735.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">EC2::SecurityGroupRuleEgress</text>
+<text xml:space="preserve" text-anchor="start" x="403.2" y="-708" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">sg::ECSServiceStack/SkeletonVpc:...</text>
 </g>
 <!-- SecurityGroupRuleEgress::sg::ECSServiceStack/SkeletonVpc::ECSServiceStack&#45;amazonecssampleLBSecurityGroup55736652&#45;JJ7IOCR1OO4S&#45;rule&#45;egress&#45;tcp&#45;80&#45;&gt;SecurityGroup::sg::ECSServiceStack/SkeletonVpc::ECSServiceStack&#45;amazonecssampleLBSecurityGroup55736652&#45;JJ7IOCR1OO4S -->
 <g id="edge36" class="edge">
 <title>SecurityGroupRuleEgress::sg::ECSServiceStack/SkeletonVpc::ECSServiceStack&#45;amazonecssampleLBSecurityGroup55736652&#45;JJ7IOCR1OO4S&#45;rule&#45;egress&#45;tcp&#45;80&#45;&gt;SecurityGroup::sg::ECSServiceStack/SkeletonVpc::ECSServiceStack&#45;amazonecssampleLBSecurityGroup55736652&#45;JJ7IOCR1OO4S</title>
-<path fill="none" stroke="#707070" d="M679.74,-1131.47C686.39,-1127.57 692.68,-1123.1 698.41,-1118 733.06,-1087.15 699.85,-1050.96 734.41,-1020 736.06,-1018.52 737.76,-1017.09 739.51,-1015.71"/>
-<polygon fill="#707070" stroke="#707070" points="741.22,-1018.79 747.33,-1010.14 737.16,-1013.09 741.22,-1018.79"/>
+<path fill="none" stroke="#707070" d="M679.74,-699.4C686.27,-696.02 692.54,-692.24 698.41,-688 723,-670.23 709.87,-647.85 734.41,-630 735.97,-628.86 737.57,-627.75 739.2,-626.68"/>
+<polygon fill="#707070" stroke="#707070" points="740.75,-629.83 747.48,-621.65 737.11,-623.85 740.75,-629.83"/>
 </g>
 <!-- SecurityGroupRuleEgress::sg::ECSServiceStack/SkeletonVpc::ECSServiceStack&#45;amazonecssampleLBSecurityGroup55736652&#45;JJ7IOCR1OO4S&#45;rule&#45;egress&#45;tcp&#45;80&#45;&gt;SecurityGroup::sg::ECSServiceStack/SkeletonVpc::ECSServiceStack&#45;amazonecssampleServiceSecurityGroup120A1640&#45;WFLIEAOYUPIO -->
 <g id="edge37" class="edge">
 <title>SecurityGroupRuleEgress::sg::ECSServiceStack/SkeletonVpc::ECSServiceStack&#45;amazonecssampleLBSecurityGroup55736652&#45;JJ7IOCR1OO4S&#45;rule&#45;egress&#45;tcp&#45;80&#45;&gt;SecurityGroup::sg::ECSServiceStack/SkeletonVpc::ECSServiceStack&#45;amazonecssampleServiceSecurityGroup120A1640&#45;WFLIEAOYUPIO</title>
-<path fill="none" stroke="#707070" d="M679.71,-1148.94C698.75,-1147.87 718.33,-1146.77 737.55,-1145.69"/>
-<polygon fill="#707070" stroke="#707070" points="737.51,-1149.19 747.3,-1145.14 737.12,-1142.21 737.51,-1149.19"/>
+<path fill="none" stroke="#707070" d="M679.71,-703.62C698.75,-700.52 718.33,-697.32 737.55,-694.19"/>
+<polygon fill="#707070" stroke="#707070" points="738.01,-697.66 747.32,-692.6 736.88,-690.75 738.01,-697.66"/>
 </g>
 <!-- Subnet::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet1&#45;&gt;Vpc::ECSServiceStack/SkeletonVpc -->
 <g id="edge38" class="edge">
 <title>Subnet::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet1&#45;&gt;Vpc::ECSServiceStack/SkeletonVpc</title>
-<path fill="none" stroke="#707070" d="M1038.94,-1028.33C1043.39,-1025.77 1047.69,-1023 1051.79,-1020 1147.43,-949.99 1205.15,-816.26 1229.42,-748.91"/>
-<polygon fill="#707070" stroke="#707070" points="1232.63,-750.32 1232.66,-739.73 1226.03,-747.99 1232.63,-750.32"/>
+<path fill="none" stroke="#707070" d="M1043.26,-808.32C1065.39,-805.84 1088.08,-803.31 1109.86,-800.87"/>
+<polygon fill="#707070" stroke="#707070" points="1110.1,-804.37 1119.65,-799.78 1109.32,-797.41 1110.1,-804.37"/>
 </g>
 <!-- Subnet::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet2&#45;&gt;Vpc::ECSServiceStack/SkeletonVpc -->
 <g id="edge39" class="edge">
 <title>Subnet::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet2&#45;&gt;Vpc::ECSServiceStack/SkeletonVpc</title>
-<path fill="none" stroke="#707070" d="M1042.96,-1418.42C1046.08,-1415.82 1049.03,-1413.02 1051.79,-1410 1087.28,-1371.17 1075.47,-1227.15 1087.79,-1176 1126.54,-1015.06 1195.24,-830.18 1226.51,-749.39"/>
-<polygon fill="#707070" stroke="#707070" points="1229.76,-750.7 1230.12,-740.11 1223.24,-748.16 1229.76,-750.7"/>
+<path fill="none" stroke="#707070" d="M1036.9,-1028.37C1042.04,-1025.8 1047.02,-1023.02 1051.79,-1020 1129.64,-970.73 1190.61,-878.88 1221.21,-826.1"/>
+<polygon fill="#707070" stroke="#707070" points="1224.08,-828.14 1225.99,-817.72 1218,-824.67 1224.08,-828.14"/>
 </g>
 <!-- Subnet::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/dataSubnet1&#45;&gt;Vpc::ECSServiceStack/SkeletonVpc -->
 <g id="edge40" class="edge">
 <title>Subnet::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/dataSubnet1&#45;&gt;Vpc::ECSServiceStack/SkeletonVpc</title>
-<path fill="none" stroke="#707070" d="M1041.26,-133.51C1044.95,-136.12 1048.47,-138.94 1051.79,-142 1207.94,-285.69 1236.53,-561.27 1241.71,-666.11"/>
-<polygon fill="#707070" stroke="#707070" points="1238.21,-666.11 1242.15,-675.94 1245.2,-665.8 1238.21,-666.11"/>
+<path fill="none" stroke="#707070" d="M1040.04,-1184.36C1044.13,-1181.79 1048.06,-1179.01 1051.79,-1176 1165.46,-1084.29 1216.5,-908.05 1234.6,-827.73"/>
+<polygon fill="#707070" stroke="#707070" points="1238,-828.59 1236.72,-818.07 1231.16,-827.1 1238,-828.59"/>
 </g>
 <!-- Subnet::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/dataSubnet2&#45;&gt;Vpc::ECSServiceStack/SkeletonVpc -->
 <g id="edge41" class="edge">
 <title>Subnet::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/dataSubnet2&#45;&gt;Vpc::ECSServiceStack/SkeletonVpc</title>
-<path fill="none" stroke="#707070" d="M1040.12,-289.54C1044.18,-292.14 1048.09,-294.95 1051.79,-298 1170.24,-395.48 1219.16,-582.94 1235.7,-666.28"/>
-<polygon fill="#707070" stroke="#707070" points="1232.25,-666.92 1237.58,-676.08 1239.13,-665.6 1232.25,-666.92"/>
+<path fill="none" stroke="#707070" d="M1041.22,-1340.45C1044.92,-1337.85 1048.45,-1335.04 1051.79,-1332 1203.08,-1194.32 1234.57,-930.08 1241.12,-827.84"/>
+<polygon fill="#707070" stroke="#707070" points="1244.61,-828.17 1241.7,-817.98 1237.62,-827.76 1244.61,-828.17"/>
 </g>
 <!-- Subnet::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet1&#45;&gt;Vpc::ECSServiceStack/SkeletonVpc -->
 <g id="edge42" class="edge">
 <title>Subnet::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet1&#45;&gt;Vpc::ECSServiceStack/SkeletonVpc</title>
-<path fill="none" stroke="#707070" d="M1043.26,-730.32C1065.39,-727.84 1088.08,-725.31 1109.86,-722.87"/>
-<polygon fill="#707070" stroke="#707070" points="1110.1,-726.37 1119.65,-721.78 1109.32,-719.41 1110.1,-726.37"/>
+<path fill="none" stroke="#707070" d="M1038.94,-465.67C1043.39,-468.23 1047.69,-471 1051.79,-474 1147.43,-544.01 1205.15,-677.74 1229.42,-745.09"/>
+<polygon fill="#707070" stroke="#707070" points="1226.03,-746.01 1232.66,-754.27 1232.63,-743.68 1226.03,-746.01"/>
 </g>
 <!-- Subnet::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet2&#45;&gt;Vpc::ECSServiceStack/SkeletonVpc -->
 <g id="edge43" class="edge">
 <title>Subnet::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet2&#45;&gt;Vpc::ECSServiceStack/SkeletonVpc</title>
-<path fill="none" stroke="#707070" d="M1043.26,-685.68C1065.39,-688.16 1088.08,-690.69 1109.86,-693.13"/>
-<polygon fill="#707070" stroke="#707070" points="1109.32,-696.59 1119.65,-694.22 1110.1,-689.63 1109.32,-696.59"/>
+<path fill="none" stroke="#707070" d="M1040.04,-387.64C1044.13,-390.21 1048.06,-392.99 1051.79,-396 1165.46,-487.71 1216.5,-663.95 1234.6,-744.27"/>
+<polygon fill="#707070" stroke="#707070" points="1231.16,-744.9 1236.72,-753.93 1238,-743.41 1231.16,-744.9"/>
 </g>
 <!-- Cluster::service&#45;cluster -->
 <g id="node34" class="node">
 <title>Cluster::service&#45;cluster</title>
-<polygon fill="#e5e5e5" stroke="#dddddd" points="956.66,-1323.2 829.53,-1323.2 829.53,-1262.8 956.66,-1262.8 956.66,-1323.2"/>
-<text xml:space="preserve" text-anchor="start" x="841.53" y="-1301.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">ECS::Cluster</text>
-<text xml:space="preserve" text-anchor="start" x="841.53" y="-1274" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">service&#45;cluster</text>
+<polygon fill="#e5e5e5" stroke="#dddddd" points="956.66,-1011.2 829.53,-1011.2 829.53,-950.8 956.66,-950.8 956.66,-1011.2"/>
+<text xml:space="preserve" text-anchor="start" x="841.53" y="-989.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">ECS::Cluster</text>
+<text xml:space="preserve" text-anchor="start" x="841.53" y="-962" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">service&#45;cluster</text>
 </g>
 <!-- Service::ECSServiceStack&#45;amazonecssampleService537E3215&#45;6H3vkrpqYP3l -->
 <g id="node35" class="node">
 <title>Service::ECSServiceStack&#45;amazonecssampleService537E3215&#45;6H3vkrpqYP3l</title>
-<polygon fill="#e5e5e5" stroke="#dddddd" points="691.75,-1294.2 378.75,-1294.2 378.75,-1233.8 691.75,-1233.8 691.75,-1294.2"/>
-<text xml:space="preserve" text-anchor="start" x="390.75" y="-1272.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">ECS::Service</text>
-<text xml:space="preserve" text-anchor="start" x="390.75" y="-1245" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">ECSServiceStack&#45;amazonecssampleS...</text>
+<polygon fill="#e5e5e5" stroke="#dddddd" points="691.75,-1031.2 378.75,-1031.2 378.75,-970.8 691.75,-970.8 691.75,-1031.2"/>
+<text xml:space="preserve" text-anchor="start" x="390.75" y="-1009.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">ECS::Service</text>
+<text xml:space="preserve" text-anchor="start" x="390.75" y="-982" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">ECSServiceStack&#45;amazonecssampleS...</text>
 </g>
 <!-- Service::ECSServiceStack&#45;amazonecssampleService537E3215&#45;6H3vkrpqYP3l&#45;&gt;SecurityGroup::sg::ECSServiceStack/SkeletonVpc::ECSServiceStack&#45;amazonecssampleServiceSecurityGroup120A1640&#45;WFLIEAOYUPIO -->
 <g id="edge48" class="edge">
 <title>Service::ECSServiceStack&#45;amazonecssampleService537E3215&#45;6H3vkrpqYP3l&#45;&gt;SecurityGroup::sg::ECSServiceStack/SkeletonVpc::ECSServiceStack&#45;amazonecssampleServiceSecurityGroup120A1640&#45;WFLIEAOYUPIO</title>
-<path fill="none" stroke="#707070" d="M614.15,-1233.37C641.12,-1222.23 671.36,-1209.14 698.41,-1196 714.87,-1188 717.37,-1182.7 734.41,-1176 738.5,-1174.39 742.67,-1172.83 746.91,-1171.33"/>
-<polygon fill="#707070" stroke="#707070" points="747.79,-1174.72 756.12,-1168.18 745.53,-1168.1 747.79,-1174.72"/>
+<path fill="none" stroke="#707070" d="M663.81,-970.36C676.93,-962.88 688.9,-953.58 698.41,-942 765.16,-860.66 663.42,-785.67 734.41,-708 736.18,-706.05 738.04,-704.2 739.97,-702.43"/>
+<polygon fill="#707070" stroke="#707070" points="742.13,-705.18 747.7,-696.17 737.72,-699.75 742.13,-705.18"/>
 </g>
 <!-- Service::ECSServiceStack&#45;amazonecssampleService537E3215&#45;6H3vkrpqYP3l&#45;&gt;Subnet::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet1 -->
 <g id="edge46" class="edge">
 <title>Service::ECSServiceStack&#45;amazonecssampleService537E3215&#45;6H3vkrpqYP3l&#45;&gt;Subnet::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet1</title>
-<path fill="none" stroke="#707070" d="M644.44,-1233.34C664.29,-1223.87 683.43,-1211.67 698.41,-1196 730.47,-1162.46 699.85,-1128.96 734.41,-1098 734.93,-1097.53 735.46,-1097.06 736,-1096.6"/>
-<polygon fill="#707070" stroke="#707070" points="738.06,-1099.43 743.84,-1090.55 733.79,-1093.89 738.06,-1099.43"/>
+<path fill="none" stroke="#707070" d="M655.09,-970.43C670.83,-962.9 685.84,-953.56 698.41,-942 726.51,-916.15 704.97,-888.32 734.41,-864 735.21,-863.33 736.03,-862.68 736.86,-862.03"/>
+<polygon fill="#707070" stroke="#707070" points="738.68,-865.03 744.83,-856.4 734.64,-859.31 738.68,-865.03"/>
 </g>
 <!-- Service::ECSServiceStack&#45;amazonecssampleService537E3215&#45;6H3vkrpqYP3l&#45;&gt;Subnet::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet2 -->
 <g id="edge47" class="edge">
 <title>Service::ECSServiceStack&#45;amazonecssampleService537E3215&#45;6H3vkrpqYP3l&#45;&gt;Subnet::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/applicationSubnet2</title>
-<path fill="none" stroke="#707070" d="M569.03,-1294.57C606.32,-1327.74 670.38,-1379.96 734.41,-1410 737.4,-1411.4 740.45,-1412.76 743.54,-1414.07"/>
-<polygon fill="#707070" stroke="#707070" points="742.23,-1417.32 752.81,-1417.79 744.83,-1410.82 742.23,-1417.32"/>
+<path fill="none" stroke="#707070" d="M692.07,-1026.4C705.29,-1028.55 718.66,-1030.73 731.91,-1032.89"/>
+<polygon fill="#707070" stroke="#707070" points="731.07,-1036.3 741.5,-1034.45 732.2,-1029.39 731.07,-1036.3"/>
 </g>
 <!-- Service::ECSServiceStack&#45;amazonecssampleService537E3215&#45;6H3vkrpqYP3l&#45;&gt;Cluster::service&#45;cluster -->
 <g id="edge44" class="edge">
 <title>Service::ECSServiceStack&#45;amazonecssampleService537E3215&#45;6H3vkrpqYP3l&#45;&gt;Cluster::service&#45;cluster</title>
-<path fill="none" stroke="#707070" d="M692.07,-1276.7C735.94,-1280.27 781.62,-1284 818.24,-1286.98"/>
-<polygon fill="#707070" stroke="#707070" points="817.54,-1290.44 827.79,-1287.76 818.11,-1283.46 817.54,-1290.44"/>
+<path fill="none" stroke="#707070" d="M692.07,-992.24C735.94,-989.78 781.62,-987.21 818.24,-985.15"/>
+<polygon fill="#707070" stroke="#707070" points="818,-988.67 827.79,-984.61 817.61,-981.68 818,-988.67"/>
 </g>
 <!-- TaskDefinition::ECSServiceStackamazonecssampleTaskDef499685C5 -->
 <g id="node36" class="node">
 <title>TaskDefinition::ECSServiceStackamazonecssampleTaskDef499685C5</title>
-<polygon fill="#e5e5e5" stroke="#dddddd" points="1050.93,-1245.2 735.26,-1245.2 735.26,-1184.8 1050.93,-1184.8 1050.93,-1245.2"/>
-<text xml:space="preserve" text-anchor="start" x="747.26" y="-1223.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">ECS::TaskDefinition</text>
-<text xml:space="preserve" text-anchor="start" x="747.26" y="-1196" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">ECSServiceStackamazonecssampleTa...</text>
+<polygon fill="#e5e5e5" stroke="#dddddd" points="1050.93,-1557.2 735.26,-1557.2 735.26,-1496.8 1050.93,-1496.8 1050.93,-1557.2"/>
+<text xml:space="preserve" text-anchor="start" x="747.26" y="-1535.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">ECS::TaskDefinition</text>
+<text xml:space="preserve" text-anchor="start" x="747.26" y="-1508" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">ECSServiceStackamazonecssampleTa...</text>
 </g>
 <!-- Service::ECSServiceStack&#45;amazonecssampleService537E3215&#45;6H3vkrpqYP3l&#45;&gt;TaskDefinition::ECSServiceStackamazonecssampleTaskDef499685C5 -->
 <g id="edge45" class="edge">
 <title>Service::ECSServiceStack&#45;amazonecssampleService537E3215&#45;6H3vkrpqYP3l&#45;&gt;TaskDefinition::ECSServiceStackamazonecssampleTaskDef499685C5</title>
-<path fill="none" stroke="#707070" d="M692.07,-1242.54C702.5,-1241.11 713.04,-1239.66 723.53,-1238.21"/>
-<polygon fill="#707070" stroke="#707070" points="723.96,-1241.69 733.39,-1236.85 723,-1234.75 723.96,-1241.69"/>
+<path fill="none" stroke="#707070" d="M686.72,-1031.47C690.93,-1034.94 694.85,-1038.77 698.41,-1043 762.25,-1118.94 670.15,-1412.41 734.41,-1488 734.49,-1488.09 734.57,-1488.19 734.65,-1488.28"/>
+<polygon fill="#707070" stroke="#707070" points="732.06,-1490.64 741.56,-1495.32 737.05,-1485.74 732.06,-1490.64"/>
 </g>
 <!-- TargetGroup::ECSSe&#45;amazo&#45;1HU1HZ8BFKNTJ -->
 <g id="node39" class="node">
 <title>TargetGroup::ECSSe&#45;amazo&#45;1HU1HZ8BFKNTJ</title>
-<polygon fill="#e5e5e5" stroke="#dddddd" points="1051.79,-1401.2 734.41,-1401.2 734.41,-1340.8 1051.79,-1340.8 1051.79,-1401.2"/>
-<text xml:space="preserve" text-anchor="start" x="746.41" y="-1379.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">ElasticLoadBalancingV2::TargetGroup</text>
-<text xml:space="preserve" text-anchor="start" x="746.41" y="-1352" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">ECSSe&#45;amazo&#45;1HU1HZ8BFKNTJ</text>
+<polygon fill="#e5e5e5" stroke="#dddddd" points="1051.79,-933.2 734.41,-933.2 734.41,-872.8 1051.79,-872.8 1051.79,-933.2"/>
+<text xml:space="preserve" text-anchor="start" x="746.41" y="-911.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">ElasticLoadBalancingV2::TargetGroup</text>
+<text xml:space="preserve" text-anchor="start" x="746.41" y="-884" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">ECSSe&#45;amazo&#45;1HU1HZ8BFKNTJ</text>
 </g>
 <!-- Service::ECSServiceStack&#45;amazonecssampleService537E3215&#45;6H3vkrpqYP3l&#45;&gt;TargetGroup::ECSSe&#45;amazo&#45;1HU1HZ8BFKNTJ -->
 <g id="edge49" class="edge">
 <title>Service::ECSServiceStack&#45;amazonecssampleService537E3215&#45;6H3vkrpqYP3l&#45;&gt;TargetGroup::ECSSe&#45;amazo&#45;1HU1HZ8BFKNTJ</title>
-<path fill="none" stroke="#707070" d="M620.1,-1294.6C655.19,-1306.93 696.55,-1320.85 734.41,-1332 740.56,-1333.81 746.86,-1335.61 753.24,-1337.38"/>
-<polygon fill="#707070" stroke="#707070" points="752.01,-1340.67 762.58,-1339.94 753.86,-1333.92 752.01,-1340.67"/>
+<path fill="none" stroke="#707070" d="M656.33,-970.3C670.6,-966.1 684.88,-961.63 698.41,-957 714.8,-951.39 717.95,-947.43 734.41,-942 739.79,-940.22 745.3,-938.49 750.89,-936.79"/>
+<polygon fill="#707070" stroke="#707070" points="751.67,-940.21 760.26,-934.02 749.68,-933.5 751.67,-940.21"/>
+</g>
+<!-- Role::ECSServiceStack&#45;amazonecssampleTaskDefExecutionRol&#45;1391KZSJLULK2 -->
+<g id="node40" class="node">
+<title>Role::ECSServiceStack&#45;amazonecssampleTaskDefExecutionRol&#45;1391KZSJLULK2</title>
+<polygon fill="#e5e5e5" stroke="#dddddd" points="1399.89,-1479.2 1087.79,-1479.2 1087.79,-1418.8 1399.89,-1418.8 1399.89,-1479.2"/>
+<text xml:space="preserve" text-anchor="start" x="1099.79" y="-1457.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">IAM::Role</text>
+<text xml:space="preserve" text-anchor="start" x="1099.79" y="-1430" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">ECSServiceStack&#45;amazonecssampleT...</text>
+</g>
+<!-- TaskDefinition::ECSServiceStackamazonecssampleTaskDef499685C5&#45;&gt;Role::ECSServiceStack&#45;amazonecssampleTaskDefExecutionRol&#45;1391KZSJLULK2 -->
+<g id="edge51" class="edge">
+<title>TaskDefinition::ECSServiceStackamazonecssampleTaskDef499685C5&#45;&gt;Role::ECSServiceStack&#45;amazonecssampleTaskDefExecutionRol&#45;1391KZSJLULK2</title>
+<path fill="none" stroke="#707070" d="M1031.18,-1496.34C1052.05,-1491.67 1073.67,-1486.84 1094.76,-1482.12"/>
+<polygon fill="#707070" stroke="#707070" points="1095.26,-1485.59 1104.25,-1480 1093.73,-1478.76 1095.26,-1485.59"/>
 </g>
 <!-- Role::ECSServiceStack&#45;amazonecssampleTaskDefTaskRole527D&#45;1JLMLL2357T0V -->
-<g id="node40" class="node">
+<g id="node41" class="node">
 <title>Role::ECSServiceStack&#45;amazonecssampleTaskDefTaskRole527D&#45;1JLMLL2357T0V</title>
-<polygon fill="#e5e5e5" stroke="#dddddd" points="1399.89,-1245.2 1087.79,-1245.2 1087.79,-1184.8 1399.89,-1184.8 1399.89,-1245.2"/>
-<text xml:space="preserve" text-anchor="start" x="1099.79" y="-1223.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">IAM::Role</text>
-<text xml:space="preserve" text-anchor="start" x="1099.79" y="-1196" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">ECSServiceStack&#45;amazonecssampleT...</text>
+<polygon fill="#e5e5e5" stroke="#dddddd" points="1399.89,-1557.2 1087.79,-1557.2 1087.79,-1496.8 1399.89,-1496.8 1399.89,-1557.2"/>
+<text xml:space="preserve" text-anchor="start" x="1099.79" y="-1535.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">IAM::Role</text>
+<text xml:space="preserve" text-anchor="start" x="1099.79" y="-1508" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">ECSServiceStack&#45;amazonecssampleT...</text>
 </g>
 <!-- TaskDefinition::ECSServiceStackamazonecssampleTaskDef499685C5&#45;&gt;Role::ECSServiceStack&#45;amazonecssampleTaskDefTaskRole527D&#45;1JLMLL2357T0V -->
 <g id="edge50" class="edge">
 <title>TaskDefinition::ECSServiceStackamazonecssampleTaskDef499685C5&#45;&gt;Role::ECSServiceStack&#45;amazonecssampleTaskDefTaskRole527D&#45;1JLMLL2357T0V</title>
-<path fill="none" stroke="#707070" d="M1051.38,-1215C1059.64,-1215 1067.95,-1215 1076.24,-1215"/>
-<polygon fill="#707070" stroke="#707070" points="1076,-1218.5 1086,-1215 1076,-1211.5 1076,-1218.5"/>
+<path fill="none" stroke="#707070" d="M1051.38,-1527C1059.64,-1527 1067.95,-1527 1076.24,-1527"/>
+<polygon fill="#707070" stroke="#707070" points="1076,-1530.5 1086,-1527 1076,-1523.5 1076,-1530.5"/>
 </g>
 <!-- Listener::listener::ECSSe&#45;amazo&#45;NBIYVNWJ9TTY::HTTP::80 -->
 <g id="node37" class="node">
 <title>Listener::listener::ECSSe&#45;amazo&#45;NBIYVNWJ9TTY::HTTP::80</title>
-<polygon fill="#e5e5e5" stroke="#dddddd" points="335.2,-789.2 24.9,-789.2 24.9,-728.8 335.2,-728.8 335.2,-789.2"/>
-<text xml:space="preserve" text-anchor="start" x="36.9" y="-767.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">ElasticLoadBalancingV2::Listener</text>
-<text xml:space="preserve" text-anchor="start" x="36.9" y="-740" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">listener::ECSSe&#45;amazo&#45;NBIYVNWJ9T...</text>
+<polygon fill="#e5e5e5" stroke="#dddddd" points="335.2,-594.2 24.9,-594.2 24.9,-533.8 335.2,-533.8 335.2,-594.2"/>
+<text xml:space="preserve" text-anchor="start" x="36.9" y="-572.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">ElasticLoadBalancingV2::Listener</text>
+<text xml:space="preserve" text-anchor="start" x="36.9" y="-545" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">listener::ECSSe&#45;amazo&#45;NBIYVNWJ9T...</text>
 </g>
 <!-- LoadBalancer::ECSSe&#45;amazo&#45;NBIYVNWJ9TTY -->
 <g id="node38" class="node">
 <title>LoadBalancer::ECSSe&#45;amazo&#45;NBIYVNWJ9TTY</title>
-<polygon fill="#e5e5e5" stroke="#dddddd" points="698.41,-777.2 372.1,-777.2 372.1,-716.8 698.41,-716.8 698.41,-777.2"/>
-<text xml:space="preserve" text-anchor="start" x="384.1" y="-755.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">ElasticLoadBalancingV2::LoadBalancer</text>
-<text xml:space="preserve" text-anchor="start" x="384.1" y="-728" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">ECSSe&#45;amazo&#45;NBIYVNWJ9TTY</text>
+<polygon fill="#e5e5e5" stroke="#dddddd" points="698.41,-523.2 372.1,-523.2 372.1,-462.8 698.41,-462.8 698.41,-523.2"/>
+<text xml:space="preserve" text-anchor="start" x="384.1" y="-501.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">ElasticLoadBalancingV2::LoadBalancer</text>
+<text xml:space="preserve" text-anchor="start" x="384.1" y="-474" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">ECSSe&#45;amazo&#45;NBIYVNWJ9TTY</text>
 </g>
 <!-- Listener::listener::ECSSe&#45;amazo&#45;NBIYVNWJ9TTY::HTTP::80&#45;&gt;LoadBalancer::ECSSe&#45;amazo&#45;NBIYVNWJ9TTY -->
-<g id="edge51" class="edge">
+<g id="edge52" class="edge">
 <title>Listener::listener::ECSSe&#45;amazo&#45;NBIYVNWJ9TTY::HTTP::80&#45;&gt;LoadBalancer::ECSSe&#45;amazo&#45;NBIYVNWJ9TTY</title>
-<path fill="none" stroke="#707070" d="M335.46,-753.75C343.75,-753.47 352.11,-753.19 360.47,-752.9"/>
-<polygon fill="#707070" stroke="#707070" points="360.46,-756.41 370.33,-752.57 360.22,-749.41 360.46,-756.41"/>
+<path fill="none" stroke="#707070" d="M333.66,-533.32C345.87,-530.87 358.24,-528.38 370.53,-525.91"/>
+<polygon fill="#707070" stroke="#707070" points="371.18,-529.35 380.3,-523.95 369.8,-522.49 371.18,-529.35"/>
 </g>
 <!-- Listener::listener::ECSSe&#45;amazo&#45;NBIYVNWJ9TTY::HTTP::80&#45;&gt;TargetGroup::ECSSe&#45;amazo&#45;1HU1HZ8BFKNTJ -->
-<g id="edge52" class="edge">
+<g id="edge53" class="edge">
 <title>Listener::listener::ECSSe&#45;amazo&#45;NBIYVNWJ9TTY::HTTP::80&#45;&gt;TargetGroup::ECSSe&#45;amazo&#45;1HU1HZ8BFKNTJ</title>
-<path fill="none" stroke="#707070" d="M298.4,-789.54C313.02,-797.88 326.26,-808.5 336.1,-822 399.23,-908.62 298.43,-1225.14 372.1,-1303 459.76,-1395.65 607.19,-1407.26 722.73,-1398.78"/>
-<polygon fill="#707070" stroke="#707070" points="722.96,-1402.28 732.65,-1397.99 722.4,-1395.3 722.96,-1402.28"/>
+<path fill="none" stroke="#707070" d="M216.77,-594.6C252.87,-627.64 307.31,-683.7 336.1,-744 374.64,-824.71 303.43,-884.69 372.1,-942 399.94,-965.23 662.33,-945.6 698.41,-942 714.01,-940.45 730.21,-938.2 746.3,-935.57"/>
+<polygon fill="#707070" stroke="#707070" points="746.65,-939.06 755.93,-933.94 745.48,-932.16 746.65,-939.06"/>
 </g>
 <!-- LoadBalancer::ECSSe&#45;amazo&#45;NBIYVNWJ9TTY&#45;&gt;SecurityGroup::sg::ECSServiceStack/SkeletonVpc::ECSServiceStack&#45;amazonecssampleLBSecurityGroup55736652&#45;JJ7IOCR1OO4S -->
-<g id="edge55" class="edge">
+<g id="edge56" class="edge">
 <title>LoadBalancer::ECSSe&#45;amazo&#45;NBIYVNWJ9TTY&#45;&gt;SecurityGroup::sg::ECSServiceStack/SkeletonVpc::ECSServiceStack&#45;amazonecssampleLBSecurityGroup55736652&#45;JJ7IOCR1OO4S</title>
-<path fill="none" stroke="#707070" d="M689.02,-777.68C692.31,-780.25 695.45,-783.02 698.41,-786 748.49,-836.55 684.49,-891.29 734.41,-942 736.17,-943.8 738.01,-945.51 739.91,-947.16"/>
-<polygon fill="#707070" stroke="#707070" points="737.36,-949.61 747.41,-952.97 741.65,-944.08 737.36,-949.61"/>
+<path fill="none" stroke="#707070" d="M675.04,-523.7C683.01,-526.29 690.85,-529.06 698.41,-532 715.46,-538.65 717.37,-545.3 734.41,-552 738.5,-553.61 742.67,-555.17 746.91,-556.67"/>
+<polygon fill="#707070" stroke="#707070" points="745.53,-559.9 756.12,-559.82 747.79,-553.28 745.53,-559.9"/>
 </g>
 <!-- LoadBalancer::ECSSe&#45;amazo&#45;NBIYVNWJ9TTY&#45;&gt;Subnet::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet1 -->
-<g id="edge53" class="edge">
+<g id="edge54" class="edge">
 <title>LoadBalancer::ECSSe&#45;amazo&#45;NBIYVNWJ9TTY&#45;&gt;Subnet::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet1</title>
-<path fill="none" stroke="#707070" d="M698.82,-747C709.69,-747 720.64,-747 731.51,-747"/>
-<polygon fill="#707070" stroke="#707070" points="731.28,-750.5 741.28,-747 731.28,-743.5 731.28,-750.5"/>
+<path fill="none" stroke="#707070" d="M698.82,-466.5C709.69,-464.73 720.64,-462.95 731.51,-461.18"/>
+<polygon fill="#707070" stroke="#707070" points="731.99,-464.64 741.3,-459.58 730.86,-457.73 731.99,-464.64"/>
 </g>
 <!-- LoadBalancer::ECSSe&#45;amazo&#45;NBIYVNWJ9TTY&#45;&gt;Subnet::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet2 -->
-<g id="edge54" class="edge">
+<g id="edge55" class="edge">
 <title>LoadBalancer::ECSSe&#45;amazo&#45;NBIYVNWJ9TTY&#45;&gt;Subnet::ECSServiceStack/SkeletonVpc::ECSServiceStack/SkeletonVpc/publicSubnet2</title>
-<path fill="none" stroke="#707070" d="M676.13,-716.34C697.42,-711.67 719.48,-706.84 741,-702.12"/>
-<polygon fill="#707070" stroke="#707070" points="741.7,-705.55 750.72,-699.99 740.2,-698.71 741.7,-705.55"/>
+<path fill="none" stroke="#707070" d="M685.16,-462.47C689.75,-459.87 694.18,-457.05 698.41,-454 723,-436.23 709.87,-413.85 734.41,-396 735.59,-395.14 736.8,-394.29 738.02,-393.47"/>
+<polygon fill="#707070" stroke="#707070" points="739.71,-396.53 746.37,-388.29 736.02,-390.59 739.71,-396.53"/>
 </g>
 <!-- TargetGroup::ECSSe&#45;amazo&#45;1HU1HZ8BFKNTJ&#45;&gt;Vpc::ECSServiceStack/SkeletonVpc -->
-<g id="edge56" class="edge">
+<g id="edge57" class="edge">
 <title>TargetGroup::ECSSe&#45;amazo&#45;1HU1HZ8BFKNTJ&#45;&gt;Vpc::ECSServiceStack/SkeletonVpc</title>
-<path fill="none" stroke="#707070" d="M1042.34,-1340.4C1045.66,-1337.81 1048.82,-1335.01 1051.79,-1332 1101.71,-1281.29 1068.58,-1244.51 1087.79,-1176 1132.53,-1016.41 1198.3,-830.48 1227.69,-749.37"/>
-<polygon fill="#707070" stroke="#707070" points="1230.95,-750.65 1231.07,-740.06 1224.37,-748.26 1230.95,-750.65"/>
+<path fill="none" stroke="#707070" d="M1024.46,-872.34C1033.75,-869.67 1042.94,-866.88 1051.79,-864 1089.45,-851.73 1130.22,-835.51 1164.38,-821.04"/>
+<polygon fill="#707070" stroke="#707070" points="1165.54,-824.35 1173.37,-817.2 1162.8,-817.91 1165.54,-824.35"/>
 </g>
 </g>
 </svg>

@@ -42,9 +42,9 @@
 <!-- EventBus::my&#45;event&#45;bus&#45;dev -->
 <g id="node2" class="node">
 <title>EventBus::my&#45;event&#45;bus&#45;dev</title>
-<polygon fill="#e5e5e5" stroke="#dddddd" points="1013.59,-399.2 759.35,-399.2 759.35,-338.8 1013.59,-338.8 1013.59,-399.2"/>
-<text xml:space="preserve" text-anchor="start" x="771.35" y="-377.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">CloudWatchEvents::EventBus</text>
-<text xml:space="preserve" text-anchor="start" x="771.35" y="-350" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">my&#45;event&#45;bus&#45;dev</text>
+<polygon fill="#e5e5e5" stroke="#dddddd" points="1013.59,-360.2 759.35,-360.2 759.35,-299.8 1013.59,-299.8 1013.59,-360.2"/>
+<text xml:space="preserve" text-anchor="start" x="771.35" y="-338.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">CloudWatchEvents::EventBus</text>
+<text xml:space="preserve" text-anchor="start" x="771.35" y="-311" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">my&#45;event&#45;bus&#45;dev</text>
 </g>
 <!-- Rule::bus&#45;MyEventRule&#45;68Z5LDD0YL3R -->
 <g id="node3" class="node">
@@ -56,8 +56,8 @@
 <!-- Rule::bus&#45;MyEventRule&#45;68Z5LDD0YL3R&#45;&gt;EventBus::my&#45;event&#45;bus&#45;dev -->
 <g id="edge1" class="edge">
 <title>Rule::bus&#45;MyEventRule&#45;68Z5LDD0YL3R&#45;&gt;EventBus::my&#45;event&#45;bus&#45;dev</title>
-<path fill="none" stroke="#707070" d="M657.36,-344.55C686.91,-347.72 718.19,-351.07 747.81,-354.25"/>
-<polygon fill="#707070" stroke="#707070" points="747.26,-357.71 757.57,-355.29 748,-350.75 747.26,-357.71"/>
+<path fill="none" stroke="#707070" d="M657.36,-330C686.91,-330 718.19,-330 747.81,-330"/>
+<polygon fill="#707070" stroke="#707070" points="747.56,-333.5 757.56,-330 747.56,-326.5 747.56,-333.5"/>
 </g>
 <!-- Target::target::bus&#45;MyEventRule&#45;68Z5LDD0YL3R::MySqsQueueArn&#45;dev -->
 <g id="node4" class="node">
@@ -73,7 +73,7 @@
 <polygon fill="#707070" stroke="#707070" points="372.76,-350.05 382.31,-345.45 371.98,-343.09 372.76,-350.05"/>
 </g>
 <!-- Queue::sam&#45;app&#45;MySqsQueue&#45;6uWWWYb8QqM1 -->
-<g id="node7" class="node">
+<g id="node8" class="node">
 <title>Queue::sam&#45;app&#45;MySqsQueue&#45;6uWWWYb8QqM1</title>
 <polygon fill="#e5e5e5" stroke="#dddddd" points="685.1,-438.2 356.12,-438.2 356.12,-377.8 685.1,-377.8 685.1,-438.2"/>
 <text xml:space="preserve" text-anchor="start" x="368.12" y="-416.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">SQS::Queue</text>
@@ -93,71 +93,84 @@
 <text xml:space="preserve" text-anchor="start" x="433.5" y="-467" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">MyEndpoint&#45;dev</text>
 </g>
 <!-- Endpoint::MyEndpoint&#45;dev&#45;&gt;EventBus::my&#45;event&#45;bus&#45;dev -->
-<g id="edge4" class="edge">
-<title>Endpoint::MyEndpoint&#45;dev&#45;&gt;EventBus::my&#45;event&#45;bus&#45;dev</title>
-<path fill="none" stroke="#707070" d="M620.18,-456.12C641.87,-450.6 664.61,-444.54 685.56,-438 717.59,-427.99 751.83,-415.37 782.75,-403.61"/>
-<polygon fill="#707070" stroke="#707070" points="783.6,-407.03 791.69,-400.2 781.1,-400.49 783.6,-407.03"/>
-</g>
-<!-- Endpoint::MyEndpoint&#45;dev&#45;&gt;EventBus::my&#45;event&#45;bus&#45;dev -->
 <g id="edge5" class="edge">
 <title>Endpoint::MyEndpoint&#45;dev&#45;&gt;EventBus::my&#45;event&#45;bus&#45;dev</title>
-<path fill="none" stroke="#707070" d="M620.18,-473.67C641.87,-468.6 664.61,-462.54 685.56,-456 732.08,-441.47 783.25,-421.42 822.18,-404.09"/>
-<polygon fill="#707070" stroke="#707070" points="823.26,-407.44 830.93,-400.14 820.38,-401.06 823.26,-407.44"/>
+<path fill="none" stroke="#707070" d="M620.19,-468.86C643.55,-462.72 667.03,-453.24 685.56,-438 714.98,-413.8 691.67,-384.19 721.1,-360 729.42,-353.16 738.74,-347.48 748.6,-342.79"/>
+<polygon fill="#707070" stroke="#707070" points="749.88,-346.05 757.66,-338.86 747.1,-339.63 749.88,-346.05"/>
+</g>
+<!-- Endpoint::MyEndpoint&#45;dev&#45;&gt;EventBus::my&#45;event&#45;bus&#45;dev -->
+<g id="edge6" class="edge">
+<title>Endpoint::MyEndpoint&#45;dev&#45;&gt;EventBus::my&#45;event&#45;bus&#45;dev</title>
+<path fill="none" stroke="#707070" d="M620.19,-486.27C643.55,-480.72 667.03,-471.24 685.56,-456 714.98,-431.8 691.67,-402.19 721.1,-378 729.42,-371.16 738.74,-365.48 748.6,-360.74"/>
+<polygon fill="#707070" stroke="#707070" points="749.93,-363.98 757.67,-356.74 747.11,-357.57 749.93,-363.98"/>
+</g>
+<!-- Role::GlobalEndpointRole&#45;dev -->
+<g id="node6" class="node">
+<title>Role::GlobalEndpointRole&#45;dev</title>
+<polygon fill="#e5e5e5" stroke="#dddddd" points="985.2,-438.2 787.75,-438.2 787.75,-377.8 985.2,-377.8 985.2,-438.2"/>
+<text xml:space="preserve" text-anchor="start" x="799.75" y="-416.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">IAM::Role</text>
+<text xml:space="preserve" text-anchor="start" x="799.75" y="-389" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">GlobalEndpointRole&#45;dev</text>
+</g>
+<!-- Endpoint::MyEndpoint&#45;dev&#45;&gt;Role::GlobalEndpointRole&#45;dev -->
+<g id="edge4" class="edge">
+<title>Endpoint::MyEndpoint&#45;dev&#45;&gt;Role::GlobalEndpointRole&#45;dev</title>
+<path fill="none" stroke="#707070" d="M620.08,-464.89C668.41,-454.53 726.77,-442.02 776.44,-431.37"/>
+<polygon fill="#707070" stroke="#707070" points="777.03,-434.83 786.08,-429.31 775.57,-427.98 777.03,-434.83"/>
 </g>
 <!-- HealthCheck::heathcheck::CLOUDWATCH_METRIC::eb&#45;HighLatencyAlarm&#45;16SJ5CRCBMBWI -->
-<g id="node6" class="node">
+<g id="node7" class="node">
 <title>HealthCheck::heathcheck::CLOUDWATCH_METRIC::eb&#45;HighLatencyAlarm&#45;16SJ5CRCBMBWI</title>
 <polygon fill="#e5e5e5" stroke="#dddddd" points="1051.84,-516.2 721.1,-516.2 721.1,-455.8 1051.84,-455.8 1051.84,-516.2"/>
 <text xml:space="preserve" text-anchor="start" x="733.1" y="-494.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">Route53::HealthCheck</text>
 <text xml:space="preserve" text-anchor="start" x="733.1" y="-467" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">heathcheck::CLOUDWATCH_METRIC::e...</text>
 </g>
 <!-- Endpoint::MyEndpoint&#45;dev&#45;&gt;HealthCheck::heathcheck::CLOUDWATCH_METRIC::eb&#45;HighLatencyAlarm&#45;16SJ5CRCBMBWI -->
-<g id="edge6" class="edge">
+<g id="edge7" class="edge">
 <title>Endpoint::MyEndpoint&#45;dev&#45;&gt;HealthCheck::heathcheck::CLOUDWATCH_METRIC::eb&#45;HighLatencyAlarm&#45;16SJ5CRCBMBWI</title>
 <path fill="none" stroke="#707070" d="M620.08,-486C647.72,-486 678.66,-486 709.37,-486"/>
 <polygon fill="#707070" stroke="#707070" points="709.15,-489.5 719.15,-486 709.15,-482.5 709.15,-489.5"/>
 </g>
 <!-- HealthCheck::heathcheck::CLOUDWATCH_METRIC::eb&#45;HighLatencyAlarm&#45;16SJ5CRCBMBWI&#45;&gt;MetricAlarm::eb&#45;HighLatencyAlarm&#45;16SJ5CRCBMBWI -->
-<g id="edge7" class="edge">
+<g id="edge8" class="edge">
 <title>HealthCheck::heathcheck::CLOUDWATCH_METRIC::eb&#45;HighLatencyAlarm&#45;16SJ5CRCBMBWI&#45;&gt;MetricAlarm::eb&#45;HighLatencyAlarm&#45;16SJ5CRCBMBWI</title>
 <path fill="none" stroke="#707070" d="M1052.3,-486C1060.24,-486 1068.23,-486 1076.2,-486"/>
 <polygon fill="#707070" stroke="#707070" points="1075.93,-489.5 1085.93,-486 1075.93,-482.5 1075.93,-489.5"/>
 </g>
 <!-- Rule::bus&#45;2&#45;MyEventRule&#45;XJJTMZ62JXD1 -->
-<g id="node8" class="node">
+<g id="node9" class="node">
 <title>Rule::bus&#45;2&#45;MyEventRule&#45;XJJTMZ62JXD1</title>
 <polygon fill="#e5e5e5" stroke="#dddddd" points="663.76,-133.2 377.46,-133.2 377.46,-72.8 663.76,-72.8 663.76,-133.2"/>
 <text xml:space="preserve" text-anchor="start" x="389.46" y="-111.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">CloudWatchEvents::Rule</text>
 <text xml:space="preserve" text-anchor="start" x="389.46" y="-84" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">bus&#45;2&#45;MyEventRule&#45;XJJTMZ62JXD1</text>
 </g>
 <!-- Rule::bus&#45;2&#45;MyEventRule&#45;XJJTMZ62JXD1&#45;&gt;EventBus::my&#45;event&#45;bus&#45;dev -->
-<g id="edge8" class="edge">
+<g id="edge9" class="edge">
 <title>Rule::bus&#45;2&#45;MyEventRule&#45;XJJTMZ62JXD1&#45;&gt;EventBus::my&#45;event&#45;bus&#45;dev</title>
-<path fill="none" stroke="#707070" d="M664.22,-131.02C671.62,-134.29 678.79,-137.93 685.56,-142 764.21,-189.27 828.63,-277.77 861.61,-329.19"/>
-<polygon fill="#707070" stroke="#707070" points="858.47,-330.79 866.78,-337.37 864.39,-327.05 858.47,-330.79"/>
+<path fill="none" stroke="#707070" d="M664.19,-131.97C671.56,-134.99 678.73,-138.32 685.56,-142 755.26,-179.55 818.71,-247.57 854.65,-290.68"/>
+<polygon fill="#707070" stroke="#707070" points="851.88,-292.81 860.94,-298.31 857.28,-288.36 851.88,-292.81"/>
 </g>
 <!-- Target::target::bus&#45;2&#45;MyEventRule&#45;XJJTMZ62JXD1::MySqsQueueArn&#45;dev -->
-<g id="node9" class="node">
+<g id="node10" class="node">
 <title>Target::target::bus&#45;2&#45;MyEventRule&#45;XJJTMZ62JXD1::MySqsQueueArn&#45;dev</title>
 <polygon fill="#e5e5e5" stroke="#dddddd" points="318.32,-172.2 25.8,-172.2 25.8,-111.8 318.32,-111.8 318.32,-172.2"/>
 <text xml:space="preserve" text-anchor="start" x="37.8" y="-150.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">CloudWatchEvents::Target</text>
 <text xml:space="preserve" text-anchor="start" x="37.8" y="-123" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">target::bus&#45;2&#45;MyEventRule&#45;XJJTMZ...</text>
 </g>
 <!-- Target::target::bus&#45;2&#45;MyEventRule&#45;XJJTMZ62JXD1::MySqsQueueArn&#45;dev&#45;&gt;Rule::bus&#45;2&#45;MyEventRule&#45;XJJTMZ62JXD1 -->
-<g id="edge9" class="edge">
+<g id="edge10" class="edge">
 <title>Target::target::bus&#45;2&#45;MyEventRule&#45;XJJTMZ62JXD1::MySqsQueueArn&#45;dev&#45;&gt;Rule::bus&#45;2&#45;MyEventRule&#45;XJJTMZ62JXD1</title>
 <path fill="none" stroke="#707070" d="M318.77,-125.6C334.34,-123.85 350.21,-122.06 365.86,-120.3"/>
 <polygon fill="#707070" stroke="#707070" points="366.17,-123.79 375.71,-119.19 365.38,-116.83 366.17,-123.79"/>
 </g>
 <!-- Queue::sam&#45;app&#45;MySqsQueue&#45;pDjpKlNsbbpE -->
-<g id="node10" class="node">
+<g id="node11" class="node">
 <title>Queue::sam&#45;app&#45;MySqsQueue&#45;pDjpKlNsbbpE</title>
 <polygon fill="#e5e5e5" stroke="#dddddd" points="669.56,-211.2 371.66,-211.2 371.66,-150.8 669.56,-150.8 669.56,-211.2"/>
 <text xml:space="preserve" text-anchor="start" x="383.66" y="-189.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">SQS::Queue</text>
 <text xml:space="preserve" text-anchor="start" x="383.66" y="-162" font-family="Helvetica,sans-Serif" font-size="16.00" fill="#383838">sam&#45;app&#45;MySqsQueue&#45;pDjpKlNsbbpE</text>
 </g>
 <!-- Target::target::bus&#45;2&#45;MyEventRule&#45;XJJTMZ62JXD1::MySqsQueueArn&#45;dev&#45;&gt;Queue::sam&#45;app&#45;MySqsQueue&#45;pDjpKlNsbbpE -->
-<g id="edge10" class="edge">
+<g id="edge11" class="edge">
 <title>Target::target::bus&#45;2&#45;MyEventRule&#45;XJJTMZ62JXD1::MySqsQueueArn&#45;dev&#45;&gt;Queue::sam&#45;app&#45;MySqsQueue&#45;pDjpKlNsbbpE</title>
 <path fill="none" stroke="#707070" d="M318.77,-158.4C332.5,-159.94 346.47,-161.52 360.31,-163.07"/>
 <polygon fill="#707070" stroke="#707070" points="359.55,-166.51 369.88,-164.15 360.34,-159.55 359.55,-166.51"/>
