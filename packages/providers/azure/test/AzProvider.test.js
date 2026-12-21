@@ -22,12 +22,12 @@ describe("AzProvider", function () {
     };
 
     return pipe(
-      () =>
-        Cli({
-          programOptions,
-          createStack: () => ({ provider: state.provider }),
-          config: state.config,
-        }),
+      () => ({
+        programOptions,
+        createStack: () => ({ provider: state.provider }),
+        config: state.config,
+      }),
+      Cli,
       callProp("info"),
       get("results[0]"),
       tap((info) => {

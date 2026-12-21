@@ -177,7 +177,8 @@ export const fnSpecs = ({ config }) =>
           "properties.contentType",
           "properties.attributes.enabled",
         ],
-        decorate: () => pipe(assignVersions({ uri: "secretUri", config })),
+        decorate: () =>
+          pipe(() => ({ uri: "secretUri", config }), assignVersions)(),
       },
       {
         type: "Vault",
@@ -196,7 +197,7 @@ export const fnSpecs = ({ config }) =>
           },
         },
         decorate: ({ axios }) =>
-          pipe(assignIam({ axios, uri: "vaultUri", config })),
+          pipe(() => ({ axios, uri: "vaultUri", config }), assignIam)(),
         findDependencies: ({ live, lives }) => [
           findDependenciesResourceGroup({ live, lives, config }),
           {

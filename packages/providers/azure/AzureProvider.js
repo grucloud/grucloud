@@ -158,10 +158,13 @@ export const AzureProvider = ({
     }),
     assign({
       axios: (state) =>
-        createAxiosAzure({
-          baseURL: AZURE_MANAGEMENT_BASE_URL,
-          bearerToken: () => state.bearerTokenMap[AZURE_MANAGEMENT_BASE_URL],
-        }),
+        pipe(
+          () => ({
+            baseURL: AZURE_MANAGEMENT_BASE_URL,
+            bearerToken: () => state.bearerTokenMap[AZURE_MANAGEMENT_BASE_URL],
+          }),
+          createAxiosAzure
+        )(),
       authorizeByResource: (state) => (params) => (resource) =>
         pipe(
           () => params,
@@ -281,14 +284,17 @@ export const AzureProvider = ({
         init,
         filterClient: state.filterClient,
         generateCode: ({ commandOptions, programOptions, providers }) =>
-          generateCode({
-            providers,
-            providerName: name,
-            providerConfig: state.makeConfig(),
-            specs: fnSpecs(state.makeConfig()),
-            commandOptions,
-            programOptions,
-          }),
+          pipe(
+            () => ({
+              providers,
+              providerName: name,
+              providerConfig: state.makeConfig(),
+              specs: fnSpecs(state.makeConfig()),
+              commandOptions,
+              programOptions,
+            }),
+            generateCode
+          )(),
         getListHof,
       }),
     })

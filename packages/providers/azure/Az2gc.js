@@ -60,14 +60,17 @@ const downloadBlobs = ({ lives, commandOptions, programOptions }) =>
               containerClient.getBlobClient(blobName),
             callProp("download", 0, undefined),
             (handle) =>
-              readStreamToLocalFileWithLogs({
-                readStream: handle.readableStreamBody,
-                fileName: path.resolve(
-                  programOptions.workingDirectory,
-                  "assets",
-                  getBlobName(name)
-                ),
-              })
+              pipe(
+                () => ({
+                  readStream: handle.readableStreamBody,
+                  fileName: path.resolve(
+                    programOptions.workingDirectory,
+                    "assets",
+                    getBlobName(name)
+                  ),
+                }),
+                readStreamToLocalFileWithLogs
+              )()
           )()
       )()
     )
@@ -87,7 +90,10 @@ const downloadAssets = ({ specs, commandOptions, programOptions }) =>
     }),
 
     ({ lives }) =>
-      pipe(() => downloadBlobs({ lives, commandOptions, programOptions }))()
+      pipe(
+        () => ({ lives, commandOptions, programOptions }),
+        downloadBlobs
+      )()
   )();
 
 const replaceLocation = (providerConfig) =>
@@ -140,23 +146,23 @@ export const generateCode = ({
       assert(specs);
       assert(providerName);
     }),
-    () =>
-      generatorMain({
-        providers,
-        name: "az2gc",
-        providerConfig,
-        providerType: "azure",
-        providerName,
-        specs,
-        commandOptions,
-        programOptions,
-        configTpl,
-        filterModel: azFilterModel({ providerConfig }),
-      }),
-    () =>
-      downloadAssets({
-        specs,
-        commandOptions,
-        programOptions,
-      })
+    () => ({
+      providers,
+      name: "az2gc",
+      providerConfig,
+      providerType: "azure",
+      providerName,
+      specs,
+      commandOptions,
+      programOptions,
+      configTpl,
+      filterModel: azFilterModel({ providerConfig }),
+    }),
+    generatorMain,
+    () => ({
+      specs,
+      commandOptions,
+      programOptions,
+    }),
+    downloadAssets
   )();

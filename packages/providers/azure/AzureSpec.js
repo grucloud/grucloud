@@ -318,26 +318,25 @@ const buildDefaultSpec = all({
     omitPropertiesExtra = [],
     propertiesDefaultArray,
   }) =>
-    compare({
-      filterTarget: (input) =>
-        pipe(
+    pipe(
+      () => ({
+        filterTarget: (input) =>
           tap((params) => {
             assert(input);
-          })
-        ),
-      filterLive: ({ live, config, filterLiveExtra = () => identity }) =>
-        pipe(filterLiveExtra({ live, providerConfig: config })),
-      filterAll: () =>
-        pipe(
-          tap((params) => {
-            assert(pickPropertiesCreate);
           }),
-          deepPick(pickPropertiesCreate),
+        filterLive: ({ live, config, filterLiveExtra = () => identity }) =>
+          pipe(() => ({ live, providerConfig: config }), filterLiveExtra)(),
+        filterAll: () =>
+          pipe(
+            tap((params) => {
+              assert(pickPropertiesCreate);
+            }),
+            deepPick(pickPropertiesCreate),
 
-          deepDefaults(propertiesDefaultArray),
+            deepDefaults(propertiesDefaultArray),
 
-          omit(omitProperties),
-          omit(omitPropertiesExtra),
+            omit(omitProperties),
+            omit(omitPropertiesExtra),
           omit([
             "type",
             //TODO keep the name and add inferName
@@ -349,7 +348,9 @@ const buildDefaultSpec = all({
           ]),
           omitIfEmpty(["properties"])
         ),
-    }),
+      }),
+      compare
+    )(),
   isOurMinion: () => AzTag.isOurMinion,
 });
 

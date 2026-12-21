@@ -364,7 +364,7 @@ const findResources = ({
                   )(),
               })
             )(),
-          dir: () => makeResourceDir({ filename }),
+          dir: () => pipe(() => ({ filename }), makeResourceDir)(),
           swagger: () => swagger,
         })
       )()
@@ -384,13 +384,13 @@ const processSwagger = (filename) =>
         () => swagger,
         assignSwaggerPaths,
 
-        (paths) =>
-          findResources({
-            filename,
-            paths,
-            swagger,
-            apiVersion: swagger.info.version,
-          })
+        (paths) => ({
+          filename,
+          paths,
+          swagger,
+          apiVersion: swagger.info.version,
+        }),
+        findResources
       )()
   )();
 
@@ -535,10 +535,14 @@ const findParameterTypeFromPath =
       findIndexOfParams({ name }),
       (index) =>
         pipe(
-          () => findResourcesByParentPath({ path, resources, index }),
+          () => ({ path, resources, index }),
+          findResourcesByParentPath,
 
           when(isEmpty, () =>
-            findResourcesByParameterType({ path, resources, index, group })
+            pipe(
+              () => ({ path, resources, index, group }),
+              findResourcesByParameterType
+            )()
           ),
           tap.if(isEmpty, (params) => {
             assert(true);
@@ -771,16 +775,20 @@ const addDependencyFromBody = ({ resources, type, group, method, swagger }) =>
         buildDependenciesFromBodyObject({ swagger }),
         map(({ depId, pathId, allowedResources }) =>
           pipe(
-            () => findPreDefinedDependencies({ depId, pathId }),
+            () => ({ depId, pathId }),
+            findPreDefinedDependencies,
             when(isEmpty, () =>
-              findDependenciesFromResources({
-                resources,
-                type,
-                group,
-                depId,
-                pathId,
-                allowedResources,
-              })
+              pipe(
+                () => ({
+                  resources,
+                  type,
+                  group,
+                  depId,
+                  pathId,
+                  allowedResources,
+                }),
+                findDependenciesFromResources
+              )()
             )
           )()
         ),

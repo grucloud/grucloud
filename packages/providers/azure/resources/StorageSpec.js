@@ -73,13 +73,12 @@ export const fnSpecs = ({ config }) =>
         },
         //TODO
         pickPropertiesCreate: ["properties"],
-        filterLive: ({ pickPropertiesCreate }) =>
-          pipe(pick(pickPropertiesCreate)),
+        filterLive: pipe(get("pickPropertiesCreate"), pick),
         Client: ({ spec, config }) =>
           pipe(() => ({
             spec,
-            findId: () => pipe(get("id")),
-            findName: () => pipe(get("storageAccountName")),
+            findId: () => pipe(() => "id", get),
+            findName: () => pipe(() => "storageAccountName", get),
             cannotBeDeleted: () => () => true,
             findDependencies: ({ live, lives }) => [
               findDependenciesResourceGroup({ live, lives, config }),
@@ -284,10 +283,11 @@ export const fnSpecs = ({ config }) =>
         type: "StorageAccount",
         decorate: ({ axios, lives }) =>
           pipe(
-            assign({
+            () => ({
               sharedAccessKeys: getSharedAccessKeys({ axios, config }),
-            })
-          ),
+            }),
+            assign
+          )(),
       },
       {
         type: "BlobContainer",

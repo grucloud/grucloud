@@ -59,7 +59,8 @@ export const getSharedAccessKeys =
       }),
       tryCatch(
         pipe(
-          () => axios.post(`${account.id}/listKeys?api-version=2021-04-01`),
+          () => `${account.id}/listKeys?api-version=2021-04-01`,
+          axios.post,
           get("data.keys"),
           tap((keys) => {
             assert(keys);

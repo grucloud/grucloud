@@ -19,8 +19,7 @@ export const fnSpecs = ({ config }) =>
     () => [
       {
         type: "Configuration",
-        ignoreResource: () =>
-          pipe(eq(get("live.properties.source"), "system-default")),
+        ignoreResource: () => eq(get("live.properties.source"), "system-default"),
       },
       {
         type: "Database",

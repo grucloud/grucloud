@@ -36,14 +36,15 @@ export const fnSpecs = ({ config }) =>
       environmentVariables: [],
       decorate: ({ axios }) =>
         pipe(
-          assign({
+          () => ({
             sharedKeys: pipe(
               get("id"),
               append("/sharedKeys?api-version=2020-08-01"),
               axios.post,
               get("data")
             ),
-          })
-        ),
+          }),
+          assign
+        )(),
     },
   ])();

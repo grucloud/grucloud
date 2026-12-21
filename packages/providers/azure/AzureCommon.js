@@ -44,13 +44,13 @@ export const createAxiosAzure = ({ baseURL, bearerToken }) =>
       assert(baseURL);
       assert(isFunction(bearerToken));
     }),
-    () =>
-      AxiosMaker({
-        baseURL,
-        onHeaders: () => ({
-          Authorization: `Bearer ${bearerToken()}`,
-        }),
-      })
+    () => ({
+      baseURL,
+      onHeaders: () => ({
+        Authorization: `Bearer ${bearerToken()}`,
+      }),
+    }),
+    AxiosMaker
   )();
 
 export const shortName = pipe(

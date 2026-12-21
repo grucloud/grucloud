@@ -926,10 +926,7 @@ export const fnSpecs = ({ config }) =>
       {
         type: "VirtualNetworkGateway",
         filterLiveExtra: () =>
-          pipe(
-            //OmitIfEmpty
-            omit(["properties.bgpSettings.bgpPeeringAddresses"])
-          ),
+          pipe(() => ["properties.bgpSettings.bgpPeeringAddresses"], omit),
         // Refresh the ip addresses which should now contain the ip address property
         create: {
           postCreate: ({ dependencies: { publicIpAddresses = [] } }) =>
@@ -1039,7 +1036,7 @@ export const fnSpecs = ({ config }) =>
         },
         filterLiveExtra: ({ lives, providerConfig }) =>
           pipe(
-            assign({
+            () => ({
               properties: pipe(
                 get("properties"),
                 pipe(
@@ -1092,7 +1089,8 @@ export const fnSpecs = ({ config }) =>
                   })
                 )
               ),
-            })
+            }),
+            assign
           ),
       },
       {
@@ -1123,7 +1121,7 @@ export const fnSpecs = ({ config }) =>
         ],
         filterLiveExtra: ({ lives, providerConfig }) =>
           pipe(
-            assign({
+            () => ({
               value: ({ value }) =>
                 pipe(
                   () => lives,
@@ -1152,7 +1150,8 @@ export const fnSpecs = ({ config }) =>
                       )()
                   )
                 )(),
-            })
+            }),
+            assign
           ),
         dependencies: {
           resourceGroup: {

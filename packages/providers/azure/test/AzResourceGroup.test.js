@@ -24,7 +24,9 @@ describe("AzResourceGroup", function () {
   });
   it.skip("az rg apply and destroy", () =>
     pipe(
-      () => testPlanDeploy({ provider: state.provider }),
-      () => testPlanDestroy({ provider: state.provider })
+      () => ({ provider: state.provider }),
+      testPlanDeploy,
+      () => ({ provider: state.provider }),
+      testPlanDestroy
     )());
 });
