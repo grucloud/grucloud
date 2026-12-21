@@ -1,24 +1,29 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentStyleType="text/css" height="454px" preserveAspectRatio="none" style="width:544px;height:454px;background:#FFFFFF;" version="1.1" viewBox="0 0 544 454" width="544px" zoomAndPan="magnify"><defs/><g><rect height="26.4883" style="stroke:#00000000;stroke-width:1.0;fill:none;" width="195" x="148" y="15"/><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="185" x="153" y="33.5352">Resources for project vpn</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="52" x="10" y="226.9531"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="32" x="20" y="250.4883">Infra</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="68" x="112" y="226.9531"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="48" x="122" y="250.4883">google</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="80" x="230" y="226.9531"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="60" x="240" y="250.4883">compute</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="99" x="360" y="57.4883"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="79" x="370" y="81.0234">Address (1)</text><path d="M310,245.1973 L320,245.1973 C335,245.1973 335,75.7324 350,75.7324 L360,75.7324 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="152" x="360" y="113.9766"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="132" x="370" y="137.5117">ForwardingRule (3)</text><path d="M310,245.1973 L320,245.1973 C335,245.1973 335,132.2207 350,132.2207 L360,132.2207 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="100" x="360" y="170.4648"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="80" x="370" y="194">Network (1)</text><path d="M310,245.1973 L320,245.1973 C335,245.1973 335,188.709 350,188.709 L360,188.709 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="83" x="360" y="226.9531"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="63" x="370" y="250.4883">Route (1)</text><path d="M310,245.1973 L320,245.1973 C335,245.1973 335,245.1973 350,245.1973 L360,245.1973 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="125" x="360" y="283.4414"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="105" x="370" y="306.9766">Subnetwork (1)</text><path d="M310,245.1973 L320,245.1973 C335,245.1973 335,301.6855 350,301.6855 L360,301.6855 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="172" x="360" y="339.9297"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="152" x="370" y="363.4648">TargetVpnGateway (1)</text><path d="M310,245.1973 L320,245.1973 C335,245.1973 335,358.1738 350,358.1738 L360,358.1738 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="118" x="360" y="396.418"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="98" x="370" y="419.9531">VpnTunnel (1)</text><path d="M310,245.1973 L320,245.1973 C335,245.1973 335,414.6621 350,414.6621 L360,414.6621 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><path d="M180,245.1973 L190,245.1973 C205,245.1973 205,245.1973 220,245.1973 L230,245.1973 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><path d="M62,245.1973 L72,245.1973 C87,245.1973 87,245.1973 102,245.1973 L112,245.1973 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><!--MD5=[a71e7465b4f096679a4a480cf972c456]
-@startmindmap
-title Resources for project vpn
-skinparam monochrome true
-+ Infra
-++ google
-+++ compute
-++++ Address (1)
-++++ ForwardingRule (3)
-++++ Network (1)
-++++ Route (1)
-++++ Subnetwork (1)
-++++ TargetVpnGateway (1)
-++++ VpnTunnel (1)
-@endmindmap
-
-PlantUML version 1.2022.6(Tue Jun 21 14:34:49 BRT 2022)
-(GPL source distribution)
-Java Runtime: Java(TM) SE Runtime Environment
-JVM: Java HotSpot(TM) 64-Bit Server VM
-Default Encoding: UTF-8
-Language: en
-Country: GB
---></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="521" height="355" viewBox="0 0 521 355">
+  <rect width="100%" height="100%" fill="#FFFFFF"/>
+  <g class="title"><text x="260.33" y="20.8" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="18" font-weight="bold" fill="#000000">Resources for project vpn</text></g>
+  <g class="diagram" transform="translate(0,32)">
+    <g class="edges">
+      <path d="M70,161.5 C90,161.5 90,161.5 110,161.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M173,161.5 C193,161.5 193,161.5 213,161.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M292,161.5 C312,161.5 312,26.5 332,26.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M292,161.5 C312,161.5 312,71.5 332,71.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M292,161.5 C312,161.5 312,116.5 332,116.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M292,161.5 C312,161.5 312,161.5 332,161.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M292,161.5 C312,161.5 312,206.5 332,206.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M292,161.5 C312,161.5 312,251.5 332,251.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M292,161.5 C312,161.5 312,296.5 332,296.5" fill="none" stroke="#181818" stroke-width="1"/>
+    </g>
+    <g class="nodes">
+      <g class="node depth-1"><rect x="10" y="145" width="60" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="40" y="161.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Infra</text></g>
+      <g class="node depth-2"><rect x="110" y="145" width="63" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="141.5" y="161.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">google</text></g>
+      <g class="node depth-3"><rect x="213" y="145" width="79" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="252.5" y="161.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">compute</text></g>
+      <g class="node depth-4"><rect x="332" y="10" width="103" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="383.5" y="26.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Address (1)</text></g>
+      <g class="node depth-4"><rect x="332" y="55" width="156" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="410" y="71.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">ForwardingRule (3)</text></g>
+      <g class="node depth-4"><rect x="332" y="100" width="107" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="385.5" y="116.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Network (1)</text></g>
+      <g class="node depth-4"><rect x="332" y="145" width="88" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="376" y="161.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Route (1)</text></g>
+      <g class="node depth-4"><rect x="332" y="190" width="130" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="397" y="206.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Subnetwork (1)</text></g>
+      <g class="node depth-4"><rect x="332" y="235" width="179" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="421.5" y="251.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">TargetVpnGateway (1)</text></g>
+      <g class="node depth-4"><rect x="332" y="280" width="116" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="390" y="296.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">VpnTunnel (1)</text></g>
+    </g>
+  </g>
+</svg>
