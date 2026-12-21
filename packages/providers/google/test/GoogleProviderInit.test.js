@@ -18,11 +18,11 @@ describe("GoogleProviderInit", function () {
 
   it("init and unit", function () {
     return pipe(
-      () =>
-        Cli({
-          createStack: () => ({ provider: state.provider }),
-          promptsInject: [...promptsInject, ...promptsInject, ...promptsInject],
-        }),
+      () => ({
+        createStack: () => ({ provider: state.provider }),
+        promptsInject: [...promptsInject, ...promptsInject, ...promptsInject],
+      }),
+      Cli,
       (cli) =>
         pipe(
           () => cli.init(),

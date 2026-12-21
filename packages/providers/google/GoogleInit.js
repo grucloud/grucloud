@@ -1,7 +1,7 @@
 import assert from "node:assert";
 import path from "node:path";
 
-import { all, isEmpty, pipe, switchCase, tap, tryCatch, when } from "riocuru";
+import { all, isEmpty, objOf, pipe, switchCase, tap, tryCatch, when } from "riocuru";
 
 import { convertError } from "@grucloud/core/Common.js";
 import * as YAML from "@grucloud/core/cli/json2yaml.js";
@@ -99,50 +99,52 @@ export const init = ({
           },
           (accessToken) =>
             pipe(
-              () => createProject({ projectName, projectId, accessToken }),
-              () =>
-                serviceEnable({
-                  projectId,
-                  region,
-                  accessToken,
-                  servicesApiMap: servicesApiMapBase,
-                }),
-              () => billingEnable({ projectId, accessToken }),
-              () =>
-                serviceAccountCreate({
-                  projectId,
-                  accessToken,
-                  serviceAccountName,
-                }),
+              () => ({ projectName, projectId, accessToken }),
+              createProject,
+              () => ({
+                projectId,
+                region,
+                accessToken,
+                servicesApiMap: servicesApiMapBase,
+              }),
+              serviceEnable,
+              () => ({ projectId, accessToken }),
+              billingEnable,
+              () => ({
+                projectId,
+                accessToken,
+                serviceAccountName,
+              }),
+              serviceAccountCreate,
               () => {
                 console.log(
                   `Create and save credential file to ${applicationCredentialsFile}`
                 );
               },
-              () =>
-                serviceAccountKeyCreate({
-                  projectId,
-                  projectName,
-                  accessToken,
-                  serviceAccountName,
-                  applicationCredentialsFile,
-                }),
+              () => ({
+                projectId,
+                projectName,
+                accessToken,
+                serviceAccountName,
+                applicationCredentialsFile,
+              }),
+              serviceAccountKeyCreate,
               () => {
                 console.log(`Update IAM policy`);
               },
-              () =>
-                iamPolicyAdd({
-                  accessToken,
-                  projectId,
-                  serviceAccountName,
-                }),
-              () =>
-                serviceEnable({
-                  region,
-                  projectId,
-                  accessToken,
-                  servicesApiMap: servicesApiMapMain,
-                }),
+              () => ({
+                accessToken,
+                projectId,
+                serviceAccountName,
+              }),
+              iamPolicyAdd,
+              () => ({
+                region,
+                projectId,
+                accessToken,
+                servicesApiMap: servicesApiMapMain,
+              }),
+              serviceEnable,
               () => {
                 console.log(`Project ${projectName} is now initialized`);
               }
@@ -150,7 +152,8 @@ export const init = ({
         )
       ),
       pipe(
-        (error) => convertError({ error }),
+        objOf("error"),
+        convertError,
         tap((error) => {
           console.error(YAML.stringify(error));
         }),
@@ -183,41 +186,43 @@ export const unInit = ({
           Boolean,
           (accessToken) =>
             pipe(
-              () =>
-                iamPolicyRemove({
-                  accessToken,
-                  projectId,
-                  serviceAccountName,
-                }),
+              () => ({
+                accessToken,
+                projectId,
+                serviceAccountName,
+              }),
+              iamPolicyRemove,
               when(
                 () => options.serviceAccountDelete,
                 pipe(
-                  () =>
-                    serviceAccountKeyDelete({
-                      projectId,
-                      projectName,
-                      accessToken,
-                      serviceAccountName,
-                      applicationCredentialsFile,
-                    }),
-                  () =>
-                    serviceAccountDelete({
-                      projectId,
-                      accessToken,
-                      serviceAccountName,
-                    })
+                  () => ({
+                    projectId,
+                    projectName,
+                    accessToken,
+                    serviceAccountName,
+                    applicationCredentialsFile,
+                  }),
+                  serviceAccountKeyDelete,
+                  () => ({
+                    projectId,
+                    accessToken,
+                    serviceAccountName,
+                  }),
+                  serviceAccountDelete,
                 )
               ),
               //() => billingDisable({ projectId, accessToken }),
               //() => removeProject({ projectName, projectId, accessToken }),
               when(
                 () => options.servicesDelete,
-                () =>
-                  serviceDisable({
+                pipe(
+                  () => ({
                     projectId,
                     accessToken,
                     servicesApiMap: servicesApiMapMain,
-                  })
+                  }),
+                  serviceDisable
+                )
               ),
               () => {
                 console.log(`Project is now un-initialized`);

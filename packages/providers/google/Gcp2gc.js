@@ -18,19 +18,19 @@ export const generateCode = ({
       assert(specs);
       assert(providerName);
     }),
-    () =>
-      generatorMain({
-        name: "gcp2gc",
-        providers,
-        providerName,
-        providerConfig,
-        providerType: "google",
-        specs,
-        commandOptions,
-        programOptions,
-        configTpl,
-        filterModel: filterModel({ field: "labels" }),
-      })
+    () => ({
+      name: "gcp2gc",
+      providers,
+      providerName,
+      providerConfig,
+      providerType: "google",
+      specs,
+      commandOptions,
+      programOptions,
+      configTpl,
+      filterModel: filterModel({ field: "labels" }),
+    }),
+    generatorMain
     // () =>
     //   downloadAssets({
     //     writersSpec,

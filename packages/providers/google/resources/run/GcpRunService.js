@@ -12,17 +12,17 @@ export const GcpRunService = pipe(
     assert(config);
     assert(config.stage);
   }),
-  ({ spec, config }) =>
-    GoogleClient({
-      spec,
-      baseURL: `https://${config.region}-run.googleapis.com`,
-      url: `apis/serving.knative.dev/v1/namespaces/${config.projectId}/services`,
-      verbUpdate: "PUT",
-      findTargetId: findName,
-      config,
-      findName,
-      findId: findName,
-      isInstanceUp: get("status.url"),
-      configDefault: get("properties", {}),
-    })
+  ({ spec, config }) => ({
+    spec,
+    baseURL: `https://${config.region}-run.googleapis.com`,
+    url: `apis/serving.knative.dev/v1/namespaces/${config.projectId}/services`,
+    verbUpdate: "PUT",
+    findTargetId: findName,
+    config,
+    findName,
+    findId: findName,
+    isInstanceUp: get("status.url"),
+    configDefault: get("properties", {}),
+  }),
+  GoogleClient
 );

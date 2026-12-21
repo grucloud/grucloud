@@ -37,12 +37,17 @@ export const serviceAccountCreate = ({
 }) =>
   pipe(
     all({
-      axios: () => createAxiosServiceAccount({ accessToken, projectId }),
-      serviceAccountEmail: () =>
-        ServiceAccountEmail({
+      axios: pipe(
+        () => ({ accessToken, projectId }),
+        createAxiosServiceAccount
+      ),
+      serviceAccountEmail: pipe(
+        () => ({
           serviceAccountName,
           projectId,
         }),
+        ServiceAccountEmail
+      ),
     }),
     tap(({ serviceAccountEmail }) => {
       console.log(`Creating service account ${serviceAccountEmail}`);
@@ -52,7 +57,8 @@ export const serviceAccountCreate = ({
         tap((xx) => {
           logger.debug("getting service accounts");
         }),
-        () => axios.get("/"),
+        () => "/",
+        axios.get,
         get("data.accounts"),
         find(eq(get("email"), serviceAccountEmail)),
         tap((xx) => {
@@ -89,12 +95,17 @@ export const serviceAccountDelete = ({
 }) =>
   pipe(
     all({
-      axios: () => createAxiosServiceAccount({ accessToken, projectId }),
-      serviceAccountEmail: () =>
-        ServiceAccountEmail({
+      axios: pipe(
+        () => ({ accessToken, projectId }),
+        createAxiosServiceAccount
+      ),
+      serviceAccountEmail: pipe(
+        () => ({
           serviceAccountName,
           projectId,
         }),
+        ServiceAccountEmail
+      ),
     }),
     tap(({ serviceAccountEmail }) => {
       console.log(`Deleting service account ${serviceAccountEmail}`);
@@ -104,7 +115,8 @@ export const serviceAccountDelete = ({
         tap((xx) => {
           logger.debug("getting service accounts");
         }),
-        () => axios.get("/"),
+        () => "/",
+        axios.get,
         get("data.accounts"),
         find(eq(get("email"), serviceAccountEmail)),
         tap((xx) => {
@@ -155,19 +167,23 @@ export const serviceAccountKeyCreate = ({
 }) =>
   pipe(
     all({
-      serviceAccountEmail: () =>
-        ServiceAccountEmail({
+      serviceAccountEmail: pipe(
+        () => ({
           serviceAccountName,
           projectId,
         }),
+        ServiceAccountEmail
+      ),
     }),
     assign({
-      axios: ({ serviceAccountEmail }) =>
-        createAxiosServiceAccountKey({
+      axios: pipe(
+        ({ serviceAccountEmail }) => ({
           accessToken,
           projectId,
           serviceAccountEmail,
         }),
+        createAxiosServiceAccountKey
+      ),
     }),
     ({ axios, serviceAccountEmail }) =>
       pipe(
@@ -214,19 +230,23 @@ export const serviceAccountKeyDelete = ({
 }) =>
   pipe(
     all({
-      serviceAccountEmail: () =>
-        ServiceAccountEmail({
+      serviceAccountEmail: pipe(
+        () => ({
           serviceAccountName,
           projectId,
         }),
+        ServiceAccountEmail
+      ),
     }),
     assign({
-      axios: ({ serviceAccountEmail }) =>
-        createAxiosServiceAccountKey({
+      axios: pipe(
+        ({ serviceAccountEmail }) => ({
           accessToken,
           projectId,
           serviceAccountEmail,
         }),
+        createAxiosServiceAccountKey
+      ),
     }),
     ({ axios, serviceAccountEmail }) =>
       pipe(

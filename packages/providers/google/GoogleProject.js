@@ -21,10 +21,12 @@ export const createProject = ({ accessToken, projectName, projectId }) =>
       console.log(`Creating project ${projectName}, projectId: ${projectId}`);
       assert(projectName);
     }),
-    () => axiosProjectMaker({ accessToken }),
+    () => ({ accessToken }),
+    axiosProjectMaker,
     (axiosProject) =>
       pipe(
-        () => axiosProject.get("/"),
+        () => "/",
+        axiosProject.get,
         get("data.projects"),
         tap((projects) => {
           logger.debug(`Current projects: ${JSON.stringify(projects)}`);

@@ -63,15 +63,15 @@ export const GcpDisk = pipe(
     assert(config.stage);
     assert(config.zone);
   }),
-  ({ spec, config }) =>
-    GoogleClient({
-      spec,
-      baseURL: GCP_COMPUTE_BASE_URL,
-      url: `/projects/${config.projectId}/zones/${config.zone}/disks`,
-      config,
-      isInstanceUp: eq(get("status"), "READY"),
-      configDefault: configDefault({ config }),
-      managedByOther,
-      cannotBeDeleted: managedByOther,
-    })
+  ({ spec, config }) => ({
+    spec,
+    baseURL: GCP_COMPUTE_BASE_URL,
+    url: `/projects/${config.projectId}/zones/${config.zone}/disks`,
+    config,
+    isInstanceUp: eq(get("status"), "READY"),
+    configDefault: configDefault({ config }),
+    managedByOther,
+    cannotBeDeleted: managedByOther,
+  }),
+  GoogleClient
 );

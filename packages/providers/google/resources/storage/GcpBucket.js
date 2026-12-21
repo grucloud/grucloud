@@ -46,12 +46,12 @@ const getIam = ({ client: { axios }, config }) =>
       assert(item.name, "item.name");
       logger.debug(`getIam name: ${tos(item.name)}`);
     }),
-    (item) =>
-      retryCallOnError({
-        name: `getIam ${item.name}`,
-        fn: () => axios.get(`/b/${item.name}/iam`),
-        config,
-      }),
+    (item) => ({
+      name: `getIam ${item.name}`,
+      fn: pipe(() => `/b/${item.name}/iam`, axios.get),
+      config,
+    }),
+    retryCallOnError,
     get("data"),
     tap((result) => {
       logger.debug(`getIam result: ${tos(result)}`);
@@ -113,12 +113,12 @@ const create =
             logger.info(`create bucket ${name}`);
             logger.debug(`bucket ${name} updatedIam ${tos(updatedIam)}`);
           }),
-          (data) =>
-            retryCallOnError({
-              name: `setIam ${name}`,
-              fn: () => client.axios.put(`/b/${name}/iam`, data),
-              config,
-            })
+          (data) => ({
+            name: `setIam ${name}`,
+            fn: () => client.axios.put(`/b/${name}/iam`, data),
+            config,
+          }),
+          retryCallOnError
         )
       )
     )();
@@ -146,12 +146,12 @@ const destroy =
         assert(bucketName, `destroy invalid id`);
         logger.info(`destroy bucket ${bucketName}`);
       }),
-      () =>
-        retryCallOnError({
-          name: `list object to destroy on bucket ${bucketName}`,
-          fn: () => axios.get(`/b/${bucketName}/o`),
-          config,
-        }),
+      () => ({
+        name: `list object to destroy on bucket ${bucketName}`,
+        fn: pipe(() => `/b/${bucketName}/o`, axios.get),
+        config,
+      }),
+      retryCallOnError,
       get("data.items", []),
       tap((items = []) => {
         logger.debug(`destroy objects in bucket: ${items.length}`);
@@ -164,13 +164,13 @@ const destroy =
           isExpectedException: isExpectedException404,
         })
       ),
-      () =>
-        retryCallOnError({
-          name: `destroy ${bucketName}`,
-          fn: () => axios.delete(`/b/${bucketName}`),
-          config,
-          isExpectedException: isExpectedException404,
-        }),
+      () => ({
+        name: `destroy ${bucketName}`,
+        fn: pipe(() => `/b/${bucketName}`, axios.delete),
+        config,
+        isExpectedException: isExpectedException404,
+      }),
+      retryCallOnError,
       get("data"),
       tap((xx) => {
         logger.info(`destroy bucket done: ${bucketName}`);
@@ -186,8 +186,8 @@ export const GcpBucket = pipe(
     assert(config);
   }),
   assign({
-    client: ({ spec, config }) =>
-      GoogleClient({
+    client: pipe(
+      ({ spec, config }) => ({
         spec,
         config,
         findTargetId,
@@ -195,6 +195,8 @@ export const GcpBucket = pipe(
         pathCreate: pathList({ config }),
         configDefault: configDefault({ config }),
       }),
+      GoogleClient
+    ),
   }),
   ({ client, config }) => ({
     ...client,

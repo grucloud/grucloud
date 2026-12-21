@@ -72,7 +72,8 @@ const getIamPolicy =
       tap(() => {
         assert(service);
       }),
-      () => axios.get(`/${service}:getIamPolicy`),
+      () => `/${service}:getIamPolicy`,
+      axios.get,
       get("data")
     )();
 
@@ -109,16 +110,16 @@ const create =
       }),
       () => payload,
       getIamPolicy({ axios }),
-      ({ etag }) =>
-        retryCallOnError({
-          name: `setIamPolicy`,
-          fn: () =>
-            axios.request(`/${payload.service}:setIamPolicy`, {
-              method: "POST",
-              data: { policy: { ...payload.policy, etag } },
-            }),
-          config,
-        }),
+      ({ etag }) => ({
+        name: `setIamPolicy`,
+        fn: () =>
+          axios.request(`/${payload.service}:setIamPolicy`, {
+            method: "POST",
+            data: { policy: { ...payload.policy, etag } },
+          }),
+        config,
+      }),
+      retryCallOnError,
       tap((xx) => {
         logger.info("created");
       })
@@ -129,16 +130,16 @@ const update = ({ axios, config }) =>
     tap((xx) => {
       logger.info("update");
     }),
-    ({ payload, live }) =>
-      retryCallOnError({
-        name: `setIamPolicy`,
-        fn: () =>
-          axios.request(`/${payload.service}:setIamPolicy`, {
-            method: "POST",
-            data: { policy: { ...payload.policy, etag: live.policy.etag } },
-          }),
-        config,
-      }),
+    ({ payload, live }) => ({
+      name: `setIamPolicy`,
+      fn: () =>
+        axios.request(`/${payload.service}:setIamPolicy`, {
+          method: "POST",
+          data: { policy: { ...payload.policy, etag: live.policy.etag } },
+        }),
+      config,
+    }),
+    retryCallOnError,
     tap((xx) => {
       logger.info("updated");
     })
@@ -152,12 +153,14 @@ export const GcpRunServiceIamMember = pipe(
     assert(config.stage);
   }),
   assign({
-    axios: ({ config }) =>
-      createAxiosMakerGoogle({
+    axios: pipe(
+      ({ config }) => ({
         baseURL: `https://${config.region}-run.googleapis.com/v1`,
         url: `/projects/${config.projectId}/locations/${config.region}/services`,
         config,
       }),
+      createAxiosMakerGoogle
+    ),
   }),
   ({ spec, config, axios }) => ({
     spec,

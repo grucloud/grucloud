@@ -81,7 +81,8 @@ describe.skip("GcpIamPolicy", function () {
   });
   it("iamPolicy apply and destroy", () =>
     pipe(
-      () => testPlanDeploy({ provider: state.provider, types }),
+      () => ({ provider: state.provider, types }),
+      testPlanDeploy,
       () => state.iamPolicy.getLive(),
       tap((live) => {
         assert(
@@ -92,6 +93,7 @@ describe.skip("GcpIamPolicy", function () {
           )
         );
       }),
-      () => testPlanDestroy({ provider: state.provider, types })
+      () => ({ provider: state.provider, types }),
+      testPlanDestroy
     )());
 });

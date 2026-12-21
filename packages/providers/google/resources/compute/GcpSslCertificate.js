@@ -21,13 +21,13 @@ export const GcpSslCertificate = pipe(
     assert(spec);
     assert(config);
   }),
-  ({ spec, config }) =>
-    GoogleClient({
-      spec,
-      baseURL: GCP_COMPUTE_BASE_URL,
-      url: `/projects/${config.projectId}/global/sslCertificates`,
-      config,
-      configDefault: configDefault({ config }),
-      isInstanceUp: get("selfLink"),
-    })
+  ({ spec, config }) => ({
+    spec,
+    baseURL: GCP_COMPUTE_BASE_URL,
+    url: `/projects/${config.projectId}/global/sslCertificates`,
+    config,
+    configDefault: configDefault({ config }),
+    isInstanceUp: get("selfLink"),
+  }),
+  GoogleClient
 );

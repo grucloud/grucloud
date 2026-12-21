@@ -22,15 +22,15 @@ export const GcpNetwork = pipe(
     assert(spec);
     assert(config);
   }),
-  ({ spec, config }) =>
-    GoogleClient({
-      spec,
-      baseURL: GCP_COMPUTE_BASE_URL,
-      url: `/projects/${config.projectId}/global/networks`,
-      config,
-      configDefault: configDefault({ config }),
-      isDefault,
-      cannotBeDeleted: isDefault,
-      managedByOther: isDefault,
-    })
+  ({ spec, config }) => ({
+    spec,
+    baseURL: GCP_COMPUTE_BASE_URL,
+    url: `/projects/${config.projectId}/global/networks`,
+    config,
+    configDefault: configDefault({ config }),
+    isDefault,
+    cannotBeDeleted: isDefault,
+    managedByOther: isDefault,
+  }),
+  GoogleClient
 );

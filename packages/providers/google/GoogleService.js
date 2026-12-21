@@ -48,8 +48,8 @@ export const serviceEnable = ({
       assert(region);
     }),
     all({
-      axiosService: () => createAxiosService({ accessToken, projectId }),
-      axios: () => createAxiosGeneric({ accessToken, projectId }),
+      axiosService: pipe(() => ({ accessToken, projectId }), createAxiosService),
+      axios: pipe(() => ({ accessToken, projectId }), createAxiosGeneric),
       servicesApis: () => keys(servicesApiMap),
     }),
     ({ axiosService, axios, servicesApis }) =>
@@ -61,14 +61,14 @@ export const serviceEnable = ({
             )}`
           );
         }),
-        () =>
-          retryCallOnError({
-            name: `get("/services?filter=state:ENABLED")`,
-            fn: () => axiosService.get("/services?filter=state:ENABLED"),
-            config: { retryCount: 20, retryDelay: 2e3 },
-            shouldRetryOnException: ({ error }) =>
-              [403].includes(error.response?.status),
-          }),
+        () => ({
+          name: `get("/services?filter=state:ENABLED")`,
+          fn: pipe(() => "/services?filter=state:ENABLED", axiosService.get),
+          config: { retryCount: 20, retryDelay: 2e3 },
+          shouldRetryOnException: ({ error }) =>
+            [403].includes(error.response?.status),
+        }),
+        retryCallOnError,
         get("data.services"),
         tap((xxx) => {
           logger.debug("services");
@@ -96,18 +96,20 @@ export const serviceEnable = ({
             map((serviceId) =>
               pipe(
                 () => servicesApiMap[serviceId].url({ projectId, region }),
-                (url) =>
-                  retryCallOnError({
-                    name: `check for serviceId ${serviceId}, getting ${url}`,
-                    fn: () =>
-                      axios.request({
-                        url,
-                        method: servicesApiMap[serviceId].method ?? "GET",
-                      }),
-                    config: { retryCount: 120, retryDelay: 10e3 },
-                    shouldRetryOnException: ({ error }) =>
-                      [403].includes(error.response?.status),
-                  }),
+                (url) => ({
+                  name: `check for serviceId ${serviceId}, getting ${url}`,
+                  fn: pipe(
+                    () => ({
+                      url,
+                      method: servicesApiMap[serviceId].method ?? "GET",
+                    }),
+                    axios.request
+                  ),
+                  config: { retryCount: 120, retryDelay: 10e3 },
+                  shouldRetryOnException: ({ error }) =>
+                    [403].includes(error.response?.status),
+                }),
+                retryCallOnError,
                 tap(() => {
                   console.log(`Service ${serviceId} is up`);
                 })
@@ -127,7 +129,7 @@ export const serviceEnable = ({
 export const serviceDisable = ({ accessToken, projectId, servicesApiMap }) =>
   pipe(
     all({
-      axios: () => createAxiosService({ accessToken, projectId }),
+      axios: pipe(() => ({ accessToken, projectId }), createAxiosService),
       servicesApis: () => keys(servicesApiMap),
     }),
     ({ axios, servicesApis }) =>
@@ -139,7 +141,8 @@ export const serviceDisable = ({ accessToken, projectId, servicesApiMap }) =>
             )}`
           );
         }),
-        () => axios.get("/services?filter=state:ENABLED"),
+        () => "/services?filter=state:ENABLED",
+        axios.get,
         get("data.services"),
         tap((xxx) => {
           logger.debug("services");

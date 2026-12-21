@@ -39,7 +39,7 @@ export default () =>
       {
         type: "ServiceAccount",
         Client: GcpServiceAccount,
-        inferName: () => pipe(get("accountId")),
+        inferName: () => pipe(() => "accountId", get),
         //TODO remove
         methods: {
           get: {
@@ -61,8 +61,9 @@ export default () =>
             serviceAccount: { displayName, description },
           })),
         compare: compareGoogle({
-          filterTarget: () => pipe(get("serviceAccount")),
-          filterLive: () => pipe(pick(["displayName", "description", "name"])),
+          filterTarget: () => pipe(() => "serviceAccount", get),
+          filterLive: () =>
+            pipe(() => ["displayName", "description", "name"], pick),
         }),
       },
       {
@@ -74,7 +75,7 @@ export default () =>
         Client: GcpIamPolicy,
         isOurMinion: () => true,
         compare: compareIamPolicy,
-        filterLive: () => pipe(pick(["bindings"])),
+        filterLive: () => pipe(() => ["bindings"], pick),
         ignoreResource: () => () => true,
       },
       {
@@ -82,24 +83,20 @@ export default () =>
         dependencies: {
           serviceAccount: { type: "ServiceAccount", group: "iam" },
         },
-        inferName: () => pipe(get("role")),
+        inferName: () => pipe(() => "role", get),
         Client: GcpIamBinding,
         isOurMinion: isOurMinionIamBinding,
         compare: compareGoogle({
           filterTarget: () =>
-            pipe(
-              tap(({ serviceAccount }) => {
-                assert(true);
-              })
-            ),
+            tap(({ serviceAccount }) => {
+              assert(true);
+            }),
           filterLive: () =>
-            pipe(
-              tap((params) => {
-                assert(true);
-              })
-            ),
+            tap((params) => {
+              assert(true);
+            }),
         }),
-        filterLive: () => pipe(pick(["role"])),
+        filterLive: () => pipe(() => ["role"], pick),
         dependencies: {
           serviceAccounts: { type: "ServiceAccount", group: "iam", list: true },
         },

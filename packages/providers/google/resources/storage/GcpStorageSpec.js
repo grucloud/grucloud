@@ -27,9 +27,13 @@ export default () =>
         compare: compareGoogle({
           filterTarget: () =>
             pipe(
-              assign({
-                location: pipe(get("location"), callProp("toUpperCase")),
-              })
+              () => ({
+                location: pipe(
+                  get("location"),
+                  pipe(() => "toUpperCase", callProp)
+                ),
+              }),
+              assign
             ),
         }),
       },
@@ -83,7 +87,7 @@ export default () =>
         type: "Object",
         Client: GcpObject,
         filterLive: () =>
-          pipe(pick(["name", "path", "contentType", "storageClass"])),
+          pipe(() => ["name", "path", "contentType", "storageClass"], pick),
         compare: compareGoogle({
           filterTarget: ({ programOptions }) =>
             pipe((target) =>
@@ -105,7 +109,7 @@ export default () =>
                 ),
               })()
             ),
-          filterLive: () => pipe(pick(["md5Hash"])),
+          filterLive: () => pipe(() => ["md5Hash"], pick),
         }),
         isOurMinion: isGcpObjectOurMinion,
       },

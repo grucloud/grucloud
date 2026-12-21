@@ -73,14 +73,14 @@ export const GcpHttpsTargetProxy = pipe(
     assert(spec);
     assert(config);
   }),
-  ({ spec, config }) =>
-    GoogleClient({
-      spec,
-      baseURL: GCP_COMPUTE_BASE_URL,
-      url: `/projects/${config.projectId}/global/targetHttpsProxies`,
-      config,
-      isInstanceUp: get("selfLink"),
-      configDefault: configDefault({ config }),
-      findDependencies: findDependencies({ config }),
-    })
+  ({ spec, config }) => ({
+    spec,
+    baseURL: GCP_COMPUTE_BASE_URL,
+    url: `/projects/${config.projectId}/global/targetHttpsProxies`,
+    config,
+    isInstanceUp: get("selfLink"),
+    configDefault: configDefault({ config }),
+    findDependencies: findDependencies({ config }),
+  }),
+  GoogleClient
 );

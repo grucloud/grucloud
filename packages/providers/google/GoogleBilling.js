@@ -21,13 +21,15 @@ export const billingEnable = ({ accessToken, projectId }) =>
     tap(() => {
       console.log(`Setup billing`);
     }),
-    () => createAxiosBilling({ accessToken }),
+    () => ({ accessToken }),
+    createAxiosBilling,
     (axiosBilling) =>
       pipe(
         tap(() => {
           logger.debug(`billingEnable for project ${projectId}`);
         }),
-        () => axiosBilling.get(`/projects/${projectId}/billingInfo`),
+        () => `/projects/${projectId}/billingInfo`,
+        axiosBilling.get,
         get("data"),
         tap((billingInfo) => {
           logger.debug(`billingEnable billingInfo for project: ${billingInfo}`);
@@ -41,7 +43,8 @@ export const billingEnable = ({ accessToken, projectId }) =>
             logger.debug(`billing already enabled`);
           }),
           pipe(
-            () => axiosBilling.get(`/billingAccounts`),
+            () => `/billingAccounts`,
+            axiosBilling.get,
             get("data.billingAccounts"),
             tap((billingAccounts) => {
               logger.debug(
@@ -51,7 +54,7 @@ export const billingEnable = ({ accessToken, projectId }) =>
             filter(get("open")),
             switchCase(
               isEmpty,
-              () => Promise.reject("no active billing account"),
+              () => Promise.reject(new Error("no active billing account")),
               pipe(
                 first,
                 tap((billingAccount) => {
@@ -80,13 +83,15 @@ export const billingDisable = ({ accessToken, projectId }) =>
     tap(() => {
       console.log(`Disable billing`);
     }),
-    () => createAxiosBilling({ accessToken }),
+    () => ({ accessToken }),
+    createAxiosBilling,
     (axiosBilling) =>
       pipe(
         tap(() => {
           logger.debug(`billingDisable for project ${projectId}`);
         }),
-        () => axiosBilling.get(`/projects/${projectId}/billingInfo`),
+        () => `/projects/${projectId}/billingInfo`,
+        axiosBilling.get,
         get("data"),
         tap((billingInfo) => {
           logger.debug(`billingDisable billingInfo: ${billingInfo}`);

@@ -54,12 +54,12 @@ const getList =
   () =>
     tryCatch(
       pipe(
-        () =>
-          retryCallOnError({
-            name: `getList`,
-            fn: () => axios.get("/locations/global/registrations"),
-            config,
-          }),
+        () => ({
+          name: `getList`,
+          fn: pipe(() => "/locations/global/registrations", axios.get),
+          config,
+        }),
+        retryCallOnError,
         get("data.registrations"),
         tap((xxx) => {
           logger.debug(`getList`);
@@ -76,12 +76,12 @@ const getById =
         tap(() => {
           logger.debug(`getById id: ${id}`);
         }),
-        () =>
-          retryCallOnError({
-            name: `getById ${id}`,
-            fn: () => axios.get(`/locations/global/registrations/${id}`),
-            config,
-          }),
+        () => ({
+          name: `getById ${id}`,
+          fn: pipe(() => `/locations/global/registrations/${id}`, axios.get),
+          config,
+        }),
+        retryCallOnError,
         get("data"),
         tap((result) => {
           logger.debug(`getById ${tos(result)}`);
@@ -100,12 +100,14 @@ const getById =
 
 export const GcpDomain = pipe(
   assign({
-    axios: ({ config }) =>
-      createAxiosMakerGoogle({
+    axios: pipe(
+      ({ config }) => ({
         baseURL: GCP_DOMAIN_BASE_URL,
         url: `/projects/${config.projectId}`,
         config,
       }),
+      createAxiosMakerGoogle
+    ),
   }),
   ({ spec, config, axios }) => ({
     spec,

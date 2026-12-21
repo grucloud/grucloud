@@ -174,15 +174,18 @@ export default pipe(
       },
       compare: compareGoogle({
         filterTarget: () =>
-          pipe(omit(["network"]), defaultsDeep({ disabled: false })),
-        filterLive: () => pipe(omit(["network", "creationTimestamp"])),
+          pipe(
+            omit(["network"]),
+            pipe(() => ({ disabled: false }), defaultsDeep)
+          ),
+        filterLive: () => pipe(() => ["network", "creationTimestamp"], omit),
       }),
       propertiesDefault: {
         sourceRanges: ["0.0.0.0/0"],
       },
       filterLive: () =>
         pipe(
-          pick([
+          () => [
             "name",
             "description",
             "priority",
@@ -190,7 +193,8 @@ export default pipe(
             "allowed",
             "direction",
             "logConfig",
-          ])
+          ],
+          pick
         ),
     },
     {
@@ -297,11 +301,19 @@ export default pipe(
       type: "Network",
       Client: GcpNetwork,
       filterLive: () =>
-        pick(["description", "autoCreateSubnetworks", "name", "routingConfig"]),
+        pipe(
+          () => [
+            "description",
+            "autoCreateSubnetworks",
+            "name",
+            "routingConfig",
+          ],
+          pick
+        ),
     },
     {
       type: "Subnetwork",
-      filterLive: () => pipe(pick(["name", "ipCidrRange"])),
+      filterLive: () => pipe(() => ["name", "ipCidrRange"], pick),
       Client: GcpSubNetwork,
       dependencies: {
         network: { type: "Network", group: "compute" },

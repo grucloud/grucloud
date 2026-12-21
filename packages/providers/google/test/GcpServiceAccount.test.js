@@ -34,36 +34,36 @@ describe.skip("GcpServiceAccount", function () {
 
   it("serviceAccount apply and destroy", () =>
     pipe(
-      () =>
-        testPlanDeploy({
-          provider: state.provider,
-          types,
-          planResult: { create: 1, destroy: 0 },
-        }),
+      () => ({
+        provider: state.provider,
+        types,
+        planResult: { create: 1, destroy: 0 },
+      }),
+      testPlanDeploy,
       () => state.serviceAccount.getLive(),
       tap((serviceAccountLive) => {
         assert(serviceAccountLive);
       }),
-      () =>
-        Cli({
-          createStack: () => ({
-            provider: GoogleProvider({
-              config: () => ({
-                projectId: "grucloud-test",
-              }),
+      () => ({
+        createStack: () => ({
+          provider: GoogleProvider({
+            config: () => ({
+              projectId: "grucloud-test",
             }),
           }),
         }),
+      }),
+      Cli,
       callProp("planDestroy", {
         commandOptions: { force: true, types },
       }),
       tap((result) => {
         assert(!result.error, "destroyAll failed");
       }),
-      () =>
-        Cli({
-          createStack: () => ({ provider: state.provider }),
-        }),
+      () => ({
+        createStack: () => ({ provider: state.provider }),
+      }),
+      Cli,
       callProp("planDestroy", {
         commandOptions: { force: true, types, all: false },
       }),

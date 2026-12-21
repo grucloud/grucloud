@@ -80,13 +80,13 @@ const getObject = ({ axios, config }) =>
   tryCatch(
     pipe(
       objectPath,
-      (path) =>
-        retryCallOnError({
-          name: `getObject ${path}`,
-          fn: () => axios.get(path),
-          config,
-          isExpectedException: eq(get("response.status"), 404),
-        }),
+      (path) => ({
+        name: `getObject ${path}`,
+        fn: () => axios.get(path),
+        config,
+        isExpectedException: eq(get("response.status"), 404),
+      }),
+      retryCallOnError,
       get("data")
     ),
     rejectAxiosError({ prefix: "getObject" })
@@ -122,43 +122,43 @@ const create =
         assert(name, "missing name");
         assert(dependencies().bucket, "missing bucket dependencies");
       }),
-      () =>
-        retryCallOnError({
-          name: `upload ${name} sessionId`,
-          fn: pipe(
-            () => payload.source,
-            md5FileBase64,
-            (md5Hash) =>
-              axios.request(
-                `/b/${
-                  dependencies().bucket.name
-                }/o?uploadType=resumable&name=${querystring.escape(
-                  payload.name
-                )}`,
-                {
-                  baseURL: GCP_STORAGE_UPLOAD_URL,
-                  method: "POST",
-                  data: {
-                    ...payload,
-                    metadata: buildLabel(config),
-                    md5Hash,
-                  },
-                }
-              )
-          ),
-          config,
-        }),
+      () => ({
+        name: `upload ${name} sessionId`,
+        fn: pipe(
+          () => payload.source,
+          md5FileBase64,
+          (md5Hash) =>
+            axios.request(
+              `/b/${
+                dependencies().bucket.name
+              }/o?uploadType=resumable&name=${querystring.escape(
+                payload.name
+              )}`,
+              {
+                baseURL: GCP_STORAGE_UPLOAD_URL,
+                method: "POST",
+                data: {
+                  ...payload,
+                  metadata: buildLabel(config),
+                  md5Hash,
+                },
+              }
+            )
+        ),
+        config,
+      }),
+      retryCallOnError,
       get("headers.location"),
-      (sessionUri) =>
-        retryCallOnError({
-          name: `upload ${name} content`,
-          fn: () =>
-            pipe(
-              () => payload.content ?? fs.readFile(payload.source),
-              putTo({ client: axiosUpload, url: sessionUri })
-            )(),
-          config,
-        }),
+      (sessionUri) => ({
+        name: `upload ${name} content`,
+        fn: () =>
+          pipe(
+            () => payload.content ?? fs.readFile(payload.source),
+            putTo({ client: axiosUpload, url: sessionUri })
+          )(),
+        config,
+      }),
+      retryCallOnError,
       get("data"),
       tap((obj) => {
         logger.info(`object created ${name}`);
@@ -178,12 +178,12 @@ const destroy =
             logger.info(`destroy object name: ${bucket}::${name}`);
           }),
           objectPath,
-          (path) =>
-            retryCallOnError({
-              name: `destroy object ${path}`,
-              fn: () => axios.delete(path),
-              config,
-            }),
+          (path) => ({
+            name: `destroy object ${path}`,
+            fn: () => axios.delete(path),
+            config,
+          }),
+          retryCallOnError,
           get("data"),
           tap(() => {
             logger.debug(`destroyed object ${live.id}`);
@@ -191,7 +191,10 @@ const destroy =
         ),
         pipe(
           tap((error, { bucket, name }) =>
-            logError({ prefix: `destroyed ${bucket}::${name}`, error })
+            pipe(
+              () => ({ prefix: `destroyed ${bucket}::${name}`, error }),
+              logError
+            )()
           ),
           axiosErrorToJSON,
           (error) => Promise.reject(error)
@@ -205,19 +208,26 @@ export const GcpObject = pipe(
     assert(config);
   }),
   assign({
-    client: ({ spec, config }) => GoogleClient({ spec, config, findTargetId }),
-    axios: ({ config }) =>
-      createAxiosMakerGoogle({
+    client: pipe(
+      ({ spec, config }) => ({ spec, config, findTargetId }),
+      GoogleClient
+    ),
+    axios: pipe(
+      ({ config }) => ({
         baseURL: GCP_STORAGE_BASE_URL,
         url: "/b",
         config,
       }),
-    axiosUpload: ({ config }) =>
-      createAxiosMakerGoogle({
+      createAxiosMakerGoogle
+    ),
+    axiosUpload: pipe(
+      ({ config }) => ({
         baseURL: GCP_STORAGE_BASE_URL,
         config,
         contentType: "application/x-www-form-urlencoded",
       }),
+      createAxiosMakerGoogle
+    ),
   }),
   ({ client, axios, axiosUpload, config }) => ({
     ...client,

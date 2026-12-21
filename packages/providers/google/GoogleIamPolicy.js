@@ -55,7 +55,7 @@ const bindingsAdd = ({ currentBindings, rolesToAdd, member }) =>
             members,
             when(
               () => rolesToAddPrefixed.includes(role),
-              (members) => uniq([...members, member])
+              pipe((members) => [...members, member], uniq)
             )
           ),
         })),
@@ -114,15 +114,19 @@ const MemberServiceAccount = ({ serviceAccountName, projectId }) =>
 export const iamPolicyAdd = ({ accessToken, projectId, serviceAccountName }) =>
   pipe(
     all({
-      axios: () => createAxiosIam({ projectId, accessToken }),
-      member: () => MemberServiceAccount({ serviceAccountName, projectId }),
+      axios: pipe(() => ({ projectId, accessToken }), createAxiosIam),
+      member: pipe(
+        () => ({ serviceAccountName, projectId }),
+        MemberServiceAccount
+      ),
     }),
     ({ axios, member }) =>
       pipe(
         tap(() => {
           logger.debug("getting iam policy");
         }),
-        () => axios.post(":getIamPolicy"),
+        () => ":getIamPolicy",
+        axios.post,
         get("data"),
         (currentPolicy) =>
           pipe(
@@ -163,12 +167,14 @@ export const iamPolicyRemove = ({
 }) =>
   pipe(
     all({
-      axios: () => createAxiosIam({ projectId, accessToken }),
-      memberToRemove: () =>
-        MemberServiceAccount({
+      axios: pipe(() => ({ projectId, accessToken }), createAxiosIam),
+      memberToRemove: pipe(
+        () => ({
           serviceAccountName,
           projectId,
         }),
+        MemberServiceAccount
+      ),
     }),
     tap(({ memberToRemove }) => {
       console.log(`Removing Iam binding for member ${memberToRemove} `);
@@ -178,7 +184,8 @@ export const iamPolicyRemove = ({
         tap(() => {
           logger.debug("getting iam policy");
         }),
-        () => axios.post(":getIamPolicy"),
+        () => ":getIamPolicy",
+        axios.post,
         get("data"),
         (currentPolicy) =>
           pipe(

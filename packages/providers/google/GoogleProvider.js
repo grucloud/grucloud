@@ -130,11 +130,13 @@ export const GoogleProvider = ({
         switchCase(
           () => state.mergedConfig.credentialFile,
           () => path.resolve(state.mergedConfig.credentialFile),
-          () =>
-            ApplicationCredentialsFile({
+          pipe(
+            () => ({
               configDir: state.gcloudConfig?.config?.paths.global_config_dir,
               projectId: state.projectId(),
-            })
+            }),
+            ApplicationCredentialsFile
+          )
         ),
     }),
     assign({
@@ -157,13 +159,13 @@ export const GoogleProvider = ({
           () => state.serviceAccountAccessToken,
           pipe(
             () => state.readCredentialsJson(),
-            (credentials) =>
-              authorize({
-                gcloudConfig: state.gcloudConfig,
-                projectId: state.projectId(),
-                projectName: state.projectName(),
-                credentials,
-              }),
+            (credentials) => ({
+              gcloudConfig: state.gcloudConfig,
+              projectId: state.projectId(),
+              projectName: state.projectName(),
+              credentials,
+            }),
+            authorize,
             tap((accessToken) => {
               state.serviceAccountAccessToken = accessToken;
             })
@@ -192,55 +194,60 @@ export const GoogleProvider = ({
           })
         )(),
     }),
-    (state) =>
-      CoreProvider({
-        ...other,
-        type: "google",
-        name,
-        makeConfig: () => state.mergedConfig,
-        fnSpecs,
-        start: state.start,
-        info: ({ options } = {}) =>
-          info({
-            options,
-            config: state.mergedConfig,
-            gcloudConfig: state.gcloudConfig,
-            projectName: state.projectName(),
-            projectId: state.projectId(),
-            applicationCredentialsFile:
-              state.resolveApplicationCredentialsFile(),
-            serviceAccountName: ServiceAccountName,
-          }),
-        init: ({ options, programOptions } = {}) =>
-          init({
-            options,
-            programOptions,
-            gcloudConfig: state.gcloudConfig,
-            region: state.region(),
-            projectName: state.projectName(),
-            projectId: state.projectId(),
-            applicationCredentialsFile:
-              state.resolveApplicationCredentialsFile(),
-            serviceAccountName: ServiceAccountName,
-          }),
-        unInit: ({ options } = {}) =>
-          unInit({
-            options,
-            gcloudConfig: state.gcloudConfig,
-            projectName: state.projectName(),
-            projectId: state.projectId(),
-            applicationCredentialsFile:
-              state.resolveApplicationCredentialsFile(),
-            serviceAccountName: ServiceAccountName,
-          }),
-        generateCode: ({ commandOptions, programOptions, providers }) =>
-          generateCode({
-            providers,
-            providerName: name,
-            providerConfig: state.mergedConfig,
-            specs: fnSpecs(state.mergedConfig),
-            commandOptions,
-            programOptions,
-          }),
-      })
+    (state) => ({
+      ...other,
+      type: "google",
+      name,
+      makeConfig: () => state.mergedConfig,
+      fnSpecs,
+      start: state.start,
+      info: pipe(
+        ({ options } = {}) => ({
+          options,
+          config: state.mergedConfig,
+          gcloudConfig: state.gcloudConfig,
+          projectName: state.projectName(),
+          projectId: state.projectId(),
+          applicationCredentialsFile: state.resolveApplicationCredentialsFile(),
+          serviceAccountName: ServiceAccountName,
+        }),
+        info
+      ),
+      init: pipe(
+        ({ options, programOptions } = {}) => ({
+          options,
+          programOptions,
+          gcloudConfig: state.gcloudConfig,
+          region: state.region(),
+          projectName: state.projectName(),
+          projectId: state.projectId(),
+          applicationCredentialsFile: state.resolveApplicationCredentialsFile(),
+          serviceAccountName: ServiceAccountName,
+        }),
+        init
+      ),
+      unInit: pipe(
+        ({ options } = {}) => ({
+          options,
+          gcloudConfig: state.gcloudConfig,
+          projectName: state.projectName(),
+          projectId: state.projectId(),
+          applicationCredentialsFile: state.resolveApplicationCredentialsFile(),
+          serviceAccountName: ServiceAccountName,
+        }),
+        unInit
+      ),
+      generateCode: pipe(
+        ({ commandOptions, programOptions, providers }) => ({
+          providers,
+          providerName: name,
+          providerConfig: state.mergedConfig,
+          specs: fnSpecs(state.mergedConfig),
+          commandOptions,
+          programOptions,
+        }),
+        generateCode
+      ),
+    }),
+    CoreProvider
   )();

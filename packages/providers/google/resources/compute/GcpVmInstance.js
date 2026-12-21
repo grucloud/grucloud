@@ -60,7 +60,12 @@ const buildSubNetwork = switchCase(isEmpty, "default", get("resource.name"));
 const configDefault = ({ config }) =>
   pipe(
     tap(({ properties, dependencies }) =>
-      logger.debug(`configDefault ${tos({ properties, dependencies })}`)
+      pipe(
+        () => ({ properties, dependencies }),
+        tos,
+        prepend("configDefault "),
+        logger.debug
+      )()
     ),
     ({
       name,
@@ -124,7 +129,12 @@ const configDefault = ({ config }) =>
           ],
         }),
         tap((result) =>
-          logger.debug(`configDefault ${name} result: ${tos(result)}`)
+          pipe(
+            () => result,
+            tos,
+            prepend(`configDefault ${name} result: `),
+            logger.debug
+          )()
         )
       )
   );
@@ -227,13 +237,17 @@ const instanceStop =
       tap(() => {
         logger.debug(`instanceStop ${name}, id: ${id}`);
       }),
-      () => axios.post(`/${name}/stop`),
-      tap(() =>
-        retryCall({
-          name: `instanceStop isDownById name: ${name}`,
-          fn: () => client.isDownById({ id, name }),
-          config,
-        })
+      () => `/${name}/stop`,
+      axios.post,
+      tap(
+        pipe(
+          () => ({
+            name: `instanceStop isDownById name: ${name}`,
+            fn: pipe(() => ({ id, name }), client.isDownById),
+            config,
+          }),
+          retryCall
+        )
       ),
       tap(() => {
         logger.debug(`instanceStop done`);
@@ -247,13 +261,17 @@ const instanceStart =
       tap(() => {
         logger.debug(`instanceStart ${name}`);
       }),
-      () => axios.post(`/${name}/start`),
-      tap(() =>
-        retryCall({
-          name: `instanceStart isDownById name: ${name}`,
-          fn: () => client.isUpById({ id, name }),
-          config,
-        })
+      () => `/${name}/start`,
+      axios.post,
+      tap(
+        pipe(
+          () => ({
+            name: `instanceStart isDownById name: ${name}`,
+            fn: pipe(() => ({ id, name }), client.isUpById),
+            config,
+          }),
+          retryCall
+        )
       ),
       tap(() => {
         logger.debug(`instanceStart done`);
@@ -377,14 +395,16 @@ export const GoogleVmInstance = pipe(
     assert(config.projectId);
   }),
   assign({
-    axios: ({ config }) =>
-      createAxiosMakerGoogle({
+    axios: pipe(
+      ({ config }) => ({
         baseURL: GCP_COMPUTE_BASE_URL,
         url: `/projects/${config.projectId}/zones/${config.zone}/instances`,
         config,
       }),
-    client: ({ spec, config }) =>
-      GoogleClient({
+      createAxiosMakerGoogle
+    ),
+    client: pipe(
+      ({ spec, config }) => ({
         spec,
         baseURL: GCP_COMPUTE_BASE_URL,
         url: `/projects/${config.projectId}/zones/${config.zone}/instances`,
@@ -394,6 +414,8 @@ export const GoogleVmInstance = pipe(
         configDefault: configDefault({ config }),
         findDependencies: findDependencies({ config }),
       }),
+      GoogleClient
+    ),
   }),
   ({ spec, config, axios, client }) => ({
     ...client,
@@ -446,8 +468,8 @@ export const compareVmInstance = pipe(
   }),
   //TODO
   compareGoogle({
-    filterTarget: ({ config }) => pipe(filterItem({ config })),
-    filterLive: ({ config }) => pipe(filterItem({ config })),
+    filterTarget: pipe(pick(["config"]), filterItem),
+    filterLive: pipe(pick(["config"]), filterItem),
   }),
   assign({
     // TODO change image ?

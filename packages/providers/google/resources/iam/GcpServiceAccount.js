@@ -56,13 +56,13 @@ const baseURL = `https://iam.googleapis.com/v1`;
 
 const fetchIamPolicy = ({ axios }) =>
   pipe(
-    ({ name }) =>
-      retryCallOnError({
-        name: `fetchIamPolicy ${name}`,
-        fn: pipe(() => axios.post(`${name}:getIamPolicy`)),
-        isExpectedException: eq(get("response.status"), 404),
-        config: { retryCount: 20, retryDelay: 5e3 },
-      }),
+    ({ name }) => ({
+      name: `fetchIamPolicy ${name}`,
+      fn: pipe(() => `${name}:getIamPolicy`, axios.post),
+      isExpectedException: eq(get("response.status"), 404),
+      config: { retryCount: 20, retryDelay: 5e3 },
+    }),
+    retryCallOnError,
     get("data")
   );
 
@@ -122,22 +122,24 @@ export const GcpServiceAccount = pipe(
     assert(config);
   }),
   assign({
-    axios: ({ config }) => createAxiosMakerGoogle({ baseURL, config }),
+    axios: pipe(
+      all({ config: get("config"), baseURL: () => baseURL }),
+      createAxiosMakerGoogle
+    ),
   }),
-  ({ spec, config, axios }) =>
-    GoogleClient({
-      spec,
-      baseURL,
-      url: `/projects/${config.projectId}/serviceAccounts`,
-      config,
-      findName,
-      findId,
-      findTargetId: findId,
-      onResponseGet: onResponseGet({ axios }),
-      onResponseList: onResponseList({ axios }),
-      configDefault: configDefault({ config }),
-      isDefault: cannotBeDeleted,
-      managedByOther: cannotBeDeleted,
-      cannotBeDeleted,
-    })
+  ({ spec, config, axios }) => ({
+    spec,
+    baseURL,
+    url: `/projects/${config.projectId}/serviceAccounts`,
+    config,
+    findName,
+    findId,
+    findTargetId: findId,
+    onResponseGet: onResponseGet({ axios }),
+    onResponseList: onResponseList({ axios }),
+    configDefault: configDefault({ config }),
+    isDefault: cannotBeDeleted,
+    managedByOther: cannotBeDeleted,
+  }),
+  GoogleClient
 );

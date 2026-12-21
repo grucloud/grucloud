@@ -38,20 +38,20 @@ export const createAxiosMakerGoogle = ({
       assert(baseURL);
     }),
     () => urljoin(baseURL, url),
-    (baseURL) =>
-      AxiosMaker({
-        baseURL,
-        contentType,
-        onHeaders: pipe(
-          () => config.accessToken(),
-          tap((accessToken) => {
-            assert(accessToken, "accessToken not set");
-          }),
-          (accessToken) => ({
-            Authorization: `Bearer ${accessToken}`,
-          })
-        ),
-      })
+    (baseURL) => ({
+      baseURL,
+      contentType,
+      onHeaders: pipe(
+        () => config.accessToken(),
+        tap((accessToken) => {
+          assert(accessToken, "accessToken not set");
+        }),
+        (accessToken) => ({
+          Authorization: `Bearer ${accessToken}`,
+        })
+      ),
+    }),
+    AxiosMaker
   )();
 
 export const compareGoogle = ({ filterAll, filterTarget, filterLive } = {}) =>
@@ -125,13 +125,15 @@ const runGCloudCommand = tryCatch(
             );
           })
         ),
-        ({ stdout, stderr, code }) =>
-          toCommandError({
+        pipe(
+          ({ stdout, stderr, code }) => ({
             message: `command '${command}' failed`,
             stdout,
             stderr,
             code,
-          })
+          }),
+          toCommandError
+        )
       )
     )(),
   toCommandError

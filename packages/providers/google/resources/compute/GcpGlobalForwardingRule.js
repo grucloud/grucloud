@@ -48,14 +48,14 @@ export const GcpGlobalForwardingRule = pipe(
     assert(spec);
     assert(config);
   }),
-  ({ spec, config }) =>
-    GoogleClient({
-      spec,
-      baseURL: GCP_COMPUTE_BASE_URL,
-      url: `/projects/${config.projectId}/global/forwardingRules`,
-      config,
-      configDefault: configDefault({ config }),
-      isInstanceUp: get("IPAddress"),
-      findDependencies: findDependencies({ config }),
-    })
+  ({ spec, config }) => ({
+    spec,
+    baseURL: GCP_COMPUTE_BASE_URL,
+    url: `/projects/${config.projectId}/global/forwardingRules`,
+    config,
+    configDefault: configDefault({ config }),
+    isInstanceUp: get("IPAddress"),
+    findDependencies: findDependencies({ config }),
+  }),
+  GoogleClient
 );

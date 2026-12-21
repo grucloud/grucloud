@@ -92,12 +92,12 @@ const configDefault = ({ name, properties, dependencies }) =>
 const getIamPolicy = ({ axios, config }) =>
   tryCatch(
     pipe(
-      () =>
-        retryCallOnError({
-          name: `getIamPolicy`,
-          fn: () => axios.post(":getIamPolicy"),
-          config,
-        }),
+      () => ({
+        name: `getIamPolicy`,
+        fn: pipe(() => ":getIamPolicy", axios.post),
+        config,
+      }),
+      retryCallOnError,
       get("data"),
       tap((result) => {
         logger.debug(`getIamPolicy ${tos(result)}`);
@@ -141,12 +141,12 @@ const create =
       tap((policy) => {
         logger.debug(`create policy: ${tos(policy)}`);
       }),
-      (policy) =>
-        retryCallOnError({
-          name: `create iam binding`,
-          fn: () => axios.post(":setIamPolicy", { policy }),
-          config,
-        }),
+      (policy) => ({
+        name: `create iam binding`,
+        fn: () => axios.post(":setIamPolicy", { policy }),
+        config,
+      }),
+      retryCallOnError,
       get("data")
     )();
 
@@ -170,21 +170,23 @@ const update =
       }),
       getIamPolicy({ axios, config }),
       assign({
-        bindings: ({ bindings }) =>
-          updateBinding({
-            currentBindings: bindings,
-            newBinding: payload,
+        bindings: pipe(
+          all({
+            currentBindings: get("bindings"),
+            newBinding: () => payload,
           }),
+          updateBinding
+        ),
       }),
       tap((policy) => {
         logger.debug(`update policy: ${tos(policy)}`);
       }),
-      (policy) =>
-        retryCallOnError({
-          name: `update iam binding`,
-          fn: () => axios.post(":setIamPolicy", { policy }),
-          config,
-        }),
+      (policy) => ({
+        name: `update iam binding`,
+        fn: () => axios.post(":setIamPolicy", { policy }),
+        config,
+      }),
+      retryCallOnError,
       get("data"),
       tap((xx) => {
         logger.info(`new binding updated ${tos(payload)}`);
@@ -203,24 +205,26 @@ const destroy =
       assign({
         bindings: pipe(get("bindings"), filterOut(eq(get("role"), live.role))),
       }),
-      (policy) =>
-        retryCallOnError({
-          name: `destroy iam binding ${live.role}`,
-          fn: () => axios.post(":setIamPolicy", { policy }),
-          config,
-        }),
+      (policy) => ({
+        name: `destroy iam binding ${live.role}`,
+        fn: () => axios.post(":setIamPolicy", { policy }),
+        config,
+      }),
+      retryCallOnError,
       get("data")
     )();
 
 // https://cloud.google.com/iam/docs/granting-changing-revoking-access#iam-modify-policy-role-rests
 export const GcpIamBinding = pipe(
   assign({
-    axios: ({ config }) =>
-      createAxiosMakerGoogle({
+    axios: pipe(
+      ({ config }) => ({
         baseURL: `https://cloudresourcemanager.googleapis.com/v1`,
         url: `/projects/${config.projectId}`,
         config,
       }),
+      createAxiosMakerGoogle
+    ),
   }),
   ({ spec, config, axios }) => ({
     spec,

@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { defaultsDeep, eq, get, pipe, tap } from "riocuru";
+import { defaultsDeep, eq, get, pipe, prepend, tap } from "riocuru";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import GoogleClient from "../../GoogleClient.js";
 import {
@@ -42,7 +42,14 @@ const configDefault = ({ config }) =>
           network: getField(network, "selfLink"),
         })
       ),
-    tap((config) => logger.debug(`configDefault ${tos({ config })}`))
+    tap((config) =>
+      pipe(
+        () => ({ config }),
+        tos,
+        prepend("configDefault "),
+        logger.debug
+      )()
+    )
   );
 
 // https://cloud.google.com/compute/docs/reference/rest/v1/subnetworks
@@ -52,16 +59,16 @@ export const GcpSubNetwork = pipe(
     assert(config);
     assert(config.region);
   }),
-  ({ spec, config }) =>
-    GoogleClient({
-      spec,
-      baseURL: GCP_COMPUTE_BASE_URL,
-      url: `/projects/${config.projectId}/regions/${config.region}/subnetworks`,
-      config,
-      configDefault: configDefault({ config }),
-      isDefault,
-      cannotBeDeleted: isDefault,
-      managedByOther: isDefault,
-      findDependencies: findDependencies({ config }),
-    })
+  ({ spec, config }) => ({
+    spec,
+    baseURL: GCP_COMPUTE_BASE_URL,
+    url: `/projects/${config.projectId}/regions/${config.region}/subnetworks`,
+    config,
+    configDefault: configDefault({ config }),
+    isDefault,
+    cannotBeDeleted: isDefault,
+    managedByOther: isDefault,
+    findDependencies: findDependencies({ config }),
+  }),
+  GoogleClient
 );

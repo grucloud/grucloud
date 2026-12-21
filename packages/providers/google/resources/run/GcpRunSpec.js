@@ -62,12 +62,13 @@ export default () =>
         compare: compareGoogle({
           filterLive: () =>
             pipe(
-              omit([
+              () => [
                 "metadata.annotations",
                 "policy.etag",
                 "status",
                 ["metadata", "labels", "cloud.googleapis.com/location"],
-              ])
+              ],
+              omit
             ),
         }),
       },
@@ -93,7 +94,7 @@ export default () =>
             set("location", () => () => "config.region")
           ),
         compare: compareGoogle({
-          filterLive: () => pipe(omit(["policy.etag"])),
+          filterLive: () => pipe(() => ["policy.etag"], omit),
         }),
       },
     ],

@@ -65,10 +65,10 @@ describe.skip("GcpIamBinding", function () {
   });
   it("iamBinding apply and destroy", () =>
     pipe(
-      () =>
-        Cli({
-          createStack: () => ({ provider: state.provider }),
-        }),
+      () => ({
+        createStack: () => ({ provider: state.provider }),
+      }),
+      Cli,
       callProp("planApply", {
         commandOptions: { force: true },
       }),
@@ -80,18 +80,18 @@ describe.skip("GcpIamBinding", function () {
       // A new provider with the same binding plans an update.
       () =>
         pipe(
-          () =>
-            GoogleProvider({
-              config: () => ({
-                projectId: "grucloud-test",
-              }),
+          () => ({
+            config: () => ({
+              projectId: "grucloud-test",
             }),
+          }),
+          GoogleProvider,
           (provider) =>
             pipe(
-              () =>
-                Cli({
-                  createStack: () => ({ provider }),
-                }),
+              () => ({
+                createStack: () => ({ provider }),
+              }),
+              Cli,
               tap(() => addSaAndBinding(provider)),
               callProp("planQuery", {
                 commandOptions: { force: true },
@@ -104,7 +104,8 @@ describe.skip("GcpIamBinding", function () {
         assert.equal(resultQuery.results[0].resultCreate.length, 2);
         assert.equal(resultQuery.results[0].resultCreate[0].action, "UPDATE");
       }),
-      () => testPlanDestroy({ provider: state.provider, types })
+      () => ({ provider: state.provider, types }),
+      testPlanDestroy
     )());
 
   it("iamBindingEmail", function () {
@@ -115,10 +116,10 @@ describe.skip("GcpIamBinding", function () {
     });
     const email = "user:joe@gmail.com";
     return pipe(
-      () =>
-        Cli({
-          createStack: () => ({ provider }),
-        }),
+      () => ({
+        createStack: () => ({ provider }),
+      }),
+      Cli,
       tap(() => {
         provider.iam.makeBinding({
           name: roleEditor,

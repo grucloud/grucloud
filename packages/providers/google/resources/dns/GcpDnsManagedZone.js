@@ -45,11 +45,11 @@ export const compareDnsManagedZone = ({ target, live }) =>
       assert(target.recordSet, "target.recordSet");
       assert(live.recordSet, "live.recordSet");
     }),
-    () =>
-      filterNonDeletableRecords({
-        targetRecordSet: target.recordSet,
-        liveRecordSet: live.recordSet,
-      }),
+    () => ({
+      targetRecordSet: target.recordSet,
+      liveRecordSet: live.recordSet,
+    }),
+    filterNonDeletableRecords,
     all({
       additions: (liveRecordSet) =>
         differenceWith(isEqual, target.recordSet)(liveRecordSet),
@@ -107,22 +107,22 @@ const getList =
   () =>
     tryCatch(
       pipe(
-        () =>
-          retryCallOnError({
-            name: `getList`,
-            fn: () => axios.get("/"),
-            config,
-          }),
+        () => ({
+          name: `getList`,
+          fn: pipe(() => "/", axios.get),
+          config,
+        }),
+        retryCallOnError,
         get("data.managedZones"),
         map(
           assign({
             recordSet: pipe(
-              (managedZone) =>
-                retryCallOnError({
-                  name: `getList`,
-                  fn: () => axios.get(`/${managedZone.name}/rrsets`),
-                  config,
-                }),
+              (managedZone) => ({
+                name: `getList`,
+                fn: pipe(() => `/${managedZone.name}/rrsets`, axios.get),
+                config,
+              }),
+              retryCallOnError,
               get("data.rrsets")
             ),
           })
@@ -142,15 +142,15 @@ const getById =
         tap(() => {
           logger.debug(`getById id: ${id}`);
         }),
-        () =>
-          retryCallOnError({
-            name: `getById ${id}`,
-            fn: () =>
-              axios.request(`/${id}`, {
-                method: "GET",
-              }),
-            config,
-          }),
+        () => ({
+          name: `getById ${id}`,
+          fn: () =>
+            axios.request(`/${id}`, {
+              method: "GET",
+            }),
+          config,
+        }),
+        retryCallOnError,
         get("data"),
         tap((result) => {
           logger.debug(`getById ${tos(result)}`);
@@ -177,29 +177,29 @@ const create =
       }),
       tryCatch(
         pipe(
-          () =>
-            retryCallOnError({
-              name: `create ${name}`,
-              fn: () =>
-                axios.request(`/`, {
-                  method: "POST",
-                  data: pipe(payload, omit(["recordSet"])),
-                }),
-              config,
-            }),
+          () => ({
+            name: `create ${name}`,
+            fn: () =>
+              axios.request(`/`, {
+                method: "POST",
+                data: pipe(payload, omit(["recordSet"])),
+              }),
+            config,
+          }),
+          retryCallOnError,
           get("data"),
           tap((result) => {
             logger.debug(`create ${result}`);
           }),
-          () =>
-            retryCallOnError({
-              name: `list change ${name}`,
-              fn: () =>
-                axios.request(`/${name}/rrsets`, {
-                  method: "GET",
-                }),
-              config,
-            }),
+          () => ({
+            name: `list change ${name}`,
+            fn: () =>
+              axios.request(`/${name}/rrsets`, {
+                method: "GET",
+              }),
+            config,
+          }),
+          retryCallOnError,
           get("data.rrsets"),
           tap((rrsets) => {
             logger.debug(`create changes ${tos(rrsets)}`);
@@ -216,16 +216,16 @@ const create =
           tap((data) => {
             logger.debug(`create changes data ${tos(data)}`);
           }),
-          (data) =>
-            retryCallOnError({
-              name: `create recordSet ${name}`,
-              fn: () =>
-                axios.request(`/${name}/changes`, {
-                  method: "POST",
-                  data,
-                }),
-              config,
-            }),
+          (data) => ({
+            name: `create recordSet ${name}`,
+            fn: () =>
+              axios.request(`/${name}/changes`, {
+                method: "POST",
+                data,
+              }),
+            config,
+          }),
+          retryCallOnError,
           get("data"),
           tap((result) => {
             logger.debug(`create recordset ${result}`);
@@ -252,16 +252,16 @@ const update =
         () => diff.needUpdateManagedZone,
         tryCatch(
           pipe(
-            () =>
-              retryCallOnError({
-                name: `update dns managed zone ${name}`,
-                fn: () =>
-                  axios.request(`/${name}`, {
-                    method: "PATCH",
-                    data: pipe(payload, omit(["recordSet"])),
-                  }),
-                config,
-              }),
+            () => ({
+              name: `update dns managed zone ${name}`,
+              fn: () =>
+                axios.request(`/${name}`, {
+                  method: "PATCH",
+                  data: pipe(payload, omit(["recordSet"])),
+                }),
+              config,
+            }),
+            retryCallOnError,
             get("data"),
             tap((result) => {
               logger.debug(`update ${result}`);
@@ -272,19 +272,19 @@ const update =
         () => diff.needUpdateRecordSet,
         tryCatch(
           pipe(
-            () =>
-              retryCallOnError({
-                name: `update dns changes ${name}`,
-                fn: () =>
-                  axios.request(`/${name}/changes`, {
-                    method: "POST",
-                    data: {
-                      additions: diff.additions,
-                      deletions: diff.deletions,
-                    },
-                  }),
-                config,
-              }),
+            () => ({
+              name: `update dns changes ${name}`,
+              fn: () =>
+                axios.request(`/${name}/changes`, {
+                  method: "POST",
+                  data: {
+                    additions: diff.additions,
+                    deletions: diff.deletions,
+                  },
+                }),
+              config,
+            }),
+            retryCallOnError,
             get("data"),
             tap((result) => {
               logger.info(`update ${result}`);
@@ -304,49 +304,49 @@ const destroy =
         tap(() => {
           logger.info(`destroy ${name}`);
         }),
-        () =>
-          retryCallOnError({
-            name: `destroy ${name}`,
-            fn: () =>
-              axios.request(`/${name}/rrsets`, {
-                method: "GET",
-              }),
-            config,
-          }),
+        () => ({
+          name: `destroy ${name}`,
+          fn: () =>
+            axios.request(`/${name}/rrsets`, {
+              method: "GET",
+            }),
+          config,
+        }),
+        retryCallOnError,
         get("data.rrsets"),
         tap((rrsets) => {
           logger.debug(`destroy ${name}`);
         }),
-        (rrsets) =>
-          filterNonDeletableRecords({
-            targetRecordSet: [],
-            liveRecordSet: rrsets,
-          }),
+        (rrsets) => ({
+          targetRecordSet: [],
+          liveRecordSet: rrsets,
+        }),
+        filterNonDeletableRecords,
         tap((rrsets) => {
           logger.debug(`destroy ${name}`);
         }),
-        (rrsets) =>
-          retryCallOnError({
-            name: `destroy change ${name}`,
-            fn: () =>
-              axios.request(`/${name}/changes`, {
-                method: "POST",
-                data: { deletions: rrsets },
-              }),
-            config,
-          }),
+        (rrsets) => ({
+          name: `destroy change ${name}`,
+          fn: () =>
+            axios.request(`/${name}/changes`, {
+              method: "POST",
+              data: { deletions: rrsets },
+            }),
+          config,
+        }),
+        retryCallOnError,
         tap((rrsets) => {
           logger.debug(`destroy ${name}`);
         }),
-        () =>
-          retryCallOnError({
-            name: `destroy ${name}`,
-            fn: () =>
-              axios.request(`/${name}`, {
-                method: "DELETE",
-              }),
-            config,
-          }),
+        () => ({
+          name: `destroy ${name}`,
+          fn: () =>
+            axios.request(`/${name}`, {
+              method: "DELETE",
+            }),
+          config,
+        }),
+        retryCallOnError,
         get("data"),
         tap((result) => {
           logger.info(`destroyed`);
@@ -358,12 +358,14 @@ const destroy =
 // https://cloud.google.com/dns/docs/reference/v1/managedZones
 export const GcpDnsManagedZone = pipe(
   assign({
-    axios: ({ config }) =>
-      createAxiosMakerGoogle({
+    axios: pipe(
+      ({ config }) => ({
         baseURL: GCP_DNS_BASE_URL,
         url: `/projects/${config.projectId}/managedZones`,
         config,
       }),
+      createAxiosMakerGoogle
+    ),
   }),
   ({ spec, config, axios }) => ({
     spec,

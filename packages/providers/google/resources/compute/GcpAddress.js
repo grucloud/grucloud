@@ -22,13 +22,13 @@ export const GcpAddress = pipe(
     assert(config);
     assert(config.stage);
   }),
-  ({ spec, config }) =>
-    GoogleClient({
-      spec,
-      baseURL: GCP_COMPUTE_BASE_URL,
-      url: `/projects/${config.projectId}/regions/${config.region}/addresses/`,
-      config,
-      isInstanceUp: get("address"),
-      configDefault: configDefault({ config }),
-    })
+  ({ spec, config }) => ({
+    spec,
+    baseURL: GCP_COMPUTE_BASE_URL,
+    url: `/projects/${config.projectId}/regions/${config.region}/addresses/`,
+    config,
+    isInstanceUp: get("address"),
+    configDefault: configDefault({ config }),
+  }),
+  GoogleClient
 );

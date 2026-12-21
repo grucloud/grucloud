@@ -55,12 +55,12 @@ const configDefault = ({ properties, live }) =>
 const getList = ({ axios, config }) =>
   tryCatch(
     pipe(
-      () =>
-        retryCallOnError({
-          name: `getList getIamPolicy`,
-          fn: () => axios.post(":getIamPolicy"),
-          config,
-        }),
+      () => ({
+        name: `getList getIamPolicy`,
+        fn: pipe(() => ":getIamPolicy", axios.post),
+        config,
+      }),
+      retryCallOnError,
       get("data"),
       (policy) => [policy]
     ),
@@ -81,16 +81,16 @@ const update = ({ axios, config }) =>
     tap((xx) => {
       logger.info("update");
     }),
-    ({ payload }) =>
-      retryCallOnError({
-        name: `setIamPolicy`,
-        fn: () =>
-          axios.request(":setIamPolicy", {
-            method: "POST",
-            data: payload,
-          }),
-        config,
-      }),
+    ({ payload }) => ({
+      name: `setIamPolicy`,
+      fn: () =>
+        axios.request(":setIamPolicy", {
+          method: "POST",
+          data: payload,
+        }),
+      config,
+    }),
+    retryCallOnError,
     tap((xx) => {
       logger.info("updated");
     })
@@ -103,12 +103,14 @@ export const GcpIamPolicy = pipe(
     assert(config);
   }),
   assign({
-    axios: ({ config }) =>
-      createAxiosMakerGoogle({
+    axios: pipe(
+      ({ config }) => ({
         baseURL: `https://cloudresourcemanager.googleapis.com/v1`,
         url: `/projects/${config.projectId}`,
         config,
       }),
+      createAxiosMakerGoogle
+    ),
   }),
   ({ spec, config, axios }) => ({
     spec,
