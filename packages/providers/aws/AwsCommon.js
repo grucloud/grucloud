@@ -525,7 +525,7 @@ const createEndpointProxy =
 // The AWS SDK client of a group is loaded on demand.
 const require = createRequire(import.meta.url);
 
-const createEndpoint = (packageName, entryPoint, regionForce) =>
+const createEndpoint = ({ packageName, entryPoint, regionForce }) =>
   pipe(
     tap((params) => {
       assert(packageName);

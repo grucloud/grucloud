@@ -888,7 +888,7 @@ export const CloudFrontDistribution = ({ compare }) => ({
                   `createInvalidation params ${JSON.stringify({ params })}`
                 );
               }),
-              createEndpoint("cloudfront", "CloudFront")(config)
+              createEndpoint({ packageName: "cloudfront", entryPoint: "CloudFront" })(config)
                 .createInvalidation,
               tap((result) => {
                 logger.info(

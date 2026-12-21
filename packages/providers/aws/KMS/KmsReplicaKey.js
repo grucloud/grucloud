@@ -98,11 +98,11 @@ export const KmsReplicaKey = () => ({
           assert(kmsKey.resource.provider.getConfig().region);
         }),
         () => config,
-        createEndpoint(
-          "kms",
-          "KMS",
-          kmsKey.resource.provider.getConfig().region
-        ),
+        createEndpoint({
+          packageName: "kms",
+          entryPoint: "KMS",
+          regionForce: kmsKey.resource.provider.getConfig().region,
+        }),
         (endpoint) =>
           tryCatch(
             pipe(

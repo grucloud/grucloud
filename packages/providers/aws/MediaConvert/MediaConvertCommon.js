@@ -15,7 +15,7 @@ export const Tagger = createTagger({
 export const setup = ({ config }) =>
   pipe(
     () => config,
-    createEndpoint("mediaconvert", "MediaConvert"),
+    createEndpoint({ packageName: "mediaconvert", entryPoint: "MediaConvert" }),
     (endpoint) =>
       pipe(
         () => ({
