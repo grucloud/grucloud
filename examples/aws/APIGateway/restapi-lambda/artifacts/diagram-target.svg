@@ -9,9 +9,9 @@
 <g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 472.2)">
 <title>graphname</title>
 <polygon fill="#fafafa" stroke="none" points="-4,4 -4,-472.2 782.74,-472.2 782.74,4 -4,4"/>
-<text xml:space="preserve" text-anchor="start" x="216.99" y="-441.4" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="22.00" fill="#383838">Project RestApiGateway Lambda</text>
+<text xml:space="preserve" text-anchor="start" x="270.78" y="-441.4" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="22.00" fill="#383838">Project restapi&#45;lambda</text>
 <text xml:space="preserve" text-anchor="start" x="385.48" y="-426.6" font-family="Helvetica,sans-Serif" font-size="14.00"> &#160;</text>
-<text xml:space="preserve" text-anchor="start" x="216.99" y="-404.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">Target Diagram</text>
+<text xml:space="preserve" text-anchor="start" x="270.78" y="-404.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#707070">Target Diagram</text>
 <g id="clust1" class="cluster">
 <title>cluster_aws</title>
 <polygon fill="#f5f5f5" stroke="#f5f5f5" points="8,-8 8,-383 770.74,-383 770.74,-8 8,-8"/>

@@ -1,25 +1,31 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentStyleType="text/css" height="341px" preserveAspectRatio="none" style="width:571px;height:341px;background:#FFFFFF;" version="1.1" viewBox="0 0 571 341" width="571px" zoomAndPan="magnify"><defs/><g><rect height="26.4883" style="stroke:#00000000;stroke-width:1.0;fill:none;" width="491" x="15" y="15"/><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="481" x="20" y="33.5352">Resources for project cloudwatch-logs-subscription-firehose-cdk</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="52" x="13" y="170.4648"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="32" x="23" y="194">Infra</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="46" x="115" y="170.4648"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="26" x="125" y="194">aws</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="134" x="211" y="85.7324"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="114" x="221" y="109.2676">CloudWatchLogs</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="111" x="395" y="57.4883"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="91" x="405" y="81.0234">LogGroup (1)</text><path d="M345,103.9766 L355,103.9766 C370,103.9766 370,75.7324 385,75.7324 L395,75.7324 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="164" x="395" y="113.9766"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="144" x="405" y="137.5117">SubscriptionFilter (1)</text><path d="M345,103.9766 L355,103.9766 C370,103.9766 370,132.2207 385,132.2207 L395,132.2207 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><path d="M161,188.709 L171,188.709 C186,188.709 186,103.9766 201,103.9766 L211,103.9766 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="79" x="211" y="170.4648"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="59" x="221" y="194">Firehose</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="145" x="340" y="170.4648"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="125" x="350" y="194">DeliveryStream (1)</text><path d="M290,188.709 L300,188.709 C315,188.709 315,188.709 330,188.709 L340,188.709 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><path d="M161,188.709 L171,188.709 C186,188.709 186,188.709 201,188.709 L211,188.709 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="46" x="211" y="226.9531"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="26" x="221" y="250.4883">IAM</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="73" x="307" y="226.9531"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="53" x="317" y="250.4883">Role (2)</text><path d="M257,245.1973 L267,245.1973 C282,245.1973 282,245.1973 297,245.1973 L307,245.1973 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><path d="M161,188.709 L171,188.709 C186,188.709 186,245.1973 201,245.1973 L211,245.1973 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="37" x="211" y="283.4414"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="17" x="221" y="306.9766">S3</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="88" x="298" y="283.4414"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="68" x="308" y="306.9766">Bucket (1)</text><path d="M248,301.6855 L258,301.6855 C273,301.6855 273,301.6855 288,301.6855 L298,301.6855 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><path d="M161,188.709 L171,188.709 C186,188.709 186,301.6855 201,301.6855 L211,301.6855 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><path d="M65,188.709 L75,188.709 C90,188.709 90,188.709 105,188.709 L115,188.709 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><!--MD5=[416d9d99379f8045d3f926177755d86c]
-@startmindmap
-title Resources for project cloudwatch-logs-subscription-firehose-cdk
-skinparam monochrome true
-+ Infra
-++ aws
-+++ CloudWatchLogs
-++++ LogGroup (1)
-++++ SubscriptionFilter (1)
-+++ Firehose
-++++ DeliveryStream (1)
-+++ IAM
-++++ Role (2)
-+++ S3
-++++ Bucket (1)
-@endmindmap
-
-PlantUML version 1.2022.6(Tue Jun 21 12:34:49 COT 2022)
-(GPL source distribution)
-Java Runtime: Java(TM) SE Runtime Environment
-JVM: Java HotSpot(TM) 64-Bit Server VM
-Default Encoding: UTF-8
-Language: en
-Country: GB
---></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="663" height="265" viewBox="0 0 663 265">
+  <rect width="100%" height="100%" fill="#FFFFFF"/>
+  <g class="title"><text x="331.25" y="20.8" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="18" font-weight="bold" fill="#000000">Resources for project cloudwatch-logs-subscription-firehose-cdk</text></g>
+  <g class="diagram" transform="translate(54,32)">
+    <g class="edges">
+      <path d="M70,116.5 C90,116.5 90,116.5 110,116.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,116.5 C178,116.5 178,49 198,49" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M330,49 C350,49 350,26.5 370,26.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M330,49 C350,49 350,71.5 370,71.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,116.5 C178,116.5 178,116.5 198,116.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M278,116.5 C298,116.5 298,116.5 318,116.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,116.5 C178,116.5 178,161.5 198,161.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M249,161.5 C269,161.5 269,161.5 289,161.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,116.5 C178,116.5 178,206.5 198,206.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M235,206.5 C255,206.5 255,206.5 275,206.5" fill="none" stroke="#181818" stroke-width="1"/>
+    </g>
+    <g class="nodes">
+      <g class="node depth-1"><rect x="10" y="100" width="60" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="40" y="116.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Infra</text></g>
+      <g class="node depth-2"><rect x="110" y="100" width="48" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="134" y="116.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">aws</text></g>
+      <g class="node depth-3"><rect x="198" y="32.5" width="132" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="264" y="49" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">CloudWatchLogs</text></g>
+      <g class="node depth-4"><rect x="370" y="10" width="112" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="426" y="26.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">LogGroup (1)</text></g>
+      <g class="node depth-4"><rect x="370" y="55" width="175" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="457.5" y="71.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">SubscriptionFilter (1)</text></g>
+      <g class="node depth-3"><rect x="198" y="100" width="80" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="238" y="116.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Firehose</text></g>
+      <g class="node depth-4"><rect x="318" y="100" width="156" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="396" y="116.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">DeliveryStream (1)</text></g>
+      <g class="node depth-3"><rect x="198" y="145" width="51" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="223.5" y="161.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">IAM</text></g>
+      <g class="node depth-4"><rect x="289" y="145" width="76" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="327" y="161.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Role (1)</text></g>
+      <g class="node depth-3"><rect x="198" y="190" width="37" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="216.5" y="206.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">S3</text></g>
+      <g class="node depth-4"><rect x="275" y="190" width="95" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="322.5" y="206.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Bucket (1)</text></g>
+    </g>
+  </g>
+</svg>

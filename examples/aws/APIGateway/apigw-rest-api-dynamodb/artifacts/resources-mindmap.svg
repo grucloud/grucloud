@@ -1,29 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="491" height="265" viewBox="0 0 491 265">
+<svg xmlns="http://www.w3.org/2000/svg" width="491" height="220" viewBox="0 0 491 220">
   <rect width="100%" height="100%" fill="#FFFFFF"/>
   <g class="title"><text x="245.22" y="20.8" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="18" font-weight="bold" fill="#000000">Resources for project apigw-rest-api-dynamodb</text></g>
   <g class="diagram" transform="translate(16.5,32)">
     <g class="edges">
-      <path d="M70,116.5 C90,116.5 90,116.5 110,116.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M158,116.5 C178,116.5 178,71.5 198,71.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M305,71.5 C325,71.5 325,26.5 345,26.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M305,71.5 C325,71.5 325,71.5 345,71.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M305,71.5 C325,71.5 325,116.5 345,116.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M158,116.5 C178,116.5 178,161.5 198,161.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M289,161.5 C309,161.5 309,161.5 329,161.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M158,116.5 C178,116.5 178,206.5 198,206.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M249,206.5 C269,206.5 269,206.5 289,206.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M70,94 C90,94 90,94 110,94" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,94 C178,94 178,49 198,49" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M305,49 C325,49 325,26.5 345,26.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M305,49 C325,49 325,71.5 345,71.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,94 C178,94 178,116.5 198,116.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M289,116.5 C309,116.5 309,116.5 329,116.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,94 C178,94 178,161.5 198,161.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M249,161.5 C269,161.5 269,161.5 289,161.5" fill="none" stroke="#181818" stroke-width="1"/>
     </g>
     <g class="nodes">
-      <g class="node depth-1"><rect x="10" y="100" width="60" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="40" y="116.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Infra</text></g>
-      <g class="node depth-2"><rect x="110" y="100" width="48" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="134" y="116.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">aws</text></g>
-      <g class="node depth-3"><rect x="198" y="55" width="107" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="251.5" y="71.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">APIGateway</text></g>
+      <g class="node depth-1"><rect x="10" y="77.5" width="60" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="40" y="94" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Infra</text></g>
+      <g class="node depth-2"><rect x="110" y="77.5" width="48" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="134" y="94" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">aws</text></g>
+      <g class="node depth-3"><rect x="198" y="32.5" width="107" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="251.5" y="49" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">APIGateway</text></g>
       <g class="node depth-4"><rect x="345" y="10" width="103" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="396.5" y="26.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Account (1)</text></g>
-      <g class="node depth-4"><rect x="345" y="55" width="101" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="395.5" y="71.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">RestApi (1)</text></g>
-      <g class="node depth-4"><rect x="345" y="100" width="88" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="389" y="116.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Stage (1)</text></g>
-      <g class="node depth-3"><rect x="198" y="145" width="91" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="243.5" y="161.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">DynamoDB</text></g>
-      <g class="node depth-4"><rect x="329" y="145" width="84" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="371" y="161.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Table (1)</text></g>
-      <g class="node depth-3"><rect x="198" y="190" width="51" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="223.5" y="206.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">IAM</text></g>
-      <g class="node depth-4"><rect x="289" y="190" width="76" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="327" y="206.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Role (2)</text></g>
+      <g class="node depth-4"><rect x="345" y="55" width="88" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="389" y="71.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Stage (1)</text></g>
+      <g class="node depth-3"><rect x="198" y="100" width="91" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="243.5" y="116.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">DynamoDB</text></g>
+      <g class="node depth-4"><rect x="329" y="100" width="84" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="371" y="116.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Table (1)</text></g>
+      <g class="node depth-3"><rect x="198" y="145" width="51" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="223.5" y="161.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">IAM</text></g>
+      <g class="node depth-4"><rect x="289" y="145" width="76" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="327" y="161.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Role (1)</text></g>
     </g>
   </g>
 </svg>

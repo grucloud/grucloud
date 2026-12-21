@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1164" height="310" viewBox="0 0 1164 310">
+  <rect width="100%" height="100%" fill="#FFFFFF"/>
+  <g class="title"><text x="581.74" y="20.8" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="18" font-weight="bold" fill="#000000">Resources for project elasticache-global-replication-group</text></g>
+  <g class="diagram" transform="translate(0,32)">
+    <g class="edges">
+      <path d="M619,139 C639,139 639,139 659,139" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M769,139 C789,139 789,49 809,49" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M855,49 C875,49 875,26.5 895,26.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M855,49 C875,49 875,71.5 895,71.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M769,139 C789,139 789,184 809,184" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M910,184 C930,184 930,116.5 950,116.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M910,184 C930,184 930,161.5 950,161.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M910,184 C930,184 930,206.5 950,206.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M910,184 C930,184 930,251.5 950,251.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M559,139 C539,139 539,139 519,139" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M394,139 C374,139 374,71.5 354,71.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M308,71.5 C288,71.5 288,49 268,49" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M308,71.5 C288,71.5 288,94 268,94" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M394,139 C374,139 374,184 354,184" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M253,184 C233,184 233,139 213,139" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M253,184 C233,184 233,184 213,184" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M253,184 C233,184 233,229 213,229" fill="none" stroke="#181818" stroke-width="1"/>
+    </g>
+    <g class="nodes">
+      <g class="node depth-1"><rect x="559" y="122.5" width="60" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="589" y="139" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Infra</text></g>
+      <g class="node depth-2"><rect x="659" y="122.5" width="110" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="714" y="139" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">aws-primary</text></g>
+      <g class="node depth-3"><rect x="809" y="32.5" width="46" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="832" y="49" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">EC2</text></g>
+      <g class="node depth-4"><rect x="895" y="10" width="72" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="931" y="26.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Vpc (1)</text></g>
+      <g class="node depth-4"><rect x="895" y="55" width="95" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="942.5" y="71.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Subnet (3)</text></g>
+      <g class="node depth-3"><rect x="809" y="167.5" width="101" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="859.5" y="184" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">ElastiCache</text></g>
+      <g class="node depth-4"><rect x="950" y="100" width="203" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="1051.5" y="116.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">CacheParameterGroup (1)</text></g>
+      <g class="node depth-4"><rect x="950" y="145" width="175" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="1037.5" y="161.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">CacheSubnetGroup (1)</text></g>
+      <g class="node depth-4"><rect x="950" y="190" width="204" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="1052" y="206.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">GlobalReplicationGroup (1)</text></g>
+      <g class="node depth-4"><rect x="950" y="235" width="163" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="1031.5" y="251.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">ReplicationGroup (1)</text></g>
+      <g class="node depth-2"><rect x="394" y="122.5" width="125" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="456.5" y="139" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">aws-secondary</text></g>
+      <g class="node depth-3"><rect x="308" y="55" width="46" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="331" y="71.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">EC2</text></g>
+      <g class="node depth-4"><rect x="196" y="32.5" width="72" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="232" y="49" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Vpc (1)</text></g>
+      <g class="node depth-4"><rect x="173" y="77.5" width="95" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="220.5" y="94" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Subnet (2)</text></g>
+      <g class="node depth-3"><rect x="253" y="167.5" width="101" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="303.5" y="184" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">ElastiCache</text></g>
+      <g class="node depth-4"><rect x="10" y="122.5" width="203" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="111.5" y="139" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">CacheParameterGroup (1)</text></g>
+      <g class="node depth-4"><rect x="38" y="167.5" width="175" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="125.5" y="184" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">CacheSubnetGroup (1)</text></g>
+      <g class="node depth-4"><rect x="50" y="212.5" width="163" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="131.5" y="229" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">ReplicationGroup (1)</text></g>
+    </g>
+  </g>
+</svg>

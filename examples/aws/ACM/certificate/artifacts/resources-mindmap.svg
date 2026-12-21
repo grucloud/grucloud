@@ -1,23 +1,27 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentStyleType="text/css" height="285px" preserveAspectRatio="none" style="width:504px;height:285px;background:#FFFFFF;" version="1.1" viewBox="0 0 504 285" width="504px" zoomAndPan="magnify"><defs/><g><rect height="26.4883" style="stroke:#00000000;stroke-width:1.0;fill:none;" width="241" x="105" y="15"/><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="231" x="110" y="33.5352">Resources for project certificate</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="52" x="10" y="142.2207"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="32" x="20" y="165.7559">Infra</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="46" x="112" y="142.2207"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="26" x="122" y="165.7559">aws</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="52" x="208" y="57.4883"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="32" x="218" y="81.0234">ACM</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="113" x="310" y="57.4883"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="93" x="320" y="81.0234">Certificate (1)</text><path d="M260,75.7324 L270,75.7324 C285,75.7324 285,75.7324 300,75.7324 L310,75.7324 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><path d="M158,160.4648 L168,160.4648 C183,160.4648 183,75.7324 198,75.7324 L208,75.7324 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="78" x="208" y="142.2207"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="58" x="218" y="165.7559">Route53</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="125" x="336" y="113.9766"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="105" x="346" y="137.5117">HostedZone (1)</text><path d="M286,160.4648 L296,160.4648 C311,160.4648 311,132.2207 326,132.2207 L336,132.2207 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="91" x="336" y="170.4648"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="71" x="346" y="194">Record (1)</text><path d="M286,160.4648 L296,160.4648 C311,160.4648 311,188.709 326,188.709 L336,188.709 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><path d="M158,160.4648 L168,160.4648 C183,160.4648 183,160.4648 198,160.4648 L208,160.4648 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="138" x="208" y="226.9531"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="118" x="218" y="250.4883">Route53Domains</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="96" x="396" y="226.9531"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="76" x="406" y="250.4883">Domain (1)</text><path d="M346,245.1973 L356,245.1973 C371,245.1973 371,245.1973 386,245.1973 L396,245.1973 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><path d="M158,160.4648 L168,160.4648 C183,160.4648 183,245.1973 198,245.1973 L208,245.1973 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><path d="M62,160.4648 L72,160.4648 C87,160.4648 87,160.4648 102,160.4648 L112,160.4648 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><!--MD5=[dde7be3318de6c766b8f7c1ddcaeb7fd]
-@startmindmap
-title Resources for project certificate
-skinparam monochrome true
-+ Infra
-++ aws
-+++ ACM
-++++ Certificate (1)
-+++ Route53
-++++ HostedZone (1)
-++++ Record (1)
-+++ Route53Domains
-++++ Domain (1)
-@endmindmap
-
-PlantUML version 1.2022.6(Tue Jun 21 12:34:49 COT 2022)
-(GPL source distribution)
-Java Runtime: Java(TM) SE Runtime Environment
-JVM: Java HotSpot(TM) 64-Bit Server VM
-Default Encoding: UTF-8
-Language: en
-Country: GB
---></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="476" height="220" viewBox="0 0 476 220">
+  <rect width="100%" height="100%" fill="#FFFFFF"/>
+  <g class="title"><text x="237.74" y="20.8" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="18" font-weight="bold" fill="#000000">Resources for project certificate</text></g>
+  <g class="diagram" transform="translate(0,32)">
+    <g class="edges">
+      <path d="M70,94 C90,94 90,94 110,94" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,94 C178,94 178,26.5 198,26.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M249,26.5 C269,26.5 269,26.5 289,26.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,94 C178,94 178,94 198,94" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M274,94 C294,94 294,71.5 314,71.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M274,94 C294,94 294,116.5 314,116.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,94 C178,94 178,161.5 198,161.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M330,161.5 C350,161.5 350,161.5 370,161.5" fill="none" stroke="#181818" stroke-width="1"/>
+    </g>
+    <g class="nodes">
+      <g class="node depth-1"><rect x="10" y="77.5" width="60" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="40" y="94" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Infra</text></g>
+      <g class="node depth-2"><rect x="110" y="77.5" width="48" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="134" y="94" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">aws</text></g>
+      <g class="node depth-3"><rect x="198" y="10" width="51" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="223.5" y="26.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">ACM</text></g>
+      <g class="node depth-4"><rect x="289" y="10" width="127" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="352.5" y="26.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Certificate (1)</text></g>
+      <g class="node depth-3"><rect x="198" y="77.5" width="76" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="236" y="94" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Route53</text></g>
+      <g class="node depth-4"><rect x="314" y="55" width="128" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="378" y="71.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">HostedZone (1)</text></g>
+      <g class="node depth-4"><rect x="314" y="100" width="95" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="361.5" y="116.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Record (1)</text></g>
+      <g class="node depth-3"><rect x="198" y="145" width="132" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="264" y="161.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Route53Domains</text></g>
+      <g class="node depth-4"><rect x="370" y="145" width="96" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="418" y="161.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Domain (1)</text></g>
+    </g>
+  </g>
+</svg>

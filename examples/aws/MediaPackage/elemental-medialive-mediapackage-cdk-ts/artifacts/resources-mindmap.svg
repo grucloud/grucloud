@@ -1,25 +1,27 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentStyleType="text/css" height="398px" preserveAspectRatio="none" style="width:552px;height:398px;background:#FFFFFF;" version="1.1" viewBox="0 0 552 398" width="552px" zoomAndPan="magnify"><defs/><g><rect height="26.4883" style="stroke:#00000000;stroke-width:1.0;fill:none;" width="487" x="15" y="15"/><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="477" x="20" y="33.5352">Resources for project elemental-medialive-mediapackage-cdk-ts</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="52" x="27.5" y="198.709"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="32" x="37.5" y="222.2441">Infra</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="46" x="129.5" y="198.709"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="26" x="139.5" y="222.2441">aws</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="46" x="225.5" y="57.4883"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="26" x="235.5" y="81.0234">IAM</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="73" x="321.5" y="57.4883"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="53" x="331.5" y="81.0234">Role (1)</text><path d="M271.5,75.7324 L281.5,75.7324 C296.5,75.7324 296.5,75.7324 311.5,75.7324 L321.5,75.7324 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><path d="M175.5,216.9531 L185.5,216.9531 C200.5,216.9531 200.5,75.7324 215.5,75.7324 L225.5,75.7324 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="87" x="225.5" y="170.4648"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="67" x="235.5" y="194">MediaLive</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="100" x="362.5" y="113.9766"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="80" x="372.5" y="137.5117">Channel (1)</text><path d="M312.5,188.709 L322.5,188.709 C337.5,188.709 337.5,132.2207 352.5,132.2207 L362.5,132.2207 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="79" x="362.5" y="170.4648"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="59" x="372.5" y="194">Input (1)</text><path d="M312.5,188.709 L322.5,188.709 C337.5,188.709 337.5,188.709 352.5,188.709 L362.5,188.709 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="176" x="362.5" y="226.9531"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="156" x="372.5" y="250.4883">InputSecurityGroup (1)</text><path d="M312.5,188.709 L322.5,188.709 C337.5,188.709 337.5,245.1973 352.5,245.1973 L362.5,245.1973 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><path d="M175.5,216.9531 L185.5,216.9531 C200.5,216.9531 200.5,188.709 215.5,188.709 L225.5,188.709 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="117" x="225.5" y="311.6855"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="97" x="235.5" y="335.2207">MediaPackage</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="100" x="392.5" y="283.4414"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="80" x="402.5" y="306.9766">Channel (1)</text><path d="M342.5,329.9297 L352.5,329.9297 C367.5,329.9297 367.5,301.6855 382.5,301.6855 L392.5,301.6855 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="148" x="392.5" y="339.9297"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="128" x="402.5" y="363.4648">OriginEndpoint (4)</text><path d="M342.5,329.9297 L352.5,329.9297 C367.5,329.9297 367.5,358.1738 382.5,358.1738 L392.5,358.1738 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><path d="M175.5,216.9531 L185.5,216.9531 C200.5,216.9531 200.5,329.9297 215.5,329.9297 L225.5,329.9297 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><path d="M79.5,216.9531 L89.5,216.9531 C104.5,216.9531 104.5,216.9531 119.5,216.9531 L129.5,216.9531 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><!--MD5=[7d3e3fecef948fb206aaa3387064f3bc]
-@startmindmap
-title Resources for project elemental-medialive-mediapackage-cdk-ts
-skinparam monochrome true
-+ Infra
-++ aws
-+++ IAM
-++++ Role (1)
-+++ MediaLive
-++++ Channel (1)
-++++ Input (1)
-++++ InputSecurityGroup (1)
-+++ MediaPackage
-++++ Channel (1)
-++++ OriginEndpoint (4)
-@endmindmap
-
-PlantUML version 1.2022.6(Tue Jun 21 12:34:49 COT 2022)
-(GPL source distribution)
-Java Runtime: Java(TM) SE Runtime Environment
-JVM: Java HotSpot(TM) 64-Bit Server VM
-Default Encoding: UTF-8
-Language: en
-Country: GB
---></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="648" height="265" viewBox="0 0 648 265">
+  <rect width="100%" height="100%" fill="#FFFFFF"/>
+  <g class="title"><text x="323.96" y="20.8" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="18" font-weight="bold" fill="#000000">Resources for project elemental-medialive-mediapackage-cdk-ts</text></g>
+  <g class="diagram" transform="translate(62.5,32)">
+    <g class="edges">
+      <path d="M70,116.5 C90,116.5 90,116.5 110,116.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,116.5 C178,116.5 178,71.5 198,71.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M286,71.5 C306,71.5 306,26.5 326,26.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M286,71.5 C306,71.5 306,71.5 326,71.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M286,71.5 C306,71.5 306,116.5 326,116.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,116.5 C178,116.5 178,184 198,184" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M313,184 C333,184 333,161.5 353,161.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M313,184 C333,184 333,206.5 353,206.5" fill="none" stroke="#181818" stroke-width="1"/>
+    </g>
+    <g class="nodes">
+      <g class="node depth-1"><rect x="10" y="100" width="60" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="40" y="116.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Infra</text></g>
+      <g class="node depth-2"><rect x="110" y="100" width="48" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="134" y="116.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">aws</text></g>
+      <g class="node depth-3"><rect x="198" y="55" width="88" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="242" y="71.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">MediaLive</text></g>
+      <g class="node depth-4"><rect x="326" y="10" width="100" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="376" y="26.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Channel (1)</text></g>
+      <g class="node depth-4"><rect x="326" y="55" width="88" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="370" y="71.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Input (1)</text></g>
+      <g class="node depth-4"><rect x="326" y="100" width="187" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="419.5" y="116.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">InputSecurityGroup (1)</text></g>
+      <g class="node depth-3"><rect x="198" y="167.5" width="115" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="255.5" y="184" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">MediaPackage</text></g>
+      <g class="node depth-4"><rect x="353" y="145" width="100" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="403" y="161.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Channel (1)</text></g>
+      <g class="node depth-4"><rect x="353" y="190" width="148" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="427" y="206.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">OriginEndpoint (4)</text></g>
+    </g>
+  </g>
+</svg>

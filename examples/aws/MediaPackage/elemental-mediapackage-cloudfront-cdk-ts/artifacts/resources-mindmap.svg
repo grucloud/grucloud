@@ -1,26 +1,33 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentStyleType="text/css" height="398px" preserveAspectRatio="none" style="width:561px;height:398px;background:#FFFFFF;" version="1.1" viewBox="0 0 561 398" width="561px" zoomAndPan="magnify"><defs/><g><rect height="26.4883" style="stroke:#00000000;stroke-width:1.0;fill:none;" width="492" x="15" y="15"/><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="482" x="20" y="33.5352">Resources for project elemental-mediapackage-cloudfront-cdk-ts</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="52" x="23.5" y="198.709"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="32" x="33.5" y="222.2441">Infra</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="46" x="125.5" y="198.709"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="26" x="135.5" y="222.2441">aws</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="98" x="221.5" y="85.7324"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="78" x="231.5" y="109.2676">CloudFront</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="124" x="369.5" y="57.4883"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="104" x="379.5" y="81.0234">Distribution (1)</text><path d="M319.5,103.9766 L329.5,103.9766 C344.5,103.9766 344.5,75.7324 359.5,75.7324 L369.5,75.7324 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="180" x="369.5" y="113.9766"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="160" x="379.5" y="137.5117">OriginRequestPolicy (1)</text><path d="M319.5,103.9766 L329.5,103.9766 C344.5,103.9766 344.5,132.2207 359.5,132.2207 L369.5,132.2207 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><path d="M171.5,216.9531 L181.5,216.9531 C196.5,216.9531 196.5,103.9766 211.5,103.9766 L221.5,103.9766 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="46" x="221.5" y="170.4648"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="26" x="231.5" y="194">IAM</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="73" x="317.5" y="170.4648"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="53" x="327.5" y="194">Role (1)</text><path d="M267.5,188.709 L277.5,188.709 C292.5,188.709 292.5,188.709 307.5,188.709 L317.5,188.709 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><path d="M171.5,216.9531 L181.5,216.9531 C196.5,216.9531 196.5,188.709 211.5,188.709 L221.5,188.709 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="117" x="221.5" y="255.1973"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="97" x="231.5" y="278.7324">MediaPackage</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="100" x="388.5" y="226.9531"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="80" x="398.5" y="250.4883">Channel (1)</text><path d="M338.5,273.4414 L348.5,273.4414 C363.5,273.4414 363.5,245.1973 378.5,245.1973 L388.5,245.1973 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="148" x="388.5" y="283.4414"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="128" x="398.5" y="306.9766">OriginEndpoint (4)</text><path d="M338.5,273.4414 L348.5,273.4414 C363.5,273.4414 363.5,301.6855 378.5,301.6855 L388.5,301.6855 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><path d="M171.5,216.9531 L181.5,216.9531 C196.5,216.9531 196.5,273.4414 211.5,273.4414 L221.5,273.4414 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="129" x="221.5" y="339.9297"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="109" x="231.5" y="363.4648">SecretsManager</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="85" x="400.5" y="339.9297"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="65" x="410.5" y="363.4648">Secret (1)</text><path d="M350.5,358.1738 L360.5,358.1738 C375.5,358.1738 375.5,358.1738 390.5,358.1738 L400.5,358.1738 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><path d="M171.5,216.9531 L181.5,216.9531 C196.5,216.9531 196.5,358.1738 211.5,358.1738 L221.5,358.1738 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><path d="M75.5,216.9531 L85.5,216.9531 C100.5,216.9531 100.5,216.9531 115.5,216.9531 L125.5,216.9531 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><!--MD5=[e9cf0b6794264ce992e3fbda048f250f]
-@startmindmap
-title Resources for project elemental-mediapackage-cloudfront-cdk-ts
-skinparam monochrome true
-+ Infra
-++ aws
-+++ CloudFront
-++++ Distribution (1)
-++++ OriginRequestPolicy (1)
-+++ IAM
-++++ Role (1)
-+++ MediaPackage
-++++ Channel (1)
-++++ OriginEndpoint (4)
-+++ SecretsManager
-++++ Secret (1)
-@endmindmap
-
-PlantUML version 1.2022.6(Tue Jun 21 12:34:49 COT 2022)
-(GPL source distribution)
-Java Runtime: Java(TM) SE Runtime Environment
-JVM: Java HotSpot(TM) 64-Bit Server VM
-Default Encoding: UTF-8
-Language: en
-Country: GB
---></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="663" height="310" viewBox="0 0 663 310">
+  <rect width="100%" height="100%" fill="#FFFFFF"/>
+  <g class="title"><text x="331.25" y="20.8" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="18" font-weight="bold" fill="#000000">Resources for project elemental-mediapackage-cloudfront-cdk-ts</text></g>
+  <g class="diagram" transform="translate(67,32)">
+    <g class="edges">
+      <path d="M70,139 C90,139 90,139 110,139" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,139 C178,139 178,49 198,49" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M295,49 C315,49 315,26.5 335,26.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M295,49 C315,49 315,71.5 335,71.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,139 C178,139 178,116.5 198,116.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M249,116.5 C269,116.5 269,116.5 289,116.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,139 C178,139 178,184 198,184" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M313,184 C333,184 333,161.5 353,161.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M313,184 C333,184 333,206.5 353,206.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,139 C178,139 178,251.5 198,251.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M332,251.5 C352,251.5 352,251.5 372,251.5" fill="none" stroke="#181818" stroke-width="1"/>
+    </g>
+    <g class="nodes">
+      <g class="node depth-1"><rect x="10" y="122.5" width="60" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="40" y="139" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Infra</text></g>
+      <g class="node depth-2"><rect x="110" y="122.5" width="48" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="134" y="139" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">aws</text></g>
+      <g class="node depth-3"><rect x="198" y="32.5" width="97" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="246.5" y="49" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">CloudFront</text></g>
+      <g class="node depth-4"><rect x="335" y="10" width="131" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="400.5" y="26.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Distribution (1)</text></g>
+      <g class="node depth-4"><rect x="335" y="55" width="184" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="427" y="71.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">OriginRequestPolicy (1)</text></g>
+      <g class="node depth-3"><rect x="198" y="100" width="51" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="223.5" y="116.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">IAM</text></g>
+      <g class="node depth-4"><rect x="289" y="100" width="76" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="327" y="116.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Role (1)</text></g>
+      <g class="node depth-3"><rect x="198" y="167.5" width="115" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="255.5" y="184" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">MediaPackage</text></g>
+      <g class="node depth-4"><rect x="353" y="145" width="100" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="403" y="161.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Channel (1)</text></g>
+      <g class="node depth-4"><rect x="353" y="190" width="148" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="427" y="206.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">OriginEndpoint (4)</text></g>
+      <g class="node depth-3"><rect x="198" y="235" width="134" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="265" y="251.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">SecretsManager</text></g>
+      <g class="node depth-4"><rect x="372" y="235" width="95" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="419.5" y="251.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Secret (1)</text></g>
+    </g>
+  </g>
+</svg>

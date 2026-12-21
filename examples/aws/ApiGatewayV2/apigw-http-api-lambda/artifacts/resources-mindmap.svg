@@ -1,27 +1,35 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentStyleType="text/css" height="511px" preserveAspectRatio="none" style="width:513px;height:511px;background:#FFFFFF;" version="1.1" viewBox="0 0 513 511" width="513px" zoomAndPan="magnify"><defs/><g><rect height="26.4883" style="stroke:#00000000;stroke-width:1.0;fill:none;" width="344" x="58" y="15"/><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="334" x="63" y="33.5352">Resources for project apigw-http-api-lambda</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="52" x="10" y="255.1973"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="32" x="20" y="278.7324">Infra</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="46" x="112" y="255.1973"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="26" x="122" y="278.7324">aws</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="118" x="208" y="170.4648"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="98" x="218" y="194">ApiGatewayV2</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="66" x="376" y="57.4883"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="46" x="386" y="81.0234">Api (1)</text><path d="M326,188.709 L336,188.709 C351,188.709 351,75.7324 366,75.7324 L376,75.7324 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="125" x="376" y="113.9766"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="105" x="386" y="137.5117">Deployment (1)</text><path d="M326,188.709 L336,188.709 C351,188.709 351,132.2207 366,132.2207 L376,132.2207 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="119" x="376" y="170.4648"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="99" x="386" y="194">Integration (1)</text><path d="M326,188.709 L336,188.709 C351,188.709 351,188.709 366,188.709 L376,188.709 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="83" x="376" y="226.9531"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="63" x="386" y="250.4883">Route (1)</text><path d="M326,188.709 L336,188.709 C351,188.709 351,245.1973 366,245.1973 L376,245.1973 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="81" x="376" y="283.4414"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="61" x="386" y="306.9766">Stage (1)</text><path d="M326,188.709 L336,188.709 C351,188.709 351,301.6855 366,301.6855 L376,301.6855 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><path d="M158,273.4414 L168,273.4414 C183,273.4414 183,188.709 198,188.709 L208,188.709 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="46" x="208" y="339.9297"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="26" x="218" y="363.4648">IAM</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="73" x="304" y="339.9297"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="53" x="314" y="363.4648">Role (1)</text><path d="M254,358.1738 L264,358.1738 C279,358.1738 279,358.1738 294,358.1738 L304,358.1738 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><path d="M158,273.4414 L168,273.4414 C183,273.4414 183,358.1738 198,358.1738 L208,358.1738 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="74" x="208" y="424.6621"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="54" x="218" y="448.1973">Lambda</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="103" x="332" y="396.418"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="83" x="342" y="419.9531">Function (1)</text><path d="M282,442.9063 L292,442.9063 C307,442.9063 307,414.6621 322,414.6621 L332,414.6621 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="118" x="332" y="452.9063"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="98" x="342" y="476.4414">Permission (1)</text><path d="M282,442.9063 L292,442.9063 C307,442.9063 307,471.1504 322,471.1504 L332,471.1504 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><path d="M158,273.4414 L168,273.4414 C183,273.4414 183,442.9063 198,442.9063 L208,442.9063 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><path d="M62,273.4414 L72,273.4414 C87,273.4414 87,273.4414 102,273.4414 L112,273.4414 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><!--MD5=[27512220bcb4de955aedebaa4d065aa1]
-@startmindmap
-title Resources for project apigw-http-api-lambda
-skinparam monochrome true
-+ Infra
-++ aws
-+++ ApiGatewayV2
-++++ Api (1)
-++++ Deployment (1)
-++++ Integration (1)
-++++ Route (1)
-++++ Stage (1)
-+++ IAM
-++++ Role (1)
-+++ Lambda
-++++ Function (1)
-++++ Permission (1)
-@endmindmap
-
-PlantUML version 1.2022.6(Tue Jun 21 12:34:49 COT 2022)
-(GPL source distribution)
-Java Runtime: Java(TM) SE Runtime Environment
-JVM: Java HotSpot(TM) 64-Bit Server VM
-Default Encoding: UTF-8
-Language: en
-Country: GB
---></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="496" height="400" viewBox="0 0 496 400">
+  <rect width="100%" height="100%" fill="#FFFFFF"/>
+  <g class="title"><text x="247.6" y="20.8" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="18" font-weight="bold" fill="#000000">Resources for project apigw-http-api-lambda</text></g>
+  <g class="diagram" transform="translate(0,32)">
+    <g class="edges">
+      <path d="M70,184 C90,184 90,184 110,184" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,184 C178,184 178,116.5 198,116.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M316,116.5 C336,116.5 336,26.5 356,26.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M316,116.5 C336,116.5 336,71.5 356,71.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M316,116.5 C336,116.5 336,116.5 356,116.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M316,116.5 C336,116.5 336,161.5 356,161.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M316,116.5 C336,116.5 336,206.5 356,206.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,184 C178,184 178,251.5 198,251.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M249,251.5 C269,251.5 269,251.5 289,251.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,184 C178,184 178,319 198,319" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M270,319 C290,319 290,296.5 310,296.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M270,319 C290,319 290,341.5 310,341.5" fill="none" stroke="#181818" stroke-width="1"/>
+    </g>
+    <g class="nodes">
+      <g class="node depth-1"><rect x="10" y="167.5" width="60" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="40" y="184" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Infra</text></g>
+      <g class="node depth-2"><rect x="110" y="167.5" width="48" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="134" y="184" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">aws</text></g>
+      <g class="node depth-3"><rect x="198" y="100" width="118" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="257" y="116.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">ApiGatewayV2</text></g>
+      <g class="node depth-4"><rect x="356" y="10" width="69" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="390.5" y="26.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Api (1)</text></g>
+      <g class="node depth-4"><rect x="356" y="55" width="127" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="419.5" y="71.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Deployment (1)</text></g>
+      <g class="node depth-4"><rect x="356" y="100" width="130" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="421" y="116.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Integration (1)</text></g>
+      <g class="node depth-4"><rect x="356" y="145" width="88" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="400" y="161.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Route (1)</text></g>
+      <g class="node depth-4"><rect x="356" y="190" width="88" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="400" y="206.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Stage (1)</text></g>
+      <g class="node depth-3"><rect x="198" y="235" width="51" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="223.5" y="251.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">IAM</text></g>
+      <g class="node depth-4"><rect x="289" y="235" width="76" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="327" y="251.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Role (1)</text></g>
+      <g class="node depth-3"><rect x="198" y="302.5" width="72" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="234" y="319" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Lambda</text></g>
+      <g class="node depth-4"><rect x="310" y="280" width="107" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="363.5" y="296.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Function (1)</text></g>
+      <g class="node depth-4"><rect x="310" y="325" width="123" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="371.5" y="341.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Permission (1)</text></g>
+    </g>
+  </g>
+</svg>

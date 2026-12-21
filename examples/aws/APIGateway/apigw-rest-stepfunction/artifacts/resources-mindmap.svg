@@ -1,27 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="510" height="220" viewBox="0 0 510 220">
+<svg xmlns="http://www.w3.org/2000/svg" width="510" height="130" viewBox="0 0 510 130">
   <rect width="100%" height="100%" fill="#FFFFFF"/>
   <g class="title"><text x="254.81" y="20.8" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="18" font-weight="bold" fill="#000000">Resources for project apigw-rest-stepfunction</text></g>
   <g class="diagram" transform="translate(0,32)">
     <g class="edges">
-      <path d="M70,94 C90,94 90,94 110,94" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M158,94 C178,94 178,49 198,49" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M305,49 C325,49 325,26.5 345,26.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M305,49 C325,49 325,71.5 345,71.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M158,94 C178,94 178,116.5 198,116.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M249,116.5 C269,116.5 269,116.5 289,116.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M158,94 C178,94 178,161.5 198,161.5" fill="none" stroke="#181818" stroke-width="1"/>
-      <path d="M318,161.5 C338,161.5 338,161.5 358,161.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M70,49 C90,49 90,49 110,49" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,49 C178,49 178,26.5 198,26.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M305,26.5 C325,26.5 325,26.5 345,26.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,49 C178,49 178,71.5 198,71.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M318,71.5 C338,71.5 338,71.5 358,71.5" fill="none" stroke="#181818" stroke-width="1"/>
     </g>
     <g class="nodes">
-      <g class="node depth-1"><rect x="10" y="77.5" width="60" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="40" y="94" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Infra</text></g>
-      <g class="node depth-2"><rect x="110" y="77.5" width="48" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="134" y="94" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">aws</text></g>
-      <g class="node depth-3"><rect x="198" y="32.5" width="107" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="251.5" y="49" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">APIGateway</text></g>
-      <g class="node depth-4"><rect x="345" y="10" width="101" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="395.5" y="26.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">RestApi (1)</text></g>
-      <g class="node depth-4"><rect x="345" y="55" width="88" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="389" y="71.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Stage (1)</text></g>
-      <g class="node depth-3"><rect x="198" y="100" width="51" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="223.5" y="116.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">IAM</text></g>
-      <g class="node depth-4"><rect x="289" y="100" width="76" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="327" y="116.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Role (2)</text></g>
-      <g class="node depth-3"><rect x="198" y="145" width="120" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="258" y="161.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">StepFunctions</text></g>
-      <g class="node depth-4"><rect x="358" y="145" width="142" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="429" y="161.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">StateMachine (1)</text></g>
+      <g class="node depth-1"><rect x="10" y="32.5" width="60" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="40" y="49" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Infra</text></g>
+      <g class="node depth-2"><rect x="110" y="32.5" width="48" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="134" y="49" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">aws</text></g>
+      <g class="node depth-3"><rect x="198" y="10" width="107" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="251.5" y="26.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">APIGateway</text></g>
+      <g class="node depth-4"><rect x="345" y="10" width="88" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="389" y="26.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Stage (1)</text></g>
+      <g class="node depth-3"><rect x="198" y="55" width="120" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="258" y="71.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">StepFunctions</text></g>
+      <g class="node depth-4"><rect x="358" y="55" width="142" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="429" y="71.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">StateMachine (1)</text></g>
     </g>
   </g>
 </svg>

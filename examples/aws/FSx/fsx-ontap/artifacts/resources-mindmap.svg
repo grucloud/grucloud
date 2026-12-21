@@ -1,24 +1,29 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentStyleType="text/css" height="398px" preserveAspectRatio="none" style="width:513px;height:398px;background:#FFFFFF;" version="1.1" viewBox="0 0 513 398" width="513px" zoomAndPan="magnify"><defs/><g><rect height="26.4883" style="stroke:#00000000;stroke-width:1.0;fill:none;" width="241" x="109.5" y="15"/><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="231" x="114.5" y="33.5352">Resources for project fsx-ontap</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="52" x="10" y="198.709"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="32" x="20" y="222.2441">Infra</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="46" x="112" y="198.709"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="26" x="122" y="222.2441">aws</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="47" x="208" y="113.9766"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="27" x="218" y="137.5117">EC2</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="68" x="305" y="57.4883"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="48" x="315" y="81.0234">Vpc (1)</text><path d="M255,132.2207 L265,132.2207 C280,132.2207 280,75.7324 295,75.7324 L305,75.7324 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="91" x="305" y="113.9766"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="71" x="315" y="137.5117">Subnet (1)</text><path d="M255,132.2207 L265,132.2207 C280,132.2207 280,132.2207 295,132.2207 L305,132.2207 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="140" x="305" y="170.4648"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="120" x="315" y="194">SecurityGroup (1)</text><path d="M255,132.2207 L265,132.2207 C280,132.2207 280,188.709 295,188.709 L305,188.709 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><path d="M158,216.9531 L168,216.9531 C183,216.9531 183,132.2207 198,132.2207 L208,132.2207 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="45" x="208" y="283.4414"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="25" x="218" y="306.9766">FSx</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="115" x="303" y="226.9531"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="95" x="313" y="250.4883">FileSystem (1)</text><path d="M253,301.6855 L263,301.6855 C278,301.6855 278,245.1973 293,245.1973 L303,245.1973 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="198" x="303" y="283.4414"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="178" x="313" y="306.9766">StorageVirtualMachine (1)</text><path d="M253,301.6855 L263,301.6855 C278,301.6855 278,301.6855 293,301.6855 L303,301.6855 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="95" x="303" y="339.9297"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="75" x="313" y="363.4648">Volume (1)</text><path d="M253,301.6855 L263,301.6855 C278,301.6855 278,358.1738 293,358.1738 L303,358.1738 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><path d="M158,216.9531 L168,216.9531 C183,216.9531 183,301.6855 198,301.6855 L208,301.6855 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><path d="M62,216.9531 L72,216.9531 C87,216.9531 87,216.9531 102,216.9531 L112,216.9531 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><!--MD5=[42ff8cd6c6a5fe79266cf7edd3d0c4af]
-@startmindmap
-title Resources for project fsx-ontap
-skinparam monochrome true
-+ Infra
-++ aws
-+++ EC2
-++++ Vpc (1)
-++++ Subnet (1)
-++++ SecurityGroup (1)
-+++ FSx
-++++ FileSystem (1)
-++++ StorageVirtualMachine (1)
-++++ Volume (1)
-@endmindmap
-
-PlantUML version 1.2022.6(Tue Jun 21 12:34:49 COT 2022)
-(GPL source distribution)
-Java Runtime: Java(TM) SE Runtime Environment
-JVM: Java HotSpot(TM) 64-Bit Server VM
-Default Encoding: UTF-8
-Language: en
-Country: GB
---></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="310" viewBox="0 0 500 310">
+  <rect width="100%" height="100%" fill="#FFFFFF"/>
+  <g class="title"><text x="249.91" y="20.8" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="18" font-weight="bold" fill="#000000">Resources for project fsx-ontap</text></g>
+  <g class="diagram" transform="translate(0,32)">
+    <g class="edges">
+      <path d="M70,139 C90,139 90,139 110,139" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,139 C178,139 178,71.5 198,71.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M244,71.5 C264,71.5 264,26.5 284,26.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M244,71.5 C264,71.5 264,71.5 284,71.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M244,71.5 C264,71.5 264,116.5 284,116.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,139 C178,139 178,206.5 198,206.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M244,206.5 C264,206.5 264,161.5 284,161.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M244,206.5 C264,206.5 264,206.5 284,206.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M244,206.5 C264,206.5 264,251.5 284,251.5" fill="none" stroke="#181818" stroke-width="1"/>
+    </g>
+    <g class="nodes">
+      <g class="node depth-1"><rect x="10" y="122.5" width="60" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="40" y="139" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Infra</text></g>
+      <g class="node depth-2"><rect x="110" y="122.5" width="48" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="134" y="139" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">aws</text></g>
+      <g class="node depth-3"><rect x="198" y="55" width="46" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="221" y="71.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">EC2</text></g>
+      <g class="node depth-4"><rect x="284" y="10" width="147" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="357.5" y="26.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">SecurityGroup (1)</text></g>
+      <g class="node depth-4"><rect x="284" y="55" width="95" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="331.5" y="71.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Subnet (1)</text></g>
+      <g class="node depth-4"><rect x="284" y="100" width="72" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="320" y="116.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Vpc (1)</text></g>
+      <g class="node depth-3"><rect x="198" y="190" width="46" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="221" y="206.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">FSx</text></g>
+      <g class="node depth-4"><rect x="284" y="145" width="125" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="346.5" y="161.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">FileSystem (1)</text></g>
+      <g class="node depth-4"><rect x="284" y="190" width="206" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="387" y="206.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">StorageVirtualMachine (1)</text></g>
+      <g class="node depth-4"><rect x="284" y="235" width="96" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="332" y="251.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Volume (1)</text></g>
+    </g>
+  </g>
+</svg>

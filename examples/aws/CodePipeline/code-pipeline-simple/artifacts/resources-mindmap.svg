@@ -1,27 +1,35 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentStyleType="text/css" height="398px" preserveAspectRatio="none" style="width:561px;height:398px;background:#FFFFFF;" version="1.1" viewBox="0 0 561 398" width="561px" zoomAndPan="magnify"><defs/><g><rect height="26.4883" style="stroke:#00000000;stroke-width:1.0;fill:none;" width="327" x="90.5" y="15"/><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="317" x="95.5" y="33.5352">Resources for project code-pipeline-simple</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="52" x="10" y="198.709"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="32" x="20" y="222.2441">Infra</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="46" x="112" y="198.709"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="26" x="122" y="222.2441">aws</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="90" x="208" y="57.4883"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="70" x="218" y="81.0234">CodeBuild</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="90" x="348" y="57.4883"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="70" x="358" y="81.0234">Project (1)</text><path d="M298,75.7324 L308,75.7324 C323,75.7324 323,75.7324 338,75.7324 L348,75.7324 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><path d="M158,216.9531 L168,216.9531 C183,216.9531 183,75.7324 198,75.7324 L208,75.7324 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="110" x="208" y="113.9766"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="90" x="218" y="137.5117">CodePipeline</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="97" x="368" y="113.9766"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="77" x="378" y="137.5117">Pipeline (1)</text><path d="M318,132.2207 L328,132.2207 C343,132.2207 343,132.2207 358,132.2207 L368,132.2207 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><path d="M158,216.9531 L168,216.9531 C183,216.9531 183,132.2207 198,132.2207 L208,132.2207 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="169" x="208" y="170.4648"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="149" x="218" y="194">CodeStarConnections</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="122" x="427" y="170.4648"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="102" x="437" y="194">Connection (1)</text><path d="M377,188.709 L387,188.709 C402,188.709 402,188.709 417,188.709 L427,188.709 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><path d="M158,216.9531 L168,216.9531 C183,216.9531 183,188.709 198,188.709 L208,188.709 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="46" x="208" y="255.1973"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="26" x="218" y="278.7324">IAM</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="73" x="304" y="226.9531"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="53" x="314" y="250.4883">Role (2)</text><path d="M254,273.4414 L264,273.4414 C279,273.4414 279,245.1973 294,245.1973 L304,245.1973 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="82" x="304" y="283.4414"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="62" x="314" y="306.9766">Policy (2)</text><path d="M254,273.4414 L264,273.4414 C279,273.4414 279,301.6855 294,301.6855 L304,301.6855 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><path d="M158,216.9531 L168,216.9531 C183,216.9531 183,273.4414 198,273.4414 L208,273.4414 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="37" x="208" y="339.9297"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="17" x="218" y="363.4648">S3</text><rect fill="#F1F1F1" height="36.4883" rx="12.5" ry="12.5" style="stroke:#181818;stroke-width:1.5;" width="88" x="295" y="339.9297"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="68" x="305" y="363.4648">Bucket (1)</text><path d="M245,358.1738 L255,358.1738 C270,358.1738 270,358.1738 285,358.1738 L295,358.1738 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><path d="M158,216.9531 L168,216.9531 C183,216.9531 183,358.1738 198,358.1738 L208,358.1738 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><path d="M62,216.9531 L72,216.9531 C87,216.9531 87,216.9531 102,216.9531 L112,216.9531 " fill="none" style="stroke:#181818;stroke-width:1.0;"/><!--MD5=[e3b92a2f27107907f790b1aa4fe47a13]
-@startmindmap
-title Resources for project code-pipeline-simple
-skinparam monochrome true
-+ Infra
-++ aws
-+++ CodeBuild
-++++ Project (1)
-+++ CodePipeline
-++++ Pipeline (1)
-+++ CodeStarConnections
-++++ Connection (1)
-+++ IAM
-++++ Role (2)
-++++ Policy (2)
-+++ S3
-++++ Bucket (1)
-@endmindmap
-
-PlantUML version 1.2022.6(Tue Jun 21 12:34:49 COT 2022)
-(GPL source distribution)
-Java Runtime: Java(TM) SE Runtime Environment
-JVM: Java HotSpot(TM) 64-Bit Server VM
-Default Encoding: UTF-8
-Language: en
-Country: GB
---></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="539" height="310" viewBox="0 0 539 310">
+  <rect width="100%" height="100%" fill="#FFFFFF"/>
+  <g class="title"><text x="269.48" y="20.8" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="18" font-weight="bold" fill="#000000">Resources for project code-pipeline-simple</text></g>
+  <g class="diagram" transform="translate(0,32)">
+    <g class="edges">
+      <path d="M70,139 C90,139 90,139 110,139" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,139 C178,139 178,26.5 198,26.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M284,26.5 C304,26.5 304,26.5 324,26.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,139 C178,139 178,71.5 198,71.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M303,71.5 C323,71.5 323,71.5 343,71.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,139 C178,139 178,116.5 198,116.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M366,116.5 C386,116.5 386,116.5 406,116.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,139 C178,139 178,184 198,184" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M249,184 C269,184 269,161.5 289,161.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M249,184 C269,184 269,206.5 289,206.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,139 C178,139 178,251.5 198,251.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M235,251.5 C255,251.5 255,251.5 275,251.5" fill="none" stroke="#181818" stroke-width="1"/>
+    </g>
+    <g class="nodes">
+      <g class="node depth-1"><rect x="10" y="122.5" width="60" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="40" y="139" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Infra</text></g>
+      <g class="node depth-2"><rect x="110" y="122.5" width="48" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="134" y="139" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">aws</text></g>
+      <g class="node depth-3"><rect x="198" y="10" width="86" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="241" y="26.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">CodeBuild</text></g>
+      <g class="node depth-4"><rect x="324" y="10" width="103" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="375.5" y="26.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Project (1)</text></g>
+      <g class="node depth-3"><rect x="198" y="55" width="105" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="250.5" y="71.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">CodePipeline</text></g>
+      <g class="node depth-4"><rect x="343" y="55" width="100" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="393" y="71.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Pipeline (1)</text></g>
+      <g class="node depth-3"><rect x="198" y="100" width="168" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="282" y="116.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">CodeStarConnections</text></g>
+      <g class="node depth-4"><rect x="406" y="100" width="123" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="467.5" y="116.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Connection (1)</text></g>
+      <g class="node depth-3"><rect x="198" y="167.5" width="51" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="223.5" y="184" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">IAM</text></g>
+      <g class="node depth-4"><rect x="289" y="145" width="88" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="333" y="161.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Policy (2)</text></g>
+      <g class="node depth-4"><rect x="289" y="190" width="76" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="327" y="206.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Role (2)</text></g>
+      <g class="node depth-3"><rect x="198" y="235" width="37" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="216.5" y="251.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">S3</text></g>
+      <g class="node depth-4"><rect x="275" y="235" width="95" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="322.5" y="251.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Bucket (1)</text></g>
+    </g>
+  </g>
+</svg>
