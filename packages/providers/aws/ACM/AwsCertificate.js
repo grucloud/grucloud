@@ -20,8 +20,9 @@ import {
   tap,
   when,
 } from "riocuru";
-import fs from "node:fs";
 import fsAsync from "node:fs/promises";
+
+const readUtf8 = (file) => fsAsync.readFile(file, "utf-8");
 
 import crypto from "node:crypto";
 
@@ -135,7 +136,7 @@ export const AwsCertificate = ({ compare }) => ({
         get("certificateFile"),
         pipe(
           get("certificateFile"),
-          (certificateFile) => fs.readFileSync(certificateFile, "utf-8"),
+          readUtf8,
           getCommonNameFromCertificate,
           tap((CN) => {
             assert(CN);
