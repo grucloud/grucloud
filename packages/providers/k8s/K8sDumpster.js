@@ -19,55 +19,52 @@ export const createResourceNamespaceless =
     isInstanceUp,
     findDependencies,
   }) =>
-  ({ spec, config }) => {
-    //TODOs
-    //const getApiVersion = () =>
-    //  get(`${configKey}.apiVersion`, apiVersion)(config);
-    const apiVersion = pipe(
-      config,
-      get(`${configKey}.apiVersion`, apiVersionDefault)
-    );
-
-    const configDefault = ({ name, properties, dependencies }) =>
-      pipe(
-        properties,
-        defaultsDeep({
-          apiVersion,
-          kind,
-          metadata: {
-            annotations: buildTagsObject({ name, config }),
-          },
+  ({ spec, config }) =>
+    pipe(
+      () => ({
+        apiVersion: pipe(
+          config,
+          get(`${configKey}.apiVersion`, apiVersionDefault)
+        ),
+        pathGet: ({ name, apiVersion = apiVersionDefault }) =>
+          `${baseUrl({ apiVersion })}/${name}`,
+        pathList: ({ apiVersion = apiVersionDefault }) =>
+          baseUrl({ apiVersion }),
+        pathCreate: ({ apiVersion = apiVersionDefault }) =>
+          baseUrl({ apiVersion }),
+        pathUpdate: ({ name, apiVersion = apiVersionDefault }) =>
+          `${baseUrl({ apiVersion })}/${name}`,
+        pathDelete: ({ name, apiVersion = apiVersionDefault }) =>
+          `${baseUrl({ apiVersion })}/${name}`,
+      }),
+      ({ apiVersion, pathGet, pathList, pathCreate, pathUpdate, pathDelete }) =>
+        K8sClient({
+          spec,
+          config,
+          pathGet,
+          pathList,
+          pathCreate,
+          pathUpdate,
+          pathDelete,
+          configDefault: ({ name, properties }) =>
+            pipe(
+              properties,
+              defaultsDeep({
+                apiVersion,
+                kind,
+                metadata: {
+                  annotations: buildTagsObject({ name, config }),
+                },
+              })
+            ),
+          getNamespace,
+          displayName: displayNameDefault,
+          displayNameResource: displayNameResourceDefault,
+          cannotBeDeleted,
+          isInstanceUp,
+          findDependencies,
         })
-      );
-
-    const pathGet = ({ name, apiVersion = apiVersionDefault }) =>
-      `${baseUrl({ apiVersion })}/${name}`;
-    const pathList = ({ apiVersion = apiVersionDefault }) =>
-      baseUrl({ apiVersion });
-    const pathCreate = ({ apiVersion = apiVersionDefault }) =>
-      baseUrl({ apiVersion });
-    const pathUpdate = ({ name, apiVersion = apiVersionDefault }) =>
-      `${baseUrl({ apiVersion })}/${name}`;
-    const pathDelete = ({ name, apiVersion = apiVersionDefault }) =>
-      `${baseUrl({ apiVersion })}/${name}`;
-
-    return K8sClient({
-      spec,
-      config,
-      pathGet,
-      pathList,
-      pathCreate,
-      pathUpdate,
-      pathDelete,
-      configDefault,
-      getNamespace,
-      displayName: displayNameDefault,
-      displayNameResource: displayNameResourceDefault,
-      cannotBeDeleted,
-      isInstanceUp,
-      findDependencies,
-    });
-  };
+    )();
 export const createResourceNamespace =
   ({
     baseUrl,
@@ -79,48 +76,48 @@ export const createResourceNamespace =
     isInstanceUp,
     findDependencies,
   }) =>
-  ({ spec, config }) => {
-    const getApiVersion = () =>
-      pipe(config, get(`${configKey}.apiVersion`, apiVersion));
-    const configDefault = ({ name, properties, dependencies }) =>
-      pipe(
-        properties,
-        defaultsDeep({
-          apiVersion: getApiVersion(),
-          kind,
-          metadata: {
-            annotations: buildTagsObject({ name, config }),
-          },
+  ({ spec, config }) =>
+    pipe(
+      () => ({
+        getApiVersion: () =>
+          pipe(config, get(`${configKey}.apiVersion`, apiVersion)),
+      }),
+      ({ getApiVersion }) => ({
+        getApiVersion,
+        pathGet: ({
+          name,
+          namespace = "default",
+          apiVersion = getApiVersion(),
+        }) => `${baseUrl({ namespace, apiVersion })}/${name}`,
+        pathCreate: ({
+          namespace = "default",
+          apiVersion = getApiVersion(),
+        }) => baseUrl({ namespace, apiVersion }),
+      }),
+      ({ getApiVersion, pathGet, pathCreate }) =>
+        K8sClient({
+          spec,
+          config,
+          pathGet,
+          pathList: () => pathList({ apiVersion: getApiVersion() }),
+          pathCreate,
+          pathUpdate: pathGet,
+          pathDelete: pathGet,
+          configDefault: ({ name, properties }) =>
+            pipe(
+              properties,
+              defaultsDeep({
+                apiVersion: getApiVersion(),
+                kind,
+                metadata: {
+                  annotations: buildTagsObject({ name, config }),
+                },
+              })
+            ),
+          cannotBeDeleted,
+          isInstanceUp,
+          displayName: displayNameNamespace,
+          displayNameResource: displayNameResourceNamespace,
+          findDependencies,
         })
-      );
-
-    const pathGet = ({
-      name,
-      namespace = "default",
-      apiVersion = getApiVersion(),
-    }) => `${baseUrl({ namespace, apiVersion })}/${name}`;
-
-    const pathCreate = ({
-      namespace = "default",
-      apiVersion = getApiVersion(),
-    }) => baseUrl({ namespace, apiVersion });
-
-    const pathUpdate = pathGet;
-    const pathDelete = pathGet;
-
-    return K8sClient({
-      spec,
-      config,
-      pathGet,
-      pathList: () => pathList({ apiVersion: getApiVersion() }),
-      pathCreate,
-      pathUpdate,
-      pathDelete,
-      configDefault,
-      cannotBeDeleted,
-      isInstanceUp,
-      displayName: displayNameNamespace,
-      displayNameResource: displayNameResourceNamespace,
-      findDependencies,
-    });
-  };
+    )();

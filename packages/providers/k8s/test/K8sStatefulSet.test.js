@@ -7,11 +7,7 @@ import {
 } from "@grucloud/core/E2ETestUtils.js";
 
 describe.skip("K8sStatefulSet", function () {
-  let config;
-  let provider;
-  let namespace;
-  let statefulSetPostgres;
-  let persistentVolume;
+  const state = {};
   const myNamespace = "test-statefulset";
   const pv = { name: "pv-db" };
 
@@ -28,11 +24,11 @@ describe.skip("K8sStatefulSet", function () {
   ];
 
   before(function () {
-    provider = K8sProvider({
-      config: config.k8s,
+    state.provider = K8sProvider({
+      config: state.config.k8s,
     });
 
-    namespace = provider.makeNamespace({
+    state.namespace = state.provider.makeNamespace({
       properties: ({}) => ({
         metadata: {
           name: myNamespace,
@@ -40,9 +36,9 @@ describe.skip("K8sStatefulSet", function () {
       }),
     });
 
-    persistentVolume = provider.makePersistentVolume({
+    state.persistentVolume = state.provider.makePersistentVolume({
       name: pv.name,
-      dependencies: { namespace },
+      dependencies: { namespace: state.namespace },
       properties: () => ({
         spec: {
           accessModes: ["ReadWriteOnce"],
@@ -115,21 +111,24 @@ describe.skip("K8sStatefulSet", function () {
       },
     });
 
-    statefulSetPostgres = provider.makeStatefulSet({
+    state.statefulSetPostgres = state.provider.makeStatefulSet({
       name: postgres.statefulSetName,
-      dependencies: { namespace, persistentVolume },
+      dependencies: {
+        namespace: state.namespace,
+        persistentVolume: state.persistentVolume,
+      },
       properties: ({ dependencies: {} }) =>
         statefulPostgresContent({
           label: postgres.label,
           pvName: pv.name,
         }),
     });
-    return provider.start();
+    return state.provider.start();
   });
 
   it("k8s statefulset apply and destroy", () =>
     pipe(
-      () => testPlanDeploy({ provider, types }),
-      () => testPlanDestroy({ provider, types })
+      () => testPlanDeploy({ provider: state.provider, types }),
+      () => testPlanDestroy({ provider: state.provider, types })
     )());
 });

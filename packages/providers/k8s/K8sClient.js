@@ -5,9 +5,11 @@ import {
   all,
   append,
   assign,
+  callProp,
   defaultsDeep,
   eq,
   get,
+  identity,
   includes,
   isEmpty,
   isFunction,
@@ -35,6 +37,79 @@ import {
   displayNameNamespace,
 } from "./K8sCommon.js";
 
+const findNameShort = ({ live }) =>
+  pipe(
+    tap(() => {
+      assert(live, `findName: no live`);
+    }),
+    () => live,
+    get("metadata.name")
+  )();
+
+const findName = () => (live) =>
+  pipe(
+    tap(() => {
+      assert(live, `findName: no live`);
+    }),
+    () => live,
+    get("metadata"),
+    ({ name, namespace }) =>
+      pipe(
+        tap(() => {
+          assert(name);
+        }),
+        () => namespace,
+        switchCase(isEmpty, "", append("::")),
+        append(name)
+      )()
+  )();
+
+const findMeta = () => (live) =>
+  pipe(
+    tap(() => {
+      assert(live, `findMeta: no live`);
+    }),
+    () => live,
+    get("metadata", {}),
+    tap((metadata) => {
+      assert(metadata);
+    })
+  )();
+
+const findId = findName;
+
+const findNamespace = () => (live) =>
+  pipe(
+    tap(() => {
+      assert(live, `findNamespace: no live`);
+    }),
+    () => live,
+    get("metadata.namespace", "")
+  )();
+
+const findNamespaceFromTarget = ({ properties }) =>
+  pipe({ dependencies: {} }, properties, get("live.metadata.namespace", ""));
+
+const filterList =
+  ({ type }) =>
+  (data) =>
+    pipe(
+      data,
+      get("items"),
+      map(omit(["metadata.managedFields"])),
+      (items) => pipe(data, assign({ type: () => type, items: () => items }))
+    );
+
+const rejectAxiosLog =
+  ({ message, wrapError = identity }) =>
+  (error) =>
+    pipe(
+      tap(() => {
+        logError(message, error);
+      }),
+      () => Promise.reject(wrapError(axiosErrorToJSON(error)))
+    )();
+
 export default ({
   spec,
   config,
@@ -50,329 +125,281 @@ export default ({
   isInstanceUp = not(isEmpty),
   cannotBeDeleted = () => () => false,
   findDependencies,
-}) => {
-  assert(spec);
-  assert(spec.type);
-  assert(config);
-  assert(config.accessToken);
-  assert(config.kubeConfig);
-  assert(pathList);
-  assert(pathGet);
-
-  const { kubeConfig } = config;
-  const { type, providerName } = spec;
-
-  assert(providerName);
-
-  const findNameShort = ({ live }) =>
-    pipe(
-      tap(() => {
-        assert(live, `findName: no live`);
-      }),
-      () => live,
-      get("metadata.name")
-    )();
-
-  const findName = () => (live) =>
-    pipe(
-      tap(() => {
-        assert(live, `findName: no live`);
-      }),
-      () => live,
-      get("metadata"),
-      ({ name, namespace }) =>
-        pipe(
-          tap(() => {
-            assert(name);
-          }),
-          () => namespace,
-          switchCase(isEmpty, "", append("::")),
-          append(name)
-        )()
-    )();
-
-  const findMeta = () => (live) =>
-    pipe(
-      tap(() => {
-        assert(live, `findMeta: no live`);
-      }),
-      () => live,
-      get("metadata", {}),
-      tap((metadata) => {
-        assert(metadata);
-      })
-    )();
-
-  const findId = findName;
-
-  const findNamespace = () => (live) =>
-    pipe(
-      tap(() => {
-        assert(live, `findNamespace: no live`);
-      }),
-      () => live,
-      get("metadata.namespace", "")
-    )();
-
-  const findNamespaceFromTarget = ({ properties }) =>
-    pipe({ dependencies: {} }, properties, get("live.metadata.namespace", ""));
-
-  const axios = () => createAxiosMakerK8s({ config });
-
-  const filterList =
-    ({ type }) =>
-    (data) =>
-      pipe(
-        data,
-        get("items"),
-        map(omit(["metadata.managedFields"])),
-
-        (items) => pipe(data, assign({ type: () => type, items: () => items }))
-      );
-
-  const getList = tryCatch(
-    pipe(
-      tap((params) => {
-        logger.debug(`getList k8s ${type}`);
-      }),
-      pathList,
-      (path) => urljoin(getServerUrl(kubeConfig()), path),
-      (fullPath) =>
-        retryCallOnError({
-          name: `getList type: ${type}, path ${fullPath}`,
-          fn: () => axios().get(fullPath),
-          isExpectedException: pipe(
-            tap((ex) => {
-              logger.info(`getList  type: ${type}, ex: ${ex}`);
+}) =>
+  pipe(
+    tap(() => {
+      assert(spec);
+      assert(spec.type);
+      assert(config);
+      assert(config.accessToken);
+      assert(config.kubeConfig);
+      assert(pathList);
+      assert(pathGet);
+      assert(spec.providerName);
+    }),
+    () => ({
+      kubeConfig: config.kubeConfig,
+      type: spec.type,
+      axios: () => createAxiosMakerK8s({ config }),
+    }),
+    assign({
+      getList: ({ kubeConfig, type, axios }) =>
+        tryCatch(
+          pipe(
+            tap(() => {
+              logger.debug(`getList k8s ${type}`);
             }),
-            eq(get("response.status"), 404),
-            tap((result) => {
-              logger.info(
-                `getList type: ${type} isExpectedException ${result}`
-              );
+            pathList,
+            (path) => urljoin(getServerUrl(kubeConfig()), path),
+            (fullPath) =>
+              retryCallOnError({
+                name: `getList type: ${type}, path ${fullPath}`,
+                fn: () => pipe(axios, callProp("get", fullPath))(),
+                isExpectedException: pipe(
+                  tap((ex) => {
+                    logger.info(`getList  type: ${type}, ex: ${ex}`);
+                  }),
+                  eq(get("response.status"), 404),
+                  tap((result) => {
+                    logger.info(
+                      `getList type: ${type} isExpectedException ${result}`
+                    );
+                  })
+                ),
+                config,
+              }),
+            get("data", []),
+            filterList({ type }),
+            tap(({ items }) => {
+              logger.info(`getList k8s ${type}, #items ${size(items)}`);
             })
           ),
-          config,
-        }),
-      get("data", []),
-      filterList({ type }),
-      tap(({ items }) => {
-        logger.info(`getList k8s ${type}, #items ${size(items)}`);
-      })
-    ),
-    (error) => {
-      logError(`getList ${type}`, error);
-      return Promise.reject(Error(axiosErrorToJSON(error)));
-    }
-  );
-
-  const getByKey = ({ name, namespace, resolvePath }) =>
-    tryCatch(
-      pipe(
-        tap(() => {
-          logger.info(`getByKey ${JSON.stringify({ name, namespace })}`);
-          //assert(name);
-          //assert(namespace);
-        }),
-        () => resolvePath({ name, namespace }),
-        (path) => urljoin(getServerUrl(kubeConfig()), path),
-        (fullPath) =>
-          retryCallOnError({
-            name: `getByKey type ${type}, name: ${name}, path: ${fullPath}`,
-            fn: () => axios().get(fullPath),
-            config,
-          }),
-        get("data"),
-        tap((data) => {
-          logger.debug(`getByKey result ${name}: ${tos(data.status)}`);
-        })
-      ),
-      switchCase(eq(get("response.status"), 404), undefined, (error) => {
-        logError("getByKey", error);
-        return Promise.reject(axiosErrorToJSON(error));
-      })
-    )();
-
-  const getByName = ({ name, dependencies, properties = ({}) => ({}) }) =>
-    pipe(
-      tap(() => {
-        assert(isFunction(dependencies));
-      }),
-      () => properties({ dependencies: {} }),
-      (props) =>
-        getByKey({
-          resolvePath: pathGet,
-          name: pipe(props, get("metadata.name", name)),
-          namespace: pipe(props, get("metadata.namespace")),
-        })
-    )();
-
-  const getById = ({ live }) =>
-    getByKey({
-      resolvePath: pathGetStatus ?? pathGet,
-      name: findNameShort({ live }),
-      namespace: pipe(live, findMeta(), get("namespace")),
-    });
-
-  const isUpById = pipe(getById, isInstanceUp);
-  const isDownById = pipe(getById, isEmpty);
-
-  const create = ({ name, payload, dependencies }) =>
-    tryCatch(
-      pipe(
-        tap(() => {
-          logger.info(`create ${type}::${name}, payload: ${tos(payload)}`);
-          assert(name);
-          assert(payload);
-        }),
-        () =>
-          pathCreate({
-            name,
-            apiVersion: payload.apiVersion,
-            namespace: payload.metadata.namespace,
-          }),
-        tap((path) => {
-          logger.info(`create ${type}/${name}, path: ${path}`);
-        }),
-        (path) => urljoin(getServerUrl(kubeConfig()), path),
-        (fullPath) =>
-          retryCallOnError({
-            name: `create ${type}/${name} path: ${fullPath}`,
-            fn: () => axios().post(fullPath, payload),
-            config,
-            shouldRetryOnException: ({ error }) =>
-              pipe(
-                () => error,
-                get("response.status"),
-                //TODO 404 on Create ?
-                (status) => includes(status)([404, 500]),
-                tap((retry) => {
-                  logger.info(
-                    `shouldRetryOnException create ${type}/${name}, status: ${error.status}, retry: ${retry}`
-                  );
-                })
-              )(),
-          }),
-        tap((result) => {
-          logger.info(`created ${type}/${name}, status: ${result.status}`);
-        }),
-        get("data"),
-        tap((live) =>
-          retryCall({
-            name: `create ${type}, name: ${name}, isUpById`,
-            fn: () => isUpById({ live }),
-            config: { retryDelay: 5e3, retryCount: 5 * 12e3 },
-          })
-        )
-      ),
-      (error) => {
-        logError(`create ${type}/${name}`, error);
-        return Promise.reject(axiosErrorToJSON(error));
-      }
-    )();
-
-  const update = ({ name, payload, dependencies, live, diff }) =>
-    tryCatch(
-      pipe(
-        tap(() => {
-          logger.info(`update ${type}/${name}, diff: ${tos(diff)}`);
-          assert(name);
-          assert(payload);
-          assert(live);
-          assert(payload.metadata.name);
-        }),
-        all({
-          fullPath: pipe(
-            () =>
-              pathUpdate({
-                name: payload.metadata.name,
-                namespace:
-                  payload.metadata.namespace ??
-                  getNamespace(dependencies().namespace),
+          rejectAxiosLog({ message: `getList ${type}`, wrapError: Error })
+        ),
+      getByKey:
+        ({ kubeConfig, type, axios }) =>
+        ({ name, namespace, resolvePath }) =>
+          tryCatch(
+            pipe(
+              tap(() => {
+                logger.info(`getByKey ${JSON.stringify({ name, namespace })}`);
+                //assert(name);
+                //assert(namespace);
               }),
-            tap((path) => {
-              logger.info(`update ${type}/${name}, path: ${path}`);
+              () => resolvePath({ name, namespace }),
+              (path) => urljoin(getServerUrl(kubeConfig()), path),
+              (fullPath) =>
+                retryCallOnError({
+                  name: `getByKey type ${type}, name: ${name}, path: ${fullPath}`,
+                  fn: () => pipe(axios, callProp("get", fullPath))(),
+                  config,
+                }),
+              get("data"),
+              tap((data) => {
+                logger.debug(`getByKey result ${name}: ${tos(data.status)}`);
+              })
+            ),
+            switchCase(
+              eq(get("response.status"), 404),
+              undefined,
+              rejectAxiosLog({ message: "getByKey" })
+            )
+          )(),
+    }),
+    assign({
+      getByName:
+        ({ getByKey }) =>
+        ({ name, dependencies, properties = ({}) => ({}) }) =>
+          pipe(
+            tap(() => {
+              assert(isFunction(dependencies));
             }),
-            (path) => urljoin(getServerUrl(kubeConfig()), path)
-          ),
-          data: pipe(() => payload, defaultsDeep(pipe(live, omit(["status"])))),
-        }),
-        ({ fullPath, data }) =>
-          retryCallOnError({
-            name: `update ${type}/${name} path: ${fullPath}`,
-            fn: () => axios().put(fullPath, data),
-            config,
+            () => properties({ dependencies: {} }),
+            (props) =>
+              getByKey({
+                resolvePath: pathGet,
+                name: pipe(props, get("metadata.name", name)),
+                namespace: pipe(props, get("metadata.namespace")),
+              })
+          )(),
+      getById:
+        ({ getByKey }) =>
+        ({ live }) =>
+          getByKey({
+            resolvePath: pathGetStatus ?? pathGet,
+            name: findNameShort({ live }),
+            namespace: pipe(live, findMeta(), get("namespace")),
           }),
-        tap((result) => {
-          logger.info(`updated ${type}/${name}, status: ${result.status}`);
-          logger.debug(`updated ${type}/${name} data: ${tos(result.data)}`);
-        }),
-        get("data")
-      ),
-      (error) => {
-        logError(`update ${type}/${name}`, error);
-        return Promise.reject(axiosErrorToJSON(error));
-      }
-    )();
-
-  const destroy = ({ live }) =>
-    tryCatch(
-      pipe(
-        tap(() => {
-          assert(!isEmpty(live), `destroy invalid live`);
-        }),
-        () => ({
-          name: findNameShort({ live }),
-          namespace: findMeta()(live).namespace,
-        }),
-        tap((params) => {
-          logger.info(`destroy k8s ${JSON.stringify({ params })}`);
-        }),
-        pathDelete,
-        //TODO check gracePeriodSeconds
-        (path) =>
-          urljoin(getServerUrl(kubeConfig()), path, "?gracePeriodSeconds=10"),
-        (fullPath) =>
-          retryCallOnError({
-            name: `destroy type ${type}, path: ${fullPath}`,
-            fn: () => axios().delete(fullPath),
-            config,
-          }),
-        get("data"),
-        tap((data) => {
-          logger.info(`destroy ${JSON.stringify({ type, data })} destroyed`);
-        }),
-        tap(() =>
-          retryCall({
-            name: `destroy ${type}, name: ${findName({ live })}, isDownById`,
-            fn: () => isDownById({ live }),
-            config: { retryDelay: 5e3, retryCount: 5 * 12e3 },
-          })
-        )
-      ),
-      (error) => {
-        logError(`delete ${type} ${tos({ live })}`, error);
-        return Promise.reject(axiosErrorToJSON(error));
-      }
-    )();
-
-  return {
-    spec,
-    displayName,
-    displayNameResource,
-    findName,
-    findMeta,
-    getByName,
-    findId,
-    getList,
-    getById,
-    create,
-    update,
-    destroy,
-    cannotBeDeleted,
-    configDefault,
-    findDependencies,
-    findNamespace,
-    findNamespaceFromTarget,
-  };
-};
+    }),
+    assign({
+      create:
+        ({ kubeConfig, type, axios, getById }) =>
+        ({ name, payload, dependencies }) =>
+          tryCatch(
+            pipe(
+              tap(() => {
+                logger.info(
+                  `create ${type}::${name}, payload: ${tos(payload)}`
+                );
+                assert(name);
+                assert(payload);
+              }),
+              () =>
+                pathCreate({
+                  name,
+                  apiVersion: payload.apiVersion,
+                  namespace: payload.metadata.namespace,
+                }),
+              tap((path) => {
+                logger.info(`create ${type}/${name}, path: ${path}`);
+              }),
+              (path) => urljoin(getServerUrl(kubeConfig()), path),
+              (fullPath) =>
+                retryCallOnError({
+                  name: `create ${type}/${name} path: ${fullPath}`,
+                  fn: () => pipe(axios, callProp("post", fullPath, payload))(),
+                  config,
+                  shouldRetryOnException: ({ error }) =>
+                    pipe(
+                      () => error,
+                      get("response.status"),
+                      //TODO 404 on Create ?
+                      (status) => includes(status)([404, 500]),
+                      tap((retry) => {
+                        logger.info(
+                          `shouldRetryOnException create ${type}/${name}, status: ${error.status}, retry: ${retry}`
+                        );
+                      })
+                    )(),
+                }),
+              tap((result) => {
+                logger.info(
+                  `created ${type}/${name}, status: ${result.status}`
+                );
+              }),
+              get("data"),
+              tap((live) =>
+                retryCall({
+                  name: `create ${type}, name: ${name}, isUpById`,
+                  fn: () => pipe({ live }, getById, isInstanceUp),
+                  config: { retryDelay: 5e3, retryCount: 5 * 12e3 },
+                })
+              )
+            ),
+            rejectAxiosLog({ message: `create ${type}/${name}` })
+          )(),
+      update:
+        ({ kubeConfig, type, axios }) =>
+        ({ name, payload, dependencies, live, diff }) =>
+          tryCatch(
+            pipe(
+              tap(() => {
+                logger.info(`update ${type}/${name}, diff: ${tos(diff)}`);
+                assert(name);
+                assert(payload);
+                assert(live);
+                assert(payload.metadata.name);
+              }),
+              all({
+                fullPath: pipe(
+                  () =>
+                    pathUpdate({
+                      name: payload.metadata.name,
+                      namespace:
+                        payload.metadata.namespace ??
+                        getNamespace(dependencies().namespace),
+                    }),
+                  tap((path) => {
+                    logger.info(`update ${type}/${name}, path: ${path}`);
+                  }),
+                  (path) => urljoin(getServerUrl(kubeConfig()), path)
+                ),
+                data: pipe(
+                  () => payload,
+                  defaultsDeep(pipe(live, omit(["status"])))
+                ),
+              }),
+              ({ fullPath, data }) =>
+                retryCallOnError({
+                  name: `update ${type}/${name} path: ${fullPath}`,
+                  fn: () => pipe(axios, callProp("put", fullPath, data))(),
+                  config,
+                }),
+              tap((result) => {
+                logger.info(
+                  `updated ${type}/${name}, status: ${result.status}`
+                );
+                logger.debug(
+                  `updated ${type}/${name} data: ${tos(result.data)}`
+                );
+              }),
+              get("data")
+            ),
+            rejectAxiosLog({ message: `update ${type}/${name}` })
+          )(),
+      destroy:
+        ({ kubeConfig, type, axios, getById }) =>
+        ({ live }) =>
+          tryCatch(
+            pipe(
+              tap(() => {
+                assert(!isEmpty(live), `destroy invalid live`);
+              }),
+              () => ({
+                name: findNameShort({ live }),
+                namespace: findMeta()(live).namespace,
+              }),
+              tap((params) => {
+                logger.info(`destroy k8s ${JSON.stringify({ params })}`);
+              }),
+              pathDelete,
+              //TODO check gracePeriodSeconds
+              (path) =>
+                urljoin(
+                  getServerUrl(kubeConfig()),
+                  path,
+                  "?gracePeriodSeconds=10"
+                ),
+              (fullPath) =>
+                retryCallOnError({
+                  name: `destroy type ${type}, path: ${fullPath}`,
+                  fn: () => pipe(axios, callProp("delete", fullPath))(),
+                  config,
+                }),
+              get("data"),
+              tap((data) => {
+                logger.info(
+                  `destroy ${JSON.stringify({ type, data })} destroyed`
+                );
+              }),
+              tap(() =>
+                retryCall({
+                  name: `destroy ${type}, name: ${findName({ live })}, isDownById`,
+                  fn: () => pipe({ live }, getById, isEmpty),
+                  config: { retryDelay: 5e3, retryCount: 5 * 12e3 },
+                })
+              )
+            ),
+            rejectAxiosLog({ message: `delete ${type} ${tos({ live })}` })
+          )(),
+    }),
+    ({ getByName, getList, getById, create, update, destroy }) => ({
+      spec,
+      displayName,
+      displayNameResource,
+      findName,
+      findMeta,
+      getByName,
+      findId,
+      getList,
+      getById,
+      create,
+      update,
+      destroy,
+      cannotBeDeleted,
+      configDefault,
+      findDependencies,
+      findNamespace,
+      findNamespaceFromTarget,
+    })
+  )();

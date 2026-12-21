@@ -7,15 +7,11 @@ import {
 } from "@grucloud/core/E2ETestUtils.js";
 
 describe.skip("K8sCustomResourceDefinition", function () {
-  let config;
-  let provider;
-  let namespace;
+  const state = {};
   const myNamespace = "test-crd";
 
-  let customResourceDefinition;
   const customResourceDefinitionName = "targetgroupbindings.elbv2.k8s.aws";
 
-  let mutatingWebhookConfiguration;
   const mutatingWebhookConfigurationName = "aws-load-balancer-webhook";
 
   const types = [
@@ -25,11 +21,11 @@ describe.skip("K8sCustomResourceDefinition", function () {
   ];
 
   before(function () {
-    provider = K8sProvider({
+    state.provider = K8sProvider({
       config: () => ({}),
     });
 
-    namespace = provider.makeNamespace({
+    state.namespace = state.provider.makeNamespace({
       properties: ({}) => ({
         metadata: {
           name: myNamespace,
@@ -37,7 +33,8 @@ describe.skip("K8sCustomResourceDefinition", function () {
       }),
     });
 
-    mutatingWebhookConfiguration = provider.makeMutatingWebhookConfiguration({
+    state.mutatingWebhookConfiguration =
+      state.provider.makeMutatingWebhookConfiguration({
       name: mutatingWebhookConfigurationName,
       properties: () => ({
         metadata: {
@@ -105,7 +102,8 @@ describe.skip("K8sCustomResourceDefinition", function () {
         ],
       }),
     });
-    customResourceDefinition = provider.makeCustomResourceDefinition({
+    state.customResourceDefinition =
+      state.provider.makeCustomResourceDefinition({
       name: customResourceDefinitionName,
       properties: ({}) => ({
         metadata: {
@@ -350,12 +348,12 @@ describe.skip("K8sCustomResourceDefinition", function () {
       }),
     });
 
-    return provider.start();
+    return state.provider.start();
   });
 
   it("k8s crd apply and destroy", () =>
     pipe(
-      () => testPlanDeploy({ provider, types }),
-      () => testPlanDestroy({ provider, types })
+      () => testPlanDeploy({ provider: state.provider, types }),
+      () => testPlanDestroy({ provider: state.provider, types })
     )());
 });

@@ -33,12 +33,9 @@ const toApiVersion = ({ group, versions }) =>
 
 export { toApiVersion };
 
-export const K8sUtils = ({ config }) => {
-  const { kubeConfig } = config;
-
-  const axios = () => createAxiosMakerK8s({ config });
-
-  const getPods = ({ namespace, labels }) =>
+const createGetPods =
+  ({ config, axios }) =>
+  ({ namespace, labels }) =>
     pipe(
       tap(() => {
         assert(namespace);
@@ -49,11 +46,11 @@ export const K8sUtils = ({ config }) => {
       keys,
       callProp("join", "&"),
       prepend(`/api/v1/namespaces/${namespace}/pods?`),
-      (path) => urljoin(getServerUrl(kubeConfig()), path),
+      (path) => urljoin(getServerUrl(config.kubeConfig()), path),
       (fullPath) =>
         retryCallOnError({
           name: `get pods path: ${fullPath}`,
-          fn: () => axios().get(fullPath),
+          fn: () => pipe(axios, callProp("get", fullPath))(),
           config,
         }),
       get("data.items"),
@@ -61,8 +58,11 @@ export const K8sUtils = ({ config }) => {
         logger.debug(`#pods ${data.length}`);
       })
     )();
-  // is up if the first pod is in the Running phase
-  const isUpByPod = ({ metadata }) =>
+
+// is up if the first pod is in the Running phase
+const createIsUpByPod =
+  ({ getPods }) =>
+  ({ metadata }) =>
     pipe(
       tap(() => {
         logger.debug(`isUpByPod ${metadata.name}`);
@@ -81,7 +81,9 @@ export const K8sUtils = ({ config }) => {
       })
     )();
 
-  const isUpByCrd = ({ metadata, spec }) =>
+const createIsUpByCrd =
+  ({ config, axios }) =>
+  ({ metadata, spec }) =>
     pipe(
       tap(() => {
         logger.debug(`isUpByCrd ${spec.names.plural}`);
@@ -89,10 +91,10 @@ export const K8sUtils = ({ config }) => {
         assert(spec);
       }),
       () => `/apis/${toApiVersion(spec)}/${spec.names.plural}`,
-      (path) => urljoin(getServerUrl(kubeConfig()), path),
+      (path) => urljoin(getServerUrl(config.kubeConfig()), path),
       tryCatch(
         pipe(
-          (path) => axios().get(path),
+          (path) => pipe(axios, callProp("get", path))(),
           eq(get("statusText"), "OK"),
           tap((status) => {
             logger.error(`isUpByCrd ${spec.names.plural} status ${status}`);
@@ -108,5 +110,11 @@ export const K8sUtils = ({ config }) => {
       )
     )();
 
-  return { isUpByPod, isUpByCrd };
-};
+export const K8sUtils = ({ config }) =>
+  pipe(
+    () => ({ axios: () => createAxiosMakerK8s({ config }) }),
+    ({ axios }) => ({
+      isUpByPod: createIsUpByPod({ getPods: createGetPods({ config, axios }) }),
+      isUpByCrd: createIsUpByCrd({ config, axios }),
+    })
+  )();

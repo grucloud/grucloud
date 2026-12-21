@@ -1028,16 +1028,64 @@ const getAuthToken = ({ kubeConfig }) =>
       // Azure AKS
       get("token"),
       get("token"),
-      () => {
-        logger.error(`getAuthToken: cannot get token`);
-        return undefined;
-      }
+      pipe(
+        tap(() => {
+          logger.error(`getAuthToken: cannot get token`);
+        }),
+        () => undefined
+      )
     )
   )();
 
 const providerType = "k8s";
 
 const getListHof = ({ getList, spec }) => getList;
+
+const manifestToSpec = (manifests = []) =>
+  pipe(
+    tap(() => {
+      logger.info(`manifestToSpec ${manifests.length}`);
+    }),
+    () => manifests,
+    filter(eq(get("kind"), "CustomResourceDefinition")),
+    pluck("spec"),
+    map(({ names, scope, versions, group }) =>
+      switchCase(
+        eq(() => scope, "Namespaced"),
+        () => ({
+          type: names.kind,
+          inferName: inferNameNamespace,
+          dependsOn: ["Namespace", "CustomResourceDefinition"],
+          Client: createResourceNamespace({
+            baseUrl: ({ namespace, apiVersion }) =>
+              `/apis/${apiVersion}/namespaces/${namespace}/${names.plural}`,
+            pathList: ({ apiVersion }) => `/apis/${apiVersion}/${names.plural}`,
+            configKey: names.singular,
+            apiVersion: toApiVersion({ group, versions }),
+            kind: names.kind,
+          }),
+          isOurMinion,
+          compare: compareK8s(),
+        }),
+        () => ({
+          type: names.kind,
+          inferName: inferNameNamespaceLess,
+          dependsOn: ["CustomResourceDefinition"],
+          Client: createResourceNamespaceless({
+            baseUrl: ({ apiVersion }) => `/apis/${apiVersion}/${names.plural}`,
+            configKey: names.singular,
+            apiVersion: toApiVersion({ group, versions }),
+            kind: names.kind,
+          }),
+          isOurMinion,
+          compare: compareK8s(),
+        })
+      )()
+    ),
+    tap(() => {
+      logger.info("manifestToSpec ");
+    })
+  )();
 
 export const K8sProvider = ({
   name = providerType,
@@ -1046,117 +1094,78 @@ export const K8sProvider = ({
   config,
   configs = [],
   ...other
-}) => {
-  assert(
-    or(
-      not(() => config),
-      () => isFunction(config)
-    )(),
-    "config must be a function"
-  );
-
-  //TODO use common mergedConfig
-  const mergeConfig = ({ config, configs }) =>
-    pipe(
-      () => [...configs, config],
-      filter(identity),
-      reduce((acc, config) => pipe(acc, defaultsDeep(config(acc))), {
-        stage,
-        accessToken: () => accessToken,
-        kubeConfig: () => {
-          assert(kubeConfig, "kubeConfig not set, provider not started");
-          return kubeConfig;
-        },
-      })
-    )();
-
-  let mergedConfig = mergeConfig({ config, configs });
-
-  const info = () => mergedConfig;
-
-  let accessToken;
-  let kubeConfig;
-
-  const start = pipe(
+}) =>
+  pipe(
     tap(() => {
-      logger.info("start k8s");
+      assert(
+        or(
+          not(() => config),
+          () => isFunction(config)
+        )(),
+        "config must be a function"
+      );
     }),
-    () =>
-      readKubeConfig({
-        kubeConfigFile: mergedConfig.kubeConfigFile,
-      }),
-    switchCase(
-      isEmpty,
-      undefined,
-      pipe(
-        tap((newKubeConfig) => {
-          kubeConfig = newKubeConfig;
-        }),
-        (kubeConfig) => getAuthToken({ kubeConfig }),
-        (token) => {
-          logger.info(`start set accessToken to ${token}`);
-          accessToken = token;
-        }
-      )
-    )
-  );
-
-  const manifestToSpec = (manifests = []) =>
-    pipe(
-      tap(() => {
-        logger.info(`manifestToSpec ${manifests.length}`);
-      }),
-      () => manifests,
-      filter(eq(get("kind"), "CustomResourceDefinition")),
-      pluck("spec"),
-      map(({ names, scope, versions, group }) =>
-        switchCase(
-          eq(() => scope, "Namespaced"),
-          () => ({
-            type: names.kind,
-            inferName: inferNameNamespace,
-            dependsOn: ["Namespace", "CustomResourceDefinition"],
-            Client: createResourceNamespace({
-              baseUrl: ({ namespace, apiVersion }) =>
-                `/apis/${apiVersion}/namespaces/${namespace}/${names.plural}`,
-              pathList: ({ apiVersion }) =>
-                `/apis/${apiVersion}/${names.plural}`,
-              configKey: names.singular,
-              apiVersion: toApiVersion({ group, versions }),
-              kind: names.kind,
-            }),
-            isOurMinion,
-            compare: compareK8s(),
-          }),
-          () => ({
-            type: names.kind,
-            inferName: inferNameNamespaceLess,
-            dependsOn: ["CustomResourceDefinition"],
-            Client: createResourceNamespaceless({
-              baseUrl: ({ apiVersion }) =>
-                `/apis/${apiVersion}/${names.plural}`,
-              configKey: names.singular,
-              apiVersion: toApiVersion({ group, versions }),
-              kind: names.kind,
-            }),
-            isOurMinion,
-            compare: compareK8s(),
+    () => ({
+      accessToken: undefined,
+      kubeConfig: undefined,
+    }),
+    assign({
+      //TODO use common mergedConfig
+      mergedConfig: (state) =>
+        pipe(
+          () => [...configs, config],
+          filter(identity),
+          reduce((acc, config) => pipe(acc, defaultsDeep(config(acc))), {
+            stage,
+            accessToken: () => state.accessToken,
+            kubeConfig: () =>
+              pipe(
+                tap(() => {
+                  assert(
+                    state.kubeConfig,
+                    "kubeConfig not set, provider not started"
+                  );
+                }),
+                () => state.kubeConfig
+              )(),
           })
-        )()
-      ),
-      tap((xxx) => {
-        logger.info("manifestToSpec ");
+        )(),
+    }),
+    assign({
+      start: (state) =>
+        pipe(
+          tap(() => {
+            logger.info("start k8s");
+          }),
+          () =>
+            readKubeConfig({
+              kubeConfigFile: state.mergedConfig.kubeConfigFile,
+            }),
+          switchCase(
+            isEmpty,
+            undefined,
+            pipe(
+              tap((newKubeConfig) => {
+                state.kubeConfig = newKubeConfig;
+              }),
+              (kubeConfig) => getAuthToken({ kubeConfig }),
+              tap((token) => {
+                logger.info(`start set accessToken to ${token}`);
+                state.accessToken = token;
+              })
+            )
+          )
+        ),
+    }),
+    ({ mergedConfig, start }) =>
+      CoreProvider({
+        ...other,
+        type: providerType,
+        name,
+        makeConfig: () => mergedConfig,
+        fnSpecs: () => [...fnSpecs(), ...manifestToSpec(manifests)],
+        start,
+        info: () => mergedConfig,
+        getListHof,
       })
-    )();
-
-  return CoreProvider({
-    ...other,
-    type: providerType,
-    name,
-    makeConfig: () => mergedConfig,
-    fnSpecs: () => [...fnSpecs(), ...manifestToSpec(manifests)],
-    start,
-    info,
-    getListHof,
-  });
-};
+  )();

@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  all,
   and,
   assign,
   defaultsDeep,
@@ -22,7 +23,7 @@ import {
 import { detailedDiff } from "deep-object-diff";
 import * as Diff from "diff";
 
-import fs from "node:fs";
+import fs from "node:fs/promises";
 import https from "node:https";
 import Logger from "@grucloud/core/logger.js";
 const logger = Logger({ prefix: "K8sCommon" });
@@ -147,10 +148,13 @@ export const displayNameNamespace = ({ name }) =>
     () => name
   )();
 
-export const shouldRetryOnException = ({ error, name }) => {
-  logger.error(`k8s shouldRetryOnException ${tos({ name, error })}`);
-  return false;
-};
+export const shouldRetryOnException = ({ error, name }) =>
+  pipe(
+    tap(() => {
+      logger.error(`k8s shouldRetryOnException ${tos({ name, error })}`);
+    }),
+    () => false
+  )();
 
 export const getServerUrl = (kubeConfig) =>
   pipe(
@@ -234,12 +238,18 @@ export const createAxiosMakerK8s = ({ config, contentType }) =>
         ),
         // AWS EKS, minikube
         and(get("client-certificate"), get("client-key")),
-        (user) =>
-          new https.Agent({
-            rejectUnauthorized: false,
-            cert: fs.readFileSync(user["client-certificate"]),
-            key: fs.readFileSync(user["client-key"]),
+        pipe(
+          all({
+            cert: pipe(get("client-certificate"), fs.readFile),
+            key: pipe(get("client-key"), fs.readFile),
           }),
+          ({ cert, key }) =>
+            new https.Agent({
+              rejectUnauthorized: false,
+              cert,
+              key,
+            })
+        ),
         // Azure AKS
         and(get("client-certificate-data"), get("client-key-data")),
         (user) =>

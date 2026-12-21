@@ -7,40 +7,26 @@ import {
 } from "@grucloud/core/E2ETestUtils.js";
 
 describe("K8sProvider", function () {
-  let config;
-  let provider;
+  const state = {};
 
-  let namespace;
   const myNamespace = "test";
 
-  let deployment;
-  let ingress;
-  let statefulSetPostgres;
   const deploymentWebName = "web-deployment";
 
-  let configMap;
   const configMapName = "postgres-config-map";
-  let storageClass;
   const storageClassName = "my-storage-class";
 
-  let persistentVolume;
-  let serviceWeb;
   const serviceWebName = "web-service";
 
-  let serviceAccount;
   const serviceAccountName = "sa-test";
 
-  let secret;
   const secretName = "pg-secret";
 
-  let clusterRole;
   const clusterRoleName = "cluster-role";
 
-  let clusterRoleBinding;
   const clusterRoleBindingName = "cluster-binding-role";
 
-  let role;
-  let roleName = "aws-load-balancer-controller-leader-election-role";
+  const roleName = "aws-load-balancer-controller-leader-election-role";
 
   const labelApp = "web";
   const pv = { name: "pv-db" };
@@ -51,11 +37,11 @@ describe("K8sProvider", function () {
   };
 
   before(function () {
-    provider = K8sProvider({
+    state.provider = K8sProvider({
       config: () => ({}),
     });
 
-    namespace = provider.makeNamespace({
+    state.namespace = state.provider.makeNamespace({
       properties: ({}) => ({
         metadata: {
           name: myNamespace,
@@ -63,13 +49,13 @@ describe("K8sProvider", function () {
       }),
     });
 
-    serviceAccount = provider.makeServiceAccount({
+    state.serviceAccount = state.provider.makeServiceAccount({
       name: serviceAccountName,
-      dependencies: { namespace },
+      dependencies: { namespace: state.namespace },
       properties: () => ({}),
     });
 
-    clusterRole = provider.makeClusterRole({
+    state.clusterRole = state.provider.makeClusterRole({
       name: clusterRoleName,
       properties: () => ({
         apiVersion: "rbac.authorization.k8s.io/v1",
@@ -102,9 +88,12 @@ describe("K8sProvider", function () {
       }),
     });
 
-    clusterRoleBinding = provider.makeClusterRole({
+    state.clusterRoleBinding = state.provider.makeClusterRole({
       name: clusterRoleBindingName,
-      dependencies: { clusterRole, serviceAccount },
+      dependencies: {
+        clusterRole: state.clusterRole,
+        serviceAccount: state.serviceAccount,
+      },
       properties: () => ({
         metadata: {
           labels: {
@@ -114,32 +103,32 @@ describe("K8sProvider", function () {
         roleRef: {
           apiGroup: "rbac.authorization.k8s.io",
           kind: "ClusterRole",
-          name: clusterRole.name,
+          name: state.clusterRole.name,
         },
         subjects: [
           {
             kind: "ServiceAccount",
-            name: serviceAccount.name,
+            name: state.serviceAccount.name,
             namespace: "kube-system",
           },
         ],
       }),
     });
 
-    role = provider.makeClusterRole({
+    state.role = state.provider.makeClusterRole({
       name: roleName,
       properties: () => ({}),
     });
 
-    secret = provider.makeSecret({
+    state.secret = state.provider.makeSecret({
       name: secretName,
-      dependencies: { namespace },
+      dependencies: { namespace: state.namespace },
       properties: () => ({}),
     });
 
-    configMap = provider.makeConfigMap({
+    state.configMap = state.provider.makeConfigMap({
       name: configMapName,
-      dependencies: { namespace },
+      dependencies: { namespace: state.namespace },
       properties: () => ({
         data: {
           POSTGRES_USER: "dbuser",
@@ -149,7 +138,7 @@ describe("K8sProvider", function () {
       }),
     });
 
-    storageClass = provider.makeStorageClass({
+    state.storageClass = state.provider.makeStorageClass({
       name: storageClassName,
       properties: () => ({
         provisioner: "kubernetes.io/no-provisioner",
@@ -157,9 +146,9 @@ describe("K8sProvider", function () {
       }),
     });
 
-    serviceWeb = provider.makeService({
+    state.serviceWeb = state.provider.makeService({
       name: serviceWebName,
-      dependencies: { namespace },
+      dependencies: { namespace: state.namespace },
       properties: () => ({
         spec: {
           selector: {
@@ -176,9 +165,12 @@ describe("K8sProvider", function () {
       }),
     });
 
-    ingress = provider.makeIngress({
+    state.ingress = state.provider.makeIngress({
       name: "ingress",
-      dependencies: { namespace, serviceWeb },
+      dependencies: {
+        namespace: state.namespace,
+        serviceWeb: state.serviceWeb,
+      },
       properties: () => ({
         spec: {
           rules: [
@@ -205,9 +197,9 @@ describe("K8sProvider", function () {
       }),
     });
 
-    persistentVolume = provider.makePersistentVolume({
+    state.persistentVolume = state.provider.makePersistentVolume({
       name: pv.name,
-      dependencies: { namespace },
+      dependencies: { namespace: state.namespace },
       properties: () => ({
         spec: {
           accessModes: ["ReadWriteOnce"],
@@ -257,9 +249,12 @@ describe("K8sProvider", function () {
       },
     });
 
-    deployment = provider.makeDeployment({
+    state.deployment = state.provider.makeDeployment({
       name: deploymentWebName,
-      dependencies: { namespace, configMap },
+      dependencies: {
+        namespace: state.namespace,
+        configMap: state.configMap,
+      },
       properties: ({ dependencies: { configMap } }) =>
         deploymentContent({ labelApp, configMap }),
     });
@@ -353,9 +348,13 @@ describe("K8sProvider", function () {
       },
     });
 
-    statefulSetPostgres = provider.makeStatefulSet({
+    state.statefulSetPostgres = state.provider.makeStatefulSet({
       name: postgres.statefulSetName,
-      dependencies: { namespace, configMap, persistentVolume },
+      dependencies: {
+        namespace: state.namespace,
+        configMap: state.configMap,
+        persistentVolume: state.persistentVolume,
+      },
       properties: ({ dependencies: { configMap } }) =>
         statefulPostgresContent({
           label: postgres.label,
@@ -363,12 +362,12 @@ describe("K8sProvider", function () {
           pvName: pv.name,
         }),
     });
-    return provider.start();
+    return state.provider.start();
   });
 
   it("k8s deployment apply and destroy", () =>
     pipe(
-      () => testPlanDeploy({ provider }),
-      () => testPlanDestroy({ provider })
+      () => testPlanDeploy({ provider: state.provider }),
+      () => testPlanDestroy({ provider: state.provider })
     )());
 });
