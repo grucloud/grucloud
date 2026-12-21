@@ -73,6 +73,9 @@ const writeResources = map((manifest) =>
   )()
 );
 
+const writeFileTo = (filePath) => (content) => fs.writeFile(filePath, content);
+const lstat = (fsClient) => (file) => fsClient.lstat(file);
+
 const processDirectory = ({ dir, fullYamlFile }) =>
   pipe(
     () => getFiles({ dir, includePattern: new RegExp("^.*(yml|yaml)$") }),
@@ -85,7 +88,7 @@ const processDirectory = ({ dir, fullYamlFile }) =>
     ),
     callProp("join", "\n---\n"),
 
-    tap((content) => fs.writeFile(fullYamlFile, content))
+    tap(writeFileTo(fullYamlFile))
   )();
 
 const isValidUrl = tryCatch(
@@ -128,7 +131,7 @@ export const main = (options) =>
 
       tryCatch(
         pipe(
-          (file) => fs.lstat(file),
+          lstat(fs),
           switchCase(
             callProp("isFile"),
             pipe(() => fs.readFile(options.input)),
@@ -186,8 +189,10 @@ return {
 
       (formatted) => fs.writeFile(options.output ?? "./resources.js", formatted)
     ),
-    (error) => {
-      console.error(error);
-      return -1;
-    }
+    pipe(
+      tap((error) => {
+        console.error(error);
+      }),
+      () => -1
+    )
   )();

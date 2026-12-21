@@ -14,11 +14,13 @@ import {
 
 const exludesFiles = [".DS_Store"];
 
+const testPattern = (pattern) => (value) => pattern.test(value);
+
 // Keeps the directories to walk them, and the files matching includePattern.
 const isDirectoryOrMatch = (includePattern) =>
   or(
     callProp("isDirectory"),
-    pipe(get("name"), (name) => includePattern.test(name))
+    pipe(get("name"), testPattern(includePattern))
   );
 
 const getFilesWalk = ({ dir, dirResolved, includePattern }) =>
