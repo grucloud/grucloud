@@ -91,10 +91,10 @@ export const LightsailContainerService = () => ({
     ),
   getByName: ({ getById }) =>
     pipe(({ name }) => ({ serviceName: name }), getById({})),
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

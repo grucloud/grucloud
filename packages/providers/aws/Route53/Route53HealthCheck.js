@@ -208,11 +208,11 @@ export const Route53HealthCheck = ({ compare }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#deleteHealthCheck-property
   destroy: { method: "deleteHealthCheck", pickId },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
       additionalParams: pipe(() => ({ ResourceType })),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

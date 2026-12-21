@@ -154,7 +154,7 @@ exports.createResources = () => [
       Configuration: {
         FunctionName: "apigw-validator-lambda-function",
         Handler: "app.handler",
-        Runtime: "nodejs14.x",
+        Runtime: "nodejs22.x",
         Timeout: 15,
       },
     }),

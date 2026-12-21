@@ -123,11 +123,11 @@ export const SSMAssociation = () => ({
   },
   destroy: { method: "deleteAssociation", pickId },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn(config),
       additionalParams: pipe(() => ({ ResourceType: "Association" })),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

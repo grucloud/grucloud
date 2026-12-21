@@ -330,10 +330,10 @@ const instanceStart =
       () => ({ InstanceIds: [InstanceId] }),
       endpoint().startInstances,
       () =>
-        retryCall({
+        ({
           name: `startInstances: ${InstanceId}`,
           fn: pipe(() => ({ InstanceId }), getById({}), isInstanceUp),
-        })
+        }), retryCall
     )();
 
 const instanceStop =
@@ -346,10 +346,10 @@ const instanceStop =
       }),
       () => endpoint().stopInstances({ InstanceIds: [InstanceId] }),
       () =>
-        retryCall({
+        ({
           name: `stopInstances: ${InstanceId}`,
           fn: pipe(() => ({ InstanceId }), getById({}), isInstanceDown),
-        })
+        }), retryCall
     )();
 
 const isInOurCluster = ({ config, lives }) =>
@@ -794,11 +794,10 @@ export const EC2Instance = () => ({
             updateAttributes({ endpoint })
           ),
           () =>
-            Promise.reject(
-              Error(
-                `Either updateNeedDestroy or updateNeedRestart or updateNoRestart is required`
-              )
-            )
+            () =>
+              `Either updateNeedDestroy or updateNeedRestart or updateNoRestart is required`,
+            Error,
+            (err) => Promise.reject(err)
         ),
         tap(() => {
           logger.info(`ec2 updated ${name}`);

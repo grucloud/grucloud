@@ -98,10 +98,10 @@ export const EFSFileSystem = ({ compare }) => ({
     configIsDown: { retryCount: 40 * 12, retryDelay: 5e3 },
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

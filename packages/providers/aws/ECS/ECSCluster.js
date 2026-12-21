@@ -246,10 +246,10 @@ export const ECSCluster = ({ compare }) => ({
   },
   getByName: ({ getById }) =>
     pipe(({ name }) => ({ clusterName: name }), getById({})),
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

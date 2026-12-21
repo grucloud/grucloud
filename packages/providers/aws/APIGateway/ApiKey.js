@@ -52,10 +52,10 @@ export const ApiKey = ({}) => ({
   },
   getByName: ({ getList }) =>
     pipe(({ name }) => ({ params: { nameQuery: name } }), getList, first),
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

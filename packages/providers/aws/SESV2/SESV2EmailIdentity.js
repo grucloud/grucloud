@@ -163,10 +163,10 @@ export const SESV2EmailIdentity = ({ compare }) => ({
   },
   getByName: ({ getById }) =>
     pipe(({ name }) => ({ EmailIdentity: name }), getById({})),
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

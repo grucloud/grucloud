@@ -109,8 +109,10 @@ const iamPolicyAddTargets =
           assign({
             PolicyDocument: pipe(
               assign({ Versions: fetchPolicyVersion }),
-              ({ Arn, Versions }) =>
-                fetchPolicyDocument({ PolicyArn: Arn, Versions })
+              pipe(
+                all({ PolicyArn: get("Arn"), Versions: get("Versions") }),
+                fetchPolicyDocument
+              )
             ),
           })
         )
@@ -160,7 +162,8 @@ const iamPolicyGetList =
         )
       ),
 
-      (policies) => addTargets({ policies, resources })
+      (policies) => ({ policies, resources }),
+      addTargets
     )();
 
 const iamPolicyGetByName = ({ getList, findName }) =>
@@ -183,8 +186,10 @@ const iamPolicyGetById = ({
           Versions: fetchPolicyVersion,
         }),
         assign({
-          PolicyDocument: ({ Arn, Versions }) =>
-            fetchPolicyDocument({ PolicyArn: Arn, Versions }),
+          PolicyDocument: pipe(
+            all({ PolicyArn: get("Arn"), Versions: get("Versions") }),
+            fetchPolicyDocument
+          ),
           EntitiesForPolicy: pipe(
             ({ Arn }) =>
               iam().listEntitiesForPolicy({

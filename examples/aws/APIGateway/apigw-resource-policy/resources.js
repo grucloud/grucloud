@@ -139,7 +139,7 @@ exports.createResources = () => [
       Configuration: {
         FunctionName: "sam-app-AppFunction-x2DoUhn0V0QZ",
         Handler: "app.handler",
-        Runtime: "nodejs14.x",
+        Runtime: "nodejs22.x",
       },
     }),
     dependencies: ({}) => ({

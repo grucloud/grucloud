@@ -141,19 +141,19 @@ export const GlobalAcceleratorAccelerator = () => ({
           }),
           endpoint().updateAccelerator,
           () =>
-            retryCall({
+            ({
               name: `describeAccelerator`,
               fn: pipe(() => live, getById),
               isExpectedResult: eq(get("Status"), "DEPLOYED"),
-            })
+            }), retryCall
         )()
       ),
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GlobalAccelerator.html#updateAccelerator-property
   // TODO
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GlobalAccelerator.html#updateAcceleratorAttributes-property

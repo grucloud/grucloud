@@ -169,10 +169,10 @@ export const AppConfigDeployment = () => ({
     pickId,
     isInstanceDown: eq(get("State"), "ROLLED_BACK"),
   },
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

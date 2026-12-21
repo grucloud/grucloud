@@ -159,8 +159,8 @@ const createAwsProvider = ({
     (state) =>
       pipe(
         () => ({
-          makeConfig: pipe(() =>
-            mergeConfig({
+          makeConfig: pipe(
+            () => ({
               configDefault: {
                 credentials: state.credentials,
                 stage,
@@ -175,7 +175,8 @@ const createAwsProvider = ({
               },
               config,
               configs,
-            })
+            }),
+            mergeConfig
           ),
         }),
         assign({
@@ -263,38 +264,40 @@ const createAwsProvider = ({
               information
             ),
         }),
-        ({ makeConfig, information, start, init, getListHof }) =>
-          CoreProvider({
-            ...other,
-            type: "aws",
-            name,
-            displayName: pipe(
-              () => ({
-                config,
-                configs,
-              }),
-              mergeConfig,
-              get("credentials.profile", ""),
-              prepend(`${name} ${region} `)
-            ),
-            programOptions,
-            makeConfig,
-            fnSpecs,
-            start,
-            info: information,
-            init,
-            generateCode: ({ commandOptions, programOptions, providers }) =>
-              generateCode({
-                providerName: name,
-                providers,
-                providerConfig: makeConfig(),
-                specs: fnSpecs(makeConfig()),
-                commandOptions,
-                programOptions,
-              }),
-            getListHof,
-            mapGloblalNameToResource,
-          })
+        ({ makeConfig, information, start, init, getListHof }) => ({
+          ...other,
+          type: "aws",
+          name,
+          displayName: pipe(
+            () => ({
+              config,
+              configs,
+            }),
+            mergeConfig,
+            get("credentials.profile", ""),
+            prepend(`${name} ${region} `)
+          ),
+          programOptions,
+          makeConfig,
+          fnSpecs,
+          start,
+          info: information,
+          init,
+          generateCode: pipe(
+            ({ commandOptions, programOptions, providers }) => ({
+              providerName: name,
+              providers,
+              providerConfig: makeConfig(),
+              specs: fnSpecs(makeConfig()),
+              commandOptions,
+              programOptions,
+            }),
+            generateCode
+          ),
+          getListHof,
+          mapGloblalNameToResource,
+        }),
+        CoreProvider
       )()
   )();
 
@@ -310,9 +313,9 @@ export const AwsProvider = (options) =>
         "config must be a function"
       );
     }),
-    () =>
-      getRegion(
-        mergeConfig({ config: options.config, configs: options.configs ?? [] })
-      ),
-    (region) => createAwsProvider({ ...options, region })
+    () => ({ config: options.config, configs: options.configs ?? [] }),
+    mergeConfig,
+    getRegion,
+    (region) => ({ ...options, region }),
+    createAwsProvider
   )();

@@ -140,10 +140,10 @@ export const RedshiftServerlessNamespace = ({ compare }) => ({
   },
   getByName: ({ getById }) =>
     pipe(({ name }) => ({ namespaceName: name }), getById({})),
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

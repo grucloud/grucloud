@@ -69,8 +69,8 @@ const createActions = ({ endpoint, live }) =>
   pipe(
     get("Actions", []),
     map((Action) =>
-      pipe(() =>
-        retryCall({
+      pipe(
+        () => ({
           name: `createBudgetAction`,
           fn: pipe(
             () => live,
@@ -80,7 +80,8 @@ const createActions = ({ endpoint, live }) =>
           ),
           // IAM not ready yet
           shouldRetryOnException: pipe(() => true),
-        })
+        }),
+        retryCall
       )()
     )
   );
@@ -94,7 +95,7 @@ const deleteActions = ({ endpoint, live }) =>
           assert(ActionId);
         }),
         () =>
-          retryCall({
+          ({
             name: `createBudgetAction`,
             fn: pipe(
               () => live,
@@ -104,7 +105,7 @@ const deleteActions = ({ endpoint, live }) =>
             ),
             // ResourceLockedException: This method is not allowed during [ActionStatus: Execution_In_Progress]
             shouldRetryOnException: pipe(() => true),
-          })
+          }), retryCall
       )()
     )
   );

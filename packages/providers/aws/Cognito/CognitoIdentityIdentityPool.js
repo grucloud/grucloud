@@ -184,10 +184,10 @@ export const CognitoIdentityIdentityPool = ({ compare }) => ({
         })
       )
     ),
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

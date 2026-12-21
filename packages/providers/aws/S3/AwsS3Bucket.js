@@ -8,6 +8,7 @@ import {
   filter,
   filterOut,
   get,
+  identity,
   isDeepEqual,
   isEmpty,
   isIn,
@@ -360,7 +361,7 @@ const s3BucketGetBucketTagging =
           logger.debug(`getBucketTagging ${params.Bucket}`);
         }),
         () =>
-          retryCall({
+          ({
             name: `getBucketTagging ${params.Bucket}`,
             fn: pipe(
               () => params,
@@ -382,7 +383,7 @@ const s3BucketGetBucketTagging =
                 )
               )(),
             config: { retryCount: 5, retryDelay: 1e3 },
-          })
+          }), retryCall
       ),
       throwIfNotAwsError("NoSuchTagSet")
     );
@@ -462,7 +463,7 @@ const s3BucketGetByName =
         pipe(
           () => ({ Bucket: name }),
           (params) =>
-            retryCall({
+            ({
               name: `get s3 properties ${name}`,
               fn: pipe(
                 () => params,
@@ -512,7 +513,7 @@ const s3BucketGetByName =
                 })
               ),
               config: { retryCount: 5, retryDelay: config.retryDelay },
-            })
+            }), retryCall
         ),
         undefined
       )
@@ -559,12 +560,8 @@ const s3BucketPutTags =
         tap((TagSet) => {
           logger.debug(`putTags Bucket: ${Bucket}, TagSet: ${tos(TagSet)}`);
         }),
-        (TagSet) =>
-          CheckAwsTags({
-            config,
-            tags: TagSet,
-            name: Bucket,
-          })
+        all({ config, tags: identity, name: Bucket }),
+        CheckAwsTags
       ),
       config: { retryCount: 5, retryDelay: config.retryDelay },
     });
@@ -616,7 +613,7 @@ const s3BucketRejectNoAcl = ({ message }) =>
     tap(() => {
       logger.error(message);
     }),
-    () => Promise.reject(Error(message))
+    () => Error(message), (err) => Promise.reject(err)
   )();
 
 const s3BucketCreateWithPayload =
@@ -652,39 +649,42 @@ const s3BucketCreateWithPayload =
     ...otherProperties
   }) =>
     pipe(
-      () =>
-        retryCall({
-          name: `s3 createBucket: ${Bucket}`,
-          fn: () => s3().createBucket(otherProperties),
-          config: { retryCount: 600 },
-        }),
+      () => ({
+        name: `s3 createBucket: ${Bucket}`,
+        fn: () => s3().createBucket(otherProperties),
+        config: { retryCount: 600 },
+      }),
+      retryCall,
       tap(({ Location }) => {
         logger.info(`create bucket result ${tos(Location)}`);
       }),
-      tap(() =>
-        retryCall({
-          name: `s3 isUpById: ${Bucket}`,
-          fn: () => isUpById({ Bucket }),
-          config: { repeatCount: 6, retryCount: 10, retryDelay: 1e3 },
-        })
+      tap(
+        pipe(
+          () => ({
+            name: `s3 isUpById: ${Bucket}`,
+            fn: pipe(() => ({ Bucket }), isUpById),
+            config: { repeatCount: 6, retryCount: 10, retryDelay: 1e3 },
+          }),
+          retryCall
+        )
       ),
       tap(
         tryCatch(
           pipe(
-            () =>
-              putTags({
+            () => ({
+              Bucket,
+              paramsTag: {
                 Bucket,
-                paramsTag: {
-                  Bucket,
-                  Tagging: {
-                    TagSet: unionWith((left, right) =>
-                      isDeepEqual(left)(right)
-                    )([Tags, managementTags]),
-                  },
+                Tagging: {
+                  TagSet: unionWith((left, right) =>
+                    isDeepEqual(left)(right)
+                  )([Tags, managementTags]),
                 },
-              }),
+              },
+            }),
+            putTags,
             () =>
-              retryCall({
+              ({
                 name: `s3 put: ${Bucket}`,
                 fn: pipe(
                   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#putBucketAccelerateConfiguration-property
@@ -737,19 +737,27 @@ const s3BucketCreateWithPayload =
                           }),
                           switchCase(
                             eq(() => ACL, "log-delivery-write"),
-                            unless(eq(size, 3), () =>
-                              rejectNoAcl({
-                                message: `no ACL yet for ${Bucket}`,
-                              })
+                            unless(
+                              eq(size, 3),
+                              pipe(
+                                () => ({
+                                  message: `no ACL yet for ${Bucket}`,
+                                }),
+                                rejectNoAcl
+                              )
                             ),
                             eq(() => ACL, "public-read"),
                             // TODO retry on this error
-                            unless(eq(size, 2), (Grants) =>
-                              rejectNoAcl({
-                                message: `no ACL yet for ${Bucket}, ${tos({
-                                  Grants,
-                                })}`,
-                              })
+                            unless(
+                              eq(size, 2),
+                              pipe(
+                                (Grants) => ({
+                                  message: `no ACL yet for ${Bucket}, ${tos({
+                                    Grants,
+                                  })}`,
+                                }),
+                                rejectNoAcl
+                              )
                             ),
                             true
                           )
@@ -885,7 +893,7 @@ const s3BucketCreateWithPayload =
                 ),
                 isExpectedResult: () => true,
                 config: { retryCount: 10, retryDelay: 2e3 },
-              })
+              }), retryCall
           ),
           (error) =>
             pipe(
@@ -893,7 +901,8 @@ const s3BucketCreateWithPayload =
                 logger.error("s3 bucket put error");
                 logger.error(error);
               }),
-              () => destroy({ live: { Name: Bucket } }),
+              () => ({ live: { Name: Bucket } }),
+              destroy,
               () => Promise.reject(error)
             )()
         )
@@ -914,7 +923,8 @@ const s3BucketCreate =
         assert(payload);
         logger.info(`create bucket ${tos({ Bucket, payload })}`);
       }),
-      () => buildTags({ name: Bucket, namespace, config }),
+      () => ({ name: Bucket, namespace, config }),
+      buildTags,
       (managementTags) =>
         pipe(payload, createWithPayload({ Bucket, managementTags }))
     )();
@@ -1030,7 +1040,7 @@ const s3BucketDestroy =
         throwIfNotAwsError("NoSuchBucket")
       ),
       () =>
-        retryCall({
+        ({
           name: `deleteBucket ${Bucket}`,
           fn: pipe(() => ({ Bucket }), s3().deleteBucket),
           isExpectedException: isAwsError("NoSuchBucket"),
@@ -1047,7 +1057,7 @@ const s3BucketDestroy =
                 )()
             )(),
           config: { retryCount: 12, retryDelay: 5e3 },
-        }),
+        }), retryCall,
       tap(() => {
         logger.info(`destroyed s3 bucket ${tos({ Bucket })}`);
       })

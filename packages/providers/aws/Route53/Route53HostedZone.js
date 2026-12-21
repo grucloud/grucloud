@@ -311,52 +311,49 @@ const hostedZoneCreate =
               tap(({ OperationId }) => {
                 logger.debug(`updateDomainNameservers ${tos({ OperationId })}`);
               }),
-              ({ OperationId }) =>
-                retryCall({
-                  name: `updateDomainNameservers: getOperationDetail OperationId: ${OperationId}`,
-                  fn: pipe(
-                    () => ({ OperationId }),
-                    route53Domains().getOperationDetail,
-                    tap((details) => {
-                      logger.debug(
-                        `updateDomainNameservers details: ${util.inspect(
-                          details
-                        )}`
-                      );
-                    }),
-                    tap(({ Status, Message }) =>
-                      pipe(
-                        tap(() => {
-                          logger.debug(
-                            `updateDomainNameservers Status: ${Status}, Message: ${Message}`
-                          );
-                        }),
-                        () => ["ERROR", "FAILED"],
-                        tap.if(
-                          includes(Status),
-                          pipe(
-                            tap(() => {
-                              logger.error(
-                                `Cannot updateDomainNameservers: ${Message}`
-                              );
-                            }),
-                            () =>
-                              Promise.reject(
-                                Error(
-                                  `Cannot updateDomainNameservers: ${Message}`
-                                )
-                              )
-                          )
+              ({ OperationId }) => ({
+                name: `updateDomainNameservers: getOperationDetail OperationId: ${OperationId}`,
+                fn: pipe(
+                  () => ({ OperationId }),
+                  route53Domains().getOperationDetail,
+                  tap((details) => {
+                    logger.debug(
+                      `updateDomainNameservers details: ${util.inspect(
+                        details
+                      )}`
+                    );
+                  }),
+                  tap(({ Status, Message }) =>
+                    pipe(
+                      tap(() => {
+                        logger.debug(
+                          `updateDomainNameservers Status: ${Status}, Message: ${Message}`
+                        );
+                      }),
+                      () => ["ERROR", "FAILED"],
+                      tap.if(
+                        includes(Status),
+                        pipe(
+                          tap(() => {
+                            logger.error(
+                              `Cannot updateDomainNameservers: ${Message}`
+                            );
+                          }),
+                          () => `Cannot updateDomainNameservers: ${Message}`,
+                          Error,
+                          (err) => Promise.reject(err)
                         )
-                      )()
-                    )
-                  ),
-                  isExpectedResult: or(
-                    pipe(get("Status"), isEmpty), //TODO SDK v3 does not have Status
-                    pipe(eq(get("Status"), "SUCCESSFUL"))
-                  ),
-                  config,
-                })
+                      )
+                    )()
+                  )
+                ),
+                isExpectedResult: or(
+                  pipe(get("Status"), isEmpty), //TODO SDK v3 does not have Status
+                  pipe(eq(get("Status"), "SUCCESSFUL"))
+                ),
+                config,
+              }),
+              retryCall
               // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Domains.html#getOperationDetail-property
             ),
             pipe(

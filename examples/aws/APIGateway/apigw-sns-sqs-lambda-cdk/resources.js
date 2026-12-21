@@ -310,7 +310,7 @@ exports.createResources = () => [
         FunctionName:
           "CdkApigwSnsSqsLambdaStack-workerLambdaTypeOneHandl-xcfkwdjaVe3q",
         Handler: "app.handler",
-        Runtime: "nodejs14.x",
+        Runtime: "nodejs22.x",
       },
     }),
     dependencies: ({}) => ({
@@ -325,7 +325,7 @@ exports.createResources = () => [
         FunctionName:
           "CdkApigwSnsSqsLambdaStack-workerLambdaTypeTwoHandl-GW4XepS4cqU6",
         Handler: "app.handler",
-        Runtime: "nodejs14.x",
+        Runtime: "nodejs22.x",
       },
     }),
     dependencies: ({}) => ({

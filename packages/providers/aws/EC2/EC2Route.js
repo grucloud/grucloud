@@ -288,7 +288,7 @@ const createRouteVpcEndpoint =
       () => ({ VpcEndpointId, AddRouteTableIds: [RouteTableId] }),
       endpoint().modifyVpcEndpoint,
       () =>
-        retryCall({
+        ({
           name: `modifyVpcEndpoint ${name}`,
           fn: pipe(
             () => ({ RouteTableId, GatewayId: VpcEndpointId }),
@@ -296,9 +296,9 @@ const createRouteVpcEndpoint =
           ),
           config: { retryCount: 12 * 5, retryDelay: 5e3 },
           isExpectedResult: not(isEmpty),
-        }),
+        }), retryCall,
       () =>
-        retryCall({
+        ({
           name: `modifyVpcEndpoint routeTable ${name}`,
           fn: pipe(
             () => ({
@@ -310,7 +310,7 @@ const createRouteVpcEndpoint =
           ),
           config: { retryCount: 12 * 5, retryDelay: 5e3 },
           isExpectedResult: not(isEmpty),
-        })
+        }), retryCall
     )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
@@ -571,8 +571,8 @@ export const EC2Route = ({ compare }) => ({
             payload,
             resolvedDependencies,
           }) =>
-            pipe(() =>
-              retryCall({
+            pipe(
+              () => ({
                 name: `create route ${name}, is up ? `,
                 fn: pipe(
                   () =>
@@ -584,7 +584,8 @@ export const EC2Route = ({ compare }) => ({
                 ),
                 config: { retryCount: 12 * 5, retryDelay: 5e3 },
                 isExpectedResult: not(isEmpty),
-              })
+              }),
+              retryCall
             ),
         })
       )

@@ -72,10 +72,10 @@ export const ApiGatewayV2VpcLink = ({ spec, config }) => ({
   },
   update: { method: "updateVpcLink" },
   destroy: { method: "deleteVpcLink", pickId },
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

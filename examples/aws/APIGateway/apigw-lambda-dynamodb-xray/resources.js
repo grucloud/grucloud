@@ -215,7 +215,7 @@ exports.createResources = () => [
         FunctionName:
           "ApigwLambdaDynamodbCdkTsSta-lambdaFunction940E68AD-7fPOd66txEZp",
         Handler: "index.handler",
-        Runtime: "nodejs14.x",
+        Runtime: "nodejs22.x",
         TracingConfig: {
           Mode: "Active",
         },

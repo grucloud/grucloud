@@ -173,7 +173,7 @@ exports.createResources = () => [
       Configuration: {
         FunctionName: "sam-app-AppFunction-GCg7wu2MTQor",
         Handler: "app.handler",
-        Runtime: "nodejs14.x",
+        Runtime: "nodejs22.x",
       },
     }),
     dependencies: ({}) => ({
@@ -187,7 +187,7 @@ exports.createResources = () => [
       Configuration: {
         FunctionName: "sam-app-TokenAuthorizerFunction-gI6jKEKAM1f5",
         Handler: "tokenauthorizer.handler",
-        Runtime: "nodejs14.x",
+        Runtime: "nodejs22.x",
       },
     }),
     dependencies: ({}) => ({

@@ -82,7 +82,11 @@ export const BackupBackupVault = ({ spec, config }) => ({
   update:
     ({ endpoint }) =>
     ({ pickId, payload, diff, live }) =>
-      pipe(() => Promise.reject(Error("No AWS API to update a BackupVault")))(),
+      pipe(
+        () => "No AWS API to update a BackupVault",
+        Error,
+        (err) => Promise.reject(err)
+      )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Backup.html#deleteBackupVault-property
   destroy: {
     method: "deleteBackupVault",
@@ -104,10 +108,10 @@ export const BackupBackupVault = ({ spec, config }) => ({
       ),
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

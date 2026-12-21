@@ -71,7 +71,7 @@ const updateCoreNetworkPolicy =
         )()
       ),
       () =>
-        retryCall({
+        ({
           name: `getCoreNetwork`,
           fn: pipe(
             () => live,
@@ -87,7 +87,7 @@ const updateCoreNetworkPolicy =
               includes(ChangeSetState)
             )()
           ),
-        }),
+        }), retryCall,
       // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html#executeCoreNetworkChangeSet-property
       when(
         eq(get("ChangeSetState"), "READY_TO_EXECUTE"),
@@ -95,7 +95,7 @@ const updateCoreNetworkPolicy =
           pick(["CoreNetworkId", "PolicyVersionId"]),
           endpoint().executeCoreNetworkChangeSet,
           () =>
-            retryCall({
+            ({
               name: `getCoreNetwork`,
               fn: pipe(
                 () => live,
@@ -113,7 +113,7 @@ const updateCoreNetworkPolicy =
                 }),
                 eq(get("ChangeSetState"), "EXECUTION_SUCCEEDED")
               ),
-            })
+            }), retryCall
         )
       )
     )();
@@ -229,10 +229,10 @@ export const NetworkManagerCoreNetwork = () => ({
         )
       )(),
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

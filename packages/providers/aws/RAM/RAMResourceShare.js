@@ -173,10 +173,10 @@ export const RAMResourceShare = ({}) => ({
       get("resourceShares"),
       first
     ),
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

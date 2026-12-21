@@ -88,10 +88,10 @@ export const Route53RecoveryReadinessReadinessCheck = ({}) => ({
   destroy: { method: "deleteReadinessCheck", pickId },
   getByName: ({ getList, endpoint, getById }) =>
     pipe(({ name }) => ({ ReadinessCheckName: name }), getById({})),
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

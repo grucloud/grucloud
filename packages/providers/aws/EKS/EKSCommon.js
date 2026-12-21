@@ -24,7 +24,7 @@ export const waitForUpdate =
         assert(endpoint);
       }),
       () =>
-        retryCall({
+        ({
           name: `describeUpdate: ${JSON.stringify(params)}`,
           fn: pipe(
             () => params,
@@ -36,9 +36,17 @@ export const waitForUpdate =
             get("update"),
             switchCase(
               eq(get("status"), "Failed"),
-              () => Promise.reject(Error(`fail to update the cluster`)),
+              pipe(
+                () => `fail to update the cluster`,
+                Error,
+                (err) => Promise.reject(err)
+              ),
               eq(get("status"), "Cancelled"),
-              () => Promise.reject(Error(`cluster update cancelled`)),
+              pipe(
+                () => `cluster update cancelled`,
+                Error,
+                (err) => Promise.reject(err)
+              ),
               eq(get("status"), "InProgress"),
               () => {
                 logger.debug(`cluster InProgress`);
@@ -51,7 +59,7 @@ export const waitForUpdate =
             )
           ),
           config: { retryCount: 12 * 20, retryDelay: 5e3 },
-        })
+        }), retryCall
     )();
 
 export const kubeConfigUpdate = ({ name, config }) =>

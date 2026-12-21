@@ -102,7 +102,8 @@ const myDeepReject = deepReject(
 // and concatenates the items found at getParam, or the results themselves.
 const listAllPages = ({ list, getParam, NextToken, Marker, data = [] }) =>
   pipe(
-    () => list({ NextToken, Marker }),
+    () => ({ NextToken, Marker }),
+    list,
     (results) =>
       pipe(
         results,
@@ -118,8 +119,16 @@ const listAllPages = ({ list, getParam, NextToken, Marker, data = [] }) =>
             results,
             switchCase(
               or(get("NextToken"), get("Marker")),
-              ({ NextToken, Marker }) =>
-                listAllPages({ list, getParam, NextToken, Marker, data }),
+              pipe(
+                ({ NextToken, Marker }) => ({
+                  list,
+                  getParam,
+                  NextToken,
+                  Marker,
+                  data,
+                }),
+                listAllPages
+              ),
               () => data
             )
           )
@@ -254,14 +263,14 @@ const clientGetList =
           //     )}`
           //   );
           // }),
-          (params) =>
-            listAllPages({
-              getParam,
-              list: (tokens) =>
-                endpoint(getEndpointConfig(getEndpointConfig(getContext())))[
-                  method
-                ]({ ...params, ...tokens }),
-            }),
+          (params) => ({
+            getParam,
+            list: (tokens) =>
+              endpoint(getEndpointConfig(getEndpointConfig(getContext())))[
+                method
+              ]({ ...params, ...tokens }),
+          }),
+          listAllPages,
 
           transformListPre({ lives, endpoint, config }),
           filter(filterResource),
@@ -439,10 +448,9 @@ const clientCreate =
         assert(method);
         assert(pickCreated);
       }),
-      () =>
-        retryCall({
-          name: `create ${groupType} ${name}`,
-          fn: pipe(
+      () => ({
+        name: `create ${groupType} ${name}`,
+        fn: pipe(
             () => payload,
             filterPayload,
 
@@ -470,6 +478,7 @@ const clientCreate =
             })
           ),
         }),
+        retryCall,
 
       (created) =>
         pipe(
@@ -493,8 +502,8 @@ const clientCreate =
           }),
           tap.if(
             () => isFunction(getById),
-            (params) =>
-              retryCall({
+            pipe(
+              (params) => ({
                 name: `isUpById: ${name}`,
                 fn: pipe(
                   () => params,
@@ -503,17 +512,20 @@ const clientCreate =
                     isInstanceUp,
                     identity,
                     isInstanceError,
-                    (live) =>
-                      Promise.reject(
+                    pipe(
+                      (live) =>
                         Object.assign(new Error(getErrorMessage(live)), {
                           live,
-                        })
-                      ),
+                        }),
+                      (err) => Promise.reject(err)
+                    ),
                     false
                   )
                 ),
                 config: configIsUp,
-              })
+              }),
+              retryCall
+            )
           ),
           postCreate({
             name,
@@ -574,29 +586,30 @@ const clientUpdate =
       }),
       () => live,
       preUpdate({ endpoint, name, payload, diff, programOptions }),
-      () => filterParams({ pickId, extraParam, payload, diff, live }),
+      () => ({ pickId, extraParam, payload, diff, live }),
+      filterParams,
 
       defaultsDeep(extraParam),
 
       tryCatch(
         pipe(
-          (input) =>
-            retryCall({
-              name: `update ${type} ${name}`,
-              fn: pipe(
-                () => input,
-                endpoint(getEndpointConfig(getContext()))[method]
-              ),
-              config,
-              isExpectedException,
-              shouldRetryOnException: or(
-                shouldRetryOnException,
-                shouldRetryOnExceptionDefault({
-                  shouldRetryOnExceptionCodes,
-                  shouldRetryOnExceptionMessages,
-                })
-              ),
-            }),
+          (input) => ({
+            name: `update ${type} ${name}`,
+            fn: pipe(
+              () => input,
+              endpoint(getEndpointConfig(getContext()))[method]
+            ),
+            config,
+            isExpectedException,
+            shouldRetryOnException: or(
+              shouldRetryOnException,
+              shouldRetryOnExceptionDefault({
+                shouldRetryOnExceptionCodes,
+                shouldRetryOnExceptionMessages,
+              })
+            ),
+          }),
+          retryCall,
           tap.if(
             () => isFunction(getById),
             () =>
@@ -610,12 +623,12 @@ const clientUpdate =
                   and(
                     isInstanceUp,
                     pipe(
-                      (live) =>
-                        compare({
-                          ...spec,
-                          live,
-                          target: filterAll({ name })(payload),
-                        }),
+                      (live) => ({
+                        ...spec,
+                        live,
+                        target: filterAll({ name })(payload),
+                      }),
+                      compare,
                       tap((diff) => {
                         logger.debug(
                           `updating ${type}, ${name}, diff: ${JSON.stringify(
@@ -715,19 +728,19 @@ const clientDestroy =
           }),
           defaultsDeep(extraParam),
           enhanceParams({ config }),
-          (params) =>
-            retryCall({
-              name: `destroying ${type}`,
-              fn: pipe(
-                () => params,
+          (params) => ({
+            name: `destroying ${type}`,
+            fn: pipe(
+              () => params,
 
-                endpoint(getEndpointConfig(getContext()))[method],
-                () => live,
-                tap(postDestroy({ name, endpoint, lives, config })),
-                when(
-                  () => isFunction(getById),
-                  () =>
-                    retryCall({
+              endpoint(getEndpointConfig(getContext()))[method],
+              () => live,
+              tap(postDestroy({ name, endpoint, lives, config })),
+              when(
+                () => isFunction(getById),
+                () =>
+                  pipe(
+                    () => ({
                       name: `isDestroyed ${type}`,
                       fn: pipe(
                         () => live,
@@ -747,20 +760,19 @@ const clientDestroy =
                               );
                             }),
                             (live) =>
-                              Promise.reject(
-                                Object.assign(
-                                  new Error(
-                                    `error destroying resource ${name}`
-                                  ),
-                                  { live }
-                                )
-                              )
+                              Object.assign(
+                                new Error(`error destroying resource ${name}`),
+                                { live }
+                              ),
+                            (err) => Promise.reject(err)
                           )
                         ),
                         or(isEmpty, isInstanceDown)
                       ),
                       config: configIsDown,
-                    })
+                    }),
+                    retryCall
+                  )()
                 )
               ),
               config: configIsDown,
@@ -772,7 +784,8 @@ const clientDestroy =
                   shouldRetryOnExceptionMessages,
                 })
               ),
-            })
+            }),
+          retryCall
         ),
         (error = {}, params) =>
           pipe(
@@ -878,42 +891,52 @@ export const createAwsResource = ({
               () => tagResource,
               assign({
                 tagResource: () =>
-                  tagResource({
-                    endpoint,
-                    endpointConfig: getEndpointConfig(getContext()),
-                  }),
+                  pipe(
+                    () => ({
+                      endpoint,
+                      endpointConfig: getEndpointConfig(getContext()),
+                    }),
+                    tagResource
+                  )(),
                 untagResource: () =>
-                  untagResource({
-                    endpoint,
-                    endpointConfig: getEndpointConfig(getContext()),
-                  }),
+                  pipe(
+                    () => ({
+                      endpoint,
+                      endpointConfig: getEndpointConfig(getContext()),
+                    }),
+                    untagResource
+                  )(),
               })
             ),
             switchCase(
               () => isFunction(getById),
               assign({
-                getById: ({}) => getById({ client, endpoint }),
+                getById: () => pipe(() => ({ client, endpoint }), getById)(),
               }),
               () => isFunction(model.getById),
               assign({
-                getById: ({}) => model.getById({ client, endpoint }),
+                getById: () =>
+                  pipe(() => ({ client, endpoint }), model.getById)(),
               }),
               () => isObject(model.getById),
               assign({
-                getById: ({ pickId }) =>
-                  client.getById({
+                getById: pipe(
+                  ({ pickId }) => ({
                     pickId,
                     ignoreErrorCodes: model.ignoreErrorCodes,
                     ...model.getById,
                   }),
+                  client.getById
+                ),
               }),
               identity
             ),
             assign({
               getList: switchCase(
                 () => isFunction(getList),
-                pipe(({ getById }) =>
-                  getList({ client, endpoint, getById, config })
+                pipe(
+                  ({ getById }) => ({ client, endpoint, getById, config }),
+                  getList
                 ),
                 () => isFunction(model.getList),
                 pipe(
@@ -921,11 +944,13 @@ export const createAwsResource = ({
                   model.getList
                 ),
                 () => isObject(model.getList),
-                ({ getById }) =>
-                  client.getList({
+                pipe(
+                  ({ getById }) => ({
                     getById,
                     ...model.getList,
                   }),
+                  client.getList
+                ),
                 pipe(
                   tap((params) => {
                     assert(true);
@@ -934,56 +959,91 @@ export const createAwsResource = ({
               ),
               create: switchCase(
                 () => isFunction(create),
-                ({ getById }) => create({ endpoint, getById, client, config }),
+                pipe(
+                  ({ getById }) => ({ endpoint, getById, client, config }),
+                  create
+                ),
                 () => isFunction(model.create),
-                ({ getById }) => model.create({ endpoint, getById }),
+                pipe(all({ getById: get("getById"), endpoint }), model.create),
                 () => isObject(model.create),
-                ({ getById }) =>
-                  client.create({
+                pipe(
+                  ({ getById }) => ({
                     getById,
                     ...model.create,
                   }),
+                  client.create
+                ),
                 identity
               ),
               destroy: switchCase(
                 () => isFunction(destroy),
-                ({ getById }) => destroy({ endpoint, getById, client }),
+                pipe(
+                  ({ getById }) => ({ endpoint, getById, client }),
+                  destroy
+                ),
                 () => isFunction(model.destroy),
-                ({ getById }) => model.destroy({ endpoint, getById }),
+                pipe(all({ getById: get("getById"), endpoint }), model.destroy),
                 () => isObject(model.destroy),
-                ({ getById }) =>
-                  client.destroy({
+                pipe(
+                  ({ getById }) => ({
                     getById,
                     ignoreErrorCodes: model.ignoreErrorCodes,
                     ...model.destroy,
                   }),
+                  client.destroy
+                ),
                 identity
               ),
             }),
             assign({
               update: switchCase(
                 () => isFunction(update),
-                ({ getById, create, destroy }) =>
-                  update({ endpoint, getById, create, destroy, pickId }),
+                pipe(
+                  ({ getById, create, destroy }) => ({
+                    endpoint,
+                    getById,
+                    create,
+                    destroy,
+                    pickId,
+                  }),
+                  update
+                ),
                 () => isFunction(model.update),
-                ({ getById, create, destroy }) =>
-                  model.update({ endpoint, getById, pickId, create, destroy }),
+                pipe(
+                  ({ getById, create, destroy }) => ({
+                    endpoint,
+                    getById,
+                    pickId,
+                    create,
+                    destroy,
+                  }),
+                  model.update
+                ),
                 () => isObject(model.update),
-                ({ getById, pickId, create, destroy }) =>
-                  client.update({
+                pipe(
+                  ({ getById, pickId, create, destroy }) => ({
                     pickId,
                     getById,
                     create,
                     destroy,
                     ...model.update,
                   }),
+                  client.update
+                ),
 
                 identity
               ),
             }),
             assign({
-              getByName: ({ getList, findName, getById }) =>
-                getByName({ getList, findName, getById, endpoint }),
+              getByName: pipe(
+                all({
+                  getList: get("getList"),
+                  findName: get("findName"),
+                  getById: get("getById"),
+                  endpoint,
+                }),
+                getByName
+              ),
             }),
             defaultsDeep({
               cannotBeDeleted,

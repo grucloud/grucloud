@@ -417,16 +417,20 @@ const buildOpenApiPath = ({ resources, authorizers }) =>
                               get("methodIntegration.requestParameters")
                             ),
                           assign({
-                            parameters: () =>
-                              buildIntegrationRequestParameters({
+                            parameters: pipe(
+                              () => ({
                                 integrationRequestParameters:
                                   method.methodIntegration.requestParameters,
                               }),
+                              buildIntegrationRequestParameters
+                            ),
                           })
                         ),
                         assign({
-                          responses: () =>
-                            buildOpenApiMethodResponses({ method }),
+                          responses: pipe(
+                            () => ({ method }),
+                            buildOpenApiMethodResponses
+                          ),
                         }),
                         omitIfEmpty(["parameters", "responses"]),
                         assignAuth({ method }),
@@ -1052,10 +1056,10 @@ export const RestApi = ({ compare }) => ({
         ),
     },
   },
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

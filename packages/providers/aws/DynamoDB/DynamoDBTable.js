@@ -167,10 +167,10 @@ export const DynamoDBTable = () => ({
   },
   getByName: ({ getById }) =>
     pipe(({ name }) => ({ TableName: name }), getById({})),
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

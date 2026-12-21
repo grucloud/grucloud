@@ -143,10 +143,10 @@ export const AppConfigConfigurationProfile = () => ({
     method: "deleteConfigurationProfile",
     pickId,
   },
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

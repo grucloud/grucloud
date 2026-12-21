@@ -186,11 +186,11 @@ export const SSMPatchBaseline = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn(config),
       additionalParams: pipe(() => ({ ResourceType: "PatchBaseline" })),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

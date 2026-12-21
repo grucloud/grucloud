@@ -108,12 +108,12 @@ const updateSchema =
       () => ({ apiId, definition: Buffer.from(definition) }),
       endpoint().startSchemaCreation,
       () =>
-        retryCall({
+        ({
           name: `getSchemaCreationStatus: ${apiId}`,
           fn: pipe(() => ({ apiId }), endpoint().getSchemaCreationStatus),
           isExpectedResult: eq(get("status"), "SUCCESS"),
           config,
-        }),
+        }), retryCall,
       () => ({ apiId }),
       getIntrospectionSchema({ endpoint }),
       //TODO do not write if empty
@@ -141,12 +141,12 @@ const writeGraphqlSchema =
       (content) =>
         tryCatch(
           pipe(
-            () =>
-              graphqlSchemaFilePath({
-                programOptions,
-                commandOptions,
-                resource,
-              }),
+            () => ({
+              programOptions,
+              commandOptions,
+              resource,
+            }),
+            graphqlSchemaFilePath,
             tap((filePath) => {
               console.log("Writing graphql schema:", filePath);
             }),
@@ -345,10 +345,10 @@ export const AppSyncGraphqlApi = ({ compare }) => ({
     ignoreErrorCodes,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,
@@ -375,11 +375,11 @@ export const AppSyncGraphqlApi = ({ compare }) => ({
       }),
       assign({
         schema: pipe(
-          () =>
-            resolveSchemaFile({
-              programOptions,
-              schemaFile,
-            }),
+          () => ({
+            programOptions,
+            schemaFile,
+          }),
+          resolveSchemaFile,
           (schemaFileFull) =>
             tryCatch(
               pipe(() => fs.readFile(schemaFileFull, "utf-8")),

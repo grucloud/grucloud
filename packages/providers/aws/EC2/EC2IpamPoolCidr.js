@@ -69,7 +69,7 @@ export const EC2IpamPoolCidr = ({ compare }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#deprovisionIpamPoolCidr-property
   destroy: ({ client, endpoint }) =>
     pipe(get("live"), (live) =>
-      retryCall({
+      ({
         name: "deprovisionIpamPoolCidr",
         // The weirdest API to delete a resource in my entire career.
         fn: pipe(
@@ -92,7 +92,7 @@ export const EC2IpamPoolCidr = ({ compare }) => ({
         shouldRetryOnException: pipe(eq(get("error.name"), "IncorrectState")),
         isExpectedResult: isDeprovisioned,
         config: { retryCount: 400, retryDelay: 5e3 },
-      })
+      }), retryCall
     ),
   getByName: getByNameCore,
   configDefault: ({

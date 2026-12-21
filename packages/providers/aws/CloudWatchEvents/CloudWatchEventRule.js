@@ -216,10 +216,10 @@ export const CloudWatchEventRule = ({ compare }) => ({
         (EventBusName) => ({ Name: name, EventBusName }),
         getById({})
       )(),
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

@@ -68,10 +68,10 @@ export const BackupFramework = ({}) => ({
     method: "deleteFramework",
     pickId,
   },
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

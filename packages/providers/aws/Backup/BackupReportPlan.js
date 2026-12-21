@@ -132,10 +132,10 @@ export const BackupReportPlan = ({}) => ({
     method: "deleteReportPlan",
     pickId,
   },
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

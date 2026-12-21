@@ -377,10 +377,10 @@ export const ECSTaskDefinition = ({ compare }) => ({
     ({ getList }) =>
     ({ name }) =>
       pipe(getList, find(eq(get("family"), name)))(),
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

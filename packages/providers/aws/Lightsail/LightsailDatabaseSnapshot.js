@@ -59,10 +59,10 @@ export const LightsailDatabaseSnapshot = ({ compare }) => ({
       })
     ),
   filterLive: filterLiveDefault,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   ignoreErrorCodes: ["DoesNotExist"],
   configDefault: ({
     name,

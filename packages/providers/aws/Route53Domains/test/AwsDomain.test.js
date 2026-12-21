@@ -10,10 +10,10 @@ describe("AwsDomain", function () {
 
   const createProvider = () =>
     pipe(
-      () =>
-        AwsProvider({
-          config: () => ({}),
-        }),
+      () => ({
+        config: () => ({}),
+      }),
+      AwsProvider,
       tap((provider) => {
         state.domain = provider.Route53Domains.useDomain({
           name: domainName,

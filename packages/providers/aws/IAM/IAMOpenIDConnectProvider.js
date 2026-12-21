@@ -62,7 +62,7 @@ const findLastCertificate = ({ certificate, seen }) =>
         isObject,
         not((issuer) => seen.has(issuer))
       ),
-      (issuer) => findLastCertificate({ certificate: issuer, seen }),
+      pipe(all({ certificate: identity, seen }), findLastCertificate),
       () => certificate
     )
   );

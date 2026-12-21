@@ -84,8 +84,10 @@ export const APIGatewayRequestValidator = ({ compare }) => ({
         method: "getRequestValidators",
         getParam: "items",
         config,
-        decorate: ({ parent }) =>
-          decorate({ endpoint, live: { restApiId: parent.id } }),
+        decorate: pipe(
+          ({ parent }) => ({ endpoint, live: { restApiId: parent.id } }),
+          decorate
+        ),
       },
       client.getListWithParent
     ),

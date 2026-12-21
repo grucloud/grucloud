@@ -108,10 +108,10 @@ export const Macie2ClassificationJob = () => ({
   //   },
   cannotBeDeleted: () => () => true,
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

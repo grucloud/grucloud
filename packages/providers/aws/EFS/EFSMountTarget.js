@@ -124,10 +124,10 @@ export const EFSMountTarget = ({ compare }) => ({
   },
   update: { method: "updateMountTarget" },
   destroy: { method: "deleteMountTarget", pickId },
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   getList: ({ client, endpoint, getById, config }) =>
     pipe(
       {

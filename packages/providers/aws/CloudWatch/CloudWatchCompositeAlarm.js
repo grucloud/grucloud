@@ -134,10 +134,10 @@ export const CloudWatchCompositeAlarm = () => ({
     pickId: pipe(({ AlarmName }) => ({ AlarmNames: [AlarmName] })),
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

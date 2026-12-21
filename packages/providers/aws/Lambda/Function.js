@@ -630,7 +630,7 @@ export const LambdaFunction = () => ({
         // updateFunctionConfiguration
         endpoint().updateFunctionCode,
         () =>
-          retryCall({
+          ({
             name: `update function code ${name}`,
             fn: pipe(
               () => payload,
@@ -642,7 +642,7 @@ export const LambdaFunction = () => ({
 
               eq(get("Configuration.LastUpdateStatus"), "Successful")
             ),
-          }),
+          }), retryCall,
         // updateFunctionConfiguration
         when(
           () => pipe(diff, get("liveDiff.updated.Configuration")),
@@ -705,10 +705,10 @@ export const LambdaFunction = () => ({
   },
   getByName: ({ getById }) =>
     pipe(({ name }) => ({ Configuration: { FunctionArn: name } }), getById({})),
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

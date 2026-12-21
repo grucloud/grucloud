@@ -89,10 +89,10 @@ export const RedshiftClusterSubnetGroup = ({ compare }) => ({
       }),
       getById({})
     ),
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

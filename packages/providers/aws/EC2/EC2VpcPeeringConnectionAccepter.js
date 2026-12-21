@@ -103,8 +103,8 @@ export const EC2VpcPeeringConnectionAccepter = ({ compare }) => ({
         endpoint().acceptVpcPeeringConnection,
         get("VpcPeeringConnection"),
         ({ VpcPeeringConnectionId }) =>
-          pipe(() =>
-            retryCall({
+          pipe(
+            () => ({
               name: `VpcPeeringConnectionAccepter ${VpcPeeringConnectionId}`,
               fn: pipe(
                 () => ({
@@ -119,14 +119,17 @@ export const EC2VpcPeeringConnectionAccepter = ({ compare }) => ({
                   pipe(get("Status"), ({ Code }) =>
                     pipe(() => ["rejected", "failed"], includes(Code))()
                   ),
-                  pipe(get("Status.Message"), (Message) =>
-                    Promise.reject(Error(Message))
+                  pipe(
+                    get("Status.Message"),
+                    Error,
+                    (err) => Promise.reject(err)
                   )
                 )
               ),
               isExpectedResult: pipe(eq(get("Status.Code"), "active")),
               config: { retryCount: 40, retryDelay: 5e3 },
-            })
+            }),
+            retryCall
           )()
       )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeVpcPeeringConnections-property

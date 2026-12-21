@@ -69,10 +69,10 @@ export const AppConfigDeploymentStrategy = () => ({
   managedByOther,
   cannotBeDeleted: managedByOther,
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

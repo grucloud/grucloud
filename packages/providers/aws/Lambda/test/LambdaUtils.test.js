@@ -23,7 +23,8 @@ describe("Lambda utils", function () {
     )());
   it("computeHash256", () =>
     pipe(
-      () => Buffer.from("test"),
+      () => "test",
+      Buffer.from,
       computeHash256,
       tap((result) => {
         assert.equal(result, "n4bQgYhMfWWaL+qgxVrQFaO/TxsrC4Is0V1sFbDwCgg=");

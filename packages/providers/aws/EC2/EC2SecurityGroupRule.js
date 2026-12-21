@@ -132,12 +132,12 @@ const ruleDefaultToName =
         assert(lives);
         assert(config);
       }),
-      () =>
-        groupNameFromId({
-          GroupId,
-          lives,
-          config,
-        }),
+      () => ({
+        GroupId,
+        lives,
+        config,
+      }),
+      groupNameFromId,
       append("-rule-"),
       append(kind),
       append("-"),
@@ -471,7 +471,7 @@ const destroy =
               tap(() => {
                 logger.error(`destroy sg rule error ${tos({ error, params })}`);
               }),
-              () => Promise.reject(Error(error.message))
+              () => Error(error.message), (err) => Promise.reject(err)
             )
           )
         )()
@@ -511,25 +511,41 @@ export const EC2SecurityGroupRuleIngress = ({ spec, config }) => ({
   filterLive: securityGroupRulePickProperties,
   dependencies: securityGroupRuleDependencies,
   inferName: inferNameSecurityGroupRule({ kind: "ingress" }),
-  getByName: ({ endpoint, config }) =>
-    getByName({ endpoint, kind: "ingress", IsEgress: false, config }),
-  getList: ({ endpoint }) => getList({ kind: "ingress", IsEgress: false }),
-  create: ({ endpoint }) =>
-    create({
+  getByName: pipe(
+    ({ endpoint, config }) => ({
+      endpoint,
+      kind: "ingress",
+      IsEgress: false,
+      config,
+    }),
+    getByName
+  ),
+  getList: pipe(
+    ({ endpoint }) => ({ kind: "ingress", IsEgress: false }),
+    getList
+  ),
+  create: pipe(
+    ({ endpoint }) => ({
       kind: "ingress",
       authorizeSecurityGroup: () => endpoint().authorizeSecurityGroupIngress,
     }),
-  update: ({ endpoint }) =>
-    update({
+    create
+  ),
+  update: pipe(
+    ({ endpoint }) => ({
       kind: "ingress",
       authorizeSecurityGroup: () => endpoint().authorizeSecurityGroupIngress,
       revokeSecurityGroup: () => endpoint().revokeSecurityGroupIngress,
     }),
-  destroy: ({ endpoint }) =>
-    destroy({
+    update
+  ),
+  destroy: pipe(
+    ({ endpoint }) => ({
       kind: "ingress",
       revokeSecurityGroup: () => endpoint().revokeSecurityGroupIngress,
     }),
+    destroy
+  ),
   configDefault,
   managedByOther: managedByOther({ IsEgress: false }),
   isDefault: isDefault({ IsEgress: false }),
@@ -551,25 +567,41 @@ export const EC2SecurityGroupRuleEgress = ({ spec, config }) => ({
   filterLive: securityGroupRulePickProperties,
   dependencies: securityGroupRuleDependencies,
   inferName: inferNameSecurityGroupRule({ kind: "egress" }),
-  getByName: ({ endpoint, config }) =>
-    getByName({ endpoint, kind: "egress", IsEgress: true, config }),
-  getList: ({ endpoint }) => getList({ kind: "egress", IsEgress: true }),
-  create: ({ endpoint }) =>
-    create({
+  getByName: pipe(
+    ({ endpoint, config }) => ({
+      endpoint,
+      kind: "egress",
+      IsEgress: true,
+      config,
+    }),
+    getByName
+  ),
+  getList: pipe(
+    ({ endpoint }) => ({ kind: "egress", IsEgress: true }),
+    getList
+  ),
+  create: pipe(
+    ({ endpoint }) => ({
       kind: "egress",
       authorizeSecurityGroup: () => endpoint().authorizeSecurityGroupEgress,
     }),
-  update: ({ endpoint }) =>
-    update({
+    create
+  ),
+  update: pipe(
+    ({ endpoint }) => ({
       kind: "egress",
       authorizeSecurityGroup: () => endpoint().authorizeSecurityGroupEgress,
       revokeSecurityGroup: () => endpoint().revokeSecurityGroupEgress,
     }),
-  destroy: ({ endpoint }) =>
-    destroy({
+    update
+  ),
+  destroy: pipe(
+    ({ endpoint }) => ({
       kind: "egress",
       revokeSecurityGroup: () => endpoint().revokeSecurityGroupEgress,
     }),
+    destroy
+  ),
   configDefault,
   managedByOther: managedByOther({ IsEgress: true }),
   isDefault: isDefault({ IsEgress: true }),

@@ -212,7 +212,13 @@ export const SNSTopic = ({ compare }) => ({
     ({ payload, live, diff }) =>
       pipe(
         () => diff,
-        tap((params) => Promise.reject(Error("TODO update topic")))
+        tap(
+          pipe(
+            () => "TODO update topic",
+            Error,
+            (err) => Promise.reject(err)
+          )
+        )
         // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SNS.html#setTopicAttributes-property
         /**
          * AttributeName TopicArn AttributeValue
@@ -221,10 +227,10 @@ export const SNSTopic = ({ compare }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SNS.html#deleteTopic-property
   destroy: { method: "deleteTopic", pickId },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn(config),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

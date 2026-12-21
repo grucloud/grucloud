@@ -197,7 +197,7 @@ exports.createResources = () => [
         Description: "Lambda to be invoked by the API Gateway",
         FunctionName: "MyLambdaFunction",
         Handler: "app.handler",
-        Runtime: "nodejs18.x",
+        Runtime: "nodejs22.x",
         TracingConfig: {
           Mode: "Active",
         },

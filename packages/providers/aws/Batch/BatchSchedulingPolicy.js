@@ -46,10 +46,10 @@ export const BatchSchedulingPolicy = ({}) => ({
     method: "deleteSchedulingPolicy",
     pickId: pick(["arn"]),
   },
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

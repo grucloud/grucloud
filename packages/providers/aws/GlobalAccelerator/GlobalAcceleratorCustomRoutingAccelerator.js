@@ -140,19 +140,19 @@ export const GlobalAcceleratorCustomRoutingAccelerator = () => ({
           }),
           endpoint().updateCustomRoutingAccelerator,
           () =>
-            retryCall({
+            ({
               name: `describeCustomRoutingAccelerator`,
               fn: pipe(() => live, getById),
               isExpectedResult: eq(get("Status"), "DEPLOYED"),
-            })
+            }), retryCall
         )()
       ),
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GlobalAccelerator.html#updateCustomRoutingAccelerator-property
   // TODO
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GlobalAccelerator.html#updateCustomRoutingAcceleratorAttributes-property

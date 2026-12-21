@@ -377,10 +377,10 @@ export const FirehoseDeliveryStream = ({}) => ({
   },
   getByName: ({ getList, endpoint, getById }) =>
     pipe(({ name }) => ({ DeliveryStreamName: name }), getById({})),
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

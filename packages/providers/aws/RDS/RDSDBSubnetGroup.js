@@ -129,10 +129,10 @@ export const RDSDBSubnetGroup = ({ compare }) => ({
     ),
   getByName: ({ getById }) =>
     pipe(({ name }) => ({ DBSubnetGroupName: name }), getById({})),
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

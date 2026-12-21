@@ -339,13 +339,15 @@ export default pipe(
         pipe(
           pick(["Key", "ContentType", "ServerSideEncryption", "StorageClass"]),
           assign({
-            source: () =>
-              objectFileNameFromLive({
+            source: pipe(
+              () => ({
                 live,
                 commandOptions,
                 programOptions,
                 providerConfig,
               }),
+              objectFileNameFromLive
+            ),
           })
         ),
     },

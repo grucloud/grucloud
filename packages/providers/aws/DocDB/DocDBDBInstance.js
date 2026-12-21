@@ -161,10 +161,10 @@ export const DocDBDBInstance = () => ({
     configIsDown: { retryCount: 45 * 12, retryDelay: 5e3 },
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

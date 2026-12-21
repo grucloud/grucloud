@@ -96,10 +96,10 @@ export const AppMeshMesh = () => ({
   },
   getByName: ({ getById }) =>
     pipe(({ name }) => ({ meshName: name }), getById({})),
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

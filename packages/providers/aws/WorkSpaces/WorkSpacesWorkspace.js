@@ -151,7 +151,7 @@ export const WorkSpacesWorkspace = () => ({
           switchCase(
             isEmpty,
             pipe(() => PendingRequests, first),
-            (message) => Promise.reject(Error(message))
+            pipe(Error, (err) => Promise.reject(err))
           )
         )(),
     isInstanceUp: pipe(eq(get("State"), "AVAILABLE")),
@@ -184,10 +184,10 @@ export const WorkSpacesWorkspace = () => ({
     ),
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

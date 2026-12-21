@@ -15,15 +15,17 @@ const listPages = ({ client, method, property, payload, NextToken, data }) =>
         [...data, ...result[property]],
         when(
           () => result.NextToken,
-          (data) =>
-            listPages({
+          pipe(
+            (data) => ({
               client,
               method,
               property,
               payload,
               NextToken: result.NextToken,
               data,
-            })
+            }),
+            listPages
+          )
         )
       )
   )();

@@ -137,10 +137,10 @@ export const DirectConnectConnection = ({ compare }) => ({
     isInstanceDown: pipe(eq(get("connectionState"), "deleted")),
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

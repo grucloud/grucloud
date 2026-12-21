@@ -171,10 +171,10 @@ export const CloudTrail = ({ compare }) => ({
       ),
   },
   destroy: { method: "deleteTrail", pickId },
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   update:
     ({ endpoint }) =>
     ({ pickId, payload, diff, live }) =>

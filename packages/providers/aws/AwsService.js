@@ -52,8 +52,8 @@ export const createAwsService = ({
       environmentVariables,
       ignoreResource,
       onDeployed,
-      Client: ({ spec, config, getContext }) =>
-        createAwsResource({
+      Client: pipe(
+        ({ spec, config, getContext }) => ({
           getContext,
           getEndpointConfig,
           model: {
@@ -85,6 +85,8 @@ export const createAwsService = ({
           findDependencies,
           ...tagger({ config }),
         }),
+        createAwsResource
+      ),
       findDefault,
       ...other,
     })

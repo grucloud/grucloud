@@ -117,10 +117,10 @@ export const RDSDBClusterEndpoint = ({ compare }) => ({
     ),
   getByName: ({ getById }) =>
     pipe(({ name }) => ({ DBClusterEndpointIdentifier: name }), getById({})),
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

@@ -208,10 +208,10 @@ export const AppflowFlow = () => ({
   },
   getByName: ({ getById }) =>
     pipe(({ name }) => ({ flowName: name }), getById({})),
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

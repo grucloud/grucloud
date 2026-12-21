@@ -169,11 +169,11 @@ export const SSMDocument = () => ({
         pick(["Name", "DocumentVersion"]),
         endpoint().updateDocumentDefaultVersion
       )(),
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn(config),
       additionalParams: pipe(() => ({ ResourceType: "Document" })),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

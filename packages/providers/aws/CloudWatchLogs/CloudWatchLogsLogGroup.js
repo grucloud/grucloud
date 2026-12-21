@@ -212,10 +212,10 @@ export const CloudWatchLogsLogGroup = ({ compare }) => ({
   },
   getByName: ({ getById }) =>
     pipe(({ name }) => ({ logGroupName: name }), getById({})),
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

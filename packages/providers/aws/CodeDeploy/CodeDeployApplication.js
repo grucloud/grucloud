@@ -70,10 +70,10 @@ export const CodeDeployApplication = ({}) => ({
   destroy: { method: "deleteApplication", pickId },
   getByName: ({ getById }) =>
     pipe(({ name }) => ({ applicationName: name }), getById({})),
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

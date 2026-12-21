@@ -294,10 +294,10 @@ export const OpenSearchDomain = ({ compare }) => ({
         })
       )
     ),
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

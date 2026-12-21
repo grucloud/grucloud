@@ -120,10 +120,10 @@ export const CloudHSMV2Cluster = () => ({
     isInstanceDown: pipe(eq(get("State"), "DELETED")),
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

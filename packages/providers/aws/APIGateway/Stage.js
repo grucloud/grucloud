@@ -234,10 +234,10 @@ export const Stage = ({ compare }) => ({
     pickId,
     method: "deleteStage",
   },
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

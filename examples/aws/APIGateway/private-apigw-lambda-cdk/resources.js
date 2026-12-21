@@ -610,7 +610,7 @@ restart amazon-ssm-agent`,
       Configuration: {
         FunctionName: "PrivateAPIGatewayApi-handlerE1533BD5-K2tcMYal940k",
         Handler: "index.ProxyLambda",
-        Runtime: "nodejs14.x",
+        Runtime: "nodejs22.x",
       },
       Tags: {
         Key: "Value",

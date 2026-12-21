@@ -227,10 +227,10 @@ export const NetworkManagerVpcAttachment = () => ({
     method: "deleteAttachment",
     pickId,
   },
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

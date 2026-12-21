@@ -145,10 +145,10 @@ export const DirectConnectLag = ({ compare }) => ({
     isInstanceDown: pipe(eq(get("lagState"), "deleted")),
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

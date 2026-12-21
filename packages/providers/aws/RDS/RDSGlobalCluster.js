@@ -79,10 +79,10 @@ export const RDSGlobalCluster = ({ compare }) => ({
     method: "deleteGlobalCluster",
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

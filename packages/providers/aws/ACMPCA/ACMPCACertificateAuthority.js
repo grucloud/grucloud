@@ -115,10 +115,10 @@ export const ACMPCACertificateAuthority = ({ compare }) => ({
     isInstanceDown: pipe(eq(get("Status"), "DELETED")),
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

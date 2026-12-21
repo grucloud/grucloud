@@ -107,10 +107,10 @@ export const CodeStarNotificationsNotificationRule = ({}) => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeStarNotifications.html#deleteNotificationRule-property
   destroy: { method: "deleteNotificationRule", pickId },
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

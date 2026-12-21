@@ -193,7 +193,7 @@ exports.createResources = () => [
         Architectures: ["arm64"],
         FunctionName: "ServerlessLand-handlerE1533BD5-zl2CyOxo8mTL",
         Handler: "index.ApiLambda",
-        Runtime: "nodejs16.x",
+        Runtime: "nodejs22.x",
       },
       Tags: {
         Key: "Value",

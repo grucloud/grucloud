@@ -370,7 +370,7 @@ exports.createResources = () => [
         },
         FunctionName: "sam-app-ReportingFunction-uWuM1bJCNVIn",
         Handler: "app.handler",
-        Runtime: "nodejs14.x",
+        Runtime: "nodejs22.x",
       },
     }),
     dependencies: ({}) => ({
@@ -389,7 +389,7 @@ exports.createResources = () => [
         },
         FunctionName: "sam-app-UserManagementFunction-So5CQsnlAZWO",
         Handler: "app.handler",
-        Runtime: "nodejs14.x",
+        Runtime: "nodejs22.x",
       },
     }),
     dependencies: ({}) => ({

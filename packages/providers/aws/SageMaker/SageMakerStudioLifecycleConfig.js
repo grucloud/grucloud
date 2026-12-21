@@ -117,10 +117,10 @@ export const SageMakerStudioLifecycleConfig = () => ({
     method: "deleteStudioLifecycleConfig",
     pickId,
   },
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   getByName: getByNameCore,
   configDefault: ({
     name,

@@ -178,14 +178,14 @@ export const BatchComputeEnvironment = ({}) => ({
               }),
               endpoint().updateComputeEnvironment,
               () =>
-                retryCall({
+                ({
                   name: `describeComputeEnvironments`,
                   fn: pipe(() => live, getById),
                   isExpectedResult: or(
                     eq(get("status"), "VALID"),
                     eq(get("status"), "INVALID")
                   ),
-                })
+                }), retryCall
             )
           )
         )()
@@ -195,10 +195,10 @@ export const BatchComputeEnvironment = ({}) => ({
       computeEnvironment: computeEnvironmentName,
     }),
   },
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

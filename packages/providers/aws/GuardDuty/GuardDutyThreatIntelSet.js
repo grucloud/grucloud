@@ -149,10 +149,10 @@ export const GuardDutyThreatIntelSet = () => ({
     pickId,
     ignoreErrorMessages,
   },
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   getByName: getByNameCore,
   configDefault: ({
     name,

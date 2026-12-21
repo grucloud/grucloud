@@ -136,10 +136,10 @@ export const SignerSigningProfile = () => ({
     isInstanceDown: pipe(get("status"), isIn(["Revoked", "Canceled"])),
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

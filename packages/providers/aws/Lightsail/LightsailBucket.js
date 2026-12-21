@@ -95,10 +95,10 @@ export const LightsailBucket = () => ({
   },
   getByName: ({ getById }) =>
     pipe(({ name }) => ({ bucketName: name }), getById({})),
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

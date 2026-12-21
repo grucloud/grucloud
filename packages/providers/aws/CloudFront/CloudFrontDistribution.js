@@ -773,13 +773,16 @@ export const CloudFrontDistribution = ({ compare }) => ({
               }),
               defaultsDeep(pickId(live)),
               endpoint().updateDistribution,
-              tap(() =>
-                retryCall({
-                  name: `distribution isUpById`,
-                  fn: pipe(() => live, getById),
-                  config: { retryCount: 6 * 60, retryDelay: 10e3 },
-                  isExpectedResult: isInstanceUp,
-                })
+              tap(
+                pipe(
+                  () => ({
+                    name: `distribution isUpById`,
+                    fn: pipe(() => live, getById),
+                    config: { retryCount: 6 * 60, retryDelay: 10e3 },
+                    isExpectedResult: isInstanceUp,
+                  }),
+                  retryCall
+                )
               ),
               defaultsDeep({ Id: live.Id })
             )

@@ -217,10 +217,10 @@ export const RedshiftCluster = ({ compare }) => ({
       }),
       getById({})
     ),
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Redshift.html#modifyCluster-property
   update:
     ({ endpoint }) =>

@@ -79,10 +79,10 @@ export const Route53RecoveryReadinessCell = ({}) => ({
   destroy: { method: "deleteCell", pickId },
   getByName: ({ getList, endpoint, getById }) =>
     pipe(({ name }) => ({ CellName: name }), getById({})),
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

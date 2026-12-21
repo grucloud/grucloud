@@ -209,10 +209,10 @@ export const SchedulerSchedule = ({ compare }) => ({
     pickId: pipe(pickId, assignClientToken),
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

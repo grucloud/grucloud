@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { assign, defaultsDeep, eq, get, pick, pipe, tap } from "riocuru";
+import { all, assign, defaultsDeep, eq, get, pick, pipe, tap } from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
@@ -113,8 +113,10 @@ export const GuardDutyMember = () => ({
         method: "listMembers",
         getParam: "Members",
         config,
-        decorate: ({ endpoint, parent }) =>
-          decorate({ endpoint, live: parent }),
+        decorate: pipe(
+          all({ endpoint: get("endpoint"), live: get("parent") }),
+          decorate
+        ),
       },
       client.getListWithParent
     ),

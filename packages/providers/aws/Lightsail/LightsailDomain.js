@@ -64,10 +64,10 @@ export const LightsailDomain = ({ compare }) => ({
     ),
   getByName: ({ getById }) =>
     pipe(({ name }) => ({ domainName: name }), getById({})),
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   update:
     ({ endpoint, getById }) =>
     ({ payload, live, diff }) =>

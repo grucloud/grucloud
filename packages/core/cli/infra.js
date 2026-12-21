@@ -43,6 +43,7 @@ const createProviderMaker =
     createResources: createResourcesUpdate,
     mapGloblalNameToResource,
   }) =>
+  // eslint-disable-next-line riocuru/no-multiple-params
   (
     provider,
     {

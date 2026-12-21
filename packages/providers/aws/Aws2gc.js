@@ -99,12 +99,12 @@ const downloadAsset = ({ url, assetPath }) =>
         (writer) =>
           tryCatch(
             pipe(
-              () =>
-                Axios({
-                  url,
-                  method: "GET",
-                  responseType: "stream",
-                }),
+              () => ({
+                url,
+                method: "GET",
+                responseType: "stream",
+              }),
+              Axios,
               get("data"),
               callProp("pipe", writer),
               () =>
@@ -114,7 +114,11 @@ const downloadAsset = ({ url, assetPath }) =>
                 })
             ),
             (error) =>
-              pipe(tap((params) => Promise.reject(Error(error.message))))()
+              pipe(
+                () => error.message,
+                Error,
+                (err) => Promise.reject(err)
+              )()
           )()
       )
     )
@@ -142,18 +146,21 @@ const downloadS3Objects = ({ lives, commandOptions, programOptions }) =>
     ),
     map((live) =>
       pipe(
-        () =>
-          objectFileNameFullFromLive({ live, commandOptions, programOptions }),
+        () => ({ live, commandOptions, programOptions }),
+        objectFileNameFullFromLive,
         tap((objectFileName) => {
           console.log(`Downloading ${live.signedUrl} to ${objectFileName}`);
         }),
-        tap((assetPath) =>
-          downloadAsset({
-            url: live.signedUrl,
-            assetPath,
-            commandOptions,
-            programOptions,
-          })
+        tap(
+          pipe(
+            (assetPath) => ({
+              url: live.signedUrl,
+              assetPath,
+              commandOptions,
+              programOptions,
+            }),
+            downloadAsset
+          )
         ),
         tap((objectFileName) => {
           console.log(`${objectFileName} Downloaded`);
@@ -171,8 +178,8 @@ const createS3Buckets = ({ lives, commandOptions, programOptions }) =>
         tap(() => {
           assert(live);
         }),
-        () =>
-          bucketFileNameFullFromLive({ live, commandOptions, programOptions }),
+        () => ({ live, commandOptions, programOptions }),
+        bucketFileNameFullFromLive,
         tap((bucketFileName) => {
           assert(bucketFileName);
         }),
@@ -201,8 +208,10 @@ const downloadAssets = ({ specs, commandOptions, programOptions }) =>
 
     ({ lives }) =>
       pipe(
-        () => createS3Buckets({ lives, commandOptions, programOptions }),
-        () => downloadS3Objects({ lives, commandOptions, programOptions })
+        () => ({ lives, commandOptions, programOptions }),
+        createS3Buckets,
+        () => ({ lives, commandOptions, programOptions }),
+        downloadS3Objects
       )()
   )();
 
@@ -291,19 +300,19 @@ export const generateCode = ({
         assert(specs);
         assert(providers);
       }),
-      () =>
-        generatorMain({
-          providers,
-          name: "aws2gc",
-          providerName,
-          providerType: "aws",
-          specs,
-          providerConfig,
-          commandOptions,
-          programOptions,
-          configTpl,
-          filterModel: filterModel({ commandOptions }),
-        }),
+      () => ({
+        providers,
+        name: "aws2gc",
+        providerName,
+        providerType: "aws",
+        specs,
+        providerConfig,
+        commandOptions,
+        programOptions,
+        configTpl,
+        filterModel: filterModel({ commandOptions }),
+      }),
+      generatorMain,
 
       tap.if(
         () => commandOptions.download,

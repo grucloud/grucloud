@@ -63,7 +63,10 @@ const ec2ImageGetByName =
         (a, b) => new Date(a.CreationDate) - new Date(b.CreationDate)
       ),
       last,
-      unless(isEmpty, assign({ Tags: () => buildTags({ name, config }) }))
+      unless(
+        isEmpty,
+        assign({ Tags: pipe(() => ({ name, config }), buildTags) })
+      )
     )();
 
 const ec2ImageGetById = ({ getList }) =>

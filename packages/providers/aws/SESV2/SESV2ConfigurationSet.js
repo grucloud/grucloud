@@ -106,11 +106,11 @@ export const SESV2ConfigurationSet = ({ compare }) => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
       additionalParams: pipe(pick(["InstanceArn"])),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

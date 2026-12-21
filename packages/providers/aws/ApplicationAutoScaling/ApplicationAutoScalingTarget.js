@@ -172,10 +172,10 @@ export const ApplicationAutoScalingTarget = ({}) => ({
     method: "deregisterScalableTarget",
     pickId,
   },
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

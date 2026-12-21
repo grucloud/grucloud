@@ -205,12 +205,15 @@ export const update =
           pipe(
             pickId,
             endpoint().cancelKeyDeletion,
-            tap(({ KeyId }) =>
-              retryCall({
-                name: `key isInstanceDisabled: ${name} id: ${KeyId}`,
-                fn: pipe(() => ({ KeyId }), getById({}), isInstanceDisabled),
-                config,
-              })
+            tap(
+              pipe(
+                ({ KeyId }) => ({
+                  name: `key isInstanceDisabled: ${name} id: ${KeyId}`,
+                  fn: pipe(() => ({ KeyId }), getById({}), isInstanceDisabled),
+                  config,
+                }),
+                retryCall
+              )
             )
           ),
           (error) =>
@@ -228,12 +231,15 @@ export const update =
           pickId,
           // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/KMS.html#enableKey-property
           tap(endpoint().enableKey),
-          tap(({ KeyId }) =>
-            retryCall({
-              name: `key isUpById: ${name} id: ${KeyId}`,
-              fn: pipe(() => ({ KeyId }), getById({}), isInstanceUp),
-              config,
-            })
+          tap(
+            pipe(
+              ({ KeyId }) => ({
+                name: `key isUpById: ${name} id: ${KeyId}`,
+                fn: pipe(() => ({ KeyId }), getById({}), isInstanceUp),
+                config,
+              }),
+              retryCall
+            )
           )
         )
       ),
@@ -243,12 +249,15 @@ export const update =
           pickId,
           // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/KMS.html#disableKey-property
           tap(endpoint().disableKey),
-          tap(({ KeyId }) =>
-            retryCall({
-              name: `key isUpById: ${name} id: ${KeyId}`,
-              fn: pipe(() => ({ KeyId }), getById({}), isInstanceDisabled),
-              config,
-            })
+          tap(
+            pipe(
+              ({ KeyId }) => ({
+                name: `key isUpById: ${name} id: ${KeyId}`,
+                fn: pipe(() => ({ KeyId }), getById({}), isInstanceDisabled),
+                config,
+              }),
+              retryCall
+            )
           )
         )
       ),

@@ -215,10 +215,10 @@ export const AppConfigHostedConfigurationVersion = () => ({
         () => payload,
         endpoint().createHostedConfigurationVersion
       )(),
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   // TODO Tags
   configDefault: ({
     name,

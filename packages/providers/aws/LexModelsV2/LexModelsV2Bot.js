@@ -137,10 +137,10 @@ export const LexModelsV2Bot = () => ({
     pickId: pipe(pickId, defaultsDeep({ skipResourceInUseCheck: true })),
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

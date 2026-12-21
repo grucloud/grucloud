@@ -616,11 +616,11 @@ export const MyModuleMyResource = () => ({
         ),
       })
     ),
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
       //additionalParams: pipe([pick(["InstanceArn"])]),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

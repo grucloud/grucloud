@@ -179,17 +179,20 @@ export const EC2RouteTableAssociation = ({ compare }) => ({
           );
         }),
         // Refresh the route table
-        tap(() =>
-          retryCall({
-            name: `create rt assoc: ${name}`,
-            fn: pipe(
-              () => ({ lives, resolvedDependencies }),
-              dependencies().routeTable.getLive,
-              get("Associations"),
-              find(eq(get("SubnetId"), payload.SubnetId)),
-              eq(get("AssociationState.State"), "associated")
-            ),
-          })
+        tap(
+          pipe(
+            () => ({
+              name: `create rt assoc: ${name}`,
+              fn: pipe(
+                () => ({ lives, resolvedDependencies }),
+                dependencies().routeTable.getLive,
+                get("Associations"),
+                find(eq(get("SubnetId"), payload.SubnetId)),
+                eq(get("AssociationState.State"), "associated")
+              ),
+            }),
+            retryCall
+          )
         ),
         tap(() => {
           logger.info(`rt assoc updated ${JSON.stringify({ name })}`);

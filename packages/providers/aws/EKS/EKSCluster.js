@@ -251,10 +251,10 @@ export const EKSCluster = ({ compare }) => ({
     postDestroy: kubeConfigRemove,
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

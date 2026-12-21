@@ -390,15 +390,19 @@ export const compareAws =
 
 const proxyHandler = ({ endpointName, endpoint }) => ({
   get: (target, name, receiver) =>
-    pipe(
-      tap(() => {
-        //assert(endpointName);
-        assert(endpoint);
-        assert(isFunction(endpoint[name]), `${name} is not a function`);
-      }),
+    switchCase(
+      () => eq(name, "then")(),
+      undefined,
       () =>
-        (...args) =>
-          retryCall({
+        pipe(
+          tap(() => {
+            //assert(endpointName);
+            assert(endpoint);
+            assert(isFunction(endpoint[name]), `${name} is not a function`);
+          }),
+          () =>
+            (...args) =>
+              retryCall({
             name: `${endpointName}.${name}`,
             //name: `${endpointName}.${name} ${JSON.stringify(args)}`,
             fn: pipe(
@@ -446,7 +450,8 @@ const proxyHandler = ({ endpointName, endpoint }) => ({
                   );
                 })
               )(),
-          })
+              })
+        )()
     )(),
 });
 
@@ -678,11 +683,11 @@ const sortTags = () =>
     pipe(
       switchCase(
         () => a.Key,
-        () => localeCompare({ a, b, key: "Key" }),
+        pipe(() => ({ a, b, key: "Key" }), localeCompare),
         () => a.key,
-        () => localeCompare({ a, b, key: "key" }),
+        pipe(() => ({ a, b, key: "key" }), localeCompare),
         () => a.TagKey,
-        () => localeCompare({ a, b, key: "TagKey" }),
+        pipe(() => ({ a, b, key: "TagKey" }), localeCompare),
         true
       )
     )()
@@ -932,7 +937,8 @@ export const getByIdCore = ({ fieldIds, getList }) =>
         logger.debug(`getById ${fieldIds} ${id}`);
         assert(id);
       }),
-      ({ id }) => getList({ params: { [fieldIds]: [id] } }),
+      ({ id }) => ({ params: { [fieldIds]: [id] } }),
+      getList,
       //get("items"),
       first
     ),
@@ -975,7 +981,9 @@ export const removeRoleFromInstanceProfile = ({ endpoint }) =>
         tap((error) => {
           logger.error(`iam role removeRoleFromInstanceProfile ${tos(error)}`);
         }),
-        (error) => Promise.reject(Error(error.message))
+        get("message"),
+        Error,
+        (err) => Promise.reject(err)
       )
     )
   );
@@ -1000,8 +1008,8 @@ export const destroyNetworkInterfaces =
         );
       }),
       forEach(
-        pipe(({ NetworkInterfaceId, Attachment }) =>
-          retryCall({
+        pipe(
+          ({ NetworkInterfaceId, Attachment }) => ({
             name: `detachNetworkInterface NetworkInterfaceId ${NetworkInterfaceId}, AttachmentId: ${Attachment?.AttachmentId}`,
             fn: pipe(
               // detachNetworkInterface
@@ -1053,7 +1061,8 @@ export const destroyNetworkInterfaces =
                   false
                 )
               )(),
-          })
+          }),
+          retryCall
         )
       )
     )();

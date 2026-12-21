@@ -139,10 +139,10 @@ export const ECSCapacityProvider = ({ compare }) => ({
     ],
   },
   getByName: ({ getById }) => pipe(pick(["name"]), getById({})),
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

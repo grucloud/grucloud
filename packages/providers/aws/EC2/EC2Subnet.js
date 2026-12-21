@@ -138,10 +138,14 @@ const filterLiveSubnetV4 = ({ lives, providerConfig }) =>
           pipe(
             () => live,
             assign({
-              NewBits: () =>
-                cidrsToNewBits({ vpcCidr, subnetCidr: live.CidrBlock }),
-              NetworkNumber: () =>
-                cidrsToNetworkNumber({ vpcCidr, subnetCidr: live.CidrBlock }),
+              NewBits: pipe(
+                () => ({ vpcCidr, subnetCidr: live.CidrBlock }),
+                cidrsToNewBits
+              ),
+              NetworkNumber: pipe(
+                () => ({ vpcCidr, subnetCidr: live.CidrBlock }),
+                cidrsToNetworkNumber
+              ),
             }),
             omit(["CidrBlock"])
           )()
@@ -419,12 +423,14 @@ export const EC2Subnet = ({ compare }) => ({
           () => vpc.live
         ),
         assign({
-          CidrBlock: () =>
-            cidrSubnetV4({
+          CidrBlock: pipe(
+            () => ({
               cidr: vpc.live.CidrBlock,
               newBits: NewBits,
               networkNumber: NetworkNumber,
             }),
+            cidrSubnetV4
+          ),
         })
       ),
       omitAssignIpv6AddressOnCreationIfIpv6Native,

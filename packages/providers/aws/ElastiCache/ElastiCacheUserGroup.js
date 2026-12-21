@@ -82,10 +82,10 @@ export const ElastiCacheUserGroup = () => ({
     // TODO retry on InvalidUserGroupStateFault
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

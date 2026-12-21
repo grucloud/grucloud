@@ -85,11 +85,11 @@ export const SSMMaintenanceWindow = () => ({
         get("WindowIdentities"),
         first
       )(),
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn(config),
       additionalParams: pipe(() => ({ ResourceType: "MaintenanceWindow" })),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

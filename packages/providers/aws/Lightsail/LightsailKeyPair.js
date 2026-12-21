@@ -63,10 +63,10 @@ export const LightsailKeyPair = () => ({
     ),
   getByName: ({ getById }) =>
     pipe(({ name }) => ({ keyPairName: name }), getById({})),
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

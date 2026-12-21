@@ -67,10 +67,10 @@ export const LightsailLoadBalancer = () => ({
       })
     ),
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   update:
     ({ endpoint, getById }) =>
     ({ payload, live, diff }) =>

@@ -128,10 +128,10 @@ export const GlueDatabase = () => ({
     method: "deleteDatabase",
     pickId,
   },
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   getByName: ({ getById }) => pipe(({ name }) => ({ Name: name }), getById({})),
   configDefault: ({
     name,

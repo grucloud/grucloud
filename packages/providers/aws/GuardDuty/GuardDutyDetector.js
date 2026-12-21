@@ -193,10 +193,10 @@ export const GuardDutyDetector = () => ({
     // TODO Retry on "The request is rejected because the current account cannot delete detector while it has invited or associated members"
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

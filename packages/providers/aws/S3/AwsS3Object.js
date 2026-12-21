@@ -95,11 +95,15 @@ const s3ObjectGetBucket = ({ name, dependencies }) =>
     }),
     () => dependencies(),
     get("bucket"),
-    unless(Boolean, () =>
-      Promise.reject({
-        code: 422,
-        message: `s3 object '${name}' is missing the bucket dependency'`,
-      })
+    unless(
+      Boolean,
+      pipe(
+        () => ({
+          code: 422,
+          message: `s3 object '${name}' is missing the bucket dependency'`,
+        }),
+        (err) => Promise.reject(err)
+      )
     )
   )();
 
@@ -197,8 +201,8 @@ const s3ObjectGetByName =
         logger.info(`getByName ${name}`);
       }),
       all({
-        Bucket: pipe(() => getBucket({ dependencies, name }), get("name")),
-        Key: pipe(() => properties({ config }), get("Key")),
+        Bucket: pipe(() => ({ dependencies, name }), getBucket, get("name")),
+        Key: pipe(() => ({ config }), properties, get("Key")),
       }),
       getByKey
     )();
@@ -236,7 +240,8 @@ const s3ObjectCreate =
         assert(dependencies);
         assert(programOptions);
       }),
-      () => getBucket({ dependencies, name }),
+      () => ({ dependencies, name }),
+      getBucket,
       (bucket) =>
         pipe(
           () => path.resolve(programOptions.workingDirectory, source),
@@ -257,17 +262,23 @@ const s3ObjectCreate =
               },
             }),
             (params) =>
-              retryCall({
+              ({
                 name: `s3 putObject: ${name}`,
                 fn: () => s3().putObject(params),
                 config,
-              }),
-            tap(() =>
-              retryCall({
-                name: `s3 isUpById: ${bucket.name}/${name}`,
-                fn: () => isUpById({ Bucket: bucket.name, Key: name }),
-                config: clientConfig,
-              })
+              }), retryCall,
+            tap(
+              pipe(
+                () => ({
+                  name: `s3 isUpById: ${bucket.name}/${name}`,
+                  fn: pipe(
+                    () => ({ Bucket: bucket.name, Key: name }),
+                    isUpById
+                  ),
+                  config: clientConfig,
+                }),
+                retryCall
+              )
             ),
             tap((result) => {
               logger.info(`created object: ${tos(result)}`);

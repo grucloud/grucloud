@@ -260,10 +260,10 @@ export const ECSService = ({ compare }) => ({
     isInstanceDown: eq(get("status"), "INACTIVE"),
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

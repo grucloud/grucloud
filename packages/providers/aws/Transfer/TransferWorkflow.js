@@ -89,10 +89,10 @@ export const TransferWorkflow = () => ({
     shouldRetryOnExceptionMessages: ["Workflow is still in use by server"],
   },
   getByName: getByNameCore,
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

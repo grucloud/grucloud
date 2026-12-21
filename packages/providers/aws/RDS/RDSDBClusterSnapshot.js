@@ -121,10 +121,10 @@ export const RDSDBClusterSnapshot = ({ compare }) => ({
   cannotBeDeleted,
   getByName: ({ getById }) =>
     pipe(({ name }) => ({ DBClusterSnapshotIdentifier: name }), getById({})),
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

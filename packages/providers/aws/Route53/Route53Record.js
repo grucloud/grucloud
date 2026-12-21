@@ -70,11 +70,13 @@ const getHostedZone = ({
     get("hostedZone"),
     switchCase(
       isEmpty,
-      () =>
-        Promise.reject({
+      pipe(
+        () => ({
           code: 422,
           message: `resource record '${name}' is missing the hostedZone dependency'`,
         }),
+        (err) => Promise.reject(err)
+      ),
       callProp("getLive", { lives, resolvedDependencies })
     )
   )();
@@ -444,12 +446,12 @@ const route53RecordGetByName =
         assert(dependencies, "dependencies");
       }),
 
-      () =>
-        configDefault({
-          name,
-          properties: properties({ getId: () => undefined, config }),
-          dependencies: resolvedDependencies,
-        }),
+      () => ({
+        name,
+        properties: properties({ getId: () => undefined, config }),
+        dependencies: resolvedDependencies,
+      }),
+      configDefault,
 
       buildRecordName,
       (targetRecordName) =>
@@ -457,12 +459,12 @@ const route53RecordGetByName =
           tap(() => {
             logger.debug(`getByName recordName ${targetRecordName}`);
           }),
-          () =>
-            getHostedZone({
-              resource: { dependencies, name },
-              lives,
-              resolvedDependencies,
-            }),
+          () => ({
+            resource: { dependencies, name },
+            lives,
+            resolvedDependencies,
+          }),
+          getHostedZone,
           tap((params) => {
             assert(targetRecordName);
           }),

@@ -152,10 +152,10 @@ export const RedshiftServerlessWorkgroup = () => ({
   },
   getByName: ({ getById }) =>
     pipe(({ name }) => ({ workgroupName: name }), getById({})),
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     properties: { tags, ...otherProps },

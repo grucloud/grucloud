@@ -93,7 +93,7 @@ export const awsResourceTest = ({
 
             when(
               not(() => skipGetByName),
-              () => testGetByName({ provider, client, nameNotFound })
+              pipe(() => ({ provider, client, nameNotFound }), testGetByName)
             ),
 
             when(
@@ -101,7 +101,7 @@ export const awsResourceTest = ({
                 not(() => skipDelete),
                 () => livesNotFound
               ),
-              () => testDelete({ provider, client, livesNotFound })
+              pipe(() => ({ provider, client, livesNotFound }), testDelete)
             ),
 
             when(
@@ -109,7 +109,7 @@ export const awsResourceTest = ({
                 not(() => skipGetById),
                 () => livesNotFound
               ),
-              () => testGetById({ provider, client, livesNotFound })
+              pipe(() => ({ provider, client, livesNotFound }), testGetById)
             )
           )()
       )()

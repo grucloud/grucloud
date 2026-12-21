@@ -209,10 +209,10 @@ export const SQSQueue = () => ({
         throwIfNotAwsError("QueueDoesNotExist")
       )
     ),
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn(config),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

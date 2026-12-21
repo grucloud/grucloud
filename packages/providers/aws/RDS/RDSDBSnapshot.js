@@ -107,10 +107,10 @@ export const RDSDBSnapshot = ({ compare }) => ({
   // cannotBeDeleted: managedByOther,
   getByName: ({ getById }) =>
     pipe(({ name }) => ({ DBSnapshotIdentifier: name }), getById({})),
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     namespace,

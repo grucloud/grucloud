@@ -130,10 +130,10 @@ export const RedshiftServerlessEndpointAccess = () => ({
   },
   getByName: ({ getById }) =>
     pipe(({ name }) => ({ endpointName: name }), getById({})),
-  tagger: ({ config }) =>
-    Tagger({
+  tagger: pipe(({ config }) =>
+    ({
       buildArn: buildArn({ config }),
-    }),
+    }), Tagger),
   configDefault: ({
     name,
     properties: { tags, ...otherProps },
