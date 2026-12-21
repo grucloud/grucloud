@@ -29,10 +29,7 @@ import { buildTags } from "../AwsCommon.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
 import { replaceWithName } from "@grucloud/core/Common.js";
 
-// const {
-//   Tagger,
-//   //assignTags,
-// } = require("./MyModuleCommon");
+import { Tagger } from "./MyModuleCommon.js";
 
 const buildArn = () =>
   pipe(

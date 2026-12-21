@@ -40,7 +40,7 @@
     "@aws-sdk/client-s3": "3.332.0",
     "@aws-sdk/lib-storage": "3.451.0",
     "postgres": "3.3.5",
-    "riocuru": "0.8.0",
+    "riocuru": "0.8.1",
     "ws": "8.14.2"
   }
 }

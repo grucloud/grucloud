@@ -1,4 +1,5 @@
 import assert from "node:assert";
+import { createRequire } from "node:module";
 import {
   all,
   assign,
@@ -102,6 +103,8 @@ const mandatoryEnvs = [
   "AZURE_SUBSCRIPTION_ID",
   "AZURE_CLIENT_ID",
 ];
+
+const require = createRequire(import.meta.url);
 
 const configRead = ({ programOptions }) =>
   tryCatch(

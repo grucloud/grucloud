@@ -11,6 +11,7 @@ import { uploadDirToS3 } from "./uploadDirToS3.js";
 import { createProject } from "./createProject.js";
 import { connectToWebSocketServer } from "./websocket.js";
 const pkg = createRequire(import.meta.url)("../package.json");
+// eslint-disable-next-line riocuru/no-multiple-params
 const collect = (value, previous = []) => previous.concat([value]);
 
 const optionFilteredByProvider = [

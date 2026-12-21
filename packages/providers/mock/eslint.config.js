@@ -13,4 +13,17 @@ export default [
       "riocuru/no-imperative-control-flow": "off",
     },
   },
+  {
+    files: ["**/test/**/*.js", "**/*.test.js"],
+    languageOptions: {
+      globals: {
+        describe: "readonly",
+        it: "readonly",
+        before: "readonly",
+        after: "readonly",
+        beforeEach: "readonly",
+        afterEach: "readonly",
+      },
+    },
+  },
 ];

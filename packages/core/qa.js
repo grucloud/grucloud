@@ -1,5 +1,6 @@
 import assert from "assert";
 import {
+  all,
   and,
   callProp,
   first,

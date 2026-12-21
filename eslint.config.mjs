@@ -21,10 +21,28 @@ export default [
       "**/node_modules/",
       "**/mochawesome-report/",
       "packages/core/template/",
+      "packages/tools/k8sManifest2Code/test/web-ui-dashboard-resources.js",
     ],
   },
   ...riocuru.configs.recommended.map((config) => ({
     ...config,
     files: riocuruPackages.map((dir) => `${dir}/**/*.js`),
   })),
+  {
+    files: [
+      "packages/**/test/**/*.js",
+      "packages/**/*.test.js",
+      "packages/tools/mockServer/setup.js",
+    ],
+    languageOptions: {
+      globals: {
+        describe: "readonly",
+        it: "readonly",
+        before: "readonly",
+        after: "readonly",
+        beforeEach: "readonly",
+        afterEach: "readonly",
+      },
+    },
+  },
 ];

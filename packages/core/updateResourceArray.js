@@ -2,6 +2,7 @@ import assert from "assert";
 import { filter, get, isDeepEqual, map, or, pipe, tap } from "riocuru";
 import * as Diff from "diff";
 const diffArrayOptions = {
+  // eslint-disable-next-line riocuru/no-multiple-params
   comparator: (left, right) => isDeepEqual(left)(right),
 };
 

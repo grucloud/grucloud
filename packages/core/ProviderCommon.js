@@ -81,6 +81,7 @@ export const mergeConfig = ({ configDefault = {}, config, configs = [] }) =>
     defaultsDeep(configDefault)
   )();
 
+// eslint-disable-next-line riocuru/no-multiple-params
 export const getField = ({ resource = {}, live } = {}, field) =>
   pipe(live, get(field, notAvailable({ name: resource.name, field })));
 

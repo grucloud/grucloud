@@ -19,6 +19,7 @@ const exlusionList = {
 
 const exlusionListKeys = keys(exlusionList);
 
+// eslint-disable-next-line riocuru/no-multiple-params
 const replacerCredentials = (name, value) => {
   //console.log(name, " = ", value);
   if (exlusionListKeys.includes(name)) {

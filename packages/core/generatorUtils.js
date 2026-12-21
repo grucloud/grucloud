@@ -35,6 +35,7 @@ import {
   map,
   not,
   or,
+  pick,
   pipe,
   pluck,
   prepend,
