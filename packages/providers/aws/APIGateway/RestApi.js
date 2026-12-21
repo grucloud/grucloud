@@ -758,6 +758,7 @@ export const RestApi = ({ compare }) => ({
   propertiesDefault: {
     disableExecuteApiEndpoint: false,
     endpointConfiguration: {
+      ipAddressType: "ipv4",
       ipv6: false,
     },
   },
@@ -1056,10 +1057,12 @@ export const RestApi = ({ compare }) => ({
         ),
     },
   },
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
