@@ -1,6 +1,7 @@
 import assert from "node:assert";
 import {
   assign,
+  callProp,
   defaultsDeep,
   eq,
   filter,
@@ -88,11 +89,16 @@ const deleteResourcePolicy = ({ endpoint, live }) =>
     endpoint().deleteResourcePolicy
   );
 
+const cannotBeDeleted = () =>
+  pipe(get("Name", ""), callProp("startsWith", "aws-service-channel/"));
+
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudTrail.html
 export const CloudTrailChannel = ({}) => ({
   type: "Channel",
   package: "cloudtrail",
   client: "CloudTrail",
+  cannotBeDeleted,
+  managedByOther: cannotBeDeleted,
   inferName: () =>
     pipe(
       get("Name"),

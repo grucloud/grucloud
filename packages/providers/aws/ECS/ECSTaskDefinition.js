@@ -3,11 +3,14 @@ import {
   assign,
   defaultsDeep,
   eq,
+  filter,
+  filterOut,
   find,
   first,
   flatten,
   get,
   groupBy,
+  identity,
   includes,
   map,
   objOf,
@@ -15,6 +18,7 @@ import {
   pipe,
   pluck,
   some,
+  switchCase,
   tap,
   unless,
   values,
@@ -107,6 +111,31 @@ const findDependenciesInEnvironment =
           flatten,
           pluck("value"),
           some(includes(id))
+        )()
+      )
+    )();
+
+const deregisterAndDeleteFamilyRevisions =
+  ({ endpoint }) =>
+  ({ family, taskDefinitionArn }) =>
+    pipe(
+      () => ({ familyPrefix: family, status: "ACTIVE" }),
+      endpoint().listTaskDefinitions,
+      get("taskDefinitionArns", []),
+      filter(includes(`/${family}:`)),
+      tap(
+        map.series((arn) =>
+          pipe(
+            () => ({ taskDefinition: arn }),
+            endpoint().deregisterTaskDefinition
+          )()
+        )
+      ),
+      filterOut(eq(identity, taskDefinitionArn)),
+      map.series((arn) =>
+        pipe(
+          () => ({ taskDefinitions: [arn] }),
+          endpoint().deleteTaskDefinitions
         )()
       )
     )();
@@ -362,7 +391,13 @@ export const ECSTaskDefinition = ({ compare }) => ({
       ({ taskDefinitionArn }) => ({ taskDefinitions: [taskDefinitionArn] })
     ),
     preDestroy: ({ endpoint }) =>
-      tap(pipe(pickId, endpoint().deregisterTaskDefinition)),
+      tap(
+        switchCase(
+          get("family"),
+          deregisterAndDeleteFamilyRevisions({ endpoint }),
+          pipe(pickId, endpoint().deregisterTaskDefinition)
+        )
+      ),
     method: "deleteTaskDefinitions",
     ignoreErrorMessages,
     isInstanceDown: pipe(
