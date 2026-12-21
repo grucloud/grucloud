@@ -1,7 +1,7 @@
 import assert from "node:assert";
 import { MockServer } from "../MockServer.js";
 import Axios from "axios";
-import { first, get, map, pipe, tap, tryCatch } from "riocuru";
+import { first, get, map, pipe, prepend, tap, tryCatch } from "riocuru";
 
 import { portDefault } from "../MockServer.js";
 assert(portDefault);
@@ -25,7 +25,8 @@ describe("MockServer", function () {
       map((route) =>
         tryCatch(
           pipe(
-            () => axios.get(`${route}/aaaaaaaaa`),
+            () => `${route}/aaaaaaaaa`,
+            axios.get,
             () => {
               assert(false);
             }
@@ -51,7 +52,8 @@ describe("MockServer", function () {
           (id) =>
             pipe(
               id,
-              (id) => axios.get(`${route}/${id}`),
+              prepend(`${route}/`),
+              axios.get,
               (result) => {
                 assert.equal(result.status, 200);
                 assert(result.data.id);
@@ -66,7 +68,8 @@ describe("MockServer", function () {
               first,
               get("id"),
               // Delete
-              (id) => axios.delete(`${route}/${id}`),
+              prepend(`${route}/`),
+              axios.delete,
               tap((result) => {
                 assert.equal(result.status, 200);
               }),
@@ -76,7 +79,8 @@ describe("MockServer", function () {
                   id,
                   tryCatch(
                     pipe(
-                      (id) => axios.delete(`${route}/${id}`),
+                      prepend(`${route}/`),
+                      axios.delete,
                       () => {
                         assert(false);
                       }
