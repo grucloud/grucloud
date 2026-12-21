@@ -1274,6 +1274,51 @@ const listDoOk = ({
       )
   );
 
+const readWithEncoding = (encoding) => (filename) =>
+  fs.readFile(filename, encoding);
+
+const listFromInventory = ({
+  mapGloblalNameToResource,
+  commandOptions,
+  programOptions,
+}) =>
+  pipe(
+    tap((infra) => {
+      assert(infra);
+    }),
+    setupProviders({
+      mapGloblalNameToResource,
+      commandOptions,
+      programOptions,
+    }),
+    ({ providerGru }) =>
+      pipe(
+        () =>
+          path.resolve(
+            programOptions.workingDirectory ?? process.cwd(),
+            commandOptions.json ?? "artifacts/inventory.json"
+          ),
+        readWithEncoding("utf-8"),
+        JSON.parse,
+        get("result.lives"),
+        tap((lives) => {
+          assert(lives, "no result.lives in inventory");
+          assert(lives.results, "no result.lives.results in inventory");
+        }),
+        tap(
+          doGraphLive({
+            providerGru,
+            commandOptions,
+            programOptions,
+          })
+        ),
+        filterShow,
+        tap(displayLives),
+        tap(displayListResult),
+        (lives) => ({ error: false, lives })
+      )()
+  );
+
 //List all
 const list = ({
   mapGloblalNameToResource,
@@ -1285,19 +1330,27 @@ const list = ({
   pipe(
     () => infra,
     tryCatch(
-      pipe(
-        listDoOk({
-          ws,
+      switchCase(
+        () => eq(commandOptions.inventoryFetch, false)(),
+        listFromInventory({
           mapGloblalNameToResource,
           commandOptions,
           programOptions,
         }),
-        saveToJson({
-          ws,
-          command: "list",
-          commandOptions,
-          programOptions,
-        })
+        pipe(
+          listDoOk({
+            ws,
+            mapGloblalNameToResource,
+            commandOptions,
+            programOptions,
+          }),
+          saveToJson({
+            ws,
+            command: "list",
+            commandOptions,
+            programOptions,
+          })
+        )
       ),
       DisplayAndThrow({ name: "List" })
     )
@@ -1574,9 +1627,6 @@ const genCode = ({
     ),
     DisplayAndThrow({ name: "genCode" })
   )();
-
-const readWithEncoding = (encoding) => (filename) =>
-  fs.readFile(filename, encoding);
 
 const projectNameDefault = ({ programOptions }) =>
   tryCatch(

@@ -104,7 +104,7 @@ export const displayListSummary = pipe(
                 );
               }),
               () => resources,
-              filterOut(callProp("hideResource")),
+              filterOut((resource) => resource.hideResource?.()),
               pluck("displayName"),
               callProp("join", "\n"),
               tap.if(not(isEmpty), (content) =>
@@ -412,7 +412,7 @@ const tablePerTypeDefault = {
       all({
         name: get("displayName"),
         managedByUs: displayManagedByUs,
-        live: pipe(({ displayResource, live }) => displayResource({ live })),
+        live: ({ displayResource, live }) => displayResource?.({ live }) ?? live,
       }),
       stringifyLimit
     ),
@@ -425,7 +425,7 @@ const displayLiveItem =
     assert(resource);
     assert(tableDefinitions);
     switchCase(
-      () => resource.hideResource(),
+      () => resource.hideResource?.(),
       undefined,
       () => resource.error,
       pipe(

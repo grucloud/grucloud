@@ -251,6 +251,7 @@ export const createProgram = () => {
       "write inventory to a file in json format",
       "artifacts/inventory.json"
     )
+    .option("--no-inventory-fetch", "do not fetch the inventory")
     .option(
       "-g, --graph",
       "create an SVG representation of the live infrastructure"
