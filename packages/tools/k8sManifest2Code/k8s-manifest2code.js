@@ -78,7 +78,8 @@ const lstat = (fsClient) => (file) => fsClient.lstat(file);
 
 const processDirectory = ({ dir, fullYamlFile }) =>
   pipe(
-    () => getFiles({ dir, includePattern: new RegExp("^.*(yml|yaml)$") }),
+    () => ({ dir, includePattern: new RegExp("^.*(yml|yaml)$") }),
+    getFiles,
 
     map((file) =>
       pipe(
@@ -136,15 +137,18 @@ export const main = (options) =>
             callProp("isFile"),
             pipe(() => fs.readFile(options.input)),
             callProp("isDirectory"),
-            () =>
-              processDirectory({
+            pipe(
+              () => ({
                 dir: options.input,
                 fullYamlFile: options.fullYamlFile,
               }),
-            () =>
-              Promise.reject(
-                Error(`'${options.input}' is not a file or directory`)
-              )
+              processDirectory
+            ),
+            pipe(
+              () => `'${options.input}' is not a file or directory`,
+              Error,
+              (err) => Promise.reject(err)
+            )
           )
         ),
         switchCase(

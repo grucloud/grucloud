@@ -1,10 +1,12 @@
 import path from "node:path";
 import { readdir } from "node:fs/promises";
 import {
+  all,
   callProp,
   filter,
   filterOut,
   get,
+  identity,
   includes,
   map,
   or,
@@ -33,7 +35,14 @@ const getFilesWalk = ({ dir, dirResolved, includePattern }) =>
         () => path.resolve(dir, dirEntry.name),
         when(
           () => dirEntry.isDirectory(),
-          (res) => getFilesWalk({ dir: res, dirResolved, includePattern })
+          pipe(
+            all({
+              dir: identity,
+              dirResolved: () => dirResolved,
+              includePattern: () => includePattern,
+            }),
+            getFilesWalk
+          )
         )
       )()
     ),
@@ -44,5 +53,6 @@ const getFilesWalk = ({ dir, dirResolved, includePattern }) =>
 export const getFiles = ({ dir, includePattern = /(?:)/ }) =>
   pipe(
     () => path.resolve(dir),
-    (dirResolved) => getFilesWalk({ dir, dirResolved, includePattern })
+    (dirResolved) => ({ dir, dirResolved, includePattern }),
+    getFilesWalk
   )();
