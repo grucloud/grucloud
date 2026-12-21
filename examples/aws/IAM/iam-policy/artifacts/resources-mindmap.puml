@@ -1,9 +1,0 @@
-@startmindmap
-title Resources for project iam-policy
-skinparam monochrome true
-+ Infra
-++ aws
-+++ IAM
-++++ Role (1)
-++++ Policy (1)
-@endmindmap

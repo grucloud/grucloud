@@ -1,9 +1,0 @@
-@startmindmap
-title Resources for project openid-connect-github
-skinparam monochrome true
-+ Infra
-++ aws
-+++ IAM
-++++ OpenIDConnectProvider (1)
-++++ Role (2)
-@endmindmap
