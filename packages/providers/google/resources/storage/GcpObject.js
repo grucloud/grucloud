@@ -108,6 +108,11 @@ const getByName =
       })
     )();
 
+const putTo =
+  ({ client, url }) =>
+  (data) =>
+    client.put(url, data);
+
 const create =
   ({ axios, axiosUpload, config }) =>
   ({ name, payload, dependencies }) =>
@@ -150,7 +155,7 @@ const create =
           fn: () =>
             pipe(
               () => payload.content ?? fs.readFile(payload.source),
-              (content) => axiosUpload.put(sessionUri, content)
+              putTo({ client: axiosUpload, url: sessionUri })
             )(),
           config,
         }),

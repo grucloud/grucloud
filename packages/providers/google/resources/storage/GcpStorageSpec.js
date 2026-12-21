@@ -13,7 +13,7 @@ const GROUP = "storage";
 
 export default () =>
   pipe(
-    [
+    () => [
       {
         type: "Bucket",
         Client: GcpBucket,
@@ -111,4 +111,4 @@ export default () =>
       },
     ],
     map(assign({ group: () => GROUP }))
-  );
+  )();

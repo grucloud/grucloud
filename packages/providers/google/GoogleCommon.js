@@ -3,6 +3,7 @@ import {
   eq,
   get,
   isEmpty,
+  objOf,
   omit,
   pipe,
   switchCase,
@@ -102,7 +103,7 @@ const toCommandError = pipe(
   tap((error) => {
     logger.info(`runGCloudCommand: ${JSON.stringify(error)}`);
   }),
-  (error) => ({ error })
+  objOf("error")
 );
 
 // Synchronous: shell.exec runs the command before returning.

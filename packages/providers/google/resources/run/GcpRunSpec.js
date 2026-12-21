@@ -10,7 +10,7 @@ const GROUP = "run";
 
 export default () =>
   pipe(
-    [
+    () => [
       {
         type: "Service",
         Client: GcpRunService,
@@ -98,4 +98,4 @@ export default () =>
       },
     ],
     map(assign({ group: () => GROUP }))
-  );
+  )();

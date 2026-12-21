@@ -151,6 +151,8 @@ const downloadRest = pipe(
   processRest
 );
 
+const writeFileTo = (filePath) => (content) => fs.writeFile(filePath, content);
+
 const saveToFile = ({
   filename = path.resolve(process.cwd(), "../schema/GoogleSchema.json"),
 }) =>
@@ -159,7 +161,7 @@ const saveToFile = ({
       console.log(`Saving to ${filename}`);
     }),
     (json) => JSON.stringify(json, null, 4),
-    (content) => fs.writeFile(filename, content)
+    writeFileTo(filename)
   );
 // Common
 const getListMethod = pipe(

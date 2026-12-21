@@ -11,16 +11,33 @@ import {
 } from "@grucloud/core/E2ETestUtils.js";
 
 describe.skip("GcpIamBinding", function () {
-  let cli;
-  let config;
-  let provider;
-  let iamBindingServiceAccount;
-  let serviceAccount;
+  const state = {};
   const types = ["Binding"];
   const roleEditor = "roles/editor";
 
+  const addSaAndBinding = (provider) =>
+    pipe(
+      () => chance,
+      callProp("guid"),
+      callProp("slice", 0, 15),
+      prepend("sa-"),
+      (saName) =>
+        provider.iam.makeServiceAccount({
+          name: saName,
+          properties: () => ({
+            accountId: saName,
+          }),
+        }),
+      (serviceAccount) =>
+        provider.iam.makeBinding({
+          name: roleEditor,
+          dependencies: { serviceAccounts: [serviceAccount] },
+          properties: ({}) => ({}),
+        })
+    )();
+
   before(function () {
-    provider = GoogleProvider({
+    state.provider = GoogleProvider({
       config: () => ({
         projectId: "grucloud-test",
       }),
@@ -32,79 +49,62 @@ describe.skip("GcpIamBinding", function () {
       callProp("slice", 0, 15),
       prepend("sa-")
     );
-    serviceAccount = provider.iam.makeServiceAccount({
+    state.serviceAccount = state.provider.iam.makeServiceAccount({
       name: saName,
       properties: () => ({
         accountId: saName,
       }),
     });
-    iamBindingServiceAccount = provider.iam.makeBinding({
+    state.iamBindingServiceAccount = state.provider.iam.makeBinding({
       name: roleEditor,
-      dependencies: { serviceAccounts: [serviceAccount] },
+      dependencies: { serviceAccounts: [state.serviceAccount] },
       properties: ({}) => ({}),
     });
 
-    return provider.start();
+    return state.provider.start();
   });
   it("iamBinding apply and destroy", () =>
     pipe(
       () =>
         Cli({
-          createStack: () => ({ provider }),
+          createStack: () => ({ provider: state.provider }),
         }),
       callProp("planApply", {
         commandOptions: { force: true },
       }),
-      () => iamBindingServiceAccount.getLive(),
+      () => state.iamBindingServiceAccount.getLive(),
       tap((live) => {
         assert(live.members);
         assert(live.role);
       }),
       // A new provider with the same binding plans an update.
-      () => {
-        const provider = GoogleProvider({
-          config: () => ({
-            projectId: "grucloud-test",
-          }),
-        });
-        return pipe(
+      () =>
+        pipe(
           () =>
-            Cli({
-              createStack: () => ({ provider }),
-            }),
-          tap(() => {
-            const saName = pipe(
-              chance,
-              callProp("guid"),
-              callProp("slice", 0, 15),
-              prepend("sa-")
-            );
-            const serviceAccount = provider.iam.makeServiceAccount({
-              name: saName,
-              properties: () => ({
-                accountId: saName,
+            GoogleProvider({
+              config: () => ({
+                projectId: "grucloud-test",
               }),
-            });
-            provider.iam.makeBinding({
-              name: roleEditor,
-              dependencies: { serviceAccounts: [serviceAccount] },
-              properties: ({}) => ({}),
-            });
-          }),
-          callProp("planQuery", {
-            commandOptions: { force: true },
-          })
-        )();
-      },
+            }),
+          (provider) =>
+            pipe(
+              () =>
+                Cli({
+                  createStack: () => ({ provider }),
+                }),
+              tap(() => addSaAndBinding(provider)),
+              callProp("planQuery", {
+                commandOptions: { force: true },
+              })
+            )()
+        )(),
       tap(({ error, resultQuery }) => {
         assert(!error, "planQuery failed");
-        const plan = resultQuery.results[0];
-        assert.equal(plan.resultDestroy.length, 0);
-        assert.equal(plan.resultCreate.length, 2);
-        const planCreate = plan.resultCreate[0];
-        assert.equal(planCreate.action, "UPDATE");
+        assert.equal(resultQuery.results[0].resultDestroy.length, 0);
+        assert.equal(resultQuery.results[0].resultCreate.length, 2);
+        assert.equal(resultQuery.results[0].resultCreate[0].action, "UPDATE");
       }),
-      () => testPlanDestroy({ provider, types })
+      () => testPlanDestroy({ provider: state.provider, types })
     )());
 
   it("iamBindingEmail", function () {
@@ -130,10 +130,14 @@ describe.skip("GcpIamBinding", function () {
           commandOptions: { force: true },
         }),
         (error) => {
-          const resultCreate = error.error.resultDeploy.results[0].resultCreate;
-          assert.equal(resultCreate.results[0].error.Status, 400);
           assert.equal(
-            resultCreate.results[0].error.Output.error.status,
+            error.error.resultDeploy.results[0].resultCreate.results[0].error
+              .Status,
+            400
+          );
+          assert.equal(
+            error.error.resultDeploy.results[0].resultCreate.results[0].error
+              .Output.error.status,
             "INVALID_ARGUMENT"
           );
         }

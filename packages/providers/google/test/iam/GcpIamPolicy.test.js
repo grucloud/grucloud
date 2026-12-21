@@ -19,10 +19,7 @@ import {
 } from "@grucloud/core/E2ETestUtils.js";
 
 describe.skip("GcpIamPolicy", function () {
-  let config;
-  let provider;
-  let iamPolicy;
-  let serviceAccount;
+  const state = {};
   const types = ["Policy", "ServiceAccount"];
 
   const bindingEditor = {
@@ -30,7 +27,7 @@ describe.skip("GcpIamPolicy", function () {
     members: ["serviceAccount:grucloud@grucloud-test.iam.gserviceaccount.com"],
   };
   before(function () {
-    provider = GoogleProvider({
+    state.provider = GoogleProvider({
       config: () => ({
         projectId: "grucloud-test",
       }),
@@ -42,7 +39,7 @@ describe.skip("GcpIamPolicy", function () {
       callProp("slice", 0, 15),
       prepend("sa-")
     );
-    serviceAccount = provider.iam.makeServiceAccount({
+    state.serviceAccount = state.provider.iam.makeServiceAccount({
       name: saName,
       properties: () => ({
         accountId: saName,
@@ -51,9 +48,9 @@ describe.skip("GcpIamPolicy", function () {
         },
       }),
     });
-    iamPolicy = provider.iam.makePolicy({
+    state.iamPolicy = state.provider.iam.makePolicy({
       name: "iam-policy",
-      dependencies: { serviceAccount },
+      dependencies: { serviceAccount: state.serviceAccount },
       properties: ({ dependencies: { serviceAccount } }) => ({
         policy: {
           bindings: [
@@ -66,11 +63,11 @@ describe.skip("GcpIamPolicy", function () {
       }),
     });
 
-    return provider.start();
+    return state.provider.start();
   });
 
   it.skip("plan", function () {
-    const plan = provider.planQuery();
+    const plan = state.provider.planQuery();
     assert.equal(plan.resultDestroy.length, 0);
     assert.equal(plan.resultCreate.length, 2);
     const planUpdate = plan.resultCreate[1];
@@ -84,8 +81,8 @@ describe.skip("GcpIamPolicy", function () {
   });
   it("iamPolicy apply and destroy", () =>
     pipe(
-      () => testPlanDeploy({ provider, types }),
-      () => iamPolicy.getLive(),
+      () => testPlanDeploy({ provider: state.provider, types }),
+      () => state.iamPolicy.getLive(),
       tap((live) => {
         assert(
           pipe(
@@ -95,6 +92,6 @@ describe.skip("GcpIamPolicy", function () {
           )
         );
       }),
-      () => testPlanDestroy({ provider, types })
+      () => testPlanDestroy({ provider: state.provider, types })
     )());
 });

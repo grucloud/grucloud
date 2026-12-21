@@ -12,19 +12,17 @@ describe.skip("GcpServiceAccount", function () {
   const types = ["ServiceAccount"];
   const serviceAccountName = "sa-test";
   const serviceAccountDisplayName = "Sa Display Name";
-  let config;
-  let provider;
-  let serviceAccount;
+  const state = {};
 
   before(function () {
-    provider = GoogleProvider({
+    state.provider = GoogleProvider({
       name: "google",
       config: () => ({
         projectId: "grucloud-test",
       }),
     });
 
-    serviceAccount = provider.iam.makeServiceAccount({
+    state.serviceAccount = state.provider.iam.makeServiceAccount({
       name: serviceAccountName,
       properties: () => ({
         serviceAccount: {
@@ -38,11 +36,11 @@ describe.skip("GcpServiceAccount", function () {
     pipe(
       () =>
         testPlanDeploy({
-          provider,
+          provider: state.provider,
           types,
           planResult: { create: 1, destroy: 0 },
         }),
-      () => serviceAccount.getLive(),
+      () => state.serviceAccount.getLive(),
       tap((serviceAccountLive) => {
         assert(serviceAccountLive);
       }),
@@ -64,7 +62,7 @@ describe.skip("GcpServiceAccount", function () {
       }),
       () =>
         Cli({
-          createStack: () => ({ provider }),
+          createStack: () => ({ provider: state.provider }),
         }),
       callProp("planDestroy", {
         commandOptions: { force: true, types, all: false },

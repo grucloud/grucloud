@@ -15,7 +15,7 @@ import {
 
 export default () =>
   pipe(
-    [
+    () => [
       {
         type: "ManagedZone",
         Client: GcpDnsManagedZone,
@@ -24,4 +24,4 @@ export default () =>
       },
     ],
     map(assign({ group: () => GROUP }))
-  );
+  )();

@@ -145,6 +145,8 @@ const createAxiosServiceAccountKey = ({
     }),
   });
 
+const writeFileTo = (filePath) => (content) => fs.writeFile(filePath, content);
+
 export const serviceAccountKeyCreate = ({
   accessToken,
   projectId,
@@ -190,8 +192,7 @@ export const serviceAccountKeyCreate = ({
             }),
             ({ privateKeyData }) =>
               Buffer.from(privateKeyData, "base64").toString("utf-8"),
-            (credentials) =>
-              fs.writeFile(applicationCredentialsFile, credentials),
+            writeFileTo(applicationCredentialsFile),
             tap((xx) => {
               logger.debug(
                 `service account keys saved in ${applicationCredentialsFile}`

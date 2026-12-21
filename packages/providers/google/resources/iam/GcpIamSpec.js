@@ -35,7 +35,7 @@ const GROUP = "iam";
 
 export default () =>
   pipe(
-    [
+    () => [
       {
         type: "ServiceAccount",
         Client: GcpServiceAccount,
@@ -141,4 +141,4 @@ export default () =>
         baseUrl: () => "https://iam.googleapis.com/v1",
       })
     )
-  );
+  )();

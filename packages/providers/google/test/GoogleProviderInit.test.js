@@ -6,21 +6,21 @@ import { pipe } from "riocuru";
 const promptsInject = ["grucloud-test", "us-central1", "us-central1-a"];
 
 describe("GoogleProviderInit", function () {
-  let provider;
+  const state = {};
   before(function () {
-    provider = createProviderMaker({})(GoogleProvider, {
+    state.provider = createProviderMaker({})(GoogleProvider, {
       config: () => ({ projectId: "grucloud-test" }),
       createResources: () => undefined,
     });
 
-    return provider.start();
+    return state.provider.start();
   });
 
   it("init and unit", function () {
     return pipe(
       () =>
         Cli({
-          createStack: () => ({ provider }),
+          createStack: () => ({ provider: state.provider }),
           promptsInject: [...promptsInject, ...promptsInject, ...promptsInject],
         }),
       (cli) =>
