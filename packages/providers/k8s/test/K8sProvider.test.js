@@ -256,7 +256,7 @@ describe("K8sProvider", function () {
         configMap: state.configMap,
       },
       properties: ({ dependencies: { configMap } }) =>
-        deploymentContent({ labelApp, configMap }),
+        pipe(() => ({ labelApp, configMap }), deploymentContent)(),
     });
 
     const statefulPostgresContent = ({ label, pvName }) => ({
@@ -356,18 +356,23 @@ describe("K8sProvider", function () {
         persistentVolume: state.persistentVolume,
       },
       properties: ({ dependencies: { configMap } }) =>
-        statefulPostgresContent({
-          label: postgres.label,
-          configMap,
-          pvName: pv.name,
-        }),
+        pipe(
+          () => ({
+            label: postgres.label,
+            configMap,
+            pvName: pv.name,
+          }),
+          statefulPostgresContent
+        )(),
     });
     return state.provider.start();
   });
 
   it("k8s deployment apply and destroy", () =>
     pipe(
-      () => testPlanDeploy({ provider: state.provider }),
-      () => testPlanDestroy({ provider: state.provider })
+      () => ({ provider: state.provider }),
+      testPlanDeploy,
+      () => ({ provider: state.provider }),
+      testPlanDestroy
     )());
 });

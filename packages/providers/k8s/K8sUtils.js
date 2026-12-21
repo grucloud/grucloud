@@ -47,12 +47,12 @@ const createGetPods =
       callProp("join", "&"),
       prepend(`/api/v1/namespaces/${namespace}/pods?`),
       (path) => urljoin(getServerUrl(config.kubeConfig()), path),
-      (fullPath) =>
-        retryCallOnError({
-          name: `get pods path: ${fullPath}`,
-          fn: () => pipe(axios, callProp("get", fullPath))(),
-          config,
-        }),
+      (fullPath) => ({
+        name: `get pods path: ${fullPath}`,
+        fn: () => pipe(axios, callProp("get", fullPath))(),
+        config,
+      }),
+      retryCallOnError,
       get("data.items"),
       tap((data) => {
         logger.debug(`#pods ${data.length}`);
@@ -112,7 +112,7 @@ const createIsUpByCrd =
 
 export const K8sUtils = ({ config }) =>
   pipe(
-    () => ({ axios: () => createAxiosMakerK8s({ config }) }),
+    () => ({ axios: () => pipe(() => ({ config }), createAxiosMakerK8s)() }),
     ({ axios }) => ({
       isUpByPod: createIsUpByPod({ getPods: createGetPods({ config, axios }) }),
       isUpByCrd: createIsUpByCrd({ config, axios }),

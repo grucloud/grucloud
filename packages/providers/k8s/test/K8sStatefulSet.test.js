@@ -118,17 +118,22 @@ describe.skip("K8sStatefulSet", function () {
         persistentVolume: state.persistentVolume,
       },
       properties: ({ dependencies: {} }) =>
-        statefulPostgresContent({
-          label: postgres.label,
-          pvName: pv.name,
-        }),
+        pipe(
+          () => ({
+            label: postgres.label,
+            pvName: pv.name,
+          }),
+          statefulPostgresContent
+        )(),
     });
     return state.provider.start();
   });
 
   it("k8s statefulset apply and destroy", () =>
     pipe(
-      () => testPlanDeploy({ provider: state.provider, types }),
-      () => testPlanDestroy({ provider: state.provider, types })
+      () => ({ provider: state.provider, types }),
+      testPlanDeploy,
+      () => ({ provider: state.provider, types }),
+      testPlanDestroy
     )());
 });

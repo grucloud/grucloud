@@ -260,25 +260,25 @@ export const createAxiosMakerK8s = ({ config, contentType }) =>
           }),
         undefined
       ),
-      (httpsAgent) =>
-        AxiosMaker({
-          contentType,
-          httpsAgent,
-          timeout: 15e3,
-          onHeaders: pipe(
-            tap(() => {
-              assert(config.accessToken, "config.accessToken function not set");
-            }),
-            () => config.accessToken(),
-            switchCase(
-              isEmpty,
-              () => ({}),
-              (accessToken) => ({
-                Authorization: `Bearer ${accessToken}`,
-              })
-            )
-          ),
-        })
+      (httpsAgent) => ({
+        contentType,
+        httpsAgent,
+        timeout: 15e3,
+        onHeaders: pipe(
+          tap(() => {
+            assert(config.accessToken, "config.accessToken function not set");
+          }),
+          () => config.accessToken(),
+          switchCase(
+            isEmpty,
+            () => ({}),
+            (accessToken) => ({
+              Authorization: `Bearer ${accessToken}`,
+            })
+          )
+        ),
+      }),
+      AxiosMaker
     )()
   )();
 

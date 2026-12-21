@@ -17,6 +17,7 @@ import {
   isFunction,
   map,
   not,
+  objOf,
   omit,
   or,
   pipe,
@@ -292,7 +293,7 @@ const fnSpecs = pipe(
       compare: compareK8s({
         filterTarget: () =>
           pipe(
-            assign({
+            () => ({
               spec: pipe(
                 get("spec"),
                 assign({
@@ -506,17 +507,18 @@ const fnSpecs = pipe(
       }),
       //TODO use compareK8s
       compare: compare({
-        filterTarget: () => pipe(omit(["apiVersion", "kind"])),
+        filterTarget: () => pipe(() => ["apiVersion", "kind"], omit),
         filterLive: () =>
           pipe(
-            omit([
+            () => [
               "spec",
               "metadata.uid",
               "metadata.resourceVersion",
               "metadata.creationTimestamp",
               "metadata.labels",
               "status",
-            ])
+            ],
+            omit
           ),
       }),
     },
@@ -827,7 +829,7 @@ const fnSpecs = pipe(
         },
       },
       compare: compareK8s({
-        filterAll: () => pipe(omit(["spec.clusterIP", "spec.type"])),
+        filterAll: () => pipe(() => ["spec.clusterIP", "spec.type"], omit),
       }),
       omitProperties: ["spec.clusterIPs", "spec.externalTrafficPolicy"],
       propertiesDefault: {
@@ -1137,10 +1139,10 @@ export const K8sProvider = ({
           tap(() => {
             logger.info("start k8s");
           }),
-          () =>
-            readKubeConfig({
-              kubeConfigFile: state.mergedConfig.kubeConfigFile,
-            }),
+          () => ({
+            kubeConfigFile: state.mergedConfig.kubeConfigFile,
+          }),
+          readKubeConfig,
           switchCase(
             isEmpty,
             undefined,
@@ -1148,7 +1150,8 @@ export const K8sProvider = ({
               tap((newKubeConfig) => {
                 state.kubeConfig = newKubeConfig;
               }),
-              (kubeConfig) => getAuthToken({ kubeConfig }),
+              objOf("kubeConfig"),
+              getAuthToken,
               tap((token) => {
                 logger.info(`start set accessToken to ${token}`);
                 state.accessToken = token;
@@ -1157,15 +1160,15 @@ export const K8sProvider = ({
           )
         ),
     }),
-    ({ mergedConfig, start }) =>
-      CoreProvider({
-        ...other,
-        type: providerType,
-        name,
-        makeConfig: () => mergedConfig,
-        fnSpecs: () => [...fnSpecs(), ...manifestToSpec(manifests)],
-        start,
-        info: () => mergedConfig,
-        getListHof,
-      })
+    ({ mergedConfig, start }) => ({
+      ...other,
+      type: providerType,
+      name,
+      makeConfig: () => mergedConfig,
+      fnSpecs: () => [...fnSpecs(), ...manifestToSpec(manifests)],
+      start,
+      info: () => mergedConfig,
+      getListHof,
+    }),
+    CoreProvider
   )();

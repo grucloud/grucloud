@@ -353,7 +353,9 @@ describe.skip("K8sCustomResourceDefinition", function () {
 
   it("k8s crd apply and destroy", () =>
     pipe(
-      () => testPlanDeploy({ provider: state.provider, types }),
-      () => testPlanDestroy({ provider: state.provider, types })
+      () => ({ provider: state.provider, types }),
+      testPlanDeploy,
+      () => ({ provider: state.provider, types }),
+      testPlanDestroy
     )());
 });

@@ -107,7 +107,9 @@ const rejectAxiosLog =
       tap(() => {
         logError({ prefix: message, error });
       }),
-      () => Promise.reject(wrapError(axiosErrorToJSON(error)))
+      () => axiosErrorToJSON(error),
+      wrapError,
+      (err) => Promise.reject(err)
     )();
 
 export default ({
@@ -140,7 +142,7 @@ export default ({
     () => ({
       kubeConfig: config.kubeConfig,
       type: spec.type,
-      axios: () => createAxiosMakerK8s({ config }),
+      axios: () => pipe(() => ({ config }), createAxiosMakerK8s)(),
     }),
     assign({
       getList: ({ kubeConfig, type, axios }) =>
@@ -151,23 +153,23 @@ export default ({
             }),
             pathList,
             (path) => urljoin(getServerUrl(kubeConfig()), path),
-            (fullPath) =>
-              retryCallOnError({
-                name: `getList type: ${type}, path ${fullPath}`,
-                fn: () => pipe(axios, callProp("get", fullPath))(),
-                isExpectedException: pipe(
-                  tap((ex) => {
-                    logger.info(`getList  type: ${type}, ex: ${ex}`);
-                  }),
-                  eq(get("response.status"), 404),
-                  tap((result) => {
-                    logger.info(
-                      `getList type: ${type} isExpectedException ${result}`
-                    );
-                  })
-                ),
-                config,
-              }),
+            (fullPath) => ({
+              name: `getList type: ${type}, path ${fullPath}`,
+              fn: () => pipe(axios, callProp("get", fullPath))(),
+              isExpectedException: pipe(
+                tap((ex) => {
+                  logger.info(`getList  type: ${type}, ex: ${ex}`);
+                }),
+                eq(get("response.status"), 404),
+                tap((result) => {
+                  logger.info(
+                    `getList type: ${type} isExpectedException ${result}`
+                  );
+                })
+              ),
+              config,
+            }),
+            retryCallOnError,
             get("data", []),
             filterList({ type }),
             tap(({ items }) => {
@@ -186,14 +188,15 @@ export default ({
                 //assert(name);
                 //assert(namespace);
               }),
-              () => resolvePath({ name, namespace }),
+              () => ({ name, namespace }),
+              resolvePath,
               (path) => urljoin(getServerUrl(kubeConfig()), path),
-              (fullPath) =>
-                retryCallOnError({
-                  name: `getByKey type ${type}, name: ${name}, path: ${fullPath}`,
-                  fn: () => pipe(axios, callProp("get", fullPath))(),
-                  config,
-                }),
+              (fullPath) => ({
+                name: `getByKey type ${type}, name: ${name}, path: ${fullPath}`,
+                fn: () => pipe(axios, callProp("get", fullPath))(),
+                config,
+              }),
+              retryCallOnError,
               get("data"),
               tap((data) => {
                 logger.debug(`getByKey result ${name}: ${tos(data.status)}`);
@@ -214,13 +217,14 @@ export default ({
             tap(() => {
               assert(isFunction(dependencies));
             }),
-            () => properties({ dependencies: {} }),
-            (props) =>
-              getByKey({
-                resolvePath: pathGet,
-                name: pipe(props, get("metadata.name", name)),
-                namespace: pipe(props, get("metadata.namespace")),
-              })
+            () => ({ dependencies: {} }),
+            properties,
+            all({
+              resolvePath: () => pathGet,
+              name: get("metadata.name", name),
+              namespace: get("metadata.namespace"),
+            }),
+            getByKey
           )(),
       getById:
         ({ getByKey }) =>
@@ -244,34 +248,34 @@ export default ({
                 assert(name);
                 assert(payload);
               }),
-              () =>
-                pathCreate({
-                  name,
-                  apiVersion: payload.apiVersion,
-                  namespace: payload.metadata.namespace,
-                }),
+              () => ({
+                name,
+                apiVersion: payload.apiVersion,
+                namespace: payload.metadata.namespace,
+              }),
+              pathCreate,
               tap((path) => {
                 logger.info(`create ${type}/${name}, path: ${path}`);
               }),
               (path) => urljoin(getServerUrl(kubeConfig()), path),
-              (fullPath) =>
-                retryCallOnError({
-                  name: `create ${type}/${name} path: ${fullPath}`,
-                  fn: () => pipe(axios, callProp("post", fullPath, payload))(),
-                  config,
-                  shouldRetryOnException: ({ error }) =>
-                    pipe(
-                      () => error,
-                      get("response.status"),
-                      //TODO 404 on Create ?
-                      (status) => includes(status)([404, 500]),
-                      tap((retry) => {
-                        logger.info(
-                          `shouldRetryOnException create ${type}/${name}, status: ${error.status}, retry: ${retry}`
-                        );
-                      })
-                    )(),
-                }),
+              (fullPath) => ({
+                name: `create ${type}/${name} path: ${fullPath}`,
+                fn: () => pipe(axios, callProp("post", fullPath, payload))(),
+                config,
+                shouldRetryOnException: ({ error }) =>
+                  pipe(
+                    () => error,
+                    get("response.status"),
+                    //TODO 404 on Create ?
+                    (status) => includes(status)([404, 500]),
+                    tap((retry) => {
+                      logger.info(
+                        `shouldRetryOnException create ${type}/${name}, status: ${error.status}, retry: ${retry}`
+                      );
+                    })
+                  )(),
+              }),
+              retryCallOnError,
               tap((result) => {
                 logger.info(
                   `created ${type}/${name}, status: ${result.status}`
@@ -279,11 +283,14 @@ export default ({
               }),
               get("data"),
               tap((live) =>
-                retryCall({
-                  name: `create ${type}, name: ${name}, isUpById`,
-                  fn: () => pipe({ live }, getById, isInstanceUp),
-                  config: { retryDelay: 5e3, retryCount: 5 * 12e3 },
-                })
+                pipe(
+                  () => ({
+                    name: `create ${type}, name: ${name}, isUpById`,
+                    fn: () => pipe({ live }, getById, isInstanceUp),
+                    config: { retryDelay: 5e3, retryCount: 5 * 12e3 },
+                  }),
+                  retryCall
+                )()
               )
             ),
             rejectAxiosLog({ message: `create ${type}/${name}` })
@@ -302,13 +309,13 @@ export default ({
               }),
               all({
                 fullPath: pipe(
-                  () =>
-                    pathUpdate({
-                      name: payload.metadata.name,
-                      namespace:
-                        payload.metadata.namespace ??
-                        getNamespace(dependencies().namespace),
-                    }),
+                  () => ({
+                    name: payload.metadata.name,
+                    namespace:
+                      payload.metadata.namespace ??
+                      getNamespace(dependencies().namespace),
+                  }),
+                  pathUpdate,
                   tap((path) => {
                     logger.info(`update ${type}/${name}, path: ${path}`);
                   }),
@@ -319,12 +326,12 @@ export default ({
                   defaultsDeep(pipe(live, omit(["status"])))
                 ),
               }),
-              ({ fullPath, data }) =>
-                retryCallOnError({
-                  name: `update ${type}/${name} path: ${fullPath}`,
-                  fn: () => pipe(axios, callProp("put", fullPath, data))(),
-                  config,
-                }),
+              ({ fullPath, data }) => ({
+                name: `update ${type}/${name} path: ${fullPath}`,
+                fn: () => pipe(axios, callProp("put", fullPath, data))(),
+                config,
+              }),
+              retryCallOnError,
               tap((result) => {
                 logger.info(
                   `updated ${type}/${name}, status: ${result.status}`
@@ -360,12 +367,12 @@ export default ({
                   path,
                   "?gracePeriodSeconds=10"
                 ),
-              (fullPath) =>
-                retryCallOnError({
-                  name: `destroy type ${type}, path: ${fullPath}`,
-                  fn: () => pipe(axios, callProp("delete", fullPath))(),
-                  config,
-                }),
+              (fullPath) => ({
+                name: `destroy type ${type}, path: ${fullPath}`,
+                fn: () => pipe(axios, callProp("delete", fullPath))(),
+                config,
+              }),
+              retryCallOnError,
               get("data"),
               tap((data) => {
                 logger.info(
@@ -373,11 +380,14 @@ export default ({
                 );
               }),
               tap(() =>
-                retryCall({
-                  name: `destroy ${type}, name: ${findName({ live })}, isDownById`,
-                  fn: () => pipe({ live }, getById, isEmpty),
-                  config: { retryDelay: 5e3, retryCount: 5 * 12e3 },
-                })
+                pipe(
+                  () => ({
+                    name: `destroy ${type}, name: ${findName({ live })}, isDownById`,
+                    fn: () => pipe({ live }, getById, isEmpty),
+                    config: { retryDelay: 5e3, retryCount: 5 * 12e3 },
+                  }),
+                  retryCall
+                )()
               )
             ),
             rejectAxiosLog({ message: `delete ${type} ${tos({ live })}` })
