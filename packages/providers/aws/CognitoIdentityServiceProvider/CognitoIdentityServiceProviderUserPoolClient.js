@@ -62,13 +62,6 @@ export const CognitoIdentityServiceProviderUserPoolClient = () => ({
     AuthSessionValidity: 3,
   },
   dependencies: {
-    pinpointApp: {
-      type: "App",
-      group: "Pinpoint",
-      optional: true,
-      pathId: "AnalyticsConfiguration.ApplicationId",
-      dependencyId: () => get("AnalyticsConfiguration.ApplicationId"),
-    },
     pinpointIamRole: {
       type: "Role",
       group: "IAM",

@@ -97,12 +97,6 @@ export const SESV2ConfigurationSetEventDestination = () => ({
       dependencyId: ({ lives, config }) =>
         pipe(get("EventDestination.KinesisFirehoseDestination.IamRoleArn")),
     },
-    pinpointApp: {
-      type: "App",
-      group: "Pinpoint",
-      dependencyId: ({ lives, config }) =>
-        pipe(get("EventDestination.PinpointDestination.ApplicationArn")),
-    },
     snsTopic: {
       type: "Topic",
       group: "SNS",

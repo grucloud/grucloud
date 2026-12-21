@@ -1183,45 +1183,6 @@ importers:
         specifier: 1.9.6
         version: 1.9.6
 
-  examples/aws/AppMesh/appmesh-ram:
-    dependencies:
-      '@aws-sdk/client-app-mesh':
-        specifier: 3.332.0
-        version: 3.332.0
-      '@aws-sdk/client-organizations':
-        specifier: 3.332.0
-        version: 3.332.0
-      '@aws-sdk/client-ram':
-        specifier: 3.332.0
-        version: 3.332.0
-      '@grucloud/core':
-        specifier: ^13.2.5
-        version: link:../../../../packages/core
-      '@grucloud/provider-aws':
-        specifier: ^13.2.5
-        version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
-
-  examples/aws/AppMesh/appmesh-simple:
-    dependencies:
-      '@aws-sdk/client-app-mesh':
-        specifier: 3.332.0
-        version: 3.332.0
-      '@aws-sdk/client-ram':
-        specifier: 3.332.0
-        version: 3.332.0
-      '@grucloud/core':
-        specifier: ^13.2.5
-        version: link:../../../../packages/core
-      '@grucloud/provider-aws':
-        specifier: ^13.2.5
-        version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
-
   examples/aws/AppRunner/apprunner-cdk:
     dependencies:
       '@aws-sdk/client-apprunner':
@@ -1882,24 +1843,6 @@ importers:
         specifier: 3.332.0
         version: 3.332.0
       '@aws-sdk/client-s3':
-        specifier: 3.332.0
-        version: 3.332.0
-      '@grucloud/core':
-        specifier: ^13.2.5
-        version: link:../../../../packages/core
-      '@grucloud/provider-aws':
-        specifier: ^13.2.5
-        version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
-
-  examples/aws/Cloud9/cloud9-simple:
-    dependencies:
-      '@aws-sdk/client-cloud9':
-        specifier: 3.332.0
-        version: 3.332.0
-      '@aws-sdk/client-ec2':
         specifier: 3.332.0
         version: 3.332.0
       '@grucloud/core':
@@ -2836,33 +2779,6 @@ importers:
         specifier: 3.332.0
         version: 3.332.0
       '@aws-sdk/client-elastic-load-balancing-v2':
-        specifier: 3.332.0
-        version: 3.332.0
-      '@grucloud/core':
-        specifier: ^13.2.5
-        version: link:../../../../packages/core
-      '@grucloud/provider-aws':
-        specifier: ^13.2.5
-        version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
-
-  examples/aws/CodeGuruReviewer/codegurureviwer-simple:
-    dependencies:
-      '@aws-sdk/client-codecommit':
-        specifier: 3.332.0
-        version: 3.332.0
-      '@aws-sdk/client-codeguru-reviewer':
-        specifier: 3.332.0
-        version: 3.332.0
-      '@aws-sdk/client-codestar-connections':
-        specifier: 3.332.0
-        version: 3.332.0
-      '@aws-sdk/client-kms':
-        specifier: 3.332.0
-        version: 3.332.0
-      '@aws-sdk/client-s3':
         specifier: 3.332.0
         version: 3.332.0
       '@grucloud/core':
@@ -7200,21 +7116,6 @@ importers:
         specifier: 1.9.6
         version: 1.9.6
 
-  examples/aws/Pinpoint/pinpoint-simple:
-    dependencies:
-      '@aws-sdk/client-pinpoint':
-        specifier: 3.332.0
-        version: 3.332.0
-      '@grucloud/core':
-        specifier: ^13.2.5
-        version: link:../../../../packages/core
-      '@grucloud/provider-aws':
-        specifier: ^13.2.5
-        version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
-
   examples/aws/Pipes/eventbridge-pipes-ddb-stream-lambda-sfn-enrich:
     dependencies:
       '@aws-sdk/client-cloudwatch':
@@ -9609,21 +9510,6 @@ importers:
         specifier: 3.332.0
         version: 3.332.0
       '@aws-sdk/client-synthetics':
-        specifier: 3.332.0
-        version: 3.332.0
-      '@grucloud/core':
-        specifier: ^13.2.5
-        version: link:../../../../packages/core
-      '@grucloud/provider-aws':
-        specifier: ^13.2.5
-        version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
-
-  examples/aws/TimestreamWrite/timestream-write-simple:
-    dependencies:
-      '@aws-sdk/client-timestream-write':
         specifier: 3.332.0
         version: 3.332.0
       '@grucloud/core':
@@ -12089,9 +11975,6 @@ importers:
       '@aws-sdk/client-apigatewayv2':
         specifier: 3.332.0
         version: 3.332.0
-      '@aws-sdk/client-app-mesh':
-        specifier: 3.332.0
-        version: 3.332.0
       '@aws-sdk/client-appconfig':
         specifier: 3.332.0
         version: 3.332.0
@@ -12137,9 +12020,6 @@ importers:
       '@aws-sdk/client-budgets':
         specifier: 3.332.0
         version: 3.332.0
-      '@aws-sdk/client-cloud9':
-        specifier: 3.332.0
-        version: 3.332.0
       '@aws-sdk/client-cloudformation':
         specifier: 3.332.0
         version: 3.332.0
@@ -12171,9 +12051,6 @@ importers:
         specifier: 3.332.0
         version: 3.332.0
       '@aws-sdk/client-codedeploy':
-        specifier: 3.332.0
-        version: 3.332.0
-      '@aws-sdk/client-codeguru-reviewer':
         specifier: 3.332.0
         version: 3.332.0
       '@aws-sdk/client-codepipeline':
@@ -12416,9 +12293,6 @@ importers:
       '@aws-sdk/client-osis':
         specifier: 3.332.0
         version: 3.332.0
-      '@aws-sdk/client-pinpoint':
-        specifier: 3.332.0
-        version: 3.332.0
       '@aws-sdk/client-pipes':
         specifier: 3.332.0
         version: 3.332.0
@@ -12540,12 +12414,6 @@ importers:
         specifier: 3.332.0
         version: 3.332.0
       '@aws-sdk/client-synthetics':
-        specifier: 3.332.0
-        version: 3.332.0
-      '@aws-sdk/client-timestream-query':
-        specifier: 3.332.0
-        version: 3.332.0
-      '@aws-sdk/client-timestream-write':
         specifier: 3.332.0
         version: 3.332.0
       '@aws-sdk/client-transfer':

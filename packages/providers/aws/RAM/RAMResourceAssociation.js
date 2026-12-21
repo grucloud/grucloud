@@ -55,16 +55,6 @@ const findDependencyFromEntity =
 //  transitGatewayMulticastDomain
 
 const RamResourceDependencies = {
-  appMesh: {
-    type: "Mesh",
-    group: "AppMesh",
-    arnKey: "metadata.arn",
-    dependencyId: findDependencyFromEntity({
-      type: "Mesh",
-      group: "AppMesh",
-      arnKey: "metadata.arn",
-    }),
-  },
   ipamPool: {
     type: "IpamPool",
     group: "EC2",

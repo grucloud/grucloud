@@ -2,7 +2,7 @@
 id: ResourcesList
 title: Resources List
 ---
-List of 810 resources in 166 services for provider aws:
+List of 802 resources in 163 services for provider aws:
 
 * AccessAnalyzer: 
 [Analyzer](./AccessAnalyzer/Analyzer.md), [ArchiveRule](./AccessAnalyzer/ArchiveRule.md)
