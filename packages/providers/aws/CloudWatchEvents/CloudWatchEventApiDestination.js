@@ -30,23 +30,6 @@ export const CloudWatchEventApiDestination = ({}) => ({
     "LastModifiedTime",
   ],
   getByName: getByNameCore,
-  getList: ({ client, endpoint, getById, config }) =>
-    pipe(
-      tap((params) => {
-        assert(client);
-        assert(endpoint);
-        assert(getById);
-        assert(config);
-      }),
-      () => ({
-        parent: { type: "Connection", group: "CloudWatchEvents" },
-        pickKey: pipe(pick(["ConnectionArn"])),
-        method: "listApiDestinations",
-        getParam: "ApiDestinations",
-        config,
-      }),
-      client.getListWithParent
-    )(),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   getById: {
     method: "describeApiDestination",

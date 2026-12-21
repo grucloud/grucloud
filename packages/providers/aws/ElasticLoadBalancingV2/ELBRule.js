@@ -171,8 +171,6 @@ export const ElasticLoadBalancingV2Rule = ({ compare }) => ({
   type: "Rule",
   package: "elastic-load-balancing-v2",
   client: "ElasticLoadBalancingV2",
-  propertiesDefault: {},
-  omitProperties: [],
   inferName:
     ({ dependenciesSpec: { listener } }) =>
     ({ Priority }) =>

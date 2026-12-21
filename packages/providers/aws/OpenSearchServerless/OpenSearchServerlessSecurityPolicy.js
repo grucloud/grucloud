@@ -49,7 +49,6 @@ export const OpenSearchServerlessSecurityPolicy = ({ compare }) => ({
   inferName: findName,
   findName,
   findId: findName,
-  dependencies: {},
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     vpcEndpoints: {

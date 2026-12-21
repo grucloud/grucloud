@@ -46,7 +46,6 @@ export const ApiGatewayV2DomainName = () => ({
   type: "DomainName",
   package: "apigatewayv2",
   client: "ApiGatewayV2",
-  propertiesDefault: {},
   inferName: () => get("DomainName"),
   findName: () => get("DomainName"),
   findId: () => get("DomainName"),

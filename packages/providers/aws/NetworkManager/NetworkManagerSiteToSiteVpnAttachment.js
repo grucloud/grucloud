@@ -56,15 +56,6 @@ export const NetworkManagerSiteToSiteVpnAttachment = () => ({
   package: "networkmanager",
   client: "NetworkManager",
   propertiesDefault: {},
-  omitProperties: [
-    "CoreNetworkId",
-    "CoreNetworkArn",
-    "AttachmentId",
-    "State",
-    "ResourceArn",
-    "AttachmentPolicyRuleNumber",
-    "OwnerAccountId",
-  ],
   inferName: ({ dependenciesSpec: { coreNetwork, vpnConnection } }) =>
     pipe(
       tap(() => {

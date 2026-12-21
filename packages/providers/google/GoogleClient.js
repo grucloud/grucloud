@@ -436,7 +436,6 @@ export default ({
       pathUpdate,
       pathDelete,
       verbUpdate,
-      findTargetId,
       isInstanceUp,
       isInstanceDown,
       onResponseGet,

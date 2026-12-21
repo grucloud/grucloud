@@ -42,6 +42,7 @@ describe("replacerCredentials", function () {
   it("YAML.stringify corner case", async function () {
     const result = YAML.stringify({
       key1: undefined,
+      // eslint-disable-next-line no-dupe-keys
       key1: null,
       arr: [],
       fn: () => {},

@@ -208,42 +208,6 @@ export const EC2RouteTableAssociation = ({ compare }) => ({
     method: "disassociateRouteTable",
     ignoreErrorCodes: ["InvalidAssociationID.NotFound"],
   },
-  getByName:
-    ({ endpoint }) =>
-    ({ name, isDefault, resolvedDependencies }) =>
-      pipe(
-        tap((params) => {
-          assert(resolvedDependencies);
-        }),
-        () => resolvedDependencies,
-        switchCase(
-          get("vpc"),
-          get("vpc.live.VpcId"),
-          get("routeTable"),
-          get("routeTable.live.VpcId"),
-          () => {
-            assert(false, "no vpc or route table dependencies");
-          }
-        ),
-        tap((VpcId) => {
-          assert(VpcId);
-        }),
-        all({
-          filterName: switchCase(
-            () => isDefault,
-            () => ({ Name: "association.main", Values: [true] }),
-            () => ({ Name: "tag:Name", Values: [extractRouteTableName(name)] })
-          ),
-          filterVpc: (VpcId) => ({
-            Name: "vpc-id",
-            Values: [VpcId],
-          }),
-        }),
-        ({ filterName, filterVpc }) => ({ Filters: [filterName, filterVpc] }),
-        endpoint().describeRouteTables,
-        get("RouteTables"),
-        first
-      )(),
   getByName: getByNameCore,
   configDefault: ({
     name,

@@ -69,13 +69,6 @@ export const EKSCluster = ({ compare }) => ({
   type: "Cluster",
   package: "eks",
   client: "EKS",
-  inferName: () =>
-    pipe(
-      get("name"),
-      tap((Name) => {
-        assert(Name);
-      })
-    ),
   findName: () =>
     pipe(
       get("name"),

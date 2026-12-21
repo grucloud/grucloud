@@ -93,11 +93,6 @@ export const RedshiftPartner = () => ({
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Redshift.html#describePartners-property
-  getList: {
-    method: "describePartners",
-    getParam: "PartnerIntegrationInfoList",
-    decorate,
-  },
   getList: ({ client, endpoint, getById, config }) =>
     pipe(
       {

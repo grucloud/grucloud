@@ -67,7 +67,6 @@ export const AutoScalingLaunchConfiguration = ({}) => ({
   package: "auto-scaling",
   client: "AutoScaling",
   propertiesDefault: {},
-  omitProperties: [],
   inferName: () =>
     pipe(
       get("LaunchConfigurationName"),

@@ -55,7 +55,6 @@ export const OpenSearchServerlessCollection = ({ compare }) => ({
         assert(id);
       })
     ),
-  dependencies: {},
   ignoreErrorCodes: ["ResourceNotFoundException"],
   dependencies: {
     kmsKey: {
@@ -81,7 +80,6 @@ export const OpenSearchServerlessCollection = ({ compare }) => ({
   getList: {
     method: "listCollections",
     getParam: "collectionSummaries",
-    decorate,
     decorate: get("getById"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/OpenSearchServerless.html#createCollection-property

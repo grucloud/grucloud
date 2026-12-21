@@ -80,9 +80,6 @@ export default () =>
       },
       {
         type: "Binding",
-        dependencies: {
-          serviceAccount: { type: "ServiceAccount", group: "iam" },
-        },
         inferName: () => pipe(() => "role", get),
         Client: GcpIamBinding,
         isOurMinion: isOurMinionIamBinding,

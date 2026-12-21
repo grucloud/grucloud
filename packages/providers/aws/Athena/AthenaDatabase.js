@@ -94,11 +94,6 @@ export const AthenaDatabase = () => ({
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Athena.html#listDatabases-property
-  getList: {
-    method: "listDatabases",
-    getParam: "DatabaseList",
-    decorate: ({ getById }) => pipe(toDatabaseName, getById),
-  },
   getList: ({ client, endpoint, getById, config }) =>
     pipe(
       {

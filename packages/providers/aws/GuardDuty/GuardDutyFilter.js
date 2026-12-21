@@ -81,11 +81,6 @@ export const GuardDutyFilter = () => ({
     ignoreErrorMessages,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html#listFilters-property
-  getList: {
-    method: "listFilters",
-    getParam: "Filters",
-    decorate,
-  },
   getList: ({ client, endpoint, getById, config }) =>
     pipe(
       {

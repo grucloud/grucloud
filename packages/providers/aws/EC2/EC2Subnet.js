@@ -209,7 +209,6 @@ export const EC2Subnet = ({ compare }) => ({
   findName,
   findId,
   ignoreErrorCodes: ["InvalidSubnetID.NotFound"],
-  dependencies: {},
   cannotBeDeleted,
   managedByOther,
   isDefault,

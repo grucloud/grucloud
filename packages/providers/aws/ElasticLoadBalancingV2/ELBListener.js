@@ -122,7 +122,6 @@ export const ElasticLoadBalancingV2Listener = ({ compare }) => ({
       })
     ),
   ignoreErrorCodes,
-  managedByOther,
   dependencies: {
     loadBalancer: {
       type: "LoadBalancer",

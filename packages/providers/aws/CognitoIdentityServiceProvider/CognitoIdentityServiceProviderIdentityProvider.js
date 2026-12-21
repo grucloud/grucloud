@@ -25,14 +25,6 @@ export const CognitoIdentityServiceProviderIdentityProvider = () => ({
   package: "cognito-identity-provider",
   client: "CognitoIdentityProvider",
   inferName: () => get("ProviderName"),
-  dependencies: {
-    userPool: {
-      type: "UserPool",
-      group: "CognitoIdentityServiceProvider",
-      parent: true,
-      dependencyId: () => get("UserPoolId"),
-    },
-  },
   findName: () =>
     pipe(
       get("ProviderName"),

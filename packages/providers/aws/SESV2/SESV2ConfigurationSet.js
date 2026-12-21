@@ -82,7 +82,6 @@ export const SESV2ConfigurationSet = ({ compare }) => ({
   getList: {
     method: "listConfigurationSets",
     getParam: "ConfigurationSets",
-    decorate,
     decorate: ({ getById }) =>
       pipe(objOf("ConfigurationSetName"), getById),
   },

@@ -70,11 +70,6 @@ export const SSMMaintenanceWindowTarget = () => ({
     getField: "Targets",
     decorate,
   },
-  getList: {
-    method: "describeMaintenanceWindowTargets",
-    getParam: "Targets",
-    decorate,
-  },
   getList: ({ client, endpoint, getById, config }) =>
     pipe(
       {

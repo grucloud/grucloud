@@ -119,11 +119,6 @@ export const GuardDutyIPSet = () => ({
     ignoreErrorMessages,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html#listIPSets-property
-  getList: {
-    method: "listIPSets",
-    getParam: "IPSets",
-    decorate,
-  },
   getList: ({ client, endpoint, getById, config }) =>
     pipe(
       {

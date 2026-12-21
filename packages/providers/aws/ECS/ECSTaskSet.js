@@ -76,13 +76,6 @@ export const ECSTaskSet = ({ compare }) => ({
   client: "ECS",
   inferName: findName,
   findName,
-  findId: () =>
-    pipe(
-      get("taskSet"),
-      tap((id) => {
-        assert(id);
-      })
-    ),
   findId: () => get("taskSet"),
   managedByOther,
   ignoreErrorCodes: ["ClusterNotFoundException", "InvalidParameterException"],

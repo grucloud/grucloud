@@ -74,7 +74,6 @@ export const FSxFileCache = () => ({
   ],
   findName: findNameInTagsOrId({ findId }),
   findId,
-  dependencies: {},
   dependencies: {
     kmsKey: {
       type: "Key",

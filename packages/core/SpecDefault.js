@@ -46,7 +46,6 @@ const defaultConfig = ({ config = {}, provider }) =>
 
 const useParams = ({ params, provider, programOptions, spec }) => ({
   ...params,
-  spec,
   readOnly: true,
   spec: pipe(spec, set("listOnly", true)),
   provider,

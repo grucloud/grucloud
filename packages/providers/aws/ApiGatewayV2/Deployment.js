@@ -53,7 +53,6 @@ export const ApiGatewayV2Deployment = ({ compare }) => ({
     ),
   managedByOther,
   cannotBeDeleted: managedByOther,
-  propertiesDefault: {},
   ignoreErrorCodes: ["NotFoundException", "BadRequestException"],
   ignoreResource: () =>
     pipe(
@@ -115,11 +114,6 @@ export const ApiGatewayV2Deployment = ({ compare }) => ({
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ApiGatewayV2.html#listDeployments-property
-  getList: {
-    method: "listDeployments",
-    getParam: "Deployments",
-    decorate: get("getById"),
-  },
   getList: ({ client, endpoint, getById, config }) =>
     pipe(
       {

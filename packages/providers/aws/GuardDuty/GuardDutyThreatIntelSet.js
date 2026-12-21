@@ -118,11 +118,6 @@ export const GuardDutyThreatIntelSet = () => ({
     ignoreErrorMessages,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html#listThreatIntelSets-property
-  getList: {
-    method: "listThreatIntelSets",
-    getParam: "ThreatIntelSets",
-    decorate,
-  },
   getList: ({ client, endpoint, getById, config }) =>
     pipe(
       {

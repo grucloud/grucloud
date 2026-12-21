@@ -73,11 +73,6 @@ export const IVSStreamKey = ({ compare }) => ({
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IVS.html#listStreamKeys-property
-  getList: {
-    method: "listStreamKeys",
-    getParam: "streamKeys",
-    decorate: get("getById"),
-  },
   getList: ({ client, endpoint, getById, config }) =>
     pipe(
       {

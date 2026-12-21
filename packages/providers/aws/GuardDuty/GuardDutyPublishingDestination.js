@@ -123,11 +123,6 @@ export const GuardDutyPublishingDestination = () => ({
     ignoreErrorMessages,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GuardDuty.html#listPublishingDestinations-property
-  getList: {
-    method: "listPublishingDestinations",
-    getParam: "PublishingDestinations",
-    decorate,
-  },
   getList: ({ client, endpoint, getById, config }) =>
     pipe(
       {

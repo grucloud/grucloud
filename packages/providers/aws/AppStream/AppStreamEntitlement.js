@@ -72,11 +72,6 @@ export const AppStreamEntitlement = () => ({
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppStream.html#describeEntitlements-property
-  getList: {
-    method: "describeEntitlements",
-    getParam: "Entitlements",
-    decorate,
-  },
   getList: ({ client, endpoint, getById, config }) =>
     pipe(
       {

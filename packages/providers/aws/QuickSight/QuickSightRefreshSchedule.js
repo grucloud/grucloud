@@ -39,13 +39,6 @@ export const QuickSightRefreshSchedule = () => ({
   client: "QuickSight",
   propertiesDefault: {},
   omitProperties: ["Arn", "AwsAccountId", "ScheduleId", "DataSetId"],
-  inferName: () =>
-    pipe(
-      get("Name"),
-      tap((Name) => {
-        assert(Name);
-      })
-    ),
   inferName:
     ({ dependenciesSpec: { dataSet } }) =>
     () =>

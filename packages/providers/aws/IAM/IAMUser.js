@@ -264,7 +264,6 @@ export const IAMUser = ({}) => ({
   type: "User",
   package: "iam",
   client: "IAM",
-  propertiesDefault: {},
   omitProperties: [
     "UserId",
     "Arn",

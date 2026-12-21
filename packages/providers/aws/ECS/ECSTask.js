@@ -89,11 +89,6 @@ export const ECSTask = () => ({
     decorate,
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ECS.html#listTasks-property
-  getList: {
-    method: "listTasks",
-    getParam: "Tasks",
-    decorate: get("getById"),
-  },
   getList: ({ client, endpoint, getById, config }) =>
     pipe(
       {

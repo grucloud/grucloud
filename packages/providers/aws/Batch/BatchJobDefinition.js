@@ -51,7 +51,6 @@ export const BatchJobDefinition = ({}) => ({
   package: "batch",
   client: "Batch",
   inferName: () => get("jobDefinitionName"),
-  findName: () => pipe(get("jobDefinitionName")),
   findName:
     ({ lives }) =>
     (live) =>

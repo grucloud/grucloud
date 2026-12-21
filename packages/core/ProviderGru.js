@@ -1030,7 +1030,6 @@ export const ProviderGru = ({
     planApply,
     planQueryDestroy,
     planDestroy,
-    generateCode,
     getProvider,
     getProviders,
     runCommand,
