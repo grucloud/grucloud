@@ -1,7 +1,7 @@
 import assert from "node:assert";
 import { MockServer } from "../MockServer.js";
 import Axios from "axios";
-import { map, pipe, tap, tryCatch } from "riocuru";
+import { first, get, map, pipe, tap, tryCatch } from "riocuru";
 
 import { portDefault } from "../MockServer.js";
 assert(portDefault);
@@ -43,11 +43,11 @@ describe("MockServer", function () {
         pipe(
           route,
           (route) => axios.post(route, {}),
-          (result) => {
+          tap((result) => {
             assert.equal(result.status, 200);
             assert(result.data.id);
-            return result.data.id;
-          },
+          }),
+          get("data.id"),
           (id) =>
             pipe(
               id,
@@ -58,12 +58,13 @@ describe("MockServer", function () {
               },
               // Get All
               () => axios.get(route),
-              (result) => {
+              tap((result) => {
                 assert.equal(result.status, 200);
-                const { data } = result;
-                assert(data);
-                return data[0].id;
-              },
+                assert(result.data);
+              }),
+              get("data"),
+              first,
+              get("id"),
               // Delete
               (id) => axios.delete(`${route}/${id}`),
               tap((result) => {
