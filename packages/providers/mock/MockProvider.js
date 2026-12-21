@@ -16,7 +16,7 @@ const fnSpecs = (config) => {
 
   const configDefault = ({ name, properties }) => ({
     name,
-    tags: [toTagName(name, config.tag)],
+    tags: [toTagName({ name, tag: config.tag })],
     ...properties,
   });
 
@@ -105,11 +105,11 @@ const fnSpecs = (config) => {
                   zone: `projects/${config.project}/zones/${config.zone}`,
                   machineType: `projects/${config.project}/zones/${config.zone}/machineTypes/${machineType}`,
                   tags: {
-                    items: [toTagName(name, config.tag)],
+                    items: [toTagName({ name, tag: config.tag })],
                   },
                   disks: [
                     {
-                      deviceName: toTagName(name, config.tag),
+                      deviceName: toTagName({ name, tag: config.tag }),
                       initializeParams: {
                         sourceImage:
                           "projects/debian-cloud/global/images/debian-9-stretch-v20200420",

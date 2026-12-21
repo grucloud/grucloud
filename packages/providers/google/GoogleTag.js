@@ -25,7 +25,7 @@ export const isOurMinion = ({ live, config }) =>
       assert(config.managedByKey);
     }),
     switchCase(
-      () => hasTag(live.description, config.managedByDescription),
+      () => hasTag({ name: live.description, tag: config.managedByDescription }),
       true,
       () =>
         pipe(live, get("labels", {}), Object.entries, some(isGruLabel(config))),

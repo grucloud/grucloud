@@ -95,7 +95,7 @@ const configDefault = ({ config }) =>
               boot: true,
               mode: "READ_WRITE",
               autoDelete: true,
-              deviceName: toTagName(name, config.managedByTag),
+              deviceName: toTagName({ name, tag: config.managedByTag }),
               initializeParams: {
                 sourceImage,
                 diskType: `projects/${config.projectId}/zones/${config.zone}/diskTypes/${diskType}`,

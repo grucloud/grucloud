@@ -191,7 +191,7 @@ const destroy =
         ),
         pipe(
           tap((error, { bucket, name }) =>
-            logError(`destroyed ${bucket}::${name}`, error)
+            logError({ prefix: `destroyed ${bucket}::${name}`, error })
           ),
           axiosErrorToJSON,
           (error) => Promise.reject(error)

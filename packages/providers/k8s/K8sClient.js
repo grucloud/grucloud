@@ -105,7 +105,7 @@ const rejectAxiosLog =
   (error) =>
     pipe(
       tap(() => {
-        logError(message, error);
+        logError({ prefix: message, error });
       }),
       () => Promise.reject(wrapError(axiosErrorToJSON(error)))
     )();
