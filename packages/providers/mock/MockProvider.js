@@ -23,44 +23,52 @@ const fnSpecs = (config) => {
   return pipe(
     [
       {
-        Client: ({ spec }) =>
-          MockClient({
+        Client: pipe(
+          ({ spec }) => ({
             spec,
             url: `/image`,
             config,
           }),
+          MockClient
+        ),
 
         type: "Image",
         listOnly: true,
       },
       {
-        Client: ({ spec }) =>
-          MockClient({
+        Client: pipe(
+          ({ spec }) => ({
             spec,
             url: `/volume`,
             config,
             configDefault,
           }),
+          MockClient
+        ),
         type: "Volume",
       },
       {
-        Client: ({ spec }) =>
-          MockClient({
+        Client: pipe(
+          ({ spec }) => ({
             spec,
             url: `/ip`,
             config,
             configDefault,
           }),
+          MockClient
+        ),
         type: "Ip",
       },
       {
-        Client: ({ spec }) =>
-          MockClient({
+        Client: pipe(
+          ({ spec }) => ({
             spec,
             url: `/security_group`,
             config,
             configDefault,
           }),
+          MockClient
+        ),
         type: "SecurityGroup",
         dependencies: {
           securityGroup: { type: "SecurityGroup", group: "Compute" },
@@ -82,8 +90,8 @@ const fnSpecs = (config) => {
             group: "Compute",
           },
         },
-        Client: ({ spec }) =>
-          MockClient({
+        Client: pipe(
+          ({ spec }) => ({
             spec,
             url: `/server`,
             config,
@@ -137,13 +145,15 @@ const fnSpecs = (config) => {
               );
             },
           }),
+          MockClient
+        ),
         type: "Server",
       },
     ],
     map(
       defaultsDeep({
         isOurMinion,
-        compare: compare({ filterLive: () => omit(["id"]) }),
+        compare: compare({ filterLive: () => pipe(() => ["id"], omit)() }),
         group: "Compute",
       })
     )
@@ -171,7 +181,7 @@ export const MockProvider = ({
     name,
     makeConfig: mergeConfigMock,
     fnSpecs,
-    start: () => setTimeout(1),
+    start: pipe(() => 1, setTimeout),
     info: mergeConfigMock,
     ...other,
   });

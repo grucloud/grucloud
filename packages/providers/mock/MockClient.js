@@ -37,7 +37,7 @@ export const MockClient = ({ spec, url, config, findId, configDefault }) => {
     axios: createAxios({ spec, url, config }),
     findId,
     configDefault,
-    findName: () => get("name"),
+    findName: () => pipe(() => "name", get)(),
     shouldRetryOnExceptionCreate,
   });
 };

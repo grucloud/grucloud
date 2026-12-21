@@ -12,9 +12,11 @@ export const isOurMinion = ({ live, config }) =>
   pipe(
     live,
     or(
-      pipe(get("name"), (name) => hasTag({ name, tag: config.tag })),
-      pipe(get("description"), (description) =>
-        hasTag({ name: description, tag: config.tag })
+      pipe(get("name"), (name) => ({ name, tag: config.tag }), hasTag),
+      pipe(
+        get("description"),
+        (description) => ({ name: description, tag: config.tag }),
+        hasTag
       ),
       pipe(get("tags.items"), hasTagIn({ config })),
       pipe(get("tags"), hasTagIn({ config }))
