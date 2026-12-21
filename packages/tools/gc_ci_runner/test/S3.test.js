@@ -5,11 +5,12 @@ import { pipe, tap } from "riocuru";
 import { ListObjectsV2Command } from "@aws-sdk/client-s3";
 import { createS3Client, createUploadStream } from "../src/S3Client.js";
 
-describe("S3", () => {
-  const S3_BUCKET = process.env.S3_BUCKET;
-  assert(S3_BUCKET);
+const send = (s3Client) => (cmd) => s3Client.send(cmd);
+const S3_BUCKET = process.env.S3_BUCKET;
+const stream = new Stream.PassThrough();
 
-  let stream = new Stream.PassThrough();
+describe("S3", () => {
+  assert(S3_BUCKET);
 
   it("list s3 bucket", () =>
     pipe(
@@ -22,7 +23,7 @@ describe("S3", () => {
               Bucket: S3_BUCKET,
               MaxKeys: 1,
             }),
-          (cmd) => s3Client.send(cmd)
+          send(s3Client)
         )()
     )());
 

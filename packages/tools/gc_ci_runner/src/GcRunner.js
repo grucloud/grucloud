@@ -12,6 +12,8 @@ import { connectToWebSocketServer } from "./WebSocketClient.js";
 
 //const sqlConnect = () => sql`SELECT 1;`;
 
+const wsSend = (ws) => (message) => ws.send(message);
+
 const stream = new Stream.PassThrough();
 
 const GcRunner = ({
@@ -70,7 +72,7 @@ const GcRunner = ({
             map.series(createRunStep({ stream, ws })),
             () => ({ command: "end", data: {} }),
             JSON.stringify,
-            (x) => ws.send(x)
+            wsSend(ws)
           ),
           (error) =>
             pipe(
@@ -87,7 +89,7 @@ const GcRunner = ({
                 },
               }),
               JSON.stringify,
-              (x) => ws.send(x),
+              wsSend(ws),
               () => ({ error: error.toString() })
             )()
         ),
