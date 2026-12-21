@@ -52,24 +52,24 @@ export const findDependenciesGraphqlApi = ({ live, lives, config }) => ({
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppSync.html#tagResource-property
 export const tagResource =
-  ({ appSync, property }) =>
+  ({ appSync: client, property }) =>
   ({ live }) =>
     pipe(
       tap((params) => {
         assert(live[property]);
       }),
       (tags) => ({ resourceArn: live[property], tags }),
-      appSync().tagResource
+      client().tagResource
     );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppSync.html#untagResource-property
 export const untagResource =
-  ({ appSync, property }) =>
+  ({ appSync: client, property }) =>
   ({ live }) =>
     pipe(
       tap((params) => {
         assert(live[property]);
       }),
       (tagKeys) => ({ resourceArn: live[property], tagKeys }),
-      appSync().untagResource
+      client().untagResource
     );

@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  all,
   assign,
   defaultsDeep,
   get,
@@ -34,10 +35,7 @@ const decorate = ({ endpoint }) =>
     assign({
       Tags: tryCatch(
         pipe(
-          ({ AssociationId }) => ({
-            ResourceId: AssociationId,
-            ResourceType: "Association",
-          }),
+          all({ ResourceId: get("AssociationId"), ResourceType: "Association" }),
           endpoint().listTagsForResource,
           get("TagList")
         ),

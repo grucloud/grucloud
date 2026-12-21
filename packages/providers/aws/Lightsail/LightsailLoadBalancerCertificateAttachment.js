@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { defaultsDeep, get, pick, pipe, switchCase, tap } from "riocuru";
+import { all, defaultsDeep, get, pick, pipe, switchCase, tap } from "riocuru";
 
 const findName = () => pipe(get("loadBalancerName"));
 
@@ -20,10 +20,7 @@ const decorate = ({ endpoint, live }) =>
     }),
     switchCase(
       get("isAttached"),
-      ({ name, loadBalancerName }) => ({
-        certificateName: name,
-        loadBalancerName,
-      }),
+      all({ certificateName: get("name"), loadBalancerName: get("loadBalancerName") }),
       undefined
     )
   );
@@ -116,10 +113,7 @@ export const LightsailLoadBalancerCertificateAttachment = ({ compare }) => ({
         }),
         switchCase(
           get("isAttached"),
-          ({ name, loadBalancerName }) => ({
-            certificateName: name,
-            loadBalancerName,
-          }),
+          all({ certificateName: get("name"), loadBalancerName: get("loadBalancerName") }),
           undefined
         )
       ),

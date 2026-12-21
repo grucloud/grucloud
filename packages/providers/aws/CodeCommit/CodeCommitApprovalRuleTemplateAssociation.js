@@ -3,6 +3,7 @@ import {
   defaultsDeep,
   get,
   includes,
+  objOf,
   pick,
   pipe,
   switchCase,
@@ -121,7 +122,7 @@ export const CodeCommitApprovalRuleTemplateAssociation = () => ({
             tap((params) => {
               assert(parent.approvalRuleTemplateName);
             }),
-            (repositoryName) => ({ repositoryName }),
+            objOf("repositoryName"),
             defaultsDeep({
               approvalRuleTemplateName: parent.approvalRuleTemplateName,
             })

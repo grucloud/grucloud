@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { callProp, defaultsDeep, get, pick, pipe, tap } from "riocuru";
+import { all, callProp, defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { findNameInTagsOrId } from "../AwsCommon.js";
@@ -23,10 +23,7 @@ const pickId = pipe(
     assert(taskArn);
     assert(clusterArn);
   }),
-  ({ taskArn, clusterArn }) => ({
-    task: taskArn,
-    cluster: clusterArn,
-  })
+  all({ task: get("taskArn"), cluster: get("clusterArn") })
 );
 
 const findId = () =>

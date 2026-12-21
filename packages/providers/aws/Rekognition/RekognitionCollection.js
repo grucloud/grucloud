@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
+import { defaultsDeep, get, objOf, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
@@ -74,7 +74,7 @@ export const RekognitionCollection = () => ({
     method: "listCollections",
     getParam: "CollectionIds",
     decorate: ({ getById }) =>
-      pipe((CollectionId) => ({ CollectionId }), getById),
+      pipe(objOf("CollectionId"), getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Rekognition.html#createCollection-property
   create: {

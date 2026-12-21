@@ -6,6 +6,7 @@ import {
   defaultsDeep,
   filterOut,
   get,
+  identity,
   isEmpty,
   isFunction,
   map,
@@ -89,28 +90,10 @@ const getRegion = (config) =>
       )()
   )();
 
-const createAwsProvider = ({
-  region,
-  name = "aws",
-  stage = "dev",
-  config,
-  programOptions,
-  configs = [],
-  mapGloblalNameToResource,
-  ...other
-}) => {
-  assert(
-    or(
-      not(() => config),
-      () => isFunction(config)
-    )(),
-    "config must be a function"
-  );
-
-  let accountId;
-  let _credentials;
-  //TODO wrap for retry
-  const fetchAccountId = (config) =>
+//TODO wrap for retry
+const fetchAccountId =
+  ({ name }) =>
+  (config) =>
     tryCatch(
       pipe(
         tap(() => {
@@ -128,160 +111,192 @@ const createAwsProvider = ({
       (error) => Promise.reject(error)
     )();
 
-  const makeConfig = pipe(() =>
-    mergeConfig({
-      configDefault: {
-        credentials: _credentials,
-        stage,
-        accountId: pipe(
-          () => accountId,
-          tap(() => {
-            assert(accountId);
-          })
-        ),
-        region,
-        partition: "aws",
-      },
-      config,
-      configs,
+const assumeRoleWebIdentity = ({ RoleArn, RoleSessionName }) =>
+  pipe(
+    tap((WebIdentityToken) => {
+      assert(WebIdentityToken);
+      assert(RoleArn);
+    }),
+    (WebIdentityToken) => ({
+      WebIdentityToken,
+      RoleSessionName,
+      RoleArn,
+    }),
+    (input) => new AssumeRoleWithWebIdentityCommand(input),
+    (command) =>
+      new STSClient({
+        region: "us-east-1",
+      }).send(command),
+    get("Credentials"),
+    all({
+      accessKeyId: get("AccessKeyId"),
+      secretAccessKey: get("SecretAccessKey"),
+      sessionToken: get("SessionToken"),
     })
   );
 
-  const assumeRoleWebIdentity = ({ RoleArn, RoleSessionName }) =>
-    pipe(
-      tap((WebIdentityToken) => {
-        assert(WebIdentityToken);
-        assert(RoleArn);
-      }),
-      (WebIdentityToken) => ({
-        WebIdentityToken,
-        RoleSessionName,
-        RoleArn,
-      }),
-      (input) => new AssumeRoleWithWebIdentityCommand(input),
-      (command) =>
-        new STSClient({
-          region: "us-east-1",
-        }).send(command),
-      get("Credentials"),
-      ({ AccessKeyId, SecretAccessKey, SessionToken }) => ({
-        accessKeyId: AccessKeyId,
-        secretAccessKey: SecretAccessKey,
-        sessionToken: SessionToken,
-      })
-    );
-
-  const information = () => ({
-    accountId,
-    region,
-    config: pipe(makeConfig, omit(["accountId"]))(),
-  });
-
-  const start = pipe(
-    () => process.env,
-    tap.if(
-      get("GRUCLOUD_ROLE_WEB_IDENTITY_ARN"),
+const createAwsProvider = ({
+  region,
+  name = "aws",
+  stage = "dev",
+  config,
+  programOptions,
+  configs = [],
+  mapGloblalNameToResource,
+  ...other
+}) =>
+  pipe(
+    tap(() => {
+      assert(
+        or(
+          not(() => config),
+          () => isFunction(config)
+        )(),
+        "config must be a function"
+      );
+    }),
+    () => ({ accountId: undefined, credentials: undefined }),
+    (state) =>
       pipe(
         () => ({
-          audience: process.env.AWS_OAUTH_AUDIENCE ?? "aws.workload.identity",
+          makeConfig: pipe(() =>
+            mergeConfig({
+              configDefault: {
+                credentials: state.credentials,
+                stage,
+                accountId: pipe(
+                  () => state.accountId,
+                  tap(() => {
+                    assert(state.accountId);
+                  })
+                ),
+                region,
+                partition: "aws",
+              },
+              config,
+              configs,
+            })
+          ),
         }),
-        getWebIdentityToken,
-        assumeRoleWebIdentity({
-          RoleArn: process.env.GRUCLOUD_ROLE_WEB_IDENTITY_ARN,
-          RoleSessionName: "grucloud-session",
-        }),
-        tap((credentials) => {
-          _credentials = credentials;
-        })
-      )
-    ),
-    tap(() =>
-      pipe(
-        { credentials: { clientConfig: { region: "us-east-1" } } },
-        defaultsDeep(makeConfig()),
-        fetchAccountId,
-        (id) => {
-          accountId = id;
-        }
-      )
-    ),
-    information
-  );
-
-  const init = ({ options, programOptions }) =>
-    pipe(
-      tap(() => {
-        assert(programOptions.workingDirectory);
-      }),
-      all({
-        dirs: () => ({
-          destination: path.resolve(programOptions.workingDirectory),
-          providerDirectory: other.directory,
-        }),
-        config: makeConfig,
-      }),
-      assign({ profile: get("config.credentials.profile", "default") }),
-      createProjectAws({})
-    )();
-
-  const getListHof = ({ getList, spec }) =>
-    tryCatch(
-      pipe(
-        tap(() => {
-          logger.debug(`getList ${spec.groupType}`);
-        }),
-        getList,
-        tap((items) => {
-          Array.isArray(items);
-        }),
-        map(assignTagsSort),
-        filterOut(isEmpty),
-        (items) => ({ items, total: size(items) }),
-        tap(({ total, items }) => {
-          logger.debug(`getList ${spec.groupType} total: ${total}`);
-        })
-      ),
-      (error) =>
-        pipe(
-          tap((params) => {
-            logger.error(`getList #${spec.groupType}, ${error}`);
+        assign({
+          information: ({ makeConfig }) => () => ({
+            accountId: state.accountId,
+            region,
+            config: pipe(makeConfig, omit(["accountId"]))(),
           }),
-          () => Promise.reject(error)
-        )()
-    );
-
-  return CoreProvider({
-    ...other,
-    type: "aws",
-    name,
-    displayName: pipe(
-      () => ({
-        config,
-        configs,
-      }),
-      mergeConfig,
-      get("credentials.profile", ""),
-      prepend(`${name} ${region} `)
-    ),
-    programOptions,
-    makeConfig,
-    fnSpecs,
-    start,
-    info: information,
-    init,
-    generateCode: ({ commandOptions, programOptions, providers }) =>
-      generateCode({
-        providerName: name,
-        providers,
-        providerConfig: makeConfig(),
-        specs: fnSpecs(makeConfig()),
-        commandOptions,
-        programOptions,
-      }),
-    getListHof,
-    mapGloblalNameToResource,
-  });
-};
+          init:
+            ({ makeConfig }) =>
+            ({ options, programOptions }) =>
+              pipe(
+                tap(() => {
+                  assert(programOptions.workingDirectory);
+                }),
+                all({
+                  dirs: () => ({
+                    destination: path.resolve(programOptions.workingDirectory),
+                    providerDirectory: other.directory,
+                  }),
+                  config: makeConfig,
+                }),
+                assign({
+                  profile: get("config.credentials.profile", "default"),
+                }),
+                createProjectAws({})
+              )(),
+          getListHof: () => ({ getList, spec }) =>
+            tryCatch(
+              pipe(
+                tap(() => {
+                  logger.debug(`getList ${spec.groupType}`);
+                }),
+                getList,
+                tap((items) => {
+                  Array.isArray(items);
+                }),
+                map(assignTagsSort),
+                filterOut(isEmpty),
+                all({ items: identity, total: size }),
+                tap(({ total, items }) => {
+                  logger.debug(`getList ${spec.groupType} total: ${total}`);
+                })
+              ),
+              (error) =>
+                pipe(
+                  tap((params) => {
+                    logger.error(`getList #${spec.groupType}, ${error}`);
+                  }),
+                  () => Promise.reject(error)
+                )()
+            ),
+        }),
+        assign({
+          start: ({ makeConfig, information }) =>
+            pipe(
+              () => process.env,
+              tap.if(
+                get("GRUCLOUD_ROLE_WEB_IDENTITY_ARN"),
+                pipe(
+                  () => ({
+                    audience:
+                      process.env.AWS_OAUTH_AUDIENCE ?? "aws.workload.identity",
+                  }),
+                  getWebIdentityToken,
+                  assumeRoleWebIdentity({
+                    RoleArn: process.env.GRUCLOUD_ROLE_WEB_IDENTITY_ARN,
+                    RoleSessionName: "grucloud-session",
+                  }),
+                  tap((credentials) => {
+                    state.credentials = credentials;
+                  })
+                )
+              ),
+              tap(() =>
+                pipe(
+                  { credentials: { clientConfig: { region: "us-east-1" } } },
+                  defaultsDeep(makeConfig()),
+                  fetchAccountId({ name }),
+                  (id) => {
+                    state.accountId = id;
+                  }
+                )
+              ),
+              information
+            ),
+        }),
+        ({ makeConfig, information, start, init, getListHof }) =>
+          CoreProvider({
+            ...other,
+            type: "aws",
+            name,
+            displayName: pipe(
+              () => ({
+                config,
+                configs,
+              }),
+              mergeConfig,
+              get("credentials.profile", ""),
+              prepend(`${name} ${region} `)
+            ),
+            programOptions,
+            makeConfig,
+            fnSpecs,
+            start,
+            info: information,
+            init,
+            generateCode: ({ commandOptions, programOptions, providers }) =>
+              generateCode({
+                providerName: name,
+                providers,
+                providerConfig: makeConfig(),
+                specs: fnSpecs(makeConfig()),
+                commandOptions,
+                programOptions,
+              }),
+            getListHof,
+            mapGloblalNameToResource,
+          })
+      )()
+  )();
 
 // Resolves the region first: from the config, the credential files or AWS_REGION.
 export const AwsProvider = (options) =>

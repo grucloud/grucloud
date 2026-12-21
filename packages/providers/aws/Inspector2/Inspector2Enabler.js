@@ -6,6 +6,7 @@ import {
   eq,
   first,
   get,
+  identity,
   isDeepEqual,
   isEmpty,
   omit,
@@ -78,7 +79,8 @@ export const Inspector2Enabler = ({ compare }) => ({
     }),
     isInstanceDown: pipe(eq(get("state.status"), "DISABLED")),
   },
-  getList: ({ endpoint, getById }) => pipe(getById({}), (result) => [result]),
+  getList: ({ endpoint, getById }) =>
+    pipe(identity, getById({}), (result) => [result]),
   update:
     ({ endpoint, getById }) =>
     ({ payload, live, diff }) =>

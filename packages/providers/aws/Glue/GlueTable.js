@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  all,
   assign,
   callProp,
   defaultsDeep,
@@ -143,10 +144,7 @@ export const GlueTable = () => ({
     pipe(
       {
         parent: { type: "Database", group: "Glue" },
-        pickKey: pipe(({ Name, CatalogId }) => ({
-          DatabaseName: Name,
-          CatalogId,
-        })),
+        pickKey: pipe(all({ DatabaseName: get("Name"), CatalogId: get("CatalogId") })),
         method: "getTables",
         getParam: "TableList",
         config,

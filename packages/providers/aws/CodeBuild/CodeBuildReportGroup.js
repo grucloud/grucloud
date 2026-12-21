@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { defaultsDeep, eq, get, pick, pipe, set, tap, when } from "riocuru";
+import { defaultsDeep, eq, get, objOf, pick, pipe, set, tap, when } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
@@ -94,7 +94,7 @@ export const CodeBuildReportGroup = () => ({
   getList: {
     method: "listReportGroups",
     getParam: "reportGroups",
-    decorate: ({ getById }) => pipe((arn) => ({ arn }), getById),
+    decorate: ({ getById }) => pipe(objOf("arn"), getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeBuild.html#createReportGroup-property
   create: {

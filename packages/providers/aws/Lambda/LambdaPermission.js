@@ -20,6 +20,8 @@ import {
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { replacePolicy, dependenciesFromPolicies } from "../IAM/IAMCommon.js";
 
+const isPrefixOf = (str) => (prefix) => str.startsWith(prefix);
+
 const managedByOther = () =>
   pipe(
     get("Permissions"),
@@ -53,7 +55,7 @@ const buildDependency = ({ pathLive, type, group }) => ({
             type,
             group,
           }),
-          find(pipe(get(pathLive), (id) => SourceArn.startsWith(id))),
+          find(pipe(get(pathLive), isPrefixOf(SourceArn))),
           get("id")
         )()
       )

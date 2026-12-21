@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { assign, first, get, pipe, tap, tryCatch } from "riocuru";
+import { assign, first, get, objOf, pipe, tap, tryCatch } from "riocuru";
 
 import { createEndpoint } from "../AwsCommon.js";
 import { createTagger } from "../AwsTagger.js";
@@ -28,7 +28,7 @@ export const setup = ({ config }) =>
         tap((url) => {
           assert(url);
         }),
-        (endpoint) => ({ endpoint })
+        objOf("endpoint")
       )()
   )();
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MediaConvert.html#listTagsForResource-property
@@ -41,7 +41,7 @@ export const assignTags = ({ buildArn, endpoint, endpointConfig }) =>
       Tags: tryCatch(
         pipe(
           buildArn,
-          (Arn) => ({ Arn }),
+          objOf("Arn"),
           endpoint(endpointConfig).listTagsForResource,
           get("ResourceTags.Tags")
         ),

@@ -23,6 +23,7 @@ import {
   last,
   map,
   not,
+  objOf,
   omit,
   or,
   pick,
@@ -96,6 +97,8 @@ const dependenciesFromEnv = {
   },
 };
 
+const isPrefixOf = (str) => (prefix) => str.startsWith(prefix);
+
 const replaceDependency =
   (dependencies) =>
   ({ lives, providerConfig, dependenciesOveride = {} }) =>
@@ -113,7 +116,7 @@ const replaceDependency =
             and(
               eq(get("type"), type),
               eq(get("group"), group),
-              pipe(get(pathLive), (id) => idToMatch.startsWith(id))
+              pipe(get(pathLive), isPrefixOf(idToMatch))
             )
           )
         )()
@@ -161,7 +164,7 @@ const buildDependencyFromEnv =
               type,
               group,
             }),
-            find(pipe(get(pathLive), (id) => value.startsWith(id))),
+            find(pipe(get(pathLive), isPrefixOf(value))),
             get("id")
           )()
         ),
@@ -326,11 +329,19 @@ const compareAwsTags = ({ getTargetTags, getLiveTags, tagsKey, key }) =>
     all({
       targetTags: pipe(
         get("target"),
-        switchCase(() => getTargetTags, getTargetTags, get(tagsKey, []))
+        switchCase(
+          () => getTargetTags,
+          getTargetTags,
+          pipe(get(tagsKey), (value) => value ?? [])
+        )
       ),
       liveTags: pipe(
         get("live"),
-        switchCase(() => getLiveTags, getLiveTags, get(tagsKey, [])),
+        switchCase(
+          () => getLiveTags,
+          getLiveTags,
+          pipe(get(tagsKey), (value) => value ?? [])
+        ),
         filterTags
       ),
     }),
@@ -444,7 +455,7 @@ const createEndpointOption = (config) =>
     tap((params) => {
       assert(config);
     }),
-    (region) => ({ region }),
+    objOf("region"),
     when(
       () => config.region,
       defaultsDeep({
@@ -841,7 +852,8 @@ const findNamespaceInTagsObject =
       }),
       () => live,
       get("tags"),
-      get(config.namespaceKey, "")
+      get(config.namespaceKey),
+      (value) => value ?? ""
     )();
 
 export { findNamespaceInTagsObject };
@@ -869,7 +881,7 @@ export const findFirstName = (finders) => (value) =>
         ),
       null
     ),
-    when(isEmpty, () => undefined)
+    when(isEmpty, undefined)
   );
 
 const findNameInTags =
@@ -880,7 +892,8 @@ const findNameInTags =
         assert(live);
       }),
       () => live,
-      get(tags, []),
+      get(tags),
+      (value) => value ?? [],
 
       switchCase(
         Array.isArray,

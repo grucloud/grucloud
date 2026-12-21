@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  all,
   append,
   callProp,
   defaultsDeep,
@@ -119,10 +120,7 @@ export const AppConfigDeployment = () => ({
     pipe(
       {
         parent: { type: "Environment", group: "AppConfig" },
-        pickKey: pipe(({ Id, ApplicationId }) => ({
-          EnvironmentId: Id,
-          ApplicationId,
-        })),
+        pickKey: pipe(all({ EnvironmentId: get("Id"), ApplicationId: get("ApplicationId") })),
         method: "listDeployments",
         getParam: "Items",
         config,

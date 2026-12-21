@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  all,
   assign,
   defaultsDeep,
   first,
@@ -61,10 +62,7 @@ const disassociateFleet = ({ endpoint }) =>
       when(
         get("FleetName"),
         pipe(
-          ({ FleetName, Name }) => ({
-            FleetName: FleetName,
-            StackName: Name,
-          }),
+          all({ FleetName: get("FleetName"), StackName: get("Name") }),
           endpoint().disassociateFleet
         )
       )

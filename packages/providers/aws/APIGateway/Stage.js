@@ -200,11 +200,7 @@ export const Stage = ({ compare }) => ({
             clientCertificate: pipe(
               switchCase(
                 get("clientCertificateId"),
-                ({ clientCertificateId }) => ({
-                  op: "replace",
-                  path: "/clientCertificateId",
-                  value: clientCertificateId,
-                }),
+                all({ op: "replace", path: "/clientCertificateId", value: get("clientCertificateId") }),
                 undefined
               )
             ),

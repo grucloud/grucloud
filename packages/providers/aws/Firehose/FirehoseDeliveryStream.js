@@ -12,6 +12,7 @@ import {
   identity,
   isEmpty,
   map,
+  objOf,
   omit,
   pick,
   pipe,
@@ -351,7 +352,7 @@ export const FirehoseDeliveryStream = ({}) => ({
     method: "listDeliveryStreams",
     getParam: "DeliveryStreamNames",
     decorate: ({ getById }) =>
-      pipe((name) => ({ DeliveryStreamName: name }), getById),
+      pipe(objOf("DeliveryStreamName"), getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Firehose.html#createDeliveryStream-property
   create: {

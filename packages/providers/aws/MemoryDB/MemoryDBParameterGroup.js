@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  all,
   assign,
   callProp,
   defaultsDeep,
@@ -380,10 +381,7 @@ const decorate = ({ endpoint, config }) =>
           () => ({ ParameterGroupName }),
           endpoint().describeParameters,
           get("Parameters"),
-          map(({ Name, Value }) => ({
-            ParameterName: Name,
-            ParameterValue: Value,
-          })),
+          map(all({ ParameterName: get("Name"), ParameterValue: get("Value") })),
           // Remove undefined
           map(pipe(JSON.stringify, JSON.parse)),
           (parameters) =>

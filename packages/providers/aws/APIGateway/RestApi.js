@@ -18,6 +18,7 @@ import {
   isObject,
   last,
   map,
+  objOf,
   omit,
   or,
   pipe,
@@ -993,9 +994,7 @@ export const RestApi = ({ compare }) => ({
                 ),
                 get("live.stageName")
               )(),
-            (stageName) => ({
-              stageName,
-            })
+            objOf("stageName")
           ),
         })
       )(),

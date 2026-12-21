@@ -1,5 +1,6 @@
 import {
   append,
+  applyTo,
   defaultsDeep,
   eq,
   find,
@@ -28,7 +29,7 @@ const findName =
         // TODO add locale ?
         () => "ipam-scope",
       ],
-      map((fn) => fn(live)),
+      map(applyTo(live)),
       find(not(isEmpty))
     )();
 

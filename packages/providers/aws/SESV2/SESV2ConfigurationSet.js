@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { assign, defaultsDeep, get, pick, pipe, tap } from "riocuru";
+import { assign, defaultsDeep, get, objOf, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
@@ -84,7 +84,7 @@ export const SESV2ConfigurationSet = ({ compare }) => ({
     getParam: "ConfigurationSets",
     decorate,
     decorate: ({ getById }) =>
-      pipe((ConfigurationSetName) => ({ ConfigurationSetName }), getById),
+      pipe(objOf("ConfigurationSetName"), getById),
   },
   create: {
     method: "createConfigurationSet",

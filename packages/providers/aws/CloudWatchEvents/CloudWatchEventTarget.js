@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  all,
   and,
   assign,
   callProp,
@@ -333,7 +334,7 @@ export const CloudWatchEventTarget = () => ({
             assert(Name);
             assert(EventBusName);
           }),
-          ({ Name, EventBusName }) => ({ Rule: Name, EventBusName })
+          all({ Rule: get("Name"), EventBusName: get("EventBusName") })
         ),
         method: "listTargetsByRule",
         getParam: "Targets",

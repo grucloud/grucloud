@@ -4,6 +4,7 @@ import {
   defaultsDeep,
   eq,
   get,
+  objOf,
   omit,
   pick,
   pipe,
@@ -62,7 +63,7 @@ export const KinesisStream = ({}) => ({
   getList: {
     method: "listStreams",
     getParam: "StreamNames",
-    decorate: ({ getById }) => pipe((name) => ({ StreamName: name }), getById),
+    decorate: ({ getById }) => pipe(objOf("StreamName"), getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Kinesis.html#createStream-property
   create: {

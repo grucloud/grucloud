@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  all,
   append,
   assign,
   defaultsDeep,
@@ -24,10 +25,7 @@ import { Tagger, assignTags } from "./AppConfigCommon.js";
 
 const managedByOther = () => pipe(get("Tags"), keys, includes("Owner"));
 
-const pickId = pipe(({ Id, ApplicationId }) => ({
-  ConfigurationProfileId: Id,
-  ApplicationId,
-}));
+const pickId = pipe(all({ ConfigurationProfileId: get("Id"), ApplicationId: get("ApplicationId") }));
 
 const buildArn = () =>
   pipe(
@@ -127,10 +125,7 @@ export const AppConfigConfigurationProfile = () => ({
     preDestroy: ({ endpoint }) =>
       tap(
         pipe(
-          ({ Id, ApplicationId }) => ({
-            ConfigurationProfileId: Id,
-            ApplicationId,
-          }),
+          all({ ConfigurationProfileId: get("Id"), ApplicationId: get("ApplicationId") }),
           endpoint().listHostedConfigurationVersions,
           get("Items"),
           map(

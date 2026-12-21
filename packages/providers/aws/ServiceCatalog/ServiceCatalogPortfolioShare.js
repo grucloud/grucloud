@@ -165,10 +165,7 @@ export const ServiceCatalogPortfolioShare = () => ({
   getById: {
     method: "describePortfolioShares",
     pickId: pipe(
-      ({ PortfolioId, OrganizationNode }) => ({
-        PortfolioId,
-        Type: OrganizationNode.Type,
-      }),
+      all({ PortfolioId: get("PortfolioId"), Type: get("OrganizationNode.Type") }),
       tap(({ PortfolioId, Type }) => {
         assert(PortfolioId);
         assert(Type);

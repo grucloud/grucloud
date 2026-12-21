@@ -20,6 +20,7 @@ import {
   keys,
   map,
   not,
+  objOf,
   omit,
   or,
   pick,
@@ -257,7 +258,7 @@ const updateAssumeRolePolicyDocument = ({ endpoint, live }) =>
       assert(AssumeRolePolicyDocument);
     }),
     JSON.stringify,
-    (PolicyDocument) => ({ PolicyDocument }),
+    objOf("PolicyDocument"),
     defaultsDeep(pickId(live)),
     endpoint().updateAssumeRolePolicy
   );
@@ -503,7 +504,7 @@ const iamRoleConfigDefault = ({
             () => policies,
             pluck("live"),
             filterOut(isEmpty),
-            map(({ Arn, PolicyName }) => ({ PolicyArn: Arn, PolicyName })),
+            map(all({ PolicyArn: get("Arn"), PolicyName: get("PolicyName") })),
             (policies) => [...policies, ...AttachedPolicies]
           )(),
       })

@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { assign, defaultsDeep, get, pick, pipe, tap } from "riocuru";
+import { assign, defaultsDeep, get, objOf, pick, pipe, tap } from "riocuru";
 
 import { buildTags } from "../AwsCommon.js";
 
@@ -82,7 +82,7 @@ export const SESV2DedicatedIpPool = ({ compare }) => ({
   getList: {
     method: "listDedicatedIpPools",
     getParam: "DedicatedIpPools",
-    decorate: ({ getById }) => pipe((PoolName) => ({ PoolName }), getById),
+    decorate: ({ getById }) => pipe(objOf("PoolName"), getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SESV2.html#createDedicatedIpPool-property
   create: {

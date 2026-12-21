@@ -10,6 +10,7 @@ import {
   identity,
   isEmpty,
   map,
+  objOf,
   omit,
   or,
   pick,
@@ -193,7 +194,7 @@ export const VpcLatticeAccessLogSubscription = () => ({
                 map(
                   pipe(
                     get("id"),
-                    (resourceIdentifier) => ({ resourceIdentifier }),
+                    objOf("resourceIdentifier"),
                     endpoint().listAccessLogSubscriptions,
                     get("items")
                   )

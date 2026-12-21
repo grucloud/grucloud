@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  all,
   assign,
   defaultsDeep,
   get,
@@ -40,7 +41,7 @@ const putImageRecipePolicy = ({ endpoint }) =>
     tap(({ arn }) => {
       assert(arn);
     }),
-    ({ arn, policy }) => ({ imageRecipeArn: arn, policy }),
+    all({ imageRecipeArn: get("arn"), policy: get("policy") }),
     endpoint().putImageRecipePolicy
   );
 

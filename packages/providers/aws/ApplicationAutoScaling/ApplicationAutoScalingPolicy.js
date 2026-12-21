@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { flatMap, get, pick, pipe, tap } from "riocuru";
+import { flatMap, get, objOf, pick, pipe, tap } from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { ServiceList } from "./ApplicationAutoScalingCommon.js";
 
@@ -77,7 +77,7 @@ export const ApplicationAutoScalingPolicy = ({}) => ({
       () => ServiceList,
       flatMap(
         pipe(
-          (ServiceNamespace) => ({ ServiceNamespace }),
+          objOf("ServiceNamespace"),
           endpoint().describeScalingPolicies,
           get("ScalingPolicies")
         )

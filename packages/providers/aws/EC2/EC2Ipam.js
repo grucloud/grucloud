@@ -1,4 +1,5 @@
 import {
+  applyTo,
   assign,
   defaultsDeep,
   eq,
@@ -27,7 +28,7 @@ const findName =
         // TODO add region ?
         () => "ipam",
       ],
-      map((fn) => fn(live)),
+      map(applyTo(live)),
       find(not(isEmpty))
     )();
 

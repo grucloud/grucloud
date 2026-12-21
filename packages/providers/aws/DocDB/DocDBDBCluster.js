@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  all,
   and,
   assign,
   defaultsDeep,
@@ -249,10 +250,7 @@ export const DocDBDBCluster = ({ compare }) => ({
             get("GlobalClusterIdentifier"),
             tryCatch(
               pipe(
-                ({ DBClusterArn, GlobalClusterIdentifier }) => ({
-                  DbClusterIdentifier: DBClusterArn,
-                  GlobalClusterIdentifier,
-                }),
+                all({ DbClusterIdentifier: get("DBClusterArn"), GlobalClusterIdentifier: get("GlobalClusterIdentifier") }),
                 tap(({ DbClusterIdentifier }) => {
                   assert(DbClusterIdentifier);
                 }),

@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { assign, callProp, defaultsDeep, get, pick, pipe, tap } from "riocuru";
+import { assign, callProp, defaultsDeep, get, objOf, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
@@ -82,7 +82,7 @@ export const ResourceExplorer2View = () => ({
   getList: {
     method: "listViews",
     getParam: "Views",
-    decorate: ({ getById }) => pipe((ViewArn) => ({ ViewArn }), getById),
+    decorate: ({ getById }) => pipe(objOf("ViewArn"), getById),
   },
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ResourceExplorer2.html#createView-property

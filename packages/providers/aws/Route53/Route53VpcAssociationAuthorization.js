@@ -8,6 +8,7 @@ import {
   isEmpty,
   isObject,
   map,
+  objOf,
   pick,
   pipe,
   prepend,
@@ -145,7 +146,7 @@ export const Route53VpcAssociationAuthorization = ({ compare }) => ({
       pipe(
         () => hostedZone,
         get("live.Id"),
-        (Id) => ({ HostedZoneId: Id }),
+        objOf("HostedZoneId"),
         endpoint().listVPCAssociationAuthorizations,
 
         ({ HostedZoneId, VPCs }) =>

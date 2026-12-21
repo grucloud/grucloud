@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  all,
   assign,
   defaultsDeep,
   first,
@@ -25,10 +26,7 @@ const decorate = ({ endpoint }) =>
   pipe(
     assign({
       Tags: pipe(
-        ({ WindowId }) => ({
-          ResourceId: WindowId,
-          ResourceType: "MaintenanceWindow",
-        }),
+        all({ ResourceId: get("WindowId"), ResourceType: "MaintenanceWindow" }),
         endpoint().listTagsForResource,
         get("TagList")
       ),

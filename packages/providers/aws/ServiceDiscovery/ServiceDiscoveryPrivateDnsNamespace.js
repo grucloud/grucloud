@@ -5,6 +5,7 @@ import {
   eq,
   first,
   get,
+  objOf,
   pick,
   pipe,
   some,
@@ -142,7 +143,7 @@ export const ServiceDiscoveryPrivateDnsNamespace = () => ({
         pick(["OperationId"]),
         endpoint().getOperation,
         get("Operation.Targets.NAMESPACE"),
-        (Id) => ({ Id })
+        objOf("Id")
       ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceDiscovery.html#updatePrivateDnsNamespace-property

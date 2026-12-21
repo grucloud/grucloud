@@ -18,6 +18,8 @@ const decorate = ({ endpoint, config }) =>
     })
   );
 
+const getFieldByKey = (key) => (resource) => getField(resource, key);
+
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectoryService.html
 export const DirectoryServiceRegion = () => ({
   type: "Region",
@@ -86,14 +88,12 @@ export const DirectoryServiceRegion = () => ({
     "DirectoryDoesNotExistException",
     "ResourceNotFoundException",
   ],
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectoryService.html#describeRegions-property
   getById: {
     method: "describeRegions",
     getField: "RegionsDescription",
     pickId: pick(["DirectoryId", "RegionName"]),
     decorate,
   },
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectoryService.html#describeRegions-property
   getList: ({ client, endpoint, getById, config }) =>
     pipe(
       {
@@ -112,12 +112,10 @@ export const DirectoryServiceRegion = () => ({
       client.getListWithParent
     ),
 
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectoryService.html#addRegion-property
   create: {
     method: "addRegion",
     pickCreated: ({ payload }) => pipe(() => payload),
   },
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectoryService.html#removeRegion-property
   destroy: {
     method: "removeRegion",
     pickId,
@@ -139,15 +137,8 @@ export const DirectoryServiceRegion = () => ({
       defaultsDeep({
         DirectoryId: getField(directory, "DirectoryId"),
         VpcSettings: {
-          SubnetIds: pipe(
-            () => subnets,
-            map((subnet) => getField(subnet, "SubnetId"))
-          )(),
-          VpcId: pipe(
-            () => subnets,
-            first,
-            (subnet) => getField(subnet, "VpcId")
-          )(),
+          SubnetIds: pipe(() => subnets, map(getFieldByKey("SubnetId")))(),
+          VpcId: pipe(() => subnets, first, getFieldByKey("VpcId"))(),
         },
       })
     )(),

@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  applyTo,
   defaultsDeep,
   eq,
   find,
@@ -27,7 +28,7 @@ const findName =
         // TODO add locale ?
         () => "ipam-resourcediscovery",
       ],
-      map((fn) => fn(live)),
+      map(applyTo(live)),
       find(not(isEmpty))
     )();
 

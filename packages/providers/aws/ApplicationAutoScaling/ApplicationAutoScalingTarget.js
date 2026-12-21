@@ -7,6 +7,7 @@ import {
   get,
   last,
   map,
+  objOf,
   omit,
   pick,
   pipe,
@@ -135,7 +136,7 @@ export const ApplicationAutoScalingTarget = ({}) => ({
       () => ServiceList,
       flatMap(
         pipe(
-          (ServiceNamespace) => ({ ServiceNamespace }),
+          objOf("ServiceNamespace"),
           endpoint().describeScalableTargets,
           get("ScalableTargets"),
           map(decorate({ endpoint, config }))

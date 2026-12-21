@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { assign, defaultsDeep, get, pick, pipe, tap } from "riocuru";
+import { assign, defaultsDeep, get, objOf, pick, pipe, tap } from "riocuru";
 
 import { buildTags } from "../AwsCommon.js";
 import { Tagger } from "./CodeDeployCommon.js";
@@ -21,7 +21,7 @@ const decorate = ({ endpoint, config }) =>
     assign({
       tags: pipe(
         buildArn({ config }),
-        (ResourceArn) => ({ ResourceArn }),
+        objOf("ResourceArn"),
         endpoint().listTagsForResource,
         get("Tags")
       ),
@@ -51,7 +51,7 @@ export const CodeDeployApplication = ({}) => ({
     method: "listApplications",
     getParam: "applications",
     decorate: ({ getById }) =>
-      pipe((applicationName) => ({ applicationName }), getById),
+      pipe(objOf("applicationName"), getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeDeploy.html#createApplication-property
   create: {

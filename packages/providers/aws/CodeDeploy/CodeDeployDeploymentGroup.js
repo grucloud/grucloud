@@ -6,6 +6,7 @@ import {
   flatMap,
   get,
   map,
+  objOf,
   pick,
   pipe,
   tap,
@@ -58,7 +59,7 @@ const assignTags = ({ endpoint, config }) =>
     assign({
       tags: pipe(
         buildArn({ config }),
-        (ResourceArn) => ({ ResourceArn }),
+        objOf("ResourceArn"),
         endpoint().listTagsForResource,
         get("Tags")
       ),

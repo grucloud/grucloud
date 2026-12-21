@@ -13,6 +13,7 @@ import {
   isEmpty,
   map,
   not,
+  objOf,
   pick,
   pipe,
   switchCase,
@@ -336,30 +337,7 @@ export const AwsS3Object = ({ spec, config }) =>
       getList: s3ObjectGetList,
       create: s3ObjectCreate,
     }),
-    ({
-      spec,
-      clientConfig,
-      findNamespace,
-      findId,
-      getByName,
-      findName,
-      create,
-      destroy,
-      getList,
-      configDefault,
-    }) => ({
-      spec,
-      config: clientConfig,
-      findNamespace,
-      findId,
-      getByName,
-      findName,
-      create,
-      update: create,
-      destroy,
-      getList,
-      configDefault,
-    })
+    all({ spec: get("spec"), config: get("clientConfig"), findNamespace: get("findNamespace"), findId: get("findId"), getByName: get("getByName"), findName: get("findName"), create: get("create"), update: get("create"), destroy: get("destroy"), getList: get("getList"), configDefault: get("configDefault") })
   );
 
 export const compareS3Object = pipe(
@@ -381,11 +359,9 @@ export const compareS3Object = pipe(
               assert(targetHex);
             })
           )(),
-        (ETag) => ({
-          ETag,
-        })
+        objOf("ETag")
       ),
     filterLive: () =>
-      pipe(get("ETag"), callProp("replaceAll", '"', ""), (ETag) => ({ ETag })),
+      pipe(get("ETag"), callProp("replaceAll", '"', ""), objOf("ETag")),
   })
 );

@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  all,
   and,
   assign,
   callProp,
@@ -11,6 +12,7 @@ import {
   isEmpty,
   isObject,
   not,
+  objOf,
   or,
   pick,
   pipe,
@@ -74,12 +76,9 @@ const fetchThumbprint = ({ Url }) =>
       logger.info(`fetchFingerPrint ${Url}`);
     }),
     () => new URL(Url),
-    ({ port, hostname }) => ({
-      host: hostname,
-      port: pipe(
-        port,
-        when(isEmpty, () => 443)
-      ),
+    all({
+      host: get("hostname"),
+      port: pipe(get("port"), when(isEmpty, 443)),
       rejectUnauthorized: false,
     }),
     (tlsOptions) =>
@@ -169,7 +168,7 @@ const addClientID = ({ endpoint, live }) =>
       assert(ClientID);
       assert(live);
     }),
-    (ClientID) => ({ ClientID }),
+    objOf("ClientID"),
     defaultsDeep(pickId(live)),
     endpoint().addClientIDToOpenIDConnectProvider
   );
@@ -180,7 +179,7 @@ const removeClientID = ({ endpoint, live }) =>
       assert(ClientID);
       assert(live);
     }),
-    (ClientID) => ({ ClientID }),
+    objOf("ClientID"),
     defaultsDeep(pickId(live)),
     endpoint().removeClientIDFromOpenIDConnectProvider
   );

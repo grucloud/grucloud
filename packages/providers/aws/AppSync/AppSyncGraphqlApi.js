@@ -150,7 +150,7 @@ const writeGraphqlSchema =
             tap((filePath) => {
               console.log("Writing graphql schema:", filePath);
             }),
-            (filePath) => fs.writeFile(filePath, content)
+            writeFileContent(content)
           ),
           pipe(
             tap((error) => {
@@ -160,6 +160,9 @@ const writeGraphqlSchema =
           )
         )()
     )();
+
+const writeFileContent = (content) => (filePath) =>
+  fs.writeFile(filePath, content);
 
 const graphqlSchemaFilePath = ({ programOptions, commandOptions, resource }) =>
   path.resolve(programOptions.workingDirectory, `${resource.name}.graphql`);

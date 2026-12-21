@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  all,
   and,
   assign,
   callProp,
@@ -17,6 +18,7 @@ import {
   isIn,
   map,
   not,
+  objOf,
   or,
   pick,
   pipe,
@@ -156,10 +158,7 @@ const decorate =
           )
         ),
         Tags: pipe(
-          ({ HostedZoneId }) => ({
-            ResourceId: HostedZoneId,
-            ResourceType: "hostedzone",
-          }),
+          all({ ResourceId: get("HostedZoneId"), ResourceType: "hostedzone" }),
           endpoint().listTagsForResource,
           get("ResourceTagSet.Tags")
         ),
@@ -300,7 +299,7 @@ const hostedZoneCreate =
               )}`
             );
           }),
-          map((nameserver) => ({ Name: nameserver })),
+          map(objOf("Name")),
           tryCatch(
             pipe(
               //https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Domains.html#updateDomainNameservers-property
@@ -394,11 +393,7 @@ const hostedZoneDestroy = ({ client, getById, config }) =>
                 logger.debug(`destroy ${tos(ResourceRecordSet)}`);
               }),
               filter(canDeleteRecord(live.Name)),
-              map((ResourceRecordSet) => ({
-                Action: "DELETE",
-                ResourceRecordSet:
-                  filterEmptyResourceRecords(ResourceRecordSet),
-              })),
+              map(all({ Action: "DELETE", ResourceRecordSet: filterEmptyResourceRecords })),
 
               tap.if(not(isEmpty), (Changes) =>
                 endpoint().changeResourceRecordSets({
@@ -460,11 +455,7 @@ const hostedZoneUpdate =
               pipe(
                 diff,
                 get("deletions"),
-                map((ResourceRecordSet) => ({
-                  Action: "DELETE",
-                  ResourceRecordSet:
-                    filterEmptyResourceRecords(ResourceRecordSet),
-                }))
+                map(all({ Action: "DELETE", ResourceRecordSet: filterEmptyResourceRecords }))
               ),
             tap((Changes) => {
               logger.debug(`update changes ${tos(Changes)}`);

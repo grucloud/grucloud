@@ -4,6 +4,7 @@ import {
   defaultsDeep,
   get,
   includes,
+  objOf,
   pipe,
   switchCase,
   tap,
@@ -85,7 +86,7 @@ export const ConfigConfigurationRecorder = ({}) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ConfigService.html#putConfigurationRecorder-property
   create: {
     method: "putConfigurationRecorder",
-    filterPayload: pipe((ConfigurationRecorder) => ({ ConfigurationRecorder })),
+    filterPayload: pipe(objOf("ConfigurationRecorder")),
     pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ConfigService.html#putConfigurationRecorder-property
@@ -94,7 +95,7 @@ export const ConfigConfigurationRecorder = ({}) => ({
     filterParams: ({ payload, live }) =>
       pipe(
         () => payload,
-        (ConfigurationRecorder) => ({ ConfigurationRecorder })
+        objOf("ConfigurationRecorder")
       )(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ConfigService.html#deleteConfigurationRecorder-property

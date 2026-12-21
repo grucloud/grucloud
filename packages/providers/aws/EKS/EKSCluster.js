@@ -9,6 +9,7 @@ import {
   last,
   map,
   not,
+  objOf,
   omit,
   pick,
   pipe,
@@ -199,7 +200,7 @@ export const EKSCluster = ({ compare }) => ({
   getList: {
     method: "listClusters",
     getParam: "clusters",
-    decorate: ({ getById }) => pipe((name) => ({ name }), getById),
+    decorate: ({ getById }) => pipe(objOf("name"), getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EKS.html#createCluster-property
   create: {

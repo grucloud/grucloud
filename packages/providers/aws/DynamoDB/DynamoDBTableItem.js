@@ -8,6 +8,7 @@ import {
   isEmpty,
   keys,
   map,
+  objOf,
   omit,
   pick,
   pipe,
@@ -34,7 +35,7 @@ const decorate = ({ endpoint, config, live }) =>
       assert(live.Key);
     }),
     omit(keys(live.Key)),
-    (Attributes) => ({ Attributes }),
+    objOf("Attributes"),
     defaultsDeep({ TableName: live.TableName, Key: live.Key })
   );
 
@@ -128,7 +129,7 @@ export const DynamoDBTableItem = () => ({
                     isEmpty,
                     pipe(
                       omit(keys(Key)),
-                      (Attributes) => ({ Attributes }),
+                      objOf("Attributes"),
                       defaultsDeep({ TableName, Key })
                     )
                   )

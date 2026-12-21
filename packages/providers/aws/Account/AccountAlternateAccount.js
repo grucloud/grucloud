@@ -4,6 +4,7 @@ import {
   get,
   isEmpty,
   map,
+  objOf,
   pick,
   pipe,
   tap,
@@ -56,9 +57,7 @@ export const AccountAlternateAccount = () => ({
       map(
         tryCatch(
           pipe(
-            (AlternateContactType) => ({
-              AlternateContactType,
-            }),
+            objOf("AlternateContactType"),
             getById({})
           ),
           // TODO throw if not  "ResourceNotFoundException" or "AccessDeniedException",

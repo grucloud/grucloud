@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  all,
   and,
   append,
   assign,
@@ -19,6 +20,7 @@ import {
   last,
   map,
   not,
+  objOf,
   omit,
   pick,
   pipe,
@@ -96,7 +98,7 @@ const pickId = pipe(
     assert(ETag);
     assert(Id);
   }),
-  ({ ETag, Id }) => ({ IfMatch: ETag, Id })
+  all({ IfMatch: get("ETag"), Id: get("Id") })
 );
 
 const isInstanceUp = pipe(
@@ -736,7 +738,7 @@ export const CloudFrontDistribution = ({ compare }) => ({
           WebACLId: get("WebACLId", ""),
           CallerReference: () => live.CallerReference,
         }),
-        (DistributionConfig) => ({ DistributionConfig }),
+        objOf("DistributionConfig"),
         defaultsDeep(pickId(live))
       )(),
     isInstanceUp,

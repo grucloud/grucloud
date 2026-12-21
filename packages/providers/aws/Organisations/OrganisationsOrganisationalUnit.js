@@ -5,6 +5,7 @@ import {
   flatMap,
   get,
   map,
+  objOf,
   pipe,
   tap,
   when,
@@ -101,7 +102,7 @@ export const OrganisationsOrganisationalUnit = ({}) => ({
         flatMap(
           pipe(
             get("live.Id"),
-            (Id) => ({ ParentId: Id }),
+            objOf("ParentId"),
             listOrganizationalUnitsForParent({ endpoint })
           )
         )

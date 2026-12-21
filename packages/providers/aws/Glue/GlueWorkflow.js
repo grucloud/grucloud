@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { assign, defaultsDeep, get, pick, pipe, tap } from "riocuru";
+import { assign, defaultsDeep, get, objOf, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
@@ -92,7 +92,7 @@ export const GlueWorkflow = () => ({
   getList: {
     method: "listWorkflows",
     getParam: "Workflows",
-    decorate: ({ getById }) => pipe((Name) => ({ Name }), getById),
+    decorate: ({ getById }) => pipe(objOf("Name"), getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#createWorkflow-property
   create: {

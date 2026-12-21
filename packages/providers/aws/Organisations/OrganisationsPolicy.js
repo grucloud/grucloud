@@ -6,6 +6,7 @@ import {
   flatMap,
   get,
   map,
+  objOf,
   pick,
   pipe,
   tap,
@@ -96,7 +97,7 @@ export const OrganisationsPolicy = ({}) => ({
       flatMap(
         tryCatch(
           pipe(
-            (Filter) => ({ Filter }),
+            objOf("Filter"),
             endpoint().listPolicies,
             get("Policies"),
             map(pipe(({ Id }) => ({ PolicyId: Id }), getById({})))

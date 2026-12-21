@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { assign, get, map, pipe, tap, tryCatch } from "riocuru";
+import { assign, get, map, objOf, pipe, tap, tryCatch } from "riocuru";
 
 import { createTagger } from "../AwsTagger.js";
 
@@ -17,7 +17,7 @@ export const assignTags = ({ buildArn, endpoint }) =>
       tags: tryCatch(
         pipe(
           buildArn,
-          (resourceArn) => ({ resourceArn }),
+          objOf("resourceArn"),
           endpoint().listTagsForResource,
           get("tags")
         ),
@@ -52,5 +52,5 @@ export const associate =
 export const disassociate = ({ endpoint, method }) =>
   pipe(
     get("associatedPortalArns"),
-    map(pipe((portalArn) => ({ portalArn }), endpoint()[method]))
+    map(pipe(objOf("portalArn"), endpoint()[method]))
   );

@@ -13,6 +13,7 @@ import {
   flatten,
   forEach,
   get,
+  identity,
   includes,
   isEmpty,
   keys,
@@ -363,6 +364,7 @@ export const isOurMinionEC2Instance =
     )();
 
 const compare = pipe(
+  identity,
   compareAws({
     getTargetTags: pipe(get("TagSpecifications"), first, get("Tags")),
     omitTargetKey: "TagSpecifications",

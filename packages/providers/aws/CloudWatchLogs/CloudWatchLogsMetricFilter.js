@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { get, pick, pipe, tap } from "riocuru";
+import { all, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 
@@ -71,10 +71,7 @@ export const CloudWatchLogsMetricFilter = () => ({
   getById: {
     method: "describeMetricFilters",
     getField: "metricFilters",
-    pickId: pipe(({ logGroupName, filterName }) => ({
-      logGroupName,
-      filterNamePrefix: filterName,
-    })),
+    pickId: pipe(all({ logGroupName: get("logGroupName"), filterNamePrefix: get("filterName") })),
     // TODO find exact destinationName
     decorate,
   },

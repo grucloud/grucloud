@@ -5,6 +5,7 @@ import {
   get,
   isIn,
   map,
+  objOf,
   pick,
   pipe,
   tap,
@@ -132,7 +133,7 @@ export const GlueDevEndpoint = () => ({
     method: "listDevEndpoints",
     getParam: "DevEndpointNames",
     decorate: ({ getById }) =>
-      pipe((DevEndpointName) => ({ DevEndpointName }), getById),
+      pipe(objOf("DevEndpointName"), getById),
   },
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#createDevEndpoint-property

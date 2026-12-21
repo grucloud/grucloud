@@ -11,6 +11,7 @@ import {
   isEmpty,
   last,
   map,
+  objOf,
   pick,
   pipe,
   pluck,
@@ -177,7 +178,7 @@ export const untagResource =
   ({ endpoint }) =>
   ({ id }) =>
     pipe(
-      map((Key) => ({ Key })),
+      map(objOf("Key")),
       (Tags) => ({ Resources: [id], Tags }),
       endpoint().deleteTags
     );

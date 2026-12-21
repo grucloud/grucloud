@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  all,
   defaultsDeep,
   eq,
   find,
@@ -145,7 +146,7 @@ export const CloudFrontContinuousDeploymentPolicy = ({ compare }) => ({
         assert(Id);
         assert(ETag);
       }),
-      ({ Id, ETag }) => ({ Id, IfMatch: ETag })
+      all({ Id: get("Id"), IfMatch: get("ETag") })
     ),
   },
   getByName: getByNameCore,

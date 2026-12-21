@@ -6,6 +6,7 @@ import {
   get,
   isIn,
   map,
+  objOf,
   pick,
   pipe,
   tap,
@@ -146,7 +147,7 @@ export const MWAAEnvironment = () => ({
   getList: {
     method: "listEnvironments",
     getParam: "Environments",
-    decorate: ({ getById }) => pipe((Name) => ({ Name }), getById),
+    decorate: ({ getById }) => pipe(objOf("Name"), getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MWAA.html#createEnvironment-property
   create: {

@@ -1,11 +1,13 @@
 import assert from "node:assert";
 import {
+  all,
   assign,
   callProp,
   defaultsDeep,
   eq,
   first,
   get,
+  identity,
   last,
   map,
   omit,
@@ -203,7 +205,7 @@ export const ECSService = ({ compare }) => ({
         decorate: ({ lives, parent: { clusterArn } }) =>
           pipe(
             pipe(
-              (serviceArn) => ({ clusterArn, serviceName: serviceArn }),
+              all({ clusterArn: clusterArn, serviceName: identity }),
               getById({})
             )
           ),
@@ -252,10 +254,7 @@ export const ECSService = ({ compare }) => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ECS.html#deleteService-property
   destroy: {
-    pickId: ({ serviceName, clusterArn }) => ({
-      service: serviceName,
-      cluster: clusterArn,
-    }),
+    pickId: all({ service: get("serviceName"), cluster: get("clusterArn") }),
     extraParam: { force: true },
     method: "deleteService",
     isInstanceDown: eq(get("status"), "INACTIVE"),

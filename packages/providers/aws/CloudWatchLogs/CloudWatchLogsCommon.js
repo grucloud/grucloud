@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { assign, get, pipe, tap } from "riocuru";
+import { assign, get, objOf, pipe, tap } from "riocuru";
 import { omitIfEmpty } from "@grucloud/core/Common.js";
 
 import { createTagger } from "../AwsTagger.js";
@@ -17,7 +17,7 @@ export const assignTags = ({ endpoint, buildArn }) =>
     assign({
       tags: pipe(
         buildArn,
-        (resourceArn) => ({ resourceArn }),
+        objOf("resourceArn"),
         endpoint().listTagsForResource,
         get("tags")
       ),

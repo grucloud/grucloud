@@ -9,6 +9,7 @@ import {
   isEmpty,
   map,
   not,
+  objOf,
   omit,
   or,
   pick,
@@ -58,7 +59,7 @@ const assignTags = ({ buildArn, endpoint }) =>
     assign({
       Tags: pipe(
         buildArn(),
-        (ResourceId) => ({ ResourceId }),
+        objOf("ResourceId"),
         endpoint().listTagsForResource,
         get("Tags")
       ),
@@ -126,6 +127,8 @@ const disableRadius = ({ endpoint, live }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DirectoryService.html
+const getFieldByKey = (key) => (resource) => getField(resource, key);
+
 export const DirectoryServiceDirectory = ({ compare }) => ({
   type: "Directory",
   package: "directory-service",
@@ -326,15 +329,8 @@ export const DirectoryServiceDirectory = ({ compare }) => ({
       defaultsDeep({
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
         VpcSettings: {
-          SubnetIds: pipe(
-            () => subnets,
-            map((subnet) => getField(subnet, "SubnetId"))
-          )(),
-          VpcId: pipe(
-            () => subnets,
-            first,
-            (subnet) => getField(subnet, "VpcId")
-          )(),
+          SubnetIds: pipe(() => subnets, map(getFieldByKey("SubnetId")))(),
+          VpcId: pipe(() => subnets, first, getFieldByKey("VpcId"))(),
         },
       })
     )(),

@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { defaultsDeep, get, pipe, tap, tryCatch, when } from "riocuru";
+import { all, defaultsDeep, get, pipe, tap, tryCatch, when } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -42,7 +42,7 @@ const decorate = ({ endpoint, config }) =>
 
 const putComponentPolicy = ({ endpoint, config }) =>
   pipe(
-    ({ arn, policy }) => ({ componentArn: arn, policy }),
+    all({ componentArn: get("arn"), policy: get("policy") }),
     endpoint().putComponentPolicy
   );
 

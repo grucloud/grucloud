@@ -3,9 +3,7 @@ import { callProp, pipe, tap } from "riocuru";
 import { AwsProvider } from "../../AwsProvider.js";
 
 describe("AwsDomain", function () {
-  let config;
-  let provider;
-  let domain;
+  const state = {};
 
   const types = ["Domain"];
   const domainName = "grucloud.org";
@@ -17,7 +15,7 @@ describe("AwsDomain", function () {
           config: () => ({}),
         }),
       tap((provider) => {
-        domain = provider.Route53Domains.useDomain({
+        state.domain = provider.Route53Domains.useDomain({
           name: domainName,
         });
       }),
@@ -25,7 +23,7 @@ describe("AwsDomain", function () {
     )();
   before(() =>
     pipe(createProvider, (created) => {
-      provider = created;
+      state.provider = created;
     })()
   );
 });

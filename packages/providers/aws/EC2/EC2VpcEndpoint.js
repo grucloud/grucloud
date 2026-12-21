@@ -314,7 +314,7 @@ export const EC2VpcEndpoint = ({ compare }) => ({
       find(eq(get("type"), "Firewall")),
       get("ids"),
       first,
-      unless(isEmpty, () => `\n`)
+      unless(isEmpty, `\n`)
     )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#getVpcEndpoint-property
   getById: {

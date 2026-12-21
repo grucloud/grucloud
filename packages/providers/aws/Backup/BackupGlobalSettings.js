@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { eq, get, pipe, tap } from "riocuru";
+import { eq, get, objOf, pipe, tap } from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 
 const pickId = pipe(
@@ -40,7 +40,7 @@ export const BackupGlobalSettings = ({ spec, config }) => ({
   create: {
     method: "updateGlobalSettings",
     pickCreated: ({ payload }) => pipe(() => payload),
-    filterPayload: (GlobalSettings) => ({ GlobalSettings }),
+    filterPayload: objOf("GlobalSettings"),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Backup.html#updateGlobalSettings-property
   update: {

@@ -7,6 +7,7 @@ import {
   find,
   get,
   identity,
+  objOf,
   pick,
   pipe,
   tap,
@@ -151,7 +152,7 @@ export const Cloud9Environment = () => ({
     method: "listEnvironments",
     getParam: "environmentIds",
     decorate: ({ getById }) =>
-      pipe((environmentId) => ({ environmentId }), getById),
+      pipe(objOf("environmentId"), getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Cloud9.html#createEnvironmentEC2-property
   create: {

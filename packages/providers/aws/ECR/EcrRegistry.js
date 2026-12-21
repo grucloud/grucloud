@@ -5,9 +5,11 @@ import {
   defaultsDeep,
   eq,
   get,
+  identity,
   isDeepEqual,
   isEmpty,
   not,
+  objOf,
   omit,
   pick,
   pipe,
@@ -120,7 +122,7 @@ const putRegistryPolicy = ({ endpoint }) =>
       pipe(
         () => policyText,
         JSON.stringify,
-        (policyText) => ({ policyText }),
+        objOf("policyText"),
         endpoint().putRegistryPolicy,
         () =>
           retryCall({
@@ -153,6 +155,7 @@ const putReplicationConfiguration = ({ endpoint, compare }) =>
           retryCall({
             name: `putReplicationConfiguration is updated ?`,
             fn: pipe(
+              identity,
               endpoint().describeRegistry,
               pick(["replicationConfiguration"]),
               (liveNew) =>

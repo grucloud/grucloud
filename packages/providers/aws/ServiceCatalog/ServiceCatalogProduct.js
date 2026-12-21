@@ -75,7 +75,7 @@ const decorate = ({ endpoint, config }) =>
             assert(Id);
             assert(ProductId);
           }),
-          ({ Id }) => ({ ProductId, ProvisioningArtifactId: Id }),
+          all({ ProductId, ProvisioningArtifactId: get("Id") }),
           endpoint().describeProvisioningArtifact,
           ({ Info, ProvisioningArtifactDetail }) => ({
             ...pipe(

@@ -10,6 +10,7 @@ import {
   groupBy,
   includes,
   map,
+  objOf,
   omit,
   pipe,
   pluck,
@@ -330,7 +331,7 @@ export const ECSTaskDefinition = ({ compare }) => ({
     method: "listTaskDefinitions",
     getParam: "taskDefinitionArns",
     decorate: ({ getById }) =>
-      pipe((taskDefinitionArn) => ({ taskDefinitionArn }), getById),
+      pipe(objOf("taskDefinitionArn"), getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ECS.html#registerTaskDefinition-property
   create: {

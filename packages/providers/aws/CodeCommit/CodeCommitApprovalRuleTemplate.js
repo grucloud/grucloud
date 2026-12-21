@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { assign, defaultsDeep, get, pick, pipe, tap } from "riocuru";
+import { assign, defaultsDeep, get, objOf, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 
@@ -80,7 +80,7 @@ export const CodeCommitApprovalRuleTemplate = () => ({
     getParam: "approvalRuleTemplateNames",
     decorate: ({ getById }) =>
       pipe(
-        (approvalRuleTemplateName) => ({ approvalRuleTemplateName }),
+        objOf("approvalRuleTemplateName"),
         getById
       ),
   },

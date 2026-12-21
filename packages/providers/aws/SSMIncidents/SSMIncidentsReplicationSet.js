@@ -8,6 +8,7 @@ import {
   isIn,
   keys,
   map,
+  objOf,
   pick,
   pipe,
   pluck,
@@ -124,7 +125,7 @@ export const SSMIncidentsReplicationSet = () => ({
   getList: {
     method: "listReplicationSets",
     getParam: "replicationSetArns",
-    decorate: ({ getById }) => pipe((arn) => ({ arn }), getById),
+    decorate: ({ getById }) => pipe(objOf("arn"), getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSMIncidents.html#createReplicationSet-property
   create: {

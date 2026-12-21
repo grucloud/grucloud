@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
+import { all, defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 
@@ -94,11 +94,7 @@ export const GluePartition = () => ({
     pipe(
       {
         parent: { type: "Table", group: "Glue" },
-        pickKey: pipe(({ DatabaseName, Name, CatalogId }) => ({
-          DatabaseName,
-          TableName: Name,
-          CatalogId,
-        })),
+        pickKey: pipe(all({ DatabaseName: get("DatabaseName"), TableName: get("Name"), CatalogId: get("CatalogId") })),
         method: "getPartitions",
         getParam: "Partitions",
         config,

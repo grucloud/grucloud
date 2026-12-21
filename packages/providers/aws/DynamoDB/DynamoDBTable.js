@@ -5,6 +5,7 @@ import {
   find,
   get,
   map,
+  objOf,
   omit,
   pick,
   pipe,
@@ -144,7 +145,7 @@ export const DynamoDBTable = () => ({
   getList: {
     method: "listTables",
     getParam: "TableNames",
-    decorate: ({ getById }) => pipe((TableName) => ({ TableName }), getById),
+    decorate: ({ getById }) => pipe(objOf("TableName"), getById),
   },
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/DynamoDB.html#createTable-property

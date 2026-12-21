@@ -6,6 +6,7 @@ import {
   isEmpty,
   map,
   not,
+  objOf,
   pick,
   pipe,
   tap,
@@ -29,7 +30,7 @@ const getName = (live) =>
 
 const pickId = pipe(
   getName,
-  (Name) => ({ Name }),
+  objOf("Name"),
   tap(({ Name }) => {
     assert(Name);
   })

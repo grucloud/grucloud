@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  all,
   assign,
   defaultsDeep,
   first,
@@ -113,10 +114,7 @@ export const CloudWatchLogsSubscriptionFilter = ({ compare }) => ({
   getById: {
     method: "describeSubscriptionFilters",
     getField: "subscriptionFilters",
-    pickId: pipe(({ logGroupName, filterName }) => ({
-      logGroupName,
-      filterNamePrefix: filterName,
-    })),
+    pickId: pipe(all({ logGroupName: get("logGroupName"), filterNamePrefix: get("filterName") })),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CloudWatchLogs.html#putSubscriptionFilter-property
   create: {

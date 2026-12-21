@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
+import { all, defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 
@@ -99,10 +99,7 @@ export const AppStreamUserStackAssociation = () => ({
     pipe(
       {
         parent: { type: "Stack", group: "AppStream" },
-        pickKey: pipe(({ Name }) => ({
-          StackName: Name,
-          AuthenticationType: "USERPOOL",
-        })),
+        pickKey: pipe(all({ StackName: get("Name"), AuthenticationType: "USERPOOL" })),
         method: "describeUserStackAssociations",
         getParam: "UserStackAssociations",
         config,

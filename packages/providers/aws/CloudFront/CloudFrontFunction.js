@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  all,
   append,
   assign,
   callProp,
@@ -157,7 +158,7 @@ export const CloudFrontFunction = ({ compare }) => ({
         assert(Name);
         assert(ETag);
       }),
-      ({ Name, ETag }) => ({ Name, IfMatch: ETag }),
+      all({ Name: get("Name"), IfMatch: get("ETag") }),
       tap(({ Name, IfMatch }) => {
         assert(Name);
         assert(IfMatch);

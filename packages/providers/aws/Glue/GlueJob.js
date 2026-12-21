@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { assign, defaultsDeep, eq, get, omit, pick, pipe, tap } from "riocuru";
+import { assign, defaultsDeep, eq, get, objOf, omit, pick, pipe, tap } from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
@@ -94,7 +94,7 @@ export const GlueJob = () => ({
         tap((params) => {
           assert(params);
         }),
-        (name) => ({ Name: name }),
+        objOf("Name"),
         getById
       ),
     noSortKey: true,

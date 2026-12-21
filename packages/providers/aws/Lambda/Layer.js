@@ -56,10 +56,7 @@ const decorate = ({ endpoint }) =>
           assert(LayerName);
           assert(Version);
         }),
-        ({ LayerName, Version }) => ({
-          LayerName,
-          VersionNumber: Version,
-        }),
+        all({ LayerName: get("LayerName"), VersionNumber: get("Version") }),
         endpoint().getLayerVersionPolicy,
         get("Policy"),
         sortStatements
@@ -180,7 +177,7 @@ export const LambdaLayer = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lambda.html#deleteLayer-property
   destroy: {
-    pickId: ({ Version, LayerName }) => ({ VersionNumber: Version, LayerName }),
+    pickId: all({ VersionNumber: get("Version"), LayerName: get("LayerName") }),
     method: "deleteLayerVersion",
   },
   getByName: getByNameCore,

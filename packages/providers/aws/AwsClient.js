@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  all,
   and,
   assign,
   defaultsDeep,
@@ -819,14 +820,7 @@ const AwsClient =
         assert(endpoint);
       }),
       () => ({ spec, config, endpoint, getContext, getEndpointConfig }),
-      (context) => ({
-        getById: clientGetById(context),
-        getList: clientGetList(context),
-        getListWithParent: clientGetListWithParent(context),
-        create: clientCreate(context),
-        update: clientUpdate(context),
-        destroy: clientDestroy(context),
-      })
+      all({ getById: clientGetById, getList: clientGetList, getListWithParent: clientGetListWithParent, create: clientCreate, update: clientUpdate, destroy: clientDestroy })
     )();
 
 export { AwsClient };

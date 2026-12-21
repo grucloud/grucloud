@@ -5,6 +5,7 @@ import {
   eq,
   find,
   get,
+  objOf,
   omit,
   or,
   pipe,
@@ -74,7 +75,7 @@ export const assignTags = ({ buildArn, endpoint }) =>
       Tags: tryCatch(
         pipe(
           buildArn,
-          (ResourceName) => ({ ResourceName }),
+          objOf("ResourceName"),
           endpoint().listTagsForResource,
           get("TagList")
         ),

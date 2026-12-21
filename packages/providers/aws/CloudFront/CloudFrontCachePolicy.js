@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { defaultsDeep, eq, get, pipe, tap } from "riocuru";
+import { all, defaultsDeep, eq, get, pipe, tap } from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 
 const decorate = ({ endpoint, live }) =>
@@ -81,7 +81,7 @@ export const CloudFrontCachePolicy = ({ compare }) => ({
         assert(ETag);
         assert(Id);
       }),
-      ({ Id, ETag }) => ({ Id, IfMatch: ETag })
+      all({ Id: get("Id"), IfMatch: get("ETag") })
     ),
     ignoreErrorCodes: ["InvalidIfMatchVersion"],
   },

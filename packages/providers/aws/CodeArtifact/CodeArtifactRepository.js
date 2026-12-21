@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { defaultsDeep, first, get, pick, pipe, pluck, tap } from "riocuru";
+import { all, defaultsDeep, first, get, pick, pipe, pluck, tap } from "riocuru";
 
 import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
@@ -49,12 +49,7 @@ const associateExternalConnection =
       }),
       () => externalConnections,
       first,
-      ({ externalConnectionName }) => ({
-        externalConnection: externalConnectionName,
-        domain,
-        repository,
-        domainOwner,
-      }),
+      all({ externalConnection: get("externalConnectionName"), domain, repository, domainOwner }),
 
       endpoint().associateExternalConnection
     )();

@@ -6,6 +6,7 @@ import {
   get,
   isEmpty,
   map,
+  objOf,
   omit,
   pick,
   pipe,
@@ -202,7 +203,7 @@ export const ECSCluster = ({ compare }) => ({
         tap((cluster) => {
           assert(cluster);
         }),
-        (cluster) => ({ clusterName: cluster }),
+        objOf("clusterName"),
         getById
       ),
   },

@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
+import { defaultsDeep, get, objOf, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
@@ -32,9 +32,7 @@ const decorate = ({ endpoint, config }) =>
     assignTags({ endpoint, buildArn: buildArn() })
   );
 
-const filterPayload = (CreateApplicationRequest) => ({
-  CreateApplicationRequest,
-});
+const filterPayload = objOf("CreateApplicationRequest");
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Pinpoint.html
 export const PinpointApp = () => ({

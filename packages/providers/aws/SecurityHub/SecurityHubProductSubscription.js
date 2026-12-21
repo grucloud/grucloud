@@ -10,6 +10,7 @@ import {
   isEmpty,
   last,
   map,
+  objOf,
   pick,
   pipe,
   prepend,
@@ -86,7 +87,7 @@ export const SecurityHubProductSubscription = () => ({
         get("ProductSubscriptions"),
         map(subscriptionToProduct({ config })),
         find(eq(identity, ProductArn)),
-        unless(isEmpty, (ProductArn) => ({ ProductArn }))
+        unless(isEmpty, objOf("ProductArn"))
       ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SecurityHub.html#listEnabledProductsForImport-property

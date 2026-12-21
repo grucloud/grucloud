@@ -4,6 +4,7 @@ import {
   defaultsDeep,
   filterOut,
   get,
+  objOf,
   pick,
   pipe,
   tap,
@@ -76,7 +77,7 @@ export const CodeDeployDeploymentConfig = () => ({
     method: "listDeploymentConfigs",
     getParam: "deploymentConfigsList",
     decorate: ({ getById }) =>
-      pipe((deploymentConfigName) => ({ deploymentConfigName }), getById),
+      pipe(objOf("deploymentConfigName"), getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeDeploy.html#createDeploymentConfig-property
   create: {

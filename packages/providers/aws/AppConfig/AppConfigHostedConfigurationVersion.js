@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  all,
   append,
   assign,
   callProp,
@@ -69,12 +70,6 @@ const assignArn = ({ config }) =>
     })
   );
 
-const replacer = (key, value) =>
-  pipe(
-    () => key,
-    switchCase(isIn(["_updatedAt", "_createdAt"]), undefined, () => value)
-  )();
-
 const parseJsonContent = pipe(
   when(
     eq(get("ContentType"), "application/json"),
@@ -82,7 +77,20 @@ const parseJsonContent = pipe(
       Content: pipe(
         get("Content"),
         JSON.parse,
-        (x) => JSON.stringify(x, replacer, 4),
+        (x) =>
+          JSON.stringify(
+            x,
+            (key, value) =>
+              pipe(
+                () => key,
+                switchCase(
+                  isIn(["_updatedAt", "_createdAt"]),
+                  undefined,
+                  () => value
+                )
+              )(),
+            4
+          ),
         JSON.parse
       ),
     })
@@ -177,10 +185,7 @@ export const AppConfigHostedConfigurationVersion = () => ({
     pipe(
       {
         parent: { type: "ConfigurationProfile", group: "AppConfig" },
-        pickKey: pipe(({ Id, ApplicationId }) => ({
-          ConfigurationProfileId: Id,
-          ApplicationId,
-        })),
+        pickKey: pipe(all({ ConfigurationProfileId: get("Id"), ApplicationId: get("ApplicationId") })),
         method: "listHostedConfigurationVersions",
         getParam: "Items",
         config,

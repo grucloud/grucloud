@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { assign, callProp, get, last, pipe, tap, tryCatch } from "riocuru";
+import { assign, callProp, get, last, objOf, pipe, tap, tryCatch } from "riocuru";
 
 import { createTagger } from "../AwsTagger.js";
 
@@ -17,7 +17,7 @@ export const assignTags = ({ buildArn, endpoint }) =>
       Tags: tryCatch(
         pipe(
           buildArn,
-          (ResourceARN) => ({ ResourceARN }),
+          objOf("ResourceARN"),
           endpoint().listTags,
           get("Tags")
         ),

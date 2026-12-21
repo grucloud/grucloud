@@ -1,11 +1,13 @@
 import assert from "node:assert";
 import {
+  all,
   assign,
   defaultsDeep,
   eq,
   get,
   isEmpty,
   map,
+  objOf,
   omit,
   or,
   pick,
@@ -39,7 +41,7 @@ const pickId = pipe(
   tap((SafetyRuleArn) => {
     assert(SafetyRuleArn);
   }),
-  (SafetyRuleArn) => ({ SafetyRuleArn })
+  objOf("SafetyRuleArn")
 );
 
 const filterLiveRule = ({ lives, providerConfig }) =>
@@ -185,10 +187,7 @@ export const Route53RecoveryControlConfigSafetyRule = ({}) => ({
         getParam: "SafetyRules",
         decorate: ({ endpoint, lives, parent }) =>
           pipe(
-            ({ ASSERTION, GATING }) => ({
-              AssertionRule: ASSERTION,
-              GatingRule: GATING,
-            }),
+            all({ AssertionRule: get("ASSERTION"), GatingRule: get("GATING") }),
             assignTags({ endpoint, findId: findId() })
           ),
         config,

@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { defaultsDeep, get, map, pick, pipe, tap } from "riocuru";
+import { all, defaultsDeep, get, map, pick, pipe, tap } from "riocuru";
 import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
@@ -97,7 +97,7 @@ export const CloudFrontKeyGroup = ({ compare }) => ({
         assert(Id);
         assert(ETag);
       }),
-      ({ Id, ETag }) => ({ Id, IfMatch: ETag })
+      all({ Id: get("Id"), IfMatch: get("ETag") })
     ),
   },
   getByName: getByNameCore,

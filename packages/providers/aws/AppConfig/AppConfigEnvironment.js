@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  all,
   append,
   assign,
   defaultsDeep,
@@ -20,10 +21,7 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 
 import { Tagger, assignTags } from "./AppConfigCommon.js";
 
-const pickId = pipe(({ Id, ApplicationId }) => ({
-  EnvironmentId: Id,
-  ApplicationId,
-}));
+const pickId = pipe(all({ EnvironmentId: get("Id"), ApplicationId: get("ApplicationId") }));
 
 const buildArn = () =>
   pipe(

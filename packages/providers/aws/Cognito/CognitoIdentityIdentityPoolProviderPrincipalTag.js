@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  all,
   defaultsDeep,
   eq,
   filterOut,
@@ -126,10 +127,7 @@ export const CognitoIdentityIdentityPoolProviderPrincipalTag = ({
               () => CognitoIdentityProviders,
               map(
                 pipe(
-                  ({ ProviderName }) => ({
-                    IdentityPoolId,
-                    IdentityProviderName: ProviderName,
-                  }),
+                  all({ IdentityPoolId, IdentityProviderName: get("ProviderName") }),
                   tryCatch(
                     endpoint().getPrincipalTagAttributeMap,
                     (error) => undefined

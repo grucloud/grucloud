@@ -3,7 +3,7 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-let config = () => ({ region: "us-west-2", includeGroups: ["NetworkManager"] });
+const config = () => ({ region: "us-west-2", includeGroups: ["NetworkManager"] });
 
 describe("NetworkManager", function () {
   it("CoreNetwork", () =>

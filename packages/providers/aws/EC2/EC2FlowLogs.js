@@ -11,6 +11,7 @@ import {
   keys,
   map,
   not,
+  objOf,
   omit,
   pipe,
   prepend,
@@ -231,7 +232,7 @@ export const EC2FlowLogs = ({ compare }) => ({
   create: {
     method: "createFlowLogs",
     pickCreated: ({ payload }) =>
-      pipe(get("FlowLogIds"), first, (FlowLogId) => ({ FlowLogId })),
+      pipe(get("FlowLogIds"), first, objOf("FlowLogId")),
     shouldRetryOnExceptionMessages: ["Unable to assume given IAM role"],
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#deleteFlowLogs-property

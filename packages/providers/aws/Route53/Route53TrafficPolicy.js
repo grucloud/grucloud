@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { assign, defaultsDeep, get, pick, pipe, tap } from "riocuru";
+import { all, assign, defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 
@@ -60,7 +60,7 @@ export const Route53TrafficPolicy = () => ({
     getParam: "TrafficPolicySummaries",
     decorate: ({ getById }) =>
       pipe(
-        ({ Id, LatestVersion }) => ({ Id, Version: LatestVersion }),
+        all({ Id: get("Id"), Version: get("LatestVersion") }),
         getById
       ),
   },

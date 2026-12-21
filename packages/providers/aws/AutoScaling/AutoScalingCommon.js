@@ -5,6 +5,7 @@ import {
   filterOut,
   get,
   map,
+  objOf,
   pick,
   pipe,
   tap,
@@ -37,7 +38,7 @@ export const tagResource =
         })
       ),
 
-      (Tags) => ({ Tags }),
+      objOf("Tags"),
       endpoint().createOrUpdateTags
     );
 
@@ -56,6 +57,6 @@ export const untagResource =
         ResourceType,
         ResourceId: live[property],
       })),
-      (Tags) => ({ Tags }),
+      objOf("Tags"),
       endpoint().deleteTags
     );

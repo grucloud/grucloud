@@ -4,6 +4,7 @@ import {
   get,
   isEmpty,
   not,
+  objOf,
   omit,
   pipe,
   tap,
@@ -72,9 +73,7 @@ export const Account = ({}) => ({
       pipe(
         () => ({ diff }),
         diffToPatch,
-        (patchOperations) => ({
-          patchOperations,
-        })
+        objOf("patchOperations")
       )(),
     method: "updateAccount",
     shouldRetryOnExceptionMessages: [

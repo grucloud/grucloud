@@ -1,4 +1,4 @@
-import { assign, get, pipe, tryCatch } from "riocuru";
+import { assign, get, objOf, pipe, tryCatch } from "riocuru";
 
 import { createTagger } from "../AwsTagger.js";
 
@@ -38,9 +38,7 @@ export const assignTags = ({ endpoint, buildArn }) =>
       Tags: tryCatch(
         pipe(
           buildArn,
-          (ResourceArn) => ({
-            ResourceArn,
-          }),
+          objOf("ResourceArn"),
           endpoint().listTagsForResource,
           get("Tags")
         ),

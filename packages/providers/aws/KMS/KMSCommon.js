@@ -2,6 +2,7 @@ import assert from "node:assert";
 import {
   all,
   and,
+  applyTo,
   assign,
   callProp,
   defaultsDeep,
@@ -38,7 +39,7 @@ export const tagResource =
       tap((params) => {
         assert(live.KeyId);
       }),
-      map(({ Key, Value }) => ({ TagKey: Key, TagValue: Value })),
+      map(all({ TagKey: get("Key"), TagValue: get("Value") })),
       (Tags) => ({ KeyId: live.KeyId, Tags }),
       endpoint().tagResource
     );
@@ -107,7 +108,7 @@ const findNames = [
 export const findName = () => (live) =>
   pipe(
     () => findNames,
-    map((fn) => fn(live)),
+    map(applyTo(live)),
     find(not(isEmpty))
   )();
 
@@ -148,7 +149,7 @@ const decorate = ({ endpoint }) =>
           pickId,
           endpoint().listResourceTags,
           get("Tags"),
-          map(({ TagKey, TagValue }) => ({ Key: TagKey, Value: TagValue }))
+          map(all({ Key: get("TagKey"), Value: get("TagValue") }))
         ),
       }),
       (error, item) => item
@@ -183,7 +184,7 @@ export { putKeyPolicy };
 export const assignTags = assign({
   Tags: pipe(
     get("Tags", []),
-    map(({ Key, Value }) => ({ TagKey: Key, TagValue: Value }))
+    map(all({ TagKey: get("Key"), TagValue: get("Value") }))
   ),
 });
 

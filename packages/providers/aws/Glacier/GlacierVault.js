@@ -180,7 +180,7 @@ export const GlacierVault = () => ({
     getParam: "VaultList",
     decorate: ({ getById }) =>
       pipe(
-        ({ VaultName }) => ({ vaultName: VaultName, accountId: "-" }),
+        all({ vaultName: get("VaultName"), accountId: "-" }),
         getById
       ),
   },

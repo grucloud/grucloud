@@ -4,7 +4,6 @@ import { AwsProvider } from "../../AwsProvider.js";
 import { Cli } from "@grucloud/core/cli/cliCommands.js";
 
 describe.skip("AwsS3BucketPerf", function () {
-  let config;
   const types = ["Bucket"];
 
   // it.skip("many buckets", async function () {

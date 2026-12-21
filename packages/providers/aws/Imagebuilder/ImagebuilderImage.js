@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { defaultsDeep, get, pipe, tap, tryCatch, when } from "riocuru";
+import { all, defaultsDeep, get, pipe, tap, tryCatch, when } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
@@ -24,7 +24,7 @@ const pickId = pipe(
 
 const putImagePolicy = ({ endpoint }) =>
   pipe(
-    ({ arn, policy }) => ({ imageArn: arn, policy }),
+    all({ imageArn: get("arn"), policy: get("policy") }),
     endpoint().putImagePolicy
   );
 

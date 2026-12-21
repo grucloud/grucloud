@@ -15,7 +15,6 @@ const bucketPrefix = pipe(
 );
 
 describe.skip("AwsS3BucketErrors", function () {
-  let config;
   before(function () {});
 
   // it("s3Bucket acl error", async function () {

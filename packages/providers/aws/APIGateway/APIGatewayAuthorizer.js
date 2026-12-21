@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  all,
   assign,
   defaultsDeep,
   eq,
@@ -37,7 +38,7 @@ const pickId = pipe(
     assert(restApiId);
     assert(id);
   }),
-  ({ restApiId, id }) => ({ restApiId, authorizerId: id })
+  all({ restApiId: get("restApiId"), authorizerId: get("id") })
 );
 
 const assignArn = ({ config }) =>

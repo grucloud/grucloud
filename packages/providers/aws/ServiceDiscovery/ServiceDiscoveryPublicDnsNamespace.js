@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { defaultsDeep, eq, get, pick, pipe, some, tap } from "riocuru";
+import { defaultsDeep, eq, get, objOf, pick, pipe, some, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
@@ -103,7 +103,7 @@ export const ServiceDiscoveryPublicDnsNamespace = () => ({
         tap((Id) => {
           assert(Id);
         }),
-        (Id) => ({ Id })
+        objOf("Id")
       ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceDiscovery.html#updatePublicDnsNamespace-property

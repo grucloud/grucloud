@@ -7,6 +7,7 @@ import {
   get,
   isEmpty,
   map,
+  objOf,
   or,
   pick,
   pipe,
@@ -88,7 +89,7 @@ const createInlinePolicy = ({ endpoint, live }) =>
   pipe(
     get("InlinePolicy"),
     JSON.stringify,
-    (InlinePolicy) => ({ InlinePolicy }),
+    objOf("InlinePolicy"),
     defaultsDeep(pickId(live)),
     endpoint().putInlinePolicyToPermissionSet
   );

@@ -13,6 +13,7 @@ import {
   isIn,
   map,
   not,
+  objOf,
   omit,
   or,
   pick,
@@ -132,7 +133,7 @@ const getPublicAccessBlock = ({ endpoint }) =>
     pipe(
       endpoint().getPublicAccessBlock,
       get("PublicAccessBlockConfiguration"),
-      when(isEmpty, () => undefined)
+      when(isEmpty, undefined)
     ),
     (error) => undefined
   );
@@ -157,7 +158,7 @@ const s3BucketGetAccelerateConfiguration =
     tryCatch(
       pipe(
         s3().getBucketAccelerateConfiguration,
-        when(isEmpty, () => undefined)
+        when(isEmpty, undefined)
       ),
       (error) => Promise.reject(error)
     );
@@ -239,7 +240,7 @@ const s3BucketGetLifecycleConfiguration =
     tryCatch(
       pipe(
         s3().getBucketLifecycleConfiguration,
-        when(isEmpty, () => undefined)
+        when(isEmpty, undefined)
       ),
       throwIfNotAwsError("NoSuchLifecycleConfiguration")
     );
@@ -261,7 +262,7 @@ const s3BucketGetBucketLoggingStatus =
         s3().getBucketLogging,
 
         omitIfEmpty(["LoggingEnabled"]),
-        when(isEmpty, () => undefined)
+        when(isEmpty, undefined)
       ),
       (error) => Promise.reject(error)
     );
@@ -273,7 +274,7 @@ const s3BucketGetNotificationConfiguration =
     tryCatch(
       pipe(
         s3().getBucketNotificationConfiguration,
-        when(isEmpty, () => undefined)
+        when(isEmpty, undefined)
       ),
       (error) => Promise.reject(error)
     );
@@ -316,7 +317,7 @@ const s3BucketGetRequestPaymentConfiguration =
     tryCatch(
       pipe(
         s3().getBucketRequestPayment,
-        when(eq(get("Payer"), "BucketOwner"), () => undefined)
+        when(eq(get("Payer"), "BucketOwner"), undefined)
       ),
       (err) => Promise.reject(err)
     );
@@ -332,7 +333,7 @@ const s3BucketGetVersioningConfiguration =
         }),
         s3().getBucketVersioning,
         omitIfEmpty(["MFADelete"]),
-        when(isEmpty, () => undefined)
+        when(isEmpty, undefined)
       ),
       (err) => Promise.reject(err)
     );
@@ -344,7 +345,7 @@ const s3BucketGetWebsiteConfiguration =
     tryCatch(
       pipe(
         s3().getBucketWebsite,
-        when(isEmpty, () => undefined)
+        when(isEmpty, undefined)
       ),
       throwIfNotAwsError("NoSuchWebsiteConfiguration")
     );
@@ -958,7 +959,7 @@ const s3BucketDeleteObjectsAll =
                 //TODO
                 s3().deleteObject
               ),
-              (error) => ({ error })
+              objOf("error")
             )
           )
         )

@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { defaultsDeep, get, identity, pick, pipe, tap } from "riocuru";
+import { all, defaultsDeep, get, identity, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
@@ -26,12 +26,7 @@ const decorate = ({ endpoint, config }) =>
     tap((params) => {
       assert(endpoint);
     }),
-    ({ groupId, groupName, groupDesc, userRules }) => ({
-      GroupId: groupId,
-      GroupName: groupName,
-      GroupDesc: groupDesc,
-      UserRules: userRules,
-    }),
+    all({ GroupId: get("groupId"), GroupName: get("groupName"), GroupDesc: get("groupDesc"), UserRules: get("userRules") }),
     assignTags({ buildArn: buildArn(config), endpoint })
   );
 

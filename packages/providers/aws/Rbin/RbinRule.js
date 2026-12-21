@@ -9,6 +9,7 @@ import {
   identity,
   isEmpty,
   map,
+  objOf,
   pick,
   pipe,
   tap,
@@ -86,7 +87,7 @@ export const RbinRule = ({}) => ({
       flatMap(
         tryCatch(
           pipe(
-            (ResourceType) => ({ ResourceType }),
+            objOf("ResourceType"),
             endpoint().listRules,
             get("Rules"),
             map(

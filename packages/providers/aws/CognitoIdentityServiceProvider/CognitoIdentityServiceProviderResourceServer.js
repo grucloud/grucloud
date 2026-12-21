@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
+import { all, defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -78,7 +78,7 @@ export const CognitoIdentityServiceProviderResourceServer = () => ({
           tap(({ Id }) => {
             assert(Id);
           }),
-          ({ Id }) => ({ UserPoolId: Id, MaxResults: 10 })
+          all({ UserPoolId: get("Id"), MaxResults: 10 })
         ),
         method: "listResourceServers",
         getParam: "ResourceServers",

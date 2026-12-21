@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  all,
   assign,
   defaultsDeep,
   get,
@@ -36,7 +37,7 @@ const pickId = pipe(
 
 const putContainerRecipePolicy = ({ endpoint }) =>
   pipe(
-    ({ arn, policy }) => ({ containerRecipeArn: arn, policy }),
+    all({ containerRecipeArn: get("arn"), policy: get("policy") }),
     endpoint().putContainerRecipePolicy
   );
 

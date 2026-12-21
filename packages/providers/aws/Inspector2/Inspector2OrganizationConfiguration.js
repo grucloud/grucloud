@@ -1,4 +1,4 @@
-import { get, isDeepEqual, pipe } from "riocuru";
+import { get, identity, isDeepEqual, pipe } from "riocuru";
 
 const cannotBeDeleted = () =>
   pipe(get("autoEnable"), (autoEnable) =>
@@ -50,7 +50,8 @@ export const Inspector2OrganizationConfiguration = ({}) => ({
       },
     }),
   },
-  getList: ({ endpoint, getById }) => pipe(getById({}), (result) => [result]),
+  getList: ({ endpoint, getById }) =>
+    pipe(identity, getById({}), (result) => [result]),
   getByName: ({ getList, endpoint, getById }) => pipe(getById({})),
   configDefault: ({ name, namespace, properties: { ...otherProps } }) =>
     pipe(() => otherProps)(),

@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { append, defaultsDeep, eq, get, pick, pipe, tap } from "riocuru";
+import { append, defaultsDeep, eq, get, objOf, pick, pipe, tap } from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
@@ -94,7 +94,7 @@ export const GuardDutyFilter = () => ({
         method: "listFilters",
         getParam: "FilterNames",
         config,
-        decorate: () => pipe((FilterName) => ({ FilterName }), getById),
+        decorate: () => pipe(objOf("FilterName"), getById),
       },
       client.getListWithParent
     ),

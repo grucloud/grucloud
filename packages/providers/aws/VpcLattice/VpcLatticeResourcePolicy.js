@@ -8,6 +8,7 @@ import {
   get,
   isEmpty,
   map,
+  objOf,
   or,
   pick,
   pipe,
@@ -140,7 +141,7 @@ export const VpcLatticeResourcePolicy = () => ({
                 map(
                   pipe(
                     get("id"),
-                    (resourceArn) => ({ resourceArn }),
+                    objOf("resourceArn"),
                     endpoint().getResourcePolicy,
                     decorate({})
                   )

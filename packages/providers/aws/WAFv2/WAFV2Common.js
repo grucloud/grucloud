@@ -4,6 +4,7 @@ import {
   defaultsDeep,
   get,
   map,
+  objOf,
   omit,
   pick,
   pipe,
@@ -47,7 +48,7 @@ const assignTags = ({ findId, endpoint }) =>
     assign({
       Tags: pipe(
         findId(),
-        (ResourceARN) => ({ ResourceARN }),
+        objOf("ResourceARN"),
         endpoint().listTagsForResource,
         get("TagInfoForResource.TagList")
       ),

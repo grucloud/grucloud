@@ -6,6 +6,7 @@ import {
   find,
   get,
   map,
+  objOf,
   or,
   pick,
   pipe,
@@ -49,7 +50,7 @@ export const CURReportDefinition = ({}) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CUR.html#putReportDefinition-property
   create: {
     method: "putReportDefinition",
-    filterPayload: pipe((ReportDefinition) => ({ ReportDefinition })),
+    filterPayload: pipe(objOf("ReportDefinition")),
     pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CUR.html#modifyReportDefinition-property

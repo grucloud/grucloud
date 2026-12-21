@@ -4,6 +4,7 @@ import {
   flatten,
   get,
   groupBy,
+  identity,
   isEmpty,
   map,
   pick,
@@ -150,12 +151,13 @@ export const AutoScalingNotification = () => ({
     decorate: () =>
       pipe(
         formatNotificationConfigurations,
-        when(isEmpty, () => undefined)
+        when(isEmpty, undefined)
       ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AutoScaling.html#describeNotificationConfigurations-property
   getList: ({ endpoint }) =>
     pipe(
+      identity,
       endpoint().describeNotificationConfigurations,
       formatNotificationConfigurations
     ),

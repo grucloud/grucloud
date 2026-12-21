@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { defaultsDeep, get, omit, pick, pipe, tap } from "riocuru";
+import { all, defaultsDeep, get, omit, pick, pipe, tap } from "riocuru";
 import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
 
 import { getNewCallerReference } from "../AwsCommon.js";
@@ -94,7 +94,7 @@ export const CloudFrontOriginAccessIdentity = ({ compare }) => ({
         assert(Id);
         assert(ETag);
       }),
-      ({ Id, ETag }) => ({ Id, IfMatch: ETag })
+      all({ Id: get("Id"), IfMatch: get("ETag") })
     ),
   },
   getByName: getByNameCore,

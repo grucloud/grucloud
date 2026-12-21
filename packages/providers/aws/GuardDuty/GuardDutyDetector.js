@@ -8,6 +8,7 @@ import {
   identity,
   isEmpty,
   isIn,
+  objOf,
   omit,
   pick,
   pipe,
@@ -182,7 +183,7 @@ export const GuardDutyDetector = () => ({
           pluck("AccountId"),
           unless(
             isEmpty,
-            pipe((AccountIds) => ({ AccountIds }), endpoint().deleteInvitations)
+            pipe(objOf("AccountIds"), endpoint().deleteInvitations)
           )
         )
       ),

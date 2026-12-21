@@ -3,6 +3,7 @@ import {
   callProp,
   first,
   get,
+  identity,
   isEmpty,
   last,
   pipe,
@@ -48,6 +49,7 @@ export const dependencyTargetGroups = {
 
 export const destroyAutoScalingGroupById = ({ lives, config }) =>
   pipe(
+    identity,
     lives.getById({
       providerName: config.providerName,
       type: "AutoScalingGroup",

@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { defaultsDeep, eq, get, pick, pipe, tap, when } from "riocuru";
+import { defaultsDeep, eq, get, objOf, pick, pipe, tap, when } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -95,7 +95,7 @@ export const AthenaNamedQuery = ({ compare }) => ({
         method: "listNamedQueries",
         getParam: "NamedQueryIds",
         config,
-        decorate: () => pipe((NamedQueryId) => ({ NamedQueryId }), getById({})),
+        decorate: () => pipe(objOf("NamedQueryId"), getById({})),
       },
       client.getListWithParent
     ),

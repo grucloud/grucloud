@@ -5,6 +5,7 @@ import {
   get,
   identity,
   last,
+  objOf,
   pick,
   pipe,
   tap,
@@ -89,7 +90,7 @@ export const AppIntegrationsDataIntegration = () => ({
     method: "listDataIntegrations",
     getParam: "DataIntegrations",
     decorate: ({ getById }) =>
-      pipe(get("Arn"), arnToId, (Id) => ({ Id }), getById),
+      pipe(get("Arn"), arnToId, objOf("Id"), getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppIntegrations.html#createDataIntegration-property
   create: {

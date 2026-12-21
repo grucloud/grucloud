@@ -169,14 +169,6 @@ const decorate = ({ config }) =>
 
 const extractGroupName = pipe(callProp("split", "::"), last);
 
-const ipPermissionsEquals = (a, b) =>
-  and(
-    eq(a.FromPort, b.FromPort),
-    eq(a.ToPort, b.ToPort),
-    () => a.IpProtocol,
-    () => b.IpProtocol
-  )();
-
 const revokePermissionDelete =
   ({ types, method, endpoint }) =>
   ({ target, live, liveIn }) =>
@@ -190,7 +182,16 @@ const revokePermissionDelete =
         assert(method);
       }),
       () => target[types],
-      differenceWith(ipPermissionsEquals, live[types]),
+      differenceWith(
+        (a, b) =>
+          and(
+            eq(a.FromPort, b.FromPort),
+            eq(a.ToPort, b.ToPort),
+            () => a.IpProtocol,
+            () => b.IpProtocol
+          )(),
+        live[types]
+      ),
       unless(
         isEmpty,
         pipe((IpPermissions) =>

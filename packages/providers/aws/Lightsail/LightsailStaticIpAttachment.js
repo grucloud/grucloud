@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  all,
   defaultsDeep,
   filterOut,
   get,
@@ -33,10 +34,7 @@ const decorate = ({ endpoint }) =>
     }),
     switchCase(
       get("isAttached"),
-      ({ name, attachedTo }) => ({
-        staticIpName: name,
-        instanceName: attachedTo,
-      }),
+      all({ staticIpName: get("name"), instanceName: get("attachedTo") }),
       undefined
     )
   );

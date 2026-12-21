@@ -12,7 +12,7 @@ import { SSMMaintenanceWindowTarget } from "./SSMMaintenanceWindowTarget.js";
 import { SSMMaintenanceWindowTask } from "./SSMMaintenanceWindowTask.js";
 import { SSMPatchBaseline } from "./SSMPatchBaseline.js";
 import { SSMParameter } from "./SSMParameter.js";
-import { SSMResourceDataSync } from "./SSMResourceDataSync.js";
+import { SSMResourceDataSync as resourceDataItem } from "./SSMResourceDataSync.js";
 import { SSMServiceSetting } from "./SSMServiceSetting.js";
 
 const GROUP = "SSM";
@@ -28,7 +28,7 @@ export default pipe(
     SSMMaintenanceWindowTask({}),
     SSMParameter({}),
     SSMPatchBaseline({}),
-    SSMResourceDataSync({}),
+    resourceDataItem({}),
     SSMServiceSetting({}),
   ],
   map(

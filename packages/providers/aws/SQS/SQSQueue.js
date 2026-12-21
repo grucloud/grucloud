@@ -7,6 +7,7 @@ import {
   flatMap,
   get,
   last,
+  objOf,
   omit,
   pick,
   pipe,
@@ -64,7 +65,7 @@ const assignTags = ({ endpoint }) =>
 
 const decorate = ({ endpoint, live }) =>
   pipe(
-    (QueueUrl) => ({ QueueUrl }),
+    objOf("QueueUrl"),
     assign({
       Attributes: pipe(
         pickId,
@@ -146,7 +147,7 @@ export const SQSQueue = () => ({
       })
     ),
   getById: {
-    pickId: pipe(queueUrlToName, (QueueNamePrefix) => ({ QueueNamePrefix })),
+    pickId: pipe(queueUrlToName, objOf("QueueNamePrefix")),
     method: "listQueues",
     getField: "QueueUrls",
     decorate,
@@ -156,7 +157,7 @@ export const SQSQueue = () => ({
   getList: {
     method: "listQueues",
     getParam: "QueueUrls",
-    decorate: ({ getById }) => pipe((QueueUrl) => ({ QueueUrl }), getById),
+    decorate: ({ getById }) => pipe(objOf("QueueUrl"), getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SQS.html#createQueue-property
   create: {

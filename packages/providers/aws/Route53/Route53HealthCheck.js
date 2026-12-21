@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  all,
   assign,
   defaultsDeep,
   eq,
@@ -46,7 +47,7 @@ const decorate = ({ endpoint, config, getById }) =>
     getById,
     assign({
       Tags: pipe(
-        ({ Id }) => ({ ResourceId: Id, ResourceType: "healthcheck" }),
+        all({ ResourceId: get("Id"), ResourceType: "healthcheck" }),
         endpoint().listTagsForResource,
         get("ResourceTagSet.Tags")
       ),
@@ -194,7 +195,7 @@ export const Route53HealthCheck = ({ compare }) => ({
     pickCreated: ({ payload }) => pipe(get("HealthCheck")),
     postCreate: ({ endpoint, payload: { Tags } }) =>
       pipe(
-        ({ Id }) => ({ ResourceId: Id, AddTags: Tags, ResourceType }),
+        all({ ResourceId: get("Id"), AddTags: Tags, ResourceType }),
         endpoint().changeTagsForResource
       ),
   },

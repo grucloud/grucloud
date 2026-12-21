@@ -7,6 +7,7 @@ import {
   first,
   get,
   isIn,
+  objOf,
   pipe,
   tap,
   tryCatch,
@@ -33,7 +34,7 @@ export const assignTags = ({ buildArn, endpoint }) =>
       Tags: tryCatch(
         pipe(
           buildArn,
-          (ResourceArn) => ({ ResourceArn }),
+          objOf("ResourceArn"),
           endpoint().listTagsForResource,
           get("Tags")
         ),

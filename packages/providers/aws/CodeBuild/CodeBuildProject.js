@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { defaultsDeep, get, map, pick, pipe, tap, when } from "riocuru";
+import { defaultsDeep, get, map, objOf, pick, pipe, tap, when } from "riocuru";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildTags } from "../AwsCommon.js";
 
@@ -72,7 +72,7 @@ export const CodeBuildProject = ({}) => ({
   getList: {
     method: "listProjects",
     getParam: "projects",
-    decorate: ({ getById }) => pipe((name) => ({ name }), getById),
+    decorate: ({ getById }) => pipe(objOf("name"), getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeBuild.html#createProject-property
   create: {

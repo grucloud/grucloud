@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { defaultsDeep, eq, get, pipe, tap, when } from "riocuru";
+import { defaultsDeep, eq, get, objOf, pipe, tap, when } from "riocuru";
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
@@ -67,7 +67,7 @@ export const ConfigDeliveryChannel = ({}) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ConfigService.html#putDeliveryChannel-property
   create: {
     method: "putDeliveryChannel",
-    filterPayload: pipe((DeliveryChannel) => ({ DeliveryChannel })),
+    filterPayload: pipe(objOf("DeliveryChannel")),
     pickCreated: ({ payload }) => pipe(() => payload),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ConfigService.html#putDeliveryChannel-property

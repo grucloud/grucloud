@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { assign, defaultsDeep, eq, get, pick, pipe, tap } from "riocuru";
+import { assign, defaultsDeep, eq, get, objOf, pick, pipe, tap } from "riocuru";
 
 import { buildTags } from "../AwsCommon.js";
 
@@ -28,9 +28,7 @@ const decorate = ({ endpoint }) =>
     assign({
       Tags: pipe(
         buildArn(),
-        (ResourceArn) => ({
-          ResourceArn,
-        }),
+        objOf("ResourceArn"),
         endpoint().listTagsForResource,
         get("Tags")
       ),

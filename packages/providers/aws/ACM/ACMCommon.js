@@ -1,4 +1,4 @@
-import { get, map, pipe } from "riocuru";
+import { get, map, objOf, pipe } from "riocuru";
 
 import { createTagger } from "../AwsTagger.js";
 
@@ -24,7 +24,7 @@ export const untagResource =
   ({ endpoint }) =>
   ({ id }) =>
     pipe(
-      map((Key) => ({ Key })),
+      map(objOf("Key")),
       (Tags) => ({ CertificateArn: id, Tags }),
       endpoint().removeTagsFromCertificate
     );

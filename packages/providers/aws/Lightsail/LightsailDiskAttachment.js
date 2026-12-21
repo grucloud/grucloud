@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  all,
   defaultsDeep,
   filterOut,
   get,
@@ -33,11 +34,7 @@ const decorate = ({ endpoint }) =>
     }),
     switchCase(
       get("isAttached"),
-      ({ name, attachedTo, path }) => ({
-        diskName: name,
-        instanceName: attachedTo,
-        diskPath: path,
-      }),
+      all({ diskName: get("name"), instanceName: get("attachedTo"), diskPath: get("path") }),
       undefined
     )
   );
