@@ -300,7 +300,9 @@ const fileExist = pipe(
         tap(() => {
           assert(error);
         }),
-        () => Promise.reject(Error(`directory '${filename}' does not exist`))
+        () => `directory '${filename}' does not exist`,
+        Error,
+        (err) => Promise.reject(err)
       )()
   )
 );

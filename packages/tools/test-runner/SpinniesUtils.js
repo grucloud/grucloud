@@ -98,8 +98,8 @@ const dispatchStateChange = ({
       () => process.env.CONTINUOUS_INTEGRATION,
       switchCase(
         eq(identity, "WAITING"),
-        () =>
-          handleWaiting({
+        pipe(
+          () => ({
             uri,
             displayText,
             state: context.state,
@@ -107,16 +107,22 @@ const dispatchStateChange = ({
             spinnies,
             spinnerMap,
           }),
+          handleWaiting
+        ),
         eq(identity, "RUNNING"),
         pipe(
           () => spinnerMap.get(uri),
-          when(Boolean, () =>
-            handleRunning({
-              uri,
-              displayText,
-              state: context.state,
-              spinnies,
-            })
+          when(
+            Boolean,
+            pipe(
+              () => ({
+                uri,
+                displayText,
+                state: context.state,
+                spinnies,
+              }),
+              handleRunning
+            )
           )
         ),
         eq(identity, "DONE"),
@@ -124,16 +130,18 @@ const dispatchStateChange = ({
           uri,
           spinnies,
           spinnerMap,
-          handler: ({ state }) =>
-            onDone({ uri, displayText, state, spinnerMap, spinnies }),
+          handler: pipe(
+            ({ state }) => ({ uri, displayText, state, spinnerMap, spinnies }),
+            onDone
+          ),
         }),
         eq(identity, "ERROR"),
         withSpinner({
           uri,
           spinnies,
           spinnerMap,
-          handler: ({ state }) =>
-            handleSpinnerError({
+          handler: pipe(
+            ({ state }) => ({
               uri,
               displayText,
               state,
@@ -142,6 +150,8 @@ const dispatchStateChange = ({
               spinnies,
               spinnerMap,
             }),
+            handleSpinnerError
+          ),
         }),
         () => {
           assert(false, `unknown state ${nextState}`);
