@@ -6,6 +6,7 @@ import { testRunner, environments } from "../TestRunner.js";
 import { assign, get, map, pipe, tap } from "riocuru";
 
 const defaultDirectory = "../../../examples/aws/APIGateway";
+const resolveFrom = (baseDir) => (name) => path.resolve(baseDir, name);
 
 describe("TestRunner", function () {
   it("test runner", () =>
@@ -17,9 +18,7 @@ describe("TestRunner", function () {
       ],
       map(
         assign({
-          directory: pipe(get("name"), (name) =>
-            path.resolve(defaultDirectory, name)
-          ),
+          directory: pipe(get("name"), resolveFrom(defaultDirectory)),
         })
       ),
       testRunner({

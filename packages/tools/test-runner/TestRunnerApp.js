@@ -1,24 +1,26 @@
 #!/usr/bin/env node
 import assert from "node:assert";
-import { pipe, tap, tryCatch } from "riocuru";
+import { callProp, pipe, tap, tryCatch } from "riocuru";
 import path from "node:path";
 import { Command } from "commander";
 
 import { walkDirectory } from "./WalkDirectory.js";
 import { testRunner, environments } from "./TestRunner.js";
 
-const createProgram = ({ version }) => {
-  const program = new Command();
-  program.storeOptionsAsProperties(false);
-  program.allowUnknownOption(); // For testing
-  program.version(version);
-  program.option("-i, --input <file>", "input directory", process.cwd());
-  program.option("-c, --command <string>", "command", "gc plan");
+const configureProgram =
+  ({ version }) =>
+  (program) => {
+    program.storeOptionsAsProperties(false);
+    program.allowUnknownOption(); // For testing
+    program.version(version);
+    program.option("-i, --input <file>", "input directory", process.cwd());
+    program.option("-c, --command <string>", "command", "gc plan");
 
-  program.parse(process.argv);
+    program.parse(process.argv);
+  };
 
-  return program;
-};
+const createProgram = ({ version }) =>
+  pipe(() => new Command(), tap(configureProgram({ version })))();
 
 const main = (options) =>
   pipe(
@@ -38,11 +40,10 @@ const main = (options) =>
     })
   )();
 
-const program = createProgram({ version: "1.0" });
-const options = program.opts();
-
 pipe(
-  options,
+  { version: "1.0" },
+  createProgram,
+  callProp("opts"),
   tryCatch(
     pipe(
       main,

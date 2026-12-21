@@ -42,6 +42,23 @@ const environments = [
 
 export { environments };
 
+const attachChildListeners =
+  ({ directory, resolve, reject }) =>
+  (child) => {
+    child.stderr.on("data", (x) => {
+      console.error(x.toString());
+    });
+    child.stdout.on("data", (x) => undefined);
+    child.on("error", (code) => {
+      console.error(directory, "error", code);
+      reject(code);
+    });
+    child.on("exit", (code) => {
+      console.log(directory, "exit", code);
+      pipe(code, switchCase(eq(identity, 0), resolve, reject));
+    });
+  };
+
 const executeCommand = ({ command, environment }) =>
   pipe(
     tap((directory) => {
@@ -50,31 +67,23 @@ const executeCommand = ({ command, environment }) =>
       assert(directory);
     }),
     (directory) =>
-      new Promise((resolve, reject) => {
-        const child = spawn(command, {
-          //stdio: "inherit",
-          shell: true,
-          detached: true,
-          cwd: directory,
-          env: {
-            ...process.env,
-            AWS_PROFILE: environment.awsAccount,
-            CONTINUOUS_INTEGRATION: true,
-          },
-        });
-        child.stderr.on("data", (x) => {
-          console.error(x.toString());
-        });
-        child.stdout.on("data", (x) => undefined);
-        child.on("error", (code) => {
-          console.error(directory, "error", code);
-          reject(code);
-        });
-        child.on("exit", (code) => {
-          console.log(directory, "exit", code);
-          pipe(code, switchCase(eq(identity, 0), resolve, reject));
-        });
-      })
+      new Promise((resolve, reject) =>
+        pipe(
+          () =>
+            spawn(command, {
+              //stdio: "inherit",
+              shell: true,
+              detached: true,
+              cwd: directory,
+              env: {
+                ...process.env,
+                AWS_PROFILE: environment.awsAccount,
+                CONTINUOUS_INTEGRATION: true,
+              },
+            }),
+          tap(attachChildListeners({ directory, resolve, reject }))
+        )()
+      )
   );
 
 const buildContextSummary = ({ total, completed }) => ({
