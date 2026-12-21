@@ -436,11 +436,9 @@ const listPerGroup =
       flatten,
       //private ?
       filterOut(pipe(get("apiVersion"), includes("preview"))),
-      reduce((myMap, resource) => {
-        myMap.set(resource.type, resource);
-        return myMap;
-      }, new Map()),
-      (myMap) => [...myMap.values()],
+      map((resource) => [resource.type, resource]),
+      (entries) => new Map(entries),
+      values,
       callProp("sort", (a, b) => a.type.localeCompare(b.type))
     )();
 
@@ -734,7 +732,7 @@ const findDependenciesFromResources = ({
                     ),
                   null
                 ),
-                when(isEmpty, () => undefined)
+                when(isEmpty, undefined)
               ),
             pick(["group", "type", "parent"]),
 
@@ -1128,6 +1126,8 @@ const filterNoSubscription = ({ methods }) =>
     callProp("startsWith", "/subscription/")
   )();
 
+const writeFileTo = (filePath) => (content) => fs.writeFile(filePath, content);
+
 const writeSchema = ({ outputSchemaFile }) =>
   pipe(
     tap((params) => {
@@ -1137,7 +1137,7 @@ const writeSchema = ({ outputSchemaFile }) =>
 
     (json) => JSON.stringify(json, null, 4),
     //TODO prettier
-    (content) => fs.writeFile(outputSchemaFile, content)
+    writeFileTo(outputSchemaFile)
   );
 
 const processSwaggerFiles = ({

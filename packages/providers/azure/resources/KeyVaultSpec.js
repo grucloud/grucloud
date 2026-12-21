@@ -9,6 +9,7 @@ import {
   isEmpty,
   map,
   not,
+  objOf,
   omit,
   pick,
   pipe,
@@ -223,9 +224,7 @@ export const fnSpecs = ({ config }) =>
                         pipe(
                           () => getField(subnet, "id"),
                           callProp("toLowerCase"),
-                          (id) => ({
-                            id,
-                          })
+                          objOf("id")
                         )()
                       )
                     )(),

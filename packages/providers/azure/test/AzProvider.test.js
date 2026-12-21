@@ -5,11 +5,10 @@ import { AzureProvider } from "../AzureProvider.js";
 import { Cli } from "@grucloud/core/cli/cliCommands.js";
 
 describe("AzProvider", function () {
-  let config;
-  let provider;
+  const state = {};
 
   before(function () {
-    provider = AzureProvider({
+    state.provider = AzureProvider({
       name: "azure",
       config: () => ({ location: "uksouth" }),
     });
@@ -26,8 +25,8 @@ describe("AzProvider", function () {
       () =>
         Cli({
           programOptions,
-          createStack: () => ({ provider }),
-          config,
+          createStack: () => ({ provider: state.provider }),
+          config: state.config,
         }),
       callProp("info"),
       get("results[0]"),

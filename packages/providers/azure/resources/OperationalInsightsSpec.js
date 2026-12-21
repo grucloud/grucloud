@@ -10,8 +10,8 @@ const isDefaultSavedSearch = () =>
     callProp("startsWith", "LogManagement(")
   );
 
-export const fnSpecs = ({ config }) => {
-  return pipe(() => [
+export const fnSpecs = ({ config }) =>
+  pipe(() => [
     {
       // https://docs.microsoft.com/en-us/rest/api/loganalytics/workspaces
       group: "OperationalInsights",
@@ -47,4 +47,3 @@ export const fnSpecs = ({ config }) => {
         ),
     },
   ])();
-};

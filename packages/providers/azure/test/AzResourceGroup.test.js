@@ -9,24 +9,22 @@ import {
 } from "@grucloud/core/E2ETestUtils.js";
 
 describe("AzResourceGroup", function () {
-  let config;
   const rgName = "dev-resource-group";
-  let provider;
-  let rg;
+  const state = {};
   before(function () {
-    config = tryCatch(
+    state.config = tryCatch(
       () => ConfigLoader({ path: "examples/azure" }),
       () => this.skip()
     )();
-    provider = AzureProvider({
+    state.provider = AzureProvider({
       name: "azure",
-      config,
+      config: state.config,
     });
-    rg = provider.makeResourceGroup({ name: rgName });
+    state.rg = state.provider.makeResourceGroup({ name: rgName });
   });
   it.skip("az rg apply and destroy", () =>
     pipe(
-      () => testPlanDeploy({ provider }),
-      () => testPlanDestroy({ provider })
+      () => testPlanDeploy({ provider: state.provider }),
+      () => testPlanDestroy({ provider: state.provider })
     )());
 });

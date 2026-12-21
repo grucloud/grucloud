@@ -11,11 +11,11 @@ import {
   tap,
 } from "riocuru";
 
-export const fnSpecs = ({ config }) => {
-  const isDefaultResourceGroup = () =>
-    pipe(get("name"), callProp("startsWith", "DefaultResourceGroup"));
+const isDefaultResourceGroup = () =>
+  pipe(get("name"), callProp("startsWith", "DefaultResourceGroup"));
 
-  return pipe(() => [
+export const fnSpecs = ({ config }) =>
+  pipe(() => [
     {
       // https://docs.microsoft.com/en-us/rest/api/resources/resource-groups
       group: "Resources",
@@ -50,4 +50,3 @@ export const fnSpecs = ({ config }) => {
         pipe(get("value", []), filterOut(eq(get("name"), "NetworkWatcherRG"))),
     },
   ])();
-};

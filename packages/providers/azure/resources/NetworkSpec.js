@@ -115,10 +115,8 @@ const findEC2VpcConnection = ({ value }) =>
     )
   );
 
-export const fnSpecs = ({ config }) => {
-  const { location } = config;
-
-  return pipe(
+export const fnSpecs = ({ config }) =>
+  pipe(
     () => [
       {
         type: "ApplicationGateway",
@@ -1197,4 +1195,3 @@ export const fnSpecs = ({ config }) => {
     ],
     map(defaultsDeep({ group }))
   )();
-};

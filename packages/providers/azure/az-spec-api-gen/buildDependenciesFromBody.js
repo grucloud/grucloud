@@ -192,7 +192,7 @@ const buildDependenciesFromBody =
                 depId: pipe(
                   () => parentPath,
                   last,
-                  when(isEmpty, () => "id")
+                  when(isEmpty, "id")
                 ),
               }),
               (result) => [result]
