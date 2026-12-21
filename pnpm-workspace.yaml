@@ -26,4 +26,4 @@ packages:
 minimumReleaseAgeExclude:
   - "@grucloud/mindmap@0.4.0"
   - riocuru@0.6.0 || 0.7.0 || 0.8.0
-  - eslint-plugin-riocuru@0.33.0 || 0.43.1
+  - eslint-plugin-riocuru@0.33.0 || 0.43.1 || 0.43.2
