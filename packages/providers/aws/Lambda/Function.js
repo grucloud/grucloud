@@ -314,6 +314,7 @@ export const LambdaFunction = () => ({
       VpcConfig: {
         Ipv6AllowedForDualStack: false,
       },
+      Code: {},
     },
   },
   filterLive:
@@ -629,20 +630,20 @@ export const LambdaFunction = () => ({
         }),
         // updateFunctionConfiguration
         endpoint().updateFunctionCode,
-        () =>
-          ({
-            name: `update function code ${name}`,
-            fn: pipe(
-              () => payload,
+        () => ({
+          name: `update function code ${name}`,
+          fn: pipe(
+            () => payload,
 
-              get("Configuration"),
-              pick(["FunctionName"]),
+            get("Configuration"),
+            pick(["FunctionName"]),
 
-              endpoint().getFunction,
+            endpoint().getFunction,
 
-              eq(get("Configuration.LastUpdateStatus"), "Successful")
-            ),
-          }), retryCall,
+            eq(get("Configuration.LastUpdateStatus"), "Successful")
+          ),
+        }),
+        retryCall,
         // updateFunctionConfiguration
         when(
           () => pipe(diff, get("liveDiff.updated.Configuration")),
@@ -705,10 +706,12 @@ export const LambdaFunction = () => ({
   },
   getByName: ({ getById }) =>
     pipe(({ name }) => ({ Configuration: { FunctionArn: name } }), getById({})),
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
