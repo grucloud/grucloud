@@ -545,7 +545,7 @@ export const ProviderGru = ({
       assignErrorToObject
     )();
 
-  const startProvider = ({ onStateChange }) =>
+  const startProvider = ({ onStateChange, offline = false }) =>
     pipe(
       tap(() => {
         //logger.debug(`startProvider`);
@@ -557,7 +557,7 @@ export const ProviderGru = ({
         ...runnerParams({ provider, isProviderUp, stacks }),
         executor: ({ results }) =>
           pipe(
-            () => ({ onStateChange }),
+            () => ({ onStateChange, offline }),
             provider.start,
             () => ({
               provider,

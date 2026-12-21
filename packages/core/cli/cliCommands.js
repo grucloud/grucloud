@@ -1508,9 +1508,8 @@ const graphTarget = ({
       }),
       ({ providerGru }) =>
         pipe(
-          () => ({ onStateChange: identity }),
+          () => ({ onStateChange: identity, offline: true }),
           providerGru.startProvider,
-          //TODO unless error
           () => ({ options: commandOptions }),
           providerGru.buildGraphTarget
         )(),
@@ -1537,7 +1536,7 @@ const graphTree = ({
       }),
       ({ providerGru }) =>
         pipe(
-          () => ({ onStateChange: identity }),
+          () => ({ onStateChange: identity, offline: true }),
           providerGru.startProvider,
           () => ({ options: commandOptions }),
           providerGru.buildGraphTree

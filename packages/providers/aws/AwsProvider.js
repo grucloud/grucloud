@@ -164,12 +164,10 @@ const createAwsProvider = ({
               configDefault: {
                 credentials: state.credentials,
                 stage,
-                accountId: pipe(
-                  () => state.accountId,
-                  tap(() => {
-                    assert(state.accountId);
-                  })
-                ),
+                accountId: () =>
+                  state.accountId ??
+                  process.env.AWS_ACCOUNT_ID ??
+                  "000000000000",
                 region,
                 partition: "aws",
               },

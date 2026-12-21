@@ -1028,7 +1028,7 @@ const CoreProvider = ({
     })
   );
 
-  const startBase = ({ onStateChange = identity } = {}) =>
+  const startBase = ({ onStateChange = identity, offline = false } = {}) =>
     tryCatch(
       pipe(
         tap(() => {
@@ -1043,7 +1043,7 @@ const CoreProvider = ({
             onStateChange
           )
         ),
-        start,
+        unless(() => offline, start),
         tap(
           pipe(
             validate,
@@ -1077,19 +1077,24 @@ const CoreProvider = ({
                 targetResourcesBuildMap
               )
             ),
-            getSpecs,
-            forEach(
-              when(get("setup"), (spec) =>
-                pipe(
-                  () => ({ config: getProviderConfig() }),
-                  spec.setup,
-                  (result = {}) => {
-                    state.context = {
-                      ...state.context,
-                      ...result,
-                    };
-                  }
-                )()
+            unless(
+              () => offline,
+              pipe(
+                getSpecs,
+                forEach(
+                  when(get("setup"), (spec) =>
+                    pipe(
+                      () => ({ config: getProviderConfig() }),
+                      spec.setup,
+                      (result = {}) => {
+                        state.context = {
+                          ...state.context,
+                          ...result,
+                        };
+                      }
+                    )()
+                  )
+                )
               )
             )
           )
