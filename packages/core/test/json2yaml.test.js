@@ -17,29 +17,29 @@ const propertiesToYaml = `storageProfile:
 `;
 
 describe("replacerCredentials", function () {
-  it("replacerCredentials ok", async function () {
+  it("replacerCredentials ok", function () {
     assert.equal(
       replacerCredentials("adminPassword", "password"),
       hiddenCredentials
     );
   });
-  it("YAML.stringify password", async function () {
+  it("YAML.stringify password", function () {
     YAML.stringify({ properties: { adminPassword: "aaaaaaaa" } });
   });
-  it("replacerCredentials accessToken", async function () {
+  it("replacerCredentials accessToken", function () {
     assert.equal(replacerCredentials("accessToken", "aaaa"), hiddenCredentials);
   });
-  it("replacerCredentials disablePasswordAuthentication", async function () {
+  it("replacerCredentials disablePasswordAuthentication", function () {
     assert.equal(
       replacerCredentials("disablePasswordAuthentication", true),
       true
     );
   });
-  it("YAML.stringify object", async function () {
+  it("YAML.stringify object", function () {
     assert.equal(YAML.stringify(properties), propertiesToYaml);
   });
 
-  it("YAML.stringify corner case", async function () {
+  it("YAML.stringify corner case", function () {
     const result = YAML.stringify({
       key1: undefined,
       // eslint-disable-next-line no-dupe-keys
@@ -49,12 +49,12 @@ describe("replacerCredentials", function () {
     });
     console.log(result);
   });
-  it("YAML.stringify undefined", async function () {
+  it("YAML.stringify undefined", function () {
     const result = YAML.stringify(undefined);
     console.log(result);
   });
 
-  it("YAML.stringify undefined in array", async function () {
+  it("YAML.stringify undefined in array", function () {
     const result = YAML.stringify([undefined]);
     console.log(result);
   });

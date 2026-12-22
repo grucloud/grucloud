@@ -1004,7 +1004,7 @@ export const ProviderGru = ({
               }),
               (error) => {
                 logger.error("generateCode", error);
-                throw error;
+                return Promise.reject(error);
               }
             )
           )

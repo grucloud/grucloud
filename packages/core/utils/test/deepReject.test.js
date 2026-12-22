@@ -2,7 +2,7 @@ import assert from "assert";
 import { isDeepEqual, isEmpty } from "riocuru";
 import { deepReject } from "../deepReject.js";
 describe("deepReject", function () {
-  it("deepReject simple", async function () {
+  it("deepReject simple", function () {
     const obj = {
       a: 1,
       b: null,

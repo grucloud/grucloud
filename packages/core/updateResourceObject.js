@@ -2,7 +2,7 @@ import assert from "assert";
 import { get, includes, keys, or, pipe, switchCase, tap } from "riocuru";
 export const updateResourceObject =
   ({ path, onAdded, onUpdated, onDeleted }) =>
-  async ({ endpoint, payload, live, diff }) =>
+  ({ endpoint, payload, live, diff }) =>
     pipe(
       tap((params) => {
         // assert(endpoint);

@@ -322,51 +322,51 @@ const tableSummaryDefs = {
   ],
 };
 
-export const displayPlan = async (plan) => {
-  if (!hasPlan(plan)) {
-    return plan;
-  }
-  assert(Array.isArray(plan.destroy, "Array.isArray(plan.destroy"));
-
-  assert(plan.providerName);
+export const displayPlan = tap.if(
+  hasPlan,
   pipe(
-    () => groupByType({})(plan.newOrUpdate),
-    (result) => groupByType(result)(plan.destroy),
-    (result) =>
+    tap((plan) => {
+      assert(Array.isArray(plan.destroy, "Array.isArray(plan.destroy"));
+      assert(plan.providerName);
+    }),
+    (plan) =>
       pipe(
-        result,
-        keys,
-        map((fullType) => {
-          const resources = result[fullType];
-          const columns = getColumnSize();
-          const table = new Table({
-            colWidths: [columns - 2],
-            style: {
-              head: [],
-              border: [],
-            },
-          });
-          table.push([
-            {
-              content: colors.yellow(
-                `${size(resources)} ${fullType} from ${plan.providerName}`
-              ),
-            },
-          ]);
-
+        () => groupByType({})(plan.newOrUpdate),
+        (result) => groupByType(result)(plan.destroy),
+        (result) =>
           pipe(
-            resources,
-            forEach((resource) => displayPlanItem({ table, resource }))
-          );
+            result,
+            keys,
+            map((fullType) => {
+              const resources = result[fullType];
+              const columns = getColumnSize();
+              const table = new Table({
+                colWidths: [columns - 2],
+                style: {
+                  head: [],
+                  border: [],
+                },
+              });
+              table.push([
+                {
+                  content: colors.yellow(
+                    `${size(resources)} ${fullType} from ${plan.providerName}`
+                  ),
+                },
+              ]);
 
-          console.log(table.toString());
-          console.log("\n");
-        })
-      )
-  )();
+              pipe(
+                resources,
+                forEach((resource) => displayPlanItem({ table, resource }))
+              );
 
-  return plan;
-};
+              console.log(table.toString());
+              console.log("\n");
+            })
+          )
+      )()
+  )
+);
 
 const tablePerTypeDefinitions = [
   {
@@ -591,15 +591,16 @@ const displayPlanItem = ({ table, resource }) => {
         displayPlanItemDestroy({ tableItem }),
         eq(get("action"), "WAIT_CREATION"),
         displayPlanItemWaitAvailability({ tableItem }),
-        (resource) => {
-          throw Error(
+        pipe(
+          (resource) =>
             `not a valid action in resource ${JSON.stringify(
               resource,
               null,
               4
-            )}`
-          );
-        }
+            )}`,
+          Error,
+          (error) => Promise.reject(error)
+        )
       ),
       () => [{ content: tableItem.toString() }],
       pushRow(table)

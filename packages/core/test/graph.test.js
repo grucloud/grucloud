@@ -9,7 +9,7 @@ const logger = createLogger({ prefix: "GraphLive" });
 const gcList = [];
 
 describe.skip("graph", function () {
-  it("ok", async function () {
+  it("ok", function () {
     const listProviders = gcList.result.results;
     assert(listProviders);
     const subGraph = buildSubGraphLive({

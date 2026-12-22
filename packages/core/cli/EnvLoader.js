@@ -32,9 +32,14 @@ const checkFileExist = (fileName) =>
     tap((fileName) => {
       assert(fileName);
     }),
-    unless(fileExists, () => {
-      throw Error(`Cannot open file ${fileName}`);
-    })
+    unless(
+      fileExists,
+      pipe(
+        () => `Cannot open file ${fileName}`,
+        Error,
+        (error) => Promise.reject(error)
+      )
+    )
   );
 
 const envFromFile = (envFile) =>

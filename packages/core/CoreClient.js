@@ -19,7 +19,7 @@ import {
 import createLogger from "./logger.js";
 import { tos } from "./tos.js";
 import { retryCall, retryCallOnError } from "./Retry.js";
-import { getByNameCore, logError, httpErrorToJSON } from "./Common.js";
+import { getByNameCore, rejectHttpError } from "./Common.js";
 const logger = createLogger({ prefix: "CoreClient" });
 
 const shouldRetryOnExceptionCreateDefault = pipe(
@@ -149,13 +149,8 @@ const CoreClient = ({
           ),
           switchCase(
             eq(get("response.status"), 404),
-            () => {},
-            (error) => {
-              logError({ prefix: "getById", error });
-              throw httpErrorToJSON(error);
-            },
-            () => {},
-            undefined
+            undefined,
+            rejectHttpError({ prefix: "getById" })
           )
         )(),
       getList: tryCatch(
@@ -186,10 +181,7 @@ const CoreClient = ({
           ),
           flatten
         ),
-        (error) => {
-          logError({ prefix: `getList ${spec.type}`, error });
-          throw httpErrorToJSON(error);
-        }
+        rejectHttpError({ prefix: `getList ${spec.type}` })
       ),
     }),
     (client) =>
@@ -260,12 +252,10 @@ const CoreClient = ({
                             logger.debug(
                               `create: ${spec.type}/${name} findTargetId ${id}`
                             );
-                            if (!id) {
-                              assert(
-                                id,
-                                `no target id from result: ${tos(data)}`
-                              );
-                            }
+                            assert(
+                              id,
+                              `no target id from result: ${tos(data)}`
+                            );
                           }),
                           (id) =>
                             pipe(
@@ -293,10 +283,7 @@ const CoreClient = ({
                   )
                 )()
             ),
-            (error) => {
-              logError({ prefix: `create ${type}/${name}`, error });
-              throw httpErrorToJSON(error);
-            }
+            rejectHttpError({ prefix: `create ${type}/${name}` })
           )(),
       update:
         ({ isUpById }) =>
@@ -336,10 +323,7 @@ const CoreClient = ({
                 logger.info(`update ${tos({ name, type, id, data })} updated`);
               })
             ),
-            (error) => {
-              logError({ prefix: `update ${type}/${name}`, error });
-              throw httpErrorToJSON(error);
-            }
+            rejectHttpError({ prefix: `update ${type}/${name}` })
           )(),
       destroy:
         ({ isDownById }) =>
@@ -376,10 +360,7 @@ const CoreClient = ({
                 )
               )
             ),
-            (error) => {
-              logError({ prefix: `delete ${type}/${name}`, error });
-              throw httpErrorToJSON(error);
-            }
+            rejectHttpError({ prefix: `delete ${type}/${name}` })
           )(),
     })
   )();

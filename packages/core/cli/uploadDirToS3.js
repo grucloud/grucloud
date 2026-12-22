@@ -94,9 +94,9 @@ export const uploadDirToS3 = ({ s3Bucket, s3Key, s3LocalDir = "artifacts" }) =>
         assert(files);
         logger.debug(`uploadDirToS3 #files ${files.length}`);
       }),
-      tap.if(gt(size, 10), () => {
-        throw Error("Trying to upload too many files");
-      }),
+      tap.if(gt(size, 10), () =>
+        Promise.reject(Error("Trying to upload too many files"))
+      ),
       map.pool(10, uploadFileToS3({ s3LocalDir, s3Bucket, s3Key })),
       tap((params) => {
         logger.debug(`uploadDirToS3 done`);

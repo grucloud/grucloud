@@ -130,9 +130,7 @@ const getListHofDefault = ({ getList, spec }) =>
       }),
       getList,
       tap((items) => {
-        if (!Array.isArray(items)) {
-          assert(Array.isArray(items), JSON.stringify(spec));
-        }
+        assert(Array.isArray(items), JSON.stringify(spec));
       }),
       all({ items: identity, total: size }),
       tap(({ total }) => {
@@ -149,9 +147,7 @@ const getListHofDefault = ({ getList, spec }) =>
             })}`
           );
         }),
-        () => {
-          throw error;
-        }
+        () => Promise.reject(error)
       )()
   );
 
@@ -267,43 +263,49 @@ const CoreProvider = ({
 
     const resourceKey = resource.toString();
     logger.debug(`targetResourceAddToMap ${resourceKey}`);
-    if (mapNameToResource.has(resourceKey)) {
-      if (spec.listOnly) {
-        return;
-      }
-      // logger.debug(`resource '${resourceKey}' already exists`);
-    }
+    return pipe(
+      () => resource,
+      tap.if(
+        not(
+          and(
+            () => mapNameToResource.has(resourceKey),
+            () => spec.listOnly
+          )
+        ),
+        () => {
+          state.resourcesObj = pipe(
+            state,
+            get("resourcesObj"),
+            set(pipe([group, type, name], filterOut(isEmpty)), () => resource)
+          );
 
-    state.resourcesObj = pipe(
-      state,
-      get("resourcesObj"),
-      set(pipe([group, type, name], filterOut(isEmpty)), () => resource)
-    );
+          mapNameToResource.set(resourceKey, resource);
+          mapGloblalNameToResource.set(
+            `${spec.providerName}::${group}::${type}::${name}`,
+            resource
+          );
 
-    mapNameToResource.set(resourceKey, resource);
-    mapGloblalNameToResource.set(
-      `${spec.providerName}::${group}::${type}::${name}`,
-      resource
-    );
+          const resourcesByType = getResourcesByType(resource);
+          assert(resourcesByType);
 
-    const resourcesByType = getResourcesByType(resource);
-    assert(resourcesByType);
+          mapTypeToResources.set(resource.groupType, [
+            ...pipe(resourcesByType, filterOut(eq(get("name"), name))),
+            resource,
+          ]);
 
-    mapTypeToResources.set(resource.groupType, [
-      ...pipe(resourcesByType, filterOut(eq(get("name"), name))),
-      resource,
-    ]);
-
-    pipe(
-      resource,
-      get("client"),
-      tap.if(get("hook"), (client) =>
-        hookAdd({
-          name: client.spec.type,
-          hookInstance: client.hook({ resource }),
-        })
+          pipe(
+            resource,
+            get("client"),
+            tap.if(get("hook"), (client) =>
+              hookAdd({
+                name: client.spec.type,
+                hookInstance: client.hook({ resource }),
+              })
+            )
+          );
+        }
       )
-    );
+    )();
   };
 
   const targetResourceAdd = (resource) =>
@@ -409,10 +411,12 @@ const CoreProvider = ({
   const listTargets = () =>
     pipe(
       getTargetResources,
-      map(async (resource) => ({
-        ...resource.toJSON(),
-        data: await resource.getLive(),
-      })),
+      map(
+        pipe(
+          all([callProp("toJSON"), callProp("getLive")]),
+          ([json, data]) => pipe(json, assign({ data: () => data }))
+        )
+      ),
       filter(get("data")),
       tap((list) => {
         logger.debug(`listTargets ${tos(list)}`);
@@ -492,7 +496,12 @@ const CoreProvider = ({
                       `runScriptCommands ${hookType}, error for ${action.name}`
                     );
                     logger.error(tos(error));
-                    if (error.stack) logger.error(error.stack);
+                    pipe(
+                      error,
+                      tap.if(get("stack"), ({ stack }) => {
+                        logger.error(stack);
+                      })
+                    );
 
                     onStateChange({
                       context: contextFromHookAction({
@@ -1026,7 +1035,7 @@ const CoreProvider = ({
     filter(get("error")),
     tap.if(not(isEmpty), (errors) => {
       logger.error(`validate errors ${tos(errors)}`);
-      throw errors;
+      return Promise.reject(errors);
     })
   );
 
@@ -1113,7 +1122,7 @@ const CoreProvider = ({
           context: contextFromProvider({ providerName: displayName() }),
           nextState: "ERROR",
         });
-        throw error;
+        return Promise.reject(error);
       }
     )();
 
@@ -1426,7 +1435,12 @@ const CoreProvider = ({
           (error, resource) => {
             logger.error(`error query resource ${resource.toString()}`);
             //logger.error(util.inspect(error, { depth: 8 }));
-            if (error.stack) logger.error(error.stack);
+            pipe(
+              error,
+              tap.if(get("stack"), ({ stack }) => {
+                logger.error(stack);
+              })
+            );
             onStateChange({
               context: contextFromResource({
                 operation: TitleQuery,

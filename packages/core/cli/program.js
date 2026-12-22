@@ -1,7 +1,7 @@
 import assert from "assert";
 import path from "path";
 import { Command } from "commander";
-import { callProp, last, pipe, tap, tryCatch } from "riocuru";
+import { callProp, get, last, not, objOf, pipe, tap, tryCatch } from "riocuru";
 import { createRequire } from "node:module";
 import { Cli } from "./cliCommands.js";
 import { createInfra } from "./infra.js";
@@ -59,12 +59,12 @@ const optionDotFileLive = [
   "artifacts/diagram-live.svg",
 ];
 
-const handleError = (error) => {
-  if (!error.error?.displayed) {
+const handleError = pipe(
+  tap.if(not(get("error.displayed")), (error) => {
     console.error(YAML.stringify(util.inspect(error, { depth: 8 })));
-  }
-  return { error };
-};
+  }),
+  objOf("error")
+);
 
 const defautTitle = pipe(
   process,
@@ -162,9 +162,7 @@ export const createProgram = () => {
                     sendEndCommand({ ws }),
                     tap.if(
                       () => error,
-                      () => {
-                        throw error;
-                      }
+                      () => Promise.reject(error)
                     )
                   )()
               )()

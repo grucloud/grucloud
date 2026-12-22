@@ -96,9 +96,7 @@ const buildNode =
   (resource) =>
     pipe(
       tap(() => {
-        if (!resource.id) {
-          assert(resource.id, `no id`);
-        }
+        assert(resource.id, `no id`);
       }),
       () =>
         `"${resource.type}::${namespace}::${nodeNameFromResource(
@@ -132,9 +130,7 @@ const resourceNameFilterDefault = pipe(
   get("name"),
   tap((name) => {
     assert(name);
-    if (!name.startsWith) {
-      assert(false);
-    }
+    assert(name.startsWith);
   }),
   and(
     //({ name }) => !name.startsWith("kube"),

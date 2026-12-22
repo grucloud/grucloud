@@ -315,10 +315,13 @@ const setCompleted = ({ state, uri, spinnies, spinnerMap, displayText }) => {
 
   spinnerMap.set(uri, { state: newState });
 
-  if (eq(completed, state.total)()) {
-    spinnies.succeed(uri);
-    spinnerMap.delete(uri);
-  }
+  pipe(
+    completed,
+    tap.if(eq(identity, state.total), () => {
+      spinnies.succeed(uri);
+      spinnerMap.delete(uri);
+    })
+  );
 };
 
 export const contextFromResource = ({ operation, resource }) => {
@@ -333,9 +336,7 @@ export const contextFromResource = ({ operation, resource }) => {
 
   const uri = `${providerName}::${operation}::${displayType({ group, type })}`;
   const displayText = (state) => {
-    if (!state) {
-      assert(state, `no state for ${uri}`);
-    }
+    assert(state, `no state for ${uri}`);
     return `${displayType({ group, type })} ${state.completed}/${state.total}`;
   };
 
@@ -344,9 +345,7 @@ export const contextFromResource = ({ operation, resource }) => {
     displayText,
     onErrorDefault: ({ spinnerMap, spinnies }) => {},
     onDone: ({ state, spinnerMap, spinnies }) => {
-      if (!state) {
-        assert(state, `no state for ${uri}`);
-      }
+      assert(state, `no state for ${uri}`);
 
       setCompleted({ state, uri, spinnies, spinnerMap, displayText });
     },
@@ -375,9 +374,7 @@ export const contextFromClient = ({ spec, title }) => {
     displayText: pipe(() => ({ group, type }), displayType),
     onDone: ({ spinnerMap, spinnies }) => {
       const context = spinnerMap.get(uri);
-      if (!context) {
-        assert(context, `no context for ${uri}`);
-      }
+      assert(context, `no context for ${uri}`);
       const { state } = context;
       assert(state);
 

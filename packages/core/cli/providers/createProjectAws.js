@@ -286,11 +286,10 @@ const inferRegionMainFromPartition = pipe(
 
 export const createProjectAws = ({}) =>
   pipe(
-    tap(({ dirs }) => {
-      if (dirs.providerDirectory)
-        console.log(
-          `Initializing AWS provider in directory: ${dirs.providerDirectory}`
-        );
+    tap.if(get("dirs.providerDirectory"), ({ dirs }) => {
+      console.log(
+        `Initializing AWS provider in directory: ${dirs.providerDirectory}`
+      );
     }),
     tap(isAwsPresent),
     assign({ partition: promptPartition }),

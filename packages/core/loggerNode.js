@@ -1,5 +1,14 @@
 import { createLogger, format, transports } from "winston";
-import { eq, get, identity, pipe, switchCase } from "riocuru";
+import {
+  eq,
+  forEach,
+  get,
+  identity,
+  pipe,
+  switchCase,
+  tap,
+  tryCatch,
+} from "riocuru";
 import fs from "fs";
 const formatTimestamp = format.combine(
   format.timestamp({ format: "HH:mm:ss.SSS" }),
@@ -23,14 +32,20 @@ const transportFiles = [
   },
 ];
 
-transportFiles.forEach((item) => {
-  try {
-    // Synchronous: the file transports below open these files right after.
-    // An await at the top level would stop CommonJS from requiring the logger.
-    // eslint-disable-next-line riocuru/no-sync
-    fs.unlinkSync(item.filename);
-  } catch (error) {}
-});
+pipe(
+  transportFiles,
+  forEach(
+    tryCatch(
+      pipe(get("filename"), (filename) => {
+        // Synchronous: the file transports below open these files right after.
+        // An await at the top level would stop CommonJS from requiring the logger.
+        // eslint-disable-next-line riocuru/no-sync
+        fs.unlinkSync(filename);
+      }),
+      () => {}
+    )
+  )
+);
 
 const logger = createLogger({
   level: "debug",
@@ -38,14 +53,17 @@ const logger = createLogger({
   transports: transportFiles.map((item) => new transports.File(item)),
 });
 
-if (process.env.CONTINUOUS_INTEGRATION) {
-  logger.add(
-    new transports.Console({
-      level: "info",
-      format: formatTimestamp,
-    })
-  );
-}
+pipe(
+  process.env,
+  tap.if(get("CONTINUOUS_INTEGRATION"), () => {
+    logger.add(
+      new transports.Console({
+        level: "info",
+        format: formatTimestamp,
+      })
+    );
+  })
+);
 
 const loggerNode = ({ prefix = "" }) => {
   return {

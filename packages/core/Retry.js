@@ -1,25 +1,40 @@
 import assert from "assert";
-import { get, gte, identity, isIn, or, pipe } from "riocuru";
+import {
+  get,
+  gte,
+  identity,
+  isIn,
+  not,
+  or,
+  pipe,
+  switchCase,
+  tap,
+  tryCatch,
+} from "riocuru";
 import createLogger from "./logger.js";
 import { convertError } from "./Common.js";
 const logger = createLogger({ prefix: "Retry" });
 
 const sleep = (waitMs) => new Promise((resolve) => setTimeout(resolve, waitMs));
 
-const retryCall = async ({
+const retryCall = ({
   name = "",
   fn,
   isExpectedResult = identity,
   isExpectedException = () => false,
-  shouldRetryOnException = ({ error, name }) => {
-    logger.info(
-      `shouldRetryOnException ${name}, error: ${JSON.stringify(
-        convertError({ error })
-      )}`
-    );
-    if (error.stack) logger.error(error.stack);
-    return !error.stack;
-  },
+  shouldRetryOnException = pipe(
+    tap(({ error, name }) => {
+      logger.info(
+        `shouldRetryOnException ${name}, error: ${JSON.stringify(
+          convertError({ error })
+        )}`
+      );
+    }),
+    tap.if(get("error.stack"), ({ error }) => {
+      logger.error(error.stack);
+    }),
+    not(get("error.stack"))
+  ),
   config: {
     repeatCount = 0,
     repeatDelay = 1e3,
@@ -27,39 +42,60 @@ const retryCall = async ({
     retryDelay = 5e3,
   } = {},
 }) => {
-  // logger.debug(
-  //   `retryCall ${name}, retryCount: ${retryCount}, retryDelay: ${retryDelay}, repeatCount: ${repeatCount}, repeatDelay ${repeatDelay}`
-  // );
   // Tries again after retryDelay, remembering the last error.
-  const attempt = async ({ index, lastError }) => {
-    if (gte(index, retryCount)()) {
-      throw (
-        lastError ?? {
-          code: 503,
-          type: "retryCall",
-          message: `${name}: not expected result`,
-        }
-      );
-    }
-    try {
-      const res = await fn();
-      if (isExpectedResult(res)) {
-        return res;
-      }
-    } catch (error) {
-      if (isExpectedException(error)) {
-        return;
-      }
-      if (!shouldRetryOnException({ error, name })) {
-        throw error;
-      }
-      await sleep(retryDelay);
-      return attempt({ index: index + 1, lastError: error });
-    }
-    await sleep(retryDelay);
-    return attempt({ index: index + 1, lastError });
-  };
-  return attempt({ index: 0, lastError: undefined });
+  const attempt = ({ index, lastError }) =>
+    pipe(
+      () => index,
+      switchCase(
+        gte(identity, retryCount),
+        () =>
+          Promise.reject(
+            lastError ?? {
+              code: 503,
+              type: "retryCall",
+              message: `${name}: not expected result`,
+            }
+          ),
+        pipe(
+          tryCatch(
+            pipe(
+              () => fn(),
+              switchCase(
+                isExpectedResult,
+                (value) => ({ done: true, value }),
+                () => ({ done: false, lastError })
+              )
+            ),
+            (error) =>
+              pipe(
+                error,
+                switchCase(
+                  isExpectedException,
+                  () => ({ done: true, value: undefined }),
+                  pipe(
+                    () => ({ error, name }),
+                    shouldRetryOnException
+                  ),
+                  () => ({ done: false, lastError: error }),
+                  () => Promise.reject(error)
+                )
+              )
+          ),
+          switchCase(
+            get("done"),
+            get("value"),
+            ({ lastError: nextError }) =>
+              pipe(
+                () => retryDelay,
+                sleep,
+                () => ({ index: index + 1, lastError: nextError }),
+                attempt
+              )()
+          )
+        )
+      )
+    )();
+  return pipe(Promise.resolve({ index: 0, lastError: undefined }), attempt);
 };
 
 const shouldRetryOnExceptionDefault = pipe(

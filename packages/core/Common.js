@@ -263,48 +263,54 @@ const formatHttpErrorMessage = pipe(
   )
 );
 
-export const convertError = ({ error, name, procedure, params }) => {
-  assert(error, "error");
-  if (error.config) {
-    const { baseURL = "", url, method } = error.config;
-    return {
-      Command: name,
-      Message: formatHttpErrorMessage(error),
-      Status: error.response?.status,
-      Code: error.code,
-      Output: safeJsonParse(error.response?.data),
-      Input: {
-        url: `${method} ${baseURL}${url}`,
-        data: safeJsonParse(error.config?.data),
+export const convertError = ({ error, name, procedure, params }) =>
+  pipe(
+    tap(() => {
+      assert(error, "error");
+    }),
+    () => error,
+    switchCase(
+      get("config"),
+      (error) => {
+        const { baseURL = "", url, method } = error.config;
+        return {
+          Command: name,
+          Message: formatHttpErrorMessage(error),
+          Status: error.response?.status,
+          Code: error.code,
+          Output: safeJsonParse(error.response?.data),
+          Input: {
+            url: `${method} ${baseURL}${url}`,
+            data: safeJsonParse(error.config?.data),
+          },
+        };
       },
-    };
-  } else if (error.requestId) {
-    return {
-      Command: name,
-      name: error.name,
-      code: error.code,
-      statusCode: error.statusCode,
-      procedure,
-      params,
-      message: error.message,
-      region: error.region,
-      requestId: error.requestId,
-      retryable: error.retryable,
-      retryDelay: error.retryDelay,
-      time: error.time,
-    };
-  } else if (error.stack) {
-    return {
-      Command: name,
-      name: error.name,
-      code: error.code,
-      message: error.message,
-      stack: error.stack,
-    };
-  } else {
-    return error;
-  }
-};
+      get("requestId"),
+      all({
+        Command: name,
+        name: get("name"),
+        code: get("code"),
+        statusCode: get("statusCode"),
+        procedure,
+        params,
+        message: get("message"),
+        region: get("region"),
+        requestId: get("requestId"),
+        retryable: get("retryable"),
+        retryDelay: get("retryDelay"),
+        time: get("time"),
+      }),
+      get("stack"),
+      all({
+        Command: name,
+        name: get("name"),
+        code: get("code"),
+        message: get("message"),
+        stack: get("stack"),
+      }),
+      identity
+    )
+  )();
 
 export const getByNameCore =
   ({ findName, getList, deep = true }) =>
@@ -391,24 +397,27 @@ export const isDownByIdCore =
       })
     )();
 
-export const logError = ({ prefix, error = {} }) => {
-  //logger.error(`${prefix} error:${util.inspect(error)}`);
-  if (error.stack) logger.error(error.stack);
-
-  if (error.response) {
-    if (error.response.data) {
-      logger.error(`data: ${tos(error.response.data)}`);
-    }
-    if (error.config) {
-      const { baseURL = "", url, method } = error.config;
-      logger.error(`config: ${method} ${baseURL}${url}`);
-    }
-    if (error.message) {
-      logger.error(`message: ${error.message}`);
-    }
-  }
-  //logger.error(`${prefix} stack:${error.stack}`);
-};
+export const logError = ({ prefix, error = {} }) =>
+  pipe(
+    () => error,
+    tap.if(get("stack"), ({ stack }) => {
+      logger.error(stack);
+    }),
+    tap.if(
+      get("response"),
+      pipe(
+        tap.if(get("response.data"), ({ response }) => {
+          logger.error(`data: ${tos(response.data)}`);
+        }),
+        tap.if(get("config"), ({ config: { baseURL = "", url, method } }) => {
+          logger.error(`config: ${method} ${baseURL}${url}`);
+        }),
+        tap.if(get("message"), ({ message }) => {
+          logger.error(`message: ${message}`);
+        })
+      )
+    )
+  )();
 
 const logErrorWithPrefix = (prefix) => (error) => logError({ prefix, error });
 

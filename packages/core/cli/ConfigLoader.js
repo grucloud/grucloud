@@ -20,9 +20,13 @@ const checkFileExist = (fileName) =>
     tap((fileName) => {
       assert(fileName);
     }),
-    unless(fileExists, () => {
-      throw { code: 400, message: `Cannot open file ${fileName}` };
-    })
+    unless(
+      fileExists,
+      pipe(
+        () => ({ code: 400, message: `Cannot open file ${fileName}` }),
+        (error) => Promise.reject(error)
+      )
+    )
   );
 
 const configFromDefault = ({ configDir }) =>

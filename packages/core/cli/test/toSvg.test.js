@@ -17,13 +17,13 @@ const dot = `
 `;
 
 describe("toSvg", function () {
-  before(async function () {});
-  it("renderSvg", async function () {
+  before(function () {});
+  it("renderSvg", function () {
     const svg = renderSvg(dot, "dot");
     //console.log(svg);
     assert(svg.startsWith("<?xml"));
   });
-  it("dotToSvg", async function () {
+  it("dotToSvg", function () {
     pipe(
       () => dot,
       dotToSvg({
@@ -44,14 +44,14 @@ describe("toSvg", function () {
       })
     )();
   });
-  it("mindmapToSvg", async function () {
+  it("mindmapToSvg", function () {
     const workingDirectory = path.resolve(
       process.cwd(),
       "cli",
       "test",
       "fixtures"
     );
-    await pipe(
+    return pipe(
       () => `@startmindmap
 title Resources for project test
 skinparam monochrome true

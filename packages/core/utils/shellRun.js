@@ -1,4 +1,4 @@
-import { eq, get, pipe, switchCase, tap } from "riocuru";
+import { eq, get, pipe, set, switchCase, tap } from "riocuru";
 import shell from "shelljs";
 import createLogger from "../logger.js";
 const logger = createLogger({ prefix: "Common" });
@@ -12,10 +12,12 @@ export const shellRun = (fullCommand) =>
       shell.exec(fullCommand, {
         silent: true,
       }),
-    switchCase(eq(get("code"), 0), get("stdout"), (result) => {
-      throw {
-        message: `command '${fullCommand}' failed`,
-        ...result,
-      };
-    })
+    switchCase(
+      eq(get("code"), 0),
+      get("stdout"),
+      pipe(
+        set("message", `command '${fullCommand}' failed`),
+        (error) => Promise.reject(error)
+      )
+    )
   )();

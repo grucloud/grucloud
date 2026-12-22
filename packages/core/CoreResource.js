@@ -148,7 +148,8 @@ export const ResourceMaker = ({
         () => isString(resourceName),
         () => resourceName,
         (resourceName) => {
-          throw Error(
+          assert(
+            false,
             `resource name ${JSON.stringify(
               resourceName
             )} is neither empty, nor a string, nor a function, ${
@@ -340,7 +341,8 @@ export const ResourceMaker = ({
       switchCase(
         isEmpty,
         () => {
-          throw Error(
+          assert(
+            false,
             `Cannot find the dependency ${depKey}, ${value}, groupType: ${spec.groupType} `
           );
         },
@@ -478,19 +480,21 @@ export const ResourceMaker = ({
                     () => dependenciesMustBeUp,
                     not(pipe(objOf("live"), dependency.isUp))
                   ),
-                  () => {
-                    throw {
+                  () =>
+                    Promise.reject({
                       message: `${toString()} dependency ${dependency.toString()} is not up`,
-                    };
-                  }
+                    })
                 ),
-                async (live) => ({
-                  resource: dependency,
-                  config: await dependency.resolveConfig({
-                    deep: true,
-                    live,
-                  }),
-                  live,
+                all({
+                  resource: () => dependency,
+                  config: pipe(
+                    (live) => ({
+                      deep: true,
+                      live,
+                    }),
+                    dependency.resolveConfig
+                  ),
+                  live: identity,
                 })
               ),
               (error) => {
@@ -509,7 +513,7 @@ export const ResourceMaker = ({
         );
         const results = pipe(resolvedDependencies, filter(get("error")));
 
-        throw {
+        return Promise.reject({
           message: pipe(
             () => results,
             pluck("error.message"),
@@ -522,7 +526,7 @@ export const ResourceMaker = ({
           )(),
           errorClass: "Dependency",
           results,
-        };
+        });
       })
     )();
 
@@ -535,9 +539,6 @@ export const ResourceMaker = ({
         //     hasLive: !!live,
         //   })}`
         // );
-        if (!live) {
-          assert(true);
-        }
         assert(getClient().configDefault);
       }),
       switchCase(
@@ -648,15 +649,13 @@ export const ResourceMaker = ({
         }),
       () => ({
         name: `getLive ${toString()}`,
-        fn: async () => getLive({ deep: true, resolvedDependencies }),
+        fn: pipe(() => ({ deep: true, resolvedDependencies }), getLive),
         config: { retryCount: 10, retryDelay: 5e3 },
         isExpectedResult: not(isEmpty),
       }),
       retryCall,
       tap((live) => {
-        if (!live) {
-          assert(false, `no live after create ${getResourceName()}`);
-        }
+        assert(live, `no live after create ${getResourceName()}`);
         //logger.info(`created: ${toString()}`);
         //logger.debug(`created: live: ${tos(live)}`);
       })
@@ -708,9 +707,9 @@ export const ResourceMaker = ({
     pipe(
       () => ({ resolvedDependencies }),
       getLive,
-      tap.if(isEmpty, () => {
-        throw Error(`Resource ${toString()} does not exist`);
-      }),
+      tap.if(isEmpty, () =>
+        Promise.reject(Error(`Resource ${toString()} does not exist`))
+      ),
       tap.if(
         () => diff.hasDataDiff,
         pipe(
@@ -746,7 +745,7 @@ export const ResourceMaker = ({
                 ),
                 (error) => {
                   logger.error(`error updating: ${toString()}`);
-                  throw error;
+                  return Promise.reject(error);
                 }
               ),
               isExpectedResult: () => true,
@@ -870,7 +869,7 @@ export const ResourceMaker = ({
               logger.error(
                 `error waitForResourceUp: ${toString()}, error: ${tos(error)}`
               );
-              throw error;
+              return Promise.reject(error);
             }
           ),
           isExpectedResult: not(isEmpty),

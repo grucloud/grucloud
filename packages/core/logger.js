@@ -1,3 +1,4 @@
+import { pipe, switchCase } from "riocuru";
 import createLoggerNode from "./loggerNode.js";
 
 const LoggerBrowser = ({ prefix }) => {
@@ -11,12 +12,6 @@ const LoggerBrowser = ({ prefix }) => {
 
 const isBrowser = () => "window" in globalThis;
 
-const logger = ({ prefix = "" }) => {
-  if (isBrowser()) {
-    return LoggerBrowser({ prefix });
-  } else {
-    //return LoggerBrowser({ prefix });
-    return createLoggerNode({ prefix });
-  }
-};
+const logger = ({ prefix = "" }) =>
+  pipe({ prefix }, switchCase(isBrowser, LoggerBrowser, createLoggerNode));
 export default logger;

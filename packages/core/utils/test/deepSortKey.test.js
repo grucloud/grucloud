@@ -1,7 +1,7 @@
 import assert from "assert";
 import { deepSortKey } from "../deepSortKey.js";
 describe("deepSortKey", function () {
-  it("deepSortKey simple", async function () {
+  it("deepSortKey simple", function () {
     const obj = {
       c: 3,
       b: [{ z: 1, y: 2 }],
@@ -17,7 +17,7 @@ describe("deepSortKey", function () {
       })
     );
   });
-  it("deepSortKey exlude", async function () {
+  it("deepSortKey exlude", function () {
     const obj = {
       c: 3,
       b: [{ z: 1, y: 2 }],
@@ -33,7 +33,7 @@ describe("deepSortKey", function () {
       })
     );
   });
-  it("deepSortKey policy", async function () {
+  it("deepSortKey policy", function () {
     const obj = {
       AssumeRolePolicyDocument: {
         Version: "2012-10-17",

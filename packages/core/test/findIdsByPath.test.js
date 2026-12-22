@@ -7,12 +7,12 @@ const obj = {
 };
 
 describe("findIdsByPath", function () {
-  before(async function () {});
-  it("findIdsByPath id", async function () {
+  before(function () {});
+  it("findIdsByPath id", function () {
     const result = findIdsByPath({ pathId: "a.a1" })(obj);
     assert.deepEqual(result, [1]);
   });
-  it("findIdsByPath ids", async function () {
+  it("findIdsByPath ids", function () {
     const result = findIdsByPath({ pathId: "b[].id" })(obj);
     assert.deepEqual(result, [2, 3]);
   });

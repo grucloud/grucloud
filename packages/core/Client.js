@@ -125,9 +125,6 @@ const decorateLive =
           isObject(live),
           `live is not an object, groupType: ${client.spec.groupType},`
         );
-        if (isFunction(live)) {
-          assert(true);
-        }
         assert(config);
       }),
       () => ({
@@ -135,16 +132,14 @@ const decorateLive =
           pipe(
             () => live,
             client.findName({ lives, config }),
-            tap((name) => {
-              if (!isString(name)) {
-                logger.error(
-                  `no name in ${tos({ live })}, ${client.spec.groupType}`
-                );
-                assert(
-                  false,
-                  `no name in  ${client.spec.groupType} ${tos({ live })}`
-                );
-              }
+            tap.if(not(isString), () => {
+              logger.error(
+                `no name in ${tos({ live })}, ${client.spec.groupType}`
+              );
+              assert(
+                false,
+                `no name in  ${client.spec.groupType} ${tos({ live })}`
+              );
             })
           ),
           defaultMemoizeResolver
@@ -154,14 +149,12 @@ const decorateLive =
             () => live,
             client.findId({ lives, config }),
             tap((id) => {
-              if (!isString(id)) {
-                assert(
-                  isString(id),
-                  `no id in live for type ${
-                    client.spec.groupType
-                  }: ${JSON.stringify(live, null, 4)}`
-                );
-              }
+              assert(
+                isString(id),
+                `no id in live for type ${
+                  client.spec.groupType
+                }: ${JSON.stringify(live, null, 4)}`
+              );
             })
           ),
           defaultMemoizeResolver
@@ -228,10 +221,8 @@ const decorateLive =
             filter(pipe(get("ids", []), not(isEmpty))),
             map(
               pipe(
-                tap(({ type, group, ids }) => {
-                  if (!type) {
-                    assert(type);
-                  }
+                tap(({ type }) => {
+                  assert(type);
                 }),
                 assign({
                   providerName: () => client.spec.providerName,

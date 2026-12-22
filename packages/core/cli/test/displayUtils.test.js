@@ -1,6 +1,6 @@
 import { displayPlan } from "../displayUtils.js";
 describe("displayUtils", function () {
-  it("displayPlan error", async function () {
+  it("displayPlan error", function () {
     const plan = {
       providerName: "mock",
       newOrUpdate: [{ error: { message: "error" } }],
@@ -8,7 +8,7 @@ describe("displayUtils", function () {
     };
     displayPlan(plan);
   });
-  it("displayPlan ok", async function () {
+  it("displayPlan ok", function () {
     const plan = {
       providerName: "mock",
       newOrUpdate: [

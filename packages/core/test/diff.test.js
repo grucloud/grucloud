@@ -26,7 +26,7 @@ const target = {
 };
 
 describe("detailedDiff", function () {
-  it("detailedDiff undefined", async function () {
+  it("detailedDiff undefined", function () {
     const resultTargetLive = detailedDiff(target, live);
     const resultLiveTarget = detailedDiff(live, target);
     assert(resultTargetLive);

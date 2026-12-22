@@ -70,9 +70,9 @@ const isAuthenticated = pipe(
 
 const azLogin = pipe(
   () => "az login",
-  tryCatch(pipe(execCommandShell()), (error) => {
-    throw Error("Could not authenticate");
-  })
+  tryCatch(pipe(execCommandShell()), () =>
+    Promise.reject(Error("Could not authenticate"))
+  )
 );
 
 const promptSubscribtionId = (params) =>

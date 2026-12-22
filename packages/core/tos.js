@@ -1,4 +1,4 @@
-import { keys } from "riocuru";
+import { get, isIn, keys, pipe, switchCase, tryCatch } from "riocuru";
 const hiddenCredentials = "****************";
 
 const exlusionList = {
@@ -20,22 +20,19 @@ const exlusionList = {
 const exlusionListKeys = keys(exlusionList);
 
 // eslint-disable-next-line riocuru/no-multiple-params
-const replacerCredentials = (name, value) => {
-  //console.log(name, " = ", value);
-  if (exlusionListKeys.includes(name)) {
-    return exlusionList[name];
-  } else {
-    return value;
-  }
-};
+const replacerCredentials = (name, value) =>
+  pipe(
+    name,
+    switchCase(
+      isIn(exlusionListKeys),
+      (key) => pipe(exlusionList, get([key])),
+      () => value
+    )
+  );
 
-export const tos = (x) => {
-  try {
-    return JSON.stringify(x, replacerCredentials, 4);
-  } catch (error) {
-    //console.log("Cannot stringify", error);
-    return "Cannot stringify error";
-  }
-};
+export const tos = tryCatch(
+  (x) => JSON.stringify(x, replacerCredentials, 4),
+  () => "Cannot stringify error"
+);
 
 export { hiddenCredentials, replacerCredentials };

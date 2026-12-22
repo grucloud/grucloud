@@ -482,9 +482,7 @@ const replaceRegionWith = ({ providerConfig, asFunction, accountId }) =>
   switchCase(
     pipe(
       tap((resource) => {
-        if (!isString(resource)) {
-          assert(isString(resource));
-        }
+        assert(isString(resource));
       }),
       or(includes(providerConfig.region), includes(accountId))
     ),
@@ -507,20 +505,16 @@ const replaceRegionWith = ({ providerConfig, asFunction, accountId }) =>
 const dependencyValue = ({ key, list, resource, providerConfig }) =>
   pipe(
     tap((dependencyVarNames) => {
-      if (!Array.isArray(dependencyVarNames)) {
-        assert(Array.isArray(dependencyVarNames));
-      }
+      assert(Array.isArray(dependencyVarNames));
       assert(providerConfig);
-      if (!list) {
-        if (pipe(dependencyVarNames, gt(size, 1))) {
-          assert(key);
-          assert(resource);
-          assert(
-            false,
-            `key ${key} has multiple dependencies for ${resource.groupType}`
-          );
-        }
-      }
+    }),
+    tap.if(and(not(() => list), gt(size, 1)), () => {
+      assert(key);
+      assert(resource);
+      assert(
+        false,
+        `key ${key} has multiple dependencies for ${resource.groupType}`
+      );
     }),
     callProp("sort"),
     map(
@@ -821,9 +815,7 @@ const formatContent = ({ content }) =>
                 console.error(error);
                 console.error(output);
               }),
-              () => {
-                throw error;
-              }
+              () => Promise.reject(error)
             )()
         )
       )()
@@ -885,9 +877,7 @@ const writeToFile =
                 console.error(`Cannot write to file '${filename}`);
                 console.error(error);
               }),
-              () => {
-                throw error;
-              }
+              () => Promise.reject(error)
             )()
         )
       )
@@ -1094,9 +1084,6 @@ const removeDefaultDependencies =
                         assert(type);
                         assert(group);
                         assert(providerName);
-                        if (!ids) {
-                          //assert(ids);
-                        }
                         //assert(ids);
                       }),
                       () => ids,
@@ -1183,9 +1170,9 @@ const readModel = ({
       ),
     JSON.parse,
     get("result"),
-    tap.if(get("error"), () => {
-      throw Error("input inventory has errors, aborting");
-    }),
+    tap.if(get("error"), () =>
+      Promise.reject(Error("input inventory has errors, aborting"))
+    ),
     get("lives.results"),
     flatMap(get("results")),
     flatMap(get("resources")),
@@ -1336,23 +1323,14 @@ const findLiveById =
   (id) =>
     pipe(
       tap(() => {
-        if (!providerName) {
-          assert(providerName);
-        }
+        assert(providerName);
         assert(group);
         assert(lives);
         assert(type);
         assert(id, `no id for ${type}, id: ${id},`);
       }),
       () => lives,
-      find(isEqualById({ type, group, providerName, id })),
-      tap((live) => {
-        if (!live) {
-          assert(true);
-          //console.error(`no live for ${type}, id: ${id},`);
-          //assert(live, `no live for ${type}, id: ${id},`);
-        }
-      })
+      find(isEqualById({ type, group, providerName, id }))
     )();
 
 const ignoreDefault =
@@ -1556,7 +1534,7 @@ const writeResources =
           ),
           (error) => {
             console.error("Error ", error);
-            throw error;
+            return Promise.reject(error);
           }
         )
       )
@@ -1653,11 +1631,12 @@ export const generatorMain = ({
           })
         )()
     ),
-    (error) => {
-      //TODO handle that upper in the stack
-      if (error.stack) console.log(error.stack);
-      throw error;
-    }
+    pipe(
+      tap.if(get("stack"), ({ stack }) => {
+        console.log(stack);
+      }),
+      (error) => Promise.reject(error)
+    )
   )();
 
 export {

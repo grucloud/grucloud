@@ -2,7 +2,7 @@ import assert from "assert";
 import { isDeepEqual, pipe, when } from "riocuru";
 import { deepMap } from "../deepMap.js";
 describe("deepMap", function () {
-  it("deepMap simple", async function () {
+  it("deepMap simple", function () {
     const obj = {
       root: { a: "a", b: "b" },
     };

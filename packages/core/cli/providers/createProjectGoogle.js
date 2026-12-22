@@ -100,10 +100,7 @@ const isAuthenticated = pipe(
         pipe(authLogin, () => isAuthenticated())
       )
     ),
-    (error) =>
-      pipe(() => {
-        throw error;
-      })()
+    (error) => Promise.reject(error)
   )
 );
 

@@ -2,7 +2,7 @@ import assert from "assert";
 import { eq, identity, isDeepEqual } from "riocuru";
 import { differenceObject, flattenObject } from "../Common.js";
 describe("Common", function () {
-  it("flattenObject", async function () {
+  it("flattenObject", function () {
     const result = flattenObject({
       filterKey: eq(identity, "c"),
     })({
@@ -12,7 +12,7 @@ describe("Common", function () {
     assert.equal(result[0], "toto");
   });
 
-  it("differenceObject 1", async function () {
+  it("differenceObject 1", function () {
     const result = differenceObject({ b: true })({ a: true });
     assert(
       isDeepEqual(result)({
@@ -20,7 +20,7 @@ describe("Common", function () {
       })
     );
   });
-  it("differenceObject 2", async function () {
+  it("differenceObject 2", function () {
     const result = differenceObject({ a: false })({ a: true });
     assert(
       isDeepEqual(result)({
@@ -28,23 +28,23 @@ describe("Common", function () {
       })
     );
   });
-  it("differenceObject 3", async function () {
+  it("differenceObject 3", function () {
     const result = differenceObject({ a: false })({ a: false });
     assert(isDeepEqual(result)({}));
   });
-  it("differenceObject 4", async function () {
+  it("differenceObject 4", function () {
     const result = differenceObject({ a: { a1: 1 } })({
       a: { a2: 2 },
     });
     assert(isDeepEqual(result)({ a: { a2: 2 } }));
   });
-  it("differenceObject 5", async function () {
+  it("differenceObject 5", function () {
     const result = differenceObject({ a: { a1: 1 } })({
       a: { a1: 1 },
     });
     assert(isDeepEqual(result)({}));
   });
-  it("differenceObject []", async function () {
+  it("differenceObject []", function () {
     const result = differenceObject({ a: ["toto"] })({
       a: ["toto", "new"],
     });

@@ -127,9 +127,7 @@ const buildGraphTargetNodes = ({ providers, options }) =>
         }
       )
     ),
-    tap.if(get("error"), (error) => {
-      throw error;
-    }),
+    tap.if(get("error"), (error) => Promise.reject(error)),
     callProp("join", "\n")
   )();
 

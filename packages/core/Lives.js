@@ -15,6 +15,7 @@ import {
   or,
   pipe,
   some,
+  switchCase,
   tap,
   values,
   when,
@@ -102,9 +103,7 @@ export const createLives = () => {
     (id = "") =>
       pipe(
         tap(() => {
-          if (!isString(id)) {
-            assert(isString(id));
-          }
+          assert(isString(id));
         }),
         () => ({ group, type }),
         toGroupType,
@@ -147,11 +146,14 @@ export const createLives = () => {
               resource.id
             )}' is not a string, groupType: ${groupType}`
           );
-          if (isEmpty(resource.live)) {
+        }),
+        tap.if(
+          pipe(() => resource, get("live"), isEmpty),
+          () => {
             logger.error(`live addResource no live for ${groupType}`);
             assert(false);
           }
-        }),
+        ),
         () => groupType,
         getMapByIdByGroupType,
         // tap((mapById) => {
@@ -176,52 +178,55 @@ export const createLives = () => {
           mapPerType.set(groupType, mapById);
         })
       )(),
-    addResources: ({ groupType, resources = [], error: latestError }) => {
-      assert(groupType);
-      assert(
-        or(
-          () => Array.isArray(resources),
-          () => latestError
-        )()
-      );
-      // logger.info(
-      //   `live addResources ${JSON.stringify({
-      //     //providerName: resources[0].providerName,
-      //     groupType,
-      //     resourceCount: size(resources),
-      //   })}`
-      // );
-
-      if (isEmpty(resources)) {
-        return;
-      }
-      const mapById = getMapByIdByGroupType(groupType);
-
-      return pipe(
+    addResources: ({ groupType, resources = [], error: latestError }) =>
+      pipe(
+        tap(() => {
+          assert(groupType);
+          assert(
+            or(
+              () => Array.isArray(resources),
+              () => latestError
+            )()
+          );
+        }),
         () => resources,
-        map((resource) =>
+        switchCase(
+          isEmpty,
+          undefined,
           pipe(
-            () => resource,
-            get("id"),
-            tap((id) => {
-              assert(id);
-            }),
-            callProp("toLowerCase"),
-            tap((id) => {
-              if (mapById.get(id)) {
-                logger.info(
-                  `live addResources ${groupType}, id: '${id}' already exists`
-                );
-              }
-              mapById.set(id, resource);
-            })
-          )()
-        ),
-        tap((params) => {
-          mapPerType.set(groupType, mapById);
-        })
-      )();
-    },
+            () => groupType,
+            getMapByIdByGroupType,
+            (mapById) =>
+              pipe(
+                () => resources,
+                map((resource) =>
+                  pipe(
+                    () => resource,
+                    get("id"),
+                    tap((id) => {
+                      assert(id);
+                    }),
+                    callProp("toLowerCase"),
+                    tap.if(
+                      (id) => mapById.get(id),
+                      (id) => {
+                        logger.info(
+                          `live addResources ${groupType}, id: '${id}' already exists`
+                        );
+                      }
+                    ),
+                    tap((id) => {
+                      mapById.set(id, resource);
+                    })
+                  )()
+                ),
+                tap(() => {
+                  mapPerType.set(groupType, mapById);
+                })
+              )()
+          )
+        )
+      )(),
     get json() {
       logger.info(`toJSON`);
       return toJSON();

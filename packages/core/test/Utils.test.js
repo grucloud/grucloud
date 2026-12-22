@@ -1,18 +1,18 @@
 import assert from "assert";
 import { checkConfig, checkEnv } from "../Utils.js";
 describe("checkConfig", function () {
-  it("checkConfig empty", async function () {
+  it("checkConfig empty", function () {
     checkConfig({ config: {}, mandatoryConfigKeys: [] });
   });
-  it("checkConfig ok", async function () {
+  it("checkConfig ok", function () {
     checkConfig({ config: { mykey: "aa" }, mandatoryConfigKeys: ["mykey"] });
   });
-  it("checkConfig throw", async function () {
+  it("checkConfig throw", function () {
     assert.throws(() => checkConfig({ config: {}, mandatoryConfigKeys: ["iDoNotExist"] }), Error);
   });
 });
 describe("checkEnv", function () {
-  it("checkEnv empty", async function () {
+  it("checkEnv empty", function () {
     assert.throws(
       () => checkEnv(["IDONOTEXIST"]),
       'IDONOTEXIST is missing from the environment files "config/default.env" or "config/dev.env"'

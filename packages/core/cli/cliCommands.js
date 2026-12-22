@@ -66,17 +66,19 @@ import { dotToSvg, mindmapToSvg } from "./toSvg.js";
 const logger = createLogger({ prefix: "CliCommands" });
 const DisplayAndThrow =
   ({ name }) =>
-  (error) => {
-    displayError({ name, error });
-    throw {
-      code: 422,
-      error: { message: error.message, displayed: true, ...error },
-    };
-  };
+  (error) =>
+    pipe(
+      tap(() => {
+        displayError({ name, error });
+      }),
+      () => ({
+        code: 422,
+        error: { message: error.message, displayed: true, ...error },
+      }),
+      (err) => Promise.reject(err)
+    )();
 
-const throwIfError = tap.if(get("error"), (result) => {
-  throw result;
-});
+const throwIfError = tap.if(get("error"), (result) => Promise.reject(result));
 
 const formatResource = ({ providerName, type, name, id }) =>
   pipe(
@@ -133,10 +135,16 @@ const hasPlans = pipe(
 const displayLiveError = pipe(
   get("results"),
   filter(get("error")),
-  forEach(({ type, error }) => {
-    console.error(`${type}: ${error.message}`);
-    if (error.stack) console.error(error.stack);
-  })
+  forEach(
+    pipe(
+      tap(({ type, error }) => {
+        console.error(`${type}: ${error.message}`);
+      }),
+      tap.if(get("error.stack"), ({ error }) => {
+        console.error(error.stack);
+      })
+    )
+  )
 );
 
 const displayPlanQueryErrorResult = pipe(
@@ -194,49 +202,77 @@ const displayErrorHooks = pipe(
   )
 );
 
-const displayErrorResults = ({ results = [], name }) => {
-  if (!isEmpty(results)) {
-    pipe(
-      results,
-      filter(get("error")),
-      forEach(({ result, error, resultQuery }) => {
-        if (error) {
-          if (!error.displayed) {
-            console.log(YAML.stringify(convertError({ error, name })));
-          }
-        }
-        if (resultQuery) {
-          if (resultQuery.lives.error) displayLiveError(resultQuery.lives);
-          displayPlanQueryErrorResult(resultQuery.resultCreate);
-          displayPlanQueryErrorResult(resultQuery.resultDestroy);
-        }
-
-        if (result?.resultCreate?.results) {
-          displayPlanApplyErrorResult(result.resultCreate.results);
-        }
-        if (result?.resultDestroy?.results) {
-          displayPlanApplyErrorResult(result.resultDestroy.results);
-        }
-
-        if (result?.results) {
+const displayErrorResults = ({ results = [], name }) =>
+  pipe(
+    results,
+    tap.if(
+      not(isEmpty),
+      pipe(
+        filter(get("error")),
+        forEach(
           pipe(
-            result,
-            get("results"),
-            filter(get("error")),
-            forEach(({ item, type, client, error }) => {
-              if (item)
-                console.log(`Resource ${formatResource(item.resource)}`);
-              if (client) console.log(`Client ${client.type}`);
-              if (type) console.log(`Client ${type}`);
-
-              console.log(YAML.stringify(convertError({ error, name })));
-            })
-          );
-        }
-      })
-    );
-  }
-};
+            tap.if(
+              and(get("error"), not(get("error.displayed"))),
+              ({ error }) => {
+                console.log(YAML.stringify(convertError({ error, name })));
+              }
+            ),
+            tap.if(
+              get("resultQuery"),
+              pipe(
+                get("resultQuery"),
+                tap.if(
+                  get("lives.error"),
+                  pipe(get("lives"), displayLiveError)
+                ),
+                tap((resultQuery) => {
+                  displayPlanQueryErrorResult(resultQuery.resultCreate);
+                  displayPlanQueryErrorResult(resultQuery.resultDestroy);
+                })
+              )
+            ),
+            tap.if(
+              get("result.resultCreate.results"),
+              pipe(
+                get("result.resultCreate.results"),
+                displayPlanApplyErrorResult
+              )
+            ),
+            tap.if(
+              get("result.resultDestroy.results"),
+              pipe(
+                get("result.resultDestroy.results"),
+                displayPlanApplyErrorResult
+              )
+            ),
+            tap.if(
+              get("result.results"),
+              pipe(
+                get("result.results"),
+                filter(get("error")),
+                forEach(
+                  pipe(
+                    tap.if(get("item"), ({ item }) => {
+                      console.log(`Resource ${formatResource(item.resource)}`);
+                    }),
+                    tap.if(get("client"), ({ client }) => {
+                      console.log(`Client ${client.type}`);
+                    }),
+                    tap.if(get("type"), ({ type }) => {
+                      console.log(`Client ${type}`);
+                    }),
+                    tap(({ error }) => {
+                      console.log(YAML.stringify(convertError({ error, name })));
+                    })
+                  )
+                )
+              )
+            )
+          )
+        )
+      )
+    )
+  );
 
 //TODO
 const displayListError = (input) =>
@@ -255,21 +291,33 @@ const displayListError = (input) =>
     )
   )();
 
-const displayError = ({ name, error }) => {
-  assert(error);
-  assert(name);
-  console.error(`ERROR running command '${name}', See grucloud-error.log`);
-  if (error.stack) console.error(error.stack);
-
-  displayErrorResults({ name, results: error.results });
-  displayErrorResults({ name, results: error.resultQuery?.results });
-  displayErrorResults({ name, results: error.resultDeploy?.results });
-  displayErrorResults({ name, results: error.resultDestroy?.results });
-  displayErrorHooks({ name, resultsHook: error.resultHook });
-  if (error.lives?.error) {
-    displayListError(error.lives.json);
-  }
-};
+const displayError = ({ name, error }) =>
+  pipe(
+    tap(() => {
+      assert(error);
+      assert(name);
+      console.error(`ERROR running command '${name}', See grucloud-error.log`);
+    }),
+    tap.if(
+      () => error.stack,
+      () => {
+        console.error(error.stack);
+      }
+    ),
+    tap(() => {
+      displayErrorResults({ name, results: error.results });
+      displayErrorResults({ name, results: error.resultQuery?.results });
+      displayErrorResults({ name, results: error.resultDeploy?.results });
+      displayErrorResults({ name, results: error.resultDestroy?.results });
+      displayErrorHooks({ name, resultsHook: error.resultHook });
+    }),
+    tap.if(
+      () => error.lives?.error,
+      () => {
+        displayListError(error.lives.json);
+      }
+    )
+  )();
 
 const displayCommandHeader = ({ providers, verb }) =>
   `${verb} resources on ${plu(
@@ -525,9 +573,10 @@ const planRunScript = ({
             }),
             runAsyncCommandHookGlobal
           ),
-          () => {
-            throw { code: 422, message: "no command found" };
-          }
+          pipe(
+            () => ({ code: 422, message: "no command found" }),
+            (error) => Promise.reject(error)
+          )
         )(),
       saveToJson({
         ws,
@@ -666,7 +715,7 @@ const processDeployPlans = ({ commandOptions, programOptions, providerGru }) =>
     abortDeploy
   );
 
-const doPlanApply = async ({
+const doPlanApply = ({
   ws,
   providerGru,
   commandOptions = {},
@@ -1397,17 +1446,19 @@ const OutputDoOk = ({
         filter(identity),
         switchCase(
           isEmpty,
-          () => {
-            throw {
+          pipe(
+            () => ({
               message: `Cannot find resource: '${commandOptions.type}::${commandOptions.name}'`,
-            };
-          },
+            }),
+            (error) => Promise.reject(error)
+          ),
           gt(size, 1),
-          () => {
-            throw {
+          pipe(
+            () => ({
               message: `resource: '${commandOptions.name}' found in multiple providers, use the --provider option`,
-            };
-          },
+            }),
+            (error) => Promise.reject(error)
+          ),
           first
         ),
         tap((resource) => {
@@ -1471,9 +1522,7 @@ const DoCommand = ({
     }),
     switchCase(
       get("error"),
-      (result) => {
-        throw result;
-      },
+      (result) => Promise.reject(result),
       tap((params) => {
         //logger.debug(`${command} done`);
       })
@@ -1746,9 +1795,9 @@ export const Cli = ({
         tap.if(() => createResources, createResources)
       ),
     }),
-    tap.if(not(get("infra")), () => {
-      throw Error("no infra provided in createStack");
-    }),
+    tap.if(not(get("infra")), () =>
+      Promise.reject(Error("no infra provided in createStack"))
+    ),
     ({ infra, programOptions }) => ({
       list: ({ commandOptions, programOptions: programOptionsUser = {} }) =>
         pipe(

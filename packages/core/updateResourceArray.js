@@ -8,7 +8,7 @@ const diffArrayOptions = {
 
 export const updateResourceArray =
   ({ endpoint, arrayPath, onAdd, onRemove }) =>
-  async ({ payload, live, diff }) =>
+  ({ payload, live, diff }) =>
     pipe(
       tap((params) => {
         assert(endpoint);

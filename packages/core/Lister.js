@@ -157,9 +157,8 @@ export const Lister =
           () => inputs,
           map(({ key }) => resultMap.get(key)),
           all({ error: some(get("error")), results: identity }),
-          tap(({ error, results }) => {
-            //logger.info(`Lister ${error && "error"}`);
-            if (error.stack) logger.error(error.stack);
+          tap.if(get("error.stack"), ({ error }) => {
+            logger.error(error.stack);
           })
         )()
     )();

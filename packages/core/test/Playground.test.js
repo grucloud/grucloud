@@ -15,6 +15,7 @@ import {
   pipe,
   pluck,
   switchCase,
+  tap,
   unionWith,
   values,
   when,
@@ -37,21 +38,21 @@ const copyDeep = when(
 );
 
 describe("Playground", function () {
-  it("values then pluck", async function () {
+  it("values then pluck", function () {
     const deps = { instance: { name: "server" }, record: { name: "record-A" } };
     const expectedResult = ["server", "record-A"];
 
     const result = pipe(deps, values, pluck("name"));
     assert.deepStrictEqual(expectedResult, result);
   });
-  it("differenceWith array", async function () {
+  it("differenceWith array", function () {
     const result = differenceWith(
       (left, right) => isDeepEqual(left)(right),
       ["a", "b"]
     )(["b", "a"]);
     assert(isEmpty(result));
   });
-  it("differenceWith ", async function () {
+  it("differenceWith ", function () {
     const result = differenceWith(
       (left, right) => isDeepEqual(left)(right),
       [
@@ -79,15 +80,15 @@ describe("Playground", function () {
       ])
     );
   });
-  it("defaultsDeep", async function () {
+  it("defaultsDeep", function () {
     const result = pipe({ size: 20 }, defaultsDeep({ size: 10 }));
     assert(isDeepEqual(result)({ size: 20 }));
   });
-  it("get", async function () {
+  it("get", function () {
     const obj = { a: "aaa" };
     assert.equal(pipe(obj, get("a")), "aaa");
   });
-  it("unionWith", async function () {
+  it("unionWith", function () {
     const managementTags = [
       {
         Key: "managedBy",
@@ -127,7 +128,7 @@ describe("Playground", function () {
       },
     ]);
   });
-  it.skip("unionWith undefined", async function () {
+  it.skip("unionWith undefined", function () {
     const managementTags = [
       {
         Key: "managedBy",
@@ -145,7 +146,7 @@ describe("Playground", function () {
     ]);
     assert.deepEqual(result, managementTags);
   });
-  it("defaultsDeep no mutation", async function () {
+  it("defaultsDeep no mutation", function () {
     const defaultHook = {
       onDeployed: {
         init: () => {},
@@ -155,8 +156,8 @@ describe("Playground", function () {
     const hook = {
       onDeployed: {
         actions: [
-          { name: "Ping", command: async ({ host }) => {} },
-          { name: "SSH", command: async ({ host }) => {} },
+          { name: "Ping", command: ({ host }) => {} },
+          { name: "SSH", command: ({ host }) => {} },
         ],
       },
     };
@@ -164,7 +165,7 @@ describe("Playground", function () {
     pipe(hookCloned, defaultsDeep(defaultHook));
     assert(isDeepEqual(hookCloned)(hook));
   });
-  it("defaultsDeep Cannot read property 'Rules' of undefined", async function () {
+  it("defaultsDeep Cannot read property 'Rules' of undefined", function () {
     const result = pipe(
       {
         ServerSideEncryptionConfiguration: {
@@ -181,21 +182,24 @@ describe("Playground", function () {
     );
   });
 
-  it("all", async function () {
+  it("all", function () {
     const resultsWithError = [{ data: "a" }, { error: true }];
     assert.equal(pipe(resultsWithError, every(not(get("error")))), false);
     const resultsOk = [{ data: "a" }, { data: "b" }];
     assert.equal(pipe(resultsOk, every(not(get("error")))), true);
   });
-  it.skip("switchCase", async function () {
-    await switchCase(
-      () => true,
-      async () => {
-        console.log("throw 422");
-        throw { code: 422 };
-      },
-      () => {}
-    )();
-    console.log("after switchCase");
-  });
+  it.skip("switchCase", () =>
+    pipe(
+      switchCase(
+        () => true,
+        () => {
+          console.log("throw 422");
+          return Promise.reject({ code: 422 });
+        },
+        () => {}
+      ),
+      tap(() => {
+        console.log("after switchCase");
+      })
+    )());
 });

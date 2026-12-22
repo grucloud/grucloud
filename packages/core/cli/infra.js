@@ -4,10 +4,13 @@ import path from "path";
 import { access } from "fs/promises";
 import {
   append,
+  assign,
   filter,
+  get,
   identity,
   isEmpty,
   isFunction,
+  objOf,
   or,
   pipe,
   switchCase,
@@ -25,11 +28,11 @@ const buildCreateResources = ({ createResources, createResourcesUpdate }) =>
       identity,
       isFunction,
       (createResources) => [createResources],
-      () => {
-        throw Error(
-          "createResources should be a function or an array of function"
-        );
-      }
+      pipe(
+        () => "createResources should be a function or an array of function",
+        Error,
+        (error) => Promise.reject(error)
+      )
     ),
     when(() => createResourcesUpdate, append(createResourcesUpdate))
   )();
@@ -78,13 +81,18 @@ const createProviderMaker =
       provider
     )();
 
-const createStackFromFile = ({ infraFileName }) => {
-  const InfraCode = require(infraFileName);
-  if (!InfraCode.createStack) {
-    throw { code: 400, message: `no createStack provided` };
-  }
-  return InfraCode.createStack;
-};
+const createStackFromFile = ({ infraFileName }) =>
+  pipe(
+    () => require(infraFileName),
+    get("createStack"),
+    unless(
+      identity,
+      pipe(
+        () => ({ code: 400, message: `no createStack provided` }),
+        (error) => Promise.reject(error)
+      )
+    )
+  )();
 
 const resolveFilename = ({ fileName, defaultName }) =>
   pipe(
@@ -101,58 +109,80 @@ const fileExists = tryCatch(
 const checkFileExist = ({ fileName }) =>
   pipe(
     fileName,
-    unless(fileExists, () => {
-      const message = `Cannot open file ${fileName}`;
-      console.log(message);
-      throw { code: 422, message };
-    })
+    unless(
+      fileExists,
+      pipe(
+        () => `Cannot open file ${fileName}`,
+        tap((message) => {
+          console.log(message);
+        }),
+        (message) => ({ code: 422, message }),
+        (error) => Promise.reject(error)
+      )
+    )
   );
 
-const requireConfig = async ({ fileName, stage }) => {
-  if (!fileName) {
-    //return ConfigLoader({ stage });
-    return;
-  }
-  await checkFileExist({ fileName });
+const requireConfig = ({ fileName, stage }) =>
+  when(
+    () => fileName,
+    pipe(
+      () => ({ fileName }),
+      checkFileExist,
+      () => path.resolve(process.cwd(), fileName),
+      tap(pipe(objOf("fileName"), checkFileExist)),
+      require,
+      // An ES module exports its config as default.
+      (config) => config.default ?? config
+    )
+  )();
 
-  const configFileNameFull = path.resolve(process.cwd(), fileName);
-  await checkFileExist({ fileName: configFileNameFull });
-  const config = require(configFileNameFull);
-  // An ES module exports its config as default.
-  return config.default ?? config;
-};
-
-const requireResources = async ({ fileName }) => {
-  if (!fileName) {
-    return;
-  }
-  await checkFileExist({ fileName });
-
-  const resourceNameFull = path.resolve(process.cwd(), fileName);
-  await checkFileExist({ fileName: resourceNameFull });
-  const resources = require(resourceNameFull);
-  assert(resources.createResources);
-  return resources.createResources;
-};
+const requireResources = ({ fileName }) =>
+  when(
+    () => fileName,
+    pipe(
+      () => ({ fileName }),
+      checkFileExist,
+      () => path.resolve(process.cwd(), fileName),
+      tap(pipe(objOf("fileName"), checkFileExist)),
+      require,
+      tap((resources) => {
+        assert(resources.createResources);
+      }),
+      get("createResources")
+    )
+  )();
 export const createInfra =
   ({ commandOptions, programOptions }) =>
-  async ({ infraFileName, configFileName, stage = "dev" }) => {
-    assert(programOptions);
-    const infraFileNameFull = resolveFilename({
-      fileName: infraFileName,
-      defaultName: "iac.js",
-    });
-    await checkFileExist({ fileName: infraFileNameFull });
-
-    const config = await requireConfig({ fileName: configFileName, stage });
-    return {
-      config,
-      stage,
-      createResources: await requireResources({
-        fileName: programOptions.resource,
+  ({ infraFileName, configFileName, stage = "dev" }) =>
+    pipe(
+      tap(() => {
+        assert(programOptions);
       }),
-      createStack: createStackFromFile({ infraFileName: infraFileNameFull }),
-    };
-  };
+      () => ({
+        fileName: infraFileName,
+        defaultName: "iac.js",
+      }),
+      resolveFilename,
+      tap(pipe(objOf("fileName"), checkFileExist)),
+      (infraFileNameFull) =>
+        pipe(
+          () => ({ stage }),
+          assign({
+            config: pipe(() => ({ fileName: configFileName, stage }), requireConfig),
+          }),
+          assign({
+            createResources: pipe(
+              () => ({ fileName: programOptions.resource }),
+              requireResources
+            ),
+          }),
+          assign({
+            createStack: pipe(
+              () => ({ infraFileName: infraFileNameFull }),
+              createStackFromFile
+            ),
+          })
+        )()
+    )();
 
 export { createProviderMaker };

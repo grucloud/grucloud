@@ -59,24 +59,14 @@ export const mapToGraph = (mapResource) =>
             () => [],
             isEmpty,
             () => [],
-            (resource) => {
-              if (!resource.toJSON) {
-                assert(
-                  !resource.toJSON,
-                  `Dependency is not a resource ${tos(resource)}`
-                );
-              }
-              return resource.name;
-            },
+            get("name"),
             (resource) => [resource.toJSON()],
             pipe(
               values,
               map(
                 pipe(
                   tap((dep) => {
-                    if (!dep) {
-                      assert(dep, `no dependency for ${resource.name}`);
-                    }
+                    assert(dep, `no dependency for ${resource.name}`);
                     assert(dep.toJSON, `dependency has no toJSON function`);
                   }),
                   callProp("toJSON")
@@ -353,61 +343,84 @@ export const Planner = ({
     });
   });
 
-  const runItem = async ({ entry, onEnd }) => {
-    assert(entry);
-    assert(entry.item);
-    logger.debug(`runItem begin ${tos(itemToKey(entry.item))}`);
-    assert(entry.item, "no entry.item");
-    try {
-      assert.equal(
-        entry.state,
-        STATES.WAITING,
-        `runItem already running ${tos(itemToKey(entry.item))}`
-      );
-      onStateChange({
-        resource: entry.item.resource,
-        previousState: entry.state,
-        nextState: STATES.RUNNING,
-      });
-      entry.state = STATES.RUNNING;
-      const result = await executor({ item: entry.item });
-      //assert(result, "no result");
-      //["CREATE", "DESTROY"].includes(entry.item.action);
-      if (pipe(entry, eq(get("item.action"), "CREATE"))) {
-        const { input, output } = result;
-        assert(input, "no input");
-        //assert(output, "no output");
-        entry.input = input;
-        entry.output = output;
-      }
-      assert(
-        pipe(entry, not(eq(get("state"), STATES.ERROR))),
-        "entry.state !== STATES.ERROR"
-      );
-      onStateChange({
-        resource: entry.item.resource,
-        previousState: entry.state,
-        nextState: STATES.DONE,
-      });
-      entry.state = STATES.DONE;
-    } catch (error) {
-      entry.error = convertError({ error });
-      //logger.error(`runItem error with: ${tos(entry.item.resource)}`);
-      logError({ prefix: "runItem", error });
-      onStateChange({
-        resource: entry.item.resource,
-        previousState: entry.state,
-        nextState: STATES.ERROR,
-        error: entry.error,
-      });
-      entry.state = STATES.ERROR;
-    }
-    await onEnd(entry.item);
+  const logOnEndError = (entry) =>
+    pipe(
+      tap((error) => {
+        logger.error(`Planner onEnd  ${tos({ error, entry })}`);
+      }),
+      tap.if(get("stack"), ({ stack }) => {
+        logger.error(`Planner onEnd  ${stack}`);
+      }),
+      (error) => ({ error, entry })
+    );
 
-    logger.debug(`runItem end ${tos(itemToKey(entry.item))}`);
-  };
-  const onEnd = async (item) => {
-    await pipe(
+  const runItem = ({ entry, onEnd }) =>
+    pipe(
+      tap(() => {
+        assert(entry);
+        assert(entry.item);
+        logger.debug(`runItem begin ${tos(itemToKey(entry.item))}`);
+        assert(entry.item, "no entry.item");
+      }),
+      tryCatch(
+        pipe(
+          tap(() => {
+            assert.equal(
+              entry.state,
+              STATES.WAITING,
+              `runItem already running ${tos(itemToKey(entry.item))}`
+            );
+            onStateChange({
+              resource: entry.item.resource,
+              previousState: entry.state,
+              nextState: STATES.RUNNING,
+            });
+            entry.state = STATES.RUNNING;
+          }),
+          () => ({ item: entry.item }),
+          executor,
+          tap.if(
+            pipe(() => entry, eq(get("item.action"), "CREATE")),
+            ({ input, output }) => {
+              assert(input, "no input");
+              entry.input = input;
+              entry.output = output;
+            }
+          ),
+          tap(() => {
+            assert(
+              pipe(entry, not(eq(get("state"), STATES.ERROR))),
+              "entry.state !== STATES.ERROR"
+            );
+            onStateChange({
+              resource: entry.item.resource,
+              previousState: entry.state,
+              nextState: STATES.DONE,
+            });
+            entry.state = STATES.DONE;
+          })
+        ),
+        (error) => {
+          entry.error = convertError({ error });
+          logError({ prefix: "runItem", error });
+          onStateChange({
+            resource: entry.item.resource,
+            previousState: entry.state,
+            nextState: STATES.ERROR,
+            error: entry.error,
+          });
+          entry.state = STATES.ERROR;
+        }
+      ),
+      () => entry.item,
+      onEnd,
+      tap(() => {
+        logger.debug(`runItem end ${tos(itemToKey(entry.item))}`);
+      })
+    )();
+
+  const onEnd = (item) =>
+    pipe(
       statusValues,
       tap((values) => {
         logger.debug(`onEnd begin ${tos(itemToKey(item))}`);
@@ -442,22 +455,13 @@ export const Planner = ({
               switchCase(
                 isEmpty,
                 tryCatch(
-                  () => runItem({ entry, onEnd }),
-                  (error) => {
-                    logger.error(`Planner onEnd  ${tos({ error, entry })}`);
-                    if (error.stack)
-                      logger.error(`Planner onEnd  ${error.stack}`);
-                    return { error, entry };
-                  }
+                  pipe(() => ({ entry, onEnd }), runItem),
+                  logOnEndError(entry)
                 ),
                 () => {}
               )
             ),
-            (error) => {
-              logger.error(`Planner onEnd  ${tos({ error, entry })}`);
-              if (error.stack) logger.error(`Planner onEnd  ${error.stack}`);
-              return { error, entry };
-            }
+            logOnEndError(entry)
           )
         )
       ),
@@ -465,54 +469,57 @@ export const Planner = ({
         logger.debug(`onEnd end ${tos(itemToKey(item))}`);
       })
     )();
-  };
 
-  const run = async () => {
-    logger.debug(`Planner run`);
-    if (isEmpty(plans)) {
-      logger.debug(`Planner run: empty plan `);
-      return { error: false, results: [], plans: [] };
-    }
+  const isDependsOnInPlan = pipe(
+    get("dependsOn"),
+    find((dependOn) =>
+      pipe(() => plans, find(eq(get("resource.uri"), dependOn.uri)))()
+    )
+  );
 
-    const isDependsOnInPlan = pipe(
-      get("dependsOn"),
-      find((dependOn) =>
-        pipe(() => plans, find(eq(get("resource.uri"), dependOn.uri)))()
-      )
-    );
-
-    await pipe(
-      statusValues,
-      tap((x) => {
-        logger.debug(`Planner run #resource ${x.length}`);
+  const run = () =>
+    pipe(
+      tap(() => {
+        logger.debug(`Planner run`);
       }),
-      filterOut(isDependsOnInPlan),
-      tap((x) => {
-        logger.debug(`Planner run: start ${x.length} resource(s) in parallel`);
-        assert(pipe(x, not(isEmpty)), `all resources has dependsOn`);
-      }),
-      map(
-        tryCatch(
-          (entry) => runItem({ entry, onEnd }),
-          (error, entry) => {
-            logger.error(`Planner error ${tos(error)}`);
-            return { error, entry };
-          }
+      () => plans,
+      switchCase(
+        isEmpty,
+        pipe(
+          tap(() => {
+            logger.debug(`Planner run: empty plan `);
+          }),
+          () => ({ error: false, results: [], plans: [] })
+        ),
+        pipe(
+          statusValues,
+          tap((x) => {
+            logger.debug(`Planner run #resource ${x.length}`);
+          }),
+          filterOut(isDependsOnInPlan),
+          tap((x) => {
+            logger.debug(
+              `Planner run: start ${x.length} resource(s) in parallel`
+            );
+            assert(pipe(x, not(isEmpty)), `all resources has dependsOn`);
+          }),
+          map(
+            tryCatch(
+              pipe((entry) => ({ entry, onEnd }), runItem),
+              (error, entry) => {
+                logger.error(`Planner error ${tos(error)}`);
+                return { error, entry };
+              }
+            )
+          ),
+          () => ({
+            error: pipe(statusValues, some(eq(get("state"), STATES.ERROR)))(),
+            results: statusValues(),
+            plans,
+          })
         )
       )
     )();
-
-    const error = pipe(statusValues, some(eq(get("state"), STATES.ERROR)))();
-
-    const results = statusValues();
-    //logger.debug(`Planner ${error && "error"}, result: ${tos(results)}`);
-
-    return {
-      error,
-      results,
-      plans,
-    };
-  };
   return {
     run,
   };

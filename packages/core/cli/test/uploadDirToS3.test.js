@@ -1,22 +1,28 @@
+import { get, not, pipe, tap, tryCatch } from "riocuru";
 import { uploadDirToS3 } from "../uploadDirToS3.js";
 import Path from "node:path";
 describe("UploadDirToS3", function () {
-  before(async function () {
-    if (!process.env.S3_AWS_REGION) {
-      this.skip();
-    }
+  before(function () {
+    pipe(
+      process.env,
+      tap.if(not(get("S3_AWS_REGION")), () => {
+        this.skip();
+      })
+    );
   });
 
-  it("upload", async () => {
-    try {
-      await uploadDirToS3({
+  it("upload", () => {
+    const s3LocalDir = Path.join(import.meta.dirname, "uploadDir");
+    return pipe(
+      {
         s3Bucket: "grucloud-console-dev",
         s3Key: "test",
-        s3LocalDir: Path.join(import.meta.dirname, "uploadDir"),
-      });
-    } catch (error) {
-      console.log(error);
-      throw error;
-    }
+        s3LocalDir,
+      },
+      tryCatch(uploadDirToS3, (error) => {
+        console.log(error);
+        return Promise.reject(error);
+      })
+    );
   });
 });
