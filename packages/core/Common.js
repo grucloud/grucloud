@@ -33,6 +33,7 @@ import {
   pick,
   pipe,
   pluck,
+  prepend,
   reduce,
   set,
   size,
@@ -227,16 +228,48 @@ const safeJsonParse = when(
   tryCatch(JSON.parse, (error, result) => result)
 );
 
+const httpErrorGetters = pipe(
+  ["error.message", "error_description", "message", "error"],
+  map((path) => get(path))
+);
+
+const extractHttpErrorDetail = pipe(
+  get("response.data"),
+  safeJsonParse,
+  all(httpErrorGetters),
+  find(and(isString, not(isEmpty))),
+  when(isEmpty, "")
+);
+
+const formatHttpErrorMessage = pipe(
+  all({
+    status: get("response.status"),
+    detail: extractHttpErrorDetail,
+    message: get("message", ""),
+  }),
+  switchCase(
+    get("status"),
+    ({ status, detail, message }) =>
+      pipe(
+        detail,
+        when(isEmpty, () => message),
+        prepend(`${status} `)
+      ),
+    ({ message, detail }) =>
+      pipe(
+        detail,
+        switchCase(isEmpty, () => message, prepend(`${message} `))
+      )
+  )
+);
+
 export const convertError = ({ error, name, procedure, params }) => {
   assert(error, "error");
   if (error.config) {
     const { baseURL = "", url, method } = error.config;
     return {
       Command: name,
-      Message: `${error.message} ${pipe(
-        error,
-        get("response.data.error.message", "")
-      )}`,
+      Message: formatHttpErrorMessage(error),
       Status: error.response?.status,
       Code: error.code,
       Output: safeJsonParse(error.response?.data),

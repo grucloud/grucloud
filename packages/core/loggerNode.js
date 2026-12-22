@@ -47,13 +47,6 @@ if (process.env.CONTINUOUS_INTEGRATION) {
   );
 }
 
-logger.add(
-  new transports.Console({
-    level: "error",
-    format: formatTimestamp,
-  })
-);
-
 const loggerNode = ({ prefix = "" }) => {
   return {
     logger,

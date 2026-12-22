@@ -1,5 +1,6 @@
 import assert from "assert";
 import {
+  all,
   eq,
   identity,
   isFunction,
@@ -61,9 +62,8 @@ const execCommand =
                   text: `${textError ?? textStart}, error: ${error}`,
                 });
               }),
-              (error) => {
-                throw error;
-              }
+              all({ displayed: true, message: identity }),
+              (error) => Promise.reject(error)
             )
           )
         )()

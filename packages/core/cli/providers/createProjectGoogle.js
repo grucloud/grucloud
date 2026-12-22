@@ -8,11 +8,15 @@ import {
   filter,
   findIndex,
   get,
+  gt,
   identity,
   includes,
   isEmpty,
   map,
   pipe,
+  prepend,
+  size,
+  switchCase,
   tap,
   tryCatch,
   when,
@@ -24,7 +28,7 @@ const gcloudExecCommand =
   (command) =>
     pipe(
       () => `gcloud ${command}`,
-      execCommandShell({ transform: append(" --format=json") })
+      execCommandShell({ transform: append(" --format=json --quiet") })
     )();
 
 const isGcloudPresent = pipe(
@@ -38,16 +42,51 @@ const isGcloudPresent = pipe(
 );
 
 const authLogin = pipe(
-  () => "auth login",
-  tryCatch(pipe(gcloudExecCommand()), (error) =>
+  () => "gcloud auth login",
+  tryCatch(execCommandShell(), (error) =>
     pipe(
-      tap((params) => {
+      tap(() => {
         assert(error);
       }),
       () => {
         console.error("not authenticated");
       }
     )()
+  )
+);
+
+const initialAccountIndex = pipe(
+  findIndex(eq(get("status"), "ACTIVE")),
+  when(eq(identity, -1), 0)
+);
+
+const promptAccount = pipe(
+  get("accounts"),
+  switchCase(
+    gt(size, 1),
+    pipe(
+      all({
+        choices: map(
+          all({
+            title: get("account"),
+            description: get("status"),
+            value: get("account"),
+          })
+        ),
+        initial: initialAccountIndex,
+      }),
+      ({ choices, initial }) => ({
+        type: "autocomplete",
+        limit: 40,
+        name: "account",
+        message: "Select the Google account",
+        choices,
+        initial,
+      }),
+      myPrompts,
+      get("account")
+    ),
+    undefined
   )
 );
 
@@ -75,13 +114,16 @@ const initialProjectIndex = ({ projectCurrent, choices }) =>
     when(eq(identity, -1), 0)
   )();
 
+const execListProjects = pipe(() => `projects list`, gcloudExecCommand());
+
+const listProjects = tryCatch(execListProjects, pipe(authLogin, execListProjects));
+
 const promptGoogleProjectId = pipe(
   () => `config get-value project`,
   gcloudExecCommand(),
   (projectCurrent) =>
     pipe(
-      () => `projects list`,
-      gcloudExecCommand(),
+      listProjects,
       filter(eq(get("lifecycleState"), "ACTIVE")),
       map(
         all({
@@ -207,7 +249,12 @@ const createConfig = ({ projectId, projectName }) =>
 export const createProjectGoogle = ({}) =>
   pipe(
     tap(isGcloudPresent),
-    tap(isAuthenticated),
+    assign({ accounts: isAuthenticated }),
+    assign({ account: promptAccount }),
+    tap.if(
+      get("account"),
+      pipe(get("account"), prepend("config set account "), gcloudExecCommand())
+    ),
     assign({ projectId: promptGoogleProjectId }),
     tap(
       pipe(

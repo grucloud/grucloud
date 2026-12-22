@@ -201,7 +201,9 @@ const displayErrorResults = ({ results = [], name }) => {
       filter(get("error")),
       forEach(({ result, error, resultQuery }) => {
         if (error) {
-          console.log(YAML.stringify(convertError({ error, name })));
+          if (!error.displayed) {
+            console.log(YAML.stringify(convertError({ error, name })));
+          }
         }
         if (resultQuery) {
           if (resultQuery.lives.error) displayLiveError(resultQuery.lives);

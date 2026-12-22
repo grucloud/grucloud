@@ -1,7 +1,18 @@
 import assert from "node:assert";
 import path from "node:path";
 
-import { all, isEmpty, objOf, pipe, switchCase, tap, tryCatch, when } from "riocuru";
+import {
+  all,
+  get,
+  isEmpty,
+  objOf,
+  pipe,
+  switchCase,
+  tap,
+  tryCatch,
+  unless,
+  when,
+} from "riocuru";
 
 import { convertError } from "@grucloud/core/Common.js";
 import * as YAML from "@grucloud/core/cli/json2yaml.js";
@@ -154,9 +165,11 @@ export const init = ({
       pipe(
         objOf("error"),
         convertError,
-        tap((error) => {
-          console.error(YAML.stringify(error));
-        }),
+        tap(
+          unless(get("displayed"), (error) => {
+            console.error(YAML.stringify(error));
+          })
+        ),
         (error) => Promise.reject(error)
       )
     ),
