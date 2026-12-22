@@ -246,12 +246,15 @@ export const ProviderGru = ({
                 lives,
                 config: getProviderConfig(engine),
               }),
-              tap((resource) => {
-                lives.addResource({
-                  groupType: engine.spec.groupType,
-                  resource,
-                });
-              })
+              tap(
+                pipe(
+                  all({
+                    resource: identity,
+                    groupType: engine.spec.groupType,
+                  }),
+                  lives.addResource
+                )
+              )
             )(),
           eq(() => action, "WAIT_CREATION"),
           ({ engine, input, resolvedDependencies }) =>
@@ -341,16 +344,8 @@ export const ProviderGru = ({
           }),
           () => ({ onStateChange, options, readWrite }),
           provider.listLives,
-          tap(
-            pipe(
-              get("error"),
-              (error) => ({ onStateChange, error }),
-              provider.spinnersStopListLives
-            )
-          ),
-          tap(({ error }) => {
-            onProviderEnd({ provider, error });
-          })
+          tap(pipe(assign({ onStateChange }), provider.spinnersStopListLives)),
+          tap(pipe(assign({ provider }), onProviderEnd))
         )()
       ),
       addErrorToResults
@@ -419,28 +414,25 @@ export const ProviderGru = ({
       () => plan,
       get("results"),
       filterOut(get("error")),
-      objOf("plans"),
-      assign({
-        start: pipe(
-          get("plans"),
-          map(
-            tryCatch(
-              ({ providerName }) =>
-                pipe(
-                  () => ({ providerName }),
-                  getProvider,
-                  callProp("start", { onStateChange })
-                )(),
-              (error, { providerName }) => {
-                logger.error(
-                  `planApply start error ${tos(convertError({ error }))}`
-                );
-                return {
-                  error: convertError({ error, name: "Apply" }),
-                  providerName,
-                };
-              }
-            )
+      all({
+        plans: identity,
+        start: map(
+          tryCatch(
+            ({ providerName }) =>
+              pipe(
+                () => ({ providerName }),
+                getProvider,
+                callProp("start", { onStateChange })
+              )(),
+            (error, { providerName }) => {
+              logger.error(
+                `planApply start error ${tos(convertError({ error }))}`
+              );
+              return {
+                error: convertError({ error, name: "Apply" }),
+                providerName,
+              };
+            }
           )
         ),
       }),
@@ -605,12 +597,9 @@ export const ProviderGru = ({
               }),
               () => ({ onStateChange, options, livesData }),
               provider.planQueryDestroy,
-              tap(({ error }) => {
-                provider.spinnersStopProvider({
-                  onStateChange,
-                  error,
-                });
-              })
+              tap(
+                pipe(assign({ onStateChange }), provider.spinnersStopProvider)
+              )
             )()
           ),
           addErrorToResults,

@@ -522,8 +522,10 @@ const CoreProvider = ({
               `runScriptCommands ${tos({ hookName, hookType })} ${tos(xx)}`
             );
           }),
-          objOf("results"),
-          assign({ error: pipe(get("results"), some(get("error"))) }),
+          all({
+            results: identity,
+            error: some(get("error")),
+          }),
           tap((xx) => {
             logger.debug(
               `runScriptCommands ${tos({ hookName, hookType })} ${tos(xx)}`

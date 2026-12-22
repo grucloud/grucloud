@@ -216,12 +216,12 @@ export const ResourceMaker = ({
               config,
               options,
             }),
-            tap((resource) => {
-              provider.lives.addResource({
-                groupType,
-                resource,
-              });
-            })
+            tap(
+              pipe(
+                all({ resource: identity, groupType }),
+                provider.lives.addResource
+              )
+            )
           )
         )
       )

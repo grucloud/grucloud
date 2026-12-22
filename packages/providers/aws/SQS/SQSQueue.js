@@ -1,11 +1,13 @@
 import assert from "node:assert";
 import {
+  all,
   assign,
   callProp,
   defaultsDeep,
   eq,
   flatMap,
   get,
+  identity,
   last,
   objOf,
   omit,
@@ -65,11 +67,10 @@ const assignTags = ({ endpoint }) =>
 
 const decorate = ({ endpoint, live }) =>
   pipe(
-    objOf("QueueUrl"),
-    assign({
+    all({
+      QueueUrl: identity,
       Attributes: pipe(
-        pickId,
-        defaultsDeep({ AttributeNames: ["All"] }),
+        all({ QueueUrl: identity, AttributeNames: ["All"] }),
         endpoint().getQueueAttributes,
         get("Attributes"),
         when(
