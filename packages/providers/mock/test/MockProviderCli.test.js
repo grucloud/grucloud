@@ -1,3 +1,4 @@
+import { describe, it } from "node:test";
 import assert from "node:assert";
 import { createResources } from "./MockStack.js";
 import prompts from "prompts";

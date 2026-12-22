@@ -1,3 +1,4 @@
+import { it } from "node:test";
 import assert from "node:assert";
 import sinon from "sinon";
 import { noop, pipe, tap } from "riocuru";

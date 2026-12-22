@@ -10,8 +10,8 @@
   },
   "homepage": "https://www.grucloud.com",
   "scripts": {
-    "test": "node --env-file ../../secrets/default.env  node_modules/mocha/bin/mocha.js  './cli/**/*.test.js'  './test/**/*.test.js'",
-    "coverage": "npx nyc npm run test",
+    "test": "node --env-file-if-exists=../../secrets/default.env --test --test-timeout=300000 './cli/**/*.test.js' './test/**/*.test.js' './utils/**/*.test.js'",
+    "coverage": "node --env-file-if-exists=../../secrets/default.env --experimental-test-coverage --test-coverage-exclude='**/test/**' --test --test-timeout=300000 './cli/**/*.test.js' './test/**/*.test.js' './utils/**/*.test.js'",
     "build": "bun build ./ProviderGru.js --outdir ./build",
     "lint": "pnpm -w exec eslint packages/core"
   },
@@ -25,9 +25,6 @@
   ],
   "author": "Frederic Heem",
   "license": "ISC",
-  "devDependencies": {
-    "mocha": "12.0.3"
-  },
   "dependencies": {
     "@aws-sdk/client-s3": "3.332.0",
     "@grucloud/mindmap": "0.4.0",
@@ -65,30 +62,6 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/grucloud/grucloud"
-  },
-  "nyc": {
-    "include": [
-      "**/*.js"
-    ],
-    "exclude": [
-      "cli/cliEntry.js",
-      "**/*.spec.js",
-      "**/*test*.js",
-      "**/test/*.js",
-      "**/test/config/*.js",
-      "cli/test/infra/*.js",
-      "template/*",
-      "coverage/*"
-    ],
-    "extension": [
-      ".js"
-    ],
-    "reporter": [
-      "html",
-      "text",
-      "text-summary"
-    ],
-    "all": true
   },
   "np": {
     "yarn": false,

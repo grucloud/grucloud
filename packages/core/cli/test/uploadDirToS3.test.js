@@ -1,18 +1,11 @@
-import { get, not, pipe, tap, tryCatch } from "riocuru";
+import { describe, it } from "node:test";
+import { pipe, tap, tryCatch } from "riocuru";
 import { uploadDirToS3 } from "../uploadDirToS3.js";
 import Path from "node:path";
 describe("UploadDirToS3", function () {
-  before(function () {
-    pipe(
-      process.env,
-      tap.if(not(get("S3_AWS_REGION")), () => {
-        this.skip();
-      })
-    );
-  });
-
   it(
     "upload",
+    { skip: !process.env.S3_AWS_REGION },
     pipe(
       () => Path.join(import.meta.dirname, "uploadDir"),
       (s3LocalDir) => ({

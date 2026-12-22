@@ -1,3 +1,4 @@
+import { describe, it } from "node:test";
 import assert from "assert";
 import { isDeepEqual, pipe, when } from "riocuru";
 import { deepMap } from "../deepMap.js";

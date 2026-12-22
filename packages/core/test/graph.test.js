@@ -1,3 +1,4 @@
+import { describe, it } from "node:test";
 import assert from "assert";
 import createLogger from "../logger.js";
 // buildGraphAssociationLive is not exported: the suite is skipped

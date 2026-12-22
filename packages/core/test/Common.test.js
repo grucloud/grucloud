@@ -1,3 +1,4 @@
+import { describe, it } from "node:test";
 import assert from "assert";
 import { eq, identity, isDeepEqual } from "riocuru";
 import { differenceObject, flattenObject } from "../Common.js";

@@ -1,3 +1,4 @@
+import { describe, it } from "node:test";
 import assert from "assert";
 import { get, pipe, tap, tryCatch, unless } from "riocuru";
 import { runAsyncCommand } from "../cliUtils.js";
@@ -6,8 +7,7 @@ describe("cliUtils", function () {
     pipe(
       {
         text: "throwing",
-        command: () =>
-          pipe("Boom", Error, (error) => Promise.reject(error)),
+        command: () => pipe("Boom", Error, (error) => Promise.reject(error)),
       },
       tryCatch(
         pipe(

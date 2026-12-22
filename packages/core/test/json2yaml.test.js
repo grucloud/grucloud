@@ -1,3 +1,4 @@
+import { describe, it } from "node:test";
 import assert from "assert";
 import { replacerCredentials, hiddenCredentials } from "../tos.js";
 import * as YAML from "../cli/json2yaml.js";

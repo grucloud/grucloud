@@ -1,3 +1,4 @@
+import { describe, it } from "node:test";
 import assert from "assert";
 import { isDeepEqual } from "riocuru";
 import { deepOmit, deepOmitByPath } from "../deepOmit.js";

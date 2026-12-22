@@ -1,3 +1,4 @@
+import { describe, it } from "node:test";
 import { callProp } from "riocuru";
 import { checkSuccess, command, force } from "./commands.js";
 import assert from "node:assert";

@@ -1,3 +1,4 @@
+import { describe, it } from "node:test";
 import assert from "assert";
 import {
   eq,
@@ -32,12 +33,7 @@ const createMock = ({ seq }) =>
 describe("Retry", function () {
   it("retryCall expect true success", () =>
     pipe(
-      [
-        { return: true },
-        { return: false },
-        { return: true },
-        { return: true },
-      ],
+      [{ return: true }, { return: false }, { return: true }, { return: true }],
       objOf("seq"),
       createMock,
       (fn) => ({

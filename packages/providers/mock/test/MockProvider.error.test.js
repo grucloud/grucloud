@@ -1,3 +1,4 @@
+import { describe, it } from "node:test";
 import { callProp, pipe } from "riocuru";
 import { checkSuccess } from "./commands.js";
 import { MockProvider } from "../MockProvider.js";

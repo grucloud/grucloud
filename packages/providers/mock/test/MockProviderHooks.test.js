@@ -1,3 +1,4 @@
+import { describe } from "node:test";
 import { pipe, get } from "riocuru";
 import assert from "node:assert";
 

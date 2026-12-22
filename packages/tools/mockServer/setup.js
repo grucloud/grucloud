@@ -5,15 +5,14 @@ const config = Config();
 
 const mockServer = MockServer(config);
 
-before(
-  pipe(
-    () => mockServer.start(),
-    () =>
-      fetch(`http://localhost:${config.port}/ip`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ name: "toto" }),
-      })
-  )
+export const globalSetup = pipe(
+  () => mockServer.start(),
+  () =>
+    fetch(`http://localhost:${config.port}/ip`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ name: "toto" }),
+    })
 );
-after(() => mockServer.stop());
+
+export const globalTeardown = () => mockServer.stop();

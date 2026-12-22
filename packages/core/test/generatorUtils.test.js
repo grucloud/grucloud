@@ -1,3 +1,4 @@
+import { describe, it } from "node:test";
 import assert from "assert";
 import { pipe } from "riocuru";
 import { formatContent } from "../generatorUtils.js";

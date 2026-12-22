@@ -1,5 +1,6 @@
+import { describe, it } from "node:test";
 import assert from "assert";
-import { callProp, get, isEmpty, pipe, tap, tryCatch } from "riocuru";
+import { isEmpty, or, pipe, tap } from "riocuru";
 import os from "os";
 import prompts from "prompts";
 import path from "path";
@@ -20,110 +21,60 @@ const runProject = ({ injects, commandOptions = {} }) =>
       })(commandOptions)
   )();
 
+const envValue = (key) => process.env[key]?.trim() ?? "";
+
+const projectTest = (value) => ({
+  skip: pipe(
+    value,
+    or(isEmpty, () => Boolean(process.env.CONTINUOUS_INTEGRATION))
+  ),
+});
+
 describe("createProject", function () {
-  before(function () {
-    pipe(
-      process.env,
-      tap.if(get("CONTINUOUS_INTEGRATION"), () => {
-        this.skip();
-      })
-    );
-  });
-  it("createProject aws", function () {
-    return pipe(
-      process.env,
-      get("AWS_PROFILE", ""),
-      callProp("trim"),
-      tap.if(isEmpty, () => {
-        this.skip();
-      }),
-      (profile) => ({
-        injects: ["aws", "aws-project-test", "aws", profile, "us-east-1"],
-      }),
-      runProject
-    );
-  });
-  it("createProject aws wrong profile", function () {
-    return pipe(
-      process.env,
-      get("AWS_PROFILE", ""),
-      callProp("trim"),
-      tap.if(isEmpty, () => {
-        this.skip();
-      }),
-      () => ({
-        commandOptions: {},
+  const profile = envValue("AWS_PROFILE");
+  const subscriptionId = envValue("AZURE_SUBSCRIPTION_ID");
+  const projectId = envValue("GOOGLE_PROJECT_ID");
+
+  it("createProject aws", projectTest(profile), () =>
+    runProject({
+      injects: ["aws", "aws-project-test", "aws", profile, "us-east-1"],
+    })
+  );
+
+  it("createProject aws wrong profile", projectTest(profile), () =>
+    assert.rejects(
+      runProject({
         injects: ["aws", "aws-project-test", "aws", "wrong-profile"],
       }),
-      tryCatch(
-        pipe(
-          runProject,
-          tap(() => {
-            assert(false, "shoud not be here");
-          })
-        ),
-        (error) => {
-          assert(
-            error.includes(
-              "The config profile (wrong-profile) could not be found"
-            )
-          );
-        }
-      )
-    );
-  });
-  it("createProject azure", function () {
-    return pipe(
-      process.env,
-      get("AZURE_SUBSCRIPTION_ID", ""),
-      callProp("trim"),
-      tap.if(isEmpty, () => {
-        this.skip();
-      }),
-      (subscriptionId) => ({
-        injects: [
-          "azure",
-          "azure-project-test",
-          subscriptionId,
-          "sp-test",
-          "uksouth",
-        ],
-      }),
-      runProject
-    );
-  });
-  it("createProject gcp", function () {
-    return pipe(
-      process.env,
-      get("GOOGLE_PROJECT_ID", ""),
-      callProp("trim"),
-      tap.if(isEmpty, () => {
-        this.skip();
-      }),
-      (projectId) => ({
-        injects: [
-          "google",
-          "google-project-test",
-          projectId,
-          "us-central1",
-          "us-central1-a",
-        ],
-      }),
-      runProject
-    );
-  });
-  it("createProject k8s", function () {
-    return pipe(
-      process.env,
-      get("KUBECONFIG", ""),
-      callProp("trim"),
-      tap.if(isEmpty, () => {
-        this.skip();
-      }),
-      () => ({
-        injects: ["k8s", "my-k8s-project"],
-      }),
-      runProject
-    );
-  });
+      /The config profile \(wrong-profile\) could not be found/
+    )
+  );
+
+  it("createProject azure", projectTest(subscriptionId), () =>
+    runProject({
+      injects: [
+        "azure",
+        "azure-project-test",
+        subscriptionId,
+        "sp-test",
+        "uksouth",
+      ],
+    })
+  );
+
+  it("createProject gcp", projectTest(projectId), () =>
+    runProject({
+      injects: [
+        "google",
+        "google-project-test",
+        projectId,
+        "us-central1",
+        "us-central1-a",
+      ],
+    })
+  );
+
+  it("createProject k8s", projectTest(envValue("KUBECONFIG")), () =>
+    runProject({ injects: ["k8s", "my-k8s-project"] })
+  );
 });

@@ -1,3 +1,4 @@
+import { describe, it } from "node:test";
 import assert from "assert";
 import { deepSortKey } from "../deepSortKey.js";
 describe("deepSortKey", function () {

@@ -1,3 +1,4 @@
+import { describe, it } from "node:test";
 import assert from "assert";
 import { checkConfig, checkEnv } from "../Utils.js";
 describe("checkConfig", function () {
@@ -8,7 +9,10 @@ describe("checkConfig", function () {
     checkConfig({ config: { mykey: "aa" }, mandatoryConfigKeys: ["mykey"] });
   });
   it("checkConfig throw", function () {
-    assert.throws(() => checkConfig({ config: {}, mandatoryConfigKeys: ["iDoNotExist"] }), Error);
+    assert.throws(
+      () => checkConfig({ config: {}, mandatoryConfigKeys: ["iDoNotExist"] }),
+      Error
+    );
   });
 });
 describe("checkEnv", function () {

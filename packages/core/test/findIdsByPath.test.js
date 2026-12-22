@@ -1,3 +1,4 @@
+import { describe, it } from "node:test";
 import assert from "assert";
 import { findIdsByPath } from "../Common.js";
 const obj = {
@@ -7,7 +8,6 @@ const obj = {
 };
 
 describe("findIdsByPath", function () {
-  before(function () {});
   it("findIdsByPath id", function () {
     const result = findIdsByPath({ pathId: "a.a1" })(obj);
     assert.deepEqual(result, [1]);

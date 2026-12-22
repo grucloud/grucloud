@@ -1,20 +1,6 @@
-import { callProp, get, isEmpty, or, pipe, tap } from "riocuru";
+import { describe, it } from "node:test";
 import { consentPermission } from "../providers/createProjectAzure.js";
 describe("createProjectAzure", function () {
-  before(function () {
-    pipe(
-      process.env,
-      tap.if(
-        or(
-          get("CONTINUOUS_INTEGRATION"),
-          pipe(get("AZURE_SUBSCRIPTION_ID", ""), callProp("trim"), isEmpty)
-        ),
-        () => {
-          this.skip();
-        }
-      )
-    );
-  });
   it.skip("consentPermission", () =>
     consentPermission({
       // AZURE_CLIENT_ID=6bbaf556-3069-4fa1-80fb-3fed05806432

@@ -32,11 +32,8 @@ export default [
     files: riocuruPackages.map((dir) => `${dir}/**/*.js`),
   })),
   {
-    files: [
-      "packages/**/test/**/*.js",
-      "packages/**/*.test.js",
-      "packages/tools/mockServer/setup.js",
-    ],
+    files: ["packages/**/test/**/*.js", "packages/**/*.test.js"],
+    ignores: ["packages/core/**", "packages/providers/mock/**"],
     languageOptions: {
       globals: {
         describe: "readonly",

@@ -1,3 +1,4 @@
+import { describe, it } from "node:test";
 import assert from "assert";
 import { pipe, tap } from "riocuru";
 import path from "path";
@@ -17,7 +18,6 @@ const dot = `
 `;
 
 describe("toSvg", function () {
-  before(function () {});
   it("renderSvg", function () {
     const svg = renderSvg(dot, "dot");
     //console.log(svg);
