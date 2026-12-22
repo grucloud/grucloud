@@ -49,12 +49,10 @@ export const createResources = () => [
   },
 ];
 
-export const createStack = ({ name = "mock", createProvider }) => {
-  return {
-    provider: createProvider(MockProvider, {
-      name,
-      createResources,
-      config,
-    }),
-  };
-};
+export const createStack = ({ name = "mock", createProvider }) => ({
+  provider: createProvider(MockProvider, {
+    name,
+    createResources,
+    config,
+  }),
+});

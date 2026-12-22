@@ -5,208 +5,112 @@ import sinon from "sinon";
 
 import { MockProvider } from "../MockProvider.js";
 import { Cli } from "@grucloud/core/cli/cliCommands.js";
-import { forEach, map, pipe, pluck, tap, tryCatch } from "riocuru";
+import { callProp, get, identity, pipe, pluck, tap } from "riocuru";
+import { command, force, expectFailure, checkSuccess } from "./commands.js";
 
-describe("MockProviderCli", async function () {
-  before(async () => {});
-  it("init and uninit error", async function () {
-    const errorMessage = "stub-error";
-
-    const cli = await Cli({
+const createCli =
+  (prepare = identity) =>
+  () =>
+    Cli({
       createStack: ({ createProvider }) => ({
-        provider: pipe(
-          () =>
-            createProvider(MockProvider, {
-              config: () => ({}),
-              createResources,
-            }),
-          tap((provider) => {
-            provider.init = sinon
-              .stub()
-              .returns(Promise.reject({ message: errorMessage }));
-            provider.unInit = sinon
-              .stub()
-              .returns(Promise.reject({ message: errorMessage }));
-          })
-        )(),
+        provider: prepare(
+          createProvider(MockProvider, { config: () => ({}), createResources })
+        ),
       }),
     });
-
-    const checkError = ({ code, error }) => {
-      assert.equal(code, 422);
-      assert(error.error);
-      assert.equal(error.results.length, 1);
-      const result = error.results[0];
-      assert(result.error);
-      assert.equal(result.error.message, errorMessage);
-      assert(result.provider);
-    };
-    try {
-      await cli.init({
-        commandOptions: {},
-      });
-      assert("should not be here");
-    } catch (ex) {
-      checkError(ex);
-    }
-    try {
-      await cli.unInit({
-        commandOptions: {},
-      });
-      assert("should not be here");
-    } catch (ex) {
-      checkError(ex);
-    }
+const failure = () => sinon.stub().rejects(new Error("stub-error"));
+const checkInit = ({ code, error }) => {
+  assert.equal(code, 422);
+  assert(error.error);
+  assert.equal(error.results.length, 1);
+  assert.equal(error.results[0].error.message, "stub-error");
+  assert(error.results[0].provider);
+};
+const startFailure = (name) =>
+  expectFailure(command(name)(), ({ code, error }) => {
+    assert.equal(code, 422);
+    assert(error.start.error);
   });
-  it("start error", async function () {
-    const errorMessage = "stub-error";
-    const cli = await Cli({
-      createStack: ({ createProvider }) => ({
-        provider: pipe(
-          () =>
-            createProvider(MockProvider, {
-              config: () => ({}),
-              createResources,
-            }),
-          tap((provider) => {
-            provider.start = sinon
-              .stub()
-              .returns(Promise.reject({ message: errorMessage }));
-          })
-        )(),
-      }),
-    });
+const answer = (value) =>
+  tap(() => {
+    prompts.inject([value]);
+  });
+const apply = callProp("planApply", {});
 
-    await pipe(
-      [
-        { command: "list" },
-        { command: "planQuery" },
-        { command: "planApply" },
-        { command: "planDestroy" },
-        // TODO graph
-        // TODO live { command: "planRunScript", options: { onDeployed: true } },
-      ],
-      map.series(
-        tryCatch(
-          async ({ command, options = {} }) => {
-            const result = await cli[command]({
-              commandOptions: options,
-            });
-            assert(result.error);
-            assert(false, `should not be here for command ${command}`);
-          },
-          (ex, { command }) => {
-            assert(command);
-            return ex;
+describe("MockProviderCli", function () {
+  it(
+    "init and uninit error",
+    pipe(
+      createCli(
+        tap((provider) => {
+          provider.init = failure();
+          provider.unInit = failure();
+        })
+      ),
+      tap(expectFailure(command("init")(), checkInit)),
+      expectFailure(command("unInit")(), checkInit)
+    )
+  );
+  it(
+    "start error",
+    pipe(
+      createCli(
+        tap((provider) => {
+          provider.start = failure();
+        })
+      ),
+      tap(startFailure("list")),
+      tap(startFailure("planQuery")),
+      tap(startFailure("planApply")),
+      startFailure("planDestroy")
+    )
+  );
+  it(
+    "delete with multiple ids",
+    pipe(createCli(), (cli) =>
+      pipe(
+        cli,
+        command("list")(),
+        get("lives.results.0.results.0.resources"),
+        tap(assert),
+        pluck("id"),
+        (id) => ({ commandOptions: { force: true, id } }),
+        cli.planDestroy,
+        assert
+      )
+    )
+  );
+  it("apply", pipe(createCli(), force("planApply"), assert));
+  it(
+    "abort deploy and destroy",
+    pipe(
+      createCli(),
+      tap(pipe(command("info")(), tap(checkSuccess), get("results"), assert)),
+      tap(pipe(command("init")(), checkSuccess)),
+      tap(pipe(command("unInit")(), checkSuccess)),
+      tap(
+        pipe(
+          command("planDestroy")({ force: true, name: "volume" }),
+          tap(checkSuccess),
+          (result) => {
+            assert.equal(
+              result.resultQueryDestroy.results[0].plans[0].resource.name,
+              "volume"
+            );
           }
         )
       ),
-      forEach((ex) => {
-        assert.equal(ex.code, 422);
-        assert(ex.error);
-        assert(ex.error.start.error);
-        //assert(ex.error.result.resultStart);
-      })
-    );
-  });
-  it("delete with multiple ids", async function () {
-    const cli = await Cli({
-      createStack: ({ createProvider }) => ({
-        provider: createProvider(MockProvider, {
-          config: () => ({}),
-          createResources,
-        }),
-      }),
-    });
-    const result = await cli.list({
-      commandOptions: {},
-    });
-    const { resources } = result.lives.results[0].results[0];
-    assert(resources);
-    const ids = pipe(resources, pluck("id"));
-    const resultDestroy = await cli.planDestroy({
-      commandOptions: { force: true, id: ids },
-    });
-    assert(resultDestroy);
-  });
-  it("apply", async function () {
-    const cli = await Cli({
-      createStack: ({ createProvider }) => ({
-        provider: createProvider(MockProvider, {
-          config: () => ({}),
-          createResources,
-        }),
-      }),
-    });
-
-    const result = await cli.planApply({ commandOptions: { force: true } });
-    assert(result);
-  });
-
-  it("abort deploy and destroy", async function () {
-    const cli = await Cli({
-      createStack: ({ createProvider }) => ({
-        provider: createProvider(MockProvider, {
-          config: () => ({}),
-          createResources,
-        }),
-      }),
-    });
-    {
-      const info = await cli.info({
-        commandOptions: {},
-      });
-      assert(!info.error);
-      assert(info.results);
-    }
-    {
-      const init = await cli.init({
-        commandOptions: {},
-      });
-      assert(!init.error);
-    }
-    {
-      const unInit = await cli.unInit({
-        commandOptions: {},
-      });
-      assert(!unInit.error);
-    }
-    {
-      const result = await cli.planDestroy({
-        commandOptions: { force: true, name: "volume" },
-      });
-      assert(!result.error);
-      assert.equal(
-        result.resultQueryDestroy.results[0].plans[0].resource.name,
-        "volume"
-      );
-    }
-    const resultDestroy = await cli.planDestroy({
-      commandOptions: { force: true },
-    });
-
-    prompts.inject([false]);
-
-    await cli.planApply({});
-
-    prompts.inject([true]);
-
-    const resApply = await cli.planApply({});
-    assert(resApply);
-
-    prompts.inject([false]);
-    await cli.planDestroy({ commandOptions: {} });
-
-    prompts.inject([true]);
-    {
-      const result = await cli.planDestroy({ commandOptions: {} });
-      assert(result);
-    }
-    {
-      const result = await cli.list({
-        commandOptions: { our: true },
-      });
-      assert(result);
-    }
-  });
+      tap(force("planDestroy")),
+      answer(false),
+      tap(apply),
+      answer(true),
+      tap(pipe(apply, assert)),
+      answer(false),
+      tap(command("planDestroy")()),
+      answer(true),
+      tap(pipe(command("planDestroy")(), assert)),
+      command("list")({ our: true }),
+      assert
+    )
+  );
 });

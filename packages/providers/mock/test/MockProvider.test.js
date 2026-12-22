@@ -3,17 +3,19 @@ import Axios from "axios";
 import urljoin from "url-join";
 
 import { createStack } from "./MockStack.js";
-import { forEach, get, pipe, tap } from "riocuru";
+import { callProp, forEach, get, pipe, tap } from "riocuru";
 
 const BASE_URL = "http://localhost:8089";
 
-const createAxios = ({ url }) => {
-  assert(url);
-  return Axios.create({
+const createAxios = pipe(
+  get("url"),
+  tap(assert),
+  (url) => ({
     baseURL: urljoin(BASE_URL, url),
     headers: { "Content-Type": "application/json" },
-  });
-};
+  }),
+  Axios.create
+);
 
 const displayResource = ({ resource, depth = 0 }) =>
   pipe(
@@ -27,30 +29,31 @@ const displayResource = ({ resource, depth = 0 }) =>
     })
   );
 
-describe("MockProvider", async function () {
+describe("MockProvider", function () {
   const { provider } = createStack({
     createProvider: (provider) => provider({ config: () => ({ createAxios }) }),
   });
 
   before(() => provider.start());
 
-  it("type", async function () {
+  it("type", function () {
     assert.equal(provider.type(), "mock");
   });
 
-  it("list config", async function () {
-    const configs = provider.listConfig();
-    assert(configs);
-  });
+  it(
+    "list config",
+    pipe(() => provider, callProp("listConfig"), assert)
+  );
 
-  it("list resources", async function () {
-    const resources = provider.getTargetResources();
-    assert(resources);
+  it(
+    "list resources",
     pipe(
-      resources,
+      () => provider,
+      callProp("getTargetResources"),
+      tap(assert),
       forEach((resource) => {
         displayResource({ resource });
       })
-    );
-  });
+    )
+  );
 });

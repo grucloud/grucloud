@@ -1,3 +1,1 @@
-export const createStack = () => {
-  return {};
-};
+export const createStack = () => ({});

@@ -10,83 +10,98 @@ const logger = Logger({ prefix: "MockAxios" });
 const BASE_URL = "http://localhost:8089";
 
 const idFromUrl = pipe(get("url"), callProp("replace", "/", ""));
+const ok = (data) => [200, data];
 
-export const createAxiosMock = ({ config, url, spec }) => {
-  const { type } = spec;
-  assert(type);
-  assert(url);
-  const { mockCloud } = config;
-  assert(mockCloud);
-
-  const axios = Axios.create({
-    baseURL: urljoin(BASE_URL, url),
-  });
-
-  const mock = new MockAdapter(axios);
-  mock.onGet(/^\/.+/).reply(
-    pipe(
-      idFromUrl,
-      tryCatch(
-        pipe(
-          tap((id) => {
-            logger.debug(`mock onGet id: ${id}`);
-          }),
-          (id) => ({ type, id }),
-          mockCloud.onGet,
-          (data) => [200, data]
-        ),
-        (error, id) => {
-          logger.debug(`mock onGet id: ${id} not found`);
-          return [404];
-        }
+const register =
+  ({ type, mockCloud }) =>
+  (mock) => {
+    mock.onGet(/^\/.+/).reply(
+      pipe(
+        idFromUrl,
+        tryCatch(
+          pipe(
+            tap((id) => {
+              logger.debug(`mock onGet id: ${id}`);
+            }),
+            (id) => ({ type, id }),
+            mockCloud.onGet,
+            ok
+          ),
+          pipe(
+            tap((error, id) => {
+              logger.debug(`mock onGet id: ${id} not found`);
+            }),
+            () => [404]
+          )
+        )
       )
-    )
-  );
-  mock.onGet("").reply(
-    pipe(
-      tap(() => {
-        logger.debug(`mock onGet list`);
-      }),
-      () => ({ type }),
-      mockCloud.onList,
-      (data) => [200, data]
-    )
-  );
-  mock.onGet().reply(() => {
-    logger.error(`mock onGet all`);
-    return [500];
-  });
-  mock.onPost("").reply(
-    pipe(
-      get("data"),
-      tap((data) => {
-        logger.debug(`mock onPost: ${tos(data)}`);
-      }),
-      tryCatch(
-        pipe(
-          JSON.parse,
-          (payload) => ({ type, payload }),
-          mockCloud.onCreate,
-          (data) => [200, data]
-        ),
-        (error) => {
-          logger.error(`mock onPost: ${tos(error)}`);
-          return [500];
-        }
+    );
+    mock.onGet("").reply(
+      pipe(
+        tap(() => {
+          logger.debug("mock onGet list");
+        }),
+        () => ({ type }),
+        mockCloud.onList,
+        ok
       )
-    )
+    );
+    mock.onGet().reply(
+      pipe(
+        tap(() => {
+          logger.error("mock onGet all");
+        }),
+        () => [500]
+      )
+    );
+    mock.onPost("").reply(
+      pipe(
+        get("data"),
+        tap((data) => {
+          logger.debug(`mock onPost: ${tos(data)}`);
+        }),
+        tryCatch(
+          pipe(
+            JSON.parse,
+            (payload) => ({ type, payload }),
+            mockCloud.onCreate,
+            ok
+          ),
+          pipe(
+            tap((error) => {
+              logger.error(`mock onPost: ${tos(error)}`);
+            }),
+            () => [500]
+          )
+        )
+      )
+    );
+    mock.onPatch().reply(
+      pipe(
+        tap(({ data }) => {
+          logger.debug(`mock onPatch: ${tos(data)}`);
+        }),
+        () => [200, {}]
+      )
+    );
+    mock
+      .onDelete(/^\/.+/)
+      .reply(pipe(idFromUrl, (id) => ({ type, id }), mockCloud.onDestroy, ok));
+  };
+
+export const createAxiosMock = ({
+  config: { mockCloud },
+  url,
+  spec: { type },
+}) =>
+  pipe(
+    url,
+    tap(() => {
+      assert(type);
+      assert(url);
+      assert(mockCloud);
+    }),
+    (path) => ({ baseURL: urljoin(BASE_URL, path) }),
+    Axios.create,
+    tap(pipe((axios) => new MockAdapter(axios), register({ type, mockCloud })))
   );
-  mock.onPatch().reply(({ data }) => {
-    logger.debug(`mock onPatch: ${tos(data)}`);
-    return [200, {}];
-  });
-  mock.onDelete(/^\/.+/).reply(
-    pipe(
-      idFromUrl,
-      (id) => ({ type, id }),
-      mockCloud.onDestroy,
-      (data) => [200, data]
-    )
-  );
-  return axios;
-};

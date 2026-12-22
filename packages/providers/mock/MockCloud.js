@@ -1,6 +1,16 @@
 import assert from "node:assert";
 import { v4 as uuidv4 } from "uuid";
-import { callProp, pipe, switchCase, tap, unless, when } from "riocuru";
+import {
+  all,
+  callProp,
+  get,
+  map,
+  pipe,
+  switchCase,
+  tap,
+  unless,
+  when,
+} from "riocuru";
 import Logger from "@grucloud/core/logger.js";
 import { tos } from "@grucloud/core/tos.js";
 
@@ -54,27 +64,20 @@ const initStates = [
   ["Server", [["1", { id: "1", name: "myserver" }]]],
 ];
 
-const fail = (message) => () => {
-  throw Error(message);
-};
+const fail = (message) => () => assert.fail(new Error(message));
 
-export const MockCloud = () => {
-  const resourceMap = new Map(
-    initStates.map(([type, entries = []]) => [
-      type,
-      new Map(structuredClone(entries)),
-    ])
-  );
-  const resourceNameMap = new Map();
-
-  const resourceOf = ({ type, method }) =>
+const resourceOf =
+  (resourceMap) =>
+  ({ type, method }) =>
     pipe(
       resourceMap,
       callProp("get", type),
       unless(Boolean, fail(`${method} cannot find type ${tos({ type })}`))
     );
 
-  const onGet = ({ type, id }) =>
+const onGet =
+  (resourceOf) =>
+  ({ type, id }) =>
     pipe(
       { type, method: "onGet" },
       resourceOf,
@@ -88,9 +91,11 @@ export const MockCloud = () => {
       })
     );
 
-  const onDestroy = async ({ type, id }) =>
+const onDestroy =
+  ({ resourceOf, resourceNameMap }) =>
+  ({ type, id }) =>
     pipe(
-      { type, method: "onDestroy" },
+      Promise.resolve({ type, method: "onDestroy" }),
       resourceOf,
       switchCase(
         callProp("has", id),
@@ -112,7 +117,9 @@ export const MockCloud = () => {
       )
     );
 
-  const onList = ({ type }) =>
+const onList =
+  (resourceOf) =>
+  ({ type }) =>
     pipe(
       { type, method: "onList" },
       resourceOf,
@@ -122,7 +129,9 @@ export const MockCloud = () => {
       })
     );
 
-  const onCreate = ({ type, payload }) =>
+const onCreate =
+  ({ resourceOf, resourceNameMap }) =>
+  ({ type, payload }) =>
     pipe(
       { type, method: "onCreate" },
       tap(() => {
@@ -144,5 +153,19 @@ export const MockCloud = () => {
         )()
     );
 
-  return { onGet, onCreate, onDestroy, onList };
-};
+const cloud = all({
+  onGet: pipe(get("resourceOf"), onGet),
+  onCreate,
+  onDestroy,
+  onList: pipe(get("resourceOf"), onList),
+});
+
+export const MockCloud = pipe(
+  () => initStates,
+  map(([type, entries = []]) => [type, new Map(structuredClone(entries))]),
+  (entries) => ({
+    resourceOf: resourceOf(new Map(entries)),
+    resourceNameMap: new Map(),
+  }),
+  cloud
+);

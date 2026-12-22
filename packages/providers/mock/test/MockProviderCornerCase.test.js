@@ -1,77 +1,85 @@
+import { callProp, pipe } from "riocuru";
 import { MockProvider } from "../MockProvider.js";
 import { Cli } from "@grucloud/core/cli/cliCommands.js";
 
-describe("MockProviderCornerCase", async function () {
-  before(async () => {});
-
-  it("undefined dependencies", async function () {
-    const cli = await Cli({
-      createStack: ({ createProvider }) => ({
-        provider: createProvider(MockProvider, {
-          config: () => ({}),
-          createResources: () => [
-            {
-              type: "Server",
-              group: "Compute",
-              name: "web-server",
-              dependencies: () => ({ volume: undefined }),
-              properties: () => ({}),
-            },
-          ],
+describe("MockProviderCornerCase", function () {
+  it(
+    "undefined dependencies",
+    pipe(
+      () => ({
+        createStack: ({ createProvider }) => ({
+          provider: createProvider(MockProvider, {
+            config: () => ({}),
+            createResources: () => [
+              {
+                type: "Server",
+                group: "Compute",
+                name: "web-server",
+                dependencies: () => ({ volume: undefined }),
+                properties: () => ({}),
+              },
+            ],
+          }),
         }),
       }),
-    });
+      Cli,
+      callProp("planQuery")
+    )
+  );
 
-    await cli.planQuery();
-  });
-
-  it("same name, different type", async function () {
-    const cli = await Cli({
-      createStack: ({ createProvider }) => ({
-        provider: createProvider(MockProvider, {
-          config: () => ({}),
-          createResources: () => [
-            {
-              type: "Server",
-              group: "Compute",
-              name: "web-server",
-              dependencies: () => ({ volume: undefined }),
-              properties: () => ({}),
-            },
-            {
-              type: "Ip",
-              group: "Compute",
-              name: "web-server",
-              properties: () => ({}),
-            },
-          ],
+  it(
+    "same name, different type",
+    pipe(
+      () => ({
+        createStack: ({ createProvider }) => ({
+          provider: createProvider(MockProvider, {
+            config: () => ({}),
+            createResources: () => [
+              {
+                type: "Server",
+                group: "Compute",
+                name: "web-server",
+                dependencies: () => ({ volume: undefined }),
+                properties: () => ({}),
+              },
+              {
+                type: "Ip",
+                group: "Compute",
+                name: "web-server",
+                properties: () => ({}),
+              },
+            ],
+          }),
         }),
       }),
-    });
-
-    await cli.planQuery();
-  });
+      Cli,
+      callProp("planQuery")
+    )
+  );
   //TODO
-  it.skip("dependency to itself", async function () {
-    const cli = await Cli({
-      createStack: ({ createProvider }) => ({
-        provider: createProvider(MockProvider, {
-          config: () => ({}),
-          createResources: () => [
-            {
-              type: "SecurityGroup",
-              group: "Compute",
-              name: "sg",
-              properties: () => ({}),
-              dependencies: () => ({
-                securityGroup: "sg",
-              }),
-            },
-          ],
+  it.skip(
+    "dependency to itself",
+    pipe(
+      () => ({
+        createStack: ({ createProvider }) => ({
+          provider: createProvider(MockProvider, {
+            config: () => ({}),
+            createResources: () => [
+              {
+                type: "SecurityGroup",
+                group: "Compute",
+                name: "sg",
+                properties: () => ({}),
+                dependencies: () => ({
+                  securityGroup: "sg",
+                }),
+              },
+            ],
+          }),
         }),
       }),
-    });
-
-    await cli.planQuery({});
-  });
+      Cli,
+      callProp("planQuery", {})
+    )
+  );
 });

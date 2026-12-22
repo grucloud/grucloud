@@ -24,20 +24,22 @@ const shouldRetryOnExceptionCreate = pipe(
   )
 );
 
-export const MockClient = ({ spec, url, config, findId, configDefault }) => {
-  assert(spec);
-  assert(url);
-  assert(config);
-  const { createAxios } = config;
-  assert(createAxios);
-  return CoreClient({
+export const MockClient = pipe(
+  tap(({ spec, url, config }) => {
+    assert(spec);
+    assert(url);
+    assert(config);
+    assert(config.createAxios);
+  }),
+  ({ spec, url, config, findId, configDefault }) => ({
     type: "mock",
     spec,
     config,
-    httpClient: createAxios({ spec, url, config }),
+    httpClient: config.createAxios({ spec, url, config }),
     findId,
     configDefault,
-    findName: () => pipe(() => "name", get)(),
+    findName: pipe(() => "name", get),
     shouldRetryOnExceptionCreate,
-  });
-};
+  }),
+  CoreClient
+);
