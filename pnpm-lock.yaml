@@ -9975,9 +9975,6 @@ importers:
       winston:
         specifier: 3.8.2
         version: 3.8.2
-      ws:
-        specifier: 8.14.2
-        version: 8.14.2
 
   packages/core/template/aws:
     dependencies:
@@ -11476,9 +11473,6 @@ importers:
       riocuru:
         specifier: 0.9.0
         version: 0.9.0
-      ws:
-        specifier: 8.14.2
-        version: 8.14.2
 
   packages/tools/k8sManifest2Code:
     dependencies:
@@ -17403,18 +17397,6 @@ packages:
   write-file-atomic@8.0.0:
     resolution: {integrity: sha512-dYwyZredl67GyLLIHJnRM3h2PcOmN5SkcgC7eM5DPDEOEl6dLFqVrMg3F1Ea32usj4VSVZtd2H4MtKTNOf6nPg==}
     engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
-
-  ws@8.14.2:
-    resolution: {integrity: sha512-wEBG1ftX4jcglPxgFCMJmZ2PLtSbJ2Peg6TmpJFTbe9GZYOQCDPdMYu/Tm0/bGZkw8paZnJY45J4K2PZrLYq8g==}
-    engines: {node: '>=10.0.0'}
-    peerDependencies:
-      bufferutil: ^4.0.1
-      utf-8-validate: '>=5.0.2'
-    peerDependenciesMeta:
-      bufferutil:
-        optional: true
-      utf-8-validate:
-        optional: true
 
   ws@8.23.1:
     resolution: {integrity: sha512-1rzWDSN0NOi3tpwgHsQExjWRoKUGtjCkJ2gZRaaRtzhYLboMytOI9pj9PU7yCgY37auqdd4OyLofZDbkeuZmPA==}
@@ -30830,8 +30812,6 @@ snapshots:
   write-file-atomic@8.0.0:
     dependencies:
       signal-exit: 4.1.0
-
-  ws@8.14.2: {}
 
   ws@8.23.1: {}
 

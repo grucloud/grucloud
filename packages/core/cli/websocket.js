@@ -1,46 +1,37 @@
-import { and, pipe, switchCase, tryCatch } from "riocuru";
-import WebSocket from "ws";
+import { and, get, switchCase, tryCatch } from "riocuru";
 import createLogger from "../logger.js";
 const logger = createLogger({ prefix: "websocket" });
 
-const websockerMock = { close: () => undefined, send: () => undefined };
+const disconnected = { close: () => undefined, send: () => undefined };
 
-export const connectToWebSocketServer = ({ wsUrl, wsRoom }) =>
-  pipe(
-    switchCase(
-      and(
-        () => wsUrl,
-        () => wsRoom
-      ),
-      pipe(
-        () => new WebSocket(wsUrl),
-        tryCatch(
-          (ws) =>
-            new Promise((resolve, reject) => {
-              ws.on("open", () => {
-                logger.debug("ws open");
-                ws.send(
-                  JSON.stringify({
-                    origin: "grucloud-container",
-                    command: "join",
-                    options: { room: wsRoom },
-                  })
-                );
-                resolve(ws);
-              });
-              ws.on("close", () => {
-                logger.debug("ws closed");
-                ws.close();
-                reject();
-              });
-              ws.on("error", (error) => {
-                logger.error(error);
-                reject(error);
-              });
-            }),
-          (error) => websockerMock
-        )
-      ),
-      () => websockerMock
-    )
-  )();
+const connect = ({ wsUrl, wsRoom }) =>
+  new Promise(function (resolve, reject) {
+    const ws = new WebSocket(wsUrl);
+    ws.addEventListener("error", (event) => {
+      logger.error(event.error);
+      reject(event.error);
+    });
+    const onClose = () => reject(new Error("WebSocket closed before joining"));
+    ws.addEventListener("close", onClose);
+    ws.addEventListener(
+      "open",
+      () => {
+        ws.removeEventListener("close", onClose);
+        ws.send(
+          JSON.stringify({
+            origin: "grucloud-container",
+            command: "join",
+            options: { room: wsRoom },
+          })
+        );
+        resolve(ws);
+      },
+      { once: true }
+    );
+  });
+
+export const connectToWebSocketServer = switchCase(
+  and(get("wsUrl"), get("wsRoom")),
+  tryCatch(connect, () => disconnected),
+  () => disconnected
+);
