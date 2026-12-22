@@ -15,6 +15,7 @@ import {
   includes,
   isEmpty,
   isFunction,
+  isIn,
   map,
   objOf,
   pick,
@@ -287,22 +288,18 @@ export const ProviderGru = ({
     )
   )();
 
-  const onStateChangeDefault =
-    ({ onStateChange }) =>
-    ({ key, error, result, nextState }) =>
+  const onStateChangeDefault = ({ onStateChange }) =>
+    when(
+      pipe(get("nextState"), isIn(["DONE", "ERROR"])),
       pipe(
-        tap.if(
-          pipe(() => ["DONE", "ERROR"], includes(nextState)),
-          pipe(
-            all({
-              provider: pipe(() => ({ providerName: key }), getProvider),
-              stopError: () => result?.error ?? error,
-            }),
-            ({ provider, stopError }) =>
-              provider.spinnersStopProvider({ onStateChange, error: stopError })
-          )
-        )
-      )();
+        all({
+          provider: pipe(all({ providerName: get("key") }), getProvider),
+          stopError: ({ result, error }) => result?.error ?? error,
+        }),
+        ({ provider, stopError }) =>
+          provider.spinnersStopProvider({ onStateChange, error: stopError })
+      )
+    );
 
   const getStack = ({ providerName }) =>
     pipe(
@@ -385,19 +382,16 @@ export const ProviderGru = ({
                 )(),
             })),
             Lister({
-              onStateChange: ({ key, result, nextState }) =>
+              onStateChange: when(
+                pipe(get("nextState"), isIn(["DONE", "ERROR"])),
                 pipe(
-                  tap.if(
-                    () => includes(nextState)(["DONE", "ERROR"]),
-                    pipe(
-                      () => ({ providerName: key }),
-                      getProvider,
-                      (provider) => {
-                        //TODO
-                      }
-                    )
-                  )
-                )(),
+                  all({ providerName: get("key") }),
+                  getProvider,
+                  (provider) => {
+                    //TODO
+                  }
+                )
+              ),
             }),
             assign({
               results: pipe(
@@ -566,23 +560,20 @@ export const ProviderGru = ({
           )(),
       })),
       Lister({
-        onStateChange: ({ key, result, nextState }) =>
+        onStateChange: when(
+          eq(get("nextState"), "ERROR"),
           pipe(
-            tap.if(
-              //TODO eq ?
-              () => includes(nextState)(["ERROR"]),
-              pipe(
-                pipe(() => ({ providerName: key }), getProvider),
-                tap((provider) => {
-                  logger.error(`error startProvider provider ${provider.name}`);
-                }),
-                callProp("spinnersStopListLives", {
-                  onStateChange,
-                  error: true,
-                })
-              )
-            )
-          )(),
+            all({ providerName: get("key") }),
+            getProvider,
+            tap((provider) => {
+              logger.error(`error startProvider provider ${provider.name}`);
+            }),
+            callProp("spinnersStopListLives", {
+              onStateChange,
+              error: true,
+            })
+          )
+        ),
       }),
       get("results"),
       map(pick(["error", "providerName"])),
