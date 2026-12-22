@@ -4,6 +4,7 @@
   "description": "The GruCloud AWS provider",
   "main": "AwsProvider.js",
   "type": "module",
+  "engines": { "node": ">=26.8.0" },
   "homepage": "https://github.com/grucloud/grucloud/tree/main/packages/providers/aws",
   "scripts": {
     "update-deps": "node scripts/AwsUpdateDeps.mjs",
@@ -135,7 +136,6 @@
     "@aws-sdk/node-config-provider": "3.329.0",
     "@aws-sdk/s3-request-presigner": "3.332.0",
     "@grucloud/core": "^13.2.5",
-    "adm-zip": "git+https://github.com/FredericHeem/adm-zip.git#156162dfddf35545e23be28868fd7c52e04bb679",
     "change-case": "4.1.2",
     "cidr-tools": "5.1.4",
     "deep-object-diff": "1.1.9",

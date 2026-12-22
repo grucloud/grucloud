@@ -21,12 +21,10 @@ import {
 } from "riocuru";
 import path from "node:path";
 
-import AdmZip from "adm-zip";
-
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
-import { createZipBuffer } from "../Lambda/LambdaCommon.js";
+import { createZipBuffer, openZip } from "../zip.js";
 
 import { Tagger } from "./SyntheticsCommon.js";
 import { replaceAccountAndRegion } from "../AwsCommon.js";
@@ -211,11 +209,11 @@ export const SyntheticsCanary = () => ({
       tap(({ Code, Name }) =>
         pipe(
           all({
-            zip: () => new AdmZip(Buffer.from(Code.Data, "base64")),
+            zip: pipe(() => Buffer.from(Code.Data, "base64"), openZip),
             targetPath: () =>
               path.resolve(programOptions.workingDirectory, Name),
           }),
-          ({ zip, targetPath }) => zip.extractAllTo(targetPath, true)
+          ({ zip, targetPath }) => zip.extractAllTo(targetPath)
         )()
       )
     ),

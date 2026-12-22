@@ -14,22 +14,13 @@ import {
   when,
 } from "riocuru";
 
-import AdmZip from "adm-zip";
 import path from "node:path";
-import os from "node:os";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 
-import Logger from "@grucloud/core/logger.js";
-const logger = Logger({
-  prefix: "Layer",
-});
-
 import { compareAws, throwIfNotAwsError } from "../AwsCommon.js";
 import { sortStatements } from "../IAM/IAMCommon.js";
-import { fetchZip, createZipBuffer, computeHash256 } from "./LambdaCommon.js";
-
-const createTempDir = () => os.tmpdir();
+import { fetchZip, createZipBuffer, computeHash256, openZip } from "../zip.js";
 
 const pickId = pick(["LayerName"]);
 
@@ -116,24 +107,14 @@ export const LambdaLayer = () => ({
         tap(
           pipe(
             all({
-              zip: () => new AdmZip(Buffer.from(live.Content.Data, "base64")),
-              zipFile: () =>
-                path.resolve(createTempDir(), `${resource.name}.zip`),
-            }),
-            tap(({ zipFile }) => {
-              logger.debug(`zip written to`, zipFile);
-            }),
-            ({ zip, zipFile }) => zip.writeZip(zipFile)
-          )
-        ),
-        tap(
-          pipe(
-            all({
-              zip: () => new AdmZip(Buffer.from(live.Content.Data, "base64")),
+              zip: pipe(
+                () => Buffer.from(live.Content.Data, "base64"),
+                openZip
+              ),
               targetPath: () =>
                 path.resolve(programOptions.workingDirectory, resource.name),
             }),
-            ({ zip, targetPath }) => zip.extractAllTo(targetPath, true)
+            ({ zip, targetPath }) => zip.extractAllTo(targetPath)
           )
         )
       )(),

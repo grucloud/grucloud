@@ -29,9 +29,7 @@ import {
 } from "riocuru";
 import path from "node:path";
 
-import AdmZip from "adm-zip";
-
-import { fetchZip, createZipBuffer, computeHash256 } from "./LambdaCommon.js";
+import { fetchZip, createZipBuffer, computeHash256, openZip } from "../zip.js";
 import { retryCall } from "@grucloud/core/Retry.js";
 
 import Logger from "@grucloud/core/logger.js";
@@ -448,11 +446,11 @@ export const LambdaFunction = () => ({
             get("Code.Data"),
             pipe(
               all({
-                zip: () => new AdmZip(Buffer.from(live.Code.Data, "base64")),
+                zip: pipe(() => Buffer.from(live.Code.Data, "base64"), openZip),
                 targetPath: () =>
                   path.resolve(programOptions.workingDirectory, resource.name),
               }),
-              ({ zip, targetPath }) => zip.extractAllTo(targetPath, true)
+              ({ zip, targetPath }) => zip.extractAllTo(targetPath)
             )
           )
         )

@@ -1,51 +1,6 @@
 import assert from "node:assert";
-import { callProp, eq, get, not, pipe, tap, tryCatch } from "riocuru";
-import fs from "node:fs/promises";
-import AdmZip from "adm-zip";
-
-import crypto from "node:crypto";
+import { pipe, tap } from "riocuru";
 import { createTagger } from "../AwsTagger.js";
-import HttpClient from "@grucloud/core/HttpClient.js";
-
-export const fetchZip = () => (Location) =>
-  pipe(
-    tap(() => {
-      assert(Location);
-    }),
-    () => ({}),
-    HttpClient,
-    callProp("get", Location, { responseType: "arraybuffer" }),
-    get("data"),
-    callProp("toString", "base64")
-  )();
-
-const fileExist = (path) =>
-  tryCatch(
-    pipe(() => fs.stat(path)),
-    tap.if(eq(get("code"), "ENOENT"), (error) =>
-      Promise.reject(Error(`The directory '${path}' does not exist`))
-    )
-  )();
-
-export const createZipBuffer = ({ localPath }) =>
-  pipe(
-    tap(() => {
-      assert(localPath);
-    }),
-    () => localPath,
-    tap(fileExist),
-    () => new AdmZip(),
-    tap(callProp("addLocalFolder", localPath)),
-    callProp("toBuffer")
-  )();
-
-export const computeHash256 = (ZipFile) =>
-  pipe(
-    tap(() => {
-      assert(ZipFile);
-    }),
-    () => crypto.createHash("sha256").update(ZipFile).digest("base64")
-  )();
 
 export const Tagger = createTagger({
   methodTagResource: "tagResource",
