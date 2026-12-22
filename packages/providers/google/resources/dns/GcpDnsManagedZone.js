@@ -3,12 +3,14 @@ import {
   all,
   assign,
   defaultsDeep,
+  differenceWith,
   eq,
   filter,
   filterOut,
   find,
   flatten,
   get,
+  isDeepEqual,
   isEmpty,
   isIn,
   map,
@@ -20,8 +22,6 @@ import {
   tap,
   tryCatch,
 } from "riocuru";
-import fp from "lodash/fp.js";
-const { differenceWith, isEqual } = fp;
 import { GCP_DNS_BASE_URL } from "./GcpDnsCommon.js";
 import { createHttpClientGoogle } from "../../GoogleCommon.js";
 
@@ -38,6 +38,9 @@ const logger = Logger({
 });
 import { tos } from "@grucloud/core/tos.js";
 
+const recordDifference = (records) =>
+  differenceWith((left, right) => isDeepEqual(left)(right), records);
+
 export const compareDnsManagedZone = ({ target, live }) =>
   pipe(
     tap(() => {
@@ -51,10 +54,9 @@ export const compareDnsManagedZone = ({ target, live }) =>
     }),
     filterNonDeletableRecords,
     all({
-      additions: (liveRecordSet) =>
-        differenceWith(isEqual, target.recordSet)(liveRecordSet),
+      additions: recordDifference(target.recordSet),
       deletions: (liveRecordSet) =>
-        differenceWith(isEqual, liveRecordSet)(target.recordSet),
+        recordDifference(liveRecordSet)(target.recordSet),
     }),
     assign({
       needUpdateRecordSet: or(
@@ -375,7 +377,10 @@ export const GcpDnsManagedZone = pipe(
     update: update({ httpClient, config }),
     destroy: destroy({ httpClient, config }),
     findName,
-    getByName: getByNameCore({ getList: getList({ httpClient, config }), findName }),
+    getByName: getByNameCore({
+      getList: getList({ httpClient, config }),
+      findName,
+    }),
     getById: getById({ httpClient, config }),
     isDownById: isDownByIdCore({
       getById: getById({ httpClient, config }),

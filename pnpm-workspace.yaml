@@ -25,5 +25,5 @@ packages:
   - "!packages/providers/azure/az-spec-api-gen"
 minimumReleaseAgeExclude:
   - "@grucloud/mindmap@0.4.0"
-  - riocuru@0.6.0 || 0.7.0 || 0.8.0 || 0.8.1
+  - riocuru@0.6.0 || 0.7.0 || 0.8.0 || 0.8.1 || 0.9.0
   - eslint-plugin-riocuru@0.33.0 || 0.43.1 || 0.43.2 || 0.43.3 || 0.47.0 || 0.48.0 || 0.49.0

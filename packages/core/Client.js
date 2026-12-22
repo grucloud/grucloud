@@ -18,6 +18,7 @@ import {
   isObject,
   isString,
   map,
+  memoize,
   not,
   objOf,
   or,
@@ -31,7 +32,6 @@ import {
   unless,
   when,
 } from "riocuru";
-import memoize from "lodash.memoize";
 import createLogger from "./logger.js";
 import { tos } from "./tos.js";
 const logger = createLogger({ prefix: "Client" });
@@ -87,7 +87,7 @@ const buildGroupType = switchCase(
   get("type")
 );
 
-const defaultMemoizeResolver = () => "k";
+const memoizedPipe = pipe(pipe, memoize({ resolver: () => "k" }));
 
 const findUsedBy =
   ({ lives, config }) =>
@@ -130,128 +130,110 @@ const decorateLive =
       }),
       all({
         memoFindName: () =>
-          memoize(
-            pipe(
-              () => live,
-              client.findName({ lives, config }),
-              tap.if(not(isString), () => {
-                logger.error(
-                  `no name in ${tos({ live })}, ${client.spec.groupType}`
-                );
-                assert(
-                  false,
-                  `no name in  ${client.spec.groupType} ${tos({ live })}`
-                );
-              })
-            ),
-            defaultMemoizeResolver
+          memoizedPipe(
+            () => live,
+            client.findName({ lives, config }),
+            tap.if(not(isString), () => {
+              logger.error(
+                `no name in ${tos({ live })}, ${client.spec.groupType}`
+              );
+              assert(
+                false,
+                `no name in  ${client.spec.groupType} ${tos({ live })}`
+              );
+            })
           ),
         memoFindId: () =>
-          memoize(
-            pipe(
-              () => live,
-              client.findId({ lives, config }),
-              tap((id) => {
-                assert(
-                  isString(id),
-                  `no id in live for type ${
-                    client.spec.groupType
-                  }: ${JSON.stringify(live, null, 4)}`
-                );
-              })
-            ),
-            defaultMemoizeResolver
+          memoizedPipe(
+            () => live,
+            client.findId({ lives, config }),
+            tap((id) => {
+              assert(
+                isString(id),
+                `no id in live for type ${
+                  client.spec.groupType
+                }: ${JSON.stringify(live, null, 4)}`
+              );
+            })
           ),
         memoFindMeta: () =>
-          memoize(
-            pipe(() => live, client.findMeta({ lives, config })),
-            defaultMemoizeResolver
-          ),
+          memoizedPipe(() => live, client.findMeta({ lives, config })),
         memoIsDefault: () =>
-          memoize(
-            pipe(() => live, client.isDefault({ lives, config })),
-            defaultMemoizeResolver
-          ),
+          memoizedPipe(() => live, client.isDefault({ lives, config })),
         memoDependencies: () =>
-          memoize(
-            pipe(
-              () => ({ live, lives, config }),
-              client.findDependencies,
-              tap((ids) => {
-                assert(
-                  Array.isArray(ids),
-                  `no ids in findDependencies for ${client.spec.groupType}`
-                );
-              }),
-              filterOut(isEmpty),
-              when(
-                pipe(() => client.spec.dependencies, not(isEmpty)),
-                (deps = []) =>
-                  pipe(
-                    () => client.spec,
-                    get("dependencies", {}),
-                    tap((dependencies) => {
-                      assert(!Array.isArray(dependencies));
-                    }),
-                    Object.entries,
-                    map(
-                      ([
-                        dependencyKey,
-                        { dependencyId, dependencyIds, type, group },
-                      ]) =>
-                        pipe(
-                          tap(() => {
-                            assert(dependencyKey);
-                            assert(type);
-                          }),
-                          () => live,
-                          switchCase(
-                            () => dependencyId,
-                            () =>
-                              pipe(
-                                live,
-                                dependencyId({ lives, config }),
-                                (id) => [id]
-                              ),
-                            () => dependencyIds,
-                            () => pipe(live, dependencyIds({ lives, config })),
-                            undefined
-                          ),
-                          (ids) => ({ type, group, dependencyKey, ids })
-                        )()
-                    ),
-                    filter(pipe(get("ids"), not(isEmpty))),
-                    (additionalDeps) => [...deps, ...additionalDeps]
-                  )()
-              ),
-              filter(pipe(get("ids", []), not(isEmpty))),
-              map(
+          memoizedPipe(
+            () => ({ live, lives, config }),
+            client.findDependencies,
+            tap((ids) => {
+              assert(
+                Array.isArray(ids),
+                `no ids in findDependencies for ${client.spec.groupType}`
+              );
+            }),
+            filterOut(isEmpty),
+            when(
+              pipe(() => client.spec.dependencies, not(isEmpty)),
+              (deps = []) =>
                 pipe(
-                  tap(({ type }) => {
-                    assert(type);
+                  () => client.spec,
+                  get("dependencies", {}),
+                  tap((dependencies) => {
+                    assert(!Array.isArray(dependencies));
                   }),
-                  assign({
-                    providerName: () => client.spec.providerName,
-                    groupType: buildGroupType,
-                    ids: pipe(get("ids", []), filterOut(isEmpty), uniq),
-                  })
-                )
-              )
+                  Object.entries,
+                  map(
+                    ([
+                      dependencyKey,
+                      { dependencyId, dependencyIds, type, group },
+                    ]) =>
+                      pipe(
+                        tap(() => {
+                          assert(dependencyKey);
+                          assert(type);
+                        }),
+                        () => live,
+                        switchCase(
+                          () => dependencyId,
+                          () =>
+                            pipe(
+                              live,
+                              dependencyId({ lives, config }),
+                              (id) => [id]
+                            ),
+                          () => dependencyIds,
+                          () => pipe(live, dependencyIds({ lives, config })),
+                          undefined
+                        ),
+                        (ids) => ({ type, group, dependencyKey, ids })
+                      )()
+                  ),
+                  filter(pipe(get("ids"), not(isEmpty))),
+                  (additionalDeps) => [...deps, ...additionalDeps]
+                )()
             ),
-            defaultMemoizeResolver
+            filter(pipe(get("ids", []), not(isEmpty))),
+            map(
+              pipe(
+                tap(({ type }) => {
+                  assert(type);
+                }),
+                assign({
+                  providerName: () => client.spec.providerName,
+                  groupType: buildGroupType,
+                  ids: pipe(get("ids", []), filterOut(isEmpty), uniq),
+                })
+              )
+            )
           ),
       }),
       assign({
         memoUsedBy: ({ memoFindId }) =>
-          memoize(
-            pipe(
-              tap((params) => {
-                assert(memoFindId);
-              }),
-              all({ id: memoFindId, groupType: client.spec.groupType }),
-              findUsedBy({ lives, config })
-            ),
-            defaultMemoizeResolver
+          memoizedPipe(
+            tap((params) => {
+              assert(memoFindId);
+            }),
+            all({ id: memoFindId, groupType: client.spec.groupType }),
+            findUsedBy({ lives, config })
           ),
       }),
       ({

@@ -20,6 +20,7 @@ import {
   isFunction,
   isString,
   map,
+  memoize,
   noop,
   not,
   objOf,
@@ -40,7 +41,6 @@ import {
   values,
   when,
 } from "riocuru";
-import memoize from "lodash.memoize";
 import { EOL } from "os";
 import createLogger from "./logger.js";
 import { tos } from "./tos.js";
@@ -248,16 +248,10 @@ const docPrefix = ({ providerName, group, type }) =>
   )();
 
 const makeGetProgramOptions = ({ programOptions }) =>
-  pipe(
-    () => programOptions,
-    defaultsDeep({ workingDirectory: process.cwd() })
-  );
+  pipe(() => programOptions, defaultsDeep({ workingDirectory: process.cwd() }));
 
 const makeGetLives = ({ state, setLives }) =>
-  pipe(
-    () => state.lives,
-    when(isEmpty, pipe(createLives, tap(setLives)))
-  );
+  pipe(() => state.lives, when(isEmpty, pipe(createLives, tap(setLives))));
 
 const makeGetProviderConfig =
   ({ makeConfig, providerName, programOptions }) =>
@@ -423,13 +417,12 @@ const makeTargetResourcesBuildMap =
     )();
 
 const makeGetSpecs = ({ getProviderConfig, fnSpecs }) =>
-  memoize(
+  memoize({ resolver: () => "k" })(
     pipe(
       getProviderConfig,
       fnSpecs,
       map(createSpec({ config: getProviderConfig() }))
-    ),
-    () => "k"
+    )
   );
 
 const makeGetResourcesByType =
@@ -500,9 +493,8 @@ const makeListTargets =
     pipe(
       getTargetResources,
       map(
-        pipe(
-          all([callProp("toJSON"), callProp("getLive")]),
-          ([json, data]) => pipe(json, assign({ data: () => data }))
+        pipe(all([callProp("toJSON"), callProp("getLive")]), ([json, data]) =>
+          pipe(json, assign({ data: () => data }))
         )
       ),
       filter(get("data")),

@@ -11520,15 +11520,6 @@ importers:
       js-yaml:
         specifier: 4.1.0
         version: 4.1.0
-      lodash:
-        specifier: 4.17.21
-        version: 4.17.21
-      lodash.memoize:
-        specifier: 4.1.2
-        version: 4.1.2
-      lodash.mergewith:
-        specifier: 4.6.2
-        version: 4.6.2
       md5-file:
         specifier: 5.0.0
         version: 5.0.0
@@ -11551,8 +11542,8 @@ importers:
         specifier: 1.0.8
         version: 1.0.8
       riocuru:
-        specifier: 0.8.1
-        version: 0.8.1
+        specifier: 0.9.0
+        version: 0.9.0
       shelljs:
         specifier: 0.8.5
         version: 0.8.5
@@ -11911,8 +11902,8 @@ importers:
         specifier: 2.1.35
         version: 2.1.35
       riocuru:
-        specifier: 0.8.1
-        version: 0.8.1
+        specifier: 0.9.0
+        version: 0.9.0
       shelljs:
         specifier: 0.8.5
         version: 0.8.5
@@ -12434,8 +12425,8 @@ importers:
         specifier: 8.0.0
         version: 8.0.0
       riocuru:
-        specifier: 0.8.1
-        version: 0.8.1
+        specifier: 0.9.0
+        version: 0.9.0
     devDependencies:
       dotenv:
         specifier: 16.0.3
@@ -12464,15 +12455,12 @@ importers:
       jose:
         specifier: 4.15.4
         version: 4.15.4
-      lodash:
-        specifier: 4.17.21
-        version: 4.17.21
       mime-types:
         specifier: 2.1.35
         version: 2.1.35
       riocuru:
-        specifier: 0.8.1
-        version: 0.8.1
+        specifier: 0.9.0
+        version: 0.9.0
       shelljs:
         specifier: 0.8.5
         version: 0.8.5
@@ -12493,8 +12481,8 @@ importers:
         specifier: 8.0.0
         version: 8.0.0
       riocuru:
-        specifier: 0.8.1
-        version: 0.8.1
+        specifier: 0.9.0
+        version: 0.9.0
     devDependencies:
       mocha:
         specifier: 12.0.3
@@ -12524,8 +12512,8 @@ importers:
         specifier: 4.1.0
         version: 4.1.0
       riocuru:
-        specifier: 0.8.1
-        version: 0.8.1
+        specifier: 0.9.0
+        version: 0.9.0
       shelljs:
         specifier: 0.8.5
         version: 0.8.5
@@ -12555,8 +12543,8 @@ importers:
         specifier: 1.21.4
         version: 1.21.4(axios@1.3.6(debug@4.4.3(supports-color@8.1.1)))
       riocuru:
-        specifier: 0.8.1
-        version: 0.8.1
+        specifier: 0.9.0
+        version: 0.9.0
       shelljs:
         specifier: 0.8.5
         version: 0.8.5
@@ -13096,8 +13084,8 @@ importers:
         specifier: 2.4.2
         version: 2.4.2
       riocuru:
-        specifier: 0.8.1
-        version: 0.8.1
+        specifier: 0.9.0
+        version: 0.9.0
       spinnies:
         specifier: 0.5.1
         version: 0.5.1
@@ -13118,8 +13106,8 @@ importers:
         specifier: 3.3.5
         version: 3.3.5
       riocuru:
-        specifier: 0.8.1
-        version: 0.8.1
+        specifier: 0.9.0
+        version: 0.9.0
       ws:
         specifier: 8.14.2
         version: 8.14.2
@@ -13139,8 +13127,8 @@ importers:
         specifier: 2.8.8
         version: 2.8.8
       riocuru:
-        specifier: 0.8.1
-        version: 0.8.1
+        specifier: 0.9.0
+        version: 0.9.0
       winston:
         specifier: 3.8.2
         version: 3.8.2
@@ -13170,8 +13158,8 @@ importers:
         specifier: 2.0.22
         version: 2.0.22
       riocuru:
-        specifier: 0.8.1
-        version: 0.8.1
+        specifier: 0.9.0
+        version: 0.9.0
       shortid:
         specifier: 2.2.16
         version: 2.2.16
@@ -13192,8 +13180,8 @@ importers:
         specifier: 10.0.1
         version: 10.0.1
       riocuru:
-        specifier: 0.8.1
-        version: 0.8.1
+        specifier: 0.9.0
+        version: 0.9.0
       shelljs:
         specifier: 0.8.5
         version: 0.8.5
@@ -17463,20 +17451,11 @@ packages:
   lodash.isstring@4.0.1:
     resolution: {integrity: sha512-0wJxfxH1wgO3GrbuP+dTTk7op+6L41QCXbGINEmD+ny/G/eCqGzxyCsh7159S+mgDDcoarnBw6PC1PS5+wUGgw==}
 
-  lodash.memoize@4.1.2:
-    resolution: {integrity: sha512-t7j+NzmgnQzTAYXcsHYLgimltOV1MXHtlOWf6GjL9Kj8GK5FInw5JotxvbOs+IvV1/Dzo04/fCGfLVs7aXb4Ag==}
-
   lodash.merge@4.6.2:
     resolution: {integrity: sha512-0KpjqXRVvrYyCsX1swR/XTK0va6VQkQM6MNo7PqW77ByjAhoARA8EfrP1N4+KlKj8YS0ZUCtRT/YUuhyYDujIQ==}
 
-  lodash.mergewith@4.6.2:
-    resolution: {integrity: sha512-GK3g5RPZWTRSeLSpgP8Xhra+pnjBC56q9FZYe1d5RN3TJ35dbkGy3YqBSMbyCrlbi+CM9Z3Jk5yTL7RCsqboyQ==}
-
   lodash.once@4.1.1:
     resolution: {integrity: sha512-Sb487aTOCr9drQVL8pIxOzVhafOjZN9UU54hiN8PU3uAiSV7lx1yYNpbNmex2PK6dSJoNTSJUUswT651yww3Mg==}
-
-  lodash@4.17.21:
-    resolution: {integrity: sha512-v2kDEe57lecTulaDIuNTPy3Ry4gLGJ6Z1O3vE1krgXZNrsQ+LFTGHVxVjcXPs17LhbZVGedAJv8XZ1tvj5FvSg==}
 
   lodash@4.18.1:
     resolution: {integrity: sha512-dMInicTPVE8d1e5otfwmmjlxkZoUpiVLwyeTdUsi/Caj/gfzzblBcCE5sRHV/AsjuCmxWrte2TNGSYuCeCq+0Q==}
@@ -18473,8 +18452,8 @@ packages:
     resolution: {integrity: sha512-+2LKwcO24UiHbim5FPdN3bhk+UdzsNew631+nU2lk7TpBGzLISI0xgo0n24XUPIobDPmLnQcVx0VRGDje93Ujw==}
     engines: {node: '>=22'}
 
-  riocuru@0.8.1:
-    resolution: {integrity: sha512-q72L243MmhbRpcEtew+RJ2PTm0rJsEyrqBhCFqqZsGVxlGui6joDn0Ksh7/ghhtKJuYBEr96uQSalNg9khGxRQ==}
+  riocuru@0.9.0:
+    resolution: {integrity: sha512-GysCjunQzQSrOlrHb1xuhlVbUw25GG5Ht7H3eOCQanWZNp0PTDPFJCb5loHyoFI8KgKJBUiE97fIeci9y82BAg==}
     engines: {node: '>=22'}
 
   rollup@4.68.9:
@@ -30737,15 +30716,9 @@ snapshots:
 
   lodash.isstring@4.0.1: {}
 
-  lodash.memoize@4.1.2: {}
-
   lodash.merge@4.6.2: {}
 
-  lodash.mergewith@4.6.2: {}
-
   lodash.once@4.1.1: {}
-
-  lodash@4.17.21: {}
 
   lodash@4.18.1: {}
 
@@ -32132,7 +32105,7 @@ snapshots:
 
   riocuru@0.8.0: {}
 
-  riocuru@0.8.1: {}
+  riocuru@0.9.0: {}
 
   rollup@4.68.9:
     dependencies:

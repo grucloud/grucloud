@@ -18,6 +18,8 @@ import {
   isObject,
   isString,
   map,
+  memoize,
+  mergeWith,
   not,
   objOf,
   or,
@@ -33,8 +35,6 @@ import {
   when,
 } from "riocuru";
 import generator from "generate-password";
-import mergeWith from "lodash/fp/mergeWith.js";
-import memoize from "lodash.memoize";
 import createLogger from "./logger.js";
 import { tos } from "./tos.js";
 import { retryCall } from "./Retry.js";
@@ -212,7 +212,7 @@ const makeGetResourceName = ({
   provider,
   groupType,
 }) =>
-  memoize(
+  memoize()(
     pipe(
       switchCase(
         () => spec.inferName,
@@ -276,7 +276,16 @@ const makeGetResourceName = ({
   );
 
 const makeToString =
-  ({ spec, provider, type, group, getResourceName, meta, getDependencies, properties }) =>
+  ({
+    spec,
+    provider,
+    type,
+    group,
+    getResourceName,
+    meta,
+    getDependencies,
+    properties,
+  }) =>
   () =>
     spec.resourceKey({
       providerName: provider.name,
@@ -398,6 +407,10 @@ const makeResolveDependencies =
       )
     )();
 
+const mergeProperties = mergeWith({
+  customizer: switchCase(Array.isArray, (_, incoming) => incoming, undefined),
+});
+
 const makeResolveConfig =
   ({
     getClient,
@@ -483,19 +496,11 @@ const makeResolveConfig =
                 meta,
                 namespace,
                 properties: pipe(
-                  () => properties,
-                  mergeWith(
-                    (objValue, srcValue) =>
-                      pipe(
-                        when(
-                          () => Array.isArray(objValue),
-                          () => srcValue
-                        )
-                      )(),
-                    spec.propertiesDefault
-                  ),
+                  properties,
+                  (value) => [spec.propertiesDefault, value],
+                  mergeProperties,
                   deepDefaults(spec.propertiesDefaultArray)
-                )(),
+                ),
                 dependencies: resolvedDependencies,
                 spec,
                 live,
@@ -881,7 +886,12 @@ const makePlanUpsert =
               },
             ],
             pipe(
-              ({ live, target }) => ({ live, target, resource, targetResources }),
+              ({ live, target }) => ({
+                live,
+                target,
+                resource,
+                targetResources,
+              }),
               planUpdate
             )
           )
