@@ -30,7 +30,80 @@ const createMock = ({ seq }) =>
       )
   )();
 
+const mockTimer = (t) =>
+  t.mock.method(globalThis, "setTimeout", queueMicrotask);
+
 describe("Retry", function () {
+  it("confirms SQS readiness after 60 seconds without consuming a retry", function (t) {
+    const timer = mockTimer(t);
+    return pipe(
+      {
+        seq: [{ return: "created" }, { return: "confirmed" }],
+      },
+      createMock,
+      (fn) => ({
+        fn,
+        config: { retryCount: 1, repeatCount: 1, repeatDelay: 60000 },
+      }),
+      retryCall,
+      tap((result) => {
+        assert.equal(result, "confirmed");
+        assert.equal(timer.mock.callCount(), 1);
+        assert.equal(timer.mock.calls[0].arguments[1], 60000);
+      })
+    );
+  });
+
+  it("restarts consecutive confirmations after an unexpected result", function (t) {
+    const timer = mockTimer(t);
+    return pipe(
+      {
+        seq: [
+          { return: 1 },
+          { return: false },
+          { return: 2 },
+          { return: 3 },
+          { return: 4 },
+        ],
+      },
+      createMock,
+      (fn) => ({
+        fn,
+        config: {
+          retryCount: 2,
+          retryDelay: 10,
+          repeatCount: 2,
+          repeatDelay: 25,
+        },
+      }),
+      retryCall,
+      tap((result) => {
+        assert.equal(result, 4);
+        assert.deepEqual(
+          timer.mock.calls.map((call) => call.arguments[1]),
+          [25, 10, 25, 25]
+        );
+      })
+    );
+  });
+
+  it("rejects when a confirmation exhausts the retry budget", function () {
+    const error = new Error("queue missing");
+    return assert.rejects(
+      retryCall({
+        fn: createMock({ seq: [{ return: true }, { throwError: error }] }),
+        shouldRetryOnException: () => true,
+        config: {
+          retryCount: 1,
+          repeatCount: 1,
+          repeatDelay: 0,
+          retryDelay: 0,
+        },
+      }),
+      error
+    );
+  });
+
   it("retryCall expect true success", () =>
     pipe(
       [{ return: true }, { return: false }, { return: true }, { return: true }],

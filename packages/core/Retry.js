@@ -1,9 +1,11 @@
 import assert from "assert";
 import {
+  and,
   get,
   gte,
   identity,
   isIn,
+  lt,
   not,
   or,
   pipe,
@@ -20,7 +22,7 @@ const sleep = (waitMs) => new Promise((resolve) => setTimeout(resolve, waitMs));
 // Tries again after retryDelay, remembering the last error.
 const attempt =
   (params) =>
-  ({ index, lastError }) =>
+  ({ index, lastError, repeats = 0 }) =>
     pipe(
       () => index,
       switchCase(
@@ -59,6 +61,14 @@ const attempt =
               )
           ),
           switchCase(
+            // Only consecutive successes count. A retry starts over at zero.
+            and(get("done"), lt(repeats, params.repeatCount)),
+            pipe(
+              () => params.repeatDelay,
+              sleep,
+              () => ({ index, repeats: repeats + 1 }),
+              attempt(params)
+            ),
             get("done"),
             get("value"),
             ({ lastError: nextError }) =>
@@ -106,6 +116,8 @@ const retryCall = ({
       isExpectedResult,
       isExpectedException,
       shouldRetryOnException,
+      repeatCount,
+      repeatDelay,
       retryCount,
       retryDelay,
     })
