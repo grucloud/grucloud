@@ -35,7 +35,7 @@ import { mergeConfig } from "@grucloud/core/ProviderCommon.js";
 import {
   AZURE_MANAGEMENT_BASE_URL,
   AZURE_KEYVAULT_AUDIENCE,
-  createAxiosAzure,
+  createHttpClientAzure,
   AZURE_GRAPH_BASE_URL,
 } from "./AzureCommon.js";
 import { AzAuthorize } from "./AzAuthorize.js";
@@ -160,13 +160,13 @@ export const AzureProvider = ({
       objectId: undefined,
     }),
     assign({
-      axios: (state) =>
+      httpClient: (state) =>
         pipe(
           () => ({
             baseURL: AZURE_MANAGEMENT_BASE_URL,
             bearerToken: () => state.bearerTokenMap[AZURE_MANAGEMENT_BASE_URL],
           }),
-          createAxiosAzure
+          createHttpClientAzure
         )(),
       authorizeByResource: (state) => (params) => (resource) =>
         pipe(
@@ -182,7 +182,7 @@ export const AzureProvider = ({
             baseURL: AZURE_GRAPH_BASE_URL,
             bearerToken: () => state.bearerTokenMap[AZURE_GRAPH_BASE_URL],
           }),
-          createAxiosAzure,
+          createHttpClientAzure,
           callProp(
             "get",
             `v1.0/servicePrincipals(appId='${process.env.AZURE_CLIENT_ID}')`
@@ -232,7 +232,7 @@ export const AzureProvider = ({
         pipe(
           () =>
             `/subscriptions/${process.env.AZURE_SUBSCRIPTION_ID}/resources?api-version=2021-04-01`,
-          state.axios.get,
+          state.httpClient.get,
           get("data.value"),
           pluck("type"),
           uniq,

@@ -19,14 +19,14 @@ import {
 } from "riocuru";
 import {
   logError,
-  axiosErrorToJSON,
-  rejectAxiosError,
+  httpErrorToJSON,
+  rejectHttpError,
 } from "@grucloud/core/Common.js";
 import { md5FileBase64 } from "@grucloud/core/utils/md5.js";
 
 import { retryCallOnError } from "@grucloud/core/Retry.js";
 
-import { createAxiosMakerGoogle } from "../../GoogleCommon.js";
+import { createHttpClientGoogle } from "../../GoogleCommon.js";
 import GoogleClient from "../../GoogleClient.js";
 
 import {
@@ -76,24 +76,24 @@ const findDependencies =
       },
     ];
 
-const getObject = ({ axios, config }) =>
+const getObject = ({ httpClient, config }) =>
   tryCatch(
     pipe(
       objectPath,
       (path) => ({
         name: `getObject ${path}`,
-        fn: () => axios.get(path),
+        fn: () => httpClient.get(path),
         config,
         isExpectedException: eq(get("response.status"), 404),
       }),
       retryCallOnError,
       get("data")
     ),
-    rejectAxiosError({ prefix: "getObject" })
+    rejectHttpError({ prefix: "getObject" })
   );
 
 const getByName =
-  ({ axios, config }) =>
+  ({ httpClient, config }) =>
   ({ name, dependencies, properties }) =>
     pipe(
       tap((obj) => {
@@ -102,7 +102,7 @@ const getByName =
       }),
       () => name,
       callProp("split", "::"),
-      ([bucket, name]) => getObject({ axios, config })({ bucket, name }),
+      ([bucket, name]) => getObject({ httpClient, config })({ bucket, name }),
       tap((result) => {
         logger.debug(`getByName name: ${name}, result: ${tos(result)}`);
       })
@@ -114,7 +114,7 @@ const putTo =
     client.put(url, data);
 
 const create =
-  ({ axios, axiosUpload, config }) =>
+  ({ httpClient, httpClientUpload, config }) =>
   ({ name, payload, dependencies }) =>
     pipe(
       tap((obj) => {
@@ -128,7 +128,7 @@ const create =
           () => payload.source,
           md5FileBase64,
           (md5Hash) =>
-            axios.request(
+            httpClient.request(
               `/b/${
                 dependencies().bucket.name
               }/o?uploadType=resumable&name=${querystring.escape(
@@ -154,7 +154,7 @@ const create =
         fn: () =>
           pipe(
             () => payload.content ?? fs.readFile(payload.source),
-            putTo({ client: axiosUpload, url: sessionUri })
+            putTo({ client: httpClientUpload, url: sessionUri })
           )(),
         config,
       }),
@@ -166,7 +166,7 @@ const create =
     )();
 
 const destroy =
-  ({ axios, config }) =>
+  ({ httpClient, config }) =>
   ({ live }) =>
     pipe(
       () => live,
@@ -180,7 +180,7 @@ const destroy =
           objectPath,
           (path) => ({
             name: `destroy object ${path}`,
-            fn: () => axios.delete(path),
+            fn: () => httpClient.delete(path),
             config,
           }),
           retryCallOnError,
@@ -196,7 +196,7 @@ const destroy =
               logError
             )()
           ),
-          axiosErrorToJSON,
+          httpErrorToJSON,
           (error) => Promise.reject(error)
         )
       )
@@ -212,31 +212,31 @@ export const GcpObject = pipe(
       ({ spec, config }) => ({ spec, config, findTargetId }),
       GoogleClient
     ),
-    axios: pipe(
+    httpClient: pipe(
       ({ config }) => ({
         baseURL: GCP_STORAGE_BASE_URL,
         url: "/b",
         config,
       }),
-      createAxiosMakerGoogle
+      createHttpClientGoogle
     ),
-    axiosUpload: pipe(
+    httpClientUpload: pipe(
       ({ config }) => ({
         baseURL: GCP_STORAGE_BASE_URL,
         config,
         contentType: "application/x-www-form-urlencoded",
       }),
-      createAxiosMakerGoogle
+      createHttpClientGoogle
     ),
   }),
-  ({ client, axios, axiosUpload, config }) => ({
+  ({ client, httpClient, httpClientUpload, config }) => ({
     ...client,
     findName,
     findId,
-    create: create({ axios, axiosUpload, config }),
-    update: create({ axios, axiosUpload, config }),
-    destroy: destroy({ axios, config }),
-    getByName: getByName({ axios, config }),
+    create: create({ httpClient, httpClientUpload, config }),
+    update: create({ httpClient, httpClientUpload, config }),
+    destroy: destroy({ httpClient, config }),
+    getByName: getByName({ httpClient, config }),
     findDependencies: findDependencies({ config }),
   })
 );

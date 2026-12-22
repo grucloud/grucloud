@@ -1,7 +1,7 @@
 import assert from "node:assert";
 import { callProp, get, pipe, tap, tryCatch } from "riocuru";
 
-import AxiosMaker from "@grucloud/core/AxiosMaker.js";
+import HttpClient from "@grucloud/core/HttpClient.js";
 import { AzAuthorize } from "../AzAuthorize.js";
 
 describe("AzAuth", function () {
@@ -47,7 +47,7 @@ describe("AzAuth", function () {
             Authorization: `Bearer ${bearerToken}`,
           }),
         }),
-        AxiosMaker,
+        HttpClient,
         //callProp("get", `v1.0/users/`),
         callProp("get", `v1.0/servicePrincipals(appId='${AZURE_CLIENT_ID}')`),
         tap((result) => {

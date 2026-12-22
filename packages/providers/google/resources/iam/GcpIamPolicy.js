@@ -15,8 +15,8 @@ import { retryCallOnError } from "@grucloud/core/Retry.js";
 import Logger from "@grucloud/core/logger.js";
 const logger = Logger({ prefix: "GcpIamPolicy" });
 import { tos } from "@grucloud/core/tos.js";
-import { omitIfEmpty, rejectAxiosError } from "@grucloud/core/Common.js";
-import { createAxiosMakerGoogle } from "../../GoogleCommon.js";
+import { omitIfEmpty, rejectHttpError } from "@grucloud/core/Common.js";
+import { createHttpClientGoogle } from "../../GoogleCommon.js";
 
 const findName = () => () => "policy";
 
@@ -52,31 +52,31 @@ const configDefault = ({ properties, live }) =>
     })
   )();
 
-const getList = ({ axios, config }) =>
+const getList = ({ httpClient, config }) =>
   tryCatch(
     pipe(
       () => ({
         name: `getList getIamPolicy`,
-        fn: pipe(() => ":getIamPolicy", axios.post),
+        fn: pipe(() => ":getIamPolicy", httpClient.post),
         config,
       }),
       retryCallOnError,
       get("data"),
       (policy) => [policy]
     ),
-    rejectAxiosError({ prefix: "getList" })
+    rejectHttpError({ prefix: "getList" })
   );
 
-const getByName = ({ axios, config }) =>
+const getByName = ({ httpClient, config }) =>
   pipe(
     tap(() => {
       logger.debug(`getByName`);
     }),
-    getList({ axios, config }),
+    getList({ httpClient, config }),
     first
   );
 
-const update = ({ axios, config }) =>
+const update = ({ httpClient, config }) =>
   pipe(
     tap((xx) => {
       logger.info("update");
@@ -84,7 +84,7 @@ const update = ({ axios, config }) =>
     ({ payload }) => ({
       name: `setIamPolicy`,
       fn: () =>
-        axios.request(":setIamPolicy", {
+        httpClient.request(":setIamPolicy", {
           method: "POST",
           data: payload,
         }),
@@ -103,23 +103,23 @@ export const GcpIamPolicy = pipe(
     assert(config);
   }),
   assign({
-    axios: pipe(
+    httpClient: pipe(
       ({ config }) => ({
         baseURL: `https://cloudresourcemanager.googleapis.com/v1`,
         url: `/projects/${config.projectId}`,
         config,
       }),
-      createAxiosMakerGoogle
+      createHttpClientGoogle
     ),
   }),
-  ({ spec, config, axios }) => ({
+  ({ spec, config, httpClient }) => ({
     spec,
     config,
     findName,
     findId: findName,
-    getList: getList({ axios, config }),
-    update: update({ axios, config }),
-    getByName: getByName({ axios, config }),
+    getList: getList({ httpClient, config }),
+    update: update({ httpClient, config }),
+    getByName: getByName({ httpClient, config }),
     configDefault,
     cannotBeDeleted: () => () => true,
   })

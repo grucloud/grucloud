@@ -23,12 +23,12 @@ import {
 import fp from "lodash/fp.js";
 const { differenceWith, isEqual } = fp;
 import { GCP_DNS_BASE_URL } from "./GcpDnsCommon.js";
-import { createAxiosMakerGoogle } from "../../GoogleCommon.js";
+import { createHttpClientGoogle } from "../../GoogleCommon.js";
 
 import {
   getByNameCore,
   isDownByIdCore,
-  rejectAxiosError,
+  rejectHttpError,
 } from "@grucloud/core/Common.js";
 import { retryCallOnError } from "@grucloud/core/Retry.js";
 
@@ -103,13 +103,13 @@ const configDefault =
     );
 
 const getList =
-  ({ axios, config }) =>
+  ({ httpClient, config }) =>
   () =>
     tryCatch(
       pipe(
         () => ({
           name: `getList`,
-          fn: pipe(() => "/", axios.get),
+          fn: pipe(() => "/", httpClient.get),
           config,
         }),
         retryCallOnError,
@@ -119,7 +119,7 @@ const getList =
             recordSet: pipe(
               (managedZone) => ({
                 name: `getList`,
-                fn: pipe(() => `/${managedZone.name}/rrsets`, axios.get),
+                fn: pipe(() => `/${managedZone.name}/rrsets`, httpClient.get),
                 config,
               }),
               retryCallOnError,
@@ -131,11 +131,11 @@ const getList =
           logger.debug(`getList`);
         })
       ),
-      rejectAxiosError({ prefix: `list` })
+      rejectHttpError({ prefix: `list` })
     )();
 
 const getById =
-  ({ axios, config }) =>
+  ({ httpClient, config }) =>
   ({ id }) =>
     tryCatch(
       pipe(
@@ -145,7 +145,7 @@ const getById =
         () => ({
           name: `getById ${id}`,
           fn: () =>
-            axios.request(`/${id}`, {
+            httpClient.request(`/${id}`, {
               method: "GET",
             }),
           config,
@@ -161,12 +161,12 @@ const getById =
         () => {
           logger.debug(`getById ${id} not found`);
         },
-        rejectAxiosError({ prefix: `getById ${id}` })
+        rejectHttpError({ prefix: `getById ${id}` })
       )
     )();
 
 const create =
-  ({ axios, config }) =>
+  ({ httpClient, config }) =>
   ({ name, payload }) =>
     pipe(
       tap(() => {
@@ -180,7 +180,7 @@ const create =
           () => ({
             name: `create ${name}`,
             fn: () =>
-              axios.request(`/`, {
+              httpClient.request(`/`, {
                 method: "POST",
                 data: pipe(payload, omit(["recordSet"])),
               }),
@@ -194,7 +194,7 @@ const create =
           () => ({
             name: `list change ${name}`,
             fn: () =>
-              axios.request(`/${name}/rrsets`, {
+              httpClient.request(`/${name}/rrsets`, {
                 method: "GET",
               }),
             config,
@@ -219,7 +219,7 @@ const create =
           (data) => ({
             name: `create recordSet ${name}`,
             fn: () =>
-              axios.request(`/${name}/changes`, {
+              httpClient.request(`/${name}/changes`, {
                 method: "POST",
                 data,
               }),
@@ -231,13 +231,13 @@ const create =
             logger.debug(`create recordset ${result}`);
           })
         ),
-        rejectAxiosError({ prefix: `create` })
+        rejectHttpError({ prefix: `create` })
       )
     )();
 
 // https://cloud.google.com/dns/docs/reference/v1beta2/changes/create
 const update =
-  ({ axios, config }) =>
+  ({ httpClient, config }) =>
   ({ name, payload, live, diff }) =>
     pipe(
       tap(() => {
@@ -255,7 +255,7 @@ const update =
             () => ({
               name: `update dns managed zone ${name}`,
               fn: () =>
-                axios.request(`/${name}`, {
+                httpClient.request(`/${name}`, {
                   method: "PATCH",
                   data: pipe(payload, omit(["recordSet"])),
                 }),
@@ -267,7 +267,7 @@ const update =
               logger.debug(`update ${result}`);
             })
           ),
-          rejectAxiosError({ prefix: `update` })
+          rejectHttpError({ prefix: `update` })
         ),
         () => diff.needUpdateRecordSet,
         tryCatch(
@@ -275,7 +275,7 @@ const update =
             () => ({
               name: `update dns changes ${name}`,
               fn: () =>
-                axios.request(`/${name}/changes`, {
+                httpClient.request(`/${name}/changes`, {
                   method: "POST",
                   data: {
                     additions: diff.additions,
@@ -290,14 +290,14 @@ const update =
               logger.info(`update ${result}`);
             })
           ),
-          rejectAxiosError({ prefix: `update` })
+          rejectHttpError({ prefix: `update` })
         ),
         undefined
       )
     )();
 
 const destroy =
-  ({ axios, config }) =>
+  ({ httpClient, config }) =>
   ({ id, name }) =>
     tryCatch(
       pipe(
@@ -307,7 +307,7 @@ const destroy =
         () => ({
           name: `destroy ${name}`,
           fn: () =>
-            axios.request(`/${name}/rrsets`, {
+            httpClient.request(`/${name}/rrsets`, {
               method: "GET",
             }),
           config,
@@ -328,7 +328,7 @@ const destroy =
         (rrsets) => ({
           name: `destroy change ${name}`,
           fn: () =>
-            axios.request(`/${name}/changes`, {
+            httpClient.request(`/${name}/changes`, {
               method: "POST",
               data: { deletions: rrsets },
             }),
@@ -341,7 +341,7 @@ const destroy =
         () => ({
           name: `destroy ${name}`,
           fn: () =>
-            axios.request(`/${name}`, {
+            httpClient.request(`/${name}`, {
               method: "DELETE",
             }),
           config,
@@ -352,33 +352,33 @@ const destroy =
           logger.info(`destroyed`);
         })
       ),
-      rejectAxiosError({ prefix: `delete ${name}` })
+      rejectHttpError({ prefix: `delete ${name}` })
     )();
 
 // https://cloud.google.com/dns/docs/reference/v1/managedZones
 export const GcpDnsManagedZone = pipe(
   assign({
-    axios: pipe(
+    httpClient: pipe(
       ({ config }) => ({
         baseURL: GCP_DNS_BASE_URL,
         url: `/projects/${config.projectId}/managedZones`,
         config,
       }),
-      createAxiosMakerGoogle
+      createHttpClientGoogle
     ),
   }),
-  ({ spec, config, axios }) => ({
+  ({ spec, config, httpClient }) => ({
     spec,
     configDefault: configDefault({ config }),
-    getList: getList({ axios, config }),
-    create: create({ axios, config }),
-    update: update({ axios, config }),
-    destroy: destroy({ axios, config }),
+    getList: getList({ httpClient, config }),
+    create: create({ httpClient, config }),
+    update: update({ httpClient, config }),
+    destroy: destroy({ httpClient, config }),
     findName,
-    getByName: getByNameCore({ getList: getList({ axios, config }), findName }),
-    getById: getById({ axios, config }),
+    getByName: getByNameCore({ getList: getList({ httpClient, config }), findName }),
+    getById: getById({ httpClient, config }),
     isDownById: isDownByIdCore({
-      getById: getById({ axios, config }),
+      getById: getById({ httpClient, config }),
       findId: findName,
     }),
     findId: findName,

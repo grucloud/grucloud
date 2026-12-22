@@ -34,13 +34,13 @@ export const fnSpecs = ({ config }) =>
       },
       //TODO the generated environmentVariables should be empty
       environmentVariables: [],
-      decorate: ({ axios }) =>
+      decorate: ({ httpClient }) =>
         pipe(
           () => ({
             sharedKeys: pipe(
               get("id"),
               append("/sharedKeys?api-version=2020-08-01"),
-              axios.post,
+              httpClient.post,
               get("data")
             ),
           }),

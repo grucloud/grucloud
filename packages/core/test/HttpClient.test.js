@@ -1,0 +1,218 @@
+import assert from "node:assert/strict";
+import http from "node:http";
+import { eq, get, pipe, switchCase, tap, tryCatch } from "riocuru";
+import HttpClient, { httpRequest } from "../HttpClient.js";
+import { httpErrorToJSON } from "../Common.js";
+
+const readBody = (req) =>
+  new Promise((resolve) => {
+    const chunks = [];
+    req.on("data", (chunk) => chunks.push(chunk));
+    req.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
+  });
+
+const sendJson = ({ res, status = 200, headers = {}, body }) => {
+  res.writeHead(status, { "content-type": "application/json", ...headers });
+  res.end(JSON.stringify(body));
+};
+
+const handleRequest = ({ req, res }) =>
+  pipe(
+    req,
+    readBody,
+    (body) =>
+      pipe(
+        req,
+        get("url"),
+        switchCase(
+          eq("/fail"),
+          pipe(
+            () => ({
+              res,
+              status: 400,
+              body: { error: { message: "bad input" } },
+            }),
+            sendJson
+          ),
+          eq("/empty"),
+          () => {
+            res.writeHead(204);
+            res.end();
+          },
+          eq("/text"),
+          () => {
+            res.writeHead(200, { "content-type": "text/plain" });
+            res.end("plain-ok");
+          },
+          eq("/slow"),
+          () => setTimeout(() => sendJson({ res, body: { slow: true } }), 200),
+          pipe(
+            () => ({
+              res,
+              headers: { "x-custom": "yes", location: "/created/1" },
+              body: {
+                method: req.method,
+                url: req.url,
+                auth: req.headers.authorization,
+                contentType: req.headers["content-type"],
+                body,
+              },
+            }),
+            sendJson
+          )
+        )
+      )
+  );
+
+describe("HttpClient", function () {
+  const server = http.createServer((req, res) => handleRequest({ req, res }));
+  const state = {};
+
+  before(
+    () =>
+      new Promise((resolve) =>
+        server.listen(0, "127.0.0.1", () => {
+          const { port } = server.address();
+          state.origin = `http://127.0.0.1:${port}`;
+          state.client = HttpClient({
+            baseURL: `${state.origin}/api`,
+            onHeaders: () => ({ Authorization: "Bearer tok" }),
+          });
+          resolve();
+        })
+      )
+  );
+
+  after(() => new Promise((resolve) => server.close(resolve)));
+
+  it("get joins baseURL, applies onHeaders, and returns lowercase headers", () =>
+    pipe(
+      () => state.client.get("/items"),
+      tap(({ status, headers, data }) => {
+        assert.equal(status, 200);
+        assert.equal(headers["x-custom"], "yes");
+        assert.equal(headers.location, "/created/1");
+        assert.equal(data.method, "GET");
+        assert.equal(data.url, "/api/items");
+        assert.equal(data.auth, "Bearer tok");
+      })
+    )());
+
+  it("post appends :action suffix and serializes JSON body", () =>
+    pipe(
+      () => state.client.post(":setIamPolicy", { a: 1 }),
+      tap(({ data }) => {
+        assert.equal(data.method, "POST");
+        assert.equal(data.url, "/api:setIamPolicy");
+        assert.equal(data.contentType, "application/json");
+        assert.equal(data.body, JSON.stringify({ a: 1 }));
+      })
+    )());
+
+  it("put, patch, and delete send raw/JSON bodies and methods", () =>
+    pipe(
+      () => state.client.put("/upload", Buffer.from("raw-bytes")),
+      tap(({ data }) => {
+        assert.equal(data.method, "PUT");
+        assert.equal(data.url, "/api/upload");
+        assert.equal(data.body, "raw-bytes");
+      }),
+      () => state.client.patch("/item", { b: 2 }),
+      tap(({ data }) => {
+        assert.equal(data.method, "PATCH");
+        assert.equal(data.body, JSON.stringify({ b: 2 }));
+      }),
+      () => state.client.delete("/item/1"),
+      tap(({ data }) => {
+        assert.equal(data.method, "DELETE");
+        assert.equal(data.url, "/api/item/1");
+      })
+    )());
+
+  it("request supports single config object, absolute URL, and baseURL override", () =>
+    pipe(
+      () =>
+        state.client.request({
+          url: `${state.origin}/abs`,
+          method: "PUT",
+          data: "raw-text",
+        }),
+      tap(({ data }) => {
+        assert.equal(data.url, "/abs");
+        assert.equal(data.method, "PUT");
+        assert.equal(data.body, "raw-text");
+      }),
+      () =>
+        state.client.request("/other", {
+          baseURL: `${state.origin}/v2`,
+          method: "GET",
+        }),
+      tap(({ data }) => {
+        assert.equal(data.url, "/v2/other");
+      })
+    )());
+
+  it("httpRequest handles URLSearchParams without duplicating content-type", () =>
+    pipe(
+      () => ({
+        url: `${state.origin}/oauth/token`,
+        method: "POST",
+        headers: { "content-type": "application/x-www-form-urlencoded" },
+        data: new URLSearchParams({ grant_type: "client_credentials" }),
+      }),
+      httpRequest,
+      tap(({ data }) => {
+        assert.equal(data.method, "POST");
+        assert.equal(data.contentType, "application/x-www-form-urlencoded");
+        assert.equal(data.body, "grant_type=client_credentials");
+      })
+    )());
+
+  it("handles plain text and empty 204 responses", () =>
+    pipe(
+      () => state.client.request(`${state.origin}/text`),
+      tap(({ status, data }) => {
+        assert.equal(status, 200);
+        assert.equal(data, "plain-ok");
+      }),
+      () => state.client.request(`${state.origin}/empty`),
+      tap(({ status, data }) => {
+        assert.equal(status, 204);
+        assert.equal(data, "");
+      })
+    )());
+
+  it("rejects non-2xx with http error shape", () =>
+    tryCatch(
+      pipe(
+        () => state.client.request(`${state.origin}/fail`),
+        () => {
+          assert.fail("expected request to reject");
+        }
+      ),
+      (error) => {
+        assert.equal(error.isHttpError, true);
+        assert.equal(error.response.status, 400);
+        assert.equal(error.response.data.error.message, "bad input");
+        assert.equal(error.config.url, `${state.origin}/fail`);
+        const jsonErr = httpErrorToJSON(error);
+        assert.equal(jsonErr.response.status, 400);
+      }
+    )());
+
+  it("aborts when timeout is exceeded", () =>
+    tryCatch(
+      pipe(
+        () =>
+          state.client.request(`${state.origin}/slow`, {
+            timeout: 30,
+          }),
+        () => {
+          assert.fail("expected request to time out");
+        }
+      ),
+      (error) => {
+        assert.equal(error.name, "TimeoutError");
+      }
+    )());
+});

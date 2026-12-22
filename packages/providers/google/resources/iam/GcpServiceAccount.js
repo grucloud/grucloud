@@ -20,7 +20,7 @@ const logger = Logger({
 });
 import { tos } from "@grucloud/core/tos.js";
 import GoogleClient from "../../GoogleClient.js";
-import { createAxiosMakerGoogle } from "../../GoogleCommon.js";
+import { createHttpClientGoogle } from "../../GoogleCommon.js";
 import { retryCallOnError } from "@grucloud/core/Retry.js";
 
 const findName = () => pipe(get("email"), callProp("split", "@"), first);
@@ -55,11 +55,11 @@ export { isOurMinionServiceAccount };
 
 const baseURL = `https://iam.googleapis.com/v1`;
 
-const fetchIamPolicy = ({ axios }) =>
+const fetchIamPolicy = ({ httpClient }) =>
   pipe(
     ({ name }) => ({
       name: `fetchIamPolicy ${name}`,
-      fn: pipe(() => `${name}:getIamPolicy`, axios.post),
+      fn: pipe(() => `${name}:getIamPolicy`, httpClient.post),
       isExpectedException: eq(get("response.status"), 404),
       config: { retryCount: 20, retryDelay: 5e3 },
     }),
@@ -82,7 +82,7 @@ const configDefault =
 const findId = () => get("uniqueId");
 
 const onResponseGet =
-  ({ axios }) =>
+  ({ httpClient }) =>
   ({ data }) =>
     pipe(
       tap(() => {
@@ -91,7 +91,7 @@ const onResponseGet =
       }),
       () => data,
       assign({
-        iamPolicy: () => fetchIamPolicy({ axios })({ name: data.name }),
+        iamPolicy: () => fetchIamPolicy({ httpClient })({ name: data.name }),
       }),
       tap((xxx) => {
         logger.debug("onResponseGet");
@@ -99,7 +99,7 @@ const onResponseGet =
     )();
 
 const onResponseList =
-  ({ axios }) =>
+  ({ httpClient }) =>
   () =>
   ({ accounts = [] }) =>
     pipe(
@@ -107,7 +107,7 @@ const onResponseList =
       map(
         assign({
           iamPolicy: (account) =>
-            fetchIamPolicy({ axios })({ name: account.name }),
+            fetchIamPolicy({ httpClient })({ name: account.name }),
         })
       )
     )();
@@ -123,12 +123,12 @@ export const GcpServiceAccount = pipe(
     assert(config);
   }),
   assign({
-    axios: pipe(
+    httpClient: pipe(
       all({ config: get("config"), baseURL: () => baseURL }),
-      createAxiosMakerGoogle
+      createHttpClientGoogle
     ),
   }),
-  ({ spec, config, axios }) => ({
+  ({ spec, config, httpClient }) => ({
     spec,
     baseURL,
     url: `/projects/${config.projectId}/serviceAccounts`,
@@ -136,8 +136,8 @@ export const GcpServiceAccount = pipe(
     findName,
     findId,
     findTargetId: findId,
-    onResponseGet: onResponseGet({ axios }),
-    onResponseList: onResponseList({ axios }),
+    onResponseGet: onResponseGet({ httpClient }),
+    onResponseList: onResponseList({ httpClient }),
     configDefault: configDefault({ config }),
     isDefault: cannotBeDeleted,
     managedByOther: cannotBeDeleted,

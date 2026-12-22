@@ -35,11 +35,11 @@ import GoogleClient from "../../GoogleClient.js";
 import {
   compareGoogle,
   buildLabel,
-  createAxiosMakerGoogle,
+  createHttpClientGoogle,
 } from "../../GoogleCommon.js";
 import { toTagName } from "@grucloud/core/TagName.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
-import { axiosErrorToJSON } from "@grucloud/core/Common.js";
+import { httpErrorToJSON } from "@grucloud/core/Common.js";
 import { GCP_COMPUTE_BASE_URL } from "./GcpComputeCommon.js";
 import { retryCall } from "@grucloud/core/Retry.js";
 
@@ -233,14 +233,14 @@ const findDependencies =
     ];
 
 const instanceStop =
-  ({ axios, client, config }) =>
+  ({ httpClient, client, config }) =>
   ({ name, id }) =>
     pipe(
       tap(() => {
         logger.debug(`instanceStop ${name}, id: ${id}`);
       }),
       () => `/${name}/stop`,
-      axios.post,
+      httpClient.post,
       tap(
         pipe(
           () => ({
@@ -257,14 +257,14 @@ const instanceStop =
     )();
 
 const instanceStart =
-  ({ axios, client, config }) =>
+  ({ httpClient, client, config }) =>
   ({ name, id }) =>
     pipe(
       tap(() => {
         logger.debug(`instanceStart ${name}`);
       }),
       () => `/${name}/start`,
-      axios.post,
+      httpClient.post,
       tap(
         pipe(
           () => ({
@@ -281,7 +281,7 @@ const instanceStart =
     )();
 
 const disksAttach =
-  ({ axios, config }) =>
+  ({ httpClient, config }) =>
   ({ disks = [], name }) =>
     pipe(
       tap(() => {
@@ -297,7 +297,7 @@ const disksAttach =
             (disk) => ({
               source: `/compute/v1/projects/${config.projectId}/zones/${config.zone}/disks/${disk.name}`,
             }),
-            (params) => axios.post(`/${name}/attachDisk`, params)
+            (params) => httpClient.post(`/${name}/attachDisk`, params)
           ),
           (error, disk) =>
             pipe(
@@ -317,7 +317,7 @@ const disksAttach =
     )();
 
 const create =
-  ({ axios, client, config }) =>
+  ({ httpClient, client, config }) =>
   ({ name, payload, dependencies }) =>
     tryCatch(
       pipe(
@@ -327,17 +327,17 @@ const create =
         () => ({ name, payload, dependencies }),
         client.create,
         tap(() =>
-          disksAttach({ axios, config })({ disks: dependencies().disks, name })
+          disksAttach({ httpClient, config })({ disks: dependencies().disks, name })
         ),
         tap(({ id }) => {
           logger.debug(`created vm ${name}, id: ${id}`);
         })
       ),
-      (error) => Promise.reject(axiosErrorToJSON(error))
+      (error) => Promise.reject(httpErrorToJSON(error))
     )();
 
 const update =
-  ({ axios, client, config, spec }) =>
+  ({ httpClient, client, config, spec }) =>
   ({ name, payload, dependencies, diff, live, id }) =>
     tryCatch(
       pipe(
@@ -357,15 +357,15 @@ const update =
             tap(() => {
               logger.debug(`updateNeedRestart`);
             }),
-            () => instanceStop({ axios, client, config })({ name, id }),
+            () => instanceStop({ httpClient, client, config })({ name, id }),
             () => ({ id }),
             client.getById,
             ({ fingerprint }) =>
-              axios.put(`/${name}`, {
+              httpClient.put(`/${name}`, {
                 ...payload,
                 fingerprint,
               }),
-            () => instanceStart({ axios, client, config })({ name, id })
+            () => instanceStart({ httpClient, client, config })({ name, id })
           ),
           //get("updateNeedRefresh"),
           pipe(
@@ -373,7 +373,7 @@ const update =
               logger.debug(`updateNeedRefresh`);
             }),
             () =>
-              axios.put(`/${name}`, {
+              httpClient.put(`/${name}`, {
                 ...payload,
                 fingerprint: live.fingerprint,
               })
@@ -383,7 +383,7 @@ const update =
           // },
         )
       ),
-      (error) => Promise.reject(axiosErrorToJSON(error))
+      (error) => Promise.reject(httpErrorToJSON(error))
     )();
 
 // https://cloud.google.com/compute/docs/reference/rest/v1
@@ -397,13 +397,13 @@ export const GoogleVmInstance = pipe(
     assert(config.projectId);
   }),
   assign({
-    axios: pipe(
+    httpClient: pipe(
       ({ config }) => ({
         baseURL: GCP_COMPUTE_BASE_URL,
         url: `/projects/${config.projectId}/zones/${config.zone}/instances`,
         config,
       }),
-      createAxiosMakerGoogle
+      createHttpClientGoogle
     ),
     client: pipe(
       ({ spec, config }) => ({
@@ -419,10 +419,10 @@ export const GoogleVmInstance = pipe(
       GoogleClient
     ),
   }),
-  ({ spec, config, axios, client }) => ({
+  ({ spec, config, httpClient, client }) => ({
     ...client,
-    update: update({ axios, client, config, spec }),
-    create: create({ axios, client, config }),
+    update: update({ httpClient, client, config, spec }),
+    create: create({ httpClient, client, config }),
   })
 );
 

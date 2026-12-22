@@ -15,22 +15,22 @@ import {
   tap,
 } from "riocuru";
 
-import AxiosMaker from "@grucloud/core/AxiosMaker.js";
+import HttpClient from "@grucloud/core/HttpClient.js";
 
 import Logger from "@grucloud/core/logger.js";
 const logger = Logger({ prefix: "GoogleProvider" });
 
 import { retryCallOnError } from "@grucloud/core/Retry.js";
 
-const createAxiosGeneric = ({ accessToken }) =>
-  AxiosMaker({
+const createHttpClientGeneric = ({ accessToken }) =>
+  HttpClient({
     onHeaders: () => ({
       Authorization: `Bearer ${accessToken}`,
     }),
   });
 
-const createAxiosService = ({ accessToken, projectId }) =>
-  AxiosMaker({
+const createHttpClientService = ({ accessToken, projectId }) =>
+  HttpClient({
     baseURL: `https://serviceusage.googleapis.com/v1/projects/${projectId}`,
     onHeaders: () => ({
       Authorization: `Bearer ${accessToken}`,
@@ -48,11 +48,11 @@ export const serviceEnable = ({
       assert(region);
     }),
     all({
-      axiosService: pipe(() => ({ accessToken, projectId }), createAxiosService),
-      axios: pipe(() => ({ accessToken, projectId }), createAxiosGeneric),
+      httpClientService: pipe(() => ({ accessToken, projectId }), createHttpClientService),
+      httpClient: pipe(() => ({ accessToken, projectId }), createHttpClientGeneric),
       servicesApis: () => keys(servicesApiMap),
     }),
-    ({ axiosService, axios, servicesApis }) =>
+    ({ httpClientService, httpClient, servicesApis }) =>
       pipe(
         tap(() => {
           console.log(
@@ -63,7 +63,7 @@ export const serviceEnable = ({
         }),
         () => ({
           name: `get("/services?filter=state:ENABLED")`,
-          fn: pipe(() => "/services?filter=state:ENABLED", axiosService.get),
+          fn: pipe(() => "/services?filter=state:ENABLED", httpClientService.get),
           config: { retryCount: 20, retryDelay: 2e3 },
           shouldRetryOnException: ({ error }) =>
             [403].includes(error.response?.status),
@@ -86,7 +86,7 @@ export const serviceEnable = ({
               logger.info(`Enabling ${serviceIds.length} services`);
             }),
             tap((serviceIds) =>
-              axiosService.post("/services:batchEnable", { serviceIds })
+              httpClientService.post("/services:batchEnable", { serviceIds })
             ),
             tap(() => {
               console.log(
@@ -103,7 +103,7 @@ export const serviceEnable = ({
                       url,
                       method: servicesApiMap[serviceId].method ?? "GET",
                     }),
-                    axios.request
+                    httpClient.request
                   ),
                   config: { retryCount: 120, retryDelay: 10e3 },
                   shouldRetryOnException: ({ error }) =>
@@ -129,10 +129,10 @@ export const serviceEnable = ({
 export const serviceDisable = ({ accessToken, projectId, servicesApiMap }) =>
   pipe(
     all({
-      axios: pipe(() => ({ accessToken, projectId }), createAxiosService),
+      httpClient: pipe(() => ({ accessToken, projectId }), createHttpClientService),
       servicesApis: () => keys(servicesApiMap),
     }),
-    ({ axios, servicesApis }) =>
+    ({ httpClient, servicesApis }) =>
       pipe(
         tap(() => {
           console.log(
@@ -142,7 +142,7 @@ export const serviceDisable = ({ accessToken, projectId, servicesApiMap }) =>
           );
         }),
         () => "/services?filter=state:ENABLED",
-        axios.get,
+        httpClient.get,
         get("data.services"),
         tap((xxx) => {
           logger.debug("services");
@@ -160,7 +160,7 @@ export const serviceDisable = ({ accessToken, projectId, servicesApiMap }) =>
               logger.info(`Disabled ${serviceIds.length} services`);
             }),
             map((serviceId) =>
-              axios.post(`/services/${serviceId}:disable`, {
+              httpClient.post(`/services/${serviceId}:disable`, {
                 disableDependentServices: true,
               })
             ),

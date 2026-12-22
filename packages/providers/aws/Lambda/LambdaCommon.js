@@ -5,7 +5,7 @@ import AdmZip from "adm-zip";
 
 import crypto from "node:crypto";
 import { createTagger } from "../AwsTagger.js";
-import AxiosMaker from "@grucloud/core/AxiosMaker.js";
+import HttpClient from "@grucloud/core/HttpClient.js";
 
 export const fetchZip = () => (Location) =>
   pipe(
@@ -13,7 +13,7 @@ export const fetchZip = () => (Location) =>
       assert(Location);
     }),
     () => ({}),
-    AxiosMaker,
+    HttpClient,
     callProp("get", Location, { responseType: "arraybuffer" }),
     get("data"),
     callProp("toString", "base64")

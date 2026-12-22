@@ -36,7 +36,7 @@ import Logger from "@grucloud/core/logger.js";
 const logger = Logger({ prefix: "HostedZone" });
 import { retryCall } from "@grucloud/core/Retry.js";
 import { tos } from "@grucloud/core/tos.js";
-import { getByNameCore, rejectAxiosError } from "@grucloud/core/Common.js";
+import { getByNameCore, rejectHttpError } from "@grucloud/core/Common.js";
 import {
   buildTags,
   findNamespaceInTags,
@@ -468,8 +468,7 @@ const hostedZoneUpdate =
               logger.info(`updated ${name}, ChangeInfo: ${ChangeInfo}`);
             })
           ),
-          //TODO axios here ?
-          rejectAxiosError({ prefix: "update" })
+          rejectHttpError({ prefix: "update" })
         )
       )
     )();

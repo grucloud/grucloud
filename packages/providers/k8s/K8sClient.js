@@ -25,12 +25,12 @@ import {
 
 import { retryCall, retryCallOnError } from "@grucloud/core/Retry.js";
 import { tos } from "@grucloud/core/tos.js";
-import { logError, axiosErrorToJSON } from "@grucloud/core/Common.js";
+import { logError, httpErrorToJSON } from "@grucloud/core/Common.js";
 
 import Logger from "@grucloud/core/logger.js";
 const logger = Logger({ prefix: "K8sClient" });
 import {
-  createAxiosMakerK8s,
+  createHttpClientK8s,
   getServerUrl,
   getNamespace,
   displayNameResourceNamespace,
@@ -100,14 +100,14 @@ const filterList =
       (items) => pipe(data, assign({ type: () => type, items: () => items }))
     );
 
-const rejectAxiosLog =
+const rejectHttpLog =
   ({ message, wrapError = identity }) =>
   (error) =>
     pipe(
       tap(() => {
         logError({ prefix: message, error });
       }),
-      () => axiosErrorToJSON(error),
+      () => httpErrorToJSON(error),
       wrapError,
       (err) => Promise.reject(err)
     )();
@@ -142,10 +142,10 @@ export default ({
     () => ({
       kubeConfig: config.kubeConfig,
       type: spec.type,
-      axios: () => pipe(() => ({ config }), createAxiosMakerK8s)(),
+      httpClient: () => pipe(() => ({ config }), createHttpClientK8s)(),
     }),
     assign({
-      getList: ({ kubeConfig, type, axios }) =>
+      getList: ({ kubeConfig, type, httpClient }) =>
         tryCatch(
           pipe(
             tap(() => {
@@ -155,7 +155,7 @@ export default ({
             (path) => urljoin(getServerUrl(kubeConfig()), path),
             (fullPath) => ({
               name: `getList type: ${type}, path ${fullPath}`,
-              fn: () => pipe(axios, callProp("get", fullPath))(),
+              fn: () => pipe(httpClient, callProp("get", fullPath))(),
               isExpectedException: pipe(
                 tap((ex) => {
                   logger.info(`getList  type: ${type}, ex: ${ex}`);
@@ -176,10 +176,10 @@ export default ({
               logger.info(`getList k8s ${type}, #items ${size(items)}`);
             })
           ),
-          rejectAxiosLog({ message: `getList ${type}`, wrapError: Error })
+          rejectHttpLog({ message: `getList ${type}`, wrapError: Error })
         ),
       getByKey:
-        ({ kubeConfig, type, axios }) =>
+        ({ kubeConfig, type, httpClient }) =>
         ({ name, namespace, resolvePath }) =>
           tryCatch(
             pipe(
@@ -193,7 +193,7 @@ export default ({
               (path) => urljoin(getServerUrl(kubeConfig()), path),
               (fullPath) => ({
                 name: `getByKey type ${type}, name: ${name}, path: ${fullPath}`,
-                fn: () => pipe(axios, callProp("get", fullPath))(),
+                fn: () => pipe(httpClient, callProp("get", fullPath))(),
                 config,
               }),
               retryCallOnError,
@@ -205,7 +205,7 @@ export default ({
             switchCase(
               eq(get("response.status"), 404),
               undefined,
-              rejectAxiosLog({ message: "getByKey" })
+              rejectHttpLog({ message: "getByKey" })
             )
           )(),
     }),
@@ -237,7 +237,7 @@ export default ({
     }),
     assign({
       create:
-        ({ kubeConfig, type, axios, getById }) =>
+        ({ kubeConfig, type, httpClient, getById }) =>
         ({ name, payload, dependencies }) =>
           tryCatch(
             pipe(
@@ -260,7 +260,7 @@ export default ({
               (path) => urljoin(getServerUrl(kubeConfig()), path),
               (fullPath) => ({
                 name: `create ${type}/${name} path: ${fullPath}`,
-                fn: () => pipe(axios, callProp("post", fullPath, payload))(),
+                fn: () => pipe(httpClient, callProp("post", fullPath, payload))(),
                 config,
                 shouldRetryOnException: ({ error }) =>
                   pipe(
@@ -293,10 +293,10 @@ export default ({
                 )()
               )
             ),
-            rejectAxiosLog({ message: `create ${type}/${name}` })
+            rejectHttpLog({ message: `create ${type}/${name}` })
           )(),
       update:
-        ({ kubeConfig, type, axios }) =>
+        ({ kubeConfig, type, httpClient }) =>
         ({ name, payload, dependencies, live, diff }) =>
           tryCatch(
             pipe(
@@ -328,7 +328,7 @@ export default ({
               }),
               ({ fullPath, data }) => ({
                 name: `update ${type}/${name} path: ${fullPath}`,
-                fn: () => pipe(axios, callProp("put", fullPath, data))(),
+                fn: () => pipe(httpClient, callProp("put", fullPath, data))(),
                 config,
               }),
               retryCallOnError,
@@ -342,10 +342,10 @@ export default ({
               }),
               get("data")
             ),
-            rejectAxiosLog({ message: `update ${type}/${name}` })
+            rejectHttpLog({ message: `update ${type}/${name}` })
           )(),
       destroy:
-        ({ kubeConfig, type, axios, getById }) =>
+        ({ kubeConfig, type, httpClient, getById }) =>
         ({ live }) =>
           tryCatch(
             pipe(
@@ -369,7 +369,7 @@ export default ({
                 ),
               (fullPath) => ({
                 name: `destroy type ${type}, path: ${fullPath}`,
-                fn: () => pipe(axios, callProp("delete", fullPath))(),
+                fn: () => pipe(httpClient, callProp("delete", fullPath))(),
                 config,
               }),
               retryCallOnError,
@@ -390,7 +390,7 @@ export default ({
                 )()
               )
             ),
-            rejectAxiosLog({ message: `delete ${type} ${tos({ live })}` })
+            rejectHttpLog({ message: `delete ${type} ${tos({ live })}` })
           )(),
     }),
     ({ getByName, getList, getById, create, update, destroy }) => ({

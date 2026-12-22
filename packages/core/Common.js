@@ -199,7 +199,7 @@ export const planToResourcesPerType = ({ providerName, plans = [] }) =>
     )
   )();
 
-export const axiosErrorToJSON = (error = {}) => {
+export const httpErrorToJSON = (error = {}) => {
   const message = pipe(
     () => error,
     get("response.data.message"),
@@ -207,7 +207,7 @@ export const axiosErrorToJSON = (error = {}) => {
     when(isEmpty, () => pipe(error, get("message")))
   )();
   const exception = new Error(message);
-  exception.isAxiosError = error.isAxiosError;
+  exception.isHttpError = error.isHttpError;
   exception.name = error.name;
   exception.config = pipe(
     error,
@@ -413,10 +413,10 @@ export const logError = ({ prefix, error = {} }) => {
 const logErrorWithPrefix = (prefix) => (error) => logError({ prefix, error });
 
 // A tryCatch catcher: logs the error, then rejects with its JSON form.
-export const rejectAxiosError = ({ prefix }) =>
+export const rejectHttpError = ({ prefix }) =>
   pipe(
     tap(logErrorWithPrefix(prefix)),
-    axiosErrorToJSON,
+    httpErrorToJSON,
     (error) => Promise.reject(error)
   );
 

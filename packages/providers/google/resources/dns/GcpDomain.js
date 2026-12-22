@@ -11,12 +11,12 @@ import {
   tryCatch,
 } from "riocuru";
 import { GCP_DOMAIN_BASE_URL } from "./GcpDnsCommon.js";
-import { createAxiosMakerGoogle } from "../../GoogleCommon.js";
+import { createHttpClientGoogle } from "../../GoogleCommon.js";
 
 import {
   getByNameCore,
   isDownByIdCore,
-  rejectAxiosError,
+  rejectHttpError,
 } from "@grucloud/core/Common.js";
 import { retryCallOnError } from "@grucloud/core/Retry.js";
 
@@ -50,13 +50,13 @@ const configDefault =
 const findName = () => get("name");
 
 const getList =
-  ({ axios, config }) =>
+  ({ httpClient, config }) =>
   () =>
     tryCatch(
       pipe(
         () => ({
           name: `getList`,
-          fn: pipe(() => "/locations/global/registrations", axios.get),
+          fn: pipe(() => "/locations/global/registrations", httpClient.get),
           config,
         }),
         retryCallOnError,
@@ -65,11 +65,11 @@ const getList =
           logger.debug(`getList`);
         })
       ),
-      rejectAxiosError({ prefix: "list" })
+      rejectHttpError({ prefix: "list" })
     )();
 
 const getById =
-  ({ axios, config }) =>
+  ({ httpClient, config }) =>
   ({ id }) =>
     tryCatch(
       pipe(
@@ -78,7 +78,7 @@ const getById =
         }),
         () => ({
           name: `getById ${id}`,
-          fn: pipe(() => `/locations/global/registrations/${id}`, axios.get),
+          fn: pipe(() => `/locations/global/registrations/${id}`, httpClient.get),
           config,
         }),
         retryCallOnError,
@@ -92,7 +92,7 @@ const getById =
         () => {
           logger.debug(`getById ${id} not found`);
         },
-        rejectAxiosError({ prefix: `getById ${id}` })
+        rejectHttpError({ prefix: `getById ${id}` })
       )
     )();
 
@@ -100,24 +100,24 @@ const getById =
 
 export const GcpDomain = pipe(
   assign({
-    axios: pipe(
+    httpClient: pipe(
       ({ config }) => ({
         baseURL: GCP_DOMAIN_BASE_URL,
         url: `/projects/${config.projectId}`,
         config,
       }),
-      createAxiosMakerGoogle
+      createHttpClientGoogle
     ),
   }),
-  ({ spec, config, axios }) => ({
+  ({ spec, config, httpClient }) => ({
     spec,
     configDefault: configDefault({ config }),
-    getList: getList({ axios, config }),
+    getList: getList({ httpClient, config }),
     findName,
-    getByName: getByNameCore({ getList: getList({ axios, config }), findName }),
-    getById: getById({ axios, config }),
+    getByName: getByNameCore({ getList: getList({ httpClient, config }), findName }),
+    getById: getById({ httpClient, config }),
     isDownById: isDownByIdCore({
-      getById: getById({ axios, config }),
+      getById: getById({ httpClient, config }),
       findId: findName,
     }),
     findId: findName,

@@ -50,17 +50,17 @@ const storageAccountNameFromId = pipe(
 );
 
 export const getSharedAccessKeys =
-  ({ axios }) =>
+  ({ httpClient }) =>
   (account) =>
     pipe(
       tap(() => {
         assert(account);
-        assert(axios);
+        assert(httpClient);
       }),
       tryCatch(
         pipe(
           () => `${account.id}/listKeys?api-version=2021-04-01`,
-          axios.post,
+          httpClient.post,
           get("data.keys"),
           tap((keys) => {
             assert(keys);

@@ -41,7 +41,7 @@ import {
   isSubstituable,
   configDefaultGeneric,
   findDependenciesUserAssignedIdentity,
-  createAxiosAzure,
+  createHttpClientAzure,
   shortName,
 } from "./AzureCommon.js";
 import Logger from "@grucloud/core/logger.js";
@@ -458,8 +458,8 @@ const azClientPathList =
       )
     )();
 
-const azClientAxios = ({ config }) =>
-  createAxiosAzure({
+const azHttpClient = ({ config }) =>
+  createHttpClientAzure({
     baseURL: AZURE_MANAGEMENT_BASE_URL,
     bearerToken: () => config.bearerToken(AZURE_MANAGEMENT_BASE_URL),
   });
@@ -507,7 +507,7 @@ export const AzClient = ({
     }),
     assign({
       base0: azClientBase0,
-      axios: azClientAxios,
+      httpClient: azHttpClient,
     }),
     assign({
       methods: azClientMethods,
@@ -545,7 +545,7 @@ export const AzClient = ({
       isInstanceUp,
       isInstanceDown,
       managedByOther,
-      axios,
+      httpClient,
       cannotBeDeleted,
     }) =>
       pipe(
@@ -603,7 +603,7 @@ export const AzClient = ({
               pipe(() => methods, get("delete"), isEmpty)
             ),
           managedByOther,
-          axios,
+          httpClient,
         }),
         CoreClient
       )()

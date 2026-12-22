@@ -28,7 +28,7 @@ import { Agent } from "undici";
 import Logger from "@grucloud/core/logger.js";
 const logger = Logger({ prefix: "K8sCommon" });
 import { tos } from "@grucloud/core/tos.js";
-import AxiosMaker from "@grucloud/core/AxiosMaker.js";
+import HttpClient from "@grucloud/core/HttpClient.js";
 import {
   isOurMinionObject,
   omitIfEmpty,
@@ -213,7 +213,7 @@ const findUser = (kubeConfig) =>
   )();
 export { findUser };
 
-export const createAxiosMakerK8s = ({ config, contentType }) =>
+export const createHttpClientK8s = ({ config, contentType }) =>
   pipe(config.kubeConfig, (kubeConfig) =>
     pipe(
       () => kubeConfig,
@@ -284,7 +284,7 @@ export const createAxiosMakerK8s = ({ config, contentType }) =>
           )
         ),
       }),
-      AxiosMaker
+      HttpClient
     )()
   )();
 

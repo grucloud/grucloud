@@ -2,14 +2,14 @@ import assert from "node:assert";
 
 import { filter, first, get, isEmpty, pipe, switchCase, tap } from "riocuru";
 
-import AxiosMaker from "@grucloud/core/AxiosMaker.js";
+import HttpClient from "@grucloud/core/HttpClient.js";
 
 import Logger from "@grucloud/core/logger.js";
 const logger = Logger({ prefix: "GoogleProvider" });
 import { tos } from "@grucloud/core/tos.js";
 
-const createAxiosBilling = ({ accessToken, projectId }) =>
-  AxiosMaker({
+const createHttpClientBilling = ({ accessToken, projectId }) =>
+  HttpClient({
     baseURL: `https://cloudbilling.googleapis.com/v1`,
     onHeaders: () => ({
       Authorization: `Bearer ${accessToken}`,
@@ -22,14 +22,14 @@ export const billingEnable = ({ accessToken, projectId }) =>
       console.log(`Setup billing`);
     }),
     () => ({ accessToken }),
-    createAxiosBilling,
-    (axiosBilling) =>
+    createHttpClientBilling,
+    (httpClientBilling) =>
       pipe(
         tap(() => {
           logger.debug(`billingEnable for project ${projectId}`);
         }),
         () => `/projects/${projectId}/billingInfo`,
-        axiosBilling.get,
+        httpClientBilling.get,
         get("data"),
         tap((billingInfo) => {
           logger.debug(`billingEnable billingInfo for project: ${billingInfo}`);
@@ -44,7 +44,7 @@ export const billingEnable = ({ accessToken, projectId }) =>
           }),
           pipe(
             () => `/billingAccounts`,
-            axiosBilling.get,
+            httpClientBilling.get,
             get("data.billingAccounts"),
             tap((billingAccounts) => {
               logger.debug(
@@ -63,7 +63,7 @@ export const billingEnable = ({ accessToken, projectId }) =>
                   );
                 }),
                 tap((billingAccount) =>
-                  axiosBilling.put(`/projects/${projectId}/billingInfo`, {
+                  httpClientBilling.put(`/projects/${projectId}/billingInfo`, {
                     billingAccountName: billingAccount.name,
                     billingEnabled: true,
                   })
@@ -84,14 +84,14 @@ export const billingDisable = ({ accessToken, projectId }) =>
       console.log(`Disable billing`);
     }),
     () => ({ accessToken }),
-    createAxiosBilling,
-    (axiosBilling) =>
+    createHttpClientBilling,
+    (httpClientBilling) =>
       pipe(
         tap(() => {
           logger.debug(`billingDisable for project ${projectId}`);
         }),
         () => `/projects/${projectId}/billingInfo`,
-        axiosBilling.get,
+        httpClientBilling.get,
         get("data"),
         tap((billingInfo) => {
           logger.debug(`billingDisable billingInfo: ${billingInfo}`);
@@ -104,7 +104,7 @@ export const billingDisable = ({ accessToken, projectId }) =>
               logger.debug(`disable billing`);
             }),
             tap((billingInfo) =>
-              axiosBilling.put(`/projects/${projectId}/billingInfo`, {
+              httpClientBilling.put(`/projects/${projectId}/billingInfo`, {
                 billingAccountName: billingInfo.billingAccountName,
                 billingEnabled: false,
               })

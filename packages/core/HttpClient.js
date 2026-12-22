@@ -20,7 +20,7 @@ import {
 import createLogger from "./logger.js";
 import { retryCallOnError } from "./Retry.js";
 
-const logger = createLogger({ prefix: "AxiosMaker" });
+const logger = createLogger({ prefix: "HttpClient" });
 
 const isAbsoluteUrl = callProp("match", /^([a-z][a-z\d+\-.]*:)?\/\//i);
 
@@ -90,7 +90,7 @@ const buildHeaders = ({ contentType, onHeaders, headers, data }) =>
 
 const buildHttpError = ({ status, statusText, headers, data, config }) =>
   Object.assign(new Error(`Request failed with status code ${status}`), {
-    isAxiosError: true,
+    isHttpError: true,
     config,
     response: { status, statusText, headers, data },
   });
@@ -105,9 +105,9 @@ const normalizeArgs = ([urlOrConfig, maybeConfig = {}]) =>
     )
   );
 
-export const fetchRequest = (options) => AxiosMaker().request(options);
+export const httpRequest = (options) => HttpClient().request(options);
 
-const AxiosMaker = ({
+const HttpClient = ({
   baseURL = "",
   dispatcher,
   onHeaders = () => ({}),
@@ -211,4 +211,4 @@ const AxiosMaker = ({
   };
 };
 
-export default AxiosMaker;
+export default HttpClient;

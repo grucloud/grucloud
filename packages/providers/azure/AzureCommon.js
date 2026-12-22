@@ -30,7 +30,7 @@ import {
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildGetId } from "@grucloud/core/Common.js";
 
-import AxiosMaker from "@grucloud/core/AxiosMaker.js";
+import HttpClient from "@grucloud/core/HttpClient.js";
 
 export const AZURE_MANAGEMENT_BASE_URL = "https://management.azure.com";
 export const AZURE_GRAPH_BASE_URL = "https://graph.microsoft.com";
@@ -38,7 +38,7 @@ export const AZURE_GRAPH_BASE_URL = "https://graph.microsoft.com";
 export const AZURE_KEYVAULT_AUDIENCE = "https://vault.azure.net";
 export const AZURE_STORAGE_AUDIENCE = "https://storage.azure.com/";
 
-export const createAxiosAzure = ({ baseURL, bearerToken }) =>
+export const createHttpClientAzure = ({ baseURL, bearerToken }) =>
   pipe(
     tap(() => {
       assert(baseURL);
@@ -50,7 +50,7 @@ export const createAxiosAzure = ({ baseURL, bearerToken }) =>
         Authorization: `Bearer ${bearerToken()}`,
       }),
     }),
-    AxiosMaker
+    HttpClient
   )();
 
 export const shortName = pipe(

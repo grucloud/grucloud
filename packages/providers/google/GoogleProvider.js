@@ -22,7 +22,7 @@ import {
 } from "riocuru";
 
 import CoreProvider from "@grucloud/core/CoreProvider.js";
-import AxiosMaker from "@grucloud/core/AxiosMaker.js";
+import HttpClient from "@grucloud/core/HttpClient.js";
 
 import Logger from "@grucloud/core/logger.js";
 const logger = Logger({ prefix: "GoogleProvider" });
@@ -185,7 +185,7 @@ export const GoogleProvider = ({
               Authorization: `Bearer ${state.serviceAccountAccessToken}`,
             }),
           }),
-          AxiosMaker,
+          HttpClient,
           callProp("get", "/"),
           get("data"),
           tap(({ projectNumber }) => {

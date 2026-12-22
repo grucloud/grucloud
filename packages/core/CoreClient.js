@@ -19,7 +19,7 @@ import {
 import createLogger from "./logger.js";
 import { tos } from "./tos.js";
 import { retryCall, retryCallOnError } from "./Retry.js";
-import { getByNameCore, logError, axiosErrorToJSON } from "./Common.js";
+import { getByNameCore, logError, httpErrorToJSON } from "./Common.js";
 const logger = createLogger({ prefix: "CoreClient" });
 
 const shouldRetryOnExceptionCreateDefault = pipe(
@@ -37,7 +37,7 @@ const CoreClient = ({
   type,
   config,
   lives,
-  axios,
+  httpClient,
   pathGet = ({ id }) => `/${id}`,
   pathCreate = () => `/`,
   pathDelete = ({ id }) => `/${id}`,
@@ -117,7 +117,7 @@ const CoreClient = ({
       create,
       destroy,
       configDefault,
-      axios,
+      httpClient,
     }),
     defaultsDeep({
       getById: ({ name, id }) =>
@@ -135,7 +135,7 @@ const CoreClient = ({
             (path) => ({
               name: `getById type ${spec.type}, name: ${name}, path: ${path}`,
               fn: () =>
-                axios.request(path, {
+                httpClient.request(path, {
                   method: verbGet,
                 }),
               shouldRetryOnException: shouldRetryOnExceptionGetById,
@@ -145,14 +145,14 @@ const CoreClient = ({
             get("data"),
             (data) => ({ id, data }),
             onResponseGet,
-            decorate({ axios, lives })
+            decorate({ httpClient, lives })
           ),
           switchCase(
             eq(get("response.status"), 404),
             () => {},
             (error) => {
               logError({ prefix: "getById", error });
-              throw axiosErrorToJSON(error);
+              throw httpErrorToJSON(error);
             },
             () => {},
             undefined
@@ -167,7 +167,7 @@ const CoreClient = ({
               () => ({
                 name: `getList type: ${spec.groupType}, path ${path}`,
                 fn: () =>
-                  axios.request(path, {
+                  httpClient.request(path, {
                     method: verbList,
                   }),
                 isExpectedException: listIsExpectedException,
@@ -176,10 +176,10 @@ const CoreClient = ({
               }),
               retryCallOnError,
               get("data"),
-              onResponseList({ axios, lives, path }),
+              onResponseList({ httpClient, lives, path }),
               switchCase(
                 Array.isArray,
-                map(decorate({ axios, lives })),
+                map(decorate({ httpClient, lives })),
                 pipe(() => [])
               )
             )()
@@ -188,7 +188,7 @@ const CoreClient = ({
         ),
         (error) => {
           logError({ prefix: `getList ${spec.type}`, error });
-          throw axiosErrorToJSON(error);
+          throw httpErrorToJSON(error);
         }
       ),
     }),
@@ -231,7 +231,7 @@ const CoreClient = ({
                     isExpectedException: onCreateExpectedException,
                     shouldRetryOnException: shouldRetryOnExceptionCreate,
                     fn: () =>
-                      axios.request(path, {
+                      httpClient.request(path, {
                         method: verbCreate,
                         data: onCreateFilterPayload(payload),
                       }),
@@ -251,7 +251,7 @@ const CoreClient = ({
                         assert(result);
                       }),
                       get("data"),
-                      onResponseCreate({ name, payload, axios }),
+                      onResponseCreate({ name, payload, httpClient }),
                       (data) =>
                         pipe(
                           () => data,
@@ -295,7 +295,7 @@ const CoreClient = ({
             ),
             (error) => {
               logError({ prefix: `create ${type}/${name}`, error });
-              throw axiosErrorToJSON(error);
+              throw httpErrorToJSON(error);
             }
           )(),
       update:
@@ -311,7 +311,7 @@ const CoreClient = ({
               (path) => ({
                 name: `update type ${spec.type}, path: ${path}`,
                 fn: () =>
-                  axios.request(path, {
+                  httpClient.request(path, {
                     method: verbUpdate,
                     data: payload,
                   }),
@@ -338,7 +338,7 @@ const CoreClient = ({
             ),
             (error) => {
               logError({ prefix: `update ${type}/${name}`, error });
-              throw axiosErrorToJSON(error);
+              throw httpErrorToJSON(error);
             }
           )(),
       destroy:
@@ -356,7 +356,7 @@ const CoreClient = ({
               pathDelete,
               (path) => ({
                 name: `destroy type ${spec.groupType}, path: ${path}`,
-                fn: () => axios.delete(path),
+                fn: () => httpClient.delete(path),
                 isExpectedResult: () => true,
                 config: { ...config, repeatCount: 0 },
                 isExpectedException: eq(get("response.status"), 404),
@@ -378,7 +378,7 @@ const CoreClient = ({
             ),
             (error) => {
               logError({ prefix: `delete ${type}/${name}`, error });
-              throw axiosErrorToJSON(error);
+              throw httpErrorToJSON(error);
             }
           )(),
     })

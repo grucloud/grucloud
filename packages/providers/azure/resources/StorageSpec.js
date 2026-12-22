@@ -281,10 +281,10 @@ export const fnSpecs = ({ config }) =>
       },
       {
         type: "StorageAccount",
-        decorate: ({ axios, lives }) =>
+        decorate: ({ httpClient, lives }) =>
           pipe(
             () => ({
-              sharedAccessKeys: getSharedAccessKeys({ axios, config }),
+              sharedAccessKeys: getSharedAccessKeys({ httpClient, config }),
             }),
             assign
           )(),

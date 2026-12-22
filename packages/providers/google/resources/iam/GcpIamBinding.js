@@ -26,8 +26,8 @@ import { isDownByIdCore } from "@grucloud/core/Common.js";
 import Logger from "@grucloud/core/logger.js";
 const logger = Logger({ prefix: "GcpIamBinding" });
 import { tos } from "@grucloud/core/tos.js";
-import { rejectAxiosError } from "@grucloud/core/Common.js";
-import { createAxiosMakerGoogle } from "../../GoogleCommon.js";
+import { rejectHttpError } from "@grucloud/core/Common.js";
+import { createHttpClientGoogle } from "../../GoogleCommon.js";
 
 const findName = () => get("role");
 const findId = findName;
@@ -90,12 +90,12 @@ const configDefault = ({ name, properties, dependencies }) =>
     })
   )();
 
-const getIamPolicy = ({ axios, config }) =>
+const getIamPolicy = ({ httpClient, config }) =>
   tryCatch(
     pipe(
       () => ({
         name: `getIamPolicy`,
-        fn: pipe(() => ":getIamPolicy", axios.post),
+        fn: pipe(() => ":getIamPolicy", httpClient.post),
         config,
       }),
       retryCallOnError,
@@ -104,38 +104,38 @@ const getIamPolicy = ({ axios, config }) =>
         logger.debug(`getIamPolicy ${tos(result)}`);
       })
     ),
-    rejectAxiosError({ prefix: "getIamPolicy" })
+    rejectHttpError({ prefix: "getIamPolicy" })
   );
 
-const getList = ({ axios, config }) =>
+const getList = ({ httpClient, config }) =>
   tryCatch(
-    pipe(getIamPolicy({ axios, config }), get("bindings")),
-    rejectAxiosError({ prefix: "getList" })
+    pipe(getIamPolicy({ httpClient, config }), get("bindings")),
+    rejectHttpError({ prefix: "getList" })
   );
 
 const getByName =
-  ({ axios, config }) =>
+  ({ httpClient, config }) =>
   ({ name }) =>
     pipe(
       tap(() => {
         logger.debug(`getByName ${name}`);
       }),
-      getList({ axios, config }),
+      getList({ httpClient, config }),
       find(eq(get("role"), name))
     )();
 
-const isDownById = ({ axios, config }) =>
+const isDownById = ({ httpClient, config }) =>
   isDownByIdCore({
-    getById: ({ id }) => getByName({ axios, config })({ name: id }),
-    getList: getList({ axios, config }),
+    getById: ({ id }) => getByName({ httpClient, config })({ name: id }),
+    getList: getList({ httpClient, config }),
     findId,
   });
 
 const create =
-  ({ axios, config }) =>
+  ({ httpClient, config }) =>
   ({ payload }) =>
     pipe(
-      getIamPolicy({ axios, config }),
+      getIamPolicy({ httpClient, config }),
       assign({
         bindings: pipe(get("bindings"), (bindings) => [...bindings, payload]),
       }),
@@ -144,7 +144,7 @@ const create =
       }),
       (policy) => ({
         name: `create iam binding`,
-        fn: () => axios.post(":setIamPolicy", { policy }),
+        fn: () => httpClient.post(":setIamPolicy", { policy }),
         config,
       }),
       retryCallOnError,
@@ -163,13 +163,13 @@ const updateBinding = ({ currentBindings, newBinding }) =>
   )();
 
 const update =
-  ({ axios, config }) =>
+  ({ httpClient, config }) =>
   ({ payload }) =>
     pipe(
       tap(() => {
         logger.info(`update new binding ${tos(payload)}`);
       }),
-      getIamPolicy({ axios, config }),
+      getIamPolicy({ httpClient, config }),
       assign({
         bindings: pipe(
           all({
@@ -184,7 +184,7 @@ const update =
       }),
       (policy) => ({
         name: `update iam binding`,
-        fn: () => axios.post(":setIamPolicy", { policy }),
+        fn: () => httpClient.post(":setIamPolicy", { policy }),
         config,
       }),
       retryCallOnError,
@@ -195,20 +195,20 @@ const update =
     )();
 
 const destroy =
-  ({ axios, config }) =>
+  ({ httpClient, config }) =>
   ({ live }) =>
     pipe(
       tap(() => {
         assert(live.role);
         logger.debug(`destroy iam binding ${live.role}`);
       }),
-      getIamPolicy({ axios, config }),
+      getIamPolicy({ httpClient, config }),
       assign({
         bindings: pipe(get("bindings"), filterOut(eq(get("role"), live.role))),
       }),
       (policy) => ({
         name: `destroy iam binding ${live.role}`,
-        fn: () => axios.post(":setIamPolicy", { policy }),
+        fn: () => httpClient.post(":setIamPolicy", { policy }),
         config,
       }),
       retryCallOnError,
@@ -218,26 +218,26 @@ const destroy =
 // https://cloud.google.com/iam/docs/granting-changing-revoking-access#iam-modify-policy-role-rests
 export const GcpIamBinding = pipe(
   assign({
-    axios: pipe(
+    httpClient: pipe(
       ({ config }) => ({
         baseURL: `https://cloudresourcemanager.googleapis.com/v1`,
         url: `/projects/${config.projectId}`,
         config,
       }),
-      createAxiosMakerGoogle
+      createHttpClientGoogle
     ),
   }),
-  ({ spec, config, axios }) => ({
+  ({ spec, config, httpClient }) => ({
     spec,
     config,
     findName,
     findId,
-    getList: getList({ axios, config }),
-    isDownById: isDownById({ axios, config }),
-    create: create({ axios, config }),
-    update: update({ axios, config }),
-    destroy: destroy({ axios, config }),
-    getByName: getByName({ axios, config }),
+    getList: getList({ httpClient, config }),
+    isDownById: isDownById({ httpClient, config }),
+    create: create({ httpClient, config }),
+    update: update({ httpClient, config }),
+    destroy: destroy({ httpClient, config }),
+    getByName: getByName({ httpClient, config }),
     configDefault,
     cannotBeDeleted,
     findDependencies: findDependencies({ config }),

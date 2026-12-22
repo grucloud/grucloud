@@ -12,7 +12,7 @@ import {
 } from "riocuru";
 import urljoin from "url-join";
 import { omitIfEmpty, compare } from "@grucloud/core/Common.js";
-import AxiosMaker from "@grucloud/core/AxiosMaker.js";
+import HttpClient from "@grucloud/core/HttpClient.js";
 import Logger from "@grucloud/core/logger.js";
 const logger = Logger({ prefix: "GoogleCommon" });
 import shell from "shelljs";
@@ -27,7 +27,7 @@ export const buildLabel = ({
   [stageTagKey]: stage,
 });
 
-export const createAxiosMakerGoogle = ({
+export const createHttpClientGoogle = ({
   baseURL = "",
   url = "",
   config,
@@ -51,7 +51,7 @@ export const createAxiosMakerGoogle = ({
         })
       ),
     }),
-    AxiosMaker
+    HttpClient
   )();
 
 export const compareGoogle = ({ filterAll, filterTarget, filterLive } = {}) =>

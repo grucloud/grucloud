@@ -26,7 +26,7 @@ const logger = Logger({ prefix: "K8sUtils" });
 import { tos } from "@grucloud/core/tos.js";
 import { retryCallOnError } from "@grucloud/core/Retry.js";
 
-import { getServerUrl, createAxiosMakerK8s } from "./K8sCommon.js";
+import { getServerUrl, createHttpClientK8s } from "./K8sCommon.js";
 
 const toApiVersion = ({ group, versions }) =>
   `${group}/${pipe(() => versions, last, get("name"))()}`;
@@ -34,7 +34,7 @@ const toApiVersion = ({ group, versions }) =>
 export { toApiVersion };
 
 const createGetPods =
-  ({ config, axios }) =>
+  ({ config, httpClient }) =>
   ({ namespace, labels }) =>
     pipe(
       tap(() => {
@@ -49,7 +49,7 @@ const createGetPods =
       (path) => urljoin(getServerUrl(config.kubeConfig()), path),
       (fullPath) => ({
         name: `get pods path: ${fullPath}`,
-        fn: () => pipe(axios, callProp("get", fullPath))(),
+        fn: () => pipe(httpClient, callProp("get", fullPath))(),
         config,
       }),
       retryCallOnError,
@@ -82,7 +82,7 @@ const createIsUpByPod =
     )();
 
 const createIsUpByCrd =
-  ({ config, axios }) =>
+  ({ config, httpClient }) =>
   ({ metadata, spec }) =>
     pipe(
       tap(() => {
@@ -94,7 +94,7 @@ const createIsUpByCrd =
       (path) => urljoin(getServerUrl(config.kubeConfig()), path),
       tryCatch(
         pipe(
-          (path) => pipe(axios, callProp("get", path))(),
+          (path) => pipe(httpClient, callProp("get", path))(),
           eq(get("statusText"), "OK"),
           tap((status) => {
             logger.error(`isUpByCrd ${spec.names.plural} status ${status}`);
@@ -112,9 +112,9 @@ const createIsUpByCrd =
 
 export const K8sUtils = ({ config }) =>
   pipe(
-    () => ({ axios: () => pipe(() => ({ config }), createAxiosMakerK8s)() }),
-    ({ axios }) => ({
-      isUpByPod: createIsUpByPod({ getPods: createGetPods({ config, axios }) }),
-      isUpByCrd: createIsUpByCrd({ config, axios }),
+    () => ({ httpClient: () => pipe(() => ({ config }), createHttpClientK8s)() }),
+    ({ httpClient }) => ({
+      isUpByPod: createIsUpByPod({ getPods: createGetPods({ config, httpClient }) }),
+      isUpByCrd: createIsUpByCrd({ config, httpClient }),
     })
   )();

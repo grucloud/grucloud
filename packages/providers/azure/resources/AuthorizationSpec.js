@@ -141,7 +141,7 @@ export const fnSpecs = ({ config }) =>
         managedByOther: roleAssignmentManagedByOther,
         cannotBeDeleted: roleAssignmentManagedByOther,
         decorate:
-          ({ axios, lives }) =>
+          ({ httpClient, lives }) =>
           (live) =>
             pipe(
               tap((params) => {

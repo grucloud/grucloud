@@ -19,11 +19,11 @@ const logger = Logger({
   prefix: "GoogleServiceAccount",
 });
 
-import AxiosMaker from "@grucloud/core/AxiosMaker.js";
+import HttpClient from "@grucloud/core/HttpClient.js";
 import { ServiceAccountEmail } from "./GoogleCommon.js";
 
-const createAxiosServiceAccount = ({ accessToken, projectId }) =>
-  AxiosMaker({
+const createHttpClientServiceAccount = ({ accessToken, projectId }) =>
+  HttpClient({
     baseURL: `https://iam.googleapis.com/v1/projects/${projectId}/serviceAccounts`,
     onHeaders: () => ({
       Authorization: `Bearer ${accessToken}`,
@@ -37,9 +37,9 @@ export const serviceAccountCreate = ({
 }) =>
   pipe(
     all({
-      axios: pipe(
+      httpClient: pipe(
         () => ({ accessToken, projectId }),
-        createAxiosServiceAccount
+        createHttpClientServiceAccount
       ),
       serviceAccountEmail: pipe(
         () => ({
@@ -52,13 +52,13 @@ export const serviceAccountCreate = ({
     tap(({ serviceAccountEmail }) => {
       console.log(`Creating service account ${serviceAccountEmail}`);
     }),
-    ({ axios, serviceAccountEmail }) =>
+    ({ httpClient, serviceAccountEmail }) =>
       pipe(
         tap((xx) => {
           logger.debug("getting service accounts");
         }),
         () => "/",
-        axios.get,
+        httpClient.get,
         get("data.accounts"),
         find(eq(get("email"), serviceAccountEmail)),
         tap((xx) => {
@@ -71,7 +71,7 @@ export const serviceAccountCreate = ({
               logger.debug(`creating service account ${serviceAccountName}`);
             },
             () =>
-              axios.post("/", {
+              httpClient.post("/", {
                 accountId: serviceAccountName,
                 serviceAccount: {
                   displayName: `${serviceAccountName} service account`,
@@ -95,9 +95,9 @@ export const serviceAccountDelete = ({
 }) =>
   pipe(
     all({
-      axios: pipe(
+      httpClient: pipe(
         () => ({ accessToken, projectId }),
-        createAxiosServiceAccount
+        createHttpClientServiceAccount
       ),
       serviceAccountEmail: pipe(
         () => ({
@@ -110,13 +110,13 @@ export const serviceAccountDelete = ({
     tap(({ serviceAccountEmail }) => {
       console.log(`Deleting service account ${serviceAccountEmail}`);
     }),
-    ({ axios, serviceAccountEmail }) =>
+    ({ httpClient, serviceAccountEmail }) =>
       pipe(
         tap((xx) => {
           logger.debug("getting service accounts");
         }),
         () => "/",
-        axios.get,
+        httpClient.get,
         get("data.accounts"),
         find(eq(get("email"), serviceAccountEmail)),
         tap((xx) => {
@@ -129,7 +129,7 @@ export const serviceAccountDelete = ({
               logger.debug(`deleting service account ${serviceAccountName}`);
             }),
             tryCatch(
-              (account) => axios.delete(`/${account.uniqueId}`),
+              (account) => httpClient.delete(`/${account.uniqueId}`),
               switchCase(eq(get("response.status"), 404), undefined, (error) =>
                 Promise.reject(error)
               )
@@ -145,12 +145,12 @@ export const serviceAccountDelete = ({
       )()
   )();
 
-const createAxiosServiceAccountKey = ({
+const createHttpClientServiceAccountKey = ({
   accessToken,
   projectId,
   serviceAccountEmail,
 }) =>
-  AxiosMaker({
+  HttpClient({
     baseURL: `https://iam.googleapis.com/v1/projects/${projectId}/serviceAccounts/${serviceAccountEmail}/keys`,
     onHeaders: () => ({
       Authorization: `Bearer ${accessToken}`,
@@ -176,16 +176,16 @@ export const serviceAccountKeyCreate = ({
       ),
     }),
     assign({
-      axios: pipe(
+      httpClient: pipe(
         ({ serviceAccountEmail }) => ({
           accessToken,
           projectId,
           serviceAccountEmail,
         }),
-        createAxiosServiceAccountKey
+        createHttpClientServiceAccountKey
       ),
     }),
-    ({ axios, serviceAccountEmail }) =>
+    ({ httpClient, serviceAccountEmail }) =>
       pipe(
         switchCase(
           tryCatch(
@@ -201,7 +201,7 @@ export const serviceAccountKeyCreate = ({
                 `creating service account keys for ${serviceAccountEmail}`
               );
             }),
-            () => axios.post("/", {}),
+            () => httpClient.post("/", {}),
             get("data"),
             tap((xx) => {
               logger.debug("service account keys created");
@@ -239,16 +239,16 @@ export const serviceAccountKeyDelete = ({
       ),
     }),
     assign({
-      axios: pipe(
+      httpClient: pipe(
         ({ serviceAccountEmail }) => ({
           accessToken,
           projectId,
           serviceAccountEmail,
         }),
-        createAxiosServiceAccountKey
+        createHttpClientServiceAccountKey
       ),
     }),
-    ({ axios, serviceAccountEmail }) =>
+    ({ httpClient, serviceAccountEmail }) =>
       pipe(
         switchCase(
           tryCatch(
@@ -270,7 +270,7 @@ export const serviceAccountKeyDelete = ({
               logger.debug(`serviceAccountKeyDelete`);
             }),
             tryCatch(
-              ({ private_key_id }) => axios.delete(`/${private_key_id}`),
+              ({ private_key_id }) => httpClient.delete(`/${private_key_id}`),
               (error, { private_key_id }) => {
                 logger.error(`error deleting key ${private_key_id}`);
               }

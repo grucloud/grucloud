@@ -18,7 +18,7 @@ const logger = Logger({
   prefix: "GcpRunServiceIamMember",
 });
 
-import { createAxiosMakerGoogle } from "../../GoogleCommon.js";
+import { createHttpClientGoogle } from "../../GoogleCommon.js";
 
 const findName = () =>
   pipe(({ service, location }) => `${service}::${location}`);
@@ -66,19 +66,19 @@ const configDefault = ({ name, properties, dependencies: { service } }) =>
   )();
 
 const getIamPolicy =
-  ({ axios }) =>
+  ({ httpClient }) =>
   ({ service }) =>
     pipe(
       tap(() => {
         assert(service);
       }),
       () => `/${service}:getIamPolicy`,
-      axios.get,
+      httpClient.get,
       get("data")
     )();
 
 const getList =
-  ({ axios, config }) =>
+  ({ httpClient, config }) =>
   ({ lives }) =>
     pipe(
       lives.getByType({
@@ -94,7 +94,7 @@ const getList =
             location: labels["cloud.googleapis.com/location"],
           }),
           assign({
-            policy: getIamPolicy({ axios }),
+            policy: getIamPolicy({ httpClient }),
           })
         )
       ),
@@ -102,18 +102,18 @@ const getList =
     )();
 
 const create =
-  ({ axios, config }) =>
+  ({ httpClient, config }) =>
   ({ payload }) =>
     pipe(
       tap((xx) => {
         logger.info("create");
       }),
       () => payload,
-      getIamPolicy({ axios }),
+      getIamPolicy({ httpClient }),
       ({ etag }) => ({
         name: `setIamPolicy`,
         fn: () =>
-          axios.request(`/${payload.service}:setIamPolicy`, {
+          httpClient.request(`/${payload.service}:setIamPolicy`, {
             method: "POST",
             data: { policy: { ...payload.policy, etag } },
           }),
@@ -125,7 +125,7 @@ const create =
       })
     )();
 
-const update = ({ axios, config }) =>
+const update = ({ httpClient, config }) =>
   pipe(
     tap((xx) => {
       logger.info("update");
@@ -133,7 +133,7 @@ const update = ({ axios, config }) =>
     ({ payload, live }) => ({
       name: `setIamPolicy`,
       fn: () =>
-        axios.request(`/${payload.service}:setIamPolicy`, {
+        httpClient.request(`/${payload.service}:setIamPolicy`, {
           method: "POST",
           data: { policy: { ...payload.policy, etag: live.policy.etag } },
         }),
@@ -153,24 +153,24 @@ export const GcpRunServiceIamMember = pipe(
     assert(config.stage);
   }),
   assign({
-    axios: pipe(
+    httpClient: pipe(
       ({ config }) => ({
         baseURL: `https://${config.region}-run.googleapis.com/v1`,
         url: `/projects/${config.projectId}/locations/${config.region}/services`,
         config,
       }),
-      createAxiosMakerGoogle
+      createHttpClientGoogle
     ),
   }),
-  ({ spec, config, axios }) => ({
+  ({ spec, config, httpClient }) => ({
     spec,
-    getList: getList({ axios, config }),
+    getList: getList({ httpClient, config }),
     findName,
     findId: findName,
     getByName,
     configDefault,
-    create: create({ axios, config }),
-    update: update({ axios, config }),
+    create: create({ httpClient, config }),
+    update: update({ httpClient, config }),
     findDependencies: findDependencies({ config }),
     cannotBeDeleted: () => () => true,
   })

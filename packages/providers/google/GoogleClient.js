@@ -34,7 +34,7 @@ import { tos } from "@grucloud/core/tos.js";
 
 import Logger from "@grucloud/core/logger.js";
 const logger = Logger({ prefix: "GoogleClient" });
-import { createAxiosMakerGoogle } from "./GoogleCommon.js";
+import { createHttpClientGoogle } from "./GoogleCommon.js";
 
 const onResponseListDefault = () => get("items", []);
 
@@ -454,7 +454,7 @@ export default ({
         findDependencies ??
         spec.findDependencies ??
         findDependenciesDefault({ spec }),
-      axios: createAxiosMakerGoogle({
+      httpClient: createHttpClientGoogle({
         baseURL: baseURL ?? spec.baseUrl,
         config,
       }),

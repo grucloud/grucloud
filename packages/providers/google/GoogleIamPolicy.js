@@ -17,7 +17,7 @@ import {
   uniq,
   when,
 } from "riocuru";
-import AxiosMaker from "@grucloud/core/AxiosMaker.js";
+import HttpClient from "@grucloud/core/HttpClient.js";
 
 import Logger from "@grucloud/core/logger.js";
 const logger = Logger({ prefix: "GoogleIamPolicy" });
@@ -97,8 +97,8 @@ const bindingsRemove = ({ currentBindings, memberToRemove }) =>
     })
   );
 
-const createAxiosIam = ({ projectId, accessToken }) =>
-  AxiosMaker({
+const createHttpClientIam = ({ projectId, accessToken }) =>
+  HttpClient({
     baseURL: `https://cloudresourcemanager.googleapis.com/v1/projects/${projectId}`,
     onHeaders: () => ({
       Authorization: `Bearer ${accessToken}`,
@@ -114,19 +114,19 @@ const MemberServiceAccount = ({ serviceAccountName, projectId }) =>
 export const iamPolicyAdd = ({ accessToken, projectId, serviceAccountName }) =>
   pipe(
     all({
-      axios: pipe(() => ({ projectId, accessToken }), createAxiosIam),
+      httpClient: pipe(() => ({ projectId, accessToken }), createHttpClientIam),
       member: pipe(
         () => ({ serviceAccountName, projectId }),
         MemberServiceAccount
       ),
     }),
-    ({ axios, member }) =>
+    ({ httpClient, member }) =>
       pipe(
         tap(() => {
           logger.debug("getting iam policy");
         }),
         () => ":getIamPolicy",
-        axios.post,
+        httpClient.post,
         get("data"),
         (currentPolicy) =>
           pipe(
@@ -147,7 +147,7 @@ export const iamPolicyAdd = ({ accessToken, projectId, serviceAccountName }) =>
                   logger.debug(`new policy:`);
                   logger.debug(tos(newPolicy));
                 }),
-                (policy) => axios.post(":setIamPolicy", { policy }),
+                (policy) => httpClient.post(":setIamPolicy", { policy }),
                 tap((xx) => {
                   logger.debug("iam policy updated");
                 })
@@ -167,7 +167,7 @@ export const iamPolicyRemove = ({
 }) =>
   pipe(
     all({
-      axios: pipe(() => ({ projectId, accessToken }), createAxiosIam),
+      httpClient: pipe(() => ({ projectId, accessToken }), createHttpClientIam),
       memberToRemove: pipe(
         () => ({
           serviceAccountName,
@@ -179,13 +179,13 @@ export const iamPolicyRemove = ({
     tap(({ memberToRemove }) => {
       console.log(`Removing Iam binding for member ${memberToRemove} `);
     }),
-    ({ axios, memberToRemove }) =>
+    ({ httpClient, memberToRemove }) =>
       pipe(
         tap(() => {
           logger.debug("getting iam policy");
         }),
         () => ":getIamPolicy",
-        axios.post,
+        httpClient.post,
         get("data"),
         (currentPolicy) =>
           pipe(
@@ -208,7 +208,7 @@ export const iamPolicyRemove = ({
                   logger.debug(`new policy:`);
                   logger.debug(tos(newPolicy));
                 }),
-                (policy) => axios.post(":setIamPolicy", { policy }),
+                (policy) => httpClient.post(":setIamPolicy", { policy }),
                 tap((xx) => {
                   logger.debug("iam policy updated");
                 })

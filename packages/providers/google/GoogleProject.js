@@ -2,13 +2,13 @@ import assert from "node:assert";
 
 import { eq, filter, find, get, isEmpty, pipe, switchCase, tap } from "riocuru";
 
-import AxiosMaker from "@grucloud/core/AxiosMaker.js";
+import HttpClient from "@grucloud/core/HttpClient.js";
 
 import Logger from "@grucloud/core/logger.js";
 const logger = Logger({ prefix: "GoogleProject" });
 
-const axiosProjectMaker = ({ accessToken }) =>
-  AxiosMaker({
+const httpClientProjectMaker = ({ accessToken }) =>
+  HttpClient({
     baseURL: `https://cloudresourcemanager.googleapis.com/v1/projects`,
     onHeaders: () => ({
       Authorization: `Bearer ${accessToken}`,
@@ -22,11 +22,11 @@ export const createProject = ({ accessToken, projectName, projectId }) =>
       assert(projectName);
     }),
     () => ({ accessToken }),
-    axiosProjectMaker,
-    (axiosProject) =>
+    httpClientProjectMaker,
+    (httpClientProject) =>
       pipe(
         () => "/",
-        axiosProject.get,
+        httpClientProject.get,
         get("data.projects"),
         tap((projects) => {
           logger.debug(`Current projects: ${JSON.stringify(projects)}`);
@@ -42,7 +42,7 @@ export const createProject = ({ accessToken, projectName, projectId }) =>
               );
             }),
             () =>
-              axiosProject.post("/", {
+              httpClientProject.post("/", {
                 name: projectName,
                 projectId,
               }),

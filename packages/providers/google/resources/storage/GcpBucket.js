@@ -40,7 +40,7 @@ const configDefault =
       })
     );
 
-const getIam = ({ client: { axios }, config }) =>
+const getIam = ({ client: { httpClient }, config }) =>
   pipe(
     tap((item) => {
       assert(item.name, "item.name");
@@ -48,7 +48,7 @@ const getIam = ({ client: { axios }, config }) =>
     }),
     (item) => ({
       name: `getIam ${item.name}`,
-      fn: pipe(() => `/b/${item.name}/iam`, axios.get),
+      fn: pipe(() => `/b/${item.name}/iam`, httpClient.get),
       config,
     }),
     retryCallOnError,
@@ -115,7 +115,7 @@ const create =
           }),
           (data) => ({
             name: `setIam ${name}`,
-            fn: () => client.axios.put(`/b/${name}/iam`, data),
+            fn: () => client.httpClient.put(`/b/${name}/iam`, data),
             config,
           }),
           retryCallOnError
@@ -139,7 +139,7 @@ const getList =
     )();
 
 const destroy =
-  ({ client: { axios }, config }) =>
+  ({ client: { httpClient }, config }) =>
   ({ id: bucketName }) =>
     pipe(
       tap(() => {
@@ -148,7 +148,7 @@ const destroy =
       }),
       () => ({
         name: `list object to destroy on bucket ${bucketName}`,
-        fn: pipe(() => `/b/${bucketName}/o`, axios.get),
+        fn: pipe(() => `/b/${bucketName}/o`, httpClient.get),
         config,
       }),
       retryCallOnError,
@@ -159,14 +159,14 @@ const destroy =
       map.pool(mapPoolSize, (item) =>
         retryCallOnError({
           name: `destroy objects in ${bucketName}`,
-          fn: () => axios.delete(item.selfLink),
+          fn: () => httpClient.delete(item.selfLink),
           config,
           isExpectedException: isExpectedException404,
         })
       ),
       () => ({
         name: `destroy ${bucketName}`,
-        fn: pipe(() => `/b/${bucketName}`, axios.delete),
+        fn: pipe(() => `/b/${bucketName}`, httpClient.delete),
         config,
         isExpectedException: isExpectedException404,
       }),

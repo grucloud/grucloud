@@ -25,7 +25,7 @@ import { buildGetId } from "@grucloud/core/Common.js";
 import {
   findDependenciesResourceGroup,
   configDefaultGeneric,
-  createAxiosAzure,
+  createHttpClientAzure,
   AZURE_KEYVAULT_AUDIENCE,
 } from "../AzureCommon.js";
 
@@ -46,7 +46,7 @@ const decorateKey =
             baseURL,
             bearerToken: () => config.bearerToken(AZURE_KEYVAULT_AUDIENCE),
           }),
-          createAxiosAzure,
+          createHttpClientAzure,
           callProp("get", "?api-version=7.2"),
           get("data.key")
         ),
@@ -74,7 +74,7 @@ const assignVersions = ({ uri, config }) =>
             baseURL,
             bearerToken: () => config.bearerToken(AZURE_KEYVAULT_AUDIENCE),
           }),
-          createAxiosAzure,
+          createHttpClientAzure,
           callProp("get", "/versions?api-version=7.2"),
           get("data.value")
         ),
@@ -89,14 +89,14 @@ const assignVersions = ({ uri, config }) =>
     ),
   });
 
-const assignIam = ({ axios, uri, config }) =>
+const assignIam = ({ httpClient, uri, config }) =>
   assign({
     iam: ({ id, properties }) =>
       pipe(
         tap((params) => {
           assert(id);
         }),
-        () => axios,
+        () => httpClient,
         callProp(
           "get",
           `${id}/providers/Microsoft.Authorization/roleAssignments?api-version=2015-07-01`
@@ -196,8 +196,8 @@ export const fnSpecs = ({ config }) =>
             list: true,
           },
         },
-        decorate: ({ axios }) =>
-          pipe(() => ({ axios, uri: "vaultUri", config }), assignIam)(),
+        decorate: ({ httpClient }) =>
+          pipe(() => ({ httpClient, uri: "vaultUri", config }), assignIam)(),
         findDependencies: ({ live, lives }) => [
           findDependenciesResourceGroup({ live, lives, config }),
           {

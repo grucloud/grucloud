@@ -34,7 +34,7 @@ export const MockClient = ({ spec, url, config, findId, configDefault }) => {
     type: "mock",
     spec,
     config,
-    axios: createAxios({ spec, url, config }),
+    httpClient: createAxios({ spec, url, config }),
     findId,
     configDefault,
     findName: () => pipe(() => "name", get)(),
