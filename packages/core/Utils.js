@@ -1,7 +1,6 @@
 import assert from "assert";
 import { filterOut, get, isEmpty, not, pipe, tap } from "riocuru";
-export const checkEnv = (mandatoryEnv = []) => {
-  const { CONFIG_ENV = "dev" } = process.env;
+export const checkEnv = (mandatoryEnv = []) =>
   pipe(
     mandatoryEnv,
     filterOut((env) => pipe(process.env, get([env]))),
@@ -11,15 +10,15 @@ export const checkEnv = (mandatoryEnv = []) => {
         Error(
           `${missingEnv.join(
             ","
-          )} is missing from the environment files "config/default.env" or "config/${CONFIG_ENV}.env" `
+          )} is missing from the environment files "config/default.env" or "config/${
+            process.env.CONFIG_ENV ?? "dev"
+          }.env" `
         )
       );
     })
   );
-};
 //TODO do we need this ?
-export const checkConfig = ({ config, mandatoryConfigKeys = [] }) => {
-  const { CONFIG_ENV = "dev" } = process.env;
+export const checkConfig = ({ config, mandatoryConfigKeys = [] }) =>
   pipe(
     mandatoryConfigKeys,
     filterOut((key) => pipe(config, get([key]))),
@@ -29,9 +28,10 @@ export const checkConfig = ({ config, mandatoryConfigKeys = [] }) => {
         Error(
           `${missingKeys.join(
             ","
-          )} is missing from the config files "config/default.js" or "config/${CONFIG_ENV}.js" `
+          )} is missing from the config files "config/default.js" or "config/${
+            process.env.CONFIG_ENV ?? "dev"
+          }.js" `
         )
       );
     })
   );
-};

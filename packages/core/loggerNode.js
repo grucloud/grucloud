@@ -1,10 +1,12 @@
 import { createLogger, format, transports } from "winston";
 import {
+  callProp,
   eq,
   forEach,
   get,
   identity,
   pipe,
+  prepend,
   switchCase,
   tap,
   tryCatch,
@@ -42,7 +44,7 @@ pipe(
         // eslint-disable-next-line riocuru/no-sync
         fs.unlinkSync(filename);
       }),
-      () => {}
+      () => undefined
     )
   )
 );
@@ -65,21 +67,20 @@ pipe(
   })
 );
 
-const loggerNode = ({ prefix = "" }) => {
-  return {
+const logError = (msg) => logger.error(msg);
+const logInfo = (msg) => logger.info(msg);
+const logDebug = (msg) => logger.debug(msg);
+
+const loggerNode = pipe(
+  get("prefix", ""),
+  callProp("padEnd", 12, " "),
+  (paddedPrefix) => ({
     logger,
-    error: (...args) => {
-      const msg = `${prefix.padEnd(12, " ")} ${args}`;
-      return logger.error(msg);
-    },
-    info: (...args) => {
-      const msg = `${prefix.padEnd(12, " ")} ${args}`;
-      return logger.info(msg);
-    },
-    debug: (...args) => {
-      const msg = `${prefix.padEnd(12, " ")} ${args}`;
-      return logger.debug(msg);
-    },
-  };
-};
+    error: (...args) =>
+      pipe(args, String, prepend(`${paddedPrefix} `), logError),
+    info: (...args) => pipe(args, String, prepend(`${paddedPrefix} `), logInfo),
+    debug: (...args) =>
+      pipe(args, String, prepend(`${paddedPrefix} `), logDebug),
+  })
+);
 export default loggerNode;

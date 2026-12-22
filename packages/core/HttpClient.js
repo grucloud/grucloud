@@ -107,39 +107,71 @@ const normalizeArgs = ([urlOrConfig, maybeConfig = {}]) =>
 
 export const httpRequest = (options) => HttpClient().request(options);
 
-const HttpClient = ({
-  baseURL = "",
+const buildFetchInit = ({
+  method,
+  contentType,
+  onHeaders,
+  headers,
+  data,
+  timeout,
+  body,
   dispatcher,
-  onHeaders = () => ({}),
-  contentType = "application/json",
-  timeout = 30e3,
-} = {}) => {
-  const request = (...args) =>
+}) => ({
+  method,
+  headers: buildHeaders({ contentType, onHeaders, headers, data }),
+  signal: AbortSignal.timeout(timeout),
+  ...(not(eq(body, undefined))() && { body }),
+  ...(dispatcher && { dispatcher }),
+});
+
+const executeRequest =
+  ({ baseURL, dispatcher, onHeaders, contentType, timeout }) =>
+  ({
+    url = "",
+    method = "GET",
+    data,
+    headers = {},
+    baseURL: reqBaseURL,
+    timeout: reqTimeout,
+    dispatcher: reqDispatcher,
+  }) =>
     pipe(
-      args,
-      normalizeArgs,
-      ({
-        url = "",
-        method = "GET",
-        data,
-        headers = {},
-        baseURL: reqBaseURL,
-        timeout: reqTimeout,
-        dispatcher: reqDispatcher,
-      }) => {
-        const effectiveBaseURL = reqBaseURL ?? baseURL;
-        const effectiveDispatcher = reqDispatcher ?? dispatcher;
-        const fullUrl = buildFullUrl({ baseURL: effectiveBaseURL, url });
-        const body = serializeBody(data);
-        const requestConfig = { method, baseURL: effectiveBaseURL, url };
-        const fetchInit = {
-          method,
-          headers: buildHeaders({ contentType, onHeaders, headers, data }),
-          signal: AbortSignal.timeout(reqTimeout ?? timeout),
-          ...(not(eq(body, undefined))() && { body }),
-          ...(effectiveDispatcher && { dispatcher: effectiveDispatcher }),
-        };
-        return pipe(
+      () => ({
+        effectiveBaseURL: reqBaseURL ?? baseURL,
+        effectiveDispatcher: reqDispatcher ?? dispatcher,
+      }),
+      assign({
+        fullUrl: pipe(
+          all({
+            baseURL: get("effectiveBaseURL"),
+            url: () => url,
+          }),
+          buildFullUrl
+        ),
+        body: () => serializeBody(data),
+        requestConfig: all({
+          method: () => method,
+          baseURL: get("effectiveBaseURL"),
+          url: () => url,
+        }),
+      }),
+      assign({
+        fetchInit: pipe(
+          all({
+            method: () => method,
+            contentType: () => contentType,
+            onHeaders: () => onHeaders,
+            headers: () => headers,
+            data: () => data,
+            timeout: () => reqTimeout ?? timeout,
+            body: get("body"),
+            dispatcher: get("effectiveDispatcher"),
+          }),
+          buildFetchInit
+        ),
+      }),
+      ({ fullUrl, requestConfig, fetchInit }) =>
+        pipe(
           tap(() => {
             logger.debug(`fetch request ${method} ${fullUrl}`);
           }),
@@ -178,37 +210,51 @@ const HttpClient = ({
               (err) => Promise.reject(err)
             )
           )
-        )();
-      }
-    );
+        )()
+    )();
 
-  return {
-    request,
-    get: (...[url, config]) =>
-      pipe(
-        () => ({
-          name: `get url ${url}`,
-          fn: () => request(url, { ...config, method: "GET" }),
-          config: { retryDelay: 10e3 },
-        }),
-        retryCallOnError
-      )(),
-    post: (...[url, data, config]) =>
-      pipe(
-        () => ({
-          name: `post url ${url}`,
-          fn: () => request(url, { ...config, method: "POST", data }),
-          config: { retryDelay: 10e3 },
-        }),
-        retryCallOnError
-      )(),
-    put: (...[url, data, config]) =>
-      request(url, { ...config, method: "PUT", data }),
-    patch: (...[url, data, config]) =>
-      request(url, { ...config, method: "PATCH", data }),
-    delete: (...[url, config]) =>
-      request(url, { ...config, method: "DELETE" }),
-  };
-};
+const makeRequest =
+  (clientConfig) =>
+  (...args) =>
+    pipe(args, normalizeArgs, executeRequest(clientConfig));
+
+const HttpClient = ({
+  baseURL = "",
+  dispatcher,
+  onHeaders = () => ({}),
+  contentType = "application/json",
+  timeout = 30e3,
+} = {}) =>
+  pipe(
+    { baseURL, dispatcher, onHeaders, contentType, timeout },
+    makeRequest,
+    (request) => ({
+      request,
+      get: (...[url, config]) =>
+        pipe(
+          () => ({
+            name: `get url ${url}`,
+            fn: () => request(url, { ...config, method: "GET" }),
+            config: { retryDelay: 10e3 },
+          }),
+          retryCallOnError
+        )(),
+      post: (...[url, data, config]) =>
+        pipe(
+          () => ({
+            name: `post url ${url}`,
+            fn: () => request(url, { ...config, method: "POST", data }),
+            config: { retryDelay: 10e3 },
+          }),
+          retryCallOnError
+        )(),
+      put: (...[url, data, config]) =>
+        request(url, { ...config, method: "PUT", data }),
+      patch: (...[url, data, config]) =>
+        request(url, { ...config, method: "PATCH", data }),
+      delete: (...[url, config]) =>
+        request(url, { ...config, method: "DELETE" }),
+    })
+  );
 
 export default HttpClient;

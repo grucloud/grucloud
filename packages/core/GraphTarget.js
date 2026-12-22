@@ -122,9 +122,7 @@ const buildGraphTargetNodes = ({ providers, options }) =>
             resources: provider.getTargetResources(),
             options,
           }),
-        (error, provider) => {
-          return { error, provider: provider.toString() };
-        }
+        (error, provider) => ({ error, provider: provider.toString() })
       )
     ),
     tap.if(get("error"), (error) => Promise.reject(error)),
@@ -142,10 +140,14 @@ const buildGraphTargetAssociation = ({ providers, options }) =>
             resources: provider.getTargetResources(),
             options,
           }),
-        (error, provider) => {
-          console.error(error);
-          return { error, provider: provider.toString() };
-        }
+        (error, provider) =>
+          pipe(
+            error,
+            tap((err) => {
+              console.error(err);
+            }),
+            (err) => ({ error: err, provider: provider.toString() })
+          )
       )
     ),
     callProp("join", "\n")

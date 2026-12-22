@@ -17,6 +17,7 @@ import {
   isFunction,
   isIn,
   map,
+  noop,
   objOf,
   pick,
   pipe,
@@ -99,93 +100,303 @@ const buildDependsOnReverse = (stacks) =>
       )()
   )();
 
-export const ProviderGru = ({
-  mapGloblalNameToResource = new Map(),
-  hookGlobal,
-  stacks,
-  lives = createLives(),
-  programOptions = {},
-}) => {
-  assert(Array.isArray(stacks));
-  assert(mapGloblalNameToResource);
-  assert(programOptions);
-  const getResource = createGetResource({ mapGloblalNameToResource });
+const getProviderConfig = pipe(
+  get("provider.config"),
+  tap((config) => {
+    assert(config);
+  })
+);
 
-  const getProviderConfig = pipe(
-    get("provider.config"),
-    tap((config) => {
-      assert(config);
-    })
+const listLives = ({
+  onStateChange,
+  onProviderEnd = noop,
+  options,
+  readWrite,
+}) =>
+  pipe(
+    tap((providers) => {
+      //logger.info(`listLives ${JSON.stringify({ options, readWrite })}`);
+      assert(onStateChange);
+      assert(providers);
+    }),
+    map((provider) =>
+      pipe(
+        tap(() => {
+          assert(provider);
+        }),
+        () => ({ onStateChange, options, readWrite }),
+        provider.listLives,
+        tap(
+          pipe(
+            assign({ onStateChange: () => onStateChange }),
+            provider.spinnersStopListLives
+          )
+        ),
+        tap(pipe(assign({ provider }), onProviderEnd))
+      )()
+    ),
+    addErrorToResults
   );
 
-  const onStateChangeResource =
-    ({ operation, onStateChange }) =>
-    ({ resource, error, ...other }) =>
+const startHookGlobalSpinners = ({ hookType, onStateChange, hookInstance }) =>
+  pipe(
+    () => {
+      //logger.debug(`startHookGlobalSpinners: ${hookType}`);
+      assert(hookType);
+      assert(onStateChange);
+      assert(hookInstance[hookType]);
+    },
+    () => ({
+      context: contextFromHookGlobalInit({ hookType }),
+      nextState: "WAITING",
+      indent: 2,
+    }),
+    onStateChange,
+    () => hookInstance,
+    get(hookType),
+    get("actions"),
+    forEach((action) =>
+      onStateChange({
+        context: contextFromHookGlobalAction({
+          hookType,
+          name: action.name,
+        }),
+        nextState: "WAITING",
+        indent: 4,
+      })
+    )
+  )();
+
+const runGlobalActions = ({
+  actions,
+  hookType,
+  onStateChange,
+  actionPayload,
+}) =>
+  pipe(
+    tap(() => {
+      logger.debug(`runGlobalActions: ${hookType}, #action ${size(actions)}`);
+      //assert(Array.isArray(actions), "actions is not an array");
+      assert(hookType);
+      assert(onStateChange);
+    }),
+    () => actions,
+    map((action) =>
       pipe(
-        tap((params) => {
-          assert(resource, "no resource");
-          assert(resource.type, "no resource.type");
+        tap(() => {
+          assert(action);
+          assert(isFunction(action.command), `command is not a function`);
+          assert(action.name, "action is missing the name properties");
+          logger.debug(`action name: ${action.name}`);
         }),
-        () => ({
-          context: contextFromResource({ operation, resource }),
-          error,
-          ...other,
-        }),
-        onStateChange,
-        tap.if(
-          () => error,
+        tap(
           pipe(
             () => ({
-              context: contextFromPlanner({
-                providerName: resource.providerName,
-                title: TitleDeploying,
+              context: contextFromHookGlobalAction({
+                hookType,
+                name: action.name,
               }),
-              nextState: nextStateOnError(true),
+              nextState: "RUNNING",
             }),
-            onStateChange,
-            () => ({
-              context: contextFromProvider({
-                providerName: getProvider(resource).displayName(),
+            onStateChange
+          )
+        ),
+        tryCatch(
+          () => action.command(actionPayload),
+          pipe(
+            objOf("error"),
+            convertError,
+            tap((error) => {
+              logger.error(
+                `runCommandGlobal ${convertError({
+                  error,
+                  name: action.name,
+                })}`
+              );
+            }),
+            (error) => ({ error, action: action.name })
+          )
+        ),
+        tap(
+          pipe(
+            ({ error } = {}) => ({
+              context: contextFromHookGlobalAction({
+                hookType,
+                name: action.name,
               }),
-              nextState: nextStateOnError(true),
+              nextState: nextStateOnError(error),
+              error,
             }),
             onStateChange
           )
         )
-      )();
+      )()
+    ),
+    all({ error: some(get("error")), results: identity }),
+    tap((result) => {
+      assert(result);
+    })
+  )();
 
-  const upsertResources =
-    ({ onStateChange, title }) =>
-    (plans) =>
+const runHookInstance = ({ hookType, onStateChange, hookInstance }) =>
+  pipe(
+    tap(() => {
+      assert(hookInstance);
+      assert(hookInstance[hookType]);
+    }),
+    tap(
       pipe(
-        tap((params) => {
-          assert(onStateChange);
-          assert(title);
-          assert(Array.isArray(plans));
-          assert(plans);
+        () => ({
+          hookType,
+          onStateChange,
+          hookInstance,
         }),
-        () => plans,
-        switchCase(
-          isEmpty,
-          pipe(() => ({ error: false, plans })),
+        startHookGlobalSpinners
+      )
+    ),
+    tap(
+      pipe(
+        () => ({
+          context: contextFromHookGlobalInit({ hookType }),
+          nextState: "RUNNING",
+        }),
+        onStateChange
+      )
+    ),
+    tryCatch(
+      pipe(
+        () => hookInstance,
+        get(hookType),
+        callProp("init"),
+        tap((actionPayload) => {
+          logger.debug(`init result: ${actionPayload}`);
+        }),
+        tap(
           pipe(
             () => ({
-              plans,
-              dependsOnType: getSpecs(),
-              dependsOnInstance: mapToGraph(mapGloblalNameToResource),
-              executor: plannerExecutor,
-              onStateChange: onStateChangeResource({
-                operation: TitleDeploying,
-                onStateChange,
-              }),
+              context: contextFromHookGlobalInit({ hookType }),
+              nextState: "DONE",
             }),
-            Planner,
-            callProp("run")
+            onStateChange
           )
-        )
-      )();
+        ),
+        (actionPayload) => ({ kind: "#hookActions", actionPayload }),
+        assign({
+          results: pipe(
+            ({ actionPayload }) => ({
+              onStateChange,
+              actions: hookInstance[hookType].actions,
+              hookType,
+              actionPayload,
+            }),
+            runGlobalActions
+          ),
+        }),
+        assignErrorToObject
+      ),
+      pipe(
+        objOf("error"),
+        convertError,
+        tap((error) => {
+          logger.error(`runHookInstance ${hookType}, ${tos(error)}`);
+        }),
+        tap(
+          pipe(
+            (error) => ({
+              context: contextFromHookGlobalInit({ hookType }),
+              nextState: "ERROR",
+              error,
+            }),
+            onStateChange
+          )
+        ),
+        (error) => ({ error, hookType })
+      )
+    ),
+    tap((result) => {
+      assert(result);
+    })
+  )();
 
-  const plannerExecutor = ({ item: { resource, live, action, diff } }) =>
+const makeGetProviders = ({ stacks }) =>
+  pipe(
+    tap(() => {
+      assert(stacks);
+    }),
+    () => stacks,
+    pluck("provider")
+  );
+
+const makeGetSpecs =
+  ({ getProviders }) =>
+  () =>
+    pipe(getProviders, flatMap(callProp("getSpecs")))();
+
+const makeGetStack =
+  ({ stacks }) =>
+  ({ providerName }) =>
+    pipe(
+      () => stacks,
+      find(eq(get("provider.name"), providerName)),
+      tap.if(isEmpty, () => {
+        assert(`no provider with name: '${providerName}'`);
+      })
+    )();
+
+const makeGetProvider =
+  ({ getProviders }) =>
+  ({ providerName }) =>
+    pipe(
+      tap(() => {
+        assert(providerName);
+      }),
+      getProviders,
+      find(eq(get("name"), providerName)),
+      tap.if(isEmpty, () => {
+        assert(`no provider with name: '${providerName}'`);
+      })
+    )();
+
+const makeOnStateChangeResource =
+  ({ getProvider }) =>
+  ({ operation, onStateChange }) =>
+  ({ resource, error, ...other }) =>
+    pipe(
+      tap((params) => {
+        assert(resource, "no resource");
+        assert(resource.type, "no resource.type");
+      }),
+      () => ({
+        context: contextFromResource({ operation, resource }),
+        error,
+        ...other,
+      }),
+      onStateChange,
+      tap.if(
+        () => error,
+        pipe(
+          () => ({
+            context: contextFromPlanner({
+              providerName: resource.providerName,
+              title: TitleDeploying,
+            }),
+            nextState: nextStateOnError(true),
+          }),
+          onStateChange,
+          () => ({
+            context: contextFromProvider({
+              providerName: getProvider(resource).displayName(),
+            }),
+            nextState: nextStateOnError(true),
+          }),
+          onStateChange
+        )
+      )
+    )();
+
+const makePlannerExecutor =
+  ({ getResource, lives, mapGloblalNameToResource, programOptions }) =>
+  ({ item: { resource, live, action, diff } }) =>
     pipe(
       tap(() => {
         assert(resource);
@@ -267,31 +478,46 @@ export const ProviderGru = ({
       pick(["input", "output"])
     )();
 
-  const getProviders = pipe(
-    tap(() => {
-      assert(stacks);
-    }),
-    () => stacks,
-    pluck("provider")
-  );
+const makeUpsertResources =
+  ({
+    getSpecs,
+    mapGloblalNameToResource,
+    plannerExecutor,
+    onStateChangeResource,
+  }) =>
+  ({ onStateChange, title }) =>
+  (plans) =>
+    pipe(
+      tap((params) => {
+        assert(onStateChange);
+        assert(title);
+        assert(Array.isArray(plans));
+        assert(plans);
+      }),
+      () => plans,
+      switchCase(
+        isEmpty,
+        pipe(() => ({ error: false, plans })),
+        pipe(
+          () => ({
+            plans,
+            dependsOnType: getSpecs(),
+            dependsOnInstance: mapToGraph(mapGloblalNameToResource),
+            executor: plannerExecutor,
+            onStateChange: onStateChangeResource({
+              operation: TitleDeploying,
+              onStateChange,
+            }),
+          }),
+          Planner,
+          callProp("run")
+        )
+      )
+    )();
 
-  const getSpecs = pipe(getProviders, flatMap(pipe(callProp("getSpecs"))));
-  pipe(
-    () => stacks,
-    forEach(({ provider, resources, hooks }) =>
-      pipe(
-        tap(() => {
-          assert(provider);
-          assert(provider.register);
-        }),
-        () => ({ resources, hooks }),
-        provider.register,
-        () => provider.setLives(lives)
-      )()
-    )
-  )();
-
-  const onStateChangeDefault = ({ onStateChange }) =>
+const makeOnStateChangeDefault =
+  ({ getProvider }) =>
+  ({ onStateChange }) =>
     when(
       pipe(get("nextState"), isIn(["DONE", "ERROR"])),
       pipe(
@@ -304,59 +530,9 @@ export const ProviderGru = ({
       )
     );
 
-  const getStack = ({ providerName }) =>
-    pipe(
-      () => stacks,
-      find(eq(get("provider.name"), providerName)),
-      tap.if(isEmpty, () => {
-        assert(`no provider with name: '${providerName}'`);
-      })
-    )();
-
-  const getProvider = ({ providerName }) =>
-    pipe(
-      tap(() => {
-        assert(providerName);
-      }),
-      getProviders,
-      find(eq(get("name"), providerName)),
-      tap.if(isEmpty, () => {
-        assert(`no provider with name: '${providerName}'`);
-      })
-    )();
-
-  const listLives = ({
-    onStateChange,
-    onProviderEnd = () => {},
-    options,
-    readWrite,
-  }) =>
-    pipe(
-      tap((providers) => {
-        //logger.info(`listLives ${JSON.stringify({ options, readWrite })}`);
-        assert(onStateChange);
-        assert(providers);
-      }),
-      map((provider) =>
-        pipe(
-          tap(() => {
-            assert(provider);
-          }),
-          () => ({ onStateChange, options, readWrite }),
-          provider.listLives,
-          tap(
-            pipe(
-              assign({ onStateChange: () => onStateChange }),
-              provider.spinnersStopListLives
-            )
-          ),
-          tap(pipe(assign({ provider }), onProviderEnd))
-        )()
-      ),
-      addErrorToResults
-    );
-
-  const planQuery = ({ onStateChange = identity, providers } = {}) =>
+const makePlanQuery =
+  ({ stacks, getProvider }) =>
+  ({ onStateChange = identity, providers } = {}) =>
     pipe(
       tap(() => {
         //logger.info(`planQuery`);
@@ -384,13 +560,7 @@ export const ProviderGru = ({
             Lister({
               onStateChange: when(
                 pipe(get("nextState"), isIn(["DONE", "ERROR"])),
-                pipe(
-                  all({ providerName: get("key") }),
-                  getProvider,
-                  (provider) => {
-                    //TODO
-                  }
-                )
+                pipe(all({ providerName: get("key") }), getProvider, noop)
               ),
             }),
             assign({
@@ -410,7 +580,9 @@ export const ProviderGru = ({
       )
     );
 
-  const planApply = ({ plan, onStateChange }) =>
+const makePlanApply =
+  ({ getProvider, upsertResources, getSpecs }) =>
+  ({ plan, onStateChange }) =>
     pipe(
       tap(() => {
         //logger.info(`planApply`);
@@ -429,15 +601,18 @@ export const ProviderGru = ({
                 getProvider,
                 callProp("start", { onStateChange })
               )(),
-            (error, { providerName }) => {
-              logger.error(
-                `planApply start error ${tos(convertError({ error }))}`
-              );
-              return {
-                error: convertError({ error, name: "Apply" }),
-                providerName,
-              };
-            }
+            (error, { providerName }) =>
+              pipe(
+                tap(() => {
+                  logger.error(
+                    `planApply start error ${tos(convertError({ error }))}`
+                  );
+                }),
+                () => ({
+                  error: convertError({ error, name: "Apply" }),
+                  providerName,
+                })
+              )()
           )
         ),
       }),
@@ -461,15 +636,18 @@ export const ProviderGru = ({
                 getProvider,
                 callProp("runOnDeployed", { onStateChange })
               ),
-              (error, { providerName }) => {
-                logger.error(
-                  `planApply hooks error ${tos(convertError({ error }))}`
-                );
-                return {
-                  error: convertError({ error, name: "Apply" }),
-                  providerName,
-                };
-              }
+              (error, { providerName }) =>
+                pipe(
+                  tap(() => {
+                    logger.error(
+                      `planApply hooks error ${tos(convertError({ error }))}`
+                    );
+                  }),
+                  () => ({
+                    error: convertError({ error, name: "Apply" }),
+                    providerName,
+                  })
+                )()
             )
           ),
           addErrorToResults
@@ -496,14 +674,18 @@ export const ProviderGru = ({
                     }),
                     onDeployed
                   )(),
-                (error) => {
-                  logger.error(
-                    `planApply onDeployed error ${tos(convertError({ error }))}`
-                  );
-                  return {
+                pipe(
+                  tap((error) => {
+                    logger.error(
+                      `planApply onDeployed error ${tos(
+                        convertError({ error })
+                      )}`
+                    );
+                  }),
+                  (error) => ({
                     error: convertError({ error, name: "Apply" }),
-                  };
-                }
+                  })
+                )
               )
             ),
             addErrorToResults
@@ -536,7 +718,9 @@ export const ProviderGru = ({
       assignErrorToObject
     )();
 
-  const startProvider = ({ onStateChange, offline = false }) =>
+const makeStartProvider =
+  ({ stacks, getProvider }) =>
+  ({ onStateChange, offline = false }) =>
     pipe(
       tap(() => {
         //logger.debug(`startProvider`);
@@ -577,7 +761,9 @@ export const ProviderGru = ({
       addErrorToResults
     )();
 
-  const planQueryDestroy = ({ onStateChange, options, providers }) =>
+const makePlanQueryDestroy =
+  ({ startProvider }) =>
+  ({ onStateChange, options, providers }) =>
     pipe(
       tap(() => {
         //logger.info(`planQueryDestroy ${JSON.stringify(options)}`);
@@ -616,7 +802,9 @@ export const ProviderGru = ({
         )()
     );
 
-  const planDestroy = ({ plan, onStateChange = identity, options }) =>
+const makePlanDestroy =
+  ({ getStack, stacks, onStateChangeDefault }) =>
+  ({ plan, onStateChange = identity, options }) =>
     pipe(
       tap(() => {
         //logger.info(`planDestroy`);
@@ -672,8 +860,10 @@ export const ProviderGru = ({
       })
     )();
 
-  //TODO do not use lister
-  const runCommand = ({
+//TODO do not use lister
+const makeRunCommand =
+  ({ stacks, getProviders, onStateChangeDefault }) =>
+  ({
     onStateChange = identity,
     commandOptions,
     programOptions,
@@ -714,187 +904,9 @@ export const ProviderGru = ({
       })
     )();
 
-  const startHookGlobalSpinners = ({ hookType, onStateChange, hookInstance }) =>
-    pipe(
-      () => {
-        //logger.debug(`startHookGlobalSpinners: ${hookType}`);
-        assert(hookType);
-        assert(onStateChange);
-        assert(hookInstance[hookType]);
-      },
-      () => ({
-        context: contextFromHookGlobalInit({ hookType }),
-        nextState: "WAITING",
-        indent: 2,
-      }),
-      onStateChange,
-      () => hookInstance,
-      get(hookType),
-      get("actions"),
-      forEach((action) =>
-        onStateChange({
-          context: contextFromHookGlobalAction({
-            hookType,
-            name: action.name,
-          }),
-          nextState: "WAITING",
-          indent: 4,
-        })
-      )
-    )();
-
-  const runGlobalActions = ({
-    actions,
-    hookType,
-    onStateChange,
-    actionPayload,
-  }) =>
-    pipe(
-      tap(() => {
-        logger.debug(`runGlobalActions: ${hookType}, #action ${size(actions)}`);
-        //assert(Array.isArray(actions), "actions is not an array");
-        assert(hookType);
-        assert(onStateChange);
-      }),
-      () => actions,
-      map((action) =>
-        pipe(
-          tap(() => {
-            assert(action);
-            assert(isFunction(action.command), `command is not a function`);
-            assert(action.name, "action is missing the name properties");
-            logger.debug(`action name: ${action.name}`);
-          }),
-          tap(
-            pipe(
-              () => ({
-                context: contextFromHookGlobalAction({
-                  hookType,
-                  name: action.name,
-                }),
-                nextState: "RUNNING",
-              }),
-              onStateChange
-            )
-          ),
-          tryCatch(
-            () => action.command(actionPayload),
-            pipe(
-              objOf("error"),
-              convertError,
-              tap((error) => {
-                logger.error(
-                  `runCommandGlobal ${convertError({
-                    error,
-                    name: action.name,
-                  })}`
-                );
-              }),
-              (error) => ({ error, action: action.name })
-            )
-          ),
-          tap(
-            pipe(
-              ({ error } = {}) => ({
-                context: contextFromHookGlobalAction({
-                  hookType,
-                  name: action.name,
-                }),
-                nextState: nextStateOnError(error),
-                error,
-              }),
-              onStateChange
-            )
-          )
-        )()
-      ),
-      all({ error: some(get("error")), results: identity }),
-      tap((result) => {
-        assert(result);
-      })
-    )();
-
-  const runHookInstance = ({ hookType, onStateChange, hookInstance }) =>
-    pipe(
-      tap(() => {
-        assert(hookInstance);
-        assert(hookInstance[hookType]);
-      }),
-      tap(
-        pipe(
-          () => ({
-            hookType,
-            onStateChange,
-            hookInstance,
-          }),
-          startHookGlobalSpinners
-        )
-      ),
-      tap(
-        pipe(
-          () => ({
-            context: contextFromHookGlobalInit({ hookType }),
-            nextState: "RUNNING",
-          }),
-          onStateChange
-        )
-      ),
-      tryCatch(
-        pipe(
-          () => hookInstance,
-          get(hookType),
-          callProp("init"),
-          tap((actionPayload) => {
-            logger.debug(`init result: ${actionPayload}`);
-          }),
-          tap(
-            pipe(
-              () => ({
-                context: contextFromHookGlobalInit({ hookType }),
-                nextState: "DONE",
-              }),
-              onStateChange
-            )
-          ),
-          (actionPayload) => ({ kind: "#hookActions", actionPayload }),
-          assign({
-            results: pipe(
-              ({ actionPayload }) => ({
-                onStateChange,
-                actions: hookInstance[hookType].actions,
-                hookType,
-                actionPayload,
-              }),
-              runGlobalActions
-            ),
-          }),
-          assignErrorToObject
-        ),
-        pipe(
-          objOf("error"),
-          convertError,
-          tap((error) => {
-            logger.error(`runHookInstance ${hookType}, ${tos(error)}`);
-          }),
-          tap(
-            pipe(
-              (error) => ({
-                context: contextFromHookGlobalInit({ hookType }),
-                nextState: "ERROR",
-                error,
-              }),
-              onStateChange
-            )
-          ),
-          (error) => ({ error, hookType })
-        )
-      ),
-      tap((result) => {
-        assert(result);
-      })
-    )();
-
-  const runCommandGlobal = ({ hookType, onStateChange }) =>
+const makeRunCommandGlobal =
+  ({ hookGlobal, stacks }) =>
+  ({ hookType, onStateChange }) =>
     pipe(
       tap(() => {
         assert(hookType);
@@ -982,7 +994,9 @@ export const ProviderGru = ({
       )
     )();
 
-  const generateCode = ({ commandOptions, programOptions }) =>
+const makeGenerateCode =
+  ({ getProviders }) =>
+  ({ commandOptions, programOptions }) =>
     pipe(
       tap(() => {
         logger.info(
@@ -1002,57 +1016,136 @@ export const ProviderGru = ({
                 programOptions,
                 providers,
               }),
-              (error) => {
-                logger.error("generateCode", error);
-                return Promise.reject(error);
-              }
+              pipe(
+                tap((error) => {
+                  logger.error("generateCode", error);
+                }),
+                (error) => Promise.reject(error)
+              )
             )
           )
         )
     )();
 
-  return {
-    startProvider,
-    listLives,
-    planQuery,
-    planApply,
-    planQueryDestroy,
-    planDestroy,
-    getProvider,
-    getProviders,
-    runCommand,
-    runCommandGlobal,
-    buildGraphTarget: ({ options }) =>
-      pipe(
-        () => ({
-          providers: getProviders(),
-          options: pipe(
-            options,
-            defaultsDeep(GraphCommon.optionsDefault({ kind: "target" }))
-          ),
-        }),
-        buildGraphTarget
-      )(),
-    buildGraphLive: ({ lives, options }) =>
-      pipe(
-        () => ({
-          lives,
-          options: pipe(
-            options,
-            defaultsDeep(GraphCommon.optionsDefault({ kind: "live" }))
-          ),
-        }),
-        buildGraphLive
-      )(),
-    buildGraphTree: ({ options }) =>
-      pipe(
-        () => ({
-          providers: getProviders(),
+const buildProviderGruObject = ({
+  startProvider,
+  planQuery,
+  planApply,
+  planQueryDestroy,
+  planDestroy,
+  getProvider,
+  getProviders,
+  runCommand,
+  runCommandGlobal,
+  generateCode,
+  getResource,
+}) => ({
+  startProvider,
+  listLives,
+  planQuery,
+  planApply,
+  planQueryDestroy,
+  planDestroy,
+  getProvider,
+  getProviders,
+  runCommand,
+  runCommandGlobal,
+  buildGraphTarget: ({ options }) =>
+    pipe(
+      () => ({
+        providers: getProviders(),
+        options: pipe(
           options,
-        }),
-        buildGraphTree
-      )(),
-    generateCode,
-    getResource,
-  };
-};
+          defaultsDeep(GraphCommon.optionsDefault({ kind: "target" }))
+        ),
+      }),
+      buildGraphTarget
+    )(),
+  buildGraphLive: ({ lives, options }) =>
+    pipe(
+      () => ({
+        lives,
+        options: pipe(
+          options,
+          defaultsDeep(GraphCommon.optionsDefault({ kind: "live" }))
+        ),
+      }),
+      buildGraphLive
+    )(),
+  buildGraphTree: ({ options }) =>
+    pipe(
+      () => ({
+        providers: getProviders(),
+        options,
+      }),
+      buildGraphTree
+    )(),
+  generateCode,
+  getResource,
+});
+
+export const ProviderGru = ({
+  mapGloblalNameToResource = new Map(),
+  hookGlobal,
+  stacks,
+  lives = createLives(),
+  programOptions = {},
+}) =>
+  pipe(
+    tap(() => {
+      assert(Array.isArray(stacks));
+      assert(mapGloblalNameToResource);
+      assert(programOptions);
+    }),
+    tap(
+      pipe(
+        () => stacks,
+        forEach(({ provider, resources, hooks }) =>
+          pipe(
+            tap(() => {
+              assert(provider);
+              assert(provider.register);
+            }),
+            () => ({ resources, hooks }),
+            provider.register,
+            () => provider.setLives(lives)
+          )()
+        )
+      )
+    ),
+    () => ({
+      mapGloblalNameToResource,
+      hookGlobal,
+      stacks,
+      lives,
+      programOptions,
+      getResource: createGetResource({ mapGloblalNameToResource }),
+    }),
+    assign({
+      getProviders: makeGetProviders,
+      getStack: makeGetStack,
+      plannerExecutor: makePlannerExecutor,
+      runCommandGlobal: makeRunCommandGlobal,
+    }),
+    assign({
+      getSpecs: makeGetSpecs,
+      getProvider: makeGetProvider,
+      generateCode: makeGenerateCode,
+    }),
+    assign({
+      onStateChangeResource: makeOnStateChangeResource,
+      onStateChangeDefault: makeOnStateChangeDefault,
+      startProvider: makeStartProvider,
+    }),
+    assign({
+      upsertResources: makeUpsertResources,
+      planQuery: makePlanQuery,
+      planQueryDestroy: makePlanQueryDestroy,
+      planDestroy: makePlanDestroy,
+      runCommand: makeRunCommand,
+    }),
+    assign({
+      planApply: makePlanApply,
+    }),
+    buildProviderGruObject
+  )();

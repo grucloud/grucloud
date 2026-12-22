@@ -6,6 +6,7 @@ import {
   gt,
   identity,
   map,
+  objOf,
   pipe,
   size,
   tap,
@@ -70,10 +71,12 @@ const uploadFileToS3 =
         (input) => new PutObjectCommand(input),
         (command) => createS3Client(process.env).send(command)
       ),
-      (error) => {
-        logger.error(`uploadFileToS3 ${error}`);
-        return { error };
-      }
+      pipe(
+        tap((error) => {
+          logger.error(`uploadFileToS3 ${error}`);
+        }),
+        objOf("error")
+      )
     )();
 
 export const uploadDirToS3 = ({ s3Bucket, s3Key, s3LocalDir = "artifacts" }) =>

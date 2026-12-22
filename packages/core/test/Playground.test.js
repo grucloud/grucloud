@@ -149,15 +149,15 @@ describe("Playground", function () {
   it("defaultsDeep no mutation", function () {
     const defaultHook = {
       onDeployed: {
-        init: () => {},
+        init: () => undefined,
         actions: [],
       },
     };
     const hook = {
       onDeployed: {
         actions: [
-          { name: "Ping", command: ({ host }) => {} },
-          { name: "SSH", command: ({ host }) => {} },
+          { name: "Ping", command: () => undefined },
+          { name: "SSH", command: () => undefined },
         ],
       },
     };
@@ -192,11 +192,14 @@ describe("Playground", function () {
     pipe(
       switchCase(
         () => true,
-        () => {
-          console.log("throw 422");
-          return Promise.reject({ code: 422 });
-        },
-        () => {}
+        pipe(
+          tap(() => {
+            console.log("throw 422");
+          }),
+          () => ({ code: 422 }),
+          (error) => Promise.reject(error)
+        ),
+        undefined
       ),
       tap(() => {
         console.log("after switchCase");

@@ -1,15 +1,12 @@
-import { and, pipe, switchCase, tap, tryCatch } from "riocuru";
+import { and, pipe, switchCase, tryCatch } from "riocuru";
 import WebSocket from "ws";
 import createLogger from "../logger.js";
 const logger = createLogger({ prefix: "websocket" });
 
-const websockerMock = { close: () => {}, send: (message) => {} };
+const websockerMock = { close: () => undefined, send: () => undefined };
 
 export const connectToWebSocketServer = ({ wsUrl, wsRoom }) =>
   pipe(
-    tap((params) => {
-      //logger.debug("connectToWebSocketServer", wsUrl, "wsRoom", wsRoom);
-    }),
     switchCase(
       and(
         () => wsUrl,

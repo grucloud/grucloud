@@ -179,10 +179,14 @@ export const testEnd2End = ({
           })
         )()
     ),
-    (error) => {
-      logger.error(`Error running tests '${title}':`);
-      logger.error(util.inspect(error, { depth: 8 }));
-      logger.error(error.stack);
-      return Promise.reject(Error(error.stack));
-    }
+    pipe(
+      tap((err) => {
+        logger.error(`Error running tests '${title}':`);
+        logger.error(util.inspect(err, { depth: 8 }));
+        logger.error(err.stack);
+      }),
+      get("stack"),
+      Error,
+      (err) => Promise.reject(err)
+    )
   )();

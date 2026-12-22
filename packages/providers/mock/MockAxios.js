@@ -3,7 +3,7 @@ import urljoin from "url-join";
 import MockAdapter from "axios-mock-adapter";
 import { callProp, get, pipe, tap, tryCatch } from "riocuru";
 import Logger from "@grucloud/core/logger.js";
-import HttpClient from "@grucloud/core/HttpClient.js";
+import Axios from "axios";
 import { tos } from "@grucloud/core/tos.js";
 
 const logger = Logger({ prefix: "MockAxios" });
@@ -18,9 +18,8 @@ export const createAxiosMock = ({ config, url, spec }) => {
   const { mockCloud } = config;
   assert(mockCloud);
 
-  const axios = HttpClient({
+  const axios = Axios.create({
     baseURL: urljoin(BASE_URL, url),
-    onHeaders: () => ({}),
   });
 
   const mock = new MockAdapter(axios);

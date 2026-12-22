@@ -17,6 +17,62 @@ const logger = createLogger({ prefix: "Retry" });
 
 const sleep = (waitMs) => new Promise((resolve) => setTimeout(resolve, waitMs));
 
+// Tries again after retryDelay, remembering the last error.
+const attempt =
+  (params) =>
+  ({ index, lastError }) =>
+    pipe(
+      () => index,
+      switchCase(
+        gte(identity, params.retryCount),
+        () =>
+          Promise.reject(
+            lastError ?? {
+              code: 503,
+              type: "retryCall",
+              message: `${params.name}: not expected result`,
+            }
+          ),
+        pipe(
+          tryCatch(
+            pipe(
+              () => params.fn(),
+              switchCase(
+                params.isExpectedResult,
+                (value) => ({ done: true, value }),
+                () => ({ done: false, lastError })
+              )
+            ),
+            (error) =>
+              pipe(
+                error,
+                switchCase(
+                  params.isExpectedException,
+                  () => ({ done: true, value: undefined }),
+                  pipe(
+                    () => ({ error, name: params.name }),
+                    params.shouldRetryOnException
+                  ),
+                  () => ({ done: false, lastError: error }),
+                  () => Promise.reject(error)
+                )
+              )
+          ),
+          switchCase(
+            get("done"),
+            get("value"),
+            ({ lastError: nextError }) =>
+              pipe(
+                () => params.retryDelay,
+                sleep,
+                () => ({ index: index + 1, lastError: nextError }),
+                attempt(params)
+              )()
+          )
+        )
+      )
+    )();
+
 const retryCall = ({
   name = "",
   fn,
@@ -41,62 +97,19 @@ const retryCall = ({
     retryCount = 12 * 10,
     retryDelay = 5e3,
   } = {},
-}) => {
-  // Tries again after retryDelay, remembering the last error.
-  const attempt = ({ index, lastError }) =>
-    pipe(
-      () => index,
-      switchCase(
-        gte(identity, retryCount),
-        () =>
-          Promise.reject(
-            lastError ?? {
-              code: 503,
-              type: "retryCall",
-              message: `${name}: not expected result`,
-            }
-          ),
-        pipe(
-          tryCatch(
-            pipe(
-              () => fn(),
-              switchCase(
-                isExpectedResult,
-                (value) => ({ done: true, value }),
-                () => ({ done: false, lastError })
-              )
-            ),
-            (error) =>
-              pipe(
-                error,
-                switchCase(
-                  isExpectedException,
-                  () => ({ done: true, value: undefined }),
-                  pipe(
-                    () => ({ error, name }),
-                    shouldRetryOnException
-                  ),
-                  () => ({ done: false, lastError: error }),
-                  () => Promise.reject(error)
-                )
-              )
-          ),
-          switchCase(
-            get("done"),
-            get("value"),
-            ({ lastError: nextError }) =>
-              pipe(
-                () => retryDelay,
-                sleep,
-                () => ({ index: index + 1, lastError: nextError }),
-                attempt
-              )()
-          )
-        )
-      )
-    )();
-  return pipe(Promise.resolve({ index: 0, lastError: undefined }), attempt);
-};
+}) =>
+  pipe(
+    Promise.resolve({ index: 0, lastError: undefined }),
+    attempt({
+      name,
+      fn,
+      isExpectedResult,
+      isExpectedException,
+      shouldRetryOnException,
+      retryCount,
+      retryDelay,
+    })
+  );
 
 const shouldRetryOnExceptionDefault = pipe(
   get("error.code"),
@@ -117,11 +130,14 @@ export const retryCallOnError = ({
   config,
   isExpectedException = () => false,
   shouldRetryOnException = () => false,
-  isExpectedResult = (result) => {
-    assert(result.status, `no status in result`);
-    logger.debug(`${name} status: ${result.status}`);
-    return [200, 201, 202, 204].includes(result.status);
-  },
+  isExpectedResult = pipe(
+    tap((result) => {
+      assert(result.status, `no status in result`);
+      logger.debug(`${name} status: ${result.status}`);
+    }),
+    get("status"),
+    isIn([200, 201, 202, 204])
+  ),
 }) =>
   retryCall({
     name,

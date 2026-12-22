@@ -1,4 +1,4 @@
-import { pipe, tap, tryCatch, unless } from "riocuru";
+import { objOf, pipe, tap, tryCatch, unless } from "riocuru";
 import assert from "assert";
 import npath from "path";
 import { access } from "fs/promises";
@@ -45,11 +45,16 @@ export const ConfigLoader = ({
   baseDir = process.cwd(),
   path = "",
   stage = process.env.STAGE ?? "dev",
-}) => {
-  //console.log(`ConfigLoader ${baseDir} ${stage}`);
-  logger.info(`ConfigLoader ${baseDir}, ${stage}`);
-  const configDir = npath.join(baseDir, path);
-  process.env.CONFIG_DIR = configDir;
-
-  return configFromDefault({ configDir });
-};
+}) =>
+  pipe(
+    tap(() => {
+      //console.log(`ConfigLoader ${baseDir} ${stage}`);
+      logger.info(`ConfigLoader ${baseDir}, ${stage}`);
+    }),
+    () => npath.join(baseDir, path),
+    tap((configDir) => {
+      process.env.CONFIG_DIR = configDir;
+    }),
+    objOf("configDir"),
+    configFromDefault
+  )();

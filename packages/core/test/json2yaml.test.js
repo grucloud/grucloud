@@ -45,7 +45,7 @@ describe("replacerCredentials", function () {
       // eslint-disable-next-line no-dupe-keys
       key1: null,
       arr: [],
-      fn: () => {},
+      fn: () => undefined,
     });
     console.log(result);
   });

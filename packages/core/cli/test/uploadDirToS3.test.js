@@ -11,18 +11,22 @@ describe("UploadDirToS3", function () {
     );
   });
 
-  it("upload", () => {
-    const s3LocalDir = Path.join(import.meta.dirname, "uploadDir");
-    return pipe(
-      {
+  it("upload", () =>
+    pipe(
+      () => Path.join(import.meta.dirname, "uploadDir"),
+      (s3LocalDir) => ({
         s3Bucket: "grucloud-console-dev",
         s3Key: "test",
         s3LocalDir,
-      },
-      tryCatch(uploadDirToS3, (error) => {
-        console.log(error);
-        return Promise.reject(error);
-      })
-    );
-  });
+      }),
+      tryCatch(
+        uploadDirToS3,
+        pipe(
+          tap((error) => {
+            console.log(error);
+          }),
+          (error) => Promise.reject(error)
+        )
+      )
+    )());
 });

@@ -34,87 +34,118 @@ const testList = ({ provider }) =>
     tap(testListByType)
   )();
 
-const testListByName = ({ provider, livesAll }) => {
-  //Filter By Name
-  const name = pipe(
+const testListByName = ({ provider, livesAll }) =>
+  pipe(
     livesAll,
     first,
     get("resources"),
     find(get("name")),
-    get("name")
+    get("name"),
+    tap((name) => {
+      assert(name);
+    }),
+    (name) =>
+      pipe(
+        { options: { name } },
+        provider.listLives,
+        get("results"),
+        tap((liveByName) => {
+          assert(!isEmpty(liveByName));
+          assert.equal(liveByName[0].resources[0].name, name);
+        })
+      )
   );
-  assert(name);
-  //TODO
-  const { results: liveByName } = provider.listLives({
-    options: {
-      name,
-    },
-  });
-  assert(!isEmpty(liveByName));
-  assert.equal(liveByName[0].resources[0].name, name);
-};
 
-const testListById = ({ provider, livesAll }) => {
-  //Filter By Id
-  const { id } = livesAll[0].resources[0];
-  assert(id);
-  const { results: live } = provider.listLives({
-    options: {
-      id,
-    },
-  });
-  assert(!isEmpty(live));
-  assert.equal(live[0].resources[0].id, id);
-};
+const testListById = ({ provider, livesAll }) =>
+  pipe(
+    livesAll,
+    first,
+    get("resources"),
+    first,
+    get("id"),
+    tap((id) => {
+      assert(id);
+    }),
+    (id) =>
+      pipe(
+        { options: { id } },
+        provider.listLives,
+        get("results"),
+        tap((live) => {
+          assert(!isEmpty(live));
+          assert.equal(live[0].resources[0].id, id);
+        })
+      )
+  );
 
-const testListByType = ({ provider, livesAll }) => {
-  //Filter By Type
-  const { type } = livesAll[0];
-  const { results: liveByType } = provider.listLives({
-    options: { types: [type] },
-  });
-  assert.equal(liveByType.length, 1, tos(liveByType));
-  assert.equal(liveByType[0].type, type);
-};
+const testListByType = ({ provider, livesAll }) =>
+  pipe(livesAll, first, get("type"), (type) =>
+    pipe(
+      { options: { types: [type] } },
+      provider.listLives,
+      get("results"),
+      tap((liveByType) => {
+        assert.equal(liveByType.length, 1, tos(liveByType));
+        assert.equal(liveByType[0].type, type);
+      })
+    )
+  );
 
-const testDestroyByName = ({ provider, lives }) => {
-  const { name } = lives.results[0].resources[0];
-  assert(name);
-  //TODO
-  const plans = provider.planFindDestroy({
+const testDestroyByName = ({ provider, lives }) =>
+  pipe(
     lives,
-    options: {
-      name,
-    },
-  });
-  assert.equal(plans.length, 1, tos(plans));
-  assert.equal(plans[0].resource.name, name);
-};
+    get("results"),
+    first,
+    get("resources"),
+    first,
+    get("name"),
+    tap((name) => {
+      assert(name);
+    }),
+    (name) =>
+      pipe(
+        { lives, options: { name } },
+        provider.planFindDestroy,
+        tap((plans) => {
+          assert.equal(plans.length, 1, tos(plans));
+          assert.equal(plans[0].resource.name, name);
+        })
+      )
+  );
 
-const testDestroyById = ({ provider, lives }) => {
-  const { id } = lives.results[0].resources[0];
-  assert(id);
-  const plans = provider.planFindDestroy({
+const testDestroyById = ({ provider, lives }) =>
+  pipe(
     lives,
-    options: {
-      id,
-    },
-  });
-  assert.equal(plans.length, 1);
-  assert.equal(plans[0].resource.id, id);
-};
+    get("results"),
+    first,
+    get("resources"),
+    first,
+    get("id"),
+    tap((id) => {
+      assert(id);
+    }),
+    (id) =>
+      pipe(
+        { lives, options: { id } },
+        provider.planFindDestroy,
+        tap((plans) => {
+          assert.equal(plans.length, 1);
+          assert.equal(plans[0].resource.id, id);
+        })
+      )
+  );
 
-const testDestroyByType = ({ provider, lives }) => {
-  const { type } = lives.results[0];
-  const plans = provider.planFindDestroy({
-    lives,
-    options: {
-      types: [type],
-    },
-  });
-  assert(!isEmpty(plans));
-  assert.equal(plans[0].resource.type, type);
-};
+const testDestroyByType = ({ provider, lives }) =>
+  pipe(lives, get("results"), first, get("type"), (type) =>
+    pipe(
+      { lives, options: { types: [type] } },
+      provider.planFindDestroy,
+      tap((plans) => {
+        assert(!isEmpty(plans));
+        assert.equal(plans[0].resource.type, type);
+      })
+    )
+  );
 
 const testPlanDestroy = ({ provider, types = [], full = false }) =>
   pipe(

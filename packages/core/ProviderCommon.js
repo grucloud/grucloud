@@ -18,6 +18,7 @@ import {
   isObject,
   isString,
   map,
+  noop,
   not,
   or,
   pipe,
@@ -59,10 +60,12 @@ export const assignErrorToObject = pipe(
 const displayType = ({ group, type }) =>
   pipe(group, switchCase(isEmpty, "", append("::")), append(type));
 
-const notAvailable = ({ name, field }) => {
-  assert(field);
-  return `<< ${field} of ${name} not available yet >>`;
-};
+const notAvailable = pipe(
+  tap(({ field }) => {
+    assert(field);
+  }),
+  ({ name, field }) => `<< ${field} of ${name} not available yet >>`
+);
 
 export const hasResultError = some(get("error"));
 export const nextStateOnError = switchCase(identity, "ERROR", "DONE");
@@ -304,92 +307,114 @@ export const filterReadWriteClient =
       addDependentClients(specs)
     )();
 
-const setCompleted = ({ state, uri, spinnies, spinnerMap, displayText }) => {
-  const completed = state.completed + 1;
-  const newState = { ...state, completed };
-  spinnies.update(uri, {
-    text: displayText(newState),
-    color: "cyanBright",
-    status: "spinning",
-  });
-
-  spinnerMap.set(uri, { state: newState });
-
+const setCompleted = ({ state, uri, spinnies, spinnerMap, displayText }) =>
   pipe(
-    completed,
+    state,
+    assign({ completed: () => state.completed + 1 }),
+    tap((newState) => {
+      spinnies.update(uri, {
+        text: displayText(newState),
+        color: "cyanBright",
+        status: "spinning",
+      });
+      spinnerMap.set(uri, { state: newState });
+    }),
+    get("completed"),
     tap.if(eq(identity, state.total), () => {
       spinnies.succeed(uri);
       spinnerMap.delete(uri);
     })
   );
-};
 
-export const contextFromResource = ({ operation, resource }) => {
-  assert(operation);
-  assert(resource);
-  const { type, group, providerName } = resource;
-  assert(type);
-  assert(
-    providerName,
-    `missing provider in resource: ${JSON.stringify(resource)}`
-  );
-
-  const uri = `${providerName}::${operation}::${displayType({ group, type })}`;
-  const displayText = (state) => {
-    assert(state, `no state for ${uri}`);
-    return `${displayType({ group, type })} ${state.completed}/${state.total}`;
-  };
-
-  return {
+export const contextFromResource = pipe(
+  tap(({ operation, resource }) => {
+    assert(operation);
+    assert(resource);
+    assert(resource.type);
+    assert(
+      resource.providerName,
+      `missing provider in resource: ${JSON.stringify(resource)}`
+    );
+  }),
+  ({ operation, resource: { type, group, providerName } }) => ({
+    type,
+    group,
+    uri: `${providerName}::${operation}::${displayType({ group, type })}`,
+  }),
+  assign({
+    displayText: ({ group, type, uri }) =>
+      pipe(
+        tap((state) => {
+          assert(state, `no state for ${uri}`);
+        }),
+        (state) =>
+          `${displayType({ group, type })} ${state.completed}/${state.total}`
+      ),
+  }),
+  ({ uri, displayText }) => ({
     uri,
     displayText,
-    onErrorDefault: ({ spinnerMap, spinnies }) => {},
+    onErrorDefault: noop,
     onDone: ({ state, spinnerMap, spinnies }) => {
       assert(state, `no state for ${uri}`);
 
       setCompleted({ state, uri, spinnies, spinnerMap, displayText });
     },
-  };
-};
+  })
+);
 
-export const contextFromClient = ({ spec, title }) => {
-  assert(spec, "spec");
-  const { type, providerName, group } = spec;
-  assert(providerName);
-
-  assert(type, "client.spec.type");
-  assert(title, "title");
-  const uri = `${providerName}::${title}`;
-
-  const displayText = (state) => {
-    assert(state, `no state for ${uri}`);
-    const text = `${title} ${state.completed}/${state.total}`;
-    logger.debug(`contextFromClient ${text}`);
-    return text;
-  };
-
-  return {
+export const contextFromClient = pipe(
+  tap(({ spec, title }) => {
+    assert(spec, "spec");
+    assert(spec.providerName);
+    assert(spec.type, "client.spec.type");
+    assert(title, "title");
+  }),
+  ({ spec: { type, providerName, group }, title }) => ({
+    type,
+    providerName,
+    group,
+    title,
+    uri: `${providerName}::${title}`,
+  }),
+  assign({
+    displayText: ({ title, uri }) =>
+      pipe(
+        tap((state) => {
+          assert(state, `no state for ${uri}`);
+        }),
+        (state) => `${title} ${state.completed}/${state.total}`,
+        tap((text) => {
+          logger.debug(`contextFromClient ${text}`);
+        })
+      ),
+  }),
+  ({ type, providerName, group, title, uri, displayText }) => ({
     hide: true,
     uri: `${providerName}::${title}::${displayType({ group, type })}`,
     displayText: pipe(() => ({ group, type }), displayType),
-    onDone: ({ spinnerMap, spinnies }) => {
-      const context = spinnerMap.get(uri);
-      assert(context, `no context for ${uri}`);
-      const { state } = context;
-      assert(state);
+    onDone: ({ spinnerMap, spinnies }) =>
+      pipe(
+        () => spinnerMap.get(uri),
+        tap((context) => {
+          assert(context, `no context for ${uri}`);
+          assert(context.state);
+        }),
+        ({ state }) => ({ state, uri, spinnies, spinnerMap, displayText }),
+        setCompleted
+      )(),
+  })
+);
 
-      setCompleted({ state, uri, spinnies, spinnerMap, displayText });
-    },
-  };
-};
-
-const contextFromProvider = ({ providerName }) => {
-  assert(providerName);
-  return {
+const contextFromProvider = pipe(
+  tap(({ providerName }) => {
+    assert(providerName);
+  }),
+  ({ providerName }) => ({
     uri: providerName,
     displayText: () => providerName,
-  };
-};
+  })
+);
 
 export const providerRunning = ({ onStateChange, providerName }) =>
   tap(() =>
@@ -399,105 +424,111 @@ export const providerRunning = ({ onStateChange, providerName }) =>
     })
   );
 
-export const contextFromProviderInit = ({ providerName }) => {
-  assert(providerName);
-  return {
+export const contextFromProviderInit = pipe(
+  tap(({ providerName }) => {
+    assert(providerName);
+  }),
+  ({ providerName }) => ({
     uri: `${providerName}::start`,
     displayText: () => "Initialising",
-  };
-};
+  })
+);
 
-export const contextFromResourceType = ({ operation, resourcesPerType }) => {
-  assert(operation);
-  const { provider, type, group, resources } = resourcesPerType;
-  assert(Array.isArray(resources), "Array.isArray(resources)");
-  return {
+export const contextFromResourceType = pipe(
+  tap(({ operation, resourcesPerType }) => {
+    assert(operation);
+    assert(Array.isArray(resourcesPerType.resources), "Array.isArray(resources)");
+  }),
+  ({ operation, resourcesPerType: { provider, type, group, resources } }) => ({
     uri: `${provider}::${operation}::${displayType({ group, type })}`,
     displayText: (state) =>
       `${displayType({ group, type })} ${state.completed}/${state.total}`,
     state: { completed: 0, total: resources.length },
-  };
-};
+  })
+);
 
-export const contextFromPlanner = ({ providerName, title, total = 0 }) => {
-  assert(providerName);
-  assert(title);
-  const uri = `${providerName}::${title}`;
-
-  return {
+export const contextFromPlanner = pipe(
+  tap(({ providerName, title }) => {
+    assert(providerName);
+    assert(title);
+  }),
+  ({ providerName, title, total = 0 }) => ({
+    title,
+    total,
+    uri: `${providerName}::${title}`,
+  }),
+  ({ uri, title, total }) => ({
     uri,
     state: { completed: 0, total },
+    displayText: pipe(
+      tap((state) => {
+        assert(state, `no state for ${uri}`);
+      }),
+      switchCase(
+        () => total,
+        ({ completed, total }) => `${title} ${completed}/${total}`,
+        title
+      )
+    ),
+  })
+);
 
-    displayText: (state) => {
-      assert(state, `no state for ${uri}`);
-      return pipe(
-        state,
-        switchCase(
-          () => total,
-          ({ completed, total }) => `${title} ${completed}/${total}`,
-          () => title
-        )
-      );
-    },
-  };
-};
-
-export const contextFromHook = ({ providerName, hookType, hookName }) => {
-  assert(providerName);
-  assert(hookType);
-  assert(hookName);
-
-  return {
+export const contextFromHook = pipe(
+  tap(({ providerName, hookType, hookName }) => {
+    assert(providerName);
+    assert(hookType);
+    assert(hookName);
+  }),
+  ({ providerName, hookType, hookName }) => ({
     uri: `${providerName}::${hookName}::${hookType}`,
     displayText: () => `${hookName}::${hookType}`,
-  };
-};
+  })
+);
 
-export const contextFromHookAction = ({
-  providerName,
-  hookType,
-  hookName,
-  name,
-}) => {
-  assert(providerName);
-  assert(hookType);
-  assert(hookName);
-  assert(name);
-
-  return {
+export const contextFromHookAction = pipe(
+  tap(({ providerName, hookType, hookName, name }) => {
+    assert(providerName);
+    assert(hookType);
+    assert(hookName);
+    assert(name);
+  }),
+  ({ providerName, hookType, hookName, name }) => ({
     uri: `${providerName}::${hookName}::${hookType}::${name}`,
     displayText: () => name,
-  };
-};
+  })
+);
 
 // Global Hooks
-export const contextFromHookGlobal = ({ hookType }) => {
-  assert(hookType);
-
-  return {
+export const contextFromHookGlobal = pipe(
+  tap(({ hookType }) => {
+    assert(hookType);
+  }),
+  ({ hookType }) => ({
     uri: `hookGlobal::${hookType}`,
     displayText: () => `hook::${hookType}`,
-  };
-};
+  })
+);
 
-export const contextFromHookGlobalInit = ({ hookType }) => {
-  assert(hookType);
-
-  return {
+export const contextFromHookGlobalInit = pipe(
+  tap(({ hookType }) => {
+    assert(hookType);
+  }),
+  () => ({
     uri: `hookGlobal::init`,
     displayText: () => "Initialising",
-  };
-};
+  })
+);
 
-export const contextFromHookGlobalAction = ({ hookType, name }) => {
-  assert(hookType);
-  assert(name);
-
-  return {
+export const contextFromHookGlobalAction = pipe(
+  tap(({ hookType, name }) => {
+    assert(hookType);
+    assert(name);
+  }),
+  ({ hookType, name }) => ({
     uri: `hookGlobal::${hookType}::${name}`,
     displayText: () => name,
-  };
-};
+  })
+);
 
 // TODO add param to throw
 export const createGetResource = ({ mapGloblalNameToResource }) =>

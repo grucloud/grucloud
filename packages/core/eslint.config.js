@@ -7,12 +7,6 @@ export default [
   },
   ...riocuru.configs.recommended,
   {
-    // Off until the imperative code is converted, file by file.
-    rules: {
-      "riocuru/no-block-arrow": "off",
-    },
-  },
-  {
     files: ["**/test/**/*.js", "**/*.test.js"],
     languageOptions: {
       globals: {

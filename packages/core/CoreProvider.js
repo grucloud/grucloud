@@ -151,54 +151,124 @@ const getListHofDefault = ({ getList, spec }) =>
       )()
   );
 
-const CoreProvider = ({
-  name: providerName,
-  displayName = () => providerName,
-  directory = "",
-  dependencies = {},
-  type,
-  programOptions = {},
-  fnSpecs,
-  makeConfig,
-  info = () => ({}),
-  init = () => {},
-  unInit = () => {},
-  start = () => {},
-  generateCode = () => {},
-  getListHof = getListHofDefault,
-  filterClient = () => true,
-  createResources,
-  mapGloblalNameToResource = new Map(),
-}) => {
-  assert(makeConfig);
+const findSpecByGroupType = ({ type, group }) =>
+  pipe(
+    find(and(eq(get("type"), type), eq(get("group"), group))),
+    tap((spec) => {
+      assert(spec, `cannot find type:${type}, group ${group}`);
+    })
+  );
 
-  // The provider's mutable state: its context, its lives and its target resources.
-  const state = { context: {}, lives: undefined, resourcesObj: {} };
-  const getContext = () => state.context;
+const filterDestroyResources =
+  ({
+    client,
+    options: {
+      all = false,
+      name: nameToDelete = "",
+      id: idsToDelete = [],
+      types = [],
+      group = [],
+    } = {},
+    direction,
+  }) =>
+  (resource) =>
+    pipe(
+      tap(() => {
+        assert(direction);
+      }),
+      switchCase(
+        // Resource that cannot be deleted
+        () => resource.cannotBeDeleted,
+        false,
+        // Delete all resources
+        and(
+          () => all,
+          () => isEmpty(types)
+        ),
+        true,
+        // ManagedByOther, if types is specified, delete the resource regardless of managedByOther
+        and(
+          () => isEmpty(types),
+          () => resource.managedByOther
+        ),
+        false,
+        // Delete by id
+        not(() => isEmpty(idsToDelete)),
+        () => idsToDelete.includes(resource.id),
+        // Delete by name
+        not(() => isEmpty(nameToDelete)),
+        eq(() => resource.name, nameToDelete),
+        // Not our minion
+        and(
+          () => isEmpty(types),
+          not(() => resource.managedByUs)
+        ),
+        false,
+        // Delete by type
+        not(() => isEmpty(types)),
+        pipe(
+          () => types,
+          some((type) =>
+            isTypeMatch({
+              type,
+              typeToMatch: client.spec.type,
+              groupTypeToMatch: client.spec.groupType,
+            })
+          )
+        ),
+        // PlanDirection
+        () => direction == PlanDirection.UP,
+        false,
+        true
+      )
+    )();
 
-  const setLives = (livesToSet) => {
-    state.lives = livesToSet;
+const onStateChangeResource =
+  ({ operation, onStateChange }) =>
+  ({ resource, error, ...other }) => {
+    // logger.debug(
+    //   `onStateChangeResource resource:${tos(resource)}, ${tos(other)}`
+    // );
+
+    assert(resource, "no resource");
+    assert(resource.type, "no resource.type");
+
+    onStateChange({
+      context: contextFromResource({ operation, resource }),
+      error,
+      ...other,
+    });
   };
-  const getProgramOptions = () =>
+
+const docPrefix = ({ providerName, group, type }) =>
+  pipe(
+    () => `./`,
+    when(() => group, append(`${group}/`)),
+    append(`${type}.md`)
+  )();
+
+const makeGetProgramOptions =
+  ({ programOptions }) =>
+  () =>
     pipe(
       () => programOptions,
       defaultsDeep({ workingDirectory: process.cwd() })
     )();
 
-  const getLives = pipe(
+const makeGetLives = ({ state, setLives }) =>
+  pipe(
     () => state.lives,
     when(isEmpty, pipe(createLives, tap(setLives)))
   );
 
-  const getProviderConfig = () =>
+const makeGetProviderConfig =
+  ({ makeConfig, providerName, programOptions }) =>
+  () =>
     buildProviderConfig({ config: makeConfig(), providerName, programOptions });
 
-  //logger.debug(`CoreProvider name: ${providerName}, type ${type}`);
-
-  const hookMap = new Map();
-  const setHook = (name) => (newHook) => hookMap.set(name, newHook);
-
-  const hookAdd = ({ name, hookInstance }) =>
+const makeHookAdd =
+  ({ hookMap, setHook }) =>
+  ({ name, hookInstance }) =>
     pipe(
       tap(() => {
         assert(name);
@@ -209,13 +279,13 @@ const CoreProvider = ({
       defaultsDeep({
         name,
         onDeployed: {
-          init: () => {},
-          cleanUp: () => {},
+          init: noop,
+          cleanUp: noop,
           actions: [],
         },
         onDestroyed: {
-          init: () => {},
-          cleanUp: () => {},
+          init: noop,
+          cleanUp: noop,
           actions: [],
         },
       }),
@@ -228,14 +298,9 @@ const CoreProvider = ({
       setHook(name)
     )();
 
-  // Target Resources
-  const mapTypeToResources = new Map();
-  const resourcesSet = new Set();
-  const mapNameToResource = new Map();
-
-  const getMapNameToResource = () => mapNameToResource;
-
-  const getResourceFromLive = ({ uri }) =>
+const makeGetResourceFromLive =
+  ({ mapNameToResource }) =>
+  ({ uri }) =>
     pipe(
       tap(() => {
         assert(uri);
@@ -243,83 +308,92 @@ const CoreProvider = ({
       () => mapNameToResource.get(uri)
     )();
 
-  const getTargetGroupTypes = pipe(() => [...mapTypeToResources.keys()]);
-
-  const targetResourcesAdd = (resource) =>
+const makeTargetResourcesAdd =
+  ({ resourcesSet }) =>
+  (resource) =>
     pipe(
       tap(() => {
         resourcesSet.add(resource);
       })
     )();
 
-  const targetResourceAddToMap = (resource) => {
-    const { type, group, name, spec } = resource;
-    assert(name);
-    assert(isString(name));
-
-    assert(type);
-    assert(spec.groupType);
-    assert(spec.providerName);
-
-    const resourceKey = resource.toString();
-    logger.debug(`targetResourceAddToMap ${resourceKey}`);
-    return pipe(
-      () => resource,
-      tap.if(
-        not(
-          and(
-            () => mapNameToResource.has(resourceKey),
-            () => spec.listOnly
+const makeTargetResourceAddToMap = ({
+  state,
+  mapNameToResource,
+  mapGloblalNameToResource,
+  mapTypeToResources,
+  getResourcesByType,
+  hookAdd,
+}) =>
+  pipe(
+    tap((resource) => {
+      assert(resource.name);
+      assert(isString(resource.name));
+      assert(resource.type);
+      assert(resource.spec.groupType);
+      assert(resource.spec.providerName);
+      logger.debug(`targetResourceAddToMap ${resource.toString()}`);
+    }),
+    tap.if(
+      not(
+        and(
+          (resource) => mapNameToResource.has(resource.toString()),
+          get("spec.listOnly")
+        )
+      ),
+      (resource) =>
+        pipe(
+          tap(() => {
+            state.resourcesObj = pipe(
+              state,
+              get("resourcesObj"),
+              set(
+                pipe(
+                  () => [resource.group, resource.type, resource.name],
+                  filterOut(isEmpty)
+                )(),
+                () => resource
+              )
+            );
+            mapNameToResource.set(resource.toString(), resource);
+            mapGloblalNameToResource.set(
+              `${resource.spec.providerName}::${resource.group}::${resource.type}::${resource.name}`,
+              resource
+            );
+          }),
+          () => getResourcesByType(resource),
+          tap((resourcesByType) => {
+            assert(resourcesByType);
+            mapTypeToResources.set(resource.groupType, [
+              ...pipe(
+                resourcesByType,
+                filterOut(eq(get("name"), resource.name))
+              ),
+              resource,
+            ]);
+          }),
+          () => resource,
+          get("client"),
+          tap.if(get("hook"), (client) =>
+            hookAdd({
+              name: client.spec.type,
+              hookInstance: client.hook({ resource }),
+            })
           )
-        ),
-        () => {
-          state.resourcesObj = pipe(
-            state,
-            get("resourcesObj"),
-            set(pipe([group, type, name], filterOut(isEmpty)), () => resource)
-          );
+        )()
+    )
+  );
 
-          mapNameToResource.set(resourceKey, resource);
-          mapGloblalNameToResource.set(
-            `${spec.providerName}::${group}::${type}::${name}`,
-            resource
-          );
-
-          const resourcesByType = getResourcesByType(resource);
-          assert(resourcesByType);
-
-          mapTypeToResources.set(resource.groupType, [
-            ...pipe(resourcesByType, filterOut(eq(get("name"), name))),
-            resource,
-          ]);
-
-          pipe(
-            resource,
-            get("client"),
-            tap.if(get("hook"), (client) =>
-              hookAdd({
-                name: client.spec.type,
-                hookInstance: client.hook({ resource }),
-              })
-            )
-          );
-        }
-      )
-    )();
-  };
-
-  const targetResourceAdd = (resource) =>
-    pipe(() => targetResourceAddToMap(resource))();
-
-  const findSpecByGroupType = ({ type, group }) =>
-    pipe(
-      find(and(eq(get("type"), type), eq(get("group"), group))),
-      tap((spec) => {
-        assert(spec, `cannot find type:${type}, group ${group}`);
-      })
-    );
-
-  const targetResourcesBuildMap = (resourcesSpec = []) =>
+const makeTargetResourcesBuildMap =
+  ({
+    getSpecs,
+    provider,
+    getProgramOptions,
+    targetResourcesAdd,
+    resourcesSet,
+    targetResourceAdd,
+  }) =>
+  (resourcesSpec = []) =>
     pipe(
       tap(() => {
         assert(resourcesSpec);
@@ -350,11 +424,8 @@ const CoreProvider = ({
       forEach(targetResourceAdd)
     )();
 
-  const getTargetResources = () => [...mapNameToResource.values()];
-
-  const getResource = createGetResource({ mapGloblalNameToResource });
-
-  const getSpecs = memoize(
+const makeGetSpecs = ({ getProviderConfig, fnSpecs }) =>
+  memoize(
     pipe(
       getProviderConfig,
       fnSpecs,
@@ -363,7 +434,9 @@ const CoreProvider = ({
     () => "k"
   );
 
-  const getResourcesByType = ({ type, group }) =>
+const makeGetResourcesByType =
+  ({ mapTypeToResources }) =>
+  ({ type, group }) =>
     pipe(
       tap(() => {
         assert(type);
@@ -372,7 +445,19 @@ const CoreProvider = ({
       () => mapTypeToResources.get(`${group}::${type}`) ?? []
     )();
 
-  const createClientFromSpec = (spec) =>
+const makeCreateClientFromSpec =
+  ({
+    getTargetResources,
+    getResourcesByType,
+    getResourceFromLive,
+    getResource,
+    getProviderConfig,
+    providerName,
+    getListHof,
+    getLives,
+    getContext,
+  }) =>
+  (spec) =>
     createClient({
       getTargetResources,
       getResourcesByType,
@@ -386,7 +471,8 @@ const CoreProvider = ({
       getContext,
     });
 
-  const getClients = pipe(
+const makeGetClients = ({ getSpecs, createClientFromSpec, filterClient }) =>
+  pipe(
     getSpecs,
     map(createClientFromSpec),
     filter(filterClient),
@@ -395,7 +481,9 @@ const CoreProvider = ({
     })
   );
 
-  const getClient = ({ groupType }) =>
+const makeGetClient =
+  ({ getSpecs, createClientFromSpec }) =>
+  ({ groupType }) =>
     pipe(
       tap(() => {
         assert(groupType);
@@ -408,7 +496,9 @@ const CoreProvider = ({
       createClientFromSpec
     )();
 
-  const listTargets = () =>
+const makeListTargets =
+  ({ getTargetResources }) =>
+  () =>
     pipe(
       getTargetResources,
       map(
@@ -423,7 +513,9 @@ const CoreProvider = ({
       })
     )();
 
-  const listConfig = () =>
+const makeListConfig =
+  ({ getTargetResources }) =>
+  () =>
     pipe(
       getTargetResources,
       map((resource) => ({
@@ -434,7 +526,9 @@ const CoreProvider = ({
       })
     )();
 
-  const runScriptCommands = ({ onStateChange, hookType, hookName }) =>
+const makeRunScriptCommands =
+  ({ providerName }) =>
+  ({ onStateChange, hookType, hookName }) =>
     pipe(
       tap((x) => {
         assert(hookType, "hookType");
@@ -491,37 +585,38 @@ const CoreProvider = ({
                       });
                     })
                   ),
-                  (error, action) => {
-                    logger.error(
-                      `runScriptCommands ${hookType}, error for ${action.name}`
-                    );
-                    logger.error(tos(error));
+                  (error, action) =>
                     pipe(
-                      error,
-                      tap.if(get("stack"), ({ stack }) => {
-                        logger.error(stack);
-                      })
-                    );
-
-                    onStateChange({
-                      context: contextFromHookAction({
-                        providerName,
+                      tap(() => {
+                        logger.error(
+                          `runScriptCommands ${hookType}, error for ${action.name}`
+                        );
+                        logger.error(tos(error));
+                        pipe(
+                          error,
+                          tap.if(get("stack"), ({ stack }) => {
+                            logger.error(stack);
+                          })
+                        );
+                        onStateChange({
+                          context: contextFromHookAction({
+                            providerName,
+                            hookType,
+                            hookName,
+                            name: action.name,
+                          }),
+                          nextState: "ERROR",
+                          error: convertError({ error }),
+                        });
+                      }),
+                      () => ({
+                        error,
+                        action: action.name,
                         hookType,
                         hookName,
-                        name: action.name,
-                      }),
-                      nextState: "ERROR",
-                      error: convertError({ error }),
-                    });
-
-                    return {
-                      error,
-                      action: action.name,
-                      hookType,
-                      hookName,
-                      providerName,
-                    };
-                  }
+                        providerName,
+                      })
+                    )()
                 )
               ),
               tap(() => cleanUp(payload))
@@ -553,25 +648,31 @@ const CoreProvider = ({
             logger.info(`runScriptCommands DONE ${tos(xx)}`);
           })
         ),
-        (error, script) => {
-          logger.debug(
-            `runScriptCommands error: ${hookName}, type: ${hookType}, script ${tos(
-              script
-            )}`
-          );
-          onStateChange({
-            context: contextFromHook({ providerName, hookName, hookType }),
-            nextState: "ERROR",
-            error: error,
-          });
-          return {
-            results: [{ error, hookType, hookName, providerName, script }],
-            error: true,
-          };
-        }
+        (error, script) =>
+          pipe(
+            tap(() => {
+              logger.debug(
+                `runScriptCommands error: ${hookName}, type: ${hookType}, script ${tos(
+                  script
+                )}`
+              );
+              onStateChange({
+                context: contextFromHook({ providerName, hookName, hookType }),
+                nextState: "ERROR",
+                error: error,
+              });
+            }),
+            () => ({
+              results: [{ error, hookType, hookName, providerName, script }],
+              error: true,
+            })
+          )()
       )
     );
-  const runHook = ({ onStateChange, hookType, onHook, skip }) =>
+
+const makeRunHook =
+  ({ hookMap, runScriptCommands }) =>
+  ({ onStateChange, hookType, onHook, skip }) =>
     switchCase(
       not(() => skip),
       () =>
@@ -585,7 +686,6 @@ const CoreProvider = ({
             assert(hookType);
             assert(onHook);
           }),
-
           map((hook) =>
             pipe(
               tap(() => {
@@ -606,28 +706,12 @@ const CoreProvider = ({
           ),
           all({ error: some(get("error")), results: identity })
         )(),
-      () => {
-        //logger.debug(`runHook skipped`);
-      }
+      undefined
     )();
 
-  const runOnDeployed = ({ onStateChange, skip }) =>
-    runHook({
-      onStateChange,
-      skip,
-      onHook: "onDeployed",
-      hookType: HookType.ON_DEPLOYED,
-    });
-
-  const runOnDestroyed = ({ onStateChange, skip }) =>
-    runHook({
-      onStateChange,
-      skip,
-      onHook: "onDestroyed",
-      hookType: HookType.ON_DESTROYED,
-    });
-
-  const setHookWaitingState = ({ onStateChange, hookType, hookName }) =>
+const makeSetHookWaitingState =
+  ({ providerName }) =>
+  ({ onStateChange, hookType, hookName }) =>
     pipe(
       tap(({ actions }) => {
         // logger.debug(
@@ -658,7 +742,9 @@ const CoreProvider = ({
       )
     );
 
-  const spinnersStartProvider = ({ onStateChange }) =>
+const makeSpinnersStartProvider =
+  ({ displayName, providerName }) =>
+  ({ onStateChange }) =>
     tap(
       pipe(
         () => ({
@@ -675,7 +761,9 @@ const CoreProvider = ({
       )
     );
 
-  const spinnersStopProvider = ({ onStateChange, error }) =>
+const makeSpinnersStopProvider =
+  ({ displayName }) =>
+  ({ onStateChange, error }) =>
     tap(() =>
       onStateChange({
         context: contextFromProvider({ providerName: displayName() }),
@@ -684,7 +772,9 @@ const CoreProvider = ({
       })
     )();
 
-  const spinnersStartResources = ({ onStateChange, title, resourcesPerType }) =>
+const makeSpinnersStartResources =
+  ({ providerName }) =>
+  ({ onStateChange, title, resourcesPerType }) =>
     tap(
       pipe(
         tap(() => {
@@ -726,7 +816,10 @@ const CoreProvider = ({
           )
       )
     );
-  const spinnersStartClient = ({ onStateChange, title, specs }) =>
+
+const makeSpinnersStartClient =
+  ({ providerName }) =>
+  ({ onStateChange, title, specs }) =>
     tap(
       pipe(
         tap(() => {
@@ -758,7 +851,10 @@ const CoreProvider = ({
         )
       )
     );
-  const spinnersStopClient = ({ onStateChange, title, error }) =>
+
+const makeSpinnersStopClient =
+  ({ providerName }) =>
+  ({ onStateChange, title, error }) =>
     tap(
       pipe(
         tap(() => {
@@ -778,7 +874,9 @@ const CoreProvider = ({
       )
     );
 
-  const spinnersStartHooks = ({ onStateChange, hookType }) =>
+const makeSpinnersStartHooks =
+  ({ hookMap, setHookWaitingState }) =>
+  ({ onStateChange, hookType }) =>
     pipe(
       () => [...hookMap.values()],
       tap(
@@ -800,7 +898,16 @@ const CoreProvider = ({
       )
     );
 
-  const spinnersStartQuery = ({ onStateChange, options }) =>
+const makeSpinnersStartQuery =
+  ({
+    mapTypeToResources,
+    providerName,
+    spinnersStartProvider,
+    spinnersStartClient,
+    getSpecs,
+    getTargetGroupTypes,
+  }) =>
+  ({ onStateChange, options }) =>
     pipe(
       () => [...mapTypeToResources.values()],
       map(filterOut(get("spec.listOnly"))),
@@ -829,7 +936,15 @@ const CoreProvider = ({
       })
     )();
 
-  const spinnersStartListLives = ({ onStateChange, options }) =>
+const makeSpinnersStartListLives =
+  ({
+    spinnersStartProvider,
+    spinnersStartClient,
+    planQueryDestroy,
+    getSpecs,
+    getTargetGroupTypes,
+  }) =>
+  ({ onStateChange, options }) =>
     tap(
       pipe(
         // tap(() => {
@@ -851,12 +966,11 @@ const CoreProvider = ({
       )
     )();
 
-  const spinnersStopListLives = ({ onStateChange, options, error }) =>
+const makeSpinnersStopListLives =
+  ({ spinnersStopClient }) =>
+  ({ onStateChange, options, error }) =>
     tap(
       pipe(
-        tap(() => {
-          //logger.debug(`spinnersStopListLives ${error}`);
-        }),
         spinnersStopClient({
           onStateChange,
           title: TitleListing,
@@ -867,7 +981,14 @@ const CoreProvider = ({
       )
     )();
 
-  const spinnersStartDeploy = ({ onStateChange, plan }) =>
+const makeSpinnersStartDeploy =
+  ({
+    spinnersStartProvider,
+    spinnersStartResources,
+    providerName,
+    spinnersStartHooks,
+  }) =>
+  ({ onStateChange, plan }) =>
     tap(
       pipe(
         tap(() => {
@@ -921,7 +1042,14 @@ const CoreProvider = ({
       )
     )();
 
-  const spinnersStartDestroyQuery = ({ onStateChange, options }) =>
+const makeSpinnersStartDestroyQuery =
+  ({
+    spinnersStartProvider,
+    spinnersStartClient,
+    getSpecs,
+    getTargetGroupTypes,
+  }) =>
+  ({ onStateChange, options }) =>
     pipe(
       spinnersStartProvider({ onStateChange }),
       spinnersStartClient({
@@ -937,7 +1065,14 @@ const CoreProvider = ({
       })
     )();
 
-  const spinnersStartDestroy = ({ onStateChange, plans }) =>
+const makeSpinnersStartDestroy =
+  ({
+    spinnersStartProvider,
+    spinnersStartResources,
+    providerName,
+    spinnersStartHooks,
+  }) =>
+  ({ onStateChange, plans }) =>
     pipe(
       tap(() => {
         assert(plans, "plans");
@@ -963,7 +1098,9 @@ const CoreProvider = ({
       })
     )();
 
-  const spinnersStartHook = ({ onStateChange, hookType }) =>
+const makeSpinnersStartHook =
+  ({ spinnersStartProvider, spinnersStartHooks }) =>
+  ({ onStateChange, hookType }) =>
     pipe(
       tap(() => {
         //logger.debug(`spinnersStartHook hookType: ${hookType}`);
@@ -976,9 +1113,9 @@ const CoreProvider = ({
       })
     )();
 
-  const toType = () => type ?? providerName;
-
-  const register = ({ resources, hooks = [] }) =>
+const makeRegister =
+  ({ getProviderConfig, provider, hookAdd }) =>
+  ({ resources, hooks = [] }) =>
     pipe(
       () => hooks,
       map((hook) =>
@@ -1009,7 +1146,8 @@ const CoreProvider = ({
       )
     )();
 
-  const validate = pipe(
+const makeValidate = ({ mapTypeToResources }) =>
+  pipe(
     () => [...mapTypeToResources.values()],
     flatten,
     map(
@@ -1033,13 +1171,31 @@ const CoreProvider = ({
       )
     ),
     filter(get("error")),
-    tap.if(not(isEmpty), (errors) => {
-      logger.error(`validate errors ${tos(errors)}`);
-      return Promise.reject(errors);
-    })
+    tap.if(
+      not(isEmpty),
+      pipe(
+        tap((errors) => {
+          logger.error(`validate errors ${tos(errors)}`);
+        }),
+        (errors) => Promise.reject(errors)
+      )
+    )
   );
 
-  const startBase = ({ onStateChange = identity, offline = false } = {}) =>
+const makeStartBase =
+  ({
+    providerName,
+    start,
+    validate,
+    createResources,
+    provider,
+    targetResourcesBuildMap,
+    getSpecs,
+    getProviderConfig,
+    state,
+    displayName,
+  }) =>
+  ({ onStateChange = identity, offline = false } = {}) =>
     tryCatch(
       pipe(
         tap(() => {
@@ -1111,22 +1267,33 @@ const CoreProvider = ({
           )
         )
       ),
-      (error) => {
-        logger.error(`start error ${tos(convertError({ error }))}`);
-        onStateChange({
-          context: contextFromProviderInit({ providerName }),
-          nextState: "ERROR",
-          error: convertError({ error }),
-        });
-        onStateChange({
-          context: contextFromProvider({ providerName: displayName() }),
-          nextState: "ERROR",
-        });
-        return Promise.reject(error);
-      }
+      pipe(
+        tap((error) => {
+          logger.error(`start error ${tos(convertError({ error }))}`);
+          onStateChange({
+            context: contextFromProviderInit({ providerName }),
+            nextState: "ERROR",
+            error: convertError({ error }),
+          });
+          onStateChange({
+            context: contextFromProvider({ providerName: displayName() }),
+            nextState: "ERROR",
+          });
+        }),
+        (error) => Promise.reject(error)
+      )
     )();
 
-  const listLives = ({
+const makeListLives =
+  ({
+    getSpecs,
+    getTargetGroupTypes,
+    getClient,
+    getLives,
+    getResourcesByType,
+    providerName,
+  }) =>
+  ({
     onStateChange = identity,
     options = {},
     title = TitleListing,
@@ -1172,9 +1339,6 @@ const CoreProvider = ({
               groupType: spec.groupType,
               providerName: spec.providerName,
             }),
-            tap.if(get("error"), ({ error, resources }) => {
-              //assert(error);
-            }),
             tap((resourcesPerType) => {
               assert(resourcesPerType);
               //getLives().addResources(resourcesPerType);
@@ -1185,14 +1349,13 @@ const CoreProvider = ({
         poolSize: 10,
         onStateChange: ({ key, meta, result, error, ...other }) => {
           assert(key);
-          const spec = meta;
-          assert(spec.type);
-          assert(spec.groupType);
-          assert(spec.providerName);
+          assert(meta.type);
+          assert(meta.groupType);
+          assert(meta.providerName);
 
           onStateChange({
             context: contextFromClient({
-              spec,
+              spec: meta,
               title,
             }),
             error,
@@ -1224,93 +1387,9 @@ const CoreProvider = ({
       assign({ providerName: () => providerName })
     )();
 
-  const filterDestroyResources =
-    ({
-      client,
-      options: {
-        all = false,
-        name: nameToDelete = "",
-        id: idsToDelete = [],
-        types = [],
-        group = [],
-      } = {},
-      direction,
-    }) =>
-    (resource) => {
-      const { type } = client.spec;
-      const { id } = resource;
-
-      assert(direction);
-      // logger.debug(
-      //   `filterDestroyResources ${JSON.stringify({
-      //     all,
-      //     types,
-      //     id,
-      //   })}`
-      // );
-      return switchCase(
-        // Resource that cannot be deleted
-        () => resource.cannotBeDeleted,
-        () => {
-          // logger.debug(
-          //   `filterDestroyResources ${type}/${id}, default resource cannot be deleted`
-          // );
-          return false;
-        },
-        // Delete all resources
-        and(
-          () => all,
-          () => isEmpty(types)
-        ),
-        () => {
-          //logger.debug(`filterDestroyResources ${type}/${id}, delete all`);
-          return true;
-        },
-        // ManagedByOther, if types is specified, delete the resource regardless of managedByOther
-        and(
-          () => isEmpty(types),
-          () => resource.managedByOther
-        ),
-        false,
-        // Delete by id
-        not(() => isEmpty(idsToDelete)),
-        () => idsToDelete.includes(id),
-        // Delete by name
-        not(() => isEmpty(nameToDelete)),
-        eq(() => resource.name, nameToDelete),
-        // Not our minion
-        and(
-          () => isEmpty(types),
-          not(() => resource.managedByUs)
-        ),
-        () => {
-          // logger.debug(`filterDestroyResources ${type}::${id}, not our minion`);
-          return false;
-        },
-        // Delete by type
-        not(() => isEmpty(types)),
-        pipe(
-          () => types,
-          some((type) =>
-            isTypeMatch({
-              type,
-              typeToMatch: client.spec.type,
-              groupTypeToMatch: client.spec.groupType,
-            })
-          )
-        ),
-        // PlanDirection
-        () => direction == PlanDirection.UP,
-        false,
-        true
-      )();
-    };
-
-  const planFindDestroy = ({
-    livesData,
-    options = {},
-    direction = PlanDirection.DOWN,
-  }) =>
+const makePlanFindDestroy =
+  ({ providerName, getClient }) =>
+  ({ livesData, options = {}, direction = PlanDirection.DOWN }) =>
     pipe(
       tap(() => {
         // logger.debug(
@@ -1360,7 +1439,9 @@ const CoreProvider = ({
       filterOut(isEmpty)
     )();
 
-  const planQueryDestroy = ({ livesData, options = {} }) =>
+const makePlanQueryDestroy =
+  ({ providerName, planFindDestroy }) =>
+  ({ livesData, options = {} }) =>
     pipe(
       tap(() => {
         // logger.info(
@@ -1376,7 +1457,9 @@ const CoreProvider = ({
       assign({ error: some(get("error")) })
     )();
 
-  const planUpsert = ({ onStateChange = noop, lives }) =>
+const makePlanUpsert =
+  ({ providerName, getTargetResources, getLives }) =>
+  ({ onStateChange = noop, lives }) =>
     pipe(
       tap(
         pipe(
@@ -1432,25 +1515,28 @@ const CoreProvider = ({
                 });
               })
             )(),
-          (error, resource) => {
-            logger.error(`error query resource ${resource.toString()}`);
-            //logger.error(util.inspect(error, { depth: 8 }));
+          (error, resource) =>
             pipe(
-              error,
-              tap.if(get("stack"), ({ stack }) => {
-                logger.error(stack);
-              })
-            );
-            onStateChange({
-              context: contextFromResource({
-                operation: TitleQuery,
-                resource: resource.toJSON(),
+              tap(() => {
+                logger.error(`error query resource ${resource.toString()}`);
+                //logger.error(util.inspect(error, { depth: 8 }));
+                pipe(
+                  error,
+                  tap.if(get("stack"), ({ stack }) => {
+                    logger.error(stack);
+                  })
+                );
+                onStateChange({
+                  context: contextFromResource({
+                    operation: TitleQuery,
+                    resource: resource.toJSON(),
+                  }),
+                  nextState: "ERROR",
+                  error,
+                });
               }),
-              nextState: "ERROR",
-              error,
-            });
-            return [{ error, resource: resource.toJSON() }];
-          }
+              () => [{ error, resource: resource.toJSON() }]
+            )()
         )
       ),
       filterOut(isEmpty),
@@ -1469,11 +1555,9 @@ const CoreProvider = ({
       )
     )();
 
-  const planQuery = ({
-    livesData,
-    onStateChange = identity,
-    commandOptions = {},
-  } = {}) =>
+const makePlanQuery =
+  ({ providerName, planFindDestroy, planUpsert, displayName }) =>
+  ({ livesData, onStateChange = identity, commandOptions = {} } = {}) =>
     pipe(
       {},
       tap(() => {
@@ -1517,24 +1601,9 @@ const CoreProvider = ({
       )
     );
 
-  const onStateChangeResource = ({ operation, onStateChange }) => {
-    return ({ resource, error, ...other }) => {
-      // logger.debug(
-      //   `onStateChangeResource resource:${tos(resource)}, ${tos(other)}`
-      // );
-
-      assert(resource, "no resource");
-      assert(resource.type, "no resource.type");
-
-      onStateChange({
-        context: contextFromResource({ operation, resource }),
-        error,
-        ...other,
-      });
-    };
-  };
-
-  const destroyById = ({ resource, live }) =>
+const makeDestroyById =
+  ({ getClient, getLives, getProviderConfig }) =>
+  ({ resource, live }) =>
     pipe(
       tap(() => {
         assert(live);
@@ -1573,7 +1642,9 @@ const CoreProvider = ({
       )
     )();
 
-  const planDestroy = ({
+const makePlanDestroy =
+  ({ providerName, getSpecs, getMapNameToResource, destroyById }) =>
+  ({
     plans,
     planAll,
     onStateChange = identity,
@@ -1626,7 +1697,10 @@ const CoreProvider = ({
       tap(
         pipe(
           ({ error }) => ({
-            context: contextFromPlanner({ providerName, title: TitleDestroying }),
+            context: contextFromPlanner({
+              providerName,
+              title: TitleDestroying,
+            }),
             nextState: nextStateOnError(error),
           }),
           onStateChange
@@ -1634,17 +1708,9 @@ const CoreProvider = ({
       )
     )();
 
-  const docPrefix = ({ providerName, group, type }) =>
-    pipe(
-      () => `./`,
-      when(() => group, append(`${group}/`)),
-      append(`${type}.md`)
-    )();
-
-  const servicesList = ({}) =>
-    pipe(getSpecs, pluck("group"), uniq, callProp("join", EOL))();
-
-  const resourcesList = () =>
+const makeResourcesList =
+  ({ getSpecs, providerName }) =>
+  () =>
     pipe(
       tap(() => {
         logger.debug(`resourcesList`);
@@ -1679,105 +1745,323 @@ List of ${resourcesCount} resources in ${servicesCount} services for provider ${
 ${content}`
     )();
 
-  const toString = () => ({ name: providerName, type: toType() });
+const buildProviderBase = ({
+  toString,
+  directory,
+  getProviderConfig,
+  getContext,
+  setLives,
+  getLives,
+  state,
+  providerName,
+  displayName,
+  dependencies,
+  toType,
+  servicesList,
+  resourcesList,
+  getResourceFromLive,
+  spinnersStopProvider,
+  spinnersStartHook,
+  spinnersStartQuery,
+  spinnersStartDeploy,
+  spinnersStartListLives,
+  spinnersStopListLives,
+  spinnersStartDestroyQuery,
+  spinnersStartDestroy,
+  planQueryDestroy,
+  planDestroy,
+  planFindDestroy,
+  listLives,
+  planQuery,
+  listTargets,
+  listConfig,
+  targetResourcesAdd,
+  getClient,
+  getResource,
+  getResourcesByType,
+  getTargetResources,
+  getClients,
+  register,
+  runOnDeployed,
+  runOnDestroyed,
+  hookAdd,
+  info,
+  init,
+  unInit,
+  startBase,
+  getSpecs,
+  getMapNameToResource,
+  generateCode,
+  targetResourcesBuildMap,
+  getListHof,
+}) => ({
+  toString,
+  directory,
+  get config() {
+    return getProviderConfig();
+  },
+  getConfig: getProviderConfig,
+  getContext,
+  setLives,
+  get lives() {
+    return getLives();
+  },
+  resources: () => state.resourcesObj,
+  name: providerName,
+  displayName,
+  dependencies,
+  type: toType,
+  servicesList,
+  resourcesList,
+  getResourceFromLive,
+  spinnersStopProvider,
+  spinnersStartHook,
+  spinnersStartQuery,
+  spinnersStartDeploy,
+  spinnersStartListLives,
+  spinnersStopListLives,
+  spinnersStartDestroyQuery,
+  spinnersStartDestroy,
+  planQueryDestroy,
+  planDestroy,
+  planFindDestroy,
+  listLives,
+  planQuery,
+  listTargets,
+  listConfig,
+  targetResourcesAdd,
+  getClient,
+  getResource,
+  getResourcesByType,
+  getTargetResources,
+  getClients,
+  register,
+  runOnDeployed,
+  runOnDestroyed,
+  hookAdd,
+  info: pipe(
+    () => ({
+      provider: toString(),
+      stage: getProviderConfig().stage,
+      ...info(),
+    }),
+    tap((info) => {
+      logger.debug(`info  ${tos(info)}`);
+    })
+  ),
+  init,
+  unInit,
+  start: startBase,
+  getSpecs,
+  getMapNameToResource,
+  generateCode,
+  targetResourcesBuildMap,
+  getListHof,
+});
 
-  const provider = {
-    toString,
-    directory,
-    get config() {
-      return getProviderConfig();
-    },
-    getConfig: getProviderConfig,
-    getContext,
-    setLives,
-    get lives() {
-      return getLives();
-    },
-    resources: () => state.resourcesObj,
-    name: providerName,
-    displayName,
-    dependencies,
-    type: toType,
-    servicesList,
-    resourcesList,
-    getResourceFromLive,
-    spinnersStopProvider,
-    spinnersStartHook,
-    spinnersStartQuery,
-    spinnersStartDeploy,
-    spinnersStartListLives,
-    spinnersStopListLives,
-    spinnersStartDestroyQuery,
-    spinnersStartDestroy,
-    planQueryDestroy,
-    planDestroy,
-    planFindDestroy,
-    listLives,
-    planQuery,
-    listTargets,
-    listConfig,
-    targetResourcesAdd,
-    getClient,
-    getResource,
-    getResourcesByType,
-    getTargetResources,
-    getClients,
-    register,
-    runOnDeployed,
-    runOnDestroyed,
-    hookAdd,
-    info: pipe(
-      () => ({
-        provider: toString(),
-        stage: getProviderConfig().stage,
-        ...info(),
-      }),
-      tap((info) => {
-        logger.debug(`info  ${tos(info)}`);
-      })
-    ),
-    init,
-    unInit,
-    start: startBase,
-    getSpecs,
-    getMapNameToResource,
-    generateCode,
-    targetResourcesBuildMap,
-    getListHof,
-  };
-
-  return pipe(
+const finalizeProvider = (ctx) =>
+  pipe(
+    tap(() => {
+      // The closures above hold provider: populate it before building resource makers.
+      // eslint-disable-next-line riocuru/no-object-assign-mutation
+      Object.assign(ctx.provider, buildProviderBase(ctx));
+    }),
     () => ({}),
     defaultsDeep(
       createResourceMakers({
-        provider,
-        specs: getSpecs(),
+        provider: ctx.provider,
+        specs: ctx.getSpecs(),
         prefix: "make",
         filterResource: not(get("listOnly")),
-        programOptions: getProgramOptions(),
+        programOptions: ctx.getProgramOptions(),
       })
     ),
     defaultsDeep(
       createResourceMakers({
-        provider,
-        specs: getSpecs(),
+        provider: ctx.provider,
+        specs: ctx.getSpecs(),
         prefix: "use",
-        programOptions: getProgramOptions(),
+        programOptions: ctx.getProgramOptions(),
       })
     ),
     defaultsDeep(
       createResourceMakers({
-        provider,
-        specs: getSpecs(),
+        provider: ctx.provider,
+        specs: ctx.getSpecs(),
         prefix: "useDefault",
-        programOptions: getProgramOptions(),
+        programOptions: ctx.getProgramOptions(),
       })
     ),
     // The closures above hold provider: complete that same object.
     // eslint-disable-next-line riocuru/no-object-assign-mutation
-    (enhanced) => Object.assign(provider, enhanced)
+    (enhanced) => Object.assign(ctx.provider, enhanced)
   )();
-};
+
+const CoreProvider = ({
+  name: providerName,
+  displayName = () => providerName,
+  directory = "",
+  dependencies = {},
+  type,
+  programOptions = {},
+  fnSpecs,
+  makeConfig,
+  info = () => ({}),
+  init = noop,
+  unInit = noop,
+  start = noop,
+  generateCode = noop,
+  getListHof = getListHofDefault,
+  filterClient = () => true,
+  createResources,
+  mapGloblalNameToResource = new Map(),
+}) =>
+  pipe(
+    tap(() => {
+      assert(makeConfig);
+    }),
+    () => ({
+      providerName,
+      displayName,
+      directory,
+      dependencies,
+      type,
+      programOptions,
+      fnSpecs,
+      makeConfig,
+      info,
+      init,
+      unInit,
+      start,
+      generateCode,
+      getListHof,
+      filterClient,
+      createResources,
+      mapGloblalNameToResource,
+      // The provider's mutable state: its context, its lives and its target resources.
+      state: { context: {}, lives: undefined, resourcesObj: {} },
+      hookMap: new Map(),
+      mapTypeToResources: new Map(),
+      resourcesSet: new Set(),
+      mapNameToResource: new Map(),
+      provider: {},
+      getResource: createGetResource({ mapGloblalNameToResource }),
+    }),
+    assign({
+      getContext:
+        ({ state }) =>
+        () =>
+          state.context,
+      setLives:
+        ({ state }) =>
+        (livesToSet) => {
+          state.lives = livesToSet;
+        },
+      getProgramOptions: makeGetProgramOptions,
+      getProviderConfig: makeGetProviderConfig,
+      setHook:
+        ({ hookMap }) =>
+        (name) =>
+        (newHook) =>
+          hookMap.set(name, newHook),
+      getMapNameToResource:
+        ({ mapNameToResource }) =>
+        () =>
+          mapNameToResource,
+      getResourceFromLive: makeGetResourceFromLive,
+      getTargetGroupTypes: ({ mapTypeToResources }) =>
+        pipe(() => [...mapTypeToResources.keys()]),
+      targetResourcesAdd: makeTargetResourcesAdd,
+      getTargetResources:
+        ({ mapNameToResource }) =>
+        () =>
+          [...mapNameToResource.values()],
+      getResourcesByType: makeGetResourcesByType,
+      toType:
+        ({ type, providerName }) =>
+        () =>
+          type ?? providerName,
+    }),
+    assign({
+      getLives: makeGetLives,
+      hookAdd: makeHookAdd,
+      getSpecs: makeGetSpecs,
+      runScriptCommands: makeRunScriptCommands,
+      setHookWaitingState: makeSetHookWaitingState,
+      spinnersStartProvider: makeSpinnersStartProvider,
+      spinnersStopProvider: makeSpinnersStopProvider,
+      spinnersStartResources: makeSpinnersStartResources,
+      spinnersStartClient: makeSpinnersStartClient,
+      spinnersStopClient: makeSpinnersStopClient,
+      toString:
+        ({ providerName, toType }) =>
+        () => ({ name: providerName, type: toType() }),
+    }),
+    assign({
+      targetResourceAddToMap: makeTargetResourceAddToMap,
+      createClientFromSpec: makeCreateClientFromSpec,
+      runHook: makeRunHook,
+      spinnersStartHooks: makeSpinnersStartHooks,
+      spinnersStartQuery: makeSpinnersStartQuery,
+      spinnersStopListLives: makeSpinnersStopListLives,
+      spinnersStartDestroyQuery: makeSpinnersStartDestroyQuery,
+      register: makeRegister,
+      validate: makeValidate,
+      servicesList:
+        ({ getSpecs }) =>
+        ({}) =>
+          pipe(getSpecs, pluck("group"), uniq, callProp("join", EOL))(),
+      resourcesList: makeResourcesList,
+    }),
+    assign({
+      targetResourceAdd:
+        ({ targetResourceAddToMap }) =>
+        (resource) =>
+          pipe(() => targetResourceAddToMap(resource))(),
+      getClients: makeGetClients,
+      getClient: makeGetClient,
+      listTargets: makeListTargets,
+      listConfig: makeListConfig,
+      runOnDeployed:
+        ({ runHook }) =>
+        ({ onStateChange, skip }) =>
+          runHook({
+            onStateChange,
+            skip,
+            onHook: "onDeployed",
+            hookType: HookType.ON_DEPLOYED,
+          }),
+      runOnDestroyed:
+        ({ runHook }) =>
+        ({ onStateChange, skip }) =>
+          runHook({
+            onStateChange,
+            skip,
+            onHook: "onDestroyed",
+            hookType: HookType.ON_DESTROYED,
+          }),
+      spinnersStartDeploy: makeSpinnersStartDeploy,
+      spinnersStartDestroy: makeSpinnersStartDestroy,
+      spinnersStartHook: makeSpinnersStartHook,
+    }),
+    assign({
+      targetResourcesBuildMap: makeTargetResourcesBuildMap,
+      listLives: makeListLives,
+      planFindDestroy: makePlanFindDestroy,
+      planUpsert: makePlanUpsert,
+      destroyById: makeDestroyById,
+    }),
+    assign({
+      startBase: makeStartBase,
+      planQueryDestroy: makePlanQueryDestroy,
+      planQuery: makePlanQuery,
+      planDestroy: makePlanDestroy,
+    }),
+    assign({
+      spinnersStartListLives: makeSpinnersStartListLives,
+    }),
+    finalizeProvider
+  )();
 
 export default CoreProvider;
 

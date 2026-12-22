@@ -310,11 +310,13 @@ const maxGroupTypeLength = pipe(
 
 const tableSummaryDefs = {
   columns: ["Type", "Resources"],
-  colWidths: ({ columns, results }) => {
-    const typeLength = maxGroupTypeLength(results) + 2;
-    const resourceLength = columns - typeLength - 6;
-    return [typeLength, resourceLength];
-  },
+  colWidths: ({ columns, results }) =>
+    pipe(
+      results,
+      maxGroupTypeLength,
+      (length) => length + 2,
+      (typeLength) => [typeLength, columns - typeLength - 6]
+    ),
   fields: [
     //
     pipe(get("resource"), displayType),
@@ -337,32 +339,40 @@ export const displayPlan = tap.if(
           pipe(
             result,
             keys,
-            map((fullType) => {
-              const resources = result[fullType];
-              const columns = getColumnSize();
-              const table = new Table({
-                colWidths: [columns - 2],
-                style: {
-                  head: [],
-                  border: [],
-                },
-              });
-              table.push([
-                {
-                  content: colors.yellow(
-                    `${size(resources)} ${fullType} from ${plan.providerName}`
-                  ),
-                },
-              ]);
-
+            forEach((fullType) =>
               pipe(
-                resources,
-                forEach((resource) => displayPlanItem({ table, resource }))
-              );
+                result,
+                get([fullType]),
+                all({
+                  resources: identity,
+                  table: () =>
+                    new Table({
+                      colWidths: [getColumnSize() - 2],
+                      style: {
+                        head: [],
+                        border: [],
+                      },
+                    }),
+                }),
+                tap(({ resources, table }) => {
+                  table.push([
+                    {
+                      content: colors.yellow(
+                        `${size(resources)} ${fullType} from ${plan.providerName}`
+                      ),
+                    },
+                  ]);
 
-              console.log(table.toString());
-              console.log("\n");
-            })
+                  pipe(
+                    resources,
+                    forEach((resource) => displayPlanItem({ table, resource }))
+                  );
+
+                  console.log(table.toString());
+                  console.log("\n");
+                })
+              )
+            )
           )
       )()
   )
@@ -565,99 +575,107 @@ const displayPlanItemWaitAvailability =
 
 const displayError = switchCase(get("stack"), identity, stringify);
 
-const displayPlanItem = ({ table, resource }) => {
-  assert(resource);
-  const columnsWidth = Math.floor((getColumnSize() - 8) / 2);
-
-  const tableItem = new Table({
-    colWidths: [columnsWidth, columnsWidth],
-    style: { head: [], border: [] },
-  });
-
-  switchCase(
-    () => resource.error,
-    pipe(
-      () => [{ content: colors.red(displayError(resource.error)) }],
-      pushRow(table)
-    ),
-    pipe(
-      () => resource,
+const displayPlanItem = ({ table, resource }) =>
+  pipe(
+    tap(() => {
+      assert(resource);
+    }),
+    () => Math.floor((getColumnSize() - 8) / 2),
+    (columnsWidth) =>
+      new Table({
+        colWidths: [columnsWidth, columnsWidth],
+        style: { head: [], border: [] },
+      }),
+    (tableItem) =>
       switchCase(
-        eq(get("action"), "UPDATE"),
-        displayPlanItemUpdate({ tableItem }),
-        eq(get("action"), "CREATE"),
-        displayPlanItemCreate({ tableItem }),
-        eq(get("action"), "DESTROY"),
-        displayPlanItemDestroy({ tableItem }),
-        eq(get("action"), "WAIT_CREATION"),
-        displayPlanItemWaitAvailability({ tableItem }),
+        () => resource.error,
         pipe(
-          (resource) =>
-            `not a valid action in resource ${JSON.stringify(
-              resource,
-              null,
-              4
-            )}`,
-          Error,
-          (error) => Promise.reject(error)
+          () => [{ content: colors.red(displayError(resource.error)) }],
+          pushRow(table)
+        ),
+        pipe(
+          () => resource,
+          switchCase(
+            eq(get("action"), "UPDATE"),
+            displayPlanItemUpdate({ tableItem }),
+            eq(get("action"), "CREATE"),
+            displayPlanItemCreate({ tableItem }),
+            eq(get("action"), "DESTROY"),
+            displayPlanItemDestroy({ tableItem }),
+            eq(get("action"), "WAIT_CREATION"),
+            displayPlanItemWaitAvailability({ tableItem }),
+            pipe(
+              (resource) =>
+                `not a valid action in resource ${JSON.stringify(
+                  resource,
+                  null,
+                  4
+                )}`,
+              Error,
+              (error) => Promise.reject(error)
+            )
+          ),
+          () => [{ content: tableItem.toString() }],
+          pushRow(table)
         )
-      ),
-      () => [{ content: tableItem.toString() }],
-      pushRow(table)
-    )
+      )()
   )();
-};
 
 const displayTablePerType = ({
   providerName,
   resourcesByType: { groupType, resources = [], error },
-}) => {
-  assert(providerName);
-  assert(groupType);
-  const tableDefinitions =
-    pipe(tablePerTypeDefinitions, find(eq(get("type"), undefined))) ??
-    tablePerTypeDefault;
-
-  const table = new Table({
-    colWidths: [getColumnSize() - 4],
-    style: { head: [], border: [] },
-  });
-  tap.if(
-    or(
-      not(() => isEmpty(resources)),
-      () => error
-    ),
-    pipe(
-      () => [
-        {
-          content: colors.yellow(
-            `${resources.length} ${groupType} from ${providerName}`
-          ),
-        },
-      ],
-      pushRow(table),
-      switchCase(
-        () => error,
+}) =>
+  pipe(
+    tap(() => {
+      assert(providerName);
+      assert(groupType);
+    }),
+    () => ({
+      tableDefinitions:
+        pipe(tablePerTypeDefinitions, find(eq(get("type"), undefined))) ??
+        tablePerTypeDefault,
+      table: new Table({
+        colWidths: [getColumnSize() - 4],
+        style: { head: [], border: [] },
+      }),
+    }),
+    tap.if(
+      or(
+        not(() => isEmpty(resources)),
+        () => error
+      ),
+      ({ table, tableDefinitions }) =>
         pipe(
           () => [
             {
-              content: colors.red(stringify(util.inspect(error))),
+              content: colors.yellow(
+                `${resources.length} ${groupType} from ${providerName}`
+              ),
             },
           ],
-          pushRow(table)
-        ),
-        pipe(
-          () => resources,
-          forEach(displayLiveItem({ table, tableDefinitions }))
-        )
-      ),
-      () => {
-        console.log(table.toString());
-        console.log("\n");
-      }
+          pushRow(table),
+          switchCase(
+            () => error,
+            pipe(
+              () => [
+                {
+                  content: colors.red(stringify(util.inspect(error))),
+                },
+              ],
+              pushRow(table)
+            ),
+            pipe(
+              () => resources,
+              forEach(displayLiveItem({ table, tableDefinitions }))
+            )
+          ),
+          () => {
+            console.log(table.toString());
+            console.log("\n");
+          }
+        )()
     )
   )();
-};
 
 export const displayLive = ({ providerName, error, resources = [] }) =>
   pipe(

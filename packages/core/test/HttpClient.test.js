@@ -5,11 +5,14 @@ import HttpClient, { httpRequest } from "../HttpClient.js";
 import { httpErrorToJSON } from "../Common.js";
 
 const readBody = (req) =>
-  new Promise((resolve) => {
-    const chunks = [];
-    req.on("data", (chunk) => chunks.push(chunk));
-    req.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
-  });
+  pipe(
+    () => [],
+    (chunks) =>
+      new Promise((resolve) => {
+        req.on("data", (chunk) => chunks.push(chunk));
+        req.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
+      })
+  )();
 
 const sendJson = ({ res, status = 200, headers = {}, body }) => {
   res.writeHead(status, { "content-type": "application/json", ...headers });
@@ -72,8 +75,7 @@ describe("HttpClient", function () {
     () =>
       new Promise((resolve) =>
         server.listen(0, "127.0.0.1", () => {
-          const { port } = server.address();
-          state.origin = `http://127.0.0.1:${port}`;
+          state.origin = `http://127.0.0.1:${server.address().port}`;
           state.client = HttpClient({
             baseURL: `${state.origin}/api`,
             onHeaders: () => ({ Authorization: "Bearer tok" }),
@@ -195,8 +197,7 @@ describe("HttpClient", function () {
         assert.equal(error.response.status, 400);
         assert.equal(error.response.data.error.message, "bad input");
         assert.equal(error.config.url, `${state.origin}/fail`);
-        const jsonErr = httpErrorToJSON(error);
-        assert.equal(jsonErr.response.status, 400);
+        assert.equal(httpErrorToJSON(error).response.status, 400);
       }
     )());
 

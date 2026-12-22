@@ -73,101 +73,115 @@ const defautTitle = pipe(
   last
 );
 
-export const createProgram = () => {
-  const program = new Command();
-  program.storeOptionsAsProperties(false);
-  program.allowUnknownOption(); // For testing
-  program.version(pkg.version);
-  program.option("-i, --infra <file>", "infrastructure default is iac.js");
-  program.option("-c, --config <file>", "config file, default is config.js");
-  program.option("-r, --resource <file>", "additional resource file");
-  program.option("-j, --json <file>", "write result to a file in json format");
-  program.option("-d, --workingDirectory <file>", "The working directory.");
-  program.option("--noOpen", "Do not open diagram");
-  program.option("--s3-bucket <bucket>", "The S3 bucket to store the result");
-  program.option("--s3-key <key>", "The S3 bucket key");
-  program.option("--s3-bucket <bucket>", "The S3 bucket to store the result");
-  program.option(
-    "--s3-local-dir <key>",
-    "The local directory from where to upload",
-    "artifacts"
+const infraOptions = ({ infra, config, stage }) => ({
+  infraFileName: infra,
+  configFileName: config,
+  stage: stage ?? process.env.STAGE ?? "dev",
+});
+
+const sendData = (ws) => (data) => ws.send(data);
+
+const sendEndCommand = ({ ws }) =>
+  pipe(
+    () => ({
+      command: "end",
+      data: {
+        memoryUsed: process.memoryUsage().heapUsed / 1024 / 1024,
+      },
+    }),
+    JSON.stringify,
+    sendData(ws)
   );
-  program.option(
-    "--ws-url <websocketUrl>",
-    "The websocket URL to send statuses"
-  );
-  program.option("--ws-room <websocketRoom>", "The websocket room");
-  program.option(...optionFilteredByGroups);
 
-  const infraOptions = ({ infra, config, stage }) => ({
-    infraFileName: infra,
-    configFileName: config,
-    stage: stage ?? process.env.STAGE ?? "dev",
-  });
-
-  const sendData = (ws) => (data) => ws.send(data);
-
-  const sendEndCommand = ({ ws }) =>
+const runCommand =
+  ({ commandName, program }) =>
+  (commandOptions) =>
     pipe(
-      () => ({
-        command: "end",
-        data: {
-          memoryUsed: process.memoryUsage().heapUsed / 1024 / 1024,
-        },
-      }),
-      JSON.stringify,
-      sendData(ws)
-    );
-
-  const runCommand =
-    ({ commandName, program }) =>
-    (commandOptions) =>
-      pipe(
-        () => program.opts(),
-        (programOptions) =>
-          pipe(
-            () => programOptions,
-            connectToWebSocketServer,
-            (ws) =>
-              pipe(
-                tryCatch(
-                  pipe(
-                    () => programOptions,
-                    infraOptions,
-                    createInfra({ commandOptions, programOptions }),
-                    ({ createStack, createResources, config, stage }) => ({
-                      createStack,
-                      createResources,
-                      config,
-                      stage,
+      () => program.opts(),
+      (programOptions) =>
+        pipe(
+          () => programOptions,
+          connectToWebSocketServer,
+          (ws) =>
+            pipe(
+              tryCatch(
+                pipe(
+                  () => programOptions,
+                  infraOptions,
+                  createInfra({ commandOptions, programOptions }),
+                  ({ createStack, createResources, config, stage }) => ({
+                    createStack,
+                    createResources,
+                    config,
+                    stage,
+                    programOptions,
+                    ws,
+                  }),
+                  Cli,
+                  tap((cli) => {
+                    assert(cli[commandName]);
+                  }),
+                  (cli) =>
+                    cli[commandName]({
+                      commandOptions,
                       programOptions,
                       ws,
-                    }),
-                    Cli,
-                    tap((cli) => {
-                      assert(cli[commandName]);
-                    }),
-                    (cli) =>
-                      cli[commandName]({
-                        commandOptions,
-                        programOptions,
-                        ws,
-                      })
-                  ),
-                  handleError
+                    })
                 ),
-                ({ error } = {}) =>
-                  pipe(
-                    () => uploadDirToS3(programOptions),
-                    sendEndCommand({ ws }),
-                    tap.if(
-                      () => error,
-                      () => Promise.reject(error)
-                    )
-                  )()
-              )()
-          )()
-      )();
+                handleError
+              ),
+              ({ error } = {}) =>
+                pipe(
+                  () => uploadDirToS3(programOptions),
+                  sendEndCommand({ ws }),
+                  tap.if(
+                    () => error,
+                    () => Promise.reject(error)
+                  )
+                )()
+            )()
+        )()
+    )();
+
+export const createProgram = () =>
+  pipe(
+    () => new Command(),
+    tap((program) => {
+      program.storeOptionsAsProperties(false);
+      program.allowUnknownOption(); // For testing
+      program.version(pkg.version);
+      program.option("-i, --infra <file>", "infrastructure default is iac.js");
+      program.option(
+        "-c, --config <file>",
+        "config file, default is config.js"
+      );
+      program.option("-r, --resource <file>", "additional resource file");
+      program.option(
+        "-j, --json <file>",
+        "write result to a file in json format"
+      );
+      program.option("-d, --workingDirectory <file>", "The working directory.");
+      program.option("--noOpen", "Do not open diagram");
+      program.option(
+        "--s3-bucket <bucket>",
+        "The S3 bucket to store the result"
+      );
+      program.option("--s3-key <key>", "The S3 bucket key");
+      program.option(
+        "--s3-bucket <bucket>",
+        "The S3 bucket to store the result"
+      );
+      program.option(
+        "--s3-local-dir <key>",
+        "The local directory from where to upload",
+        "artifacts"
+      );
+      program.option(
+        "--ws-url <websocketUrl>",
+        "The websocket URL to send statuses"
+      );
+      program.option("--ws-room <websocketRoom>", "The websocket room");
+      program.option(...optionFilteredByGroups);
 
   program
     .command("info")
@@ -315,31 +329,30 @@ export const createProgram = () => {
     .option(...optionFilteredByProvider)
     .action(runCommand({ commandName: "graphTree", program }));
 
-  program
-    .command("gencode")
-    .description("Generate infrastruture code from deployed resources")
-    .alias("c")
-    .option(...optionFilteredByTypes)
-    .option(...optionExcludesByTypes)
-    .option(...optionFilteredByResourceGroup)
-    .option(
-      "--inventory <file>",
-      "resources inventory",
-      "artifacts/inventory.json"
-    )
-    .option("--no-inventory-fetch", "do not fetch the inventory")
-    .option("--download", "download the assets, i.e S3 Object")
-    .option("-o, --outputDir <file>", "output directory", "")
-    .option("--outputFile <file>", "output filename", "resources")
-    .option(
-      "--outputEnv <file>",
-      "default.env environment variables",
-      "default.template.env"
-    )
-    .option("-m, --mapping <file>", "mapping file", "mapping.json")
-    .option("--no-prompt", "no prompt for saving")
-    .option(...optionFilteredByProvider)
-    .action(runCommand({ commandName: "genCode", program }));
-
-  return program;
-};
+      program
+        .command("gencode")
+        .description("Generate infrastruture code from deployed resources")
+        .alias("c")
+        .option(...optionFilteredByTypes)
+        .option(...optionExcludesByTypes)
+        .option(...optionFilteredByResourceGroup)
+        .option(
+          "--inventory <file>",
+          "resources inventory",
+          "artifacts/inventory.json"
+        )
+        .option("--no-inventory-fetch", "do not fetch the inventory")
+        .option("--download", "download the assets, i.e S3 Object")
+        .option("-o, --outputDir <file>", "output directory", "")
+        .option("--outputFile <file>", "output filename", "resources")
+        .option(
+          "--outputEnv <file>",
+          "default.env environment variables",
+          "default.template.env"
+        )
+        .option("-m, --mapping <file>", "mapping file", "mapping.json")
+        .option("--no-prompt", "no prompt for saving")
+        .option(...optionFilteredByProvider)
+        .action(runCommand({ commandName: "genCode", program }));
+    })
+  )();

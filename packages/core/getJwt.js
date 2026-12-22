@@ -1,5 +1,6 @@
 import assert from "assert";
 import {
+  all,
   assign,
   every,
   get,
@@ -58,19 +59,18 @@ export const getWebIdentityToken = ({ audience }) =>
           ],
           every(identity)
         ),
-      ({
-        GRUCLOUD_OAUTH_SERVER,
-        GRUCLOUD_OAUTH_CLIENT_SECRET,
-        GRUCLOUD_OAUTH_SUBJECT,
-      }) => {
-        logger.debug(`fetch a jwt from ${GRUCLOUD_OAUTH_SERVER}`);
-        return requestJwt({
-          tokenUrl: GRUCLOUD_OAUTH_SERVER,
-          subject: GRUCLOUD_OAUTH_SUBJECT,
-          client_secret: GRUCLOUD_OAUTH_CLIENT_SECRET,
-          audience,
-        });
-      },
+      pipe(
+        tap(({ GRUCLOUD_OAUTH_SERVER }) => {
+          logger.debug(`fetch a jwt from ${GRUCLOUD_OAUTH_SERVER}`);
+        }),
+        all({
+          tokenUrl: get("GRUCLOUD_OAUTH_SERVER"),
+          subject: get("GRUCLOUD_OAUTH_SUBJECT"),
+          client_secret: get("GRUCLOUD_OAUTH_CLIENT_SECRET"),
+          audience: () => audience,
+        }),
+        requestJwt
+      ),
       get("GRUCLOUD_OAUTH_TOKEN"),
       pipe(
         tap(() => {

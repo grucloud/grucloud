@@ -199,29 +199,24 @@ export const planToResourcesPerType = ({ providerName, plans = [] }) =>
     )
   )();
 
-export const httpErrorToJSON = (error = {}) => {
-  const message = pipe(
-    () => error,
+export const httpErrorToJSON = (error = {}) =>
+  pipe(
+    error,
     get("response.data.message"),
     when(isEmpty, () => pipe(error, get("response.data.Message"))),
-    when(isEmpty, () => pipe(error, get("message")))
-  )();
-  const exception = new Error(message);
-  exception.isHttpError = error.isHttpError;
-  exception.name = error.name;
-  exception.config = pipe(
-    error,
-    get("config"),
-    pick(["url", "method", "baseURL"])
+    when(isEmpty, () => pipe(error, get("message"))),
+    (message) =>
+      Object.assign(new Error(message), {
+        isHttpError: error.isHttpError,
+        name: error.name,
+        config: pipe(error, get("config"), pick(["url", "method", "baseURL"])),
+        code: error.code,
+        response: {
+          status: error.response?.status,
+          data: error.response?.data,
+        },
+      })
   );
-  exception.code = error.code;
-  exception.response = {
-    status: error.response?.status,
-    data: error.response?.data,
-  };
-
-  return exception;
-};
 
 const safeJsonParse = when(
   isString,
@@ -271,20 +266,18 @@ export const convertError = ({ error, name, procedure, params }) =>
     () => error,
     switchCase(
       get("config"),
-      (error) => {
-        const { baseURL = "", url, method } = error.config;
-        return {
-          Command: name,
-          Message: formatHttpErrorMessage(error),
-          Status: error.response?.status,
-          Code: error.code,
-          Output: safeJsonParse(error.response?.data),
-          Input: {
-            url: `${method} ${baseURL}${url}`,
-            data: safeJsonParse(error.config?.data),
-          },
-        };
-      },
+      all({
+        Command: name,
+        Message: formatHttpErrorMessage,
+        Status: get("response.status"),
+        Code: get("code"),
+        Output: pipe(get("response.data"), safeJsonParse),
+        Input: all({
+          url: ({ config: { baseURL = "", url, method } }) =>
+            `${method} ${baseURL}${url}`,
+          data: pipe(get("config.data"), safeJsonParse),
+        }),
+      }),
       get("requestId"),
       all({
         Command: name,
@@ -429,8 +422,10 @@ export const rejectHttpError = ({ prefix }) =>
     (error) => Promise.reject(error)
   );
 
-export const buildTagsObject = ({ name, namespace, config, userTags = {} }) => {
-  const {
+export const buildTagsObject = ({
+  name,
+  namespace,
+  config: {
     nameKey,
     managedByKey,
     managedByValue,
@@ -441,31 +436,30 @@ export const buildTagsObject = ({ name, namespace, config, userTags = {} }) => {
     projectNameKey,
     projectName,
     namespaceKey,
-  } = config;
+  },
+  userTags = {},
+}) =>
+  pipe(
+    tap(() => {
+      assert(providerName);
+      assert(stage);
+    }),
+    () => ({
+      ...pipe(name, when(identity, objOf(nameKey))),
+      [managedByKey]: managedByValue,
+      [createdByProviderKey]: providerName,
+      ...pipe(namespace, when(identity, objOf(namespaceKey))),
+      [stageTagKey]: stage,
+      ...pipe(projectName, when(identity, objOf(projectNameKey))),
+      ...userTags,
+    })
+  )();
 
-  assert(providerName);
-  assert(stage);
-  return {
-    ...pipe(name, when(identity, objOf(nameKey))),
-    [managedByKey]: managedByValue,
-    [createdByProviderKey]: providerName,
-    ...pipe(namespace, when(identity, objOf(namespaceKey))),
-    [stageTagKey]: stage,
-    ...pipe(projectName, when(identity, objOf(projectNameKey))),
-    ...userTags,
-  };
-};
-
-export const isOurMinionObject = ({ tags, config }) => {
-  const {
-    stage,
-    projectName,
-    stageTagKey,
-    projectNameKey,
-    providerName,
-    createdByProviderKey,
-  } = config;
-  return pipe(
+export const isOurMinionObject = ({
+  tags,
+  config: { stage, stageTagKey, providerName, createdByProviderKey },
+}) =>
+  pipe(
     () => tags,
     tap(() => {
       assert(stage);
@@ -476,7 +470,6 @@ export const isOurMinionObject = ({ tags, config }) => {
       eq(get(createdByProviderKey), providerName)
     )
   )();
-};
 
 const removeOurTagObject = ({ tags = "tags" }) =>
   pipe(
@@ -735,9 +728,9 @@ const findIdsByKeys =
           switchCase(
             () => hasBracket(key),
             pipe(
-              tap((values) => {
-                //assert(Array.isArray(values));
-              }),
+              // tap((values) => {
+              //   assert(Array.isArray(values));
+              // }),
               flatMap(findIdsByKeys(otherKeys))
             ),
             pipe(findIdsByKeys(otherKeys))

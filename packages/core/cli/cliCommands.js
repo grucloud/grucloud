@@ -96,27 +96,33 @@ const countDeployResources = pipe(
   }),
   filterOut(get("error")),
   reduce(
-    (acc, value) => {
-      assert(Array.isArray(value.resultCreate), "resultCreate");
-      assert(Array.isArray(value.resultDestroy), "resultDestroy");
-
-      const createCount = size(value.resultCreate);
-      const destroyCount = size(value.resultDestroy);
-      const providerActive = pipe(
-        [createCount, destroyCount],
-        some(gt(identity, 0)),
-        Number
-      );
-      //TODO count types for destroy
-      return {
-        providers: acc.providers + providerActive,
-        types:
-          acc.types +
-          pipe(value, get("resultCreate"), pluck("resource.type"), uniq, size),
-        create: acc.create + createCount,
-        destroy: acc.destroy + destroyCount,
-      };
-    },
+    (acc, value) =>
+      pipe(
+        value,
+        tap((value) => {
+          assert(Array.isArray(value.resultCreate), "resultCreate");
+          assert(Array.isArray(value.resultDestroy), "resultDestroy");
+        }),
+        all({
+          createCount: pipe(get("resultCreate"), size),
+          destroyCount: pipe(get("resultDestroy"), size),
+          typesCount: pipe(
+            get("resultCreate"),
+            pluck("resource.type"),
+            uniq,
+            size
+          ),
+        }),
+        ({ createCount, destroyCount, typesCount }) => ({
+          providers:
+            acc.providers +
+            pipe([createCount, destroyCount], some(gt(identity, 0)), Number),
+          //TODO count types for destroy
+          types: acc.types + typesCount,
+          create: acc.create + createCount,
+          destroy: acc.destroy + destroyCount,
+        })
+      ),
     { providers: 0, types: 0, create: 0, destroy: 0 }
   )
 );
@@ -192,10 +198,11 @@ const displayErrorHooks = pipe(
       filter(get("error")),
       forEach(({ error, hookName, providerName, hookType, action }) => {
         assert(providerName);
-        const fullName = `${providerName}::${hookName}::${hookType}::${
-          action ?? "init"
-        }`;
-        console.log(`Error running hook '${fullName}'`);
+        console.log(
+          `Error running hook '${providerName}::${hookName}::${hookType}::${
+            action ?? "init"
+          }'`
+        );
         console.log(YAML.stringify(convertError({ error })));
       })
     )
@@ -492,11 +499,12 @@ const runAsyncCommandHook = ({ hookType, commandTitle, providerGru }) =>
           map(callProp("spinnersStartHook", { onStateChange, hookType })),
           () => ({
             onStateChange,
-              functionName: commandToFunction(hookType),
-            }),
-            providerGru.runCommand
-          ),
-      }),
+            functionName: commandToFunction(hookType),
+          }),
+          providerGru.runCommand
+        ),
+    }),
+    runAsyncCommand,
     throwIfError
   );
 
@@ -861,19 +869,24 @@ const processHasNoPlan = () => {
 };
 
 const countDestroyed = reduce(
-  (acc, value) => {
-    assert(value, "value.result");
-    const plans = value.plans;
-    assert(Array.isArray(plans), "plans");
-
-    const resourceCount = size(plans);
-    const providerActive = pipe(resourceCount, gt(identity, 0), Number);
-    return {
-      providers: acc.providers + providerActive,
-      types: acc.types + pipe(plans, pluck("resource.type"), uniq, size),
-      resources: acc.resources + resourceCount,
-    };
-  },
+  (acc, value) =>
+    pipe(
+      value,
+      tap((value) => {
+        assert(value, "value.result");
+        assert(Array.isArray(value.plans), "plans");
+      }),
+      get("plans"),
+      all({
+        resourceCount: size,
+        typesCount: pipe(pluck("resource.type"), uniq, size),
+      }),
+      ({ resourceCount, typesCount }) => ({
+        providers: acc.providers + pipe(resourceCount, gt(identity, 0), Number),
+        types: acc.types + typesCount,
+        resources: acc.resources + resourceCount,
+      })
+    ),
   { providers: 0, types: 0, resources: 0 }
 );
 
@@ -922,12 +935,7 @@ const promptConfirmDestroy = (result) =>
     })
   )();
 
-const displayDestroyErrors = pipe(
-  tap((x) => {
-    //TODO
-    //logger.error(`displayDestroyErrors ${tos(x)}`);
-  })
-);
+const displayDestroyErrors = identity;
 
 const doPlansDestroy = ({
   commandOptions,
@@ -1510,9 +1518,7 @@ const DoCommand = ({
       1,
       tryCatch(
         pipe(callProp(command, { options: commandOptions, programOptions })),
-        (error, provider) => {
-          return { error, provider: provider.toString() };
-        }
+        (error, provider) => ({ error, provider: provider.toString() })
       )
     ),
     all({
@@ -1520,13 +1526,7 @@ const DoCommand = ({
       results: identity,
       command: () => command,
     }),
-    switchCase(
-      get("error"),
-      (result) => Promise.reject(result),
-      tap((params) => {
-        //logger.debug(`${command} done`);
-      })
-    )
+    when(get("error"), (result) => Promise.reject(result))
   );
 
 const information = ({
@@ -1704,13 +1704,7 @@ const projectIdDefault = ({ programOptions, stage }) =>
       (makeConfig) => makeConfig({ stage }),
       get("projectId")
     ),
-    (error) =>
-      pipe(
-        tap(() => {
-          //logger.error(`Cannot find projetId in config.js`);
-        }),
-        () => undefined
-      )()
+    () => undefined
   )();
 
 export const Cli = ({

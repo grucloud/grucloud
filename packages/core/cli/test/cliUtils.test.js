@@ -30,8 +30,10 @@ describe("cliUtils", function () {
           () => ({
             text: "throwing",
             command: ({ onStateChange }) => {
-              const context = { uri: "uri1", displayText: () => "" };
-              onStateChange({ context, nextState: "BADNEXTSTATE" });
+              onStateChange({
+                context: { uri: "uri1", displayText: () => "" },
+                nextState: "BADNEXTSTATE",
+              });
             },
           }),
           tryCatch(

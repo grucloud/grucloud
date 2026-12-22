@@ -3,6 +3,7 @@ import createLogger from "./logger.js";
 import { tos } from "./tos.js";
 import {
   and,
+  assign,
   callProp,
   eq,
   filter,
@@ -10,6 +11,7 @@ import {
   find,
   first,
   flatMap,
+  forEach,
   get,
   identity,
   includes,
@@ -227,134 +229,102 @@ const findDependsOnInstance = ({ uri, plans, dependsOnInstance }) =>
     )
   )();
 
-const DependencyTree = ({ plans, dependsOnType, dependsOnInstance, down }) => {
-  assert(Array.isArray(plans));
-  assert(Array.isArray(dependsOnType));
-  assert(Array.isArray(dependsOnInstance));
-
-  return switchCase(
-    () => down,
-    // DOWN
-    () =>
-      pipe(
-        () => plans,
-        pluck("resource"),
-        map(({ name, providerName, type, group, uri }) => ({
-          name,
-          uri,
-          dependsOn: uniq([
-            // ...findDependsOnType({
-            //   group,
-            //   providerName,
-            //   type,
-            //   plans,
-            //   dependsOnType: dependsOnTypeReverse(dependsOnType),
-            // }),
-            ...findDependsOnInstance({
-              uri,
-              plans,
-              dependsOnInstance: dependsOnInstanceReverse({
+const DependencyTree = ({ plans, dependsOnType, dependsOnInstance, down }) =>
+  pipe(
+    tap(() => {
+      assert(Array.isArray(plans));
+      assert(Array.isArray(dependsOnType));
+      assert(Array.isArray(dependsOnInstance));
+    }),
+    switchCase(
+      () => down,
+      // DOWN
+      () =>
+        pipe(
+          () => plans,
+          pluck("resource"),
+          map(({ name, providerName, type, group, uri }) => ({
+            name,
+            uri,
+            dependsOn: uniq([
+              // ...findDependsOnType({
+              //   group,
+              //   providerName,
+              //   type,
+              //   plans,
+              //   dependsOnType: dependsOnTypeReverse(dependsOnType),
+              // }),
+              ...findDependsOnInstance({
+                uri,
                 plans,
-                specs: dependsOnType,
+                dependsOnInstance: dependsOnInstanceReverse({
+                  plans,
+                  specs: dependsOnType,
+                }),
               }),
-            }),
-          ]),
-        }))
-      )(),
-    // UP
-    () =>
-      pipe(
-        () => plans,
-        pluck("resource"),
-        map(({ name, providerName, group, type, uri }) => ({
-          name,
-          uri,
-          dependsOn: uniq([
-            ...findDependsOnType({
-              providerName,
-              group,
-              type,
-              plans,
-              dependsOnType: dependsOnTypeForward(dependsOnType),
-            }),
-            ...findDependsOnInstance({
-              uri,
-              plans,
-              dependsOnInstance,
-            }),
-          ]),
-        }))
-      )()
+            ]),
+          }))
+        )(),
+      // UP
+      () =>
+        pipe(
+          () => plans,
+          pluck("resource"),
+          map(({ name, providerName, group, type, uri }) => ({
+            name,
+            uri,
+            dependsOn: uniq([
+              ...findDependsOnType({
+                providerName,
+                group,
+                type,
+                plans,
+                dependsOnType: dependsOnTypeForward(dependsOnType),
+              }),
+              ...findDependsOnInstance({
+                uri,
+                plans,
+                dependsOnInstance,
+              }),
+            ]),
+          }))
+        )()
+    )
   )();
-};
 
-export const Planner = ({
-  plans,
-  dependsOnType,
-  dependsOnInstance,
-  executor,
-  down = false,
-  onStateChange,
-}) => {
-  assert(Array.isArray(plans));
-  assert(Array.isArray(dependsOnType));
-  assert(Array.isArray(dependsOnInstance));
-  assert(isFunction(executor));
-  assert(isFunction(onStateChange));
-
-  logger.info(`Planner #plans: ${size(plans)}`);
-  //logger.debug(`Planner #plans: ${plans.length} ${tos({ plans })} `);
-
-  const dependencyTree = DependencyTree({
-    plans,
-    dependsOnType,
-    dependsOnInstance,
-    down,
-  });
-
-  const statusMap = new Map();
-  const statusValues = () => [...statusMap.values()];
-
-  const itemToKey = (item) => {
+const itemToKey = pipe(
+  tap((item) => {
     assert(item, "item");
     assert(item.resource, "item.resource");
     assert(item.resource.uri, "item.resource.uri");
-    return `${item.resource.uri}::${item.resource.id}`;
-  };
+  }),
+  ({ resource: { uri, id } }) => `${uri}::${id}`
+);
 
-  const findDependsOn = ({ item, dependencyTree }) =>
-    pipe(
-      () => dependencyTree,
-      tap(() => {
-        assert(item.resource.uri);
-      }),
-      find(eq(get("uri"), item.resource.uri)),
-      get("dependsOn", [])
-    )();
+const findDependsOn = ({ item, dependencyTree }) =>
+  pipe(
+    () => dependencyTree,
+    tap(() => {
+      assert(item.resource.uri);
+    }),
+    find(eq(get("uri"), item.resource.uri)),
+    get("dependsOn", [])
+  )();
 
-  plans.map((item) => {
-    const key = itemToKey(item);
-    assert(!statusMap.has(key), `Planner: duplicated key: ${key}`);
+const logOnEndError = (entry) =>
+  pipe(
+    tap((error) => {
+      logger.error(`Planner onEnd  ${tos({ error, entry })}`);
+    }),
+    tap.if(get("stack"), ({ stack }) => {
+      logger.error(`Planner onEnd  ${stack}`);
+    }),
+    (error) => ({ error, entry })
+  );
 
-    statusMap.set(key, {
-      item,
-      dependsOn: findDependsOn({ item, dependencyTree }),
-      state: STATES.WAITING,
-    });
-  });
-
-  const logOnEndError = (entry) =>
-    pipe(
-      tap((error) => {
-        logger.error(`Planner onEnd  ${tos({ error, entry })}`);
-      }),
-      tap.if(get("stack"), ({ stack }) => {
-        logger.error(`Planner onEnd  ${stack}`);
-      }),
-      (error) => ({ error, entry })
-    );
-
-  const runItem = ({ entry, onEnd }) =>
+const makeRunItem =
+  ({ executor, onStateChange }) =>
+  ({ entry, onEnd }) =>
     pipe(
       tap(() => {
         assert(entry);
@@ -419,7 +389,9 @@ export const Planner = ({
       })
     )();
 
-  const onEnd = (item) =>
+const makeOnEnd =
+  ({ statusValues, runItem }) =>
+  (item) =>
     pipe(
       statusValues,
       tap((values) => {
@@ -455,10 +427,16 @@ export const Planner = ({
               switchCase(
                 isEmpty,
                 tryCatch(
-                  pipe(() => ({ entry, onEnd }), runItem),
+                  pipe(
+                    () => ({
+                      entry,
+                      onEnd: makeOnEnd({ statusValues, runItem }),
+                    }),
+                    runItem
+                  ),
                   logOnEndError(entry)
                 ),
-                () => {}
+                undefined
               )
             ),
             logOnEndError(entry)
@@ -470,57 +448,117 @@ export const Planner = ({
       })
     )();
 
-  const isDependsOnInPlan = pipe(
+const makeIsDependsOnInPlan = (plans) =>
+  pipe(
     get("dependsOn"),
     find((dependOn) =>
       pipe(() => plans, find(eq(get("resource.uri"), dependOn.uri)))()
     )
   );
 
-  const run = () =>
-    pipe(
-      tap(() => {
-        logger.debug(`Planner run`);
+export const Planner = ({
+  plans,
+  dependsOnType,
+  dependsOnInstance,
+  executor,
+  down = false,
+  onStateChange,
+}) =>
+  pipe(
+    tap(() => {
+      assert(Array.isArray(plans));
+      assert(Array.isArray(dependsOnType));
+      assert(Array.isArray(dependsOnInstance));
+      assert(isFunction(executor));
+      assert(isFunction(onStateChange));
+      logger.info(`Planner #plans: ${size(plans)}`);
+      //logger.debug(`Planner #plans: ${plans.length} ${tos({ plans })} `);
+    }),
+    () => ({
+      dependencyTree: DependencyTree({
+        plans,
+        dependsOnType,
+        dependsOnInstance,
+        down,
       }),
-      () => plans,
-      switchCase(
-        isEmpty,
-        pipe(
-          tap(() => {
-            logger.debug(`Planner run: empty plan `);
-          }),
-          () => ({ error: false, results: [], plans: [] })
-        ),
-        pipe(
-          statusValues,
-          tap((x) => {
-            logger.debug(`Planner run #resource ${x.length}`);
-          }),
-          filterOut(isDependsOnInPlan),
-          tap((x) => {
-            logger.debug(
-              `Planner run: start ${x.length} resource(s) in parallel`
-            );
-            assert(pipe(x, not(isEmpty)), `all resources has dependsOn`);
-          }),
-          map(
-            tryCatch(
-              pipe((entry) => ({ entry, onEnd }), runItem),
-              (error, entry) => {
-                logger.error(`Planner error ${tos(error)}`);
-                return { error, entry };
-              }
-            )
-          ),
-          () => ({
-            error: pipe(statusValues, some(eq(get("state"), STATES.ERROR)))(),
-            results: statusValues(),
-            plans,
-          })
+      statusMap: new Map(),
+    }),
+    tap(({ statusMap, dependencyTree }) =>
+      pipe(
+        plans,
+        forEach((item) =>
+          pipe(
+            item,
+            itemToKey,
+            tap((key) => {
+              assert(!statusMap.has(key), `Planner: duplicated key: ${key}`);
+              statusMap.set(key, {
+                item,
+                dependsOn: findDependsOn({ item, dependencyTree }),
+                state: STATES.WAITING,
+              });
+            })
+          )
         )
       )
-    )();
-  return {
-    run,
-  };
-};
+    ),
+    assign({
+      statusValues: ({ statusMap }) => () => [...statusMap.values()],
+      runItem: pipe(() => ({ executor, onStateChange }), makeRunItem),
+    }),
+    assign({
+      onEnd: makeOnEnd,
+      isDependsOnInPlan: () => makeIsDependsOnInPlan(plans),
+    }),
+    ({ statusValues, runItem, onEnd, isDependsOnInPlan }) => ({
+      run: () =>
+        pipe(
+          tap(() => {
+            logger.debug(`Planner run`);
+          }),
+          () => plans,
+          switchCase(
+            isEmpty,
+            pipe(
+              tap(() => {
+                logger.debug(`Planner run: empty plan `);
+              }),
+              () => ({ error: false, results: [], plans: [] })
+            ),
+            pipe(
+              statusValues,
+              tap((x) => {
+                logger.debug(`Planner run #resource ${x.length}`);
+              }),
+              filterOut(isDependsOnInPlan),
+              tap((x) => {
+                logger.debug(
+                  `Planner run: start ${x.length} resource(s) in parallel`
+                );
+                assert(pipe(x, not(isEmpty)), `all resources has dependsOn`);
+              }),
+              map(
+                tryCatch(
+                  pipe((entry) => ({ entry, onEnd }), runItem),
+                  (error, entry) =>
+                    pipe(
+                      tap(() => {
+                        logger.error(`Planner error ${tos(error)}`);
+                      }),
+                      () => ({ error, entry })
+                    )()
+                )
+              ),
+              () => ({
+                error: pipe(
+                  statusValues,
+                  some(eq(get("state"), STATES.ERROR))
+                )(),
+                results: statusValues(),
+                plans,
+              })
+            )
+          )
+        )(),
+    })
+  )();

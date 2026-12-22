@@ -32,213 +32,241 @@ const frames = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "
 
 const spinner = { interval: 300, frames };
 
-const runAsyncCommand = ({ ws, text, command }) => {
-  console.log(`${text}`);
-  assert(text);
-  assert(command);
-  const spinnies = new Spinnies({ spinner });
-  //logger.debug(`runAsyncCommand: ${JSON.stringify({ text })}`);
-  const spinnerList = [];
-  const spinnerMap = new Map();
-
-  const onStateChange = ({
-    context,
-    previousState,
-    nextState,
-    error = {},
-    indent,
-    ...other
-  }) => {
-    ws?.send(
-      JSON.stringify({ command: "logs", data: { context, nextState, error } })
-    );
-    // logger.info(
-    //   `onStateChange: ${JSON.stringify({
-    //     context,
-    //     previousState,
-    //     nextState,
-    //     //other,
-    //   })}`
+const createOnDoneDefault =
+  ({ spinnies, uri, displayText }) =>
+  ({ state, spinnerMap }) => {
+    // logger.debug(
+    //   `onDoneDefault: uri: ${uri} `,
+    //   JSON.stringify(spinnies.spinners.mock)
     // );
-    assert(context, "onStateChange: missing context");
-    const onDoneDefault = ({ state, spinnerMap }) => {
-      // logger.debug(
-      //   `onDoneDefault: uri: ${uri} `,
-      //   JSON.stringify(spinnies.spinners.mock)
-      // );
 
-      spinnies.update(uri, {
-        text: displayText(state),
-        status: "succeed",
-      });
+    spinnies.update(uri, {
+      text: displayText(state),
+      status: "succeed",
+    });
 
-      spinnerMap.delete(uri);
-    };
+    spinnerMap.delete(uri);
+  };
 
-    const onErrorDefault = ({ spinnerMap }) => {
-      logger.debug(`onErrorDefault: delete uri: ${uri} `);
-      spinnerMap.delete(uri);
-    };
+const createOnErrorDefault =
+  ({ uri }) =>
+  ({ spinnerMap }) => {
+    logger.debug(`onErrorDefault: delete uri: ${uri} `);
+    spinnerMap.delete(uri);
+  };
 
-    const {
-      uri,
-      displayText,
-      onDone = onDoneDefault,
-      onError = onErrorDefault,
-      hide = false,
-    } = context;
-
-    assert(displayText, "onStateChange: missing context displayText");
-    assert(uri, "onStateChange: missing context uri");
-
+const createOnStateChange =
+  ({ ws, spinnies, spinnerList, spinnerMap }) =>
+  ({ context, nextState, error = {}, indent }) =>
     pipe(
-      nextState,
-      unless(
-        () => process.env.CONTINUOUS_INTEGRATION,
-        switchCase(
-          eq(identity, "WAITING"),
-          pipe(
-            tap(() => {
-              //logger.debug(`spinnies: create uri: ${uri}`);
-              spinnerList.push(uri);
-              assert(
-                !spinnies.pick(uri),
-                `${uri} already created, list: ${tos(spinnerList)}`
-              );
-              spinnerMap.set(uri, { state: context.state });
-            }),
-            tap.if(
-              not(() => hide),
-              () => {
-                spinnies.add(uri, {
-                  text: displayText(context.state),
-                  indent,
-                  color: "yellow",
-                });
-              }
-            )
-          ),
-          eq(identity, "RUNNING"),
-          pipe(
-            () => spinnerMap.get(uri),
+      tap(() => {
+        ws?.send(
+          JSON.stringify({
+            command: "logs",
+            data: { context, nextState, error },
+          })
+        );
+        assert(context, "onStateChange: missing context");
+        assert(
+          context.displayText,
+          "onStateChange: missing context displayText"
+        );
+        assert(context.uri, "onStateChange: missing context uri");
+      }),
+      () => ({
+        uri: context.uri,
+        displayText: context.displayText,
+        onDone:
+          context.onDone ??
+          createOnDoneDefault({
+            spinnies,
+            uri: context.uri,
+            displayText: context.displayText,
+          }),
+        onError: context.onError ?? createOnErrorDefault({ uri: context.uri }),
+        hide: context.hide ?? false,
+      }),
+      ({ uri, displayText, onDone, onError, hide }) =>
+        pipe(
+          nextState,
+          unless(
+            () => process.env.CONTINUOUS_INTEGRATION,
             switchCase(
-              not(identity),
-              () => {
-                logger.debug(`event RUNNING but ${uri} was not created`);
-              },
-              tap.if(
-                not(() => hide),
-                (spinner) => {
-                  const spinny = spinnies.pick(uri);
-                  assert(
-                    spinny,
-                    `spinnies create in running state: ${uri}, spinnerList: ${spinnerList.join(
-                      "\n"
-                    )}`
-                  );
-                  spinnies.update(uri, {
-                    text: displayText(spinner.state),
-                    color: "cyanBright",
-                    status: "spinning",
-                  });
-                }
-              )
-            )
-          ),
-          eq(identity, "DONE"),
-          tap.if(
-            or(
-              () => hide,
-              () => spinnies.pick(uri)
-            ),
-            pipe(
-              () => spinnerMap.get(uri),
-              switchCase(
-                not(identity),
-                () => {
-                  logger.info(
-                    `event DONE but ${uri} was not created or is already deleted`
-                  );
-                },
-                (spinner) => {
-                  onDone({ state: spinner.state, spinnerMap, spinnies });
-                }
-              )
-            )
-          ),
-          eq(identity, "ERROR"),
-          pipe(
-            tap(() => {
-              logger.error(`spinnies: uri: ${uri} ERROR: ${tos(error)}`);
-            }),
-            switchCase(
-              () => hide,
-              () => {
-                onError({ state: spinner.state, spinnerMap, spinnies });
-              },
+              eq(identity, "WAITING"),
               pipe(
-                () => spinnies.pick(uri),
+                tap(() => {
+                  //logger.debug(`spinnies: create uri: ${uri}`);
+                  spinnerList.push(uri);
+                  assert(
+                    !spinnies.pick(uri),
+                    `${uri} already created, list: ${tos(spinnerList)}`
+                  );
+                  spinnerMap.set(uri, { state: context.state });
+                }),
+                tap.if(
+                  not(() => hide),
+                  () => {
+                    spinnies.add(uri, {
+                      text: displayText(context.state),
+                      indent,
+                      color: "yellow",
+                    });
+                  }
+                )
+              ),
+              eq(identity, "RUNNING"),
+              pipe(
+                () => spinnerMap.get(uri),
                 switchCase(
                   not(identity),
                   () => {
-                    logger.error(
-                      `ERROR event: ${uri} was not created, error: ${error}`
-                    );
+                    logger.debug(`event RUNNING but ${uri} was not created`);
+                  },
+                  tap.if(
+                    not(() => hide),
+                    (spinner) => {
+                      assert(
+                        spinnies.pick(uri),
+                        `spinnies create in running state: ${uri}, spinnerList: ${spinnerList.join(
+                          "\n"
+                        )}`
+                      );
+                      spinnies.update(uri, {
+                        text: displayText(spinner.state),
+                        color: "cyanBright",
+                        status: "spinning",
+                      });
+                    }
+                  )
+                )
+              ),
+              eq(identity, "DONE"),
+              tap.if(
+                or(
+                  () => hide,
+                  () => spinnies.pick(uri)
+                ),
+                pipe(
+                  () => spinnerMap.get(uri),
+                  switchCase(
+                    not(identity),
+                    () => {
+                      logger.info(
+                        `event DONE but ${uri} was not created or is already deleted`
+                      );
+                    },
+                    (spinner) => {
+                      onDone({ state: spinner.state, spinnerMap, spinnies });
+                    }
+                  )
+                )
+              ),
+              eq(identity, "ERROR"),
+              pipe(
+                tap(() => {
+                  logger.error(`spinnies: uri: ${uri} ERROR: ${tos(error)}`);
+                }),
+                switchCase(
+                  () => hide,
+                  () => {
+                    onError({ state: spinner.state, spinnerMap, spinnies });
                   },
                   pipe(
-                    tap(() => {
-                      assert(error, `should have set the error, id: ${uri}`);
-                    }),
-                    () => spinnerMap.get(uri),
+                    () => spinnies.pick(uri),
                     switchCase(
                       not(identity),
                       () => {
                         logger.error(
-                          `spinnies ERROR: uri: ${uri}, error: ${tos(error)}`
+                          `ERROR event: ${uri} was not created, error: ${error}`
                         );
                       },
-                      (spinnerItem) => {
-                        const textWithError = `${displayText(
-                          spinnerItem.state
-                        ).padEnd(30, " ")} ${error.Message ?? ""} ${
-                          error.message ?? ""
-                        }`;
-                        logger.error(textWithError);
+                      pipe(
+                        tap(() => {
+                          assert(
+                            error,
+                            `should have set the error, id: ${uri}`
+                          );
+                        }),
+                        () => spinnerMap.get(uri),
+                        switchCase(
+                          not(identity),
+                          () => {
+                            logger.error(
+                              `spinnies ERROR: uri: ${uri}, error: ${tos(
+                                error
+                              )}`
+                            );
+                          },
+                          pipe(
+                            (spinnerItem) =>
+                              `${displayText(spinnerItem.state).padEnd(
+                                30,
+                                " "
+                              )} ${error.Message ?? ""} ${error.message ?? ""}`,
+                            tap((textWithError) => {
+                              logger.error(textWithError);
 
-                        spinnies.fail(uri, { text: textWithError });
-                        onError({ state: spinner.state, spinnerMap, spinnies });
-                      }
+                              spinnies.fail(uri, { text: textWithError });
+                              onError({
+                                state: spinner.state,
+                                spinnerMap,
+                                spinnies,
+                              });
+                            })
+                          )
+                        )
+                      )
                     )
                   )
                 )
-              )
+              ),
+              () => {
+                assert(false, `unknown state ${nextState}`);
+              }
             )
-          ),
-          () => {
-            assert(false, `unknown state ${nextState}`);
-          }
+          )
         )
-      )
-    );
-  };
+    )();
 
-  return tryCatch(
-    pipe(
-      () => ({ onStateChange }),
-      command,
-      tap(() => {
-        //logger.debug(`runAsyncCommand end of : ${text}`);
-        spinnies.stopAll();
-      })
-    ),
-    (error) => {
-      spinnies.stopAll();
-      logger.info(`runAsyncCommand: error for command: ${text}`);
-      logger.debug(error);
-      return Promise.reject(error);
-    }
+const runAsyncCommand = ({ ws, text, command }) =>
+  pipe(
+    tap(() => {
+      console.log(`${text}`);
+      assert(text);
+      assert(command);
+    }),
+    () => ({
+      spinnies: new Spinnies({ spinner }),
+      spinnerList: [],
+      spinnerMap: new Map(),
+    }),
+    ({ spinnies, spinnerList, spinnerMap }) =>
+      tryCatch(
+        pipe(
+          () => ({
+            onStateChange: createOnStateChange({
+              ws,
+              spinnies,
+              spinnerList,
+              spinnerMap,
+            }),
+          }),
+          command,
+          tap(() => {
+            //logger.debug(`runAsyncCommand end of : ${text}`);
+            spinnies.stopAll();
+          })
+        ),
+        pipe(
+          tap((error) => {
+            spinnies.stopAll();
+            logger.info(`runAsyncCommand: error for command: ${text}`);
+            logger.debug(error);
+          }),
+          (error) => Promise.reject(error)
+        )
+      )()
   )();
-};
 
 const displayProviderList = pipe(
   pluck("name"),

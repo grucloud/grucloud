@@ -77,16 +77,16 @@ const SpecDefault = ({ providerName }) => ({
       }),
       () => resources,
       //TODO check for multiple default and assert
-      find(and(eq(get("name"), name), get("live"))),
-      tap.if(isEmpty, () => {
-        // logger.info(
-        //   `findResource: Cannot find resource '${name}', ${JSON.stringify(
-        //     resources,
-        //     null,
-        //     4
-        //   )}`
-        // );
-      })
+      find(and(eq(get("name"), name), get("live")))
+      // tap.if(isEmpty, () => {
+      //   logger.info(
+      //     `findResource: Cannot find resource '${name}', ${JSON.stringify(
+      //       resources,
+      //       null,
+      //       4
+      //     )}`
+      //   );
+      // })
     )(),
   findDefault: ({ resources }) =>
     pipe(

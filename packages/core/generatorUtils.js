@@ -838,9 +838,8 @@ const loadCurrentAndTarget =
           pipe(({ filenameResolved }) =>
             fs.readFile(filenameResolved, "utf-8")
           ),
-          (error) => {
-            //Ignore error
-          }
+          //Ignore error
+          () => undefined
         ),
       })
     )();
@@ -948,12 +947,8 @@ const findDependencySpec =
             )
           )
         ),
-        pipe(
-          tap((params) => {
-            //console.error("cannot find dependency: ", resource.id);
-          }),
-          () => []
-        )
+        //console.error("cannot find dependency: ", resource.id);
+        () => []
       )
     )();
 
@@ -1117,10 +1112,10 @@ const removeDefaultDependencies =
                                     ),
                                     true
                                   )()
-                                ),
-                                tap.if(isEmpty, () => {
-                                  //console.log(`Ignoring dependency ${id}`);
-                                })
+                                )
+                                // tap.if(isEmpty, () => {
+                                //   console.log(`Ignoring dependency ${id}`);
+                                // })
                               )()
                           )
                         )()
@@ -1348,15 +1343,15 @@ const ignoreDefault =
           pipe(get("usedBy", []), not(find(eq(get("managedByOther"), false))))
         ),
         pipe(get("name"), callProp("startsWith", "mc_"))
-      ),
-      tap.if(identity, (xxx) => {
-        // console.log(
-        //   "ignoreDefault",
-        //   resource.name,
-        //   " #usedBy",
-        //   size(resource.usedBy)
-        // );
-      })
+      )
+      // tap.if(identity, (xxx) => {
+      //   console.log(
+      //     "ignoreDefault",
+      //     resource.name,
+      //     " #usedBy",
+      //     size(resource.usedBy)
+      //   );
+      // })
     )();
 
 const writeResource =
@@ -1532,10 +1527,13 @@ const writeResources =
               mapping,
             })
           ),
-          (error) => {
-            console.error("Error ", error);
-            return Promise.reject(error);
-          }
+          (error) =>
+            pipe(
+              tap(() => {
+                console.error("Error ", error);
+              }),
+              () => Promise.reject(error)
+            )()
         )
       )
     )();
