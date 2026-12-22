@@ -106,11 +106,7 @@ const findNames = [
 ];
 
 export const findName = () => (live) =>
-  pipe(
-    () => findNames,
-    map(applyTo(live)),
-    find(not(isEmpty))
-  )();
+  pipe(() => findNames, map(applyTo(live)), find(not(isEmpty)))();
 
 const isInstanceUp = and(
   eq(get("KeyState"), "Enabled"),
@@ -263,7 +259,11 @@ export const update =
       ),
       // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/KMS.html#updateKeyDescription-property
       tap.if(
-        () => pipe(diff, get("liveDiff.updated.Description")) != undefined,
+        pipe(
+          () => diff,
+          get("liveDiff.updated.Description"),
+          (description) => description != null
+        ),
         pipe(
           () => ({ KeyId: live.KeyId, Description: payload.Description }),
 

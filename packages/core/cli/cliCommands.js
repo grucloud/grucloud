@@ -104,6 +104,13 @@ const countDeployResources = pipe(
           assert(Array.isArray(value.resultDestroy), "resultDestroy");
         }),
         all({
+          providerDelta: pipe(
+            or(
+              pipe(get("resultCreate"), not(isEmpty)),
+              pipe(get("resultDestroy"), not(isEmpty))
+            ),
+            Number
+          ),
           createCount: pipe(get("resultCreate"), size),
           destroyCount: pipe(get("resultDestroy"), size),
           typesCount: pipe(
@@ -113,10 +120,8 @@ const countDeployResources = pipe(
             size
           ),
         }),
-        ({ createCount, destroyCount, typesCount }) => ({
-          providers:
-            acc.providers +
-            pipe([createCount, destroyCount], some(gt(identity, 0)), Number),
+        ({ providerDelta, createCount, destroyCount, typesCount }) => ({
+          providers: acc.providers + providerDelta,
           //TODO count types for destroy
           types: acc.types + typesCount,
           create: acc.create + createCount,
@@ -888,11 +893,12 @@ const countDestroyed = reduce(
       }),
       get("plans"),
       all({
+        providerDelta: pipe(not(isEmpty), Number),
         resourceCount: size,
         typesCount: pipe(pluck("resource.type"), uniq, size),
       }),
-      ({ resourceCount, typesCount }) => ({
-        providers: acc.providers + pipe(resourceCount, gt(identity, 0), Number),
+      ({ providerDelta, resourceCount, typesCount }) => ({
+        providers: acc.providers + providerDelta,
         types: acc.types + typesCount,
         resources: acc.resources + resourceCount,
       })

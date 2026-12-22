@@ -1,5 +1,6 @@
 import { createLogger, format, transports } from "winston";
 import {
+  all,
   callProp,
   eq,
   forEach,
@@ -15,9 +16,19 @@ import fs from "fs";
 const formatTimestamp = format.combine(
   format.timestamp({ format: "HH:mm:ss.SSS" }),
   format.printf(
-    (info) =>
-      `${info.timestamp} ${info.level.padEnd(5, " ")}: ${info.message}` +
-      pipe(info, get("splat"), switchCase(eq(identity, undefined), " ", String))
+    pipe(
+      all({
+        info: identity,
+        suffix: pipe(
+          get("splat"),
+          switchCase(eq(identity, undefined), " ", String)
+        ),
+      }),
+      ({ info, suffix }) =>
+        `${info.timestamp} ${info.level.padEnd(5, " ")}: ${
+          info.message
+        }${suffix}`
+    )
   )
 );
 

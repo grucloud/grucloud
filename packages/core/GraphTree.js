@@ -87,7 +87,7 @@ const buildPerProvider =
         group,
         buildPerGroup({
           group,
-          depth: depth + pipe(group, switchCase(isEmpty, 0, 1)),
+          depth: pipe(group, switchCase(isEmpty, depth, depth + 1)),
           symbol,
           options,
           resources,
