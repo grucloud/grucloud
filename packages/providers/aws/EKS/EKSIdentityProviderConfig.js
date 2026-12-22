@@ -1,6 +1,6 @@
 import assert from "node:assert";
 import { assign, defaultsDeep, get, isIn, pipe, tap } from "riocuru";
-import { v4 as uuidv4 } from "uuid";
+import { randomUUID } from "node:crypto";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
@@ -185,10 +185,12 @@ export const EKSIdentityProviderConfig = () => ({
     // "Identity provider config is not associated with cluster"
   },
   getByName: getByNameCore,
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -199,7 +201,7 @@ export const EKSIdentityProviderConfig = () => ({
     pipe(
       () => otherProps,
       defaultsDeep({
-        clientRequestToken: uuidv4(),
+        clientRequestToken: randomUUID(),
         tags: buildTagsObject({ config, namespace, name, userTags: tags }),
       })
     )(),

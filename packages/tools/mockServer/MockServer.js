@@ -1,10 +1,8 @@
 import assert from "node:assert";
 import Koa from "koa";
 import Router from "@koa/router";
-import shortid from "shortid";
-import Chance from "chance";
-const chance = Chance();
-import Promise from "bluebird";
+import { randomBytes, randomInt } from "node:crypto";
+import { setTimeout as delay } from "node:timers/promises";
 import { koaBody } from "koa-body";
 import Logger from "./logger.js";
 const logger = Logger({ prefix: "MockServer" });
@@ -23,7 +21,10 @@ const portDefault = 7089;
 
 export { portDefault };
 
-const delayMs = (promiseLib) => (ms) => promiseLib.delay(ms);
+const createId = pipe(() => 9, randomBytes, callProp("toString", "base64url"));
+
+// randomInt excludes the upper bound.
+const randomDelay = ({ min, max }) => randomInt(min, max + 1);
 
 const seedRoute =
   (mapRoutes) =>
@@ -38,7 +39,7 @@ const seedRoute =
           objects,
           map((object) =>
             pipe(
-              () => shortid.generate(),
+              createId,
               tap((id) => {
                 mapResources.set(id, { ...object, id });
               })
@@ -119,7 +120,7 @@ const handlePost =
   ({ mapRoutes, path }) =>
   (context) =>
     pipe(
-      () => shortid.generate(),
+      createId,
       tap((id) => {
         logger.debug(`post path: ${path}, id: ${id}`);
       }),
@@ -179,11 +180,12 @@ const configureMockServer = ({ config, koa, routes, mapRoutes }) => {
       when(
         () => config.delay,
         pipe(
-          () => chance.integer(config.delay),
+          () => config.delay,
+          randomDelay,
           tap((delay) => {
             logger.debug(`${ctx.method} ${ctx.url} delay ${delay}`);
           }),
-          delayMs(Promise)
+          delay
         )
       )
     )()

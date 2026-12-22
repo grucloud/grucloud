@@ -1,6 +1,6 @@
 const assert = require("assert");
 const ping = require("ping");
-const Promise = require("bluebird");
+const { setTimeout: delay } = require("node:timers/promises");
 
 const testPing = ({ host }) =>
   ping.promise.probe(host, {
@@ -15,7 +15,7 @@ module.exports = ({ resources }) => {
         //console.log("onDeployed");
         const host = "www.google.com";
         //throw Error("throw in hook init");
-        await Promise.delay(100);
+        await delay(100);
         return {
           host,
         };
@@ -26,14 +26,14 @@ module.exports = ({ resources }) => {
           command: async ({ host }) => {
             //const { alive } = await testPing({ host });
             //assert(alive, `cannot ping ${host}`);
-            await Promise.delay(100);
+            await delay(100);
           },
         },
         {
           name: "SSH",
           command: async ({ host }) => {
             //throw Error("SSSSSSSSSS");
-            await Promise.delay(100);
+            await delay(100);
           },
         },
       ],
@@ -41,7 +41,7 @@ module.exports = ({ resources }) => {
     onDestroyed: {
       init: async () => {
         //throw Error("throw in onDestroyed hook init");
-        await Promise.delay(200);
+        await delay(200);
         //console.log("onDestroyed");
       },
       actions: [
@@ -49,7 +49,7 @@ module.exports = ({ resources }) => {
           name: "Check Ping KO",
           command: async () => {
             //throw Error("SSSSSSSSSS");
-            await Promise.delay(200);
+            await delay(200);
             //console.log("do ping");
           },
         },

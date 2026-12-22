@@ -2,12 +2,12 @@ import { describe, it } from "node:test";
 import assert from "assert";
 import { pipe, tap } from "riocuru";
 import path from "path";
-import fse from "fs-extra";
+import { readFile } from "node:fs/promises";
 import { renderSvg } from "@knowvah/dot-engine";
 import { dotToSvg, mindmapToSvg } from "../toSvg.js";
 process.env.GV_FONT_QUIET = "1";
 
-const readWithEncoding = (encoding) => (file) => fse.readFile(file, encoding);
+const readWithEncoding = (encoding) => (file) => readFile(file, encoding);
 
 const dot = `
   digraph {
@@ -24,7 +24,7 @@ describe("toSvg", function () {
     assert(svg.startsWith("<?xml"));
   });
   it("dotToSvg", function () {
-    pipe(
+    return pipe(
       () => dot,
       dotToSvg({
         commandOptions: { svgFile: "diagram-test.svg" },

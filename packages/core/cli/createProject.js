@@ -4,7 +4,7 @@ import {
   assign,
   eq,
   get,
-  includes,
+  identity,
   isEmpty,
   not,
   pipe,
@@ -15,7 +15,6 @@ import {
 import prompts from "prompts";
 import path from "path";
 import { promises as fs } from "fs";
-import fse from "fs-extra";
 import shell from "shelljs";
 import live from "shelljs-live/promise";
 import createLogger from "../logger.js";
@@ -92,11 +91,13 @@ const writeDirectory =
         logger.debug(`from ${source} to ${destination}`);
       }),
       tap(({ source, destination }) =>
-        fse.copy(source, destination, {
+        fs.cp(source, destination, {
+          recursive: true,
           filter: (sourceFile) =>
             pipe(
               () => sourceFile,
-              not(includes(`${projectName}/node_modules`)),
+              path.basename,
+              not(eq(identity, "node_modules")),
               tap((params) => {
                 logger.debug(`copy ${sourceFile}`);
               })
@@ -138,8 +139,7 @@ const npmInstall = ({ provider, dirs: { destination } }) =>
     live
   )();
 
-const writeToFile = (filename) => (content) =>
-  fs.writeFile(filename, content);
+const writeToFile = (filename) => (content) => fs.writeFile(filename, content);
 const writeFileContent = (content) => (filename) =>
   fs.writeFile(filename, content);
 

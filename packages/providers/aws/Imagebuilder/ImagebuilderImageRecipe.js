@@ -13,7 +13,7 @@ import {
   tap,
   tryCatch,
 } from "riocuru";
-import { v4 as uuidv4 } from "uuid";
+import { randomUUID } from "node:crypto";
 
 import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
@@ -154,7 +154,7 @@ export const ImagebuilderImageRecipe = () => ({
   create: {
     method: "createImageRecipe",
     filterPayload: assign({
-      ClientToken: uuidv4,
+      ClientToken: () => randomUUID(),
     }),
     pickCreated: ({ payload }) =>
       pipe(({ imageRecipeArn }) => ({ arn: imageRecipeArn })),
@@ -186,10 +186,12 @@ export const ImagebuilderImageRecipe = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,

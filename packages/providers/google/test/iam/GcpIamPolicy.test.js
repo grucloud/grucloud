@@ -11,8 +11,7 @@ import {
   prepend,
   tap,
 } from "riocuru";
-import Chance from "chance";
-const chance = Chance();
+import { randomUUID } from "node:crypto";
 import {
   testPlanDeploy,
   testPlanDestroy,
@@ -33,12 +32,7 @@ describe.skip("GcpIamPolicy", function () {
       }),
     });
 
-    const saName = pipe(
-      chance,
-      callProp("guid"),
-      callProp("slice", 0, 15),
-      prepend("sa-")
-    );
+    const saName = pipe(randomUUID, callProp("slice", 0, 15), prepend("sa-"))();
     state.serviceAccount = state.provider.iam.makeServiceAccount({
       name: saName,
       properties: () => ({

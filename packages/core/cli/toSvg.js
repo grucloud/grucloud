@@ -1,7 +1,7 @@
 import assert from "assert";
 import path from "path";
 import shell from "shelljs";
-import fse from "fs-extra";
+import { outputFile } from "../utils/outputFile.js";
 import { pipe, tap, unless } from "riocuru";
 import { render } from "@grucloud/mindmap";
 import { renderSvg } from "@knowvah/dot-engine";
@@ -10,7 +10,6 @@ process.env.GV_FONT_QUIET = "1";
 const logger = createLogger({ prefix: "dot2Svg" });
 
 const renderSvgFormat = (format) => (content) => renderSvg(content, format);
-const outputToFile = (file) => (content) => fse.outputFile(file, content);
 
 export const dotToSvg = ({
   commandOptions: { svgFile = "diagram.svg" },
@@ -29,7 +28,8 @@ export const dotToSvg = ({
         () => path.resolve(workingDirectory, svgFile),
         (fileResolved) =>
           pipe(
-            () => fse.outputFile(fileResolved, svg),
+            () => svg,
+            outputFile(fileResolved),
             unless(
               () => noOpen,
               () => {
@@ -58,7 +58,7 @@ export const mindmapToSvg =
         pipe(
           () => puml,
           render(),
-          outputToFile(svgFileFull),
+          outputFile(svgFileFull),
           unless(
             () => noOpen,
             () => {

@@ -18,8 +18,7 @@
     "axios-mock-adapter": "1.21.4",
     "riocuru": "0.9.0",
     "shelljs": "0.8.5",
-    "url-join": "4.0.1",
-    "uuid": "9.0.0"
+    "url-join": "4.0.1"
   },
   "devDependencies": {
     "prompts": "2.4.2",

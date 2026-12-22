@@ -15,8 +15,7 @@
     "riocuru": "0.9.0"
   },
   "devDependencies": {
-    "mocha": "12.0.3",
-    "uuid": "9.0.0"
+    "mocha": "12.0.3"
   },
   "repository": {
     "type": "git",

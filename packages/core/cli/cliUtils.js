@@ -1,6 +1,6 @@
 import Spinnies from "spinnies";
 import assert from "assert";
-import fse from "fs-extra";
+import { outputFile } from "../utils/outputFile.js";
 import path from "path";
 import {
   all,
@@ -353,8 +353,7 @@ export const saveToJson =
             logger.debug(`saveToJson: ${fullPath}`);
           }),
           (fullPath) =>
-            fse.outputFile(
-              fullPath,
+            outputFile(fullPath)(
               JSON.stringify(
                 { command, commandOptions, programOptions, result },
                 null,

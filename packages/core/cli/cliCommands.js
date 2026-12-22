@@ -1,7 +1,6 @@
 import assert from "assert";
 import plu from "pluralize";
 import prompts from "prompts";
-import colors from "colors/safe.js";
 import { promises as fs } from "fs";
 import path from "path";
 import shell from "shelljs";
@@ -935,7 +934,8 @@ const promptConfirmDestroy = (result) =>
     ({ providers, types, resources }) => ({
       type: "confirm",
       name: "confirmDestroy",
-      message: colors.red(
+      message: util.styleText(
+        "red",
         `Are you sure to destroy ${plu("resource", resources, true)}, ${plu(
           "type",
           types,

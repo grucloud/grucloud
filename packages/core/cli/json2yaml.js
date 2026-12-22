@@ -1,5 +1,4 @@
 import assert from "assert";
-import { typeOf } from "remedial";
 import {
   and,
   append,
@@ -19,6 +18,9 @@ import {
 } from "riocuru";
 import { replacerCredentials } from "../tos.js";
 
+const typeTag = (value) => Object.prototype.toString.call(value);
+const typeOf = pipe(typeTag, callProp("slice", 8, -1), callProp("toLowerCase"));
+
 const trimWhitespace = pipe(
   callProp("split", "\n"),
   map(callProp("trimRight")),
@@ -31,7 +33,7 @@ const toYaml = (params) =>
     params,
     get("value"),
     typeOf,
-    (type) => pipe(handlers, get([type])),
+    (type) => pipe(handlers, get([type], handlers.object)),
     tap((handler) => {
       assert(handler, "what the crap: " + typeOf(params.value));
     }),
@@ -128,7 +130,13 @@ const handlers = {
 const stringify = unless(
   isString,
   pipe(
-    (value) => ({ value, name: true, inArray: true, rootNode: true, indent: "" }),
+    (value) => ({
+      value,
+      name: true,
+      inArray: true,
+      rootNode: true,
+      indent: "",
+    }),
     toYaml,
     append("\n"),
     trimWhitespace

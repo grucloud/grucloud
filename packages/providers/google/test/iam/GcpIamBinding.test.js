@@ -1,8 +1,7 @@
 import { callProp, pipe, prepend, tap, tryCatch } from "riocuru";
 import assert from "node:assert";
 import { GoogleProvider } from "../../GoogleProvider.js";
-import Chance from "chance";
-const chance = Chance();
+import { randomUUID } from "node:crypto";
 import { Cli } from "@grucloud/core/cli/cliCommands.js";
 
 import {
@@ -17,8 +16,7 @@ describe.skip("GcpIamBinding", function () {
 
   const addSaAndBinding = (provider) =>
     pipe(
-      () => chance,
-      callProp("guid"),
+      randomUUID,
       callProp("slice", 0, 15),
       prepend("sa-"),
       (saName) =>
@@ -43,12 +41,7 @@ describe.skip("GcpIamBinding", function () {
       }),
     });
 
-    const saName = pipe(
-      chance,
-      callProp("guid"),
-      callProp("slice", 0, 15),
-      prepend("sa-")
-    );
+    const saName = pipe(randomUUID, callProp("slice", 0, 15), prepend("sa-"))();
     state.serviceAccount = state.provider.iam.makeServiceAccount({
       name: saName,
       properties: () => ({

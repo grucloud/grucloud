@@ -40,7 +40,7 @@ import {
   values,
   when,
 } from "riocuru";
-import { v4 as uuidv4 } from "uuid";
+import { randomUUID } from "node:crypto";
 import * as Diff from "diff";
 import { fromIni } from "@aws-sdk/credential-providers";
 
@@ -296,7 +296,7 @@ export const replaceOwner = ({ providerConfig }) =>
     (resource) => () => "`" + resource + "`"
   );
 
-export const getNewCallerReference = () => `grucloud-${uuidv4()}`;
+export const getNewCallerReference = () => `grucloud-${randomUUID()}`;
 
 const extractKeys = ({ key }) =>
   switchCase(Array.isArray, pipe(pluck(key)), keys);

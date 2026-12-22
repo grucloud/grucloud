@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { v4 as uuidv4 } from "uuid";
+import { randomUUID } from "node:crypto";
 import {
   all,
   callProp,
@@ -145,7 +145,7 @@ const onCreate =
       ),
       (resource) =>
         pipe(
-          () => ({ id: uuidv4(), ...payload }),
+          () => ({ id: randomUUID(), ...payload }),
           tap((item) => {
             resourceNameMap.set(payload.name, item);
             resource.set(item.id, item);

@@ -3,16 +3,14 @@ import assert from "node:assert";
 import { AwsProvider } from "../../AwsProvider.js";
 import { Cli } from "@grucloud/core/cli/cliCommands.js";
 
-import Chance from "chance";
-const chance = Chance();
+import { randomUUID } from "node:crypto";
 
 const types = ["Bucket"];
 const bucketPrefix = pipe(
-  chance,
-  callProp("guid"),
+  randomUUID,
   callProp("slice", 0, 8),
   prepend("grucloud-")
-);
+)();
 
 describe.skip("AwsS3BucketErrors", function () {
   before(function () {});

@@ -1,6 +1,6 @@
 import assert from "assert";
 import path from "path";
-import { v4 as uuidv4 } from "uuid";
+import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import constants from "fs";
 
@@ -61,7 +61,7 @@ describe("container", function () {
         assert(true);
       }
       // Create
-      const containerName = `${containerImage}-${uuidv4()}`;
+      const containerName = `${containerImage}-${randomUUID()}`;
       {
         const createParam = {
           name: containerName,

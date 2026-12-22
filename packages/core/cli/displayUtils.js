@@ -1,7 +1,6 @@
 import assert from "assert";
 import util from "node:util";
 import Table from "cli-table3";
-import colors from "colors/safe.js";
 import { stringify } from "./json2yaml.js";
 import {
   all,
@@ -35,6 +34,11 @@ import {
 import createLogger from "../logger.js";
 import { planToResourcesPerType } from "../Common.js";
 import { displayType } from "../ProviderCommon.js";
+const style = (format) => (value) => util.styleText(format, String(value));
+const red = style("red");
+const green = style("green");
+const yellow = style("yellow");
+
 const logger = createLogger({ prefix: "Display" });
 
 const hasPlan = or(
@@ -44,8 +48,8 @@ const hasPlan = or(
 
 const displayManagedByUs = switchCase(
   get("managedByUs"),
-  pipe(() => "Yes", colors.green),
-  pipe(() => "NO", colors.red)
+  pipe(() => "Yes", green),
+  pipe(() => "NO", red)
 );
 
 const getColumnSize = () => process.stdout.columns ?? 140;
@@ -78,7 +82,7 @@ export const displayListSummary = pipe(
             table.push([
               {
                 colSpan: 2,
-                content: colors.yellow(`${providerName}`),
+                content: yellow(`${providerName}`),
               },
             ]);
           }),
@@ -88,7 +92,7 @@ export const displayListSummary = pipe(
               table.push([
                 {
                   colSpan: 2,
-                  content: colors.red(error),
+                  content: red(error),
                 },
               ])
           ),
@@ -144,7 +148,7 @@ const displayResourcePerType = ({
             () => [
               {
                 colSpan: 2,
-                content: colors[colorName]["bold"](title),
+                content: style([colorName, "bold"])(title),
               },
             ],
             pushRow(table)
@@ -159,9 +163,11 @@ const displayResourcePerType = ({
           pipe(
             () => [
               {
-                content: `${colors[colorName]["bold"](
-                  displayType(resourcesPerType)
-                )}`,
+                content: pipe(
+                  resourcesPerType,
+                  displayType,
+                  style([colorName, "bold"])
+                ),
               },
               {
                 content: pipe(
@@ -169,7 +175,7 @@ const displayResourcePerType = ({
                   get("resources"),
                   pluck("displayName"),
                   callProp("join", ", "),
-                  (names) => colors[colorName](names)
+                  style(colorName)
                 ),
               },
             ],
@@ -205,7 +211,7 @@ export const displayPlanSummary = pipe(
         pipe(
           providerName,
           prepend("Plan summary for provider "),
-          colors.yellow,
+          yellow,
           (content) => [{ colSpan: 2, content }],
           pushRow(table)
         )
@@ -217,7 +223,7 @@ export const displayPlanSummary = pipe(
             providerName,
             plans: resultCreate,
             title: "DEPLOY RESOURCES",
-            colorName: "brightGreen",
+            colorName: "greenBright",
           }),
           displayResourcePerType
         )
@@ -229,7 +235,7 @@ export const displayPlanSummary = pipe(
             providerName,
             plans: resultDestroy,
             title: "DESTROY RESOURCES",
-            colorName: "brightRed",
+            colorName: "redBright",
           }),
           displayResourcePerType
         )
@@ -261,7 +267,7 @@ export const displayPlanDestroySummary = forEach(
         (table) =>
           pipe(
             error,
-            colors.red,
+            red,
             (content) => [{ colSpan: 2, content }],
             pushRow(table)
           )
@@ -274,7 +280,7 @@ export const displayPlanDestroySummary = forEach(
             providerName,
             plans: plans,
             title: `Destroy summary for provider ${providerName}`,
-            colorName: "brightRed",
+            colorName: "redBright",
           })
       ),
       tap((table) => {
@@ -358,7 +364,7 @@ export const displayPlan = tap.if(
                 tap(({ resources, table }) => {
                   table.push([
                     {
-                      content: colors.yellow(
+                      content: yellow(
                         `${size(resources)} ${fullType} from ${
                           plan.providerName
                         }`
@@ -445,7 +451,7 @@ const displayLiveItem =
       pipe(
         () => [
           {
-            content: colors.red(stringifyLimit(resource)),
+            content: red(stringifyLimit(resource)),
           },
         ],
         pushRow(table)
@@ -460,7 +466,7 @@ const addSymbol = ({ symbol, color }) =>
     callProp("split", "\n"),
     map(prepend(`${symbol} `)),
     callProp("join", "\n"),
-    (value) => colors[color](value)
+    style(color)
   );
 
 const contentFromChange = pipe(
@@ -494,7 +500,7 @@ const displayPlanItemUpdate =
           () => [
             {
               colSpan: 2,
-              content: colors.green(
+              content: green(
                 `${action}: name: ${resource.displayName}, id: ${id}`
               ),
             },
@@ -506,7 +512,7 @@ const displayPlanItemUpdate =
         tableItem.push([
           {
             colSpan: 2,
-            content: colors.red(`REQUIRES DESTROYING AND CREATING`),
+            content: red(`REQUIRES DESTROYING AND CREATING`),
           },
         ])
       ),
@@ -514,7 +520,7 @@ const displayPlanItemUpdate =
         tableItem.push([
           {
             colSpan: 2,
-            content: colors.yellow(`REQUIRES STOPPING AND STARTING`),
+            content: yellow(`REQUIRES STOPPING AND STARTING`),
           },
         ])
       ),
@@ -527,7 +533,7 @@ const displayPlanItemUpdate =
         pipe(
           tap(
             pipe(
-              () => [{ colSpan: 2, content: colors.yellow(`UPDATE TAGS`) }],
+              () => [{ colSpan: 2, content: yellow(`UPDATE TAGS`) }],
               pushRow(tableItem)
             )
           ),
@@ -542,7 +548,7 @@ const itemHeader = ({ tableItem, resource, color = "green" }) =>
     () => [
       {
         colSpan: 2,
-        content: colors[color](
+        content: style(color)(
           `${resource.action}: ${resource.resource.displayName}`
         ),
       },
@@ -555,9 +561,7 @@ const displayPlanItemCreate =
   (resource) =>
     pipe(
       itemHeader({ tableItem, resource }),
-      () => [
-        { colSpan: 2, content: colors.green(stringifyLimit(resource.target)) },
-      ],
+      () => [{ colSpan: 2, content: green(stringifyLimit(resource.target)) }],
       pushRow(tableItem)
     )();
 
@@ -566,9 +570,7 @@ const displayPlanItemDestroy =
   (resource) =>
     pipe(
       itemHeader({ tableItem, resource, color: "red" }),
-      () => [
-        { colSpan: 2, content: colors.red(stringifyLimit(resource.live)) },
-      ],
+      () => [{ colSpan: 2, content: red(stringifyLimit(resource.live)) }],
       pushRow(tableItem)
     )();
 
@@ -594,7 +596,7 @@ const displayPlanItem = ({ table, resource }) =>
       switchCase(
         () => resource.error,
         pipe(
-          () => [{ content: colors.red(displayError(resource.error)) }],
+          () => [{ content: red(displayError(resource.error)) }],
           pushRow(table)
         ),
         pipe(
@@ -652,7 +654,7 @@ const displayTablePerType = ({
         pipe(
           () => [
             {
-              content: colors.yellow(
+              content: yellow(
                 `${resources.length} ${groupType} from ${providerName}`
               ),
             },
@@ -663,7 +665,7 @@ const displayTablePerType = ({
             pipe(
               () => [
                 {
-                  content: colors.red(stringify(util.inspect(error))),
+                  content: red(stringify(util.inspect(error))),
                 },
               ],
               pushRow(table)

@@ -1,6 +1,6 @@
 import assert from "node:assert";
 import { assign, get, pipe, tap } from "riocuru";
-import { v4 as uuidv4 } from "uuid";
+import { randomUUID } from "node:crypto";
 
 import { createTagger } from "../AwsTagger.js";
 
@@ -13,5 +13,5 @@ export const Tagger = createTagger({
 });
 
 export const assignClientToken = assign({
-  ClientToken: uuidv4,
+  ClientToken: () => randomUUID(),
 });
