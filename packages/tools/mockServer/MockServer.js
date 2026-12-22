@@ -211,21 +211,19 @@ const createStart =
       });
     });
 
-const createStop =
-  ({ serverState }) =>
-  () =>
-    pipe(
-      () => serverState.httpHandle,
-      when(
-        Boolean,
-        (handle) =>
-          new Promise((resolve) => {
-            handle.close(() => {
-              resolve();
-            });
-          })
-      )
-    )();
+const createStop = ({ serverState }) =>
+  pipe(
+    () => serverState.httpHandle,
+    when(
+      Boolean,
+      (handle) =>
+        new Promise((resolve) => {
+          handle.close(() => {
+            resolve();
+          });
+        })
+    )
+  );
 
 export const MockServer = pipe(
   all({

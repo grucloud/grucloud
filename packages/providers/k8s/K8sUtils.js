@@ -112,9 +112,11 @@ const createIsUpByCrd =
 
 export const K8sUtils = ({ config }) =>
   pipe(
-    () => ({ httpClient: () => pipe(() => ({ config }), createHttpClientK8s)() }),
+    () => ({ httpClient: pipe(() => ({ config }), createHttpClientK8s) }),
     ({ httpClient }) => ({
-      isUpByPod: createIsUpByPod({ getPods: createGetPods({ config, httpClient }) }),
+      isUpByPod: createIsUpByPod({
+        getPods: createGetPods({ config, httpClient }),
+      }),
       isUpByCrd: createIsUpByCrd({ config, httpClient }),
     })
   )();

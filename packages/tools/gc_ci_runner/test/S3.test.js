@@ -12,7 +12,8 @@ const stream = new Stream.PassThrough();
 describe("S3", () => {
   assert(S3_BUCKET);
 
-  it("list s3 bucket", () =>
+  it(
+    "list s3 bucket",
     pipe(
       () => ({}),
       createS3Client(process.env),
@@ -25,9 +26,11 @@ describe("S3", () => {
             }),
           send(s3Client)
         )()
-    )());
+    )
+  );
 
-  it("stream to s3 bucket", () =>
+  it(
+    "stream to s3 bucket",
     pipe(
       () => ({}),
       createS3Client(process.env),
@@ -49,5 +52,6 @@ describe("S3", () => {
               () => uploadStream.done()
             )()
         )()
-    )());
+    )
+  );
 });

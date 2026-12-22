@@ -63,7 +63,8 @@ describe.skip("GcpIamBinding", function () {
 
     return state.provider.start();
   });
-  it("iamBinding apply and destroy", () =>
+  it(
+    "iamBinding apply and destroy",
     pipe(
       () => ({
         createStack: () => ({ provider: state.provider }),
@@ -78,26 +79,25 @@ describe.skip("GcpIamBinding", function () {
         assert(live.role);
       }),
       // A new provider with the same binding plans an update.
-      () =>
-        pipe(
-          () => ({
-            config: () => ({
-              projectId: "grucloud-test",
-            }),
+      pipe(
+        () => ({
+          config: () => ({
+            projectId: "grucloud-test",
           }),
-          GoogleProvider,
-          (provider) =>
-            pipe(
-              () => ({
-                createStack: () => ({ provider }),
-              }),
-              Cli,
-              tap(() => addSaAndBinding(provider)),
-              callProp("planQuery", {
-                commandOptions: { force: true },
-              })
-            )()
-        )(),
+        }),
+        GoogleProvider,
+        (provider) =>
+          pipe(
+            () => ({
+              createStack: () => ({ provider }),
+            }),
+            Cli,
+            tap(() => addSaAndBinding(provider)),
+            callProp("planQuery", {
+              commandOptions: { force: true },
+            })
+          )()
+      ),
       tap(({ error, resultQuery }) => {
         assert(!error, "planQuery failed");
         assert.equal(resultQuery.results[0].resultDestroy.length, 0);
@@ -106,7 +106,8 @@ describe.skip("GcpIamBinding", function () {
       }),
       () => ({ provider: state.provider, types }),
       testPlanDestroy
-    )());
+    )
+  );
 
   it("iamBindingEmail", function () {
     const provider = GoogleProvider({

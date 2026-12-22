@@ -32,7 +32,8 @@ describe.skip("GcpServiceAccount", function () {
     });
   });
 
-  it("serviceAccount apply and destroy", () =>
+  it(
+    "serviceAccount apply and destroy",
     pipe(
       () => ({
         provider: state.provider,
@@ -70,5 +71,6 @@ describe.skip("GcpServiceAccount", function () {
       tap((result) => {
         assert(!result.error, "destroyAll failed");
       })
-    )());
+    )
+  );
 });

@@ -8,14 +8,12 @@ const defaultDirectory = "../../../examples/aws/APIGateway";
 const exampleDirectory = "../../../examples/aws";
 
 describe("walkDirectory", function () {
-  it("walkDirectory APIGateway ", () =>
-    pipe(
-      () => path.resolve(process.cwd(), defaultDirectory),
-      walkDirectory({})
-    )());
-  it("walkDirectory All", () =>
-    pipe(
-      () => path.resolve(process.cwd(), exampleDirectory),
-      walkDirectory({})
-    )());
+  it(
+    "walkDirectory APIGateway ",
+    pipe(() => path.resolve(process.cwd(), defaultDirectory), walkDirectory({}))
+  );
+  it(
+    "walkDirectory All",
+    pipe(() => path.resolve(process.cwd(), exampleDirectory), walkDirectory({}))
+  );
 });

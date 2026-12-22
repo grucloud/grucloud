@@ -64,7 +64,7 @@ const commands = {
       tap(() => {
         assert(program);
       }),
-      () => ({ options: program.opts() }),
+      all({ options: () => program.opts() }),
       isAwsPresent,
       assign({
         sts: pipe(get("options"), isAuthenticated),

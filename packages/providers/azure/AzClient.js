@@ -16,6 +16,7 @@ import {
   identity,
   includes,
   isEmpty,
+  isIn,
   last,
   map,
   not,
@@ -95,7 +96,7 @@ const shouldRetryOnExceptionAzure = pipe(
 
 const shouldRetryOnExceptionDeleteAzure = pipe(
   get("error.response.status"),
-  (status) => pipe(() => [409, 429], includes(status))()
+  isIn([409, 429])
 );
 
 const queryParameters = ({ apiVersion, queryParameters }) =>
@@ -547,64 +548,61 @@ export const AzClient = ({
       managedByOther,
       httpClient,
       cannotBeDeleted,
-    }) =>
-      pipe(
-        () => ({
-          type: "azure",
-          lives,
-          spec,
-          config,
-          findName: spec.findName,
-          findDependencies: spec.findDependencies ?? findDependenciesDefault,
-          onResponseCreate: spec.onResponseCreate,
-          onResponseList: spec.onResponseList ?? onResponseListDefault,
-          decorate: spec.decorate,
-          configDefault: spec.configDefault ?? configDefaultGeneric,
-          pathGet,
-          pathCreate: pathCreate({ methods, apiVersion }),
-          pathUpdate,
-          pathDelete: pathDelete({ methods, apiVersion }),
-          pathList,
-          listIsExpectedException: or(
-            pipe(get("response.status"), (status) =>
-              pipe(() => listExpectedExceptionCodes, includes(status))()
-            ),
-            pipe(get("response.data.message", ""), (message) =>
-              pipe(
-                () => listExpectedExceptionMessages,
-                some((expectedMessage) => message.includes(expectedMessage))
-              )()
-            ),
-            pipe(get("response.data", ""), (message) =>
-              pipe(
-                () => listExpectedExceptionMessages,
-                some((expectedMessage) =>
-                  pipe(() => message, includes(expectedMessage))()
-                )
-              )()
+    }) => ({
+      type: "azure",
+      lives,
+      spec,
+      config,
+      findName: spec.findName,
+      findDependencies: spec.findDependencies ?? findDependenciesDefault,
+      onResponseCreate: spec.onResponseCreate,
+      onResponseList: spec.onResponseList ?? onResponseListDefault,
+      decorate: spec.decorate,
+      configDefault: spec.configDefault ?? configDefaultGeneric,
+      pathGet,
+      pathCreate: pathCreate({ methods, apiVersion }),
+      pathUpdate,
+      pathDelete: pathDelete({ methods, apiVersion }),
+      pathList,
+      listIsExpectedException: or(
+        pipe(get("response.status"), (status) =>
+          pipe(() => listExpectedExceptionCodes, includes(status))()
+        ),
+        pipe(get("response.data.message", ""), (message) =>
+          pipe(
+            () => listExpectedExceptionMessages,
+            some((expectedMessage) => message.includes(expectedMessage))
+          )()
+        ),
+        pipe(get("response.data", ""), (message) =>
+          pipe(
+            () => listExpectedExceptionMessages,
+            some((expectedMessage) =>
+              pipe(() => message, includes(expectedMessage))()
             )
-          ),
-          shouldRetryOnExceptionList: shouldRetryOnExceptionAzure,
-          shouldRetryOnExceptionCreate: shouldRetryOnExceptionAzure,
-          shouldRetryOnExceptionGetById: shouldRetryOnExceptionAzure,
-          shouldRetryOnExceptionDelete: shouldRetryOnExceptionDeleteAzure,
-          onCreateExpectedException: spec.onCreateExpectedException,
-          findTargetId,
-          verbCreate: verbCreateFromMethods(methods),
-          verbUpdate: verbUpdateFromMethods(methods),
-          onCreateFilterPayload,
-          isInstanceUp,
-          isInstanceDown,
-          isDefault: spec.isDefault,
-          cannotBeDeleted: ({ lives, config }) =>
-            or(
-              managedByOther({ lives, config }),
-              cannotBeDeleted({ lives, config }),
-              pipe(() => methods, get("delete"), isEmpty)
-            ),
-          managedByOther,
-          httpClient,
-        }),
-        CoreClient
-      )()
+          )()
+        )
+      ),
+      shouldRetryOnExceptionList: shouldRetryOnExceptionAzure,
+      shouldRetryOnExceptionCreate: shouldRetryOnExceptionAzure,
+      shouldRetryOnExceptionGetById: shouldRetryOnExceptionAzure,
+      shouldRetryOnExceptionDelete: shouldRetryOnExceptionDeleteAzure,
+      onCreateExpectedException: spec.onCreateExpectedException,
+      findTargetId,
+      verbCreate: verbCreateFromMethods(methods),
+      verbUpdate: verbUpdateFromMethods(methods),
+      onCreateFilterPayload,
+      isInstanceUp,
+      isInstanceDown,
+      isDefault: spec.isDefault,
+      cannotBeDeleted: ({ lives, config }) =>
+        or(
+          managedByOther({ lives, config }),
+          cannotBeDeleted({ lives, config }),
+          pipe(() => methods, get("delete"), isEmpty)
+        ),
+      managedByOther,
+      httpClient,
+    }),
+    CoreClient
   );

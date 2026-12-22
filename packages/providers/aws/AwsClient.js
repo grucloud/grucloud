@@ -859,12 +859,12 @@ export const createAwsResource = ({
       assert(config);
       //assert(getContext);
     }),
-    () =>
-      createEndpoint({
-        packageName: model.package,
-        entryPoint: model.client,
-        regionForce: model.region,
-      })(config),
+    () => config,
+    createEndpoint({
+      packageName: model.package,
+      entryPoint: model.client,
+      regionForce: model.region,
+    }),
     (endpoint) =>
       pipe(
         () => endpoint,

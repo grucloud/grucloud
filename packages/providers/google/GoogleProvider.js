@@ -3,6 +3,7 @@ import path from "node:path";
 import os from "node:os";
 import fs from "node:fs/promises";
 import {
+  all,
   assign,
   callProp,
   defaultsDeep,
@@ -78,11 +79,12 @@ export const GoogleProvider = ({
   pipe(
     tap(() => {
       logger.debug(
-        `GoogleProvider has GOOGLE_CREDENTIALS ${!!process.env.GOOGLE_CREDENTIALS}`
+        `GoogleProvider has GOOGLE_CREDENTIALS ${!!process.env
+          .GOOGLE_CREDENTIALS}`
       );
     }),
-    () => ({
-      gcloudConfig: getConfig(),
+    all({
+      gcloudConfig: () => getConfig(),
       serviceAccountAccessToken: undefined,
       projectNumber: undefined,
     }),
@@ -131,16 +133,17 @@ export const GoogleProvider = ({
           () => state.mergedConfig.credentialFile,
           () => path.resolve(state.mergedConfig.credentialFile),
           pipe(
-            () => ({
-              configDir: state.gcloudConfig?.config?.paths.global_config_dir,
-              projectId: state.projectId(),
+            all({
+              configDir: () =>
+                state.gcloudConfig?.config?.paths.global_config_dir,
+              projectId: () => state.projectId(),
             }),
             ApplicationCredentialsFile
           )
         ),
     }),
     assign({
-      readCredentialsJson: (state) => () =>
+      readCredentialsJson: (state) =>
         pipe(
           () => process.env.GOOGLE_CREDENTIALS,
           when(
@@ -150,7 +153,7 @@ export const GoogleProvider = ({
             )
           ),
           JSON.parse
-        )(),
+        ),
     }),
     assign({
       // Authorizes once: later starts reuse the token.

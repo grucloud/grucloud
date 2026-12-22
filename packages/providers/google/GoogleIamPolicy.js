@@ -130,13 +130,16 @@ export const iamPolicyAdd = ({ accessToken, projectId, serviceAccountName }) =>
         get("data"),
         (currentPolicy) =>
           pipe(
-            () => ({
-              etag: currentPolicy.etag,
-              bindings: bindingsAdd({
-                currentBindings: currentPolicy.bindings,
-                rolesToAdd: rolesDefault,
-                member,
-              }),
+            all({
+              etag: () => currentPolicy.etag,
+              bindings: pipe(
+                () => ({
+                  currentBindings: currentPolicy.bindings,
+                  rolesToAdd: rolesDefault,
+                  member,
+                }),
+                bindingsAdd
+              ),
             }),
             switchCase(
               not(pipe(get("bindings"), isDeepEqual(currentPolicy.bindings))),
@@ -192,12 +195,15 @@ export const iamPolicyRemove = ({
             tap(() => {
               logger.debug("iamPolicyRemove ");
             }),
-            () => ({
-              etag: currentPolicy.etag,
-              bindings: bindingsRemove({
-                currentBindings: currentPolicy.bindings,
-                memberToRemove,
-              }),
+            all({
+              etag: () => currentPolicy.etag,
+              bindings: pipe(
+                () => ({
+                  currentBindings: currentPolicy.bindings,
+                  memberToRemove,
+                }),
+                bindingsRemove
+              ),
             }),
             switchCase(
               not(pipe(get("bindings"), isDeepEqual(currentPolicy.bindings))),

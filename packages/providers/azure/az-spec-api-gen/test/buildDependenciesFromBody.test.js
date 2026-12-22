@@ -6,9 +6,11 @@ import { buildDependenciesFromBodyObject } from "../buildDependenciesFromBody.js
 import { NatGatewaySchema } from "./natGatewaySchema.js";
 
 describe("buildDependenciesFromBody", function () {
-  it("buildDependenciesFromBody ", () =>
+  it(
+    "buildDependenciesFromBody ",
     pipe(
       () => NatGatewaySchema,
       buildDependenciesFromBodyObject({ swagger: {} })
-    )());
+    )
+  );
 });

@@ -333,7 +333,8 @@ export const displayPlan = tap.if(
     }),
     (plan) =>
       pipe(
-        () => groupByType({})(plan.newOrUpdate),
+        () => plan.newOrUpdate,
+        groupByType({}),
         (result) => groupByType(result)(plan.destroy),
         (result) =>
           pipe(

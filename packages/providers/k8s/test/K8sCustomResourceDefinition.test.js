@@ -351,11 +351,13 @@ describe.skip("K8sCustomResourceDefinition", function () {
     return state.provider.start();
   });
 
-  it("k8s crd apply and destroy", () =>
+  it(
+    "k8s crd apply and destroy",
     pipe(
       () => ({ provider: state.provider, types }),
       testPlanDeploy,
       () => ({ provider: state.provider, types }),
       testPlanDestroy
-    )());
+    )
+  );
 });

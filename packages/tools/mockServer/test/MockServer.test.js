@@ -17,11 +17,11 @@ describe("MockServer", function () {
   const routes = ["/compute/", "/address/"];
   const mockServer = MockServer({ portDefault, routes });
 
-  before(() =>
+  before(
     pipe(
       () => mockServer.stop(),
       () => mockServer.start()
-    )()
+    )
   );
 
   after(() => mockServer.stop());
@@ -66,7 +66,8 @@ describe("MockServer", function () {
                 assert(data.id);
               },
               // Get All
-              () => request("GET")(route),
+              () => route,
+              request("GET"),
               tap((res) => {
                 assert.equal(res.status, 200);
               }),

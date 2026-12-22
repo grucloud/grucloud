@@ -79,7 +79,8 @@ describe.skip("GcpIamPolicy", function () {
     assert(planUpdate.live);
     assert(planUpdate.live.etag);
   });
-  it("iamPolicy apply and destroy", () =>
+  it(
+    "iamPolicy apply and destroy",
     pipe(
       () => ({ provider: state.provider, types }),
       testPlanDeploy,
@@ -95,5 +96,6 @@ describe.skip("GcpIamPolicy", function () {
       }),
       () => ({ provider: state.provider, types }),
       testPlanDestroy
-    )());
+    )
+  );
 });

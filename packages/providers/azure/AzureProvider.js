@@ -176,7 +176,7 @@ export const AzureProvider = ({
             state.bearerTokenMap[resource] = bearerToken;
           })
         )(),
-      fetchObjectId: (state) => () =>
+      fetchObjectId: (state) =>
         pipe(
           () => ({
             baseURL: AZURE_GRAPH_BASE_URL,
@@ -192,7 +192,7 @@ export const AzureProvider = ({
             assert(id, "fetchObjectId");
             state.objectId = id;
           })
-        )(),
+        ),
       configProviderDefault: (state) => ({
         bearerToken: (audience) =>
           pipe(state, get(["bearerTokenMap", audience])),
@@ -288,11 +288,11 @@ export const AzureProvider = ({
         filterClient: state.filterClient,
         generateCode: ({ commandOptions, programOptions, providers }) =>
           pipe(
-            () => ({
+            all({
               providers,
               providerName: name,
-              providerConfig: state.makeConfig(),
-              specs: fnSpecs(state.makeConfig()),
+              providerConfig: () => state.makeConfig(),
+              specs: pipe(() => state.makeConfig(), fnSpecs),
               commandOptions,
               programOptions,
             }),

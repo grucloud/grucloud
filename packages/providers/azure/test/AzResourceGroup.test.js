@@ -1,7 +1,5 @@
-import assert from "node:assert";
-import { pipe, tryCatch } from "riocuru";
+import { pipe } from "riocuru";
 import { AzureProvider } from "../AzureProvider.js";
-import { ConfigLoader } from "@grucloud/core/cli/ConfigLoader.js";
 
 import {
   testPlanDeploy,
@@ -9,24 +7,25 @@ import {
 } from "@grucloud/core/E2ETestUtils.js";
 
 describe("AzResourceGroup", function () {
-  const rgName = "dev-resource-group";
-  const state = {};
-  before(function () {
-    state.config = tryCatch(
-      () => ConfigLoader({ path: "examples/azure" }),
-      () => this.skip()
-    )();
-    state.provider = AzureProvider({
-      name: "azure",
-      config: state.config,
-    });
-    state.rg = state.provider.makeResourceGroup({ name: rgName });
+  const createResources = () => [
+    {
+      group: "Resources",
+      type: "ResourceGroup",
+      properties: () => ({ name: "dev-resource-group" }),
+    },
+  ];
+  const provider = AzureProvider({
+    config: () => ({ location: process.env.AZURE_LOCATION }),
+    createResources: [createResources],
   });
-  it.skip("az rg apply and destroy", () =>
+
+  it.skip(
+    "az rg apply and destroy",
     pipe(
-      () => ({ provider: state.provider }),
+      () => ({ provider }),
       testPlanDeploy,
-      () => ({ provider: state.provider }),
+      () => ({ provider }),
       testPlanDestroy
-    )());
+    )
+  );
 });

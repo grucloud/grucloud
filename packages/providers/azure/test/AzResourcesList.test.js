@@ -6,7 +6,8 @@ import { callProp, pipe, tap } from "riocuru";
 import { AzureProvider } from "../AzureProvider.js";
 
 describe("AzResourcesList", function () {
-  it("resourcesList", () =>
+  it(
+    "resourcesList",
     pipe(
       () => ({
         config: () => ({}),
@@ -21,5 +22,6 @@ describe("AzResourcesList", function () {
           ),
           content
         )
-    )());
+    )
+  );
 });

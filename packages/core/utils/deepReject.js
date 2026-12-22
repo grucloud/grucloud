@@ -41,13 +41,10 @@ const deepReject = (predicate) =>
                   )
                 ),
                 isObject,
-                pipe(
-                  () => deepReject(predicate)(value),
-                  (result) => ({
-                    ...acc,
-                    [key]: result,
-                  })
-                ),
+                pipe(deepReject(predicate), (result) => ({
+                  ...acc,
+                  [key]: result,
+                })),
                 pipe(
                   switchCase(
                     () => predicate([key, value]),

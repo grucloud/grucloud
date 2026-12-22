@@ -177,8 +177,7 @@ export const fnSpecs = ({ config }) =>
           "properties.contentType",
           "properties.attributes.enabled",
         ],
-        decorate: () =>
-          pipe(() => ({ uri: "secretUri", config }), assignVersions)(),
+        decorate: pipe(() => ({ uri: "secretUri", config }), assignVersions),
       },
       {
         type: "Vault",

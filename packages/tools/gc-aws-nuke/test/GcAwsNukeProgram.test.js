@@ -4,7 +4,8 @@ import { callProp, isDeepEqual, map, pipe, tap, tryCatch } from "riocuru";
 import { createProgram } from "../GcAwsNukeProgram.js";
 
 describe("GcAwsNukeProgram", () => {
-  it("region simple", () =>
+  it(
+    "region simple",
     pipe(
       () => ["", "", "--regions", "us-east-1", "us-west-2"],
       (argv) =>
@@ -18,5 +19,6 @@ describe("GcAwsNukeProgram", () => {
           ({ regions }) => isDeepEqual(regions)(["us-east-1", "us-west-2"]),
           assert
         )
-    )());
+    )
+  );
 });

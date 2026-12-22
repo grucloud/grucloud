@@ -975,7 +975,10 @@ const s3BucketDeleteObjectsAll =
         )
       ),
       get("IsTruncated"),
-      when(Boolean, () => s3BucketDeleteObjectsAll({ s3 })({ Bucket }))
+      when(
+        Boolean,
+        pipe(() => ({ Bucket }), s3BucketDeleteObjectsAll({ s3 }))
+      )
     )();
 
 const s3BucketDeleteObjectVersionsAll =
@@ -1019,7 +1022,10 @@ const s3BucketDeleteObjectVersionsAll =
       tap((IsTruncated) => {
         logger.debug(`listObjectVersions IsTruncated: ${IsTruncated}`);
       }),
-      when(Boolean, () => s3BucketDeleteObjectVersionsAll({ s3 })({ Bucket }))
+      when(
+        Boolean,
+        pipe(() => ({ Bucket }), s3BucketDeleteObjectVersionsAll({ s3 }))
+      )
     )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3.html#deleteBucket-property

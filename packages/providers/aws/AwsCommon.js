@@ -627,7 +627,10 @@ const findNamespaceEksCluster =
       () => live,
       findEksCluster({ config, lives, key }),
 
-      unless(isEmpty, () => findNamespaceInTagsObject({ config })(live))
+      unless(
+        isEmpty,
+        pipe(() => live, findNamespaceInTagsObject({ config }))
+      )
     )();
 
 export const findNamespaceInTagsOrEksCluster =
@@ -638,12 +641,17 @@ export const findNamespaceInTagsOrEksCluster =
         assert(lives, "lives");
         assert(live);
       }),
-      () => findNamespaceInTags(config)({ live }),
-      when(isEmpty, () =>
-        findNamespaceEksCluster({ config, key })({
-          live,
-          lives,
-        })
+      () => ({ live }),
+      findNamespaceInTags(config),
+      when(
+        isEmpty,
+        pipe(
+          () => ({
+            live,
+            lives,
+          }),
+          findNamespaceEksCluster({ config, key })
+        )
       )
     )();
 

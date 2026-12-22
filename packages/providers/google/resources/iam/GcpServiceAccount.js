@@ -91,7 +91,10 @@ const onResponseGet =
       }),
       () => data,
       assign({
-        iamPolicy: () => fetchIamPolicy({ httpClient })({ name: data.name }),
+        iamPolicy: pipe(
+          () => ({ name: data.name }),
+          fetchIamPolicy({ httpClient })
+        ),
       }),
       tap((xxx) => {
         logger.debug("onResponseGet");

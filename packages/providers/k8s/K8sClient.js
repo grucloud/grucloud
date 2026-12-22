@@ -10,9 +10,9 @@ import {
   eq,
   get,
   identity,
-  includes,
   isEmpty,
   isFunction,
+  isIn,
   map,
   not,
   omit,
@@ -142,7 +142,7 @@ export default ({
     () => ({
       kubeConfig: config.kubeConfig,
       type: spec.type,
-      httpClient: () => pipe(() => ({ config }), createHttpClientK8s)(),
+      httpClient: pipe(() => ({ config }), createHttpClientK8s),
     }),
     assign({
       getList: ({ kubeConfig, type, httpClient }) =>
@@ -267,7 +267,7 @@ export default ({
                     () => error,
                     get("response.status"),
                     //TODO 404 on Create ?
-                    (status) => includes(status)([404, 500]),
+                    isIn([404, 500]),
                     tap((retry) => {
                       logger.info(
                         `shouldRetryOnException create ${type}/${name}, status: ${error.status}, retry: ${retry}`
@@ -352,9 +352,9 @@ export default ({
               tap(() => {
                 assert(!isEmpty(live), `destroy invalid live`);
               }),
-              () => ({
-                name: findNameShort({ live }),
-                namespace: findMeta()(live).namespace,
+              all({
+                name: pipe(() => ({ live }), findNameShort),
+                namespace: () => findMeta()(live).namespace,
               }),
               tap((params) => {
                 logger.info(`destroy k8s ${JSON.stringify({ params })}`);
@@ -379,15 +379,17 @@ export default ({
                   `destroy ${JSON.stringify({ type, data })} destroyed`
                 );
               }),
-              tap(() =>
+              tap(
                 pipe(
                   () => ({
-                    name: `destroy ${type}, name: ${findName({ live })}, isDownById`,
+                    name: `destroy ${type}, name: ${findName({
+                      live,
+                    })}, isDownById`,
                     fn: () => pipe({ live }, getById, isEmpty),
                     config: { retryDelay: 5e3, retryCount: 5 * 12e3 },
                   }),
                   retryCall
-                )()
+                )
               )
             ),
             rejectHttpLog({ message: `delete ${type} ${tos({ live })}` })

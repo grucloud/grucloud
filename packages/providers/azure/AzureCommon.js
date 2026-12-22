@@ -7,12 +7,11 @@ import {
   eq,
   filter,
   find,
-  flatMap,
   get,
   identity,
-  includes,
   isEmpty,
   isFunction,
+  isIn,
   keys,
   last,
   map,
@@ -183,9 +182,7 @@ const isInstanceUp = switchCase(
   eq(get("properties.provisioningState"), "Succeeded"),
   // for DBforPostgreSQL::Server,
   get("properties.state"),
-  pipe(get("properties.state"), (state) =>
-    pipe(() => ["Ready", "Running"], includes(state))()
-  ),
+  pipe(get("properties.state"), isIn(["Ready", "Running"])),
   // Network::VirtualNetworkGatewayConnectionSharedKey
   not(isEmpty) // Last resort
 );
@@ -217,17 +214,7 @@ const configDefaultDependenciesId = ({ dependencies, spec }) =>
         () => ({}),
         when(
           () => dependencies[varName],
-          pipe(
-            switchCase(
-              () => list,
-              pipe(
-                tap((params) => {
-                  assert(true);
-                })
-              ),
-              pipe(set(pathId, getField(dependencies[varName], "id")))
-            )
-          )
+          unless(() => list, set(pathId, getField(dependencies[varName], "id")))
         )
       )(),
     ]),

@@ -352,19 +352,22 @@ const findResources = ({
                   pipe(
                     () => methods,
                     findGetAllOnSubscription({ paths, names }),
-                    when(isEmpty, () =>
-                      findGetAllByOperationId({ paths })(methods)
+                    when(
+                      isEmpty,
+                      pipe(() => methods, findGetAllByOperationId({ paths }))
                     ),
-                    when(isEmpty, () =>
-                      findGetAllByOutputSchema({ paths })(methods)
+                    when(
+                      isEmpty,
+                      pipe(() => methods, findGetAllByOutputSchema({ paths }))
                     ),
-                    when(isEmpty, () =>
-                      findGetAllByParentPath({ paths })(methods)
+                    when(
+                      isEmpty,
+                      pipe(() => methods, findGetAllByParentPath({ paths }))
                     )
                   )(),
               })
             )(),
-          dir: () => pipe(() => ({ filename }), makeResourceDir)(),
+          dir: pipe(() => ({ filename }), makeResourceDir),
           swagger: () => swagger,
         })
       )()
@@ -538,11 +541,12 @@ const findParameterTypeFromPath =
           () => ({ path, resources, index }),
           findResourcesByParentPath,
 
-          when(isEmpty, () =>
+          when(
+            isEmpty,
             pipe(
               () => ({ path, resources, index, group }),
               findResourcesByParameterType
-            )()
+            )
           ),
           tap.if(isEmpty, (params) => {
             assert(true);
@@ -730,8 +734,9 @@ const findDependenciesFromResources = ({
                   (dep, fn) =>
                     pipe(
                       dep,
-                      when(isEmpty, () =>
-                        fn({ depName, type, group })(resources)
+                      when(
+                        isEmpty,
+                        pipe(() => resources, fn({ depName, type, group }))
                       )
                     ),
                   null
@@ -777,7 +782,8 @@ const addDependencyFromBody = ({ resources, type, group, method, swagger }) =>
           pipe(
             () => ({ depId, pathId }),
             findPreDefinedDependencies,
-            when(isEmpty, () =>
+            when(
+              isEmpty,
               pipe(
                 () => ({
                   resources,
@@ -788,7 +794,7 @@ const addDependencyFromBody = ({ resources, type, group, method, swagger }) =>
                   allowedResources,
                 }),
                 findDependenciesFromResources
-              )()
+              )
             )
           )()
         ),
@@ -1003,7 +1009,7 @@ const pickResourceInfo = ({ swagger, ...other }) =>
           find(eq(get("in"), "body")),
           switchCase(
             isEmpty,
-            () => pickPropertiesGet({ swagger })(resource),
+            pipe(() => resource, pickPropertiesGet({ swagger })),
             pipe(
               get("schema"),
               tap((schema) => {

@@ -11,6 +11,7 @@ import {
   get,
   includes,
   isEmpty,
+  isIn,
   keys,
   map,
   not,
@@ -326,8 +327,11 @@ const create =
         }),
         () => ({ name, payload, dependencies }),
         client.create,
-        tap(() =>
-          disksAttach({ httpClient, config })({ disks: dependencies().disks, name })
+        tap(
+          pipe(
+            () => ({ disks: dependencies().disks, name }),
+            disksAttach({ httpClient, config })
+          )
         ),
         tap(({ id }) => {
           logger.debug(`created vm ${name}, id: ${id}`);
@@ -357,7 +361,8 @@ const update =
             tap(() => {
               logger.debug(`updateNeedRestart`);
             }),
-            () => instanceStop({ httpClient, client, config })({ name, id }),
+            () => ({ name, id }),
+            instanceStop({ httpClient, client, config }),
             () => ({ id }),
             client.getById,
             ({ fingerprint }) =>
@@ -365,7 +370,8 @@ const update =
                 ...payload,
                 fingerprint,
               }),
-            () => instanceStart({ httpClient, client, config })({ name, id })
+            () => ({ name, id }),
+            instanceStart({ httpClient, client, config })
           ),
           //get("updateNeedRefresh"),
           pipe(
@@ -496,12 +502,12 @@ export const compareVmInstance = pipe(
       pipe(
         get("liveDiff.updated"),
         keys,
-        or(find((key) => includes(key)(VM_INSTANCE_ATTRIBUTES_RESTART)))
+        or(find(isIn(VM_INSTANCE_ATTRIBUTES_RESTART)))
       ),
       pipe(
         get("liveDiff.added"),
         keys,
-        or(find((key) => includes(key)(VM_INSTANCE_ATTRIBUTES_RESTART)))
+        or(find(isIn(VM_INSTANCE_ATTRIBUTES_RESTART)))
       )
     ),
   }),

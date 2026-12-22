@@ -1,7 +1,7 @@
 import assert from "node:assert";
 import { httpRequest } from "@grucloud/core/HttpClient.js";
 import Path from "node:path";
-import { get, or, pipe, switchCase, tap } from "riocuru";
+import { all, get, pipe, switchCase, tap } from "riocuru";
 import { getWebIdentityToken } from "@grucloud/core/getJwt.js";
 
 const AZ_AUTHORIZATION_URL = "https://login.microsoftonline.com/";
@@ -15,17 +15,20 @@ const AzAuthorizeServicePrincipal =
         assert(appId, "missing appId");
         assert(password, "missing password");
       }),
-      () => ({
+      all({
         method: "POST",
-        url: Path.join(AZ_AUTHORIZATION_URL, tenantId, "oauth2/token"),
-        headers: { "content-type": "application/x-www-form-urlencoded" },
-        data: new URLSearchParams({
-          grant_type: "client_credentials",
-          client_id: appId,
-          client_secret: password,
-          resource,
-          scope,
+        url: () => Path.join(AZ_AUTHORIZATION_URL, tenantId, "oauth2/token"),
+        headers: () => ({
+          "content-type": "application/x-www-form-urlencoded",
         }),
+        data: () =>
+          new URLSearchParams({
+            grant_type: "client_credentials",
+            client_id: appId,
+            client_secret: password,
+            resource,
+            scope,
+          }),
       }),
       httpRequest,
       get("data.access_token"),

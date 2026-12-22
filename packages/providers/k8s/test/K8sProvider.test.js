@@ -368,11 +368,13 @@ describe("K8sProvider", function () {
     return state.provider.start();
   });
 
-  it("k8s deployment apply and destroy", () =>
+  it(
+    "k8s deployment apply and destroy",
     pipe(
       () => ({ provider: state.provider }),
       testPlanDeploy,
       () => ({ provider: state.provider }),
       testPlanDestroy
-    )());
+    )
+  );
 });

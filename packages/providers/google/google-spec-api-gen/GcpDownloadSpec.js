@@ -9,13 +9,12 @@ import {
   filter,
   filterOut,
   find,
-  first,
-  flatMap,
   flatten,
   get,
   identity,
   includes,
   isEmpty,
+  isIn,
   last,
   map,
   not,
@@ -226,19 +225,16 @@ const buildDependenciesFromPath = ({ specs }) =>
         filter(
           and(
             callProp("startsWith", "{"),
-            not((pathElem) =>
-              pipe(
-                () => [
-                  "{project}",
-                  "{projectId}",
-                  "{projectsId}",
-                  "{region}",
-                  "{locationsId}",
-                  "{namespacesId}",
-                  "{zone}",
-                ],
-                includes(pathElem)
-              )()
+            not(
+              isIn([
+                "{project}",
+                "{projectId}",
+                "{projectsId}",
+                "{region}",
+                "{locationsId}",
+                "{namespacesId}",
+                "{zone}",
+              ])
             )
           )
         ),
@@ -330,19 +326,18 @@ const processSchema = pipe(
 
 const mergeRest = pipe(processSchema);
 
-const downloadDiscovery = () =>
-  pipe(
-    () => DiscoveryUrl,
-    fetch,
-    callProp("json"),
-    get("items"),
+const downloadDiscovery = pipe(
+  () => DiscoveryUrl,
+  fetch,
+  callProp("json"),
+  get("items"),
 
-    //TODO rubico isIn
-    filter(({ id }) => pipe(() => ApisIncludes, some(eq(identity, id)))()),
-    map.pool(5, downloadRest),
+  //TODO rubico isIn
+  filter(({ id }) => pipe(() => ApisIncludes, some(eq(identity, id)))()),
+  map.pool(5, downloadRest),
 
-    mergeRest,
-    tap(saveToFile({}))
-  )();
+  mergeRest,
+  tap(saveToFile({}))
+);
 
 export { downloadDiscovery };

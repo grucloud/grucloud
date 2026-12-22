@@ -237,16 +237,16 @@ const ec2LaunchTemplateConfigDefault =
   ({ configDefaultLaunchTemplateData, config, ec2 }) =>
   ({ name, namespace, properties: { Tags, ...otherProps }, dependencies }) =>
     pipe(
-      () =>
-        configDefaultLaunchTemplateData({
-          config,
-          ec2,
-        })({
-          name,
-          namespace,
-          properties: otherProps.LaunchTemplateData,
-          dependencies,
-        }),
+      () => ({
+        name,
+        namespace,
+        properties: otherProps.LaunchTemplateData,
+        dependencies,
+      }),
+      configDefaultLaunchTemplateData({
+        config,
+        ec2,
+      }),
       (LaunchTemplateData) =>
         pipe(
           {},

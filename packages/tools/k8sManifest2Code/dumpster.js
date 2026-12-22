@@ -7,7 +7,7 @@ import {
   filterOut,
   get,
   identity,
-  includes,
+  isIn,
   map,
   or,
   pipe,
@@ -28,7 +28,7 @@ const isDirectoryOrMatch = (includePattern) =>
 const getFilesWalk = ({ dir, dirResolved, includePattern }) =>
   pipe(
     () => readdir(dir, { withFileTypes: true }),
-    filterOut(({ name }) => includes(name)(exludesFiles)),
+    filterOut(pipe(get("name"), isIn(exludesFiles))),
     filter(isDirectoryOrMatch(includePattern)),
     map((dirEntry) =>
       pipe(

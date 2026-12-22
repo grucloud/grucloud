@@ -12,8 +12,8 @@ import {
   flatten,
   get,
   identity,
-  includes,
   isEmpty,
+  isIn,
   isFunction,
   map,
   not,
@@ -555,8 +555,7 @@ const fnSpecs = pipe(
         configKey: "persistentVolume",
         apiVersion: "v1",
         kind: "PersistentVolume",
-        isInstanceUp: (instance) =>
-          includes(pipe(instance, get("status.phase")))(["Available", "Bound"]),
+        isInstanceUp: pipe(get("status.phase"), isIn(["Available", "Bound"])),
       }),
     },
     {

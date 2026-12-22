@@ -137,7 +137,8 @@ const differenceObject =
                   switchCase(
                     () => isObject(exclude[key]),
                     pipe(
-                      pipe(() => differenceObject(exclude[key])(target[key])),
+                      () => target[key],
+                      differenceObject(exclude[key]),
                       switchCase(
                         isEmpty,
                         () => acc,

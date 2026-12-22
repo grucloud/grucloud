@@ -2,6 +2,7 @@ import assert from "node:assert";
 import {
   all,
   and,
+  assign,
   callProp,
   defaultsDeep,
   eq,
@@ -21,6 +22,7 @@ import {
   some,
   switchCase,
   tap,
+  unless,
   values,
   when,
 } from "riocuru";
@@ -340,16 +342,9 @@ const configDefaultDependenciesId = ({ dependencies, spec }) =>
         () => ({}),
         when(
           () => dependencies[varName],
-          pipe(
-            switchCase(
-              () => list,
-              pipe(
-                tap((params) => {
-                  assert(true);
-                })
-              ),
-              pipe(set(pathId, getField(dependencies[varName], "selfLink")))
-            )
+          unless(
+            () => list,
+            set(pathId, getField(dependencies[varName], "selfLink"))
           )
         )
       )(),
@@ -454,10 +449,15 @@ export default ({
         findDependencies ??
         spec.findDependencies ??
         findDependenciesDefault({ spec }),
-      httpClient: createHttpClientGoogle({
-        baseURL: baseURL ?? spec.baseUrl,
-        config,
-      }),
+    }),
+    assign({
+      httpClient: pipe(
+        () => ({
+          baseURL: baseURL ?? spec.baseUrl,
+          config,
+        }),
+        createHttpClientGoogle
+      ),
     }),
     CoreClient
   )();

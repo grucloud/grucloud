@@ -61,13 +61,14 @@ const downloadBlobs = ({ lives, commandOptions, programOptions }) =>
             callProp("download", 0, undefined),
             (handle) =>
               pipe(
-                () => ({
-                  readStream: handle.readableStreamBody,
-                  fileName: path.resolve(
-                    programOptions.workingDirectory,
-                    "assets",
-                    getBlobName(name)
-                  ),
+                all({
+                  readStream: () => handle.readableStreamBody,
+                  fileName: () =>
+                    path.resolve(
+                      programOptions.workingDirectory,
+                      "assets",
+                      getBlobName(name)
+                    ),
                 }),
                 readStreamToLocalFileWithLogs
               )()
@@ -146,17 +147,17 @@ export const generateCode = ({
       assert(specs);
       assert(providerName);
     }),
-    () => ({
+    all({
       providers,
       name: "az2gc",
-      providerConfig,
+      providerConfig: () => providerConfig,
       providerType: "azure",
       providerName,
       specs,
       commandOptions,
       programOptions,
-      configTpl,
-      filterModel: azFilterModel({ providerConfig }),
+      configTpl: () => configTpl,
+      filterModel: pipe(() => ({ providerConfig }), azFilterModel),
     }),
     generatorMain,
     () => ({

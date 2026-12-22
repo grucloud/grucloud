@@ -1,6 +1,6 @@
 import path from "node:path";
 
-import { eq, get, pipe, tryCatch } from "riocuru";
+import { all, pipe } from "riocuru";
 
 import { SpecGroupDirs } from "../../AzureSpecDirs.js";
 
@@ -10,55 +10,48 @@ import { processSwaggerFiles, processSwagger } from "../AzureRestApi.js";
 const specDir = "../../../../../azure-rest-api-specs/specification/";
 
 describe("AzureRestApi", function () {
-  it.skip("processSwagger compute", () =>
+  it.skip(
+    "processSwagger compute",
     pipe(
-      () => ({
-        name: "compute.json",
-      }),
-      processSwagger({
-        dir: path.resolve(
+      () =>
+        path.resolve(
           process.cwd(),
           specDir,
-          "compute/resource-manager/Microsoft.Compute/ComputeRP/stable/2021-07-01"
+          "compute/resource-manager/Microsoft.Compute/ComputeRP/stable/2021-07-01",
+          "compute.json"
         ),
-        group: "Microsoft.Compute",
-        groupDir: "compute",
-        apiVersion: "2021-07-01",
-      })
-    )());
+      processSwagger
+    )
+  );
 
-  it.skip("processSwagger webapp", () =>
+  it.skip(
+    "processSwagger webapp",
     pipe(
-      () => ({
-        name: "WebApps.json",
-      }),
-      processSwagger({
-        dir: path.resolve(
+      () =>
+        path.resolve(
           process.cwd(),
           specDir,
-          "web/resource-manager/Microsoft.Web/stable/2021-02-01"
+          "web/resource-manager/Microsoft.Web/stable/2021-02-01",
+          "WebApps.json"
         ),
-        group: "Microsoft.Web",
-        groupDir: "web",
-        apiVersion: "2021-02-01",
-      })
-    )());
-  it.only("processSwaggerFiles", () =>
+      processSwagger
+    )
+  );
+  it.only(
+    "processSwaggerFiles",
     pipe(
-      () => ({
-        directorySpec: path.resolve(process.cwd(), specDir),
-        directoryDoc: path.resolve(
-          process.cwd(),
-          "../../../../docusaurus/docs/azure/resources/"
-        ),
-        outputSchemaFile: path.resolve(
-          process.cwd(),
-          "../",
-          "schema",
-          `AzureSchema.json`
-        ),
-        filterDirs: SpecGroupDirs,
+      all({
+        directorySpec: () => path.resolve(process.cwd(), specDir),
+        directoryDoc: () =>
+          path.resolve(
+            process.cwd(),
+            "../../../../docusaurus/docs/azure/resources/"
+          ),
+        outputSchemaFile: () =>
+          path.resolve(process.cwd(), "../", "schema", `AzureSchema.json`),
+        filterDirs: () => SpecGroupDirs,
       }),
       processSwaggerFiles
-    )());
+    )
+  );
 });

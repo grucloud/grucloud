@@ -129,11 +129,13 @@ describe.skip("K8sStatefulSet", function () {
     return state.provider.start();
   });
 
-  it("k8s statefulset apply and destroy", () =>
+  it(
+    "k8s statefulset apply and destroy",
     pipe(
       () => ({ provider: state.provider, types }),
       testPlanDeploy,
       () => ({ provider: state.provider, types }),
       testPlanDestroy
-    )());
+    )
+  );
 });

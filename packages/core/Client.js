@@ -299,7 +299,7 @@ const decorateLive =
       tap((resource) =>
         Object.defineProperty(resource, "show", {
           enumerable: true,
-          get: () => showLive({ lives, options })(resource),
+          get: pipe(() => resource, showLive({ lives, options })),
         })
       ),
       tap((resource) =>

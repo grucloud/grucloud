@@ -558,12 +558,14 @@ const planRunScript = ({
       ({ providerGru }) =>
         switchCase(
           () => commandOptions.onDeployed,
-          () =>
+          pipe(
+            () => ({}),
             runAsyncCommandHook({
               providerGru,
               hookType: HookType.ON_DEPLOYED,
               commandTitle: `Running OnDeployed`,
-            })({}),
+            })
+          ),
           () => commandOptions.onDeployedGlobal,
           pipe(
             () => ({
@@ -574,12 +576,14 @@ const planRunScript = ({
             runAsyncCommandHookGlobal
           ),
           () => commandOptions.onDestroyed,
-          () =>
+          pipe(
+            () => ({}),
             runAsyncCommandHook({
               providerGru,
               hookType: HookType.ON_DESTROYED,
               commandTitle: `Running OnDestroyed`,
-            })({}),
+            })
+          ),
           () => commandOptions.onDestroyedGlobal,
           pipe(
             () => ({

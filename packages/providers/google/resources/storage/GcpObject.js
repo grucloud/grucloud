@@ -151,11 +151,10 @@ const create =
       get("headers.location"),
       (sessionUri) => ({
         name: `upload ${name} content`,
-        fn: () =>
-          pipe(
-            () => payload.content ?? fs.readFile(payload.source),
-            putTo({ client: httpClientUpload, url: sessionUri })
-          )(),
+        fn: pipe(
+          () => payload.content ?? fs.readFile(payload.source),
+          putTo({ client: httpClientUpload, url: sessionUri })
+        ),
         config,
       }),
       retryCallOnError,

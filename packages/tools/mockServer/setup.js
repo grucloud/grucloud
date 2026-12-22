@@ -5,7 +5,7 @@ const config = Config();
 
 const mockServer = MockServer(config);
 
-before(() =>
+before(
   pipe(
     () => mockServer.start(),
     () =>
@@ -14,6 +14,6 @@ before(() =>
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ name: "toto" }),
       })
-  )()
+  )
 );
 after(() => mockServer.stop());

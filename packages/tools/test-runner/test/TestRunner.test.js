@@ -9,7 +9,8 @@ const defaultDirectory = "../../../examples/aws/APIGateway";
 const resolveFrom = (baseDir) => (name) => path.resolve(baseDir, name);
 
 describe("TestRunner", function () {
-  it("test runner", () =>
+  it(
+    "test runner",
     pipe(
       () => [
         { name: "apigw-api-key" },
@@ -25,5 +26,6 @@ describe("TestRunner", function () {
         command: "gc plan",
         environments,
       })
-    )());
+    )
+  );
 });

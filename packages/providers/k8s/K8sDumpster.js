@@ -1,4 +1,4 @@
-import { defaultsDeep, get, isEmpty, not, pipe } from "riocuru";
+import { all, defaultsDeep, get, pipe } from "riocuru";
 import K8sClient from "./K8sClient.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
 import {
@@ -8,6 +8,15 @@ import {
   displayNameResourceNamespace,
   getNamespace,
 } from "./K8sCommon.js";
+
+const resourcePath =
+  (baseUrl, defaultVersion) =>
+  ({ name, apiVersion = defaultVersion }) =>
+    `${baseUrl({ apiVersion })}/${name}`;
+const collectionPath =
+  (baseUrl, defaultVersion) =>
+  ({ apiVersion = defaultVersion }) =>
+    baseUrl({ apiVersion });
 
 export const createResourceNamespaceless =
   ({
@@ -21,53 +30,36 @@ export const createResourceNamespaceless =
   }) =>
   ({ spec, config }) =>
     pipe(
-      () => ({
-        apiVersion: pipe(
-          config,
-          get(`${configKey}.apiVersion`, apiVersionDefault)
-        ),
-        pathGet: ({ name, apiVersion = apiVersionDefault }) =>
-          `${baseUrl({ apiVersion })}/${name}`,
-        pathList: ({ apiVersion = apiVersionDefault }) =>
-          pipe(() => ({ apiVersion }), baseUrl)(),
-        pathCreate: ({ apiVersion = apiVersionDefault }) =>
-          pipe(() => ({ apiVersion }), baseUrl)(),
-        pathUpdate: ({ name, apiVersion = apiVersionDefault }) =>
-          `${baseUrl({ apiVersion })}/${name}`,
-        pathDelete: ({ name, apiVersion = apiVersionDefault }) =>
-          `${baseUrl({ apiVersion })}/${name}`,
+      config,
+      get(`${configKey}.apiVersion`, apiVersionDefault),
+      (apiVersion) => ({
+        spec,
+        config,
+        pathGet: resourcePath(baseUrl, apiVersionDefault),
+        pathList: collectionPath(baseUrl, apiVersionDefault),
+        pathCreate: collectionPath(baseUrl, apiVersionDefault),
+        pathUpdate: resourcePath(baseUrl, apiVersionDefault),
+        pathDelete: resourcePath(baseUrl, apiVersionDefault),
+        configDefault: ({ name, properties }) =>
+          pipe(
+            properties,
+            defaultsDeep({
+              apiVersion,
+              kind,
+              metadata: {
+                annotations: buildTagsObject({ name, config }),
+              },
+            })
+          ),
+        getNamespace,
+        displayName: displayNameDefault,
+        displayNameResource: displayNameResourceDefault,
+        cannotBeDeleted,
+        isInstanceUp,
+        findDependencies,
       }),
-      ({ apiVersion, pathGet, pathList, pathCreate, pathUpdate, pathDelete }) =>
-        pipe(
-          () => ({
-            spec,
-            config,
-            pathGet,
-            pathList,
-            pathCreate,
-            pathUpdate,
-            pathDelete,
-            configDefault: ({ name, properties }) =>
-              pipe(
-                properties,
-                defaultsDeep({
-                  apiVersion,
-                  kind,
-                  metadata: {
-                    annotations: buildTagsObject({ name, config }),
-                  },
-                })
-              ),
-            getNamespace,
-            displayName: displayNameDefault,
-            displayNameResource: displayNameResourceDefault,
-            cannotBeDeleted,
-            isInstanceUp,
-            findDependencies,
-          }),
-          K8sClient
-        )()
-    )();
+      K8sClient
+    );
 export const createResourceNamespace =
   ({
     baseUrl,
@@ -103,8 +95,10 @@ export const createResourceNamespace =
             spec,
             config,
             pathGet,
-            pathList: () =>
-              pipe(() => ({ apiVersion: getApiVersion() }), pathList)(),
+            pathList: pipe(
+              all({ apiVersion: () => getApiVersion() }),
+              pathList
+            ),
             pathCreate,
             pathUpdate: pathGet,
             pathDelete: pathGet,

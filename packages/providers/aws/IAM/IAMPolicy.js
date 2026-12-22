@@ -79,7 +79,10 @@ const iamPolicyFindNamespace =
       }),
       () => live,
       get("namespace"),
-      when(isEmpty, () => findNamespaceInTags({ config })({ live })),
+      when(
+        isEmpty,
+        pipe(() => ({ live }), findNamespaceInTags({ config }))
+      ),
       tap((namespace) => {
         logger.debug(`findNamespace ${namespace}`);
       })

@@ -90,7 +90,7 @@ const GcRunner = ({
               }),
               JSON.stringify,
               wsSend(ws),
-              () => ({ error: error.toString() })
+              all({ error: () => error.toString() })
             )()
         ),
 

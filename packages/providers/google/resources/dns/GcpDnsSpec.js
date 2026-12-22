@@ -13,15 +13,14 @@ import {
 
 //const { GcpDomain, compareDomain } = require("./GcpDomain");
 
-export default () =>
-  pipe(
-    () => [
-      {
-        type: "ManagedZone",
-        Client: GcpDnsManagedZone,
-        isOurMinion: GoogleTag.isOurMinion,
-        compare: compareDnsManagedZone,
-      },
-    ],
-    map(assign({ group: () => GROUP }))
-  )();
+export default pipe(
+  () => [
+    {
+      type: "ManagedZone",
+      Client: GcpDnsManagedZone,
+      isOurMinion: GoogleTag.isOurMinion,
+      compare: compareDnsManagedZone,
+    },
+  ],
+  map(assign({ group: () => GROUP }))
+);

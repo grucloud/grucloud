@@ -107,33 +107,29 @@ const assignDeep = ({
           get(removeBracket(key)),
           switchCase(
             () => isEmpty(otherKey),
-            pipe(
-              replaceWithName({
-                groupType,
-                path: "id",
-                providerConfig,
-                lives,
-              })
-            ),
-            pipe(
-              switchCase(
-                () => hasBracket(key),
-                map((live) =>
-                  assignDeep({
-                    providerConfig,
-                    lives,
-                    groupType,
-                    keys: otherKey,
-                  })(live)
-                ),
-                (live) =>
-                  assignDeep({
-                    providerConfig,
-                    lives,
-                    groupType,
-                    keys: otherKey,
-                  })(live)
-              )
+            replaceWithName({
+              groupType,
+              path: "id",
+              providerConfig,
+              lives,
+            }),
+            switchCase(
+              () => hasBracket(key),
+              map((live) =>
+                assignDeep({
+                  providerConfig,
+                  lives,
+                  groupType,
+                  keys: otherKey,
+                })(live)
+              ),
+              (live) =>
+                assignDeep({
+                  providerConfig,
+                  lives,
+                  groupType,
+                  keys: otherKey,
+                })(live)
             )
           )
         ),
