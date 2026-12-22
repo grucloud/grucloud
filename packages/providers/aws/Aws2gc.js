@@ -22,7 +22,8 @@ import {
   unless,
   when,
 } from "riocuru";
-import Axios from "axios";
+import { pipeline } from "node:stream/promises";
+import { Readable } from "node:stream";
 
 import path from "node:path";
 import Fs from "node:fs";
@@ -79,6 +80,8 @@ const objectFileNameFullFromLive = ({ live, commandOptions, programOptions }) =>
     objectFileNameFromLive({ live, commandOptions })
   );
 
+const pipeTo = (writer) => (stream) => pipeline(stream, writer);
+
 const downloadAsset = ({ url, assetPath }) =>
   pipe(
     when(
@@ -99,19 +102,10 @@ const downloadAsset = ({ url, assetPath }) =>
         (writer) =>
           tryCatch(
             pipe(
-              () => ({
-                url,
-                method: "GET",
-                responseType: "stream",
-              }),
-              Axios,
-              get("data"),
-              callProp("pipe", writer),
-              () =>
-                new Promise((resolve, reject) => {
-                  writer.on("finish", resolve);
-                  writer.on("error", reject);
-                })
+              () => fetch(url),
+              get("body"),
+              Readable.fromWeb,
+              pipeTo(writer)
             ),
             (error) =>
               pipe(

@@ -1,15 +1,21 @@
 import assert from "node:assert";
-import { MockServer } from "../MockServer.js";
-import Axios from "axios";
-import { first, get, map, pipe, prepend, tap, tryCatch } from "riocuru";
+import { MockServer, portDefault } from "../MockServer.js";
+import { callProp, eq, first, get, map, pipe, prepend, tap } from "riocuru";
 
-import { portDefault } from "../MockServer.js";
 assert(portDefault);
+
+const baseURL = `http://localhost:${portDefault}`;
+
+const request = (method) => (route) =>
+  fetch(`${baseURL}${route}`, {
+    method,
+    headers: { "content-type": "application/json" },
+    ...(eq(method, "POST")() && { body: JSON.stringify({}) }),
+  });
 
 describe("MockServer", function () {
   const routes = ["/compute/", "/address/"];
   const mockServer = MockServer({ portDefault, routes });
-  const axios = Axios.create({ baseURL: `http://localhost:${portDefault}` });
 
   before(() =>
     pipe(
@@ -23,16 +29,11 @@ describe("MockServer", function () {
     pipe(
       routes,
       map((route) =>
-        tryCatch(
-          pipe(
-            () => `${route}/aaaaaaaaa`,
-            axios.get,
-            () => {
-              assert(false);
-            }
-          ),
-          (error) => {
-            assert.equal(error.response.status, 404);
+        pipe(
+          () => `${route}/aaaaaaaaa`,
+          request("GET"),
+          (res) => {
+            assert.equal(res.status, 404);
           }
         )()
       )
@@ -43,52 +44,53 @@ describe("MockServer", function () {
       map((route) =>
         pipe(
           route,
-          (route) => axios.post(route, {}),
-          tap((result) => {
-            assert.equal(result.status, 200);
-            assert(result.data.id);
+          request("POST"),
+          tap((res) => {
+            assert.equal(res.status, 200);
           }),
-          get("data.id"),
+          callProp("json"),
+          tap((data) => {
+            assert(data.id);
+          }),
+          get("id"),
           (id) =>
             pipe(
               id,
               prepend(`${route}/`),
-              axios.get,
-              (result) => {
-                assert.equal(result.status, 200);
-                assert(result.data.id);
+              request("GET"),
+              tap((res) => {
+                assert.equal(res.status, 200);
+              }),
+              callProp("json"),
+              (data) => {
+                assert(data.id);
               },
               // Get All
-              () => axios.get(route),
-              tap((result) => {
-                assert.equal(result.status, 200);
-                assert(result.data);
+              () => request("GET")(route),
+              tap((res) => {
+                assert.equal(res.status, 200);
               }),
-              get("data"),
+              callProp("json"),
+              tap((data) => {
+                assert(data);
+              }),
               first,
               get("id"),
               // Delete
               prepend(`${route}/`),
-              axios.delete,
-              tap((result) => {
-                assert.equal(result.status, 200);
+              request("DELETE"),
+              tap((res) => {
+                assert.equal(res.status, 200);
               }),
               // Delete again
               () =>
                 pipe(
                   id,
-                  tryCatch(
-                    pipe(
-                      prepend(`${route}/`),
-                      axios.delete,
-                      () => {
-                        assert(false);
-                      }
-                    ),
-                    (error) => {
-                      assert.equal(error.response.status, 404);
-                    }
-                  )
+                  prepend(`${route}/`),
+                  request("DELETE"),
+                  (res) => {
+                    assert.equal(res.status, 404);
+                  }
                 )
             )
         )

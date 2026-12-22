@@ -24,7 +24,7 @@ import { detailedDiff } from "deep-object-diff";
 import * as Diff from "diff";
 
 import fs from "node:fs/promises";
-import https from "node:https";
+import { Agent } from "undici";
 import Logger from "@grucloud/core/logger.js";
 const logger = Logger({ prefix: "K8sCommon" });
 import { tos } from "@grucloud/core/tos.js";
@@ -230,10 +230,12 @@ export const createAxiosMakerK8s = ({ config, contentType }) =>
             assert(cluster);
           }),
           (cluster) =>
-            new https.Agent({
-              ca: [
-                Buffer.from(cluster["certificate-authority-data"], "base64"),
-              ],
+            new Agent({
+              connect: {
+                ca: [
+                  Buffer.from(cluster["certificate-authority-data"], "base64"),
+                ],
+              },
             })
         ),
         // AWS EKS, minikube
@@ -244,25 +246,29 @@ export const createAxiosMakerK8s = ({ config, contentType }) =>
             key: pipe(get("client-key"), fs.readFile),
           }),
           ({ cert, key }) =>
-            new https.Agent({
-              rejectUnauthorized: false,
-              cert,
-              key,
+            new Agent({
+              connect: {
+                rejectUnauthorized: false,
+                cert,
+                key,
+              },
             })
         ),
         // Azure AKS
         and(get("client-certificate-data"), get("client-key-data")),
         (user) =>
-          new https.Agent({
-            rejectUnauthorized: false,
-            cert: Buffer.from(user["client-certificate-data"], "base64"),
-            key: Buffer.from(user["client-key-data"], "base64"),
+          new Agent({
+            connect: {
+              rejectUnauthorized: false,
+              cert: Buffer.from(user["client-certificate-data"], "base64"),
+              key: Buffer.from(user["client-key-data"], "base64"),
+            },
           }),
         undefined
       ),
-      (httpsAgent) => ({
+      (dispatcher) => ({
         contentType,
-        httpsAgent,
+        dispatcher,
         timeout: 15e3,
         onHeaders: pipe(
           tap(() => {

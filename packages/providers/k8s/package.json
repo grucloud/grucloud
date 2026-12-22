@@ -19,6 +19,7 @@
     "js-yaml": "4.1.0",
     "riocuru": "0.8.1",
     "shelljs": "0.8.5",
+    "undici": "8.14.1",
     "url-join": "4.0.1"
   },
   "devDependencies": {

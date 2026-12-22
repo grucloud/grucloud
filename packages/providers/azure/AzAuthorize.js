@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import Axios from "axios";
+import { fetchRequest } from "@grucloud/core/AxiosMaker.js";
 import Path from "node:path";
 import { get, or, pipe, switchCase, tap } from "riocuru";
 import { getWebIdentityToken } from "@grucloud/core/getJwt.js";
@@ -27,7 +27,7 @@ const AzAuthorizeServicePrincipal =
           scope,
         }),
       }),
-      Axios.request,
+      fetchRequest,
       get("data.access_token"),
       tap((bearerToken) => {
         assert(bearerToken);
@@ -60,7 +60,7 @@ const AzAuthorizeFederated =
           scope: `${resource}/.default`,
         }),
       }),
-      Axios.request,
+      fetchRequest,
       get("data.access_token"),
       tap((access_token) => {
         assert(access_token);

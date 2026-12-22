@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import Axios from "axios";
+import { fetchRequest } from "@grucloud/core/AxiosMaker.js";
 import { get, or, pipe, switchCase, tap } from "riocuru";
 import { getWebIdentityToken } from "@grucloud/core/getJwt.js";
 import { GeneralSign, importPKCS8 } from "jose";
@@ -53,7 +53,7 @@ const GoogleAuthorizeServicePrincipal = ({
         assertion: `${signatures[0].protected}.${payload}.${signatures[0].signature}`,
       }),
     }),
-    Axios.request,
+    fetchRequest,
     get("data.access_token"),
     tap((bearerToken) => {
       assert(bearerToken);
@@ -91,7 +91,7 @@ const GoogleAuthorizeWorkloadIdentity = ({
         subjectToken,
       },
     }),
-    Axios.request,
+    fetchRequest,
     get("data"),
     tap(({ access_token }) => {
       assert(access_token);
@@ -107,7 +107,7 @@ const GoogleAuthorizeWorkloadIdentity = ({
         scope: SCOPE,
       },
     }),
-    Axios.request,
+    fetchRequest,
     get("data.accessToken"),
     tap((accessToken) => {
       assert(accessToken);

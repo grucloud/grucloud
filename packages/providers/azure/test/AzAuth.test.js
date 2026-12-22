@@ -1,7 +1,7 @@
 import assert from "node:assert";
 import { callProp, get, pipe, tap, tryCatch } from "riocuru";
 
-import Axios from "axios";
+import AxiosMaker from "@grucloud/core/AxiosMaker.js";
 import { AzAuthorize } from "../AzAuthorize.js";
 
 describe("AzAuth", function () {
@@ -43,12 +43,11 @@ describe("AzAuth", function () {
         }),
         (bearerToken) => ({
           baseURL: "https://graph.microsoft.com",
-          headers: {
-            "Content-Type": "application/json",
+          onHeaders: () => ({
             Authorization: `Bearer ${bearerToken}`,
-          },
+          }),
         }),
-        Axios.create,
+        AxiosMaker,
         //callProp("get", `v1.0/users/`),
         callProp("get", `v1.0/servicePrincipals(appId='${AZURE_CLIENT_ID}')`),
         tap((result) => {

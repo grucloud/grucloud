@@ -1,85 +1,214 @@
-import Axios from "axios";
+import {
+  all,
+  and,
+  assign,
+  callProp,
+  eq,
+  forEach,
+  get,
+  identity,
+  isEmpty,
+  isString,
+  not,
+  or,
+  pipe,
+  switchCase,
+  tap,
+  tryCatch,
+  when,
+} from "riocuru";
 import createLogger from "./logger.js";
-import { assign, pipe } from "riocuru";
 import { retryCallOnError } from "./Retry.js";
+
 const logger = createLogger({ prefix: "AxiosMaker" });
 
+const isAbsoluteUrl = callProp("match", /^([a-z][a-z\d+\-.]*:)?\/\//i);
+
+const stripTrailingSlash = callProp("replace", /\/+$/, "");
+const stripLeadingSlash = callProp("replace", /^\/+/, "");
+
+const buildFullUrl = ({ baseURL = "", url = "" }) =>
+  pipe(
+    url,
+    switchCase(
+      isEmpty,
+      () => baseURL,
+      or(isAbsoluteUrl, () => isEmpty(baseURL)),
+      () => url,
+      or(callProp("startsWith", ":"), callProp("startsWith", "?")),
+      () => `${stripTrailingSlash(baseURL)}${url}`,
+      () => `${stripTrailingSlash(baseURL)}/${stripLeadingSlash(url)}`
+    )
+  );
+
+const isRawBody = or(
+  isString,
+  (data) => data instanceof URLSearchParams,
+  (data) => Buffer.isBuffer(data),
+  (data) => data instanceof Uint8Array
+);
+
+const serializeBody = switchCase(
+  or(eq(undefined), eq(null)),
+  undefined,
+  isRawBody,
+  identity,
+  JSON.stringify
+);
+
+const parseResponseData = switchCase(
+  isEmpty,
+  "",
+  tryCatch(JSON.parse, (error, text) => text)
+);
+
+const setHeaders = (target) =>
+  pipe(
+    Object.entries,
+    forEach(([key, value]) => {
+      target.set(key, value);
+    })
+  );
+
+const buildHeaders = ({ contentType, onHeaders, headers, data }) =>
+  pipe(
+    () => new Headers(),
+    tap(
+      when(
+        and(
+          () => Boolean(contentType),
+          not(() => data instanceof URLSearchParams)
+        ),
+        (target) => {
+          target.set("content-type", contentType);
+        }
+      )
+    ),
+    tap((target) => pipe(onHeaders, setHeaders(target))()),
+    tap((target) => pipe(headers, setHeaders(target)))
+  )();
+
+const buildHttpError = ({ status, statusText, headers, data, config }) =>
+  Object.assign(new Error(`Request failed with status code ${status}`), {
+    isAxiosError: true,
+    config,
+    response: { status, statusText, headers, data },
+  });
+
+const normalizeArgs = ([urlOrConfig, maybeConfig = {}]) =>
+  pipe(
+    urlOrConfig,
+    switchCase(
+      isString,
+      (url) => ({ ...maybeConfig, url }),
+      (config) => ({ ...config })
+    )
+  );
+
+export const fetchRequest = (options) => AxiosMaker().request(options);
+
 const AxiosMaker = ({
-  baseURL,
-  httpsAgent,
+  baseURL = "",
+  dispatcher,
   onHeaders = () => ({}),
   contentType = "application/json",
   timeout = 30e3,
-}) => {
-  const axios = Axios.create({
-    baseURL,
-    timeout,
-    withCredentials: true,
-    httpsAgent,
-  });
+} = {}) => {
+  const request = (...args) =>
+    pipe(
+      args,
+      normalizeArgs,
+      ({
+        url = "",
+        method = "GET",
+        data,
+        headers = {},
+        baseURL: reqBaseURL,
+        timeout: reqTimeout,
+        dispatcher: reqDispatcher,
+      }) => {
+        const effectiveBaseURL = reqBaseURL ?? baseURL;
+        const effectiveDispatcher = reqDispatcher ?? dispatcher;
+        const fullUrl = buildFullUrl({ baseURL: effectiveBaseURL, url });
+        const body = serializeBody(data);
+        const requestConfig = { method, baseURL: effectiveBaseURL, url };
+        const fetchInit = {
+          method,
+          headers: buildHeaders({ contentType, onHeaders, headers, data }),
+          signal: AbortSignal.timeout(reqTimeout ?? timeout),
+          ...(not(eq(body, undefined))() && { body }),
+          ...(effectiveDispatcher && { dispatcher: effectiveDispatcher }),
+        };
+        return pipe(
+          tap(() => {
+            logger.debug(`fetch request ${method} ${fullUrl}`);
+          }),
+          () => fetch(fullUrl, fetchInit),
+          all({
+            ok: get("ok"),
+            status: get("status"),
+            statusText: get("statusText"),
+            headers: pipe(
+              get("headers"),
+              callProp("entries"),
+              Object.fromEntries
+            ),
+            data: pipe(callProp("text"), parseResponseData),
+          }),
+          switchCase(
+            get("ok"),
+            pipe(
+              tap(({ status }) => {
+                logger.debug(`fetch response ${status}, ${method} ${fullUrl}`);
+              }),
+              all({
+                status: get("status"),
+                statusText: get("statusText"),
+                headers: get("headers"),
+                data: get("data"),
+                config: requestConfig,
+              })
+            ),
+            pipe(
+              tap(({ status }) => {
+                logger.info(`fetch response ${status}, ${method} ${fullUrl}`);
+              }),
+              assign({ config: requestConfig }),
+              buildHttpError,
+              (err) => Promise.reject(err)
+            )
+          )
+        )();
+      }
+    );
 
-  axios.interceptors.request.use(
-    function (config) {
-      const { method, baseURL = "", url } = config;
-      logger.debug(`axios request ${method} ${baseURL}${url}`);
-      //config.data && logger.debug(tos(config.data));
-      return {
-        ...config,
-        headers: {
-          ...config.headers,
-          ...onHeaders(),
-          "Content-Type": contentType,
-        },
-      };
-    },
-    function (error) {
-      logger.debug(`axios request error ${error}, ${error.config.url}`);
-      return Promise.reject(error);
-    }
-  );
-
-  axios.interceptors.response.use(
-    function (response) {
-      const { config, status } = response;
-      const { method, baseURL = "", url } = config;
-      logger.debug(`axios response ${status}, ${method} ${baseURL}${url}`);
-      return response;
-    },
-    function (error) {
-      const { response, config } = error;
-      const { status } = response;
-      const { method, baseURL = "", url } = config;
-      logger.info(`axios response ${status}, ${method} ${baseURL}${url}`);
-      return Promise.reject(error);
-    }
-  );
-
-  return pipe(
-    () => axios,
-    assign({
-      get:
-        () =>
-        (...args) =>
-          pipe(
-            () => ({
-              name: `get url ${args[0]}`,
-              fn: () => axios.get(...args),
-              config: { retryDelay: 10e3 },
-            }),
-            retryCallOnError
-          )(),
-      post:
-        () =>
-        (...args) =>
-          pipe(
-            () => ({
-              name: `post url ${args[0]}`,
-              fn: () => axios.post(...args),
-              config: { retryDelay: 10e3 },
-            }),
-            retryCallOnError
-          )(),
-    })
-  )();
+  return {
+    request,
+    get: (...[url, config]) =>
+      pipe(
+        () => ({
+          name: `get url ${url}`,
+          fn: () => request(url, { ...config, method: "GET" }),
+          config: { retryDelay: 10e3 },
+        }),
+        retryCallOnError
+      )(),
+    post: (...[url, data, config]) =>
+      pipe(
+        () => ({
+          name: `post url ${url}`,
+          fn: () => request(url, { ...config, method: "POST", data }),
+          config: { retryDelay: 10e3 },
+        }),
+        retryCallOnError
+      )(),
+    put: (...[url, data, config]) =>
+      request(url, { ...config, method: "PUT", data }),
+    patch: (...[url, data, config]) =>
+      request(url, { ...config, method: "PATCH", data }),
+    delete: (...[url, config]) =>
+      request(url, { ...config, method: "DELETE" }),
+  };
 };
+
 export default AxiosMaker;

@@ -19,7 +19,6 @@ import {
   tryCatch,
   values,
 } from "riocuru";
-import Axios from "axios";
 import yaml from "js-yaml";
 import prettier from "prettier";
 import { camelCase } from "change-case";
@@ -153,7 +152,7 @@ export const main = (options) =>
         ),
         switchCase(
           () => isValidUrl(options.input),
-          pipe(() => Axios.get(options.input), get("data")),
+          pipe(() => fetch(options.input), callProp("text")),
           (error) => Promise.reject(error)
         )
       ),

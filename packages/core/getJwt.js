@@ -1,6 +1,6 @@
 import assert from "assert";
 import { assign, every, get, identity, pipe, tap, when } from "riocuru";
-import Axios from "axios";
+import { fetchRequest } from "./AxiosMaker.js";
 import { decodeJwt } from "jose";
 import createLogger from "./logger.js";
 const logger = createLogger({ prefix: "JWT" });
@@ -24,7 +24,7 @@ const requestJwt = ({ tokenUrl, subject, client_secret, audience }) =>
       headers: { "content-type": "application/x-www-form-urlencoded" },
       data: new URLSearchParams(data),
     }),
-    Axios.request,
+    fetchRequest,
     get("data.access_token"),
     tap((access_token) => {
       assert(access_token);

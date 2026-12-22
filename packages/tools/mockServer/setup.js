@@ -1,5 +1,4 @@
-import Axios from "axios";
-import { callProp, pipe } from "riocuru";
+import { pipe } from "riocuru";
 import { MockServer } from "./MockServer.js";
 import Config from "./config.js";
 const config = Config();
@@ -9,9 +8,12 @@ const mockServer = MockServer(config);
 before(() =>
   pipe(
     () => mockServer.start(),
-    () => ({ baseURL: `http://localhost:${config.port}` }),
-    Axios.create,
-    callProp("post", "/ip", { name: "toto" })
+    () =>
+      fetch(`http://localhost:${config.port}/ip`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ name: "toto" }),
+      })
   )()
 );
 after(() => mockServer.stop());

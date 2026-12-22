@@ -1,5 +1,4 @@
 import assert from "node:assert";
-import Axios from "axios";
 import {
   all,
   and,
@@ -146,8 +145,8 @@ const downloadRest = pipe(
   tap((discoveryRestUrl) => {
     assert(discoveryRestUrl);
   }),
-  Axios.get,
-  get("data"),
+  fetch,
+  callProp("json"),
   processRest
 );
 
@@ -334,8 +333,9 @@ const mergeRest = pipe(processSchema);
 const downloadDiscovery = () =>
   pipe(
     () => DiscoveryUrl,
-    Axios.get,
-    get("data.items"),
+    fetch,
+    callProp("json"),
+    get("items"),
 
     //TODO rubico isIn
     filter(({ id }) => pipe(() => ApisIncludes, some(eq(identity, id)))()),
