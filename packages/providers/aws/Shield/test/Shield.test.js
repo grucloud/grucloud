@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Shield", function () {
-  it("Protection", () =>
+  it(
+    "Protection",
     pipe(
       () => ({
         groupType: "Shield::Protection",
@@ -13,16 +14,20 @@ describe("Shield", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("ProtectionGroup", () =>
+    )
+  );
+  it(
+    "ProtectionGroup",
     pipe(
       () => ({
         groupType: "Shield::ProtectionGroup",
         livesNotFound: ({ config }) => [{ ProtectionGroupId: "pg123" }],
       }),
       awsResourceTest
-    )());
-  it("ProtectionHealthCheckAssociation", () =>
+    )
+  );
+  it(
+    "ProtectionHealthCheckAssociation",
     pipe(
       () => ({
         groupType: "Shield::ProtectionHealthCheckAssociation",
@@ -35,5 +40,6 @@ describe("Shield", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

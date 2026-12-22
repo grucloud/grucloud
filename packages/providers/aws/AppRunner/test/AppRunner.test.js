@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("AppRunner", function () {
-  it("AutoScalingConfiguration", () =>
+  it(
+    "AutoScalingConfiguration",
     pipe(
       () => ({
         groupType: "AppRunner::AutoScalingConfiguration",
@@ -17,8 +18,10 @@ describe("AppRunner", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Connection", () =>
+    )
+  );
+  it(
+    "Connection",
     pipe(
       () => ({
         groupType: "AppRunner::Connection",
@@ -32,8 +35,10 @@ describe("AppRunner", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("CustomDomain", () =>
+    )
+  );
+  it(
+    "CustomDomain",
     pipe(
       () => ({
         groupType: "AppRunner::CustomDomain",
@@ -47,8 +52,10 @@ describe("AppRunner", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("ObservabilityConfiguration", () =>
+    )
+  );
+  it(
+    "ObservabilityConfiguration",
     pipe(
       () => ({
         groupType: "AppRunner::ObservabilityConfiguration",
@@ -61,8 +68,10 @@ describe("AppRunner", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Service", () =>
+    )
+  );
+  it(
+    "Service",
     pipe(
       () => ({
         groupType: "AppRunner::Service",
@@ -75,8 +84,10 @@ describe("AppRunner", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("VpcConnector", () =>
+    )
+  );
+  it(
+    "VpcConnector",
     pipe(
       () => ({
         groupType: "AppRunner::VpcConnector",
@@ -89,8 +100,10 @@ describe("AppRunner", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("VpcIngressConnection", () =>
+    )
+  );
+  it(
+    "VpcIngressConnection",
     pipe(
       () => ({
         groupType: "AppRunner::VpcIngressConnection",
@@ -103,5 +116,6 @@ describe("AppRunner", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

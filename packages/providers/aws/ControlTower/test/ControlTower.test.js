@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("ControlTower", function () {
-  it("Control", () =>
+  it(
+    "Control",
     pipe(
       () => ({
         groupType: "ControlTower::Control",
@@ -18,5 +19,6 @@ describe("ControlTower", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

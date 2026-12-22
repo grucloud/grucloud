@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("KMS", function () {
-  it.skip("CustomKeyStore", () =>
+  it.skip(
+    "CustomKeyStore",
     pipe(
       () => ({
         groupType: "KMS::CustomKeyStore",
@@ -15,8 +16,10 @@ describe("KMS", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Key", () =>
+    )
+  );
+  it(
+    "Key",
     pipe(
       () => ({
         groupType: "KMS::Key",
@@ -27,8 +30,10 @@ describe("KMS", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("ReplicaKey", () =>
+    )
+  );
+  it(
+    "ReplicaKey",
     pipe(
       () => ({
         groupType: "KMS::ReplicaKey",
@@ -39,5 +44,6 @@ describe("KMS", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

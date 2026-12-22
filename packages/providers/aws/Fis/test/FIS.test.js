@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Fis", function () {
-  it("ExperimentTemplate", () =>
+  it(
+    "ExperimentTemplate",
     pipe(
       () => ({
         groupType: "Fis::ExperimentTemplate",
@@ -15,5 +16,6 @@ describe("Fis", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { defaultsDeep, get, pick, pipe, tap } from "riocuru";
+import { all, defaultsDeep, get, pick, pipe, tap } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -83,8 +83,7 @@ export const S3ControlStorageLensConfiguration = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/S3Control.html#listStorageLensConfigurations-property
   getList: {
-    enhanceParams: ({ config }) =>
-      pipe(() => ({ AccountId: config.accountId() })),
+    enhanceParams: ({ config }) => all({ AccountId: () => config.accountId() }),
     method: "listStorageLensConfigurations",
     getParam: "StorageLensConfigurationList",
     decorate: ({ getById, config }) =>

@@ -9,7 +9,7 @@ import {
   eq,
   find,
   get,
-  includes,
+  isIn,
   last,
   map,
   omit,
@@ -267,7 +267,7 @@ export const ApiGatewayV2Integration = ({}) => ({
               group: "Lambda",
               providerName: config.providerName,
             }),
-            find(pipe(get("id"), (id) => includes(id)(live.IntegrationUri)))
+            find(pipe(get("id"), isIn(live.IntegrationUri)))
           )(),
     },
     listener: {

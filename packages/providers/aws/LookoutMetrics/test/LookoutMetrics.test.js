@@ -6,7 +6,8 @@ import { awsResourceTest } from "../../AwsResourceTester.js";
 const config = () => ({ includeGroups: ["LookoutMetrics"] });
 
 describe("LookoutMetrics", function () {
-  it.skip("Alert", () =>
+  it.skip(
+    "Alert",
     pipe(
       () => ({
         config,
@@ -14,8 +15,10 @@ describe("LookoutMetrics", function () {
         livesNotFound: ({ config }) => [{}],
       }),
       awsResourceTest
-    )());
-  it.skip("AnomalyDetector", () =>
+    )
+  );
+  it.skip(
+    "AnomalyDetector",
     pipe(
       () => ({
         config,
@@ -23,5 +26,6 @@ describe("LookoutMetrics", function () {
         livesNotFound: ({ config }) => [{}],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("CognitoIdentityServiceProvider", function () {
-  it("IdentityProvider", () =>
+  it(
+    "IdentityProvider",
     pipe(
       () => ({
         groupType: "CognitoIdentityServiceProvider::IdentityProvider",
@@ -13,8 +14,10 @@ describe("CognitoIdentityServiceProvider", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Group", () =>
+    )
+  );
+  it(
+    "Group",
     pipe(
       () => ({
         groupType: "CognitoIdentityServiceProvider::Group",
@@ -23,8 +26,10 @@ describe("CognitoIdentityServiceProvider", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("ResourceServer", () =>
+    )
+  );
+  it(
+    "ResourceServer",
     pipe(
       () => ({
         groupType: "CognitoIdentityServiceProvider::ResourceServer",
@@ -33,32 +38,40 @@ describe("CognitoIdentityServiceProvider", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("RiskConfiguration", () =>
+    )
+  );
+  it(
+    "RiskConfiguration",
     pipe(
       () => ({
         groupType: "CognitoIdentityServiceProvider::RiskConfiguration",
         livesNotFound: ({ config }) => [{ UserPoolId: "up_12345" }],
       }),
       awsResourceTest
-    )());
-  it("UserPool", () =>
+    )
+  );
+  it(
+    "UserPool",
     pipe(
       () => ({
         groupType: "CognitoIdentityServiceProvider::UserPool",
         livesNotFound: ({ config }) => [{ Id: "up_12345" }],
       }),
       awsResourceTest
-    )());
-  it.skip("UserInGroup", () =>
+    )
+  );
+  it.skip(
+    "UserInGroup",
     pipe(
       () => ({
         groupType: "CognitoIdentityServiceProvider::UserInGroup",
         livesNotFound: ({ config }) => [{ Id: "up_12345" }],
       }),
       awsResourceTest
-    )());
-  it("UserPoolClient", () =>
+    )
+  );
+  it(
+    "UserPoolClient",
     pipe(
       () => ({
         groupType: "CognitoIdentityServiceProvider::UserPoolClient",
@@ -70,8 +83,10 @@ describe("CognitoIdentityServiceProvider", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it.skip("UserPoolDomain", () =>
+    )
+  );
+  it.skip(
+    "UserPoolDomain",
     pipe(
       () => ({
         groupType: "CognitoIdentityServiceProvider::UserPoolDomain",
@@ -83,8 +98,10 @@ describe("CognitoIdentityServiceProvider", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it.skip("UserPoolUiCustomization", () =>
+    )
+  );
+  it.skip(
+    "UserPoolUiCustomization",
     pipe(
       () => ({
         groupType: "CognitoIdentityServiceProvider::UserPoolUiCustomization",
@@ -96,5 +113,6 @@ describe("CognitoIdentityServiceProvider", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

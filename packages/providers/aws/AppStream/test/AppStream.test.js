@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("AppStream", function () {
-  it("AppBlock", () =>
+  it(
+    "AppBlock",
     pipe(
       () => ({
         groupType: "AppStream::AppBlock",
@@ -18,8 +19,10 @@ describe("AppStream", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Application", () =>
+    )
+  );
+  it(
+    "Application",
     pipe(
       () => ({
         groupType: "AppStream::Application",
@@ -33,40 +36,50 @@ describe("AppStream", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("DirectoryConfig", () =>
+    )
+  );
+  it(
+    "DirectoryConfig",
     pipe(
       () => ({
         groupType: "AppStream::DirectoryConfig",
         livesNotFound: ({ config }) => [{ DirectoryName: "d123.grucloug.org" }],
       }),
       awsResourceTest
-    )());
-  it("Entitlement", () =>
+    )
+  );
+  it(
+    "Entitlement",
     pipe(
       () => ({
         groupType: "AppStream::Entitlement",
         livesNotFound: ({ config }) => [{ Name: "n123", StackName: "s123" }],
       }),
       awsResourceTest
-    )());
-  it("Fleet", () =>
+    )
+  );
+  it(
+    "Fleet",
     pipe(
       () => ({
         groupType: "AppStream::Fleet",
         livesNotFound: ({ config }) => [{ Name: "f123" }],
       }),
       awsResourceTest
-    )());
-  it("ImageBuilder", () =>
+    )
+  );
+  it(
+    "ImageBuilder",
     pipe(
       () => ({
         groupType: "AppStream::ImageBuilder",
         livesNotFound: ({ config }) => [{ Name: "f123" }],
       }),
       awsResourceTest
-    )());
-  it("Stack", () =>
+    )
+  );
+  it(
+    "Stack",
     pipe(
       () => ({
         groupType: "AppStream::Stack",
@@ -80,8 +93,10 @@ describe("AppStream", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("UsageReportSubscription", () =>
+    )
+  );
+  it(
+    "UsageReportSubscription",
     pipe(
       () => ({
         groupType: "AppStream::UsageReportSubscription",
@@ -90,8 +105,10 @@ describe("AppStream", function () {
         skipGetById: true,
       }),
       awsResourceTest
-    )());
-  it("User", () =>
+    )
+  );
+  it(
+    "User",
     pipe(
       () => ({
         groupType: "AppStream::User",
@@ -100,8 +117,10 @@ describe("AppStream", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("UserStackAssociation", () =>
+    )
+  );
+  it(
+    "UserStackAssociation",
     pipe(
       () => ({
         groupType: "AppStream::UserStackAssociation",
@@ -114,5 +133,6 @@ describe("AppStream", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

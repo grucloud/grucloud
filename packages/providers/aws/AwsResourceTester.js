@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  all,
   and,
   get,
   includes,
@@ -40,7 +41,7 @@ const isIgnoredTestError = or(
 
 const testList = ({ provider, client }) =>
   pipe(
-    () => ({ lives: provider.lives, config: provider.getConfig() }),
+    all({ lives: () => provider.lives, config: () => provider.getConfig() }),
     client.getList,
     tap(({ items }) => {
       assert(items);
@@ -49,7 +50,7 @@ const testList = ({ provider, client }) =>
 
 const testDelete = ({ provider, client, livesNotFound }) =>
   pipe(
-    () => ({ config: provider.getConfig() }),
+    all({ config: () => provider.getConfig() }),
     livesNotFound,
     map.series(
       pipe(
@@ -65,7 +66,7 @@ const testDelete = ({ provider, client, livesNotFound }) =>
 
 const testGetById = ({ provider, client, livesNotFound }) =>
   pipe(
-    () => ({ config: provider.getConfig() }),
+    all({ config: () => provider.getConfig() }),
     livesNotFound,
     map.series(
       pipe(
@@ -79,12 +80,14 @@ const testGetById = ({ provider, client, livesNotFound }) =>
 
 const testGetByName = ({ client, provider, nameNotFound }) =>
   pipe(
-    () => ({
+    all({
       name: nameNotFound,
-      lives: provider.lives,
-      config: provider.getConfig(),
-      properties: ({}) => ({}),
-      resolvedDependencies: {},
+      lives: () => provider.lives,
+      config: () => provider.getConfig(),
+      properties:
+        () =>
+        ({}) => ({}),
+      resolvedDependencies: () => ({}),
     }),
     client.getByName,
     tap((result) => {

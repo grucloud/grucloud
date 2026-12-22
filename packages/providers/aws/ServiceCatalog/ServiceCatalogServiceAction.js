@@ -35,7 +35,8 @@ const decorate =
         assert(endpoint);
         assert(other);
       }),
-      () => ({ ...ServiceActionSummary, Definition }),
+      () => ServiceActionSummary,
+      assign({ Definition }),
       parseParameter
     )();
 

@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Route53", function () {
-  it("CidrCollection", () =>
+  it(
+    "CidrCollection",
     pipe(
       () => ({
         groupType: "Route53::CidrCollection",
@@ -13,8 +14,10 @@ describe("Route53", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it.skip("CidrLocation", () =>
+    )
+  );
+  it.skip(
+    "CidrLocation",
     pipe(
       () => ({
         groupType: "Route53::CidrCollection",
@@ -23,16 +26,20 @@ describe("Route53", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("DelegationSet", () =>
+    )
+  );
+  it(
+    "DelegationSet",
     pipe(
       () => ({
         groupType: "Route53::DelegationSet",
         livesNotFound: ({ config }) => [{ Id: "a-12345" }],
       }),
       awsResourceTest
-    )());
-  it("KeySigningKey", () =>
+    )
+  );
+  it(
+    "KeySigningKey",
     pipe(
       () => ({
         groupType: "Route53::KeySigningKey",
@@ -43,16 +50,20 @@ describe("Route53", function () {
         skipGetById: true,
       }),
       awsResourceTest
-    )());
-  it("HealthCheck", () =>
+    )
+  );
+  it(
+    "HealthCheck",
     pipe(
       () => ({
         groupType: "Route53::HealthCheck",
         livesNotFound: ({ config }) => [{ Id: "a-12345" }],
       }),
       awsResourceTest
-    )());
-  it("HostedZone", () =>
+    )
+  );
+  it(
+    "HostedZone",
     pipe(
       () => ({
         groupType: "Route53::HostedZone",
@@ -61,8 +72,10 @@ describe("Route53", function () {
         skipGetById: true,
       }),
       awsResourceTest
-    )());
-  it("DNSSEC", () =>
+    )
+  );
+  it(
+    "DNSSEC",
     pipe(
       () => ({
         groupType: "Route53::DNSSEC",
@@ -71,42 +84,50 @@ describe("Route53", function () {
         skipGetById: true,
       }),
       awsResourceTest
-    )());
-  it("QueryLog", () =>
+    )
+  );
+  it(
+    "QueryLog",
     pipe(
       () => ({
         groupType: "Route53::QueryLog",
         livesNotFound: ({ config }) => [{ Id: "QS1234567" }],
       }),
       awsResourceTest
-    )());
+    )
+  );
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#listTrafficPolicies-property
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#createTrafficPolicy-property
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#createTrafficPolicyVersion-property
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#deleteTrafficPolicy-property
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#getTrafficPolicy-property
-  it("TrafficPolicy", () =>
+  it(
+    "TrafficPolicy",
     pipe(
       () => ({
         groupType: "Route53::TrafficPolicy",
         livesNotFound: ({ config }) => [{ Id: "i123", Version: "123" }],
       }),
       awsResourceTest
-    )());
+    )
+  );
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#listTrafficPolicyInstancesByHostedZone-property
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#deleteTrafficPolicyInstance-property
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#createTrafficPolicyInstance-property
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#getTrafficPolicyInstance-property
-  it("TrafficPolicyInstance", () =>
+  it(
+    "TrafficPolicyInstance",
     pipe(
       () => ({
         groupType: "Route53::TrafficPolicyInstance",
         livesNotFound: ({ config }) => [{ Id: "i123" }],
       }),
       awsResourceTest
-    )());
-  it("Record", () =>
+    )
+  );
+  it(
+    "Record",
     pipe(
       () => ({
         groupType: "Route53::Record",
@@ -116,8 +137,10 @@ describe("Route53", function () {
         skipGetById: true,
       }),
       awsResourceTest
-    )());
-  it("VpcAssociationAuthorization", () =>
+    )
+  );
+  it(
+    "VpcAssociationAuthorization",
     pipe(
       () => ({
         groupType: "Route53::VpcAssociationAuthorization",
@@ -129,8 +152,10 @@ describe("Route53", function () {
         skipGetById: true,
       }),
       awsResourceTest
-    )());
-  it("ZoneVpcAssociation", () =>
+    )
+  );
+  it(
+    "ZoneVpcAssociation",
     pipe(
       () => ({
         groupType: "Route53::ZoneVpcAssociation",
@@ -142,5 +167,6 @@ describe("Route53", function () {
         skipGetById: true,
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

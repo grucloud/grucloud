@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("RolesAnywhere", function () {
-  it("CRL", () =>
+  it(
+    "CRL",
     pipe(
       () => ({
         groupType: "RolesAnywhere::CRL",
@@ -15,8 +16,10 @@ describe("RolesAnywhere", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Profile", () =>
+    )
+  );
+  it(
+    "Profile",
     pipe(
       () => ({
         groupType: "RolesAnywhere::Profile",
@@ -27,8 +30,10 @@ describe("RolesAnywhere", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("TrustAnchor", () =>
+    )
+  );
+  it(
+    "TrustAnchor",
     pipe(
       () => ({
         groupType: "RolesAnywhere::TrustAnchor",
@@ -39,5 +44,6 @@ describe("RolesAnywhere", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

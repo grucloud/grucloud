@@ -314,14 +314,16 @@ export const IAMOpenIDConnectProvider = ({ compare }) => ({
       defaultsDeep({
         Tags: buildTags({ config, namespace, name, UserTags: Tags }),
       }),
-      switchCase(
-        () => cluster,
-        defaultsDeep({
-          Url: getField(cluster, "identity.oidc.issuer"),
-        }),
-        defaultsDeep({
-          Url: `https://${Url}`,
-        })
+      defaultsDeep(
+        switchCase(
+          () => cluster,
+          () => ({
+            Url: getField(cluster, "identity.oidc.issuer"),
+          }),
+          () => ({
+            Url: `https://${Url}`,
+          })
+        )()
       ),
       defaultsDeep({ ClientIDList: ["sts.amazonaws.com"] })
     )(),

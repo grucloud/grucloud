@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("ElasticBeanstalk", function () {
-  it("Application", () =>
+  it(
+    "Application",
     pipe(
       () => ({
         groupType: "ElasticBeanstalk::Application",
@@ -15,8 +16,10 @@ describe("ElasticBeanstalk", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("ApplicationVersion", () =>
+    )
+  );
+  it(
+    "ApplicationVersion",
     pipe(
       () => ({
         groupType: "ElasticBeanstalk::ApplicationVersion",
@@ -28,8 +31,10 @@ describe("ElasticBeanstalk", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Environment", () =>
+    )
+  );
+  it(
+    "Environment",
     pipe(
       () => ({
         groupType: "ElasticBeanstalk::Environment",
@@ -42,5 +47,6 @@ describe("ElasticBeanstalk", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

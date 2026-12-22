@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("DMS", function () {
-  it("Certificate", () =>
+  it(
+    "Certificate",
     pipe(
       () => ({
         groupType: "DMS::Certificate",
@@ -17,8 +18,10 @@ describe("DMS", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Endpoint", () =>
+    )
+  );
+  it(
+    "Endpoint",
     pipe(
       () => ({
         groupType: "DMS::Endpoint",
@@ -31,16 +34,20 @@ describe("DMS", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("EventSubscription", () =>
+    )
+  );
+  it(
+    "EventSubscription",
     pipe(
       () => ({
         groupType: "DMS::EventSubscription",
         livesNotFound: ({ config }) => [{ SubscriptionName: "s123" }],
       }),
       awsResourceTest
-    )());
-  it("ReplicationInstance", () =>
+    )
+  );
+  it(
+    "ReplicationInstance",
     pipe(
       () => ({
         groupType: "DMS::ReplicationInstance",
@@ -53,8 +60,10 @@ describe("DMS", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("ReplicationSubnetGroup", () =>
+    )
+  );
+  it(
+    "ReplicationSubnetGroup",
     pipe(
       () => ({
         groupType: "DMS::ReplicationSubnetGroup",
@@ -63,8 +72,10 @@ describe("DMS", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("ReplicationTask", () =>
+    )
+  );
+  it(
+    "ReplicationTask",
     pipe(
       () => ({
         groupType: "DMS::ReplicationTask",
@@ -77,5 +88,6 @@ describe("DMS", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

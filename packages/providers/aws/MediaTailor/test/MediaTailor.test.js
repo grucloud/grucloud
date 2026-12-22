@@ -6,7 +6,8 @@ import { awsResourceTest } from "../../AwsResourceTester.js";
 const config = () => ({ includeGroups: ["MediaTailor"] });
 
 describe("MediaTailor", function () {
-  it("PlaybackConfiguration", () =>
+  it(
+    "PlaybackConfiguration",
     pipe(
       () => ({
         config,
@@ -14,5 +15,6 @@ describe("MediaTailor", function () {
         livesNotFound: ({ config }) => [{ Name: "n123" }],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

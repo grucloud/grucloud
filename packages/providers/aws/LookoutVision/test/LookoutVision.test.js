@@ -6,7 +6,8 @@ import { awsResourceTest } from "../../AwsResourceTester.js";
 const config = () => ({ includeGroups: ["LookoutVision"] });
 
 describe("LookoutVision", function () {
-  it.skip("Project", () =>
+  it.skip(
+    "Project",
     pipe(
       () => ({
         config,
@@ -14,5 +15,6 @@ describe("LookoutVision", function () {
         livesNotFound: ({ config }) => [{}],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

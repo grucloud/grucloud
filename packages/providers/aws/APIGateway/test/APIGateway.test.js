@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("APIGateway", function () {
-  it("ApiKey", () =>
+  it(
+    "ApiKey",
     pipe(
       () => ({
         groupType: "APIGateway::ApiKey",
@@ -15,7 +16,8 @@ describe("APIGateway", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
   // it.only("Authorizer", () =>
   //   pipe([
   //     () => ({
@@ -29,7 +31,8 @@ describe("APIGateway", function () {
   //     }),
   //     awsResourceTest,
   //   ])());
-  it("APIGatewayClientCertificate", () =>
+  it(
+    "APIGatewayClientCertificate",
     pipe(
       () => ({
         groupType: "APIGateway::ClientCertificate",
@@ -40,8 +43,10 @@ describe("APIGateway", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("RestApi", () =>
+    )
+  );
+  it(
+    "RestApi",
     pipe(
       () => ({
         groupType: "APIGateway::RestApi",
@@ -52,8 +57,10 @@ describe("APIGateway", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("RestApiPolicy", () =>
+    )
+  );
+  it(
+    "RestApiPolicy",
     pipe(
       () => ({
         groupType: "APIGateway::RestApiPolicy",
@@ -64,8 +71,10 @@ describe("APIGateway", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("RequestValidator", () =>
+    )
+  );
+  it(
+    "RequestValidator",
     pipe(
       () => ({
         groupType: "APIGateway::RequestValidator",
@@ -77,8 +86,10 @@ describe("APIGateway", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Stage", () =>
+    )
+  );
+  it(
+    "Stage",
     pipe(
       () => ({
         groupType: "APIGateway::Stage",
@@ -90,8 +101,10 @@ describe("APIGateway", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("UsagePlan", () =>
+    )
+  );
+  it(
+    "UsagePlan",
     pipe(
       () => ({
         groupType: "APIGateway::UsagePlan",
@@ -102,8 +115,10 @@ describe("APIGateway", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("UsagePlanKey", () =>
+    )
+  );
+  it(
+    "UsagePlanKey",
     pipe(
       () => ({
         groupType: "APIGateway::UsagePlanKey",
@@ -115,5 +130,6 @@ describe("APIGateway", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

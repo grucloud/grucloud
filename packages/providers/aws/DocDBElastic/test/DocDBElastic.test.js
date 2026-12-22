@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("DocDBElastic", function () {
-  it("Cluster", () =>
+  it(
+    "Cluster",
     pipe(
       () => ({
         groupType: "DocDBElastic::Cluster",
@@ -17,5 +18,6 @@ describe("DocDBElastic", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

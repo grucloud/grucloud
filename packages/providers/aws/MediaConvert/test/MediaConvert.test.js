@@ -6,7 +6,8 @@ import { awsResourceTest } from "../../AwsResourceTester.js";
 const config = () => ({ includeGroups: ["MediaConvert"] });
 
 describe("MediaConvert", function () {
-  it("JobTemplate", () =>
+  it(
+    "JobTemplate",
     pipe(
       () => ({
         config,
@@ -14,8 +15,10 @@ describe("MediaConvert", function () {
         livesNotFound: ({ config }) => [{ Name: "n123" }],
       }),
       awsResourceTest
-    )());
-  it("Preset", () =>
+    )
+  );
+  it(
+    "Preset",
     pipe(
       () => ({
         config,
@@ -23,8 +26,10 @@ describe("MediaConvert", function () {
         livesNotFound: ({ config }) => [{ Name: "n123" }],
       }),
       awsResourceTest
-    )());
-  it.skip("Queue", () =>
+    )
+  );
+  it.skip(
+    "Queue",
     pipe(
       () => ({
         config,
@@ -32,5 +37,6 @@ describe("MediaConvert", function () {
         livesNotFound: ({ config }) => [{ Name: "n123" }],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

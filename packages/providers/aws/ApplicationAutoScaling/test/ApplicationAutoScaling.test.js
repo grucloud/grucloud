@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("ApplicationAutoScaling", function () {
-  it("Policy", () =>
+  it(
+    "Policy",
     pipe(
       () => ({
         groupType: "ApplicationAutoScaling::Policy",
@@ -18,8 +19,10 @@ describe("ApplicationAutoScaling", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Target", () =>
+    )
+  );
+  it(
+    "Target",
     pipe(
       () => ({
         groupType: "ApplicationAutoScaling::Target",
@@ -32,5 +35,6 @@ describe("ApplicationAutoScaling", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

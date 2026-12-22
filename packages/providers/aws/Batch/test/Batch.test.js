@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Batch", function () {
-  it("ComputeEnvironment", () =>
+  it(
+    "ComputeEnvironment",
     pipe(
       () => ({
         groupType: "Batch::ComputeEnvironment",
@@ -15,8 +16,10 @@ describe("Batch", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("JobDefinition", () =>
+    )
+  );
+  it(
+    "JobDefinition",
     pipe(
       () => ({
         groupType: "Batch::JobDefinition",
@@ -31,8 +34,10 @@ describe("Batch", function () {
         skipGetById: true,
       }),
       awsResourceTest
-    )());
-  it("JobQueue", () =>
+    )
+  );
+  it(
+    "JobQueue",
     pipe(
       () => ({
         groupType: "Batch::JobQueue",
@@ -43,8 +48,10 @@ describe("Batch", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("SchedulingPolicy", () =>
+    )
+  );
+  it(
+    "SchedulingPolicy",
     pipe(
       () => ({
         groupType: "Batch::SchedulingPolicy",
@@ -57,5 +64,6 @@ describe("Batch", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

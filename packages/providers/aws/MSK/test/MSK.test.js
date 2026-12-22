@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("MSK", function () {
-  it("ClusterV2", () =>
+  it(
+    "ClusterV2",
     pipe(
       () => ({
         groupType: "MSK::ClusterV2",
@@ -17,8 +18,10 @@ describe("MSK", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Configuration", () =>
+    )
+  );
+  it(
+    "Configuration",
     pipe(
       () => ({
         groupType: "MSK::Configuration",
@@ -31,5 +34,6 @@ describe("MSK", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

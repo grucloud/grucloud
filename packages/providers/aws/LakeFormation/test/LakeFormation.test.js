@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("LakeFormation", function () {
-  it("DataLakeSettings", () =>
+  it(
+    "DataLakeSettings",
     pipe(
       () => ({
         groupType: "LakeFormation::DataLakeSettings",
@@ -14,24 +15,30 @@ describe("LakeFormation", function () {
         skipGetById: true,
       }),
       awsResourceTest
-    )());
-  it("LFTag", () =>
+    )
+  );
+  it(
+    "LFTag",
     pipe(
       () => ({
         groupType: "LakeFormation::LFTag",
         livesNotFound: ({ config }) => [{ TagKey: "toto" }],
       }),
       awsResourceTest
-    )());
-  it.skip("Permissions", () =>
+    )
+  );
+  it.skip(
+    "Permissions",
     pipe(
       () => ({
         groupType: "LakeFormation::Permissions",
         livesNotFound: ({ config }) => [{}],
       }),
       awsResourceTest
-    )());
-  it("Resource", () =>
+    )
+  );
+  it(
+    "Resource",
     pipe(
       () => ({
         groupType: "LakeFormation::Resource",
@@ -41,8 +48,10 @@ describe("LakeFormation", function () {
         skipGetByName: true,
       }),
       awsResourceTest
-    )());
-  it("ResourceLFTags", () =>
+    )
+  );
+  it(
+    "ResourceLFTags",
     pipe(
       () => ({
         groupType: "LakeFormation::ResourceLFTags",
@@ -63,5 +72,6 @@ describe("LakeFormation", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

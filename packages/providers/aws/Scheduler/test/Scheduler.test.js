@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Scheduler", function () {
-  it("Schedule", () =>
+  it(
+    "Schedule",
     pipe(
       () => ({
         groupType: "Scheduler::Schedule",
@@ -13,13 +14,16 @@ describe("Scheduler", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("ScheduleGroup", () =>
+    )
+  );
+  it(
+    "ScheduleGroup",
     pipe(
       () => ({
         groupType: "Scheduler::ScheduleGroup",
         livesNotFound: ({ config }) => [{ Name: "c123" }],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

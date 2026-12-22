@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("CodePipeline", function () {
-  it("CustomActionType", () =>
+  it(
+    "CustomActionType",
     pipe(
       () => ({
         groupType: "CodePipeline::CustomActionType",
@@ -13,21 +14,26 @@ describe("CodePipeline", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Pipeline", () =>
+    )
+  );
+  it(
+    "Pipeline",
     pipe(
       () => ({
         groupType: "CodePipeline::Pipeline",
         livesNotFound: ({ config }) => [{ pipeline: { name: "123" } }],
       }),
       awsResourceTest
-    )());
-  it("Webhook", () =>
+    )
+  );
+  it(
+    "Webhook",
     pipe(
       () => ({
         groupType: "CodePipeline::Webhook",
         livesNotFound: ({ config }) => [{ webhook: { name: "123" } }],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

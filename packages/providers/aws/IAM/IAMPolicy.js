@@ -5,11 +5,10 @@ import {
   defaultsDeep,
   filter,
   filterOut,
-  flatMap,
   get,
   gte,
-  includes,
   isEmpty,
+  isIn,
   last,
   map,
   or,
@@ -365,11 +364,7 @@ const iamPolicyCannotBeDeleted = () =>
   pipe(
     get("name"),
 
-    (name) =>
-      pipe(
-        () => ["Amazon", "AWS"],
-        some((prefix) => includes(prefix)(name))
-      )()
+    (name) => pipe(() => ["Amazon", "AWS"], some(isIn(name)))()
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html

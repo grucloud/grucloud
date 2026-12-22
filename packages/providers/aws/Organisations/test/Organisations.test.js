@@ -4,15 +4,18 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Organisations", function () {
-  it("Account", () =>
+  it(
+    "Account",
     pipe(
       () => ({
         groupType: "Organisations::Account",
         livesNotFound: ({ config }) => [{ AccountId: "123456789012" }],
       }),
       awsResourceTest
-    )());
-  it("Organisation", () =>
+    )
+  );
+  it(
+    "Organisation",
     pipe(
       () => ({
         groupType: "Organisations::Organisation",
@@ -22,24 +25,30 @@ describe("Organisations", function () {
         skipGetByName: true,
       }),
       awsResourceTest
-    )());
-  it("OrganisationalUnit", () =>
+    )
+  );
+  it(
+    "OrganisationalUnit",
     pipe(
       () => ({
         groupType: "Organisations::OrganisationalUnit",
         livesNotFound: ({ config }) => [{ Id: "ou-941x-2jykk4x1" }],
       }),
       awsResourceTest
-    )());
-  it("Policy", () =>
+    )
+  );
+  it(
+    "Policy",
     pipe(
       () => ({
         groupType: "Organisations::Policy",
         livesNotFound: ({ config }) => [{ PolicyId: "p-783rdhim" }],
       }),
       awsResourceTest
-    )());
-  it("PolicyAttachment", () =>
+    )
+  );
+  it(
+    "PolicyAttachment",
     pipe(
       () => ({
         groupType: "Organisations::PolicyAttachment",
@@ -50,8 +59,10 @@ describe("Organisations", function () {
         skipGetById: true,
       }),
       awsResourceTest
-    )());
-  it("Root", () =>
+    )
+  );
+  it(
+    "Root",
     pipe(
       () => ({
         groupType: "Organisations::Root",
@@ -61,5 +72,6 @@ describe("Organisations", function () {
         skipGetByName: true,
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

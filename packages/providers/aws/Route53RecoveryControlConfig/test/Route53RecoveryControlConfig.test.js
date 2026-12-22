@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Route53RecoveryControlConfig", function () {
-  it("Cluster", () =>
+  it(
+    "Cluster",
     pipe(
       () => ({
         groupType: "Route53RecoveryControlConfig::Cluster",
@@ -17,8 +18,10 @@ describe("Route53RecoveryControlConfig", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("ControlPanel", () =>
+    )
+  );
+  it(
+    "ControlPanel",
     pipe(
       () => ({
         groupType: "Route53RecoveryControlConfig::ControlPanel",
@@ -31,8 +34,10 @@ describe("Route53RecoveryControlConfig", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("RoutingControl", () =>
+    )
+  );
+  it(
+    "RoutingControl",
     pipe(
       () => ({
         groupType: "Route53RecoveryControlConfig::RoutingControl",
@@ -45,8 +50,10 @@ describe("Route53RecoveryControlConfig", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("SafetyRule", () =>
+    )
+  );
+  it(
+    "SafetyRule",
     pipe(
       () => ({
         groupType: "Route53RecoveryControlConfig::SafetyRule",
@@ -61,5 +68,6 @@ describe("Route53RecoveryControlConfig", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

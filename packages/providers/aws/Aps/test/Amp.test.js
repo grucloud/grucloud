@@ -4,15 +4,18 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Aps", function () {
-  it("AlertManagerDefinition", () =>
+  it(
+    "AlertManagerDefinition",
     pipe(
       () => ({
         groupType: "Aps::AlertManagerDefinition",
         livesNotFound: ({ config }) => [{ workspaceId: "idonotexist" }],
       }),
       awsResourceTest
-    )());
-  it("RuleGroupsNamespace", () =>
+    )
+  );
+  it(
+    "RuleGroupsNamespace",
     pipe(
       () => ({
         groupType: "Aps::RuleGroupsNamespace",
@@ -21,13 +24,16 @@ describe("Aps", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Workspace", () =>
+    )
+  );
+  it(
+    "Workspace",
     pipe(
       () => ({
         groupType: "Aps::Workspace",
         livesNotFound: ({ config }) => [{ workspaceId: "idonotexist" }],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

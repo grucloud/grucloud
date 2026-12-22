@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("LicenseManager", function () {
-  it("Association", () =>
+  it(
+    "Association",
     pipe(
       () => ({
         groupType: "LicenseManager::Association",
@@ -20,8 +21,10 @@ describe("LicenseManager", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Grant", () =>
+    )
+  );
+  it(
+    "Grant",
     pipe(
       () => ({
         groupType: "LicenseManager::Grant",
@@ -35,8 +38,10 @@ describe("LicenseManager", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("GrantAccepter", () =>
+    )
+  );
+  it(
+    "GrantAccepter",
     pipe(
       () => ({
         groupType: "LicenseManager::GrantAccepter",
@@ -49,8 +54,10 @@ describe("LicenseManager", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it.skip("License", () =>
+    )
+  );
+  it.skip(
+    "License",
     pipe(
       () => ({
         groupType: "LicenseManager::License",
@@ -64,8 +71,10 @@ describe("LicenseManager", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("LicenseConfiguration", () =>
+    )
+  );
+  it(
+    "LicenseConfiguration",
     pipe(
       () => ({
         groupType: "LicenseManager::LicenseConfiguration",
@@ -78,5 +87,6 @@ describe("LicenseManager", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

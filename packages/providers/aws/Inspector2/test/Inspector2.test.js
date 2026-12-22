@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Inspector2", function () {
-  it("DelegatedAdminAccount", () =>
+  it(
+    "DelegatedAdminAccount",
     pipe(
       () => ({
         groupType: "Inspector2::DelegatedAdminAccount",
@@ -15,8 +16,10 @@ describe("Inspector2", function () {
         skipGetByName: true,
       }),
       awsResourceTest
-    )());
-  it("Enabler", () =>
+    )
+  );
+  it(
+    "Enabler",
     pipe(
       () => ({
         groupType: "Inspector2::Enabler",
@@ -25,8 +28,10 @@ describe("Inspector2", function () {
         skipGetByName: true,
       }),
       awsResourceTest
-    )());
-  it.skip("MemberAssociation", () =>
+    )
+  );
+  it.skip(
+    "MemberAssociation",
     pipe(
       () => ({
         groupType: "Inspector2::MemberAssociation",
@@ -35,13 +40,16 @@ describe("Inspector2", function () {
         skipGetByName: true,
       }),
       awsResourceTest
-    )());
-  it("OrganizationConfiguration", () =>
+    )
+  );
+  it(
+    "OrganizationConfiguration",
     pipe(
       () => ({
         groupType: "Inspector2::OrganizationConfiguration",
         livesNotFound: ({ config }) => [{}],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

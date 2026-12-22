@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("SQS", function () {
-  it("Queue", () =>
+  it(
+    "Queue",
     pipe(
       () => ({
         groupType: "SQS::Queue",
@@ -17,8 +18,10 @@ describe("SQS", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("QueueRedriveAllowPolicy", () =>
+    )
+  );
+  it(
+    "QueueRedriveAllowPolicy",
     pipe(
       () => ({
         groupType: "SQS::QueueRedriveAllowPolicy",
@@ -31,8 +34,10 @@ describe("SQS", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("QueueRedrivePolicy", () =>
+    )
+  );
+  it(
+    "QueueRedrivePolicy",
     pipe(
       () => ({
         groupType: "SQS::QueueRedrivePolicy",
@@ -45,5 +50,6 @@ describe("SQS", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

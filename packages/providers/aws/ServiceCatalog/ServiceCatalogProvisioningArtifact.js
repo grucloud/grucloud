@@ -1,6 +1,7 @@
 import assert from "node:assert";
 import {
   all,
+  assign,
   callProp,
   defaultsDeep,
   find,
@@ -51,8 +52,8 @@ const decorate =
         assert(endpoint);
         assert(live.ProductId);
       }),
-      () => ({
-        ...other,
+      () => other,
+      assign({
         Status,
         Parameters: {
           Name,

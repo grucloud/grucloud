@@ -4,39 +4,48 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("CloudWatchEvents", function () {
-  it("ApiDestination", () =>
+  it(
+    "ApiDestination",
     pipe(
       () => ({
         groupType: "CloudWatchEvents::ApiDestination",
         livesNotFound: ({ config }) => [{ Name: "12345" }],
       }),
       awsResourceTest
-    )());
-  it("Connection", () =>
+    )
+  );
+  it(
+    "Connection",
     pipe(
       () => ({
         groupType: "CloudWatchEvents::Connection",
         livesNotFound: ({ config }) => [{ Name: "12345" }],
       }),
       awsResourceTest
-    )());
-  it("EventBus", () =>
+    )
+  );
+  it(
+    "EventBus",
     pipe(
       () => ({
         groupType: "CloudWatchEvents::EventBus",
         livesNotFound: ({ config }) => [{ Name: "12345" }],
       }),
       awsResourceTest
-    )());
-  it("Rule", () =>
+    )
+  );
+  it(
+    "Rule",
     pipe(
       () => ({
         groupType: "CloudWatchEvents::Rule",
         livesNotFound: ({ config }) => [{ Name: "12345" }],
       }),
       awsResourceTest
-    )());
-  it("Target", () =>
+    )
+  );
+  it(
+    "Target",
     pipe(
       () => ({
         groupType: "CloudWatchEvents::Target",
@@ -46,5 +55,6 @@ describe("CloudWatchEvents", function () {
         skipGetByName: true,
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

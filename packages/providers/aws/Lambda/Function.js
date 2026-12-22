@@ -552,7 +552,8 @@ export const LambdaFunction = () => ({
         tap(() => {
           assert(Configuration);
         }),
-        () => ({ ...Configuration, Tags })
+        () => Configuration,
+        assign({ Tags })
       )(),
     pickCreated: () =>
       pipe(
@@ -744,8 +745,9 @@ export const LambdaFunction = () => ({
         set(
           "Configuration.Code.ZipFile",
           pipe(
-            () => ({
-              localPath: path.resolve(programOptions.workingDirectory, name),
+            all({
+              localPath: () =>
+                path.resolve(programOptions.workingDirectory, name),
             }),
             createZipBuffer
           )

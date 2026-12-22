@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("XRay", function () {
-  it("EncryptionConfig", () =>
+  it(
+    "EncryptionConfig",
     pipe(
       () => ({
         groupType: "XRay::EncryptionConfig",
@@ -13,8 +14,10 @@ describe("XRay", function () {
         skipGetByName: true,
       }),
       awsResourceTest
-    )());
-  it("Group", () =>
+    )
+  );
+  it(
+    "Group",
     pipe(
       () => ({
         groupType: "XRay::Group",
@@ -27,8 +30,10 @@ describe("XRay", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("ResourcePolicy", () =>
+    )
+  );
+  it(
+    "ResourcePolicy",
     pipe(
       () => ({
         groupType: "XRay::ResourcePolicy",
@@ -37,8 +42,10 @@ describe("XRay", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("SamplingRule", () =>
+    )
+  );
+  it(
+    "SamplingRule",
     pipe(
       () => ({
         groupType: "XRay::SamplingRule",
@@ -51,5 +58,6 @@ describe("XRay", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

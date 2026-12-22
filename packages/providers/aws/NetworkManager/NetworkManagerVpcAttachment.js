@@ -227,10 +227,12 @@ export const NetworkManagerVpcAttachment = () => ({
     method: "deleteAttachment",
     pickId,
   },
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -244,14 +246,17 @@ export const NetworkManagerVpcAttachment = () => ({
         assert(vpc);
         assert(subnets);
       }),
-      () => ({
-        CoreNetworkId: getField(coreNetwork, "CoreNetworkId"),
-        VpcArn: getField(vpc, "VpcArn"),
+      all({
+        CoreNetworkId: () => getField(coreNetwork, "CoreNetworkId"),
+        VpcArn: () => getField(vpc, "VpcArn"),
         SubnetArns: pipe(
           () => subnets,
           map((subnet) => getField(subnet, "Arn"))
-        )(),
-        Tags: buildTags({ config, namespace, name, UserTags: Tags }),
+        ),
+        Tags: pipe(
+          () => ({ config, namespace, name, UserTags: Tags }),
+          buildTags
+        ),
       }),
       defaultsDeep(otherProps)
     )(),

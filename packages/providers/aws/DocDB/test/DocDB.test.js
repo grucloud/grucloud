@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("DocDB", function () {
-  it("DBCluster", () =>
+  it(
+    "DBCluster",
     pipe(
       () => ({
         groupType: "DocDB::DBCluster",
@@ -15,8 +16,10 @@ describe("DocDB", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("DBClusterParameterGroup", () =>
+    )
+  );
+  it(
+    "DBClusterParameterGroup",
     pipe(
       () => ({
         groupType: "DocDB::DBClusterParameterGroup",
@@ -27,8 +30,10 @@ describe("DocDB", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("DBClusterSnapshot", () =>
+    )
+  );
+  it(
+    "DBClusterSnapshot",
     pipe(
       () => ({
         groupType: "DocDB::DBClusterSnapshot",
@@ -39,8 +44,10 @@ describe("DocDB", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("DBInstance", () =>
+    )
+  );
+  it(
+    "DBInstance",
     pipe(
       () => ({
         groupType: "DocDB::DBInstance",
@@ -51,8 +58,10 @@ describe("DocDB", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("DBSubnetGroup", () =>
+    )
+  );
+  it(
+    "DBSubnetGroup",
     pipe(
       () => ({
         groupType: "DocDB::DBSubnetGroup",
@@ -63,8 +72,10 @@ describe("DocDB", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("EventSubscription", () =>
+    )
+  );
+  it(
+    "EventSubscription",
     pipe(
       () => ({
         groupType: "DocDB::EventSubscription",
@@ -75,8 +86,10 @@ describe("DocDB", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("GlobalCluster", () =>
+    )
+  );
+  it(
+    "GlobalCluster",
     pipe(
       () => ({
         groupType: "DocDB::GlobalCluster",
@@ -87,5 +100,6 @@ describe("DocDB", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

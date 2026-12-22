@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Synthetics", function () {
-  it("Canary", () =>
+  it(
+    "Canary",
     pipe(
       () => ({
         groupType: "Synthetics::Canary",
@@ -15,8 +16,10 @@ describe("Synthetics", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Group", () =>
+    )
+  );
+  it(
+    "Group",
     pipe(
       () => ({
         groupType: "Synthetics::Group",
@@ -27,5 +30,6 @@ describe("Synthetics", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

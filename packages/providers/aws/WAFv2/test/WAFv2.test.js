@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("WAFv2", function () {
-  it("IPSet", () =>
+  it(
+    "IPSet",
     pipe(
       () => ({
         groupType: "WAFv2::IPSet",
@@ -18,8 +19,10 @@ describe("WAFv2", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("LoggingConfiguration", () =>
+    )
+  );
+  it(
+    "LoggingConfiguration",
     pipe(
       () => ({
         groupType: "WAFv2::LoggingConfiguration",
@@ -33,8 +36,10 @@ describe("WAFv2", function () {
         skipGetById: true,
       }),
       awsResourceTest
-    )());
-  it("RegexPatternSet", () =>
+    )
+  );
+  it(
+    "RegexPatternSet",
     pipe(
       () => ({
         groupType: "WAFv2::RegexPatternSet",
@@ -48,8 +53,10 @@ describe("WAFv2", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("RuleGroup", () =>
+    )
+  );
+  it(
+    "RuleGroup",
     pipe(
       () => ({
         groupType: "WAFv2::RuleGroup",
@@ -64,8 +71,10 @@ describe("WAFv2", function () {
         skipGetById: true,
       }),
       awsResourceTest
-    )());
-  it("WebACL", () =>
+    )
+  );
+  it(
+    "WebACL",
     pipe(
       () => ({
         groupType: "WAFv2::WebACL",
@@ -79,8 +88,10 @@ describe("WAFv2", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("WebACLCloudFront", () =>
+    )
+  );
+  it(
+    "WebACLCloudFront",
     pipe(
       () => ({
         groupType: "WAFv2::WebACLCloudFront",
@@ -94,8 +105,10 @@ describe("WAFv2", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("WebACLAssociation", () =>
+    )
+  );
+  it(
+    "WebACLAssociation",
     pipe(
       () => ({
         groupType: "WAFv2::WebACLAssociation",
@@ -107,5 +120,6 @@ describe("WAFv2", function () {
         skipGetById: true,
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Detective", function () {
-  it("Graph", () =>
+  it(
+    "Graph",
     pipe(
       () => ({
         groupType: "Detective::Graph",
@@ -17,8 +18,10 @@ describe("Detective", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("InvitationAccepter", () =>
+    )
+  );
+  it(
+    "InvitationAccepter",
     pipe(
       () => ({
         groupType: "Detective::InvitationAccepter",
@@ -31,8 +34,10 @@ describe("Detective", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Member", () =>
+    )
+  );
+  it(
+    "Member",
     pipe(
       () => ({
         groupType: "Detective::Member",
@@ -46,8 +51,10 @@ describe("Detective", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("OrganizationAdminAccount", () =>
+    )
+  );
+  it(
+    "OrganizationAdminAccount",
     pipe(
       () => ({
         groupType: "Detective::OrganizationAdminAccount",
@@ -61,8 +68,10 @@ describe("Detective", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("OrganizationConfiguration", () =>
+    )
+  );
+  it(
+    "OrganizationConfiguration",
     pipe(
       () => ({
         groupType: "Detective::OrganizationConfiguration",
@@ -76,5 +85,6 @@ describe("Detective", function () {
         skipDelete: true,
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

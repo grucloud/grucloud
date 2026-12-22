@@ -549,15 +549,15 @@ const generateOpenApi2Schema =
         assert(models);
         assert(name);
       }),
-      () => ({
+      all({
         openapi: "3.0.1",
-        info: {
+        info: () => ({
           description,
           title: name,
           version: "1",
-        },
-        paths: buildOpenApiPath({ resources, authorizers }),
-        components: {
+        }),
+        paths: pipe(() => ({ resources, authorizers }), buildOpenApiPath),
+        components: () => ({
           securitySchemes: buildSecuritySchemes({
             authorizers,
           }),
@@ -565,7 +565,7 @@ const generateOpenApi2Schema =
             models,
             refPrefix: "components/schemas",
           }),
-        },
+        }),
       }),
       omitIfEmpty(["components.securitySchemes"])
     )();

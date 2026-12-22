@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("SSMContacts", function () {
-  it("Contact", () =>
+  it(
+    "Contact",
     pipe(
       () => ({
         groupType: "SSMContacts::Contact",
@@ -17,8 +18,10 @@ describe("SSMContacts", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("ContactChannel", () =>
+    )
+  );
+  it(
+    "ContactChannel",
     pipe(
       () => ({
         groupType: "SSMContacts::ContactChannel",
@@ -31,8 +34,10 @@ describe("SSMContacts", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Plan", () =>
+    )
+  );
+  it(
+    "Plan",
     pipe(
       () => ({
         groupType: "SSMContacts::Plan",
@@ -45,5 +50,6 @@ describe("SSMContacts", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

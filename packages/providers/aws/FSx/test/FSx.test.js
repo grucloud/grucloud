@@ -4,32 +4,39 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("FSx", function () {
-  it("Backup", () =>
+  it(
+    "Backup",
     pipe(
       () => ({
         groupType: "FSx::Backup",
         livesNotFound: ({ config }) => [{ BackupId: "backup-12345678" }],
       }),
       awsResourceTest
-    )());
-  it("DataRepositoryAssociation", () =>
+    )
+  );
+  it(
+    "DataRepositoryAssociation",
     pipe(
       () => ({
         groupType: "FSx::DataRepositoryAssociation",
         livesNotFound: ({ config }) => [{ AssociationId: "dra-1234567890" }],
       }),
       awsResourceTest
-    )());
-  it("FileCache", () =>
+    )
+  );
+  it(
+    "FileCache",
     pipe(
       () => ({
         groupType: "FSx::FileCache",
         livesNotFound: ({ config }) => [{ FileCacheId: "fc-12345678" }],
       }),
       awsResourceTest
-    )());
+    )
+  );
 
-  it("Snapshot", () =>
+  it(
+    "Snapshot",
     pipe(
       () => ({
         groupType: "FSx::Snapshot",
@@ -38,8 +45,10 @@ describe("FSx", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Volume", () =>
+    )
+  );
+  it(
+    "Volume",
     pipe(
       () => ({
         groupType: "FSx::Volume",
@@ -48,13 +57,16 @@ describe("FSx", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("FileSystem", () =>
+    )
+  );
+  it(
+    "FileSystem",
     pipe(
       () => ({
         groupType: "FSx::FileSystem",
         livesNotFound: ({ config }) => [{ FileSystemId: "fs-012345678901" }],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

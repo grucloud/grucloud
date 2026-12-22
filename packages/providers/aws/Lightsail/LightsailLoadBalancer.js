@@ -1,5 +1,15 @@
 import assert from "node:assert";
-import { defaultsDeep, eq, get, omit, pick, pipe, tap, when } from "riocuru";
+import {
+  all,
+  defaultsDeep,
+  eq,
+  get,
+  omit,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";
@@ -67,10 +77,12 @@ export const LightsailLoadBalancer = () => ({
       })
     ),
   getByName: getByNameCore,
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   update:
     ({ endpoint, getById }) =>
     ({ payload, live, diff }) =>
@@ -98,15 +110,11 @@ export const LightsailLoadBalancer = () => ({
           // httpsRedirectionEnabled
           get("liveDiff.updated.httpsRedirectionEnabled"),
           pipe(
-            () => ({
-              loadBalancerName: payload.loadBalancerName,
+            all({
+              loadBalancerName: () => payload.loadBalancerName,
               attributeName: "HttpsRedirectionEnabled",
-              attributeValue: pipe(
-                payload,
-                get("httpsRedirectionEnabled"),
-                Boolean,
-                String
-              ),
+              attributeValue: () =>
+                pipe(payload, get("httpsRedirectionEnabled"), Boolean, String),
             }),
             endpoint().updateLoadBalancerAttribute
           )

@@ -4,15 +4,18 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Athena", function () {
-  it("DataCatalog", () =>
+  it(
+    "DataCatalog",
     pipe(
       () => ({
         groupType: "Athena::DataCatalog",
         livesNotFound: ({ config }) => [{ Name: "d123" }],
       }),
       awsResourceTest
-    )());
-  it("Database", () =>
+    )
+  );
+  it(
+    "Database",
     pipe(
       () => ({
         groupType: "Athena::Database",
@@ -27,16 +30,20 @@ describe("Athena", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("NamedQuery", () =>
+    )
+  );
+  it(
+    "NamedQuery",
     pipe(
       () => ({
         groupType: "Athena::NamedQuery",
         livesNotFound: ({ config }) => [{ NamedQueryId: "n123" }],
       }),
       awsResourceTest
-    )());
-  it("PreparedStatement", () =>
+    )
+  );
+  it(
+    "PreparedStatement",
     pipe(
       () => ({
         groupType: "Athena::PreparedStatement",
@@ -45,7 +52,8 @@ describe("Athena", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
   // it.skip("View", () =>
   //   pipe([
   //     () => ({
@@ -54,12 +62,14 @@ describe("Athena", function () {
   //     }),
   //     awsResourceTest,
   //   ])());
-  it("WorkGroup", () =>
+  it(
+    "WorkGroup",
     pipe(
       () => ({
         groupType: "Athena::WorkGroup",
         livesNotFound: ({ config }) => [{ WorkGroup: "w123" }],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

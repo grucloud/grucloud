@@ -193,8 +193,8 @@ export const LambdaLayer = () => ({
     config,
   }) =>
     pipe(
-      () => ({
-        localPath: path.resolve(programOptions.workingDirectory, name),
+      all({
+        localPath: () => path.resolve(programOptions.workingDirectory, name),
       }),
       createZipBuffer,
       (ZipFile) =>

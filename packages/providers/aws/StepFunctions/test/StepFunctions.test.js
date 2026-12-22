@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("StepFunctions", function () {
-  it("Activity", () =>
+  it(
+    "Activity",
     pipe(
       () => ({
         groupType: "StepFunctions::Activity",
@@ -17,8 +18,10 @@ describe("StepFunctions", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("StateMachine", () =>
+    )
+  );
+  it(
+    "StateMachine",
     pipe(
       () => ({
         groupType: "StepFunctions::StateMachine",
@@ -31,5 +34,6 @@ describe("StepFunctions", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

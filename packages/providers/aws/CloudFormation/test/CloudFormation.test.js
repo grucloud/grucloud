@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("CloudFormation", function () {
-  it("Stack", () =>
+  it(
+    "Stack",
     pipe(
       () => ({
         groupType: "CloudFormation::Stack",
@@ -15,8 +16,10 @@ describe("CloudFormation", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("StackSet", () =>
+    )
+  );
+  it(
+    "StackSet",
     pipe(
       () => ({
         groupType: "CloudFormation::StackSet",
@@ -27,8 +30,10 @@ describe("CloudFormation", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it.skip("StackSetInstance", () =>
+    )
+  );
+  it.skip(
+    "StackSetInstance",
     pipe(
       () => ({
         groupType: "CloudFormation::StackSetInstance",
@@ -39,8 +44,10 @@ describe("CloudFormation", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Type", () =>
+    )
+  );
+  it(
+    "Type",
     pipe(
       () => ({
         groupType: "CloudFormation::Type",
@@ -52,5 +59,6 @@ describe("CloudFormation", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

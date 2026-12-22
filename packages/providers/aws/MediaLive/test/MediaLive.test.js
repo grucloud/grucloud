@@ -4,39 +4,48 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("MediaLive", function () {
-  it("Channel", () =>
+  it(
+    "Channel",
     pipe(
       () => ({
         groupType: "MediaLive::Channel",
         livesNotFound: ({ config }) => [{ ChannelId: "123" }],
       }),
       awsResourceTest
-    )());
-  it("Input", () =>
+    )
+  );
+  it(
+    "Input",
     pipe(
       () => ({
         groupType: "MediaLive::Input",
         livesNotFound: ({ config }) => [{ InputId: "123" }],
       }),
       awsResourceTest
-    )());
-  it("InputSecurityGroup", () =>
+    )
+  );
+  it(
+    "InputSecurityGroup",
     pipe(
       () => ({
         groupType: "MediaLive::InputSecurityGroup",
         livesNotFound: ({ config }) => [{ InputSecurityGroupId: "123" }],
       }),
       awsResourceTest
-    )());
-  it("Multiplex", () =>
+    )
+  );
+  it(
+    "Multiplex",
     pipe(
       () => ({
         groupType: "MediaLive::Multiplex",
         livesNotFound: ({ config }) => [{ MultiplexId: "123" }],
       }),
       awsResourceTest
-    )());
-  it("MultiplexProgram", () =>
+    )
+  );
+  it(
+    "MultiplexProgram",
     pipe(
       () => ({
         groupType: "MediaLive::MultiplexProgram",
@@ -45,5 +54,6 @@ describe("MediaLive", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

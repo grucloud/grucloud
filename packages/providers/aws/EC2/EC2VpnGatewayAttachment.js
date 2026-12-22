@@ -157,9 +157,9 @@ export const EC2VpnGatewayAttachment = ({ compare }) => ({
         assert(vpc);
         assert(vpnGateway);
       }),
-      () => ({
-        VpcId: getField(vpc, "VpcId"),
-        VpnGatewayId: getField(vpnGateway, "VpnGatewayId"),
+      all({
+        VpcId: () => getField(vpc, "VpcId"),
+        VpnGatewayId: () => getField(vpnGateway, "VpnGatewayId"),
       })
     )(),
 });

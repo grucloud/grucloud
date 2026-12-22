@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("AppSync", function () {
-  it("DataSource", () =>
+  it(
+    "DataSource",
     pipe(
       () => ({
         groupType: "AppSync::DataSource",
@@ -16,8 +17,10 @@ describe("AppSync", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Function", () =>
+    )
+  );
+  it(
+    "Function",
     pipe(
       () => ({
         groupType: "AppSync::Function",
@@ -29,8 +32,10 @@ describe("AppSync", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("GraphqlApi", () =>
+    )
+  );
+  it(
+    "GraphqlApi",
     pipe(
       () => ({
         groupType: "AppSync::GraphqlApi",
@@ -41,8 +46,10 @@ describe("AppSync", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Resolver", () =>
+    )
+  );
+  it(
+    "Resolver",
     pipe(
       () => ({
         groupType: "AppSync::Resolver",
@@ -55,5 +62,6 @@ describe("AppSync", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

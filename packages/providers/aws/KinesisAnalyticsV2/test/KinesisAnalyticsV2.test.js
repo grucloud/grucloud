@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("KinesisAnalyticsV2", function () {
-  it("Stream", () =>
+  it(
+    "Stream",
     pipe(
       () => ({
         groupType: "KinesisAnalyticsV2::Application",
@@ -16,13 +17,16 @@ describe("KinesisAnalyticsV2", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it.skip("StreamConsumer", () =>
+    )
+  );
+  it.skip(
+    "StreamConsumer",
     pipe(
       () => ({
         groupType: "KinesisAnalyticsV2::ApplicationSnapshot",
         livesNotFound: ({ config }) => [{}],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

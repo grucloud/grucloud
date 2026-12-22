@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("ACM", function () {
-  it("Certificate", () =>
+  it(
+    "Certificate",
     pipe(
       () => ({
         groupType: "ACM::Certificate",
@@ -17,5 +18,6 @@ describe("ACM", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

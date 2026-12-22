@@ -4,15 +4,18 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("RUM", function () {
-  it("AppMonitor", () =>
+  it(
+    "AppMonitor",
     pipe(
       () => ({
         groupType: "RUM::AppMonitor",
         livesNotFound: ({ config }) => [{ Name: "d123" }],
       }),
       awsResourceTest
-    )());
-  it("MetricsDestination", () =>
+    )
+  );
+  it(
+    "MetricsDestination",
     pipe(
       () => ({
         groupType: "RUM::MetricsDestination",
@@ -21,5 +24,6 @@ describe("RUM", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

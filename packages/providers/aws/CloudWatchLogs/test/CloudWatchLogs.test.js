@@ -4,15 +4,18 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("CloudWatchLogs", function () {
-  it("Destination", () =>
+  it(
+    "Destination",
     pipe(
       () => ({
         groupType: "CloudWatchLogs::Destination",
         livesNotFound: ({ config }) => [{ destinationName: "lg-124" }],
       }),
       awsResourceTest
-    )());
-  it("DestinationPolicy", () =>
+    )
+  );
+  it(
+    "DestinationPolicy",
     pipe(
       () => ({
         groupType: "CloudWatchLogs::DestinationPolicy",
@@ -20,16 +23,20 @@ describe("CloudWatchLogs", function () {
         skipDelete: true,
       }),
       awsResourceTest
-    )());
-  it("LogGroup", () =>
+    )
+  );
+  it(
+    "LogGroup",
     pipe(
       () => ({
         groupType: "CloudWatchLogs::LogGroup",
         livesNotFound: ({ config }) => [{ logGroupName: "lg-124" }],
       }),
       awsResourceTest
-    )());
-  it("LogStream", () =>
+    )
+  );
+  it(
+    "LogStream",
     pipe(
       () => ({
         groupType: "CloudWatchLogs::LogStream",
@@ -42,8 +49,10 @@ describe("CloudWatchLogs", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("MetricFilter", () =>
+    )
+  );
+  it(
+    "MetricFilter",
     pipe(
       () => ({
         groupType: "CloudWatchLogs::MetricFilter",
@@ -52,8 +61,10 @@ describe("CloudWatchLogs", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("QueryDefinition", () =>
+    )
+  );
+  it(
+    "QueryDefinition",
     pipe(
       () => ({
         groupType: "CloudWatchLogs::QueryDefinition",
@@ -62,8 +73,10 @@ describe("CloudWatchLogs", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("ResourcePolicy", () =>
+    )
+  );
+  it(
+    "ResourcePolicy",
     pipe(
       () => ({
         groupType: "CloudWatchLogs::ResourcePolicy",
@@ -74,8 +87,10 @@ describe("CloudWatchLogs", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("SubscriptionFilter", () =>
+    )
+  );
+  it(
+    "SubscriptionFilter",
     pipe(
       () => ({
         groupType: "CloudWatchLogs::SubscriptionFilter",
@@ -84,5 +99,6 @@ describe("CloudWatchLogs", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

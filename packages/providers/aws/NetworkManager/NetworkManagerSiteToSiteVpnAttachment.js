@@ -187,10 +187,12 @@ export const NetworkManagerSiteToSiteVpnAttachment = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -203,10 +205,13 @@ export const NetworkManagerSiteToSiteVpnAttachment = () => ({
         assert(coreNetwork);
         assert(vpnConnection);
       }),
-      () => ({
-        CoreNetworkId: getField(coreNetwork, "CoreNetworkId"),
-        VpnConnectionArn: getField(vpnConnection, "Arn"),
-        Tags: buildTags({ config, namespace, name, UserTags: Tags }),
+      all({
+        CoreNetworkId: () => getField(coreNetwork, "CoreNetworkId"),
+        VpnConnectionArn: () => getField(vpnConnection, "Arn"),
+        Tags: pipe(
+          () => ({ config, namespace, name, UserTags: Tags }),
+          buildTags
+        ),
       }),
       defaultsDeep(otherProps)
     )(),

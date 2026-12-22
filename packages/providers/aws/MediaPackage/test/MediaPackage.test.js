@@ -6,7 +6,8 @@ import { awsResourceTest } from "../../AwsResourceTester.js";
 const config = () => ({ includeGroups: ["MediaPackage"] });
 
 describe("MediaPackage", function () {
-  it("Channel", () =>
+  it(
+    "Channel",
     pipe(
       () => ({
         config,
@@ -14,8 +15,10 @@ describe("MediaPackage", function () {
         livesNotFound: ({ config }) => [{ Id: "n123" }],
       }),
       awsResourceTest
-    )());
-  it("OriginEndpoint", () =>
+    )
+  );
+  it(
+    "OriginEndpoint",
     pipe(
       () => ({
         config,
@@ -23,5 +26,6 @@ describe("MediaPackage", function () {
         livesNotFound: ({ config }) => [{ Id: "n123" }],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

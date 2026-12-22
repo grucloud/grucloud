@@ -4,15 +4,18 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("ServiceDiscovery", function () {
-  it("HttpNamespace", () =>
+  it(
+    "HttpNamespace",
     pipe(
       () => ({
         groupType: "ServiceDiscovery::HttpNamespace",
         livesNotFound: ({ config }) => [{ Id: "i123" }],
       }),
       awsResourceTest
-    )());
-  it("Instance", () =>
+    )
+  );
+  it(
+    "Instance",
     pipe(
       () => ({
         groupType: "ServiceDiscovery::Instance",
@@ -21,29 +24,36 @@ describe("ServiceDiscovery", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("PrivateDnsNamespace", () =>
+    )
+  );
+  it(
+    "PrivateDnsNamespace",
     pipe(
       () => ({
         groupType: "ServiceDiscovery::PrivateDnsNamespace",
         livesNotFound: ({ config }) => [{ Id: "i123" }],
       }),
       awsResourceTest
-    )());
-  it("PublicDnsNamespace", () =>
+    )
+  );
+  it(
+    "PublicDnsNamespace",
     pipe(
       () => ({
         groupType: "ServiceDiscovery::PublicDnsNamespace",
         livesNotFound: ({ config }) => [{ Id: "i123" }],
       }),
       awsResourceTest
-    )());
-  it("Service", () =>
+    )
+  );
+  it(
+    "Service",
     pipe(
       () => ({
         groupType: "ServiceDiscovery::Service",
         livesNotFound: ({ config }) => [{ Id: "i123" }],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

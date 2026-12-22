@@ -4,31 +4,38 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Schemas", function () {
-  it("Discoverer", () =>
+  it(
+    "Discoverer",
     pipe(
       () => ({
         groupType: "Schemas::Discoverer",
         livesNotFound: ({ config }) => [{ DiscovererId: "d123" }],
       }),
       awsResourceTest
-    )());
-  it("Registry", () =>
+    )
+  );
+  it(
+    "Registry",
     pipe(
       () => ({
         groupType: "Schemas::Registry",
         livesNotFound: ({ config }) => [{ RegistryName: "r123" }],
       }),
       awsResourceTest
-    )());
-  it("RegistryPolicy", () =>
+    )
+  );
+  it(
+    "RegistryPolicy",
     pipe(
       () => ({
         groupType: "Schemas::RegistryPolicy",
         livesNotFound: ({ config }) => [{ RegistryName: "123" }],
       }),
       awsResourceTest
-    )());
-  it("Schema", () =>
+    )
+  );
+  it(
+    "Schema",
     pipe(
       () => ({
         groupType: "Schemas::Schema",
@@ -37,5 +44,6 @@ describe("Schemas", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

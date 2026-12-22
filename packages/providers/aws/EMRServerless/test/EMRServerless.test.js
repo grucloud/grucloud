@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("EMRServerless", function () {
-  it("Application", () =>
+  it(
+    "Application",
     pipe(
       () => ({
         groupType: "EMRServerless::Application",
@@ -15,5 +16,6 @@ describe("EMRServerless", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

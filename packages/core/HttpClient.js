@@ -132,6 +132,7 @@ const executeRequest =
     data,
     headers = {},
     baseURL: reqBaseURL,
+    responseType,
     timeout: reqTimeout,
     dispatcher: reqDispatcher,
   }) =>
@@ -185,7 +186,11 @@ const executeRequest =
               callProp("entries"),
               Object.fromEntries
             ),
-            data: pipe(callProp("text"), parseResponseData),
+            data: switchCase(
+              eq(responseType, "arraybuffer"),
+              pipe(callProp("arrayBuffer"), Buffer.from),
+              pipe(callProp("text"), parseResponseData)
+            ),
           }),
           switchCase(
             get("ok"),

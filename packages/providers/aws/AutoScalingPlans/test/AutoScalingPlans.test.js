@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("AutoScalingPlans", function () {
-  it("ScalingPlan", () =>
+  it(
+    "ScalingPlan",
     pipe(
       () => ({
         groupType: "AutoScalingPlans::ScalingPlan",
@@ -13,5 +14,6 @@ describe("AutoScalingPlans", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

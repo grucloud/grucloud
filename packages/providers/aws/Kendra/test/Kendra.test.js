@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Kendra", function () {
-  it("DataSource", () =>
+  it(
+    "DataSource",
     pipe(
       () => ({
         groupType: "Kendra::DataSource",
@@ -16,8 +17,10 @@ describe("Kendra", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Experience", () =>
+    )
+  );
+  it(
+    "Experience",
     pipe(
       () => ({
         groupType: "Kendra::Experience",
@@ -29,8 +32,10 @@ describe("Kendra", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Faq", () =>
+    )
+  );
+  it(
+    "Faq",
     pipe(
       () => ({
         groupType: "Kendra::Faq",
@@ -42,8 +47,10 @@ describe("Kendra", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Index", () =>
+    )
+  );
+  it(
+    "Index",
     pipe(
       () => ({
         groupType: "Kendra::Index",
@@ -54,8 +61,10 @@ describe("Kendra", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("QuerySuggestionsBlockList", () =>
+    )
+  );
+  it(
+    "QuerySuggestionsBlockList",
     pipe(
       () => ({
         groupType: "Kendra::QuerySuggestionsBlockList",
@@ -67,8 +76,10 @@ describe("Kendra", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Thesaurus", () =>
+    )
+  );
+  it(
+    "Thesaurus",
     pipe(
       () => ({
         groupType: "Kendra::Thesaurus",
@@ -80,5 +91,6 @@ describe("Kendra", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

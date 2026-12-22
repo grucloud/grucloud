@@ -2,6 +2,7 @@ import assert from "node:assert";
 import fs from "node:fs/promises";
 import path from "node:path";
 import {
+  all,
   assign,
   callProp,
   defaultsDeep,
@@ -105,15 +106,15 @@ const updateSchema =
         assert(apiId);
         assert(definition);
       }),
-      () => ({ apiId, definition: Buffer.from(definition) }),
+      all({ apiId, definition: () => Buffer.from(definition) }),
       endpoint().startSchemaCreation,
-      () =>
-        ({
-          name: `getSchemaCreationStatus: ${apiId}`,
-          fn: pipe(() => ({ apiId }), endpoint().getSchemaCreationStatus),
-          isExpectedResult: eq(get("status"), "SUCCESS"),
-          config,
-        }), retryCall,
+      () => ({
+        name: `getSchemaCreationStatus: ${apiId}`,
+        fn: pipe(() => ({ apiId }), endpoint().getSchemaCreationStatus),
+        isExpectedResult: eq(get("status"), "SUCCESS"),
+        config,
+      }),
+      retryCall,
       () => ({ apiId }),
       getIntrospectionSchema({ endpoint }),
       //TODO do not write if empty

@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Backup", function () {
-  it("BackupPlan", () =>
+  it(
+    "BackupPlan",
     pipe(
       () => ({
         groupType: "Backup::BackupPlan",
@@ -15,8 +16,10 @@ describe("Backup", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("BackupSelection", () =>
+    )
+  );
+  it(
+    "BackupSelection",
     pipe(
       () => ({
         groupType: "Backup::BackupSelection",
@@ -28,8 +31,10 @@ describe("Backup", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("BackupVault", () =>
+    )
+  );
+  it(
+    "BackupVault",
     pipe(
       () => ({
         groupType: "Backup::BackupVault",
@@ -40,8 +45,10 @@ describe("Backup", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("BackupVaultLockConfiguration", () =>
+    )
+  );
+  it(
+    "BackupVaultLockConfiguration",
     pipe(
       () => ({
         groupType: "Backup::BackupVaultLockConfiguration",
@@ -52,8 +59,10 @@ describe("Backup", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("BackupVaultNotification", () =>
+    )
+  );
+  it(
+    "BackupVaultNotification",
     pipe(
       () => ({
         groupType: "Backup::BackupVaultNotification",
@@ -64,8 +73,10 @@ describe("Backup", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("BackupVaultPolicy", () =>
+    )
+  );
+  it(
+    "BackupVaultPolicy",
     pipe(
       () => ({
         groupType: "Backup::BackupVaultPolicy",
@@ -76,8 +87,10 @@ describe("Backup", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Framework", () =>
+    )
+  );
+  it(
+    "Framework",
     pipe(
       () => ({
         groupType: "Backup::Framework",
@@ -88,8 +101,10 @@ describe("Backup", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("GlobalSettings", () =>
+    )
+  );
+  it(
+    "GlobalSettings",
     pipe(
       () => ({
         groupType: "Backup::GlobalSettings",
@@ -98,8 +113,10 @@ describe("Backup", function () {
         skipGetById: true,
       }),
       awsResourceTest
-    )());
-  it("RegionSettings", () =>
+    )
+  );
+  it(
+    "RegionSettings",
     pipe(
       () => ({
         groupType: "Backup::RegionSettings",
@@ -108,5 +125,6 @@ describe("Backup", function () {
         skipGetById: true,
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

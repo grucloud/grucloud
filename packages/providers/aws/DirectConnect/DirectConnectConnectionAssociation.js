@@ -193,9 +193,9 @@ export const DirectConnectConnectionAssociation = ({ compare }) => ({
         assert(connection);
         assert(lag);
       }),
-      () => ({
-        connectionId: getField(connection, "connectionId"),
-        lagId: getField(lag, "lagId"),
+      all({
+        connectionId: () => getField(connection, "connectionId"),
+        lagId: () => getField(lag, "lagId"),
       })
     )(),
 });

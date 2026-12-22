@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("ResourceExplorer2", function () {
-  it("Index", () =>
+  it(
+    "Index",
     pipe(
       () => ({
         groupType: "ResourceExplorer2::Index",
@@ -19,8 +20,10 @@ describe("ResourceExplorer2", function () {
         skipGetByName: true,
       }),
       awsResourceTest
-    )());
-  it("View", () =>
+    )
+  );
+  it(
+    "View",
     pipe(
       () => ({
         groupType: "ResourceExplorer2::View",
@@ -33,5 +36,6 @@ describe("ResourceExplorer2", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

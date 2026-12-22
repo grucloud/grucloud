@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  all,
   defaultsDeep,
   eq,
   filterOut,
@@ -140,9 +141,9 @@ export const EC2VpnConnectionRoute = ({ compare }) => ({
         assert(DestinationCidrBlock);
         assert(vpnConnection);
       }),
-      () => ({
+      all({
         DestinationCidrBlock,
-        VpnConnectionId: getField(vpnConnection, "VpnConnectionId"),
+        VpnConnectionId: () => getField(vpnConnection, "VpnConnectionId"),
       })
     )(),
 });

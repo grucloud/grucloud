@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("CodeArtifact", function () {
-  it("Domain", () =>
+  it(
+    "Domain",
     pipe(
       () => ({
         groupType: "CodeArtifact::Domain",
@@ -15,8 +16,10 @@ describe("CodeArtifact", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("DomainPermissionsPolicy", () =>
+    )
+  );
+  it(
+    "DomainPermissionsPolicy",
     pipe(
       () => ({
         groupType: "CodeArtifact::DomainPermissionsPolicy",
@@ -27,8 +30,10 @@ describe("CodeArtifact", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Repository", () =>
+    )
+  );
+  it(
+    "Repository",
     pipe(
       () => ({
         groupType: "CodeArtifact::Repository",
@@ -40,8 +45,10 @@ describe("CodeArtifact", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("RepositoryPermissionsPolicy", () =>
+    )
+  );
+  it(
+    "RepositoryPermissionsPolicy",
     pipe(
       () => ({
         groupType: "CodeArtifact::RepositoryPermissionsPolicy",
@@ -53,5 +60,6 @@ describe("CodeArtifact", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

@@ -4,39 +4,48 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Redshift", function () {
-  it("Cluster", () =>
+  it(
+    "Cluster",
     pipe(
       () => ({
         groupType: "Redshift::Cluster",
         livesNotFound: ({ config }) => [{ ClusterIdentifier: "c123" }],
       }),
       awsResourceTest
-    )());
-  it("ClusterParameterGroup", () =>
+    )
+  );
+  it(
+    "ClusterParameterGroup",
     pipe(
       () => ({
         groupType: "Redshift::ClusterParameterGroup",
         livesNotFound: ({ config }) => [{ ParameterGroupName: "p12345" }],
       }),
       awsResourceTest
-    )());
-  it("ClusterSubnetGroup", () =>
+    )
+  );
+  it(
+    "ClusterSubnetGroup",
     pipe(
       () => ({
         groupType: "Redshift::ClusterSubnetGroup",
         livesNotFound: ({ config }) => [{ ClusterSubnetGroupName: "1234" }],
       }),
       awsResourceTest
-    )());
-  it("EndpointAccess", () =>
+    )
+  );
+  it(
+    "EndpointAccess",
     pipe(
       () => ({
         groupType: "Redshift::EndpointAccess",
         livesNotFound: ({ config }) => [{ EndpointName: "e1234" }],
       }),
       awsResourceTest
-    )());
-  it("EndpointAuthorization", () =>
+    )
+  );
+  it(
+    "EndpointAuthorization",
     pipe(
       () => ({
         groupType: "Redshift::EndpointAuthorization",
@@ -45,16 +54,20 @@ describe("Redshift", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("EventSubscription", () =>
+    )
+  );
+  it(
+    "EventSubscription",
     pipe(
       () => ({
         groupType: "Redshift::EventSubscription",
         livesNotFound: ({ config }) => [{ SubscriptionName: "s123" }],
       }),
       awsResourceTest
-    )());
-  it("Partner", () =>
+    )
+  );
+  it(
+    "Partner",
     pipe(
       () => ({
         groupType: "Redshift::Partner",
@@ -68,37 +81,46 @@ describe("Redshift", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("ScheduledAction", () =>
+    )
+  );
+  it(
+    "ScheduledAction",
     pipe(
       () => ({
         groupType: "Redshift::ScheduledAction",
         livesNotFound: ({ config }) => [{ ScheduledActionName: "s123" }],
       }),
       awsResourceTest
-    )());
-  it.skip("SnapshotSchedule", () =>
+    )
+  );
+  it.skip(
+    "SnapshotSchedule",
     pipe(
       () => ({
         groupType: "Redshift::SnapshotSchedule",
         livesNotFound: ({ config }) => [{}],
       }),
       awsResourceTest
-    )());
-  it.skip("SnapshotScheduleAssociation", () =>
+    )
+  );
+  it.skip(
+    "SnapshotScheduleAssociation",
     pipe(
       () => ({
         groupType: "Redshift::SnapshotScheduleAssociation",
         livesNotFound: ({ config }) => [{}],
       }),
       awsResourceTest
-    )());
-  it("UsageLimit", () =>
+    )
+  );
+  it(
+    "UsageLimit",
     pipe(
       () => ({
         groupType: "Redshift::UsageLimit",
         livesNotFound: ({ config }) => [{ UsageLimitId: "u123" }],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

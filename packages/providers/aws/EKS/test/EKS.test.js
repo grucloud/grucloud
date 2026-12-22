@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("EKS", function () {
-  it("Addon", () =>
+  it(
+    "Addon",
     pipe(
       () => ({
         groupType: "EKS::Addon",
@@ -16,8 +17,10 @@ describe("EKS", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Cluster", () =>
+    )
+  );
+  it(
+    "Cluster",
     pipe(
       () => ({
         groupType: "EKS::Cluster",
@@ -28,8 +31,10 @@ describe("EKS", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("FargateProfile", () =>
+    )
+  );
+  it(
+    "FargateProfile",
     pipe(
       () => ({
         groupType: "EKS::FargateProfile",
@@ -41,8 +46,10 @@ describe("EKS", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("IdentityProviderConfig", () =>
+    )
+  );
+  it(
+    "IdentityProviderConfig",
     pipe(
       () => ({
         groupType: "EKS::IdentityProviderConfig",
@@ -51,9 +58,11 @@ describe("EKS", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
   //
-  it("NodeGroup", () =>
+  it(
+    "NodeGroup",
     pipe(
       () => ({
         groupType: "EKS::NodeGroup",
@@ -65,5 +74,6 @@ describe("EKS", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

@@ -132,9 +132,9 @@ export const DynamoDBKinesisStreamingDestination = () => ({
         assert(table);
         assert(kinesisStream);
       }),
-      () => ({
-        TableName: getField(table, "TableName"),
-        StreamArn: getField(kinesisStream, "StreamARN"),
+      all({
+        TableName: () => getField(table, "TableName"),
+        StreamArn: () => getField(kinesisStream, "StreamARN"),
       })
     )(),
 });

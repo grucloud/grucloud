@@ -4,15 +4,18 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("SecurityHub", function () {
-  it("Account", () =>
+  it(
+    "Account",
     pipe(
       () => ({
         groupType: "SecurityHub::Account",
         livesNotFound: ({ config }) => [{}],
       }),
       awsResourceTest
-    )());
-  it("ActionTarget", () =>
+    )
+  );
+  it(
+    "ActionTarget",
     pipe(
       () => ({
         groupType: "SecurityHub::ActionTarget",
@@ -25,8 +28,10 @@ describe("SecurityHub", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("FindingAggregator", () =>
+    )
+  );
+  it(
+    "FindingAggregator",
     pipe(
       () => ({
         groupType: "SecurityHub::FindingAggregator",
@@ -39,8 +44,10 @@ describe("SecurityHub", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Insight", () =>
+    )
+  );
+  it(
+    "Insight",
     pipe(
       () => ({
         groupType: "SecurityHub::Insight",
@@ -53,8 +60,10 @@ describe("SecurityHub", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("InviteAccepter", () =>
+    )
+  );
+  it(
+    "InviteAccepter",
     pipe(
       () => ({
         groupType: "SecurityHub::InviteAccepter",
@@ -63,32 +72,40 @@ describe("SecurityHub", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Member", () =>
+    )
+  );
+  it(
+    "Member",
     pipe(
       () => ({
         groupType: "SecurityHub::Member",
         livesNotFound: ({ config }) => [{ AccountId: config.accountId() }],
       }),
       awsResourceTest
-    )());
-  it("OrganizationAdminAccount", () =>
+    )
+  );
+  it(
+    "OrganizationAdminAccount",
     pipe(
       () => ({
         groupType: "SecurityHub::OrganizationAdminAccount",
         livesNotFound: ({ config }) => [{ AdminAccountId: config.accountId() }],
       }),
       awsResourceTest
-    )());
-  it("OrganizationConfiguration", () =>
+    )
+  );
+  it(
+    "OrganizationConfiguration",
     pipe(
       () => ({
         groupType: "SecurityHub::OrganizationConfiguration",
         livesNotFound: ({ config }) => [{}],
       }),
       awsResourceTest
-    )());
-  it("ProductSubscription", () =>
+    )
+  );
+  it(
+    "ProductSubscription",
     pipe(
       () => ({
         groupType: "SecurityHub::ProductSubscription",
@@ -102,8 +119,10 @@ describe("SecurityHub", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("StandardsControl", () =>
+    )
+  );
+  it(
+    "StandardsControl",
     pipe(
       () => ({
         groupType: "SecurityHub::StandardsControl",
@@ -120,8 +139,10 @@ describe("SecurityHub", function () {
         skipDelete: true,
       }),
       awsResourceTest
-    )());
-  it("StandardsSubscription", () =>
+    )
+  );
+  it(
+    "StandardsSubscription",
     pipe(
       () => ({
         groupType: "SecurityHub::StandardsSubscription",
@@ -134,5 +155,6 @@ describe("SecurityHub", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

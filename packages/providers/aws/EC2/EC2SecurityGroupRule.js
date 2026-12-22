@@ -11,9 +11,9 @@ import {
   flatMap,
   get,
   identity,
-  includes,
   isDeepEqual,
   isEmpty,
+  isIn,
   lte,
   map,
   not,
@@ -87,7 +87,7 @@ const securityGroupRuleDependencies = {
 
 const protocolFromToPortToName = ({ IpProtocol, FromPort, ToPort }) =>
   switchCase(
-    () => includes(IpProtocol)(["tcp", "udp"]),
+    pipe(() => IpProtocol, isIn(["tcp", "udp"])),
     () =>
       pipe(
         ToPort,

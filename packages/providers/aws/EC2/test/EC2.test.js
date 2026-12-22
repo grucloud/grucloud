@@ -4,15 +4,18 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("EC2", function () {
-  it.skip("CarrierGateway", () =>
+  it.skip(
+    "CarrierGateway",
     pipe(
       () => ({
         groupType: "EC2::CarrierGateway",
         livesNotFound: ({ config }) => [{}],
       }),
       awsResourceTest
-    )());
-  it("ClientVpnAuthorizationRule", () =>
+    )
+  );
+  it(
+    "ClientVpnAuthorizationRule",
     pipe(
       () => ({
         groupType: "EC2::ClientVpnAuthorizationRule",
@@ -24,8 +27,10 @@ describe("EC2", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("ClientVpnEndpoint", () =>
+    )
+  );
+  it(
+    "ClientVpnEndpoint",
     pipe(
       () => ({
         groupType: "EC2::ClientVpnEndpoint",
@@ -34,8 +39,10 @@ describe("EC2", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("ClientVpnTargetNetwork", () =>
+    )
+  );
+  it(
+    "ClientVpnTargetNetwork",
     pipe(
       () => ({
         groupType: "EC2::ClientVpnTargetNetwork",
@@ -47,8 +54,10 @@ describe("EC2", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it.skip("CoipCidr", () =>
+    )
+  );
+  it.skip(
+    "CoipCidr",
     pipe(
       () => ({
         groupType: "EC2::CoipCidr",
@@ -57,16 +66,20 @@ describe("EC2", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("CoipPool", () =>
+    )
+  );
+  it(
+    "CoipPool",
     pipe(
       () => ({
         groupType: "EC2::CoipPool",
         livesNotFound: ({ config }) => [{ PoolId: "coip-032cb2c8350925850" }],
       }),
       awsResourceTest
-    )());
-  it("CustomerGateway", () =>
+    )
+  );
+  it(
+    "CustomerGateway",
     pipe(
       () => ({
         groupType: "EC2::CustomerGateway",
@@ -75,8 +88,10 @@ describe("EC2", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("DhcpOptions", () =>
+    )
+  );
+  it(
+    "DhcpOptions",
     pipe(
       () => ({
         groupType: "EC2::DhcpOptions",
@@ -85,8 +100,10 @@ describe("EC2", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("DhcpOptionsAssociation", () =>
+    )
+  );
+  it(
+    "DhcpOptionsAssociation",
     pipe(
       () => ({
         groupType: "EC2::DhcpOptionsAssociation",
@@ -97,8 +114,10 @@ describe("EC2", function () {
         skipGetById: true,
       }),
       awsResourceTest
-    )());
-  it("EgressOnlyInternetGateway", () =>
+    )
+  );
+  it(
+    "EgressOnlyInternetGateway",
     pipe(
       () => ({
         groupType: "EC2::EgressOnlyInternetGateway",
@@ -107,16 +126,20 @@ describe("EC2", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("FlowLogs", () =>
+    )
+  );
+  it(
+    "FlowLogs",
     pipe(
       () => ({
         groupType: "EC2::FlowLogs",
         livesNotFound: ({ config }) => [{ FlowLogId: "fl-0c95e8a96eb84d765" }],
       }),
       awsResourceTest
-    )());
-  it("InternetGateway", () =>
+    )
+  );
+  it(
+    "InternetGateway",
     pipe(
       () => ({
         groupType: "EC2::InternetGateway",
@@ -125,8 +148,10 @@ describe("EC2", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("InternetGatewayAttachment", () =>
+    )
+  );
+  it(
+    "InternetGatewayAttachment",
     pipe(
       () => ({
         groupType: "EC2::InternetGatewayAttachment",
@@ -138,16 +163,20 @@ describe("EC2", function () {
         skipGetById: true,
       }),
       awsResourceTest
-    )());
-  it("Ipam", () =>
+    )
+  );
+  it(
+    "Ipam",
     pipe(
       () => ({
         groupType: "EC2::Ipam",
         livesNotFound: ({ config }) => [{ IpamId: "ipam-xxxxxxxxxxxxxxxxx" }],
       }),
       awsResourceTest
-    )());
-  it("IpamScope", () =>
+    )
+  );
+  it(
+    "IpamScope",
     pipe(
       () => ({
         groupType: "EC2::IpamScope",
@@ -156,8 +185,10 @@ describe("EC2", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("IpamPool", () =>
+    )
+  );
+  it(
+    "IpamPool",
     pipe(
       () => ({
         groupType: "EC2::IpamPool",
@@ -166,8 +197,10 @@ describe("EC2", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("IpamPoolCidr", () =>
+    )
+  );
+  it(
+    "IpamPoolCidr",
     pipe(
       () => ({
         groupType: "EC2::IpamPoolCidr",
@@ -176,8 +209,10 @@ describe("EC2", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("IpamResourceDiscovery", () =>
+    )
+  );
+  it(
+    "IpamResourceDiscovery",
     pipe(
       () => ({
         groupType: "EC2::IpamResourceDiscovery",
@@ -186,8 +221,10 @@ describe("EC2", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("IpamResourceDiscoveryAssociation", () =>
+    )
+  );
+  it(
+    "IpamResourceDiscoveryAssociation",
     pipe(
       () => ({
         groupType: "EC2::IpamResourceDiscoveryAssociation",
@@ -199,18 +236,22 @@ describe("EC2", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
   //
-  it("KeyPair", () =>
+  it(
+    "KeyPair",
     pipe(
       () => ({
         groupType: "EC2::KeyPair",
         livesNotFound: ({ config }) => [{ KeyName: "my-key" }],
       }),
       awsResourceTest
-    )());
+    )
+  );
 
-  it("ElasticIpAddress", () =>
+  it(
+    "ElasticIpAddress",
     pipe(
       () => ({
         groupType: "EC2::ElasticIpAddress",
@@ -219,8 +260,10 @@ describe("EC2", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("ElasticIpAddressAssociation", () =>
+    )
+  );
+  it(
+    "ElasticIpAddressAssociation",
     pipe(
       () => ({
         groupType: "EC2::ElasticIpAddressAssociation",
@@ -231,8 +274,10 @@ describe("EC2", function () {
         skipGetByName: true,
       }),
       awsResourceTest
-    )());
-  it("Fleet", () =>
+    )
+  );
+  it(
+    "Fleet",
     pipe(
       () => ({
         groupType: "EC2::Fleet",
@@ -241,17 +286,21 @@ describe("EC2", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Instance", () =>
+    )
+  );
+  it(
+    "Instance",
     pipe(
       () => ({
         groupType: "EC2::Instance",
         livesNotFound: ({ config }) => [{ InstanceId: "i-0e85b55470b03b863" }],
       }),
       awsResourceTest
-    )());
+    )
+  );
   // LocalGatewayRoute
-  it.skip("LocalGatewayRoute", () =>
+  it.skip(
+    "LocalGatewayRoute",
     pipe(
       () => ({
         groupType: "EC2::LocalGatewayRoute",
@@ -264,8 +313,10 @@ describe("EC2", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("LocalGatewayRouteTable", () =>
+    )
+  );
+  it(
+    "LocalGatewayRouteTable",
     pipe(
       () => ({
         groupType: "EC2::LocalGatewayRouteTable",
@@ -276,16 +327,20 @@ describe("EC2", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("LaunchTemplate", () =>
+    )
+  );
+  it(
+    "LaunchTemplate",
     pipe(
       () => ({
         groupType: "EC2::LaunchTemplate",
         livesNotFound: ({ config }) => [{ LaunchTemplateId: "lt-12345" }],
       }),
       awsResourceTest
-    )());
-  it("NetworkAcl", () =>
+    )
+  );
+  it(
+    "NetworkAcl",
     pipe(
       () => ({
         groupType: "EC2::NetworkAcl",
@@ -296,8 +351,10 @@ describe("EC2", function () {
         skipGetByName: true,
       }),
       awsResourceTest
-    )());
-  it("NetworkInsightsAccessScope", () =>
+    )
+  );
+  it(
+    "NetworkInsightsAccessScope",
     pipe(
       () => ({
         groupType: "EC2::NetworkInsightsAccessScope",
@@ -306,8 +363,10 @@ describe("EC2", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("NetworkInsightsAnalysis", () =>
+    )
+  );
+  it(
+    "NetworkInsightsAnalysis",
     pipe(
       () => ({
         groupType: "EC2::NetworkInsightsAnalysis",
@@ -316,17 +375,21 @@ describe("EC2", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("NetworkInsightsPath", () =>
+    )
+  );
+  it(
+    "NetworkInsightsPath",
     pipe(
       () => ({
         groupType: "EC2::NetworkInsightsPath",
         livesNotFound: ({ config }) => [{ NetworkInsightsPathId: "p123" }],
       }),
       awsResourceTest
-    )());
+    )
+  );
 
-  it("NetworkInterface", () =>
+  it(
+    "NetworkInterface",
     pipe(
       () => ({
         groupType: "EC2::NetworkInterface",
@@ -336,8 +399,10 @@ describe("EC2", function () {
         skipGetByName: true,
       }),
       awsResourceTest
-    )());
-  it("NetworkPerformanceMetricSubscription", () =>
+    )
+  );
+  it(
+    "NetworkPerformanceMetricSubscription",
     pipe(
       () => ({
         groupType: "EC2::NetworkPerformanceMetricSubscription",
@@ -351,8 +416,10 @@ describe("EC2", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("NatGateway", () =>
+    )
+  );
+  it(
+    "NatGateway",
     pipe(
       () => ({
         groupType: "EC2::NatGateway",
@@ -361,25 +428,31 @@ describe("EC2", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 
-  it("ManagedPrefixList", () =>
+  it(
+    "ManagedPrefixList",
     pipe(
       () => ({
         groupType: "EC2::ManagedPrefixList",
         livesNotFound: ({ config }) => [{ PrefixListId: "pl-63a5400b" }],
       }),
       awsResourceTest
-    )());
-  it("PlacementGroup", () =>
+    )
+  );
+  it(
+    "PlacementGroup",
     pipe(
       () => ({
         groupType: "EC2::PlacementGroup",
         livesNotFound: ({ config }) => [{ GroupName: "a-123" }],
       }),
       awsResourceTest
-    )());
-  it("PublicIpv4Pool", () =>
+    )
+  );
+  it(
+    "PublicIpv4Pool",
     pipe(
       () => ({
         groupType: "EC2::PublicIpv4Pool",
@@ -388,8 +461,10 @@ describe("EC2", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("RouteTable", () =>
+    )
+  );
+  it(
+    "RouteTable",
     pipe(
       () => ({
         groupType: "EC2::RouteTable",
@@ -399,8 +474,10 @@ describe("EC2", function () {
         skipGetByName: true,
       }),
       awsResourceTest
-    )());
-  it("RouteTableAssociation", () =>
+    )
+  );
+  it(
+    "RouteTableAssociation",
     pipe(
       () => ({
         groupType: "EC2::RouteTableAssociation",
@@ -410,8 +487,10 @@ describe("EC2", function () {
         skipGetById: true,
       }),
       awsResourceTest
-    )());
-  it("Route", () =>
+    )
+  );
+  it(
+    "Route",
     pipe(
       () => ({
         groupType: "EC2::Route",
@@ -423,8 +502,10 @@ describe("EC2", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Subnet", () =>
+    )
+  );
+  it(
+    "Subnet",
     pipe(
       () => ({
         groupType: "EC2::Subnet",
@@ -433,8 +514,10 @@ describe("EC2", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("SecurityGroup", () =>
+    )
+  );
+  it(
+    "SecurityGroup",
     pipe(
       () => ({
         groupType: "EC2::SecurityGroup",
@@ -442,8 +525,10 @@ describe("EC2", function () {
         skipGetByName: true,
       }),
       awsResourceTest
-    )());
-  it("SecurityGroupRuleIngress", () =>
+    )
+  );
+  it(
+    "SecurityGroupRuleIngress",
     pipe(
       () => ({
         groupType: "EC2::SecurityGroupRuleIngress",
@@ -452,8 +537,10 @@ describe("EC2", function () {
         skipGetById: true,
       }),
       awsResourceTest
-    )());
-  it("SecurityGroupRuleEgress", () =>
+    )
+  );
+  it(
+    "SecurityGroupRuleEgress",
     pipe(
       () => ({
         groupType: "EC2::SecurityGroupRuleEgress",
@@ -469,8 +556,10 @@ describe("EC2", function () {
         skipGetById: true,
       }),
       awsResourceTest
-    )());
-  it("TransitGateway", () =>
+    )
+  );
+  it(
+    "TransitGateway",
     pipe(
       () => ({
         groupType: "EC2::TransitGateway",
@@ -479,8 +568,10 @@ describe("EC2", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("TrafficMirrorFilter", () =>
+    )
+  );
+  it(
+    "TrafficMirrorFilter",
     pipe(
       () => ({
         groupType: "EC2::TrafficMirrorFilter",
@@ -489,8 +580,10 @@ describe("EC2", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("TrafficMirrorSession", () =>
+    )
+  );
+  it(
+    "TrafficMirrorSession",
     pipe(
       () => ({
         groupType: "EC2::TrafficMirrorSession",
@@ -499,16 +592,20 @@ describe("EC2", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("TrafficMirrorTarget", () =>
+    )
+  );
+  it(
+    "TrafficMirrorTarget",
     pipe(
       () => ({
         groupType: "EC2::TrafficMirrorTarget",
         livesNotFound: ({ config }) => [],
       }),
       awsResourceTest
-    )());
-  it("TransitGatewayRoute", () =>
+    )
+  );
+  it(
+    "TransitGatewayRoute",
     pipe(
       () => ({
         groupType: "EC2::TransitGatewayRoute",
@@ -521,8 +618,10 @@ describe("EC2", function () {
         skipGetById: true,
       }),
       awsResourceTest
-    )());
-  it("TransitGatewayRouteTable", () =>
+    )
+  );
+  it(
+    "TransitGatewayRouteTable",
     pipe(
       () => ({
         groupType: "EC2::TransitGatewayRouteTable",
@@ -531,8 +630,10 @@ describe("EC2", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("TransitGatewayPeeringAttachment", () =>
+    )
+  );
+  it(
+    "TransitGatewayPeeringAttachment",
     pipe(
       () => ({
         groupType: "EC2::TransitGatewayPeeringAttachment",
@@ -542,8 +643,10 @@ describe("EC2", function () {
         skipDelete: true,
       }),
       awsResourceTest
-    )());
-  it("TransitGatewayAttachment", () =>
+    )
+  );
+  it(
+    "TransitGatewayAttachment",
     pipe(
       () => ({
         groupType: "EC2::TransitGatewayAttachment",
@@ -553,8 +656,10 @@ describe("EC2", function () {
         skipDelete: true,
       }),
       awsResourceTest
-    )());
-  it("TransitGatewayVpcAttachment", () =>
+    )
+  );
+  it(
+    "TransitGatewayVpcAttachment",
     pipe(
       () => ({
         groupType: "EC2::TransitGatewayVpcAttachment",
@@ -563,8 +668,10 @@ describe("EC2", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("TransitGatewayVpnAttachment", () =>
+    )
+  );
+  it(
+    "TransitGatewayVpnAttachment",
     pipe(
       () => ({
         groupType: "EC2::TransitGatewayVpnAttachment",
@@ -576,8 +683,10 @@ describe("EC2", function () {
         skipDelete: true,
       }),
       awsResourceTest
-    )());
-  it("TransitGatewayRouteTableAssociation", () =>
+    )
+  );
+  it(
+    "TransitGatewayRouteTableAssociation",
     pipe(
       () => ({
         groupType: "EC2::TransitGatewayRouteTableAssociation",
@@ -590,8 +699,10 @@ describe("EC2", function () {
         skipGetById: true,
       }),
       awsResourceTest
-    )());
-  it("TransitGatewayRouteTablePropagation", () =>
+    )
+  );
+  it(
+    "TransitGatewayRouteTablePropagation",
     pipe(
       () => ({
         groupType: "EC2::TransitGatewayRouteTablePropagation",
@@ -604,8 +715,10 @@ describe("EC2", function () {
         skipGetById: true,
       }),
       awsResourceTest
-    )());
-  it("VerifiedAccessEndpoint", () =>
+    )
+  );
+  it(
+    "VerifiedAccessEndpoint",
     pipe(
       () => ({
         groupType: "EC2::VerifiedAccessEndpoint",
@@ -614,8 +727,10 @@ describe("EC2", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("VerifiedAccessGroup", () =>
+    )
+  );
+  it(
+    "VerifiedAccessGroup",
     pipe(
       () => ({
         groupType: "EC2::VerifiedAccessGroup",
@@ -624,8 +739,10 @@ describe("EC2", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("VerifiedAccessInstance", () =>
+    )
+  );
+  it(
+    "VerifiedAccessInstance",
     pipe(
       () => ({
         groupType: "EC2::VerifiedAccessInstance",
@@ -634,8 +751,10 @@ describe("EC2", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("VerifiedAccessTrustProvider", () =>
+    )
+  );
+  it(
+    "VerifiedAccessTrustProvider",
     pipe(
       () => ({
         groupType: "EC2::VerifiedAccessTrustProvider",
@@ -644,32 +763,40 @@ describe("EC2", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Volume", () =>
+    )
+  );
+  it(
+    "Volume",
     pipe(
       () => ({
         groupType: "EC2::Volume",
         livesNotFound: ({ config }) => [{ VolumeId: "vol-035a2aa7c23edd8e0" }],
       }),
       awsResourceTest
-    )());
-  it("VolumeAttachment", () =>
+    )
+  );
+  it(
+    "VolumeAttachment",
     pipe(
       () => ({
         groupType: "EC2::VolumeAttachment",
         livesNotFound: ({ config }) => [{ VolumeId: "vol-035a2aa7c23edd8e0" }],
       }),
       awsResourceTest
-    )());
-  it("Vpc", () =>
+    )
+  );
+  it(
+    "Vpc",
     pipe(
       () => ({
         groupType: "EC2::Vpc",
         livesNotFound: ({ config }) => [{ VpcId: "vpc-08744497940acc9c5" }],
       }),
       awsResourceTest
-    )());
-  it("VpcEndpoint", () =>
+    )
+  );
+  it(
+    "VpcEndpoint",
     pipe(
       () => ({
         groupType: "EC2::VpcEndpoint",
@@ -678,16 +805,20 @@ describe("EC2", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("VpcEndpointService", () =>
+    )
+  );
+  it(
+    "VpcEndpointService",
     pipe(
       () => ({
         groupType: "EC2::VpcEndpointService",
         livesNotFound: ({ config }) => [{ ServiceId: "vpce-svc-123456789" }],
       }),
       awsResourceTest
-    )());
-  it("VpcIpv4CidrBlockAssociation", () =>
+    )
+  );
+  it(
+    "VpcIpv4CidrBlockAssociation",
     pipe(
       () => ({
         groupType: "EC2::VpcIpv4CidrBlockAssociation",
@@ -698,9 +829,11 @@ describe("EC2", function () {
         skipGetById: true,
       }),
       awsResourceTest
-    )());
+    )
+  );
 
-  it("VpcPeeringConnection", () =>
+  it(
+    "VpcPeeringConnection",
     pipe(
       () => ({
         groupType: "EC2::VpcPeeringConnection",
@@ -709,8 +842,10 @@ describe("EC2", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("VpcPeeringConnectionAccepter", () =>
+    )
+  );
+  it(
+    "VpcPeeringConnectionAccepter",
     pipe(
       () => ({
         groupType: "EC2::VpcPeeringConnectionAccepter",
@@ -720,8 +855,10 @@ describe("EC2", function () {
         skipGetByName: true,
       }),
       awsResourceTest
-    )());
-  it("VpnConnection", () =>
+    )
+  );
+  it(
+    "VpnConnection",
     pipe(
       () => ({
         groupType: "EC2::VpnConnection",
@@ -730,8 +867,10 @@ describe("EC2", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("VpnConnectionRoute", () =>
+    )
+  );
+  it(
+    "VpnConnectionRoute",
     pipe(
       () => ({
         groupType: "EC2::VpnConnectionRoute",
@@ -744,8 +883,10 @@ describe("EC2", function () {
         skipGetByName: true,
       }),
       awsResourceTest
-    )());
-  it("VpnGateway", () =>
+    )
+  );
+  it(
+    "VpnGateway",
     pipe(
       () => ({
         groupType: "EC2::VpnGateway",
@@ -754,8 +895,10 @@ describe("EC2", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("VpnGatewayAttachment", () =>
+    )
+  );
+  it(
+    "VpnGatewayAttachment",
     pipe(
       () => ({
         groupType: "EC2::VpnGatewayAttachment",
@@ -765,8 +908,10 @@ describe("EC2", function () {
         skipGetByName: true,
       }),
       awsResourceTest
-    )());
-  it("VpnGatewayRoutePropagation", () =>
+    )
+  );
+  it(
+    "VpnGatewayRoutePropagation",
     pipe(
       () => ({
         groupType: "EC2::VpnGatewayRoutePropagation",
@@ -777,5 +922,6 @@ describe("EC2", function () {
         skipGetById: true,
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

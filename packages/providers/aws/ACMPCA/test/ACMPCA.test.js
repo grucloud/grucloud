@@ -4,15 +4,18 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("ACMPCA", function () {
-  it.skip("Certificate", () =>
+  it.skip(
+    "Certificate",
     pipe(
       () => ({
         groupType: "ACMPCA::Certificate",
         livesNotFound: ({ config }) => [{}],
       }),
       awsResourceTest
-    )());
-  it("CertificateAuthority", () =>
+    )
+  );
+  it(
+    "CertificateAuthority",
     pipe(
       () => ({
         groupType: "ACMPCA::CertificateAuthority",
@@ -25,16 +28,20 @@ describe("ACMPCA", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it.skip("CertificateAuthorityCertificate", () =>
+    )
+  );
+  it.skip(
+    "CertificateAuthorityCertificate",
     pipe(
       () => ({
         groupType: "ACMPCA::CertificateAuthorityCertificate",
         livesNotFound: ({ config }) => [{}],
       }),
       awsResourceTest
-    )());
-  it("Permission", () =>
+    )
+  );
+  it(
+    "Permission",
     pipe(
       () => ({
         groupType: "ACMPCA::Permission",
@@ -48,8 +55,10 @@ describe("ACMPCA", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Policy", () =>
+    )
+  );
+  it(
+    "Policy",
     pipe(
       () => ({
         groupType: "ACMPCA::Policy",
@@ -62,5 +71,6 @@ describe("ACMPCA", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

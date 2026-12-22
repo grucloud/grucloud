@@ -14,6 +14,7 @@ import {
   includes,
   isEmpty,
   isFunction,
+  isIn,
   isObject,
   map,
   not,
@@ -690,15 +691,7 @@ const clientDestroy =
       tap((name) => {
         assert(name);
       }),
-      (name) =>
-        pipe(
-          () => [
-            "ResourceInUseException",
-            "DeleteConflict",
-            "DependencyViolation",
-          ],
-          includes(name)
-        )()
+      isIn(["ResourceInUseException", "DeleteConflict", "DependencyViolation"])
     ),
     isExpectedResult,
     configIsDown,
@@ -738,53 +731,52 @@ const clientDestroy =
               tap(postDestroy({ name, endpoint, lives, config })),
               when(
                 () => isFunction(getById),
-                () =>
-                  pipe(
-                    () => ({
-                      name: `isDestroyed ${type}`,
-                      fn: pipe(
-                        () => live,
+                pipe(
+                  () => ({
+                    name: `isDestroyed ${type}`,
+                    fn: pipe(
+                      () => live,
 
-                        getById({ lives, config }),
+                      getById({ lives, config }),
 
-                        tap.if(
-                          isInstanceError,
-                          pipe(
-                            tap((live) => {
-                              logger.error(
-                                `isInstanceError: ${JSON.stringify(
-                                  live,
-                                  null,
-                                  4
-                                )}`
-                              );
-                            }),
-                            (live) =>
-                              Object.assign(
-                                new Error(`error destroying resource ${name}`),
-                                { live }
-                              ),
-                            (err) => Promise.reject(err)
-                          )
-                        ),
-                        or(isEmpty, isInstanceDown)
+                      tap.if(
+                        isInstanceError,
+                        pipe(
+                          tap((live) => {
+                            logger.error(
+                              `isInstanceError: ${JSON.stringify(
+                                live,
+                                null,
+                                4
+                              )}`
+                            );
+                          }),
+                          (live) =>
+                            Object.assign(
+                              new Error(`error destroying resource ${name}`),
+                              { live }
+                            ),
+                          (err) => Promise.reject(err)
+                        )
                       ),
-                      config: configIsDown,
-                    }),
-                    retryCall
-                  )()
+                      or(isEmpty, isInstanceDown)
+                    ),
+                    config: configIsDown,
+                  }),
+                  retryCall
                 )
-              ),
-              config: configIsDown,
-              isExpectedResult,
-              shouldRetryOnException: or(
-                shouldRetryOnException,
-                shouldRetryOnExceptionDefault({
-                  shouldRetryOnExceptionCodes,
-                  shouldRetryOnExceptionMessages,
-                })
-              ),
-            }),
+              )
+            ),
+            config: configIsDown,
+            isExpectedResult,
+            shouldRetryOnException: or(
+              shouldRetryOnException,
+              shouldRetryOnExceptionDefault({
+                shouldRetryOnExceptionCodes,
+                shouldRetryOnExceptionMessages,
+              })
+            ),
+          }),
           retryCall
         ),
         (error = {}, params) =>
@@ -867,7 +859,12 @@ export const createAwsResource = ({
       assert(config);
       //assert(getContext);
     }),
-    () => createEndpoint({ packageName: model.package, entryPoint: model.client, regionForce: model.region })(config),
+    () =>
+      createEndpoint({
+        packageName: model.package,
+        entryPoint: model.client,
+        regionForce: model.region,
+      })(config),
     (endpoint) =>
       pipe(
         () => endpoint,
@@ -892,17 +889,23 @@ export const createAwsResource = ({
               assign({
                 tagResource: () =>
                   pipe(
-                    () => ({
-                      endpoint,
-                      endpointConfig: getEndpointConfig(getContext()),
+                    all({
+                      endpoint: () => endpoint,
+                      endpointConfig: pipe(
+                        () => getContext(),
+                        getEndpointConfig
+                      ),
                     }),
                     tagResource
                   )(),
                 untagResource: () =>
                   pipe(
-                    () => ({
-                      endpoint,
-                      endpointConfig: getEndpointConfig(getContext()),
+                    all({
+                      endpoint: () => endpoint,
+                      endpointConfig: pipe(
+                        () => getContext(),
+                        getEndpointConfig
+                      ),
                     }),
                     untagResource
                   )(),
@@ -911,12 +914,11 @@ export const createAwsResource = ({
             switchCase(
               () => isFunction(getById),
               assign({
-                getById: () => pipe(() => ({ client, endpoint }), getById)(),
+                getById: pipe(() => ({ client, endpoint }), getById),
               }),
               () => isFunction(model.getById),
               assign({
-                getById: () =>
-                  pipe(() => ({ client, endpoint }), model.getById)(),
+                getById: pipe(() => ({ client, endpoint }), model.getById),
               }),
               () => isObject(model.getById),
               assign({
@@ -977,10 +979,7 @@ export const createAwsResource = ({
               ),
               destroy: switchCase(
                 () => isFunction(destroy),
-                pipe(
-                  ({ getById }) => ({ endpoint, getById, client }),
-                  destroy
-                ),
+                pipe(({ getById }) => ({ endpoint, getById, client }), destroy),
                 () => isFunction(model.destroy),
                 pipe(all({ getById: get("getById"), endpoint }), model.destroy),
                 () => isObject(model.destroy),

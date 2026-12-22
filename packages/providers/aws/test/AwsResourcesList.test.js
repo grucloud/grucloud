@@ -6,7 +6,8 @@ import { callProp, pipe, tap } from "riocuru";
 import { AwsProvider } from "../AwsProvider.js";
 
 describe("AwsResourcesList", function () {
-  it("resourcesList", () =>
+  it(
+    "resourcesList",
     pipe(
       () => ({
         config: () => ({ region: "us-east-1", includeAllResources: true }),
@@ -21,5 +22,6 @@ describe("AwsResourcesList", function () {
           ),
           content
         )
-    )());
+    )
+  );
 });

@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("CostExplorer", function () {
-  it("AnomalyMonitor", () =>
+  it(
+    "AnomalyMonitor",
     pipe(
       () => ({
         groupType: "CostExplorer::AnomalyMonitor",
@@ -17,8 +18,10 @@ describe("CostExplorer", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("AnomalySubscription", () =>
+    )
+  );
+  it(
+    "AnomalySubscription",
     pipe(
       () => ({
         groupType: "CostExplorer::AnomalySubscription",
@@ -31,16 +34,20 @@ describe("CostExplorer", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("CostAllocationTag", () =>
+    )
+  );
+  it(
+    "CostAllocationTag",
     pipe(
       () => ({
         groupType: "CostExplorer::CostAllocationTag",
         livesNotFound: ({ config }) => [{ TagKey: "myTagKey" }],
       }),
       awsResourceTest
-    )());
-  it("CostCategory", () =>
+    )
+  );
+  it(
+    "CostCategory",
     pipe(
       () => ({
         groupType: "CostExplorer::CostCategory",
@@ -53,5 +60,6 @@ describe("CostExplorer", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

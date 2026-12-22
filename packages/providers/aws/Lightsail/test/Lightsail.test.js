@@ -4,47 +4,58 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Lightsail", function () {
-  it("Bucket", () =>
+  it(
+    "Bucket",
     pipe(
       () => ({
         groupType: "Lightsail::Bucket",
         livesNotFound: ({ config }) => [{ bucketName: "a123" }],
       }),
       awsResourceTest
-    )());
-  it("Certificate", () =>
+    )
+  );
+  it(
+    "Certificate",
     pipe(
       () => ({
         groupType: "Lightsail::Certificate",
         livesNotFound: ({ config }) => [{ certificateName: "a123" }],
       }),
       awsResourceTest
-    )());
-  it("ContainerService", () =>
+    )
+  );
+  it(
+    "ContainerService",
     pipe(
       () => ({
         groupType: "Lightsail::ContainerService",
         livesNotFound: ({ config }) => [{ serviceName: "a123" }],
       }),
       awsResourceTest
-    )());
-  it.skip("ContainerServiceDeploymentVersion", () =>
+    )
+  );
+  it.skip(
+    "ContainerServiceDeploymentVersion",
     pipe(
       () => ({
         groupType: "Lightsail::ContainerServiceDeploymentVersion",
         livesNotFound: ({ config }) => [{}],
       }),
       awsResourceTest
-    )());
-  it("Database", () =>
+    )
+  );
+  it(
+    "Database",
     pipe(
       () => ({
         groupType: "Lightsail::Database",
         livesNotFound: ({ config }) => [{ relationalDatabaseName: "db123" }],
       }),
       awsResourceTest
-    )());
-  it("DatabaseSnapshot", () =>
+    )
+  );
+  it(
+    "DatabaseSnapshot",
     pipe(
       () => ({
         groupType: "Lightsail::DatabaseSnapshot",
@@ -53,24 +64,30 @@ describe("Lightsail", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Disk", () =>
+    )
+  );
+  it(
+    "Disk",
     pipe(
       () => ({
         groupType: "Lightsail::Disk",
         livesNotFound: ({ config }) => [{ diskName: "d123" }],
       }),
       awsResourceTest
-    )());
-  it("DiskAttachment", () =>
+    )
+  );
+  it(
+    "DiskAttachment",
     pipe(
       () => ({
         groupType: "Lightsail::DiskAttachment",
         livesNotFound: ({ config }) => [{ diskName: "d123" }],
       }),
       awsResourceTest
-    )());
-  it.skip("Domain", () =>
+    )
+  );
+  it.skip(
+    "Domain",
     pipe(
       () => ({
         groupType: "Lightsail::Domain",
@@ -78,40 +95,50 @@ describe("Lightsail", function () {
         nameNotFound: "d123.com",
       }),
       awsResourceTest
-    )());
-  it("Instance", () =>
+    )
+  );
+  it(
+    "Instance",
     pipe(
       () => ({
         groupType: "Lightsail::Instance",
         livesNotFound: ({ config }) => [{ instanceName: "i123" }],
       }),
       awsResourceTest
-    )());
-  it("InstancePublicPorts", () =>
+    )
+  );
+  it(
+    "InstancePublicPorts",
     pipe(
       () => ({
         groupType: "Lightsail::InstancePublicPorts",
         livesNotFound: ({ config }) => [{ instanceName: "i123", portInfo: {} }],
       }),
       awsResourceTest
-    )());
-  it("KeyPair", () =>
+    )
+  );
+  it(
+    "KeyPair",
     pipe(
       () => ({
         groupType: "Lightsail::KeyPair",
         livesNotFound: ({ config }) => [{ keyPairName: "k123" }],
       }),
       awsResourceTest
-    )());
-  it("LoadBalancer", () =>
+    )
+  );
+  it(
+    "LoadBalancer",
     pipe(
       () => ({
         groupType: "Lightsail::LoadBalancer",
         livesNotFound: ({ config }) => [{ loadBalancerName: "a123" }],
       }),
       awsResourceTest
-    )());
-  it("LoadBalancerAttachment", () =>
+    )
+  );
+  it(
+    "LoadBalancerAttachment",
     pipe(
       () => ({
         groupType: "Lightsail::LoadBalancerAttachment",
@@ -121,8 +148,10 @@ describe("Lightsail", function () {
         skipGetByName: true,
       }),
       awsResourceTest
-    )());
-  it("LoadBalancerCertificate", () =>
+    )
+  );
+  it(
+    "LoadBalancerCertificate",
     pipe(
       () => ({
         groupType: "Lightsail::LoadBalancerCertificate",
@@ -132,8 +161,10 @@ describe("Lightsail", function () {
         skipGetByName: true,
       }),
       awsResourceTest
-    )());
-  it("LoadBalancerCertificateAttachment", () =>
+    )
+  );
+  it(
+    "LoadBalancerCertificateAttachment",
     pipe(
       () => ({
         groupType: "Lightsail::LoadBalancerCertificateAttachment",
@@ -144,21 +175,26 @@ describe("Lightsail", function () {
         skipGetByName: true,
       }),
       awsResourceTest
-    )());
-  it("StaticIp", () =>
+    )
+  );
+  it(
+    "StaticIp",
     pipe(
       () => ({
         groupType: "Lightsail::StaticIp",
         livesNotFound: ({ config }) => [{ staticIpName: "ip123" }],
       }),
       awsResourceTest
-    )());
-  it("StaticIpAttachment", () =>
+    )
+  );
+  it(
+    "StaticIpAttachment",
     pipe(
       () => ({
         groupType: "Lightsail::StaticIpAttachment",
         livesNotFound: ({ config }) => [{ staticIpName: "ip123" }],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

@@ -4,23 +4,28 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("FMS", function () {
-  it("AdminAccount", () =>
+  it(
+    "AdminAccount",
     pipe(
       () => ({
         groupType: "FMS::AdminAccount",
         livesNotFound: ({ config }) => [{}],
       }),
       awsResourceTest
-    )());
-  it("NotificationChannel", () =>
+    )
+  );
+  it(
+    "NotificationChannel",
     pipe(
       () => ({
         groupType: "FMS::NotificationChannel",
         livesNotFound: ({ config }) => [{}],
       }),
       awsResourceTest
-    )());
-  it("Policy", () =>
+    )
+  );
+  it(
+    "Policy",
     pipe(
       () => ({
         groupType: "FMS::Policy",
@@ -29,8 +34,10 @@ describe("FMS", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("ProtocolsList", () =>
+    )
+  );
+  it(
+    "ProtocolsList",
     pipe(
       () => ({
         groupType: "FMS::ProtocolsList",
@@ -39,5 +46,6 @@ describe("FMS", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

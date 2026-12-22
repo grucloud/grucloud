@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Firehose", function () {
-  it("DeliveryStream", () =>
+  it(
+    "DeliveryStream",
     pipe(
       () => ({
         groupType: "Firehose::DeliveryStream",
@@ -15,5 +16,6 @@ describe("Firehose", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

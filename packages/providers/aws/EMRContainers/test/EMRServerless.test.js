@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("EMRContainers", function () {
-  it("VirtualCluster", () =>
+  it(
+    "VirtualCluster",
     pipe(
       () => ({
         groupType: "EMRContainers::VirtualCluster",
@@ -15,5 +16,6 @@ describe("EMRContainers", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

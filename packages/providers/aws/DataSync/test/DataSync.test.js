@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("DataSync", function () {
-  it("LocationEfs", () =>
+  it(
+    "LocationEfs",
     pipe(
       () => ({
         groupType: "DataSync::LocationEfs",
@@ -17,8 +18,10 @@ describe("DataSync", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("LocationFsxLustre", () =>
+    )
+  );
+  it(
+    "LocationFsxLustre",
     pipe(
       () => ({
         groupType: "DataSync::LocationFsxLustre",
@@ -31,8 +34,10 @@ describe("DataSync", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("LocationFsxOpenZfs", () =>
+    )
+  );
+  it(
+    "LocationFsxOpenZfs",
     pipe(
       () => ({
         groupType: "DataSync::LocationFsxOpenZfs",
@@ -45,8 +50,10 @@ describe("DataSync", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("LocationFsxWindows", () =>
+    )
+  );
+  it(
+    "LocationFsxWindows",
     pipe(
       () => ({
         groupType: "DataSync::LocationFsxWindows",
@@ -59,8 +66,10 @@ describe("DataSync", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("LocationS3", () =>
+    )
+  );
+  it(
+    "LocationS3",
     pipe(
       () => ({
         groupType: "DataSync::LocationS3",
@@ -73,8 +82,10 @@ describe("DataSync", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Task", () =>
+    )
+  );
+  it(
+    "Task",
     pipe(
       () => ({
         groupType: "DataSync::Task",
@@ -87,5 +98,6 @@ describe("DataSync", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

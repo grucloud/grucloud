@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("SSOAdmin", function () {
-  it("AccountAssignment", () =>
+  it(
+    "AccountAssignment",
     pipe(
       () => ({
         groupType: "SSOAdmin::AccountAssignment",
@@ -14,8 +15,10 @@ describe("SSOAdmin", function () {
         skipGetByName: true,
       }),
       awsResourceTest
-    )());
-  it("Instance", () =>
+    )
+  );
+  it(
+    "Instance",
     pipe(
       () => ({
         groupType: "SSOAdmin::Instance",
@@ -25,8 +28,10 @@ describe("SSOAdmin", function () {
         skipGetByName: true,
       }),
       awsResourceTest
-    )());
-  it("InstanceAccessControlAttribute", () =>
+    )
+  );
+  it(
+    "InstanceAccessControlAttribute",
     pipe(
       () => ({
         groupType: "SSOAdmin::InstanceAccessControlAttribute",
@@ -36,8 +41,10 @@ describe("SSOAdmin", function () {
         skipGetByName: true,
       }),
       awsResourceTest
-    )());
-  it("PermissionSet", () =>
+    )
+  );
+  it(
+    "PermissionSet",
     pipe(
       () => ({
         groupType: "SSOAdmin::PermissionSet",
@@ -47,5 +54,6 @@ describe("SSOAdmin", function () {
         skipGetByName: true,
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

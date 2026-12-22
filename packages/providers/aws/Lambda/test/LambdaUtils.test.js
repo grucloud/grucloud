@@ -1,9 +1,9 @@
 import assert from "node:assert";
 import AdmZip from "adm-zip";
-import { eq, get, not, pipe, tap, tryCatch } from "riocuru";
+import { all, callProp, pipe, prepend, tap } from "riocuru";
 import path from "node:path";
 
-import { createZipBuffer, computeHash256 } from "../LambdaCommon.js";
+import { createZipBuffer, computeHash256, fetchZip } from "../LambdaCommon.js";
 describe("Lambda utils", function () {
   before(function () {});
   it("zip", function () {
@@ -15,13 +15,32 @@ describe("Lambda utils", function () {
   });
   it("createZipBuffer", () =>
     pipe(
-      () => ({
-        localPath: path.resolve(import.meta.dirname, "zipfolder"),
-      }),
+      all({ localPath: () => path.resolve(import.meta.dirname, "zipfolder") }),
       createZipBuffer,
       computeHash256
     )());
-  it("computeHash256", () =>
+  it(
+    "preserves the ZIP when downloading Lambda code for generation",
+    pipe(
+      all({ localPath: () => path.resolve(import.meta.dirname, "zipfolder") }),
+      createZipBuffer,
+      (archive) =>
+        pipe(
+          archive,
+          callProp("toString", "base64"),
+          prepend("data:application/zip;base64,"),
+          fetchZip(),
+          (data) => Buffer.from(data, "base64"),
+          tap((decoded) => {
+            assert.deepStrictEqual(decoded, archive);
+            assert(new AdmZip(decoded).getEntry("index.js"));
+          })
+        )
+    )
+  );
+
+  it(
+    "computeHash256",
     pipe(
       () => "test",
       Buffer.from,
@@ -29,5 +48,6 @@ describe("Lambda utils", function () {
       tap((result) => {
         assert.equal(result, "n4bQgYhMfWWaL+qgxVrQFaO/TxsrC4Is0V1sFbDwCgg=");
       })
-    )());
+    )
+  );
 });

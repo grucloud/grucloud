@@ -193,9 +193,9 @@ export const Route53ZoneVpcAssociation = ({ compare }) => ({
           assert(vpc);
           assert(hostedZone);
         }),
-        () => ({
-          VPCId: getField(vpc, "VpcId"),
-          VPCRegion: pipe(vpc, get("resource.provider.config.region")),
+        all({
+          VPCId: () => getField(vpc, "VpcId"),
+          VPCRegion: () => pipe(vpc, get("resource.provider.config.region")),
         }),
         endpoint().listHostedZonesByVPC,
         get("HostedZoneSummaries"),

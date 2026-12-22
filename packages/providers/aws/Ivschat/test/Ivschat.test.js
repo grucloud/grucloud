@@ -6,7 +6,8 @@ import { awsResourceTest } from "../../AwsResourceTester.js";
 const config = () => ({ includeGroups: ["Ivschat"] });
 
 describe("IvschatRoom", function () {
-  it("LoggingConfiguration", () =>
+  it(
+    "LoggingConfiguration",
     pipe(
       () => ({
         config,
@@ -20,8 +21,10 @@ describe("IvschatRoom", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Room", () =>
+    )
+  );
+  it(
+    "Room",
     pipe(
       () => ({
         config,
@@ -35,5 +38,6 @@ describe("IvschatRoom", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

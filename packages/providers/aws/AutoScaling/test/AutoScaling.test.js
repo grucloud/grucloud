@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("AutoScaling", function () {
-  it("AutoScalingGroup", () =>
+  it(
+    "AutoScalingGroup",
     pipe(
       () => ({
         groupType: "AutoScaling::AutoScalingGroup",
@@ -15,8 +16,10 @@ describe("AutoScaling", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("AutoScalingAttachment", () =>
+    )
+  );
+  it(
+    "AutoScalingAttachment",
     pipe(
       () => ({
         groupType: "AutoScaling::AutoScalingAttachment",
@@ -31,8 +34,10 @@ describe("AutoScaling", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("LaunchConfiguration", () =>
+    )
+  );
+  it(
+    "LaunchConfiguration",
     pipe(
       () => ({
         groupType: "AutoScaling::LaunchConfiguration",
@@ -43,8 +48,10 @@ describe("AutoScaling", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it.skip("LifecycleHook", () =>
+    )
+  );
+  it.skip(
+    "LifecycleHook",
     pipe(
       () => ({
         groupType: "AutoScaling::LifecycleHook",
@@ -55,8 +62,10 @@ describe("AutoScaling", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Notification", () =>
+    )
+  );
+  it(
+    "Notification",
     pipe(
       () => ({
         groupType: "AutoScaling::Notification",
@@ -70,8 +79,10 @@ describe("AutoScaling", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Policy", () =>
+    )
+  );
+  it(
+    "Policy",
     pipe(
       () => ({
         groupType: "AutoScaling::Policy",
@@ -83,8 +94,10 @@ describe("AutoScaling", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("ScheduledAction", () =>
+    )
+  );
+  it(
+    "ScheduledAction",
     pipe(
       () => ({
         groupType: "AutoScaling::ScheduledAction",
@@ -96,8 +109,10 @@ describe("AutoScaling", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it.skip("WarmPool", () =>
+    )
+  );
+  it.skip(
+    "WarmPool",
     pipe(
       () => ({
         groupType: "AutoScaling::WarmPool",
@@ -108,5 +123,6 @@ describe("AutoScaling", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

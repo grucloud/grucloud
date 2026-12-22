@@ -4,7 +4,7 @@ import {
   defaultsDeep,
   eq,
   get,
-  includes,
+  isIn,
   pick,
   pipe,
   tap,
@@ -70,50 +70,50 @@ const updateCoreNetworkPolicy =
           })
         )()
       ),
-      () =>
-        ({
-          name: `getCoreNetwork`,
-          fn: pipe(
-            () => live,
-            pick(["CoreNetworkId"]),
-            defaultsDeep({ Alias: "LATEST" }),
-            endpoint().getCoreNetworkPolicy,
-            get("CoreNetworkPolicy")
-          ),
-          config: { retryCount: 40, retryDelay: 5e3 },
-          isExpectedResult: pipe(({ ChangeSetState }) =>
-            pipe(
-              () => ["EXECUTION_SUCCEEDED", "READY_TO_EXECUTE"],
-              includes(ChangeSetState)
-            )()
-          ),
-        }), retryCall,
+      () => ({
+        name: `getCoreNetwork`,
+        fn: pipe(
+          () => live,
+          pick(["CoreNetworkId"]),
+          defaultsDeep({ Alias: "LATEST" }),
+          endpoint().getCoreNetworkPolicy,
+          get("CoreNetworkPolicy")
+        ),
+        config: { retryCount: 40, retryDelay: 5e3 },
+        isExpectedResult: pipe(
+          pipe(
+            get("ChangeSetState"),
+            isIn(["EXECUTION_SUCCEEDED", "READY_TO_EXECUTE"])
+          )
+        ),
+      }),
+      retryCall,
       // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html#executeCoreNetworkChangeSet-property
       when(
         eq(get("ChangeSetState"), "READY_TO_EXECUTE"),
         pipe(
           pick(["CoreNetworkId", "PolicyVersionId"]),
           endpoint().executeCoreNetworkChangeSet,
-          () =>
-            ({
-              name: `getCoreNetwork`,
-              fn: pipe(
-                () => live,
-                pick(["CoreNetworkId"]),
-                defaultsDeep({ Alias: "LATEST" }),
-                endpoint().getCoreNetworkPolicy,
-                get("CoreNetworkPolicy")
-              ),
-              config: { retryCount: 40, retryDelay: 5e3 },
-              isExpectedResult: pipe(
-                tap(({ ChangeSetState }) => {
-                  logger.info(
-                    `putCoreNetworkPolicy: ChangeSetState: ${ChangeSetState} `
-                  );
-                }),
-                eq(get("ChangeSetState"), "EXECUTION_SUCCEEDED")
-              ),
-            }), retryCall
+          () => ({
+            name: `getCoreNetwork`,
+            fn: pipe(
+              () => live,
+              pick(["CoreNetworkId"]),
+              defaultsDeep({ Alias: "LATEST" }),
+              endpoint().getCoreNetworkPolicy,
+              get("CoreNetworkPolicy")
+            ),
+            config: { retryCount: 40, retryDelay: 5e3 },
+            isExpectedResult: pipe(
+              tap(({ ChangeSetState }) => {
+                logger.info(
+                  `putCoreNetworkPolicy: ChangeSetState: ${ChangeSetState} `
+                );
+              }),
+              eq(get("ChangeSetState"), "EXECUTION_SUCCEEDED")
+            ),
+          }),
+          retryCall
         )
       )
     )();

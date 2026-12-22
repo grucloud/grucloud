@@ -6,7 +6,8 @@ import { awsResourceTest } from "../../AwsResourceTester.js";
 const config = () => ({ includeGroups: ["MediaStore"] });
 
 describe("MediaStore", function () {
-  it("Container", () =>
+  it(
+    "Container",
     pipe(
       () => ({
         config,
@@ -14,5 +15,6 @@ describe("MediaStore", function () {
         livesNotFound: ({ config }) => [{ ContainerName: "c123" }],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

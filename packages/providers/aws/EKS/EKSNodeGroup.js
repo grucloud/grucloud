@@ -281,10 +281,12 @@ export const EKSNodeGroup = ({ compare }) => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -315,18 +317,20 @@ export const EKSNodeGroup = ({ compare }) => ({
         },
         tags: buildTagsObject({ config, namespace, name, userTags: tags }),
       }),
-      switchCase(
-        () => launchTemplate,
-        defaultsDeep({
-          launchTemplate: {
-            id: getField(launchTemplate, "LaunchTemplateId"),
-          },
-        }),
-        defaultsDeep({
-          amiType: "AL2_x86_64",
-          instanceTypes: ["t3.medium"],
-          diskSize: 20,
-        })
+      defaultsDeep(
+        switchCase(
+          () => launchTemplate,
+          () => ({
+            launchTemplate: {
+              id: getField(launchTemplate, "LaunchTemplateId"),
+            },
+          }),
+          () => ({
+            amiType: "AL2_x86_64",
+            instanceTypes: ["t3.medium"],
+            diskSize: 20,
+          })
+        )()
       )
     )(),
 });

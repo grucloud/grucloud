@@ -360,10 +360,10 @@ const s3BucketGetBucketTagging =
         tap((x) => {
           logger.debug(`getBucketTagging ${params.Bucket}`);
         }),
-        () =>
-          ({
-            name: `getBucketTagging ${params.Bucket}`,
-            fn: pipe(
+        all({
+          name: () => `getBucketTagging ${params.Bucket}`,
+          fn: () =>
+            pipe(
               () => params,
               s3().getBucketTagging,
               get("TagSet"),
@@ -373,8 +373,10 @@ const s3BucketGetBucketTagging =
                 );
               })
             ),
-            isExpectedException: isAwsError("NoSuchTagset"),
-            shouldRetryOnException: ({ error, name }) =>
+          isExpectedException: pipe(() => "NoSuchTagset", isAwsError),
+          shouldRetryOnException:
+            () =>
+            ({ error, name }) =>
               pipe(
                 () => error,
                 or(
@@ -382,8 +384,9 @@ const s3BucketGetBucketTagging =
                   isAwsError("NoSuchBucket")
                 )
               )(),
-            config: { retryCount: 5, retryDelay: 1e3 },
-          }), retryCall
+          config: () => ({ retryCount: 5, retryDelay: 1e3 }),
+        }),
+        retryCall
       ),
       throwIfNotAwsError("NoSuchTagSet")
     );
@@ -833,10 +836,7 @@ const s3BucketCreateWithPayload =
                       retryCall({
                         name: `putBucketPolicy ${Bucket}`,
                         fn: pipe(
-                          () => ({
-                            Bucket,
-                            Policy: JSON.stringify(Policy),
-                          }),
+                          all({ Bucket, Policy: () => JSON.stringify(Policy) }),
                           s3().putBucketPolicy
                         ),
                         shouldRetryOnException: ({ error, name }) =>
@@ -1039,12 +1039,13 @@ const s3BucketDestroy =
         () => deleteObjectVersionsAll({ Bucket }),
         throwIfNotAwsError("NoSuchBucket")
       ),
-      () =>
-        ({
-          name: `deleteBucket ${Bucket}`,
-          fn: pipe(() => ({ Bucket }), s3().deleteBucket),
-          isExpectedException: isAwsError("NoSuchBucket"),
-          shouldRetryOnException: ({ error, name }) =>
+      all({
+        name: () => `deleteBucket ${Bucket}`,
+        fn: () => pipe(() => ({ Bucket }), s3().deleteBucket),
+        isExpectedException: pipe(() => "NoSuchBucket", isAwsError),
+        shouldRetryOnException:
+          () =>
+          ({ error, name }) =>
             pipe(
               () => error,
               get("message"),
@@ -1056,8 +1057,9 @@ const s3BucketDestroy =
                   some(isIn(message))
                 )()
             )(),
-          config: { retryCount: 12, retryDelay: 5e3 },
-        }), retryCall,
+        config: () => ({ retryCount: 12, retryDelay: 5e3 }),
+      }),
+      retryCall,
       tap(() => {
         logger.info(`destroyed s3 bucket ${tos({ Bucket })}`);
       })

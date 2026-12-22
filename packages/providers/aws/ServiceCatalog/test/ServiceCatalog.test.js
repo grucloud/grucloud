@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("ServiceCatalog", function () {
-  it("BudgetResourceAssociation", () =>
+  it(
+    "BudgetResourceAssociation",
     pipe(
       () => ({
         groupType: "ServiceCatalog::BudgetResourceAssociation",
@@ -13,16 +14,20 @@ describe("ServiceCatalog", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Constraint", () =>
+    )
+  );
+  it(
+    "Constraint",
     pipe(
       () => ({
         groupType: "ServiceCatalog::Constraint",
         livesNotFound: ({ config }) => [{ Id: "i12345" }],
       }),
       awsResourceTest
-    )());
-  it("OrganizationsAccess", () =>
+    )
+  );
+  it(
+    "OrganizationsAccess",
     pipe(
       () => ({
         groupType: "ServiceCatalog::OrganizationsAccess",
@@ -32,16 +37,20 @@ describe("ServiceCatalog", function () {
         skipDelete: true,
       }),
       awsResourceTest
-    )());
-  it("Portfolio", () =>
+    )
+  );
+  it(
+    "Portfolio",
     pipe(
       () => ({
         groupType: "ServiceCatalog::Portfolio",
         livesNotFound: ({ config }) => [{ Id: "p123" }],
       }),
       awsResourceTest
-    )());
-  it("PortfolioShare", () =>
+    )
+  );
+  it(
+    "PortfolioShare",
     pipe(
       () => ({
         groupType: "ServiceCatalog::PortfolioShare",
@@ -57,16 +66,20 @@ describe("ServiceCatalog", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Product", () =>
+    )
+  );
+  it(
+    "Product",
     pipe(
       () => ({
         groupType: "ServiceCatalog::Product",
         livesNotFound: ({ config }) => [{ Id: "p123" }],
       }),
       awsResourceTest
-    )());
-  it("ProductPortfolioAssociation", () =>
+    )
+  );
+  it(
+    "ProductPortfolioAssociation",
     pipe(
       () => ({
         groupType: "ServiceCatalog::ProductPortfolioAssociation",
@@ -75,8 +88,10 @@ describe("ServiceCatalog", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("PrincipalPortfolioAssociation", () =>
+    )
+  );
+  it(
+    "PrincipalPortfolioAssociation",
     pipe(
       () => ({
         groupType: "ServiceCatalog::PrincipalPortfolioAssociation",
@@ -90,16 +105,20 @@ describe("ServiceCatalog", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("ProvisionedProduct", () =>
+    )
+  );
+  it(
+    "ProvisionedProduct",
     pipe(
       () => ({
         groupType: "ServiceCatalog::ProvisionedProduct",
         livesNotFound: ({ config }) => [{ Id: "prod1243" }],
       }),
       awsResourceTest
-    )());
-  it("ProvisioningArtifact", () =>
+    )
+  );
+  it(
+    "ProvisioningArtifact",
     pipe(
       () => ({
         groupType: "ServiceCatalog::ProvisioningArtifact",
@@ -108,16 +127,20 @@ describe("ServiceCatalog", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("ServiceAction", () =>
+    )
+  );
+  it(
+    "ServiceAction",
     pipe(
       () => ({
         groupType: "ServiceCatalog::ServiceAction",
         livesNotFound: ({ config }) => [{ Id: "Id123" }],
       }),
       awsResourceTest
-    )());
-  it("ServiceActionAssociation", () =>
+    )
+  );
+  it(
+    "ServiceActionAssociation",
     pipe(
       () => ({
         groupType: "ServiceCatalog::ServiceActionAssociation",
@@ -130,16 +153,20 @@ describe("ServiceCatalog", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("TagOption", () =>
+    )
+  );
+  it(
+    "TagOption",
     pipe(
       () => ({
         groupType: "ServiceCatalog::TagOption",
         livesNotFound: ({ config }) => [{ Id: "t123" }],
       }),
       awsResourceTest
-    )());
-  it("TagOptionResourceAssociation", () =>
+    )
+  );
+  it(
+    "TagOptionResourceAssociation",
     pipe(
       () => ({
         groupType: "ServiceCatalog::TagOptionResourceAssociation",
@@ -148,5 +175,6 @@ describe("ServiceCatalog", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

@@ -124,9 +124,9 @@ export const NetworkManagerTransitGatewayRegistration = () => ({
         assert(globalNetwork);
         assert(transitGateway);
       }),
-      () => ({
-        GlobalNetworkId: getField(globalNetwork, "GlobalNetworkId"),
-        TransitGatewayArn: getField(transitGateway, "TransitGatewayArn"),
+      all({
+        GlobalNetworkId: () => getField(globalNetwork, "GlobalNetworkId"),
+        TransitGatewayArn: () => getField(transitGateway, "TransitGatewayArn"),
       })
     )(),
 });

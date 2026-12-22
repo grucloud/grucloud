@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("SESV2", function () {
-  it("ConfigurationSet", () =>
+  it(
+    "ConfigurationSet",
     pipe(
       () => ({
         groupType: "SESV2::ConfigurationSet",
@@ -15,8 +16,10 @@ describe("SESV2", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("ConfigurationSetEventDestination", () =>
+    )
+  );
+  it(
+    "ConfigurationSetEventDestination",
     pipe(
       () => ({
         groupType: "SESV2::ConfigurationSetEventDestination",
@@ -28,8 +31,10 @@ describe("SESV2", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("ContactList", () =>
+    )
+  );
+  it(
+    "ContactList",
     pipe(
       () => ({
         groupType: "SESV2::ContactList",
@@ -40,8 +45,10 @@ describe("SESV2", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("DedicatedIp", () =>
+    )
+  );
+  it(
+    "DedicatedIp",
     pipe(
       () => ({
         groupType: "SESV2::DedicatedIp",
@@ -53,8 +60,10 @@ describe("SESV2", function () {
         skipDelete: true,
       }),
       awsResourceTest
-    )());
-  it("DedicatedIpPool", () =>
+    )
+  );
+  it(
+    "DedicatedIpPool",
     pipe(
       () => ({
         groupType: "SESV2::DedicatedIpPool",
@@ -65,8 +74,10 @@ describe("SESV2", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("EmailIdentity", () =>
+    )
+  );
+  it(
+    "EmailIdentity",
     pipe(
       () => ({
         groupType: "SESV2::EmailIdentity",
@@ -77,8 +88,10 @@ describe("SESV2", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("EmailTemplate", () =>
+    )
+  );
+  it(
+    "EmailTemplate",
     pipe(
       () => ({
         groupType: "SESV2::EmailTemplate",
@@ -89,5 +102,6 @@ describe("SESV2", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

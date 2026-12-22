@@ -4,28 +4,34 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("SecretsManager", function () {
-  it("ResourcePolicy", () =>
+  it(
+    "ResourcePolicy",
     pipe(
       () => ({
         groupType: "SecretsManager::ResourcePolicy",
         livesNotFound: ({ config }) => [{ Name: "s123" }],
       }),
       awsResourceTest
-    )());
-  it("Secret", () =>
+    )
+  );
+  it(
+    "Secret",
     pipe(
       () => ({
         groupType: "SecretsManager::Secret",
         livesNotFound: ({ config }) => [{ Name: "s123" }],
       }),
       awsResourceTest
-    )());
-  it("SecretRotation", () =>
+    )
+  );
+  it(
+    "SecretRotation",
     pipe(
       () => ({
         groupType: "SecretsManager::SecretRotation",
         livesNotFound: ({ config }) => [{ SecretId: "my-secret" }],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

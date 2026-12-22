@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("MWAA", function () {
-  it("Environment", () =>
+  it(
+    "Environment",
     pipe(
       () => ({
         groupType: "MWAA::Environment",
@@ -15,5 +16,6 @@ describe("MWAA", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

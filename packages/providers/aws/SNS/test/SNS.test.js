@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("SNS", function () {
-  it("Topic", () =>
+  it(
+    "Topic",
     pipe(
       () => ({
         groupType: "SNS::Topic",
@@ -19,8 +20,10 @@ describe("SNS", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("PlatformApplication", () =>
+    )
+  );
+  it(
+    "PlatformApplication",
     pipe(
       () => ({
         groupType: "SNS::PlatformApplication",
@@ -33,5 +36,6 @@ describe("SNS", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

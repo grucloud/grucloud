@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Lambda", function () {
-  it("Alias", () =>
+  it(
+    "Alias",
     pipe(
       () => ({
         groupType: "Lambda::Alias",
@@ -13,16 +14,20 @@ describe("Lambda", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it.skip("CodeSigningConfig", () =>
+    )
+  );
+  it.skip(
+    "CodeSigningConfig",
     pipe(
       () => ({
         groupType: "Lambda::CodeSigningConfig",
         livesNotFound: ({ config }) => [{}],
       }),
       awsResourceTest
-    )());
-  it("EventSourceMapping", () =>
+    )
+  );
+  it(
+    "EventSourceMapping",
     pipe(
       () => ({
         groupType: "Lambda::EventSourceMapping",
@@ -31,8 +36,10 @@ describe("Lambda", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Function", () =>
+    )
+  );
+  it(
+    "Function",
     pipe(
       () => ({
         groupType: "Lambda::Function",
@@ -41,13 +48,16 @@ describe("Lambda", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Layer", () =>
+    )
+  );
+  it(
+    "Layer",
     pipe(
       () => ({
         groupType: "Lambda::Layer",
         livesNotFound: ({ config }) => [{ LayerName: "aa", Version: "1" }],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("CloudTrail", function () {
-  it("Channel", () =>
+  it(
+    "Channel",
     pipe(
       () => ({
         groupType: "CloudTrail::Channel",
@@ -15,8 +16,10 @@ describe("CloudTrail", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Trail", () =>
+    )
+  );
+  it(
+    "Trail",
     pipe(
       () => ({
         groupType: "CloudTrail::Trail",
@@ -27,8 +30,10 @@ describe("CloudTrail", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it.skip("EventDataStore", () =>
+    )
+  );
+  it.skip(
+    "EventDataStore",
     pipe(
       () => ({
         groupType: "CloudTrail::EventDataStore",
@@ -44,5 +49,6 @@ describe("CloudTrail", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("SSM", function () {
-  it("Activation", () =>
+  it(
+    "Activation",
     pipe(
       () => ({
         groupType: "SSM::Activation",
@@ -13,8 +14,10 @@ describe("SSM", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Association", () =>
+    )
+  );
+  it(
+    "Association",
     pipe(
       () => ({
         groupType: "SSM::Association",
@@ -25,16 +28,20 @@ describe("SSM", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Document", () =>
+    )
+  );
+  it(
+    "Document",
     pipe(
       () => ({
         groupType: "SSM::Document",
         livesNotFound: ({ config }) => [{ Name: "12345" }],
       }),
       awsResourceTest
-    )());
-  it("MaintenanceWindow", () =>
+    )
+  );
+  it(
+    "MaintenanceWindow",
     pipe(
       () => ({
         groupType: "SSM::MaintenanceWindow",
@@ -43,8 +50,10 @@ describe("SSM", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("MaintenanceWindowTarget", () =>
+    )
+  );
+  it(
+    "MaintenanceWindowTarget",
     pipe(
       () => ({
         groupType: "SSM::MaintenanceWindowTarget",
@@ -57,8 +66,10 @@ describe("SSM", function () {
         skipGetByName: true,
       }),
       awsResourceTest
-    )());
-  it("MaintenanceWindowTask", () =>
+    )
+  );
+  it(
+    "MaintenanceWindowTask",
     pipe(
       () => ({
         groupType: "SSM::MaintenanceWindowTask",
@@ -71,16 +82,20 @@ describe("SSM", function () {
         skipGetByName: true,
       }),
       awsResourceTest
-    )());
-  it("Parameter", () =>
+    )
+  );
+  it(
+    "Parameter",
     pipe(
       () => ({
         groupType: "SSM::Parameter",
         livesNotFound: ({ config }) => [{ Name: "12345" }],
       }),
       awsResourceTest
-    )());
-  it("PatchBaseline", () =>
+    )
+  );
+  it(
+    "PatchBaseline",
     pipe(
       () => ({
         groupType: "SSM::PatchBaseline",
@@ -92,21 +107,26 @@ describe("SSM", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("ResourceDataSync", () =>
+    )
+  );
+  it(
+    "ResourceDataSync",
     pipe(
       () => ({
         groupType: "SSM::ResourceDataSync",
         livesNotFound: ({ config }) => [{ SyncName: "n123" }],
       }),
       awsResourceTest
-    )());
-  it("ServiceSetting", () =>
+    )
+  );
+  it(
+    "ServiceSetting",
     pipe(
       () => ({
         groupType: "SSM::ServiceSetting",
         livesNotFound: ({ config }) => [{ SettingId: "/s123" }],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

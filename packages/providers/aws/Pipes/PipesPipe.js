@@ -1,6 +1,5 @@
 import assert from "node:assert";
 import {
-  append,
   assign,
   callProp,
   defaultsDeep,
@@ -347,10 +346,12 @@ export const PipesPipe = () => ({
     shouldRetryOnExceptionCodes: ["ConflictException"],
   },
   getByName: getByNameCore,
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -373,28 +374,20 @@ export const PipesPipe = () => ({
         Tags: buildTagsObject({ name, config, namespace, userTags: Tags }),
         RoleArn: getField(iamRole, "Arn"),
       }),
-      switchCase(
-        () => sourceDynamoDB,
-        assign({ Source: () => getField(sourceDynamoDB, "LatestStreamArn") }),
-        assign({
-          Source: pipe(
-            () => sourceTargetDeps,
-            findSourceTargetDeps({ side: "source" })
-          ),
-        })
-      ),
-      switchCase(
-        () => destinationCloudWatchLogGroup,
-        assign({
-          Target: () => `${getField(destinationCloudWatchLogGroup, "arn")}:*`,
-        }),
-        assign({
-          Target: pipe(
-            () => sourceTargetDeps,
-            findSourceTargetDeps({ side: "target" })
-          ),
-        })
-      ),
+      assign({
+        Source: switchCase(
+          () => sourceDynamoDB,
+          () => getField(sourceDynamoDB, "LatestStreamArn"),
+          pipe(() => sourceTargetDeps, findSourceTargetDeps({ side: "source" }))
+        ),
+      }),
+      assign({
+        Target: switchCase(
+          () => destinationCloudWatchLogGroup,
+          () => `${getField(destinationCloudWatchLogGroup, "arn")}:*`,
+          pipe(() => sourceTargetDeps, findSourceTargetDeps({ side: "target" }))
+        ),
+      }),
       assign({
         Enrichment: pipe(
           () => sourceTargetDeps,

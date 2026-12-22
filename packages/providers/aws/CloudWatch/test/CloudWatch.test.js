@@ -4,36 +4,44 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("CloudWatch", function () {
-  it("CompositeAlarm", () =>
+  it(
+    "CompositeAlarm",
     pipe(
       () => ({
         groupType: "CloudWatch::CompositeAlarm",
         livesNotFound: ({ config }) => [{ AlarmName: "a123" }],
       }),
       awsResourceTest
-    )());
-  it("Dashboard", () =>
+    )
+  );
+  it(
+    "Dashboard",
     pipe(
       () => ({
         groupType: "CloudWatch::Dashboard",
         livesNotFound: ({ config }) => [{ DashboardName: "a123" }],
       }),
       awsResourceTest
-    )());
-  it("MetricAlarm", () =>
+    )
+  );
+  it(
+    "MetricAlarm",
     pipe(
       () => ({
         groupType: "CloudWatch::MetricAlarm",
         livesNotFound: ({ config }) => [{ AlarmName: "api-12345" }],
       }),
       awsResourceTest
-    )());
-  it("MetricStream", () =>
+    )
+  );
+  it(
+    "MetricStream",
     pipe(
       () => ({
         groupType: "CloudWatch::MetricStream",
         livesNotFound: ({ config }) => [{ Name: "api-12345" }],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

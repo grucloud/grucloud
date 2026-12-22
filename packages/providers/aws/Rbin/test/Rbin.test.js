@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Rbin", function () {
-  it("Rule", () =>
+  it(
+    "Rule",
     pipe(
       () => ({
         groupType: "Rbin::Rule",
@@ -15,5 +16,6 @@ describe("Rbin", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

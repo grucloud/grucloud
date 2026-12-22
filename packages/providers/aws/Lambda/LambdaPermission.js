@@ -93,10 +93,10 @@ const decorate = ({ endpoint, config, live }) =>
 
         map(({ Principal, Sid, Condition }) =>
           pipe(
-            () => ({
+            all({
               Action: "lambda:InvokeFunction",
-              FunctionName: live.FunctionName,
-              Principal: pipe(Principal, get("Service", "*")),
+              FunctionName: () => live.FunctionName,
+              Principal: () => pipe(Principal, get("Service", "*")),
               StatementId: Sid,
             }),
             when(

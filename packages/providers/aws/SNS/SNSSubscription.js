@@ -7,7 +7,7 @@ import {
   defaultsDeep,
   eq,
   get,
-  includes,
+  isIn,
   last,
   omit,
   pick,
@@ -169,8 +169,7 @@ export const SNSSubscription = () => ({
   filterLive: ({ providerConfig }) =>
     pipe(
       when(
-        ({ Protocol }) =>
-          pipe(() => ["lambda", "sqs", "firehose"], includes(Protocol))(),
+        pipe(get("Protocol"), isIn(["lambda", "sqs", "firehose"])),
         omit(["Protocol", "Endpoint"])
       )
     ),

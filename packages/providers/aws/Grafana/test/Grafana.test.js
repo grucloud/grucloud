@@ -4,36 +4,44 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Grafana", function () {
-  it.skip("RoleAssociation", () =>
+  it.skip(
+    "RoleAssociation",
     pipe(
       () => ({
         groupType: "Grafana::RoleAssociation",
         livesNotFound: ({ config }) => [{}],
       }),
       awsResourceTest
-    )());
-  it("Workspace", () =>
+    )
+  );
+  it(
+    "Workspace",
     pipe(
       () => ({
         groupType: "Grafana::Workspace",
         livesNotFound: ({ config }) => [{ workspaceId: "g-1234567890" }],
       }),
       awsResourceTest
-    )());
-  it.skip("WorkspaceApiKey", () =>
+    )
+  );
+  it.skip(
+    "WorkspaceApiKey",
     pipe(
       () => ({
         groupType: "Grafana::WorkspaceApiKey",
         livesNotFound: ({ config }) => [{}],
       }),
       awsResourceTest
-    )());
-  it.skip("WorkspaceSamlConfiguration", () =>
+    )
+  );
+  it.skip(
+    "WorkspaceSamlConfiguration",
     pipe(
       () => ({
         groupType: "Grafana::WorkspaceSamlConfiguration",
         livesNotFound: ({ config }) => [{}],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

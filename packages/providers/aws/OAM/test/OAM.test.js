@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("OAM", function () {
-  it("Link", () =>
+  it(
+    "Link",
     pipe(
       () => ({
         groupType: "OAM::Link",
@@ -17,8 +18,10 @@ describe("OAM", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Sink", () =>
+    )
+  );
+  it(
+    "Sink",
     pipe(
       () => ({
         groupType: "OAM::Sink",
@@ -31,8 +34,10 @@ describe("OAM", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("SinkPolicy", () =>
+    )
+  );
+  it(
+    "SinkPolicy",
     pipe(
       () => ({
         groupType: "OAM::SinkPolicy",
@@ -46,5 +51,6 @@ describe("OAM", function () {
         skipDelete: true,
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

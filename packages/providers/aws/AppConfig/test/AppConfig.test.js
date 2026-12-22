@@ -4,15 +4,18 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("AppConfig", function () {
-  it("Application", () =>
+  it(
+    "Application",
     pipe(
       () => ({
         groupType: "AppConfig::Application",
         livesNotFound: ({ config }) => [{ Id: "a123456" }],
       }),
       awsResourceTest
-    )());
-  it("ConfigurationProfile", () =>
+    )
+  );
+  it(
+    "ConfigurationProfile",
     pipe(
       () => ({
         groupType: "AppConfig::ConfigurationProfile",
@@ -21,8 +24,10 @@ describe("AppConfig", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Deployment", () =>
+    )
+  );
+  it(
+    "Deployment",
     pipe(
       () => ({
         groupType: "AppConfig::Deployment",
@@ -35,8 +40,10 @@ describe("AppConfig", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("DeploymentStrategy", () =>
+    )
+  );
+  it(
+    "DeploymentStrategy",
     pipe(
       () => ({
         groupType: "AppConfig::DeploymentStrategy",
@@ -47,8 +54,10 @@ describe("AppConfig", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Environment", () =>
+    )
+  );
+  it(
+    "Environment",
     pipe(
       () => ({
         groupType: "AppConfig::Environment",
@@ -60,8 +69,10 @@ describe("AppConfig", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Extension", () =>
+    )
+  );
+  it(
+    "Extension",
     pipe(
       () => ({
         groupType: "AppConfig::Extension",
@@ -70,16 +81,20 @@ describe("AppConfig", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("ExtensionAssociation", () =>
+    )
+  );
+  it(
+    "ExtensionAssociation",
     pipe(
       () => ({
         groupType: "AppConfig::ExtensionAssociation",
         livesNotFound: ({ config }) => [{ ExtensionAssociationId: "ex12345" }],
       }),
       awsResourceTest
-    )());
-  it("HostedConfigurationVersion", () =>
+    )
+  );
+  it(
+    "HostedConfigurationVersion",
     pipe(
       () => ({
         groupType: "AppConfig::HostedConfigurationVersion",
@@ -92,5 +107,6 @@ describe("AppConfig", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

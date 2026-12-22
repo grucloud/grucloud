@@ -16,6 +16,7 @@ import {
   identity,
   includes,
   isEmpty,
+  isIn,
   keys,
   map,
   not,
@@ -210,13 +211,11 @@ const findName = (params) =>
 
 const getStateName = get("State.Name");
 const isInstanceUp = eq(getStateName, StateRunning);
-const isInstanceTerminated = (instance) =>
-  pipe(() => [StateTerminated], includes(getStateName(instance)))();
-const isInstanceDown = (instance) =>
-  pipe(
-    () => [StateTerminated, StateStopped],
-    includes(getStateName(instance))
-  )();
+const isInstanceTerminated = pipe(getStateName, isIn([StateTerminated]));
+const isInstanceDown = pipe(
+  getStateName,
+  isIn([StateTerminated, StateStopped])
+);
 
 const assignArn = ({ config }) =>
   pipe(
@@ -301,10 +300,7 @@ const updateAttributes =
       () => ({ ...updated, ...added }),
       Object.entries,
       filter(([key]) =>
-        pipe(
-          () => [...AttributesNeedRestart, ...AttributesNoRestart],
-          includes(key)
-        )()
+        pipe(key, isIn([...AttributesNeedRestart, ...AttributesNoRestart]))
       ),
       forEach(([key, Value]) =>
         pipe(
@@ -416,7 +412,7 @@ const compare = pipe(
       get("liveDiff.updated"),
       keys,
       //TODO
-      some((key) => pipe(() => ["ImageId"], includes(key))())
+      some(isIn(["ImageId"]))
     ),
     updateNeedRestart: pipe(
       get("liveDiff"),

@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("CognitoIdentity", function () {
-  it("IdentityPool", () =>
+  it(
+    "IdentityPool",
     pipe(
       () => ({
         groupType: "Cognito::IdentityPool",
@@ -13,8 +14,10 @@ describe("CognitoIdentity", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it.skip("IdentityPoolProviderPrincipalTag", () =>
+    )
+  );
+  it.skip(
+    "IdentityPoolProviderPrincipalTag",
     pipe(
       () => ({
         groupType: "Cognito::IdentityPoolProviderPrincipalTag",
@@ -23,8 +26,10 @@ describe("CognitoIdentity", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it.skip("IdentityPoolRolesAttachments", () =>
+    )
+  );
+  it.skip(
+    "IdentityPoolRolesAttachments",
     pipe(
       () => ({
         groupType: "Cognito::IdentityPoolRolesAttachments",
@@ -33,5 +38,6 @@ describe("CognitoIdentity", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

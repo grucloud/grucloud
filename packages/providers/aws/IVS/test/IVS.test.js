@@ -6,7 +6,8 @@ import { awsResourceTest } from "../../AwsResourceTester.js";
 const config = () => ({ includeGroups: ["IVS"] });
 
 describe("IVS", function () {
-  it("Channel", () =>
+  it(
+    "Channel",
     pipe(
       () => ({
         config,
@@ -20,8 +21,10 @@ describe("IVS", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it.skip("PlaybackKeyPair", () =>
+    )
+  );
+  it.skip(
+    "PlaybackKeyPair",
     pipe(
       () => ({
         config,
@@ -35,8 +38,10 @@ describe("IVS", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("RecordingConfiguration", () =>
+    )
+  );
+  it(
+    "RecordingConfiguration",
     pipe(
       () => ({
         config,
@@ -50,5 +55,6 @@ describe("IVS", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

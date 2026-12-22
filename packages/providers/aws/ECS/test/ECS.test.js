@@ -4,23 +4,28 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("ECS", function () {
-  it("CapacityProvider", () =>
+  it(
+    "CapacityProvider",
     pipe(
       () => ({
         groupType: "ECS::CapacityProvider",
         livesNotFound: ({ config }) => [{ name: "12345" }],
       }),
       awsResourceTest
-    )());
-  it("Cluster", () =>
+    )
+  );
+  it(
+    "Cluster",
     pipe(
       () => ({
         groupType: "ECS::Cluster",
         livesNotFound: ({ config }) => [{ clusterName: "12345" }],
       }),
       awsResourceTest
-    )());
-  it("TaskDefinition", () =>
+    )
+  );
+  it(
+    "TaskDefinition",
     pipe(
       () => ({
         groupType: "ECS::TaskDefinition",
@@ -33,8 +38,10 @@ describe("ECS", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Service", () =>
+    )
+  );
+  it(
+    "Service",
     pipe(
       () => ({
         groupType: "ECS::Service",
@@ -48,8 +55,10 @@ describe("ECS", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Task", () =>
+    )
+  );
+  it(
+    "Task",
     pipe(
       () => ({
         groupType: "ECS::Task",
@@ -65,8 +74,10 @@ describe("ECS", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("TaskSet", () =>
+    )
+  );
+  it(
+    "TaskSet",
     pipe(
       () => ({
         groupType: "ECS::TaskSet",
@@ -89,5 +100,6 @@ describe("ECS", function () {
         skipGetByName: true,
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

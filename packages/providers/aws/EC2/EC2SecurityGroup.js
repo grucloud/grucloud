@@ -323,7 +323,13 @@ export const EC2SecurityGroup = ({ compare }) => ({
           pipe(
             () => "sg::",
             when(() => vpc, append(`${vpc}::`)),
-            switchCase(() => GroupName, append(GroupName), append("default"))
+            append(
+              switchCase(
+                () => GroupName,
+                () => GroupName,
+                "default"
+              )()
+            )
           )
         )
       )(),

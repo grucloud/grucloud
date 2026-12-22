@@ -1,6 +1,6 @@
 import assert from "node:assert";
 import {
-  callProp,
+  assign,
   defaultsDeep,
   eq,
   get,
@@ -77,7 +77,7 @@ export const BackupBackupVault = ({ spec, config }) => ({
     method: "createBackupVault",
     pickCreated: ({ payload }) => pipe(identity),
     filterPayload: ({ Tags, ...other }) =>
-      pipe(() => ({ ...other, BackupVaultTags: Tags }))(),
+      pipe(other, assign({ BackupVaultTags: Tags }))(),
   },
   update:
     ({ endpoint }) =>
@@ -108,10 +108,12 @@ export const BackupBackupVault = ({ spec, config }) => ({
       ),
   },
   getByName: getByNameCore,
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,

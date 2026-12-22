@@ -3,10 +3,14 @@ import { pipe, tap } from "riocuru";
 
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
-const config = () => ({ region: "us-west-2", includeGroups: ["NetworkManager"] });
+const config = () => ({
+  region: "us-west-2",
+  includeGroups: ["NetworkManager"],
+});
 
 describe("NetworkManager", function () {
-  it("CoreNetwork", () =>
+  it(
+    "CoreNetwork",
     pipe(
       () => ({
         config,
@@ -18,8 +22,10 @@ describe("NetworkManager", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Device", () =>
+    )
+  );
+  it(
+    "Device",
     pipe(
       () => ({
         config,
@@ -33,8 +39,10 @@ describe("NetworkManager", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("GlobalNetwork", () =>
+    )
+  );
+  it(
+    "GlobalNetwork",
     pipe(
       () => ({
         config,
@@ -46,8 +54,10 @@ describe("NetworkManager", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Link", () =>
+    )
+  );
+  it(
+    "Link",
     pipe(
       () => ({
         config,
@@ -61,8 +71,10 @@ describe("NetworkManager", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("TransitGatewayRegistration", () =>
+    )
+  );
+  it(
+    "TransitGatewayRegistration",
     pipe(
       () => ({
         config,
@@ -77,8 +89,10 @@ describe("NetworkManager", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Site", () =>
+    )
+  );
+  it(
+    "Site",
     pipe(
       () => ({
         config,
@@ -91,8 +105,10 @@ describe("NetworkManager", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("VpcAttachment", () =>
+    )
+  );
+  it(
+    "VpcAttachment",
     pipe(
       () => ({
         config,
@@ -104,8 +120,10 @@ describe("NetworkManager", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("SiteToSiteVpnAttachment", () =>
+    )
+  );
+  it(
+    "SiteToSiteVpnAttachment",
     pipe(
       () => ({
         config,
@@ -117,5 +135,6 @@ describe("NetworkManager", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

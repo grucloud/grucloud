@@ -161,8 +161,10 @@ const findDependencyRole =
       ),
   });
 
-export const findDependenciesRole = () =>
-  pipe(() => dependenciesFromPolicies, map(findDependencyRole()))();
+export const findDependenciesRole = pipe(
+  () => dependenciesFromPolicies,
+  map(findDependencyRole())
+);
 
 //TODO retry listAttachedRolePolicies NoSuchEntity
 const listAttachedRolePolicies = ({ endpoint }) =>
@@ -392,14 +394,16 @@ const iamRoleUpdate =
       tap(() => {
         assert(params);
       }),
-      () => ({ ...params, endpoint: iam }),
+      () => params,
+      assign({ endpoint: () => iam }),
       updateResourceObject({
         path: "AssumeRolePolicyDocument",
         onDeleted: updateAssumeRolePolicyDocument,
         onAdded: updateAssumeRolePolicyDocument,
         onUpdated: updateAssumeRolePolicyDocument,
       }),
-      () => ({ ...params, endpoint: iam }),
+      () => params,
+      assign({ endpoint: () => iam }),
       updateResourceObject({
         path: "Description",
         onDeleted: updateRole,

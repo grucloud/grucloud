@@ -4,15 +4,18 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("CodeCommit", function () {
-  it("ApprovalRuleTemplate", () =>
+  it(
+    "ApprovalRuleTemplate",
     pipe(
       () => ({
         groupType: "CodeCommit::ApprovalRuleTemplate",
         livesNotFound: ({ config }) => [{ approvalRuleTemplateName: "a123" }],
       }),
       awsResourceTest
-    )());
-  it("ApprovalRuleTemplateAssociation", () =>
+    )
+  );
+  it(
+    "ApprovalRuleTemplateAssociation",
     pipe(
       () => ({
         groupType: "CodeCommit::ApprovalRuleTemplateAssociation",
@@ -21,16 +24,20 @@ describe("CodeCommit", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Repository", () =>
+    )
+  );
+  it(
+    "Repository",
     pipe(
       () => ({
         groupType: "CodeCommit::Repository",
         livesNotFound: ({ config }) => [{ repositoryName: "r123" }],
       }),
       awsResourceTest
-    )());
-  it("RepositoryTriggers", () =>
+    )
+  );
+  it(
+    "RepositoryTriggers",
     pipe(
       () => ({
         groupType: "CodeCommit::RepositoryTriggers",
@@ -39,5 +46,6 @@ describe("CodeCommit", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

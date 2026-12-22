@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Config", function () {
-  it("AggregationAuthorization", () =>
+  it(
+    "AggregationAuthorization",
     pipe(
       () => ({
         groupType: "Config::AggregationAuthorization",
@@ -16,8 +17,10 @@ describe("Config", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("ConfigurationAggregator", () =>
+    )
+  );
+  it(
+    "ConfigurationAggregator",
     pipe(
       () => ({
         groupType: "Config::ConfigurationAggregator",
@@ -26,48 +29,60 @@ describe("Config", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("ConfigurationRecorder", () =>
+    )
+  );
+  it(
+    "ConfigurationRecorder",
     pipe(
       () => ({
         groupType: "Config::ConfigurationRecorder",
         livesNotFound: ({ config }) => [{ name: "b123" }],
       }),
       awsResourceTest
-    )());
-  it("ConfigurationRecorderStatus", () =>
+    )
+  );
+  it(
+    "ConfigurationRecorderStatus",
     pipe(
       () => ({
         groupType: "Config::ConfigurationRecorderStatus",
         livesNotFound: ({ config }) => [{ ConfigurationRecorderName: "b123" }],
       }),
       awsResourceTest
-    )());
-  it("ConformancePack", () =>
+    )
+  );
+  it(
+    "ConformancePack",
     pipe(
       () => ({
         groupType: "Config::ConformancePack",
         livesNotFound: ({ config }) => [{ ConformancePackName: "b123" }],
       }),
       awsResourceTest
-    )());
-  it("DeliveryChannel", () =>
+    )
+  );
+  it(
+    "DeliveryChannel",
     pipe(
       () => ({
         groupType: "Config::DeliveryChannel",
         livesNotFound: ({ config }) => [{ name: "b123" }],
       }),
       awsResourceTest
-    )());
-  it("OrganizationConfigRule", () =>
+    )
+  );
+  it(
+    "OrganizationConfigRule",
     pipe(
       () => ({
         groupType: "Config::OrganizationConfigRule",
         livesNotFound: ({ config }) => [{ OrganizationConfigRuleName: "b123" }],
       }),
       awsResourceTest
-    )());
-  it("OrganizationConformancePack", () =>
+    )
+  );
+  it(
+    "OrganizationConformancePack",
     pipe(
       () => ({
         groupType: "Config::OrganizationConformancePack",
@@ -76,21 +91,26 @@ describe("Config", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("RemediationConfiguration", () =>
+    )
+  );
+  it(
+    "RemediationConfiguration",
     pipe(
       () => ({
         groupType: "Config::RemediationConfiguration",
         livesNotFound: ({ config }) => [{ ConfigRuleName: "b123" }],
       }),
       awsResourceTest
-    )());
-  it.skip("RemediationException", () =>
+    )
+  );
+  it.skip(
+    "RemediationException",
     pipe(
       () => ({
         groupType: "Config::RemediationException",
         livesNotFound: ({ config }) => [{ ConfigRuleName: "b123" }],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

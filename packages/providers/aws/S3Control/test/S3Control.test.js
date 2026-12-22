@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("S3Control", function () {
-  it("AccessPoint", () =>
+  it(
+    "AccessPoint",
     pipe(
       () => ({
         groupType: "S3Control::AccessPoint",
@@ -13,7 +14,8 @@ describe("S3Control", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
   // TODO only for Outpost
   // it.skip("BucketReplication", () =>
   //   pipe([
@@ -25,7 +27,8 @@ describe("S3Control", function () {
   //     }),
   //     awsResourceTest,
   //   ])());
-  it("MultiRegionAccessPoint", () =>
+  it(
+    "MultiRegionAccessPoint",
     pipe(
       () => ({
         groupType: "S3Control::MultiRegionAccessPoint",
@@ -34,8 +37,10 @@ describe("S3Control", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("ObjectLambdaAccessPoint", () =>
+    )
+  );
+  it(
+    "ObjectLambdaAccessPoint",
     pipe(
       () => ({
         groupType: "S3Control::ObjectLambdaAccessPoint",
@@ -44,8 +49,10 @@ describe("S3Control", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it.skip("PublicAccessBlock", () =>
+    )
+  );
+  it.skip(
+    "PublicAccessBlock",
     pipe(
       () => ({
         groupType: "S3Control::PublicAccessBlock",
@@ -54,8 +61,10 @@ describe("S3Control", function () {
         skipGetById: true,
       }),
       awsResourceTest
-    )());
-  it("StorageLensConfiguration", () =>
+    )
+  );
+  it(
+    "StorageLensConfiguration",
     pipe(
       () => ({
         groupType: "S3Control::StorageLensConfiguration",
@@ -64,5 +73,6 @@ describe("S3Control", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

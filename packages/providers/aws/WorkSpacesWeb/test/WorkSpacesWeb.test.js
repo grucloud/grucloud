@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("WorkSpacesWeb", function () {
-  it("BrowserSettings", () =>
+  it(
+    "BrowserSettings",
     pipe(
       () => ({
         groupType: "WorkSpacesWeb::BrowserSettings",
@@ -17,8 +18,10 @@ describe("WorkSpacesWeb", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it.skip("IdentityProvider", () =>
+    )
+  );
+  it.skip(
+    "IdentityProvider",
     pipe(
       // TODO  Invalid Request. The provided identity provider ARN is invalid
       () => ({
@@ -32,8 +35,10 @@ describe("WorkSpacesWeb", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("NetworkSettings", () =>
+    )
+  );
+  it(
+    "NetworkSettings",
     pipe(
       () => ({
         groupType: "WorkSpacesWeb::NetworkSettings",
@@ -46,8 +51,10 @@ describe("WorkSpacesWeb", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Portal", () =>
+    )
+  );
+  it(
+    "Portal",
     pipe(
       () => ({
         groupType: "WorkSpacesWeb::Portal",
@@ -60,8 +67,10 @@ describe("WorkSpacesWeb", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("TrustStore", () =>
+    )
+  );
+  it(
+    "TrustStore",
     pipe(
       () => ({
         groupType: "WorkSpacesWeb::TrustStore",
@@ -74,8 +83,10 @@ describe("WorkSpacesWeb", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("UserAccessLoggingSettings", () =>
+    )
+  );
+  it(
+    "UserAccessLoggingSettings",
     pipe(
       () => ({
         groupType: "WorkSpacesWeb::UserAccessLoggingSettings",
@@ -90,8 +101,10 @@ describe("WorkSpacesWeb", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("UserSettings", () =>
+    )
+  );
+  it(
+    "UserSettings",
     pipe(
       () => ({
         groupType: "WorkSpacesWeb::UserSettings",
@@ -104,5 +117,6 @@ describe("WorkSpacesWeb", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

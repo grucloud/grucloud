@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("DynamoDB", function () {
-  it.skip("GlobalTable", () =>
+  it.skip(
+    "GlobalTable",
     pipe(
       () => ({
         groupType: "DynamoDB::GlobalTable",
@@ -15,8 +16,10 @@ describe("DynamoDB", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Table", () =>
+    )
+  );
+  it(
+    "Table",
     pipe(
       () => ({
         groupType: "DynamoDB::Table",
@@ -27,8 +30,10 @@ describe("DynamoDB", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("TableItem", () =>
+    )
+  );
+  it(
+    "TableItem",
     pipe(
       () => ({
         groupType: "DynamoDB::TableItem",
@@ -41,8 +46,10 @@ describe("DynamoDB", function () {
         skipGetByName: true,
       }),
       awsResourceTest
-    )());
-  it("KinesisStreamingDestination", () =>
+    )
+  );
+  it(
+    "KinesisStreamingDestination",
     pipe(
       () => ({
         groupType: "DynamoDB::KinesisStreamingDestination",
@@ -57,5 +64,6 @@ describe("DynamoDB", function () {
         skipGetById: true,
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

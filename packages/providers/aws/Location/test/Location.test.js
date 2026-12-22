@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Location", function () {
-  it("GeoFenceCollection", () =>
+  it(
+    "GeoFenceCollection",
     pipe(
       () => ({
         groupType: "Location::GeofenceCollection",
@@ -15,8 +16,10 @@ describe("Location", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Map", () =>
+    )
+  );
+  it(
+    "Map",
     pipe(
       () => ({
         groupType: "Location::Map",
@@ -27,32 +30,40 @@ describe("Location", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("PlaceIndex", () =>
+    )
+  );
+  it(
+    "PlaceIndex",
     pipe(
       () => ({
         groupType: "Location::PlaceIndex",
         livesNotFound: ({ config }) => [{ IndexName: "a123" }],
       }),
       awsResourceTest
-    )());
-  it("RouteCalculator", () =>
+    )
+  );
+  it(
+    "RouteCalculator",
     pipe(
       () => ({
         groupType: "Location::RouteCalculator",
         livesNotFound: ({ config }) => [{ CalculatorName: "c123" }],
       }),
       awsResourceTest
-    )());
-  it("Tracker", () =>
+    )
+  );
+  it(
+    "Tracker",
     pipe(
       () => ({
         groupType: "Location::Tracker",
         livesNotFound: ({ config }) => [{ TrackerName: "t123" }],
       }),
       awsResourceTest
-    )());
-  it("TrackerAssociation", () =>
+    )
+  );
+  it(
+    "TrackerAssociation",
     pipe(
       () => ({
         groupType: "Location::TrackerAssociation",
@@ -66,5 +77,6 @@ describe("Location", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

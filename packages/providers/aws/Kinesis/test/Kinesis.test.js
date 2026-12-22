@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Kinesis", function () {
-  it("Stream", () =>
+  it(
+    "Stream",
     pipe(
       () => ({
         groupType: "Kinesis::Stream",
@@ -15,8 +16,10 @@ describe("Kinesis", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("StreamConsumer", () =>
+    )
+  );
+  it(
+    "StreamConsumer",
     pipe(
       () => ({
         groupType: "Kinesis::StreamConsumer",
@@ -32,5 +35,6 @@ describe("Kinesis", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

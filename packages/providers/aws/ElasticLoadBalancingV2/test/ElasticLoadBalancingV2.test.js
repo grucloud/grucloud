@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("ElasticLoadBalancingV2", function () {
-  it("Listener", () =>
+  it(
+    "Listener",
     pipe(
       () => ({
         groupType: "ElasticLoadBalancingV2::Listener",
@@ -17,8 +18,10 @@ describe("ElasticLoadBalancingV2", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("LoadBalancer", () =>
+    )
+  );
+  it(
+    "LoadBalancer",
     pipe(
       () => ({
         groupType: "ElasticLoadBalancingV2::LoadBalancer",
@@ -32,8 +35,10 @@ describe("ElasticLoadBalancingV2", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("TargetGroup", () =>
+    )
+  );
+  it(
+    "TargetGroup",
     pipe(
       () => ({
         groupType: "ElasticLoadBalancingV2::TargetGroup",
@@ -46,8 +51,10 @@ describe("ElasticLoadBalancingV2", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("TargetGroupAttachments", () =>
+    )
+  );
+  it(
+    "TargetGroupAttachments",
     pipe(
       () => ({
         groupType: "ElasticLoadBalancingV2::TargetGroupAttachments",
@@ -68,9 +75,11 @@ describe("ElasticLoadBalancingV2", function () {
         skipGetByName: true,
       }),
       awsResourceTest
-    )());
+    )
+  );
   //TargetGroupArn
-  it("Rule", () =>
+  it(
+    "Rule",
     pipe(
       () => ({
         groupType: "ElasticLoadBalancingV2::Rule",
@@ -83,5 +92,6 @@ describe("ElasticLoadBalancingV2", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

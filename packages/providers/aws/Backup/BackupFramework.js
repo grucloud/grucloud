@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { defaultsDeep, eq, get, identity, pick, pipe, tap } from "riocuru";
+import { assign, defaultsDeep, eq, get, identity, pick, pipe } from "riocuru";
 import { buildTagsObject } from "@grucloud/core/Common.js";
 import { getByNameCore } from "@grucloud/core/Common.js";
 
@@ -54,7 +54,7 @@ export const BackupFramework = ({}) => ({
     method: "createFramework",
     pickCreated: ({ payload }) => pipe(identity),
     filterPayload: ({ Tags, ...other }) =>
-      pipe(() => ({ ...other, FrameworkTags: Tags }))(),
+      pipe(other, assign({ FrameworkTags: Tags }))(),
     isInstanceUp: eq(get("DeploymentStatus"), "COMPLETED"),
     isInstanceError: eq(get("DeploymentStatus"), "FAILED"),
   },
@@ -68,10 +68,12 @@ export const BackupFramework = ({}) => ({
     method: "deleteFramework",
     pickId,
   },
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,

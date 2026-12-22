@@ -180,9 +180,7 @@ export const OrganisationsPolicyAttachment = () => ({
       tap((params) => {
         assert(policy);
       }),
-      () => ({
-        PolicyId: getField(policy, "PolicyId"),
-      }),
+      all({ PolicyId: () => getField(policy, "PolicyId") }),
       switchCase(
         () => account,
         defaultsDeep({ TargetId: getField(account, "Id") }),

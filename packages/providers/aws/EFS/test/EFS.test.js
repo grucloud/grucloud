@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("EFS", function () {
-  it("FileSystem", () =>
+  it(
+    "FileSystem",
     pipe(
       () => ({
         groupType: "EFS::FileSystem",
@@ -17,8 +18,10 @@ describe("EFS", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("FileSystemPolicy", () =>
+    )
+  );
+  it(
+    "FileSystemPolicy",
     pipe(
       () => ({
         groupType: "EFS::FileSystemPolicy",
@@ -31,8 +34,10 @@ describe("EFS", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("AccessPoint", () =>
+    )
+  );
+  it(
+    "AccessPoint",
     pipe(
       () => ({
         groupType: "EFS::AccessPoint",
@@ -45,8 +50,10 @@ describe("EFS", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("MountTarget", () =>
+    )
+  );
+  it(
+    "MountTarget",
     pipe(
       () => ({
         groupType: "EFS::MountTarget",
@@ -57,5 +64,6 @@ describe("EFS", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

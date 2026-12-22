@@ -18,6 +18,7 @@ import {
   isDeepEqual,
   isEmpty,
   isFunction,
+  isIn,
   isObject,
   keys,
   last,
@@ -390,68 +391,64 @@ export const compareAws =
 
 const proxyHandler = ({ endpointName, endpoint }) => ({
   get: (target, name, receiver) =>
-    switchCase(
-      () => eq(name, "then")(),
-      undefined,
-      () =>
-        pipe(
-          tap(() => {
-            //assert(endpointName);
-            assert(endpoint);
-            assert(isFunction(endpoint[name]), `${name} is not a function`);
-          }),
-          () =>
-            (...args) =>
-              retryCall({
-            name: `${endpointName}.${name}`,
-            //name: `${endpointName}.${name} ${JSON.stringify(args)}`,
-            fn: pipe(
-              () => endpoint[name](...args),
+    switchCase(eq(name, "then"), undefined, () =>
+      pipe(
+        tap(() => {
+          //assert(endpointName);
+          assert(endpoint);
+          assert(isFunction(endpoint[name]), `${name} is not a function`);
+        }),
+        () =>
+          (...args) =>
+            retryCall({
+              name: `${endpointName}.${name}`,
+              //name: `${endpointName}.${name} ${JSON.stringify(args)}`,
+              fn: pipe(
+                () => endpoint[name](...args),
 
-              omit(["$metadata"])
-            ),
-            isExpectedResult: () => true,
-            config: { retryDelay: 30e3 },
-            shouldRetryOnException: ({ error, name }) =>
-              pipe(
-                or(
-                  pipe(
-                    //TODO common with Retry.js
-                    () => [
-                      "ECONNRESET",
-                      "ERR_HTTP2_STREAM_CANCEL",
-                      "ENETDOWN",
-                      "EPROTO",
-                      "ENOTFOUND",
-                      "EHOSTUNREACH",
-                      "ERR_SOCKET_CONNECTION_TIMEOUT",
-                    ],
-                    includes(error.code)
+                omit(["$metadata"])
+              ),
+              isExpectedResult: () => true,
+              config: { retryDelay: 30e3 },
+              shouldRetryOnException: ({ error, name }) =>
+                pipe(
+                  or(
+                    pipe(
+                      () => error.code,
+                      isIn([
+                        "ECONNRESET",
+                        "ERR_HTTP2_STREAM_CANCEL",
+                        "ENETDOWN",
+                        "EPROTO",
+                        "ENOTFOUND",
+                        "EHOSTUNREACH",
+                        "ERR_SOCKET_CONNECTION_TIMEOUT",
+                      ])
+                    ),
+                    pipe(
+                      () => error.name,
+                      isIn([
+                        "Throttling",
+                        "ThrottlingException",
+                        "UnknownEndpoint",
+                        "TooManyRequestsException",
+                        "OperationAborted",
+                        "TimeoutError",
+                        "ServiceUnavailable",
+                        "RequestLimitExceeded",
+                        "SyntaxError", // SDK v3 JSON.parse exception
+                        "InvalidSignatureException",
+                      ])
+                    )
                   ),
-                  pipe(
-                    () => [
-                      "Throttling",
-                      "ThrottlingException",
-                      "UnknownEndpoint",
-                      "TooManyRequestsException",
-                      "OperationAborted",
-                      "TimeoutError",
-                      "ServiceUnavailable",
-                      "RequestLimitExceeded",
-                      "SyntaxError", // SDK v3 JSON.parse exception
-                      "InvalidSignatureException",
-                    ],
-                    includes(error.name)
-                  )
-                ),
-                tap.if(identity, () => {
-                  logger.info(
-                    `shouldRetryOnException: ${name}: retrying, name: ${error.name}`
-                  );
-                })
-              )(),
-              })
-        )()
+                  tap.if(identity, () => {
+                    logger.info(
+                      `shouldRetryOnException: ${name}: retrying, name: ${error.name}`
+                    );
+                  })
+                )(),
+            })
+      )()
     )(),
 });
 
@@ -954,11 +951,11 @@ export const revokeSecurityGroupIngress =
     tryCatch(
       () => endpoint().revokeSecurityGroupIngress(params),
       tap.if(
-        not(({ name }) =>
-          includes(name)([
-            "InvalidPermission.NotFound",
-            "InvalidGroup.NotFound",
-          ])
+        not(
+          pipe(
+            get("name"),
+            isIn(["InvalidPermission.NotFound", "InvalidGroup.NotFound"])
+          )
         ),
         (error) => Promise.reject(Error(error.message))
       )

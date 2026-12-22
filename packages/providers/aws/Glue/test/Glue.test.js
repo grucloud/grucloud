@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Glue", function () {
-  it("Database", () =>
+  it(
+    "Database",
     pipe(
       () => ({
         groupType: "Glue::Database",
@@ -15,8 +16,10 @@ describe("Glue", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Classifier", () =>
+    )
+  );
+  it(
+    "Classifier",
     pipe(
       () => ({
         groupType: "Glue::Classifier",
@@ -27,8 +30,10 @@ describe("Glue", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Connection", () =>
+    )
+  );
+  it(
+    "Connection",
     pipe(
       () => ({
         groupType: "Glue::Connection",
@@ -39,8 +44,10 @@ describe("Glue", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Crawler", () =>
+    )
+  );
+  it(
+    "Crawler",
     pipe(
       () => ({
         groupType: "Glue::Crawler",
@@ -51,8 +58,10 @@ describe("Glue", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("DevEndpoint", () =>
+    )
+  );
+  it(
+    "DevEndpoint",
     pipe(
       () => ({
         groupType: "Glue::Crawler",
@@ -63,8 +72,10 @@ describe("Glue", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Job", () =>
+    )
+  );
+  it(
+    "Job",
     pipe(
       () => ({
         groupType: "Glue::Job",
@@ -75,16 +86,20 @@ describe("Glue", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("MLTransform", () =>
+    )
+  );
+  it(
+    "MLTransform",
     pipe(
       () => ({
         groupType: "Glue::MLTransform",
         livesNotFound: ({ config }) => [{ TransformId: "t12345" }],
       }),
       awsResourceTest
-    )());
-  it("Partition", () =>
+    )
+  );
+  it(
+    "Partition",
     pipe(
       () => ({
         groupType: "Glue::Partition",
@@ -97,8 +112,10 @@ describe("Glue", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Registry", () =>
+    )
+  );
+  it(
+    "Registry",
     pipe(
       () => ({
         groupType: "Glue::Registry",
@@ -111,16 +128,20 @@ describe("Glue", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("ResourcePolicy", () =>
+    )
+  );
+  it(
+    "ResourcePolicy",
     pipe(
       () => ({
         groupType: "Glue::ResourcePolicy",
         livesNotFound: ({ config }) => [{ PolicyHash: "123456789" }],
       }),
       awsResourceTest
-    )());
-  it("Schema", () =>
+    )
+  );
+  it(
+    "Schema",
     pipe(
       () => ({
         groupType: "Glue::Schema",
@@ -132,8 +153,10 @@ describe("Glue", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("SecurityConfiguration", () =>
+    )
+  );
+  it(
+    "SecurityConfiguration",
     pipe(
       () => ({
         groupType: "Glue::SecurityConfiguration",
@@ -144,8 +167,10 @@ describe("Glue", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Table", () =>
+    )
+  );
+  it(
+    "Table",
     pipe(
       () => ({
         groupType: "Glue::Table",
@@ -157,8 +182,10 @@ describe("Glue", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Trigger", () =>
+    )
+  );
+  it(
+    "Trigger",
     pipe(
       () => ({
         groupType: "Glue::Trigger",
@@ -169,8 +196,10 @@ describe("Glue", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("UserDefinedFunction", () =>
+    )
+  );
+  it(
+    "UserDefinedFunction",
     pipe(
       () => ({
         groupType: "Glue::UserDefinedFunction",
@@ -182,8 +211,10 @@ describe("Glue", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Workflow", () =>
+    )
+  );
+  it(
+    "Workflow",
     pipe(
       () => ({
         groupType: "Glue::Workflow",
@@ -194,5 +225,6 @@ describe("Glue", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

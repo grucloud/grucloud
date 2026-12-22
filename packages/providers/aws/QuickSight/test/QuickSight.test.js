@@ -4,15 +4,18 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("QuickSight", function () {
-  it("AccountSubscription", () =>
+  it(
+    "AccountSubscription",
     pipe(
       () => ({
         groupType: "QuickSight::AccountSubscription",
         livesNotFound: ({ config }) => [{ AwsAccountId: config.accountId() }],
       }),
       awsResourceTest
-    )());
-  it("Analysis", () =>
+    )
+  );
+  it(
+    "Analysis",
     pipe(
       () => ({
         groupType: "QuickSight::Analysis",
@@ -21,8 +24,10 @@ describe("QuickSight", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Dashboard", () =>
+    )
+  );
+  it(
+    "Dashboard",
     pipe(
       () => ({
         groupType: "QuickSight::Dashboard",
@@ -31,8 +36,10 @@ describe("QuickSight", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("DataSet", () =>
+    )
+  );
+  it(
+    "DataSet",
     pipe(
       () => ({
         groupType: "QuickSight::DataSet",
@@ -41,8 +48,10 @@ describe("QuickSight", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("DataSource", () =>
+    )
+  );
+  it(
+    "DataSource",
     pipe(
       () => ({
         groupType: "QuickSight::DataSource",
@@ -51,8 +60,10 @@ describe("QuickSight", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("IAMPolicyAssignment", () =>
+    )
+  );
+  it(
+    "IAMPolicyAssignment",
     pipe(
       () => ({
         groupType: "QuickSight::IAMPolicyAssignment",
@@ -65,8 +76,10 @@ describe("QuickSight", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Folder", () =>
+    )
+  );
+  it(
+    "Folder",
     pipe(
       () => ({
         groupType: "QuickSight::Folder",
@@ -75,8 +88,10 @@ describe("QuickSight", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("FolderMembership", () =>
+    )
+  );
+  it(
+    "FolderMembership",
     pipe(
       () => ({
         groupType: "QuickSight::FolderMembership",
@@ -90,8 +105,10 @@ describe("QuickSight", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Group", () =>
+    )
+  );
+  it(
+    "Group",
     pipe(
       () => ({
         groupType: "QuickSight::Group",
@@ -104,8 +121,10 @@ describe("QuickSight", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("GroupMembership", () =>
+    )
+  );
+  it(
+    "GroupMembership",
     pipe(
       () => ({
         groupType: "QuickSight::GroupMembership",
@@ -118,8 +137,10 @@ describe("QuickSight", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Ingestion", () =>
+    )
+  );
+  it(
+    "Ingestion",
     pipe(
       () => ({
         groupType: "QuickSight::Ingestion",
@@ -132,8 +153,10 @@ describe("QuickSight", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Template", () =>
+    )
+  );
+  it(
+    "Template",
     pipe(
       () => ({
         groupType: "QuickSight::Template",
@@ -145,8 +168,10 @@ describe("QuickSight", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("TemplateAlias", () =>
+    )
+  );
+  it(
+    "TemplateAlias",
     pipe(
       () => ({
         groupType: "QuickSight::TemplateAlias",
@@ -159,8 +184,10 @@ describe("QuickSight", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("RefreshSchedule", () =>
+    )
+  );
+  it(
+    "RefreshSchedule",
     pipe(
       () => ({
         groupType: "QuickSight::RefreshSchedule",
@@ -173,24 +200,30 @@ describe("QuickSight", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it.skip("Topic", () =>
+    )
+  );
+  it.skip(
+    "Topic",
     pipe(
       () => ({
         groupType: "QuickSight::Topic",
         livesNotFound: ({ config }) => [{ AwsAccountId: config.accountId() }],
       }),
       awsResourceTest
-    )());
-  it.skip("TopicPermission", () =>
+    )
+  );
+  it.skip(
+    "TopicPermission",
     pipe(
       () => ({
         groupType: "QuickSight::TopicPermission",
         livesNotFound: ({ config }) => [{ AwsAccountId: config.accountId() }],
       }),
       awsResourceTest
-    )());
-  it("Theme", () =>
+    )
+  );
+  it(
+    "Theme",
     pipe(
       () => ({
         groupType: "QuickSight::Theme",
@@ -199,8 +232,10 @@ describe("QuickSight", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("User", () =>
+    )
+  );
+  it(
+    "User",
     pipe(
       () => ({
         groupType: "QuickSight::User",
@@ -209,8 +244,10 @@ describe("QuickSight", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("VPCConnection", () =>
+    )
+  );
+  it(
+    "VPCConnection",
     pipe(
       () => ({
         groupType: "QuickSight::VPCConnection",
@@ -219,5 +256,6 @@ describe("QuickSight", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

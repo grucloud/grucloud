@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Budgets", function () {
-  it("Budget", () =>
+  it(
+    "Budget",
     pipe(
       () => ({
         groupType: "Budgets::Budget",
@@ -16,8 +17,10 @@ describe("Budgets", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it.skip("Budget", () =>
+    )
+  );
+  it.skip(
+    "Budget",
     pipe(
       () => ({
         groupType: "Budgets::Action",
@@ -29,5 +32,6 @@ describe("Budgets", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

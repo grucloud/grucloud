@@ -4,23 +4,28 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Macie2", function () {
-  it("Account", () =>
+  it(
+    "Account",
     pipe(
       () => ({
         groupType: "Macie2::Account",
         livesNotFound: ({ config }) => [{}],
       }),
       awsResourceTest
-    )());
-  it("ClassificationExportConfiguration", () =>
+    )
+  );
+  it(
+    "ClassificationExportConfiguration",
     pipe(
       () => ({
         groupType: "Macie2::ClassificationExportConfiguration",
         livesNotFound: ({ config }) => [{}],
       }),
       awsResourceTest
-    )());
-  it("ClassificationJob", () =>
+    )
+  );
+  it(
+    "ClassificationJob",
     pipe(
       () => ({
         groupType: "Macie2::ClassificationJob",
@@ -28,8 +33,10 @@ describe("Macie2", function () {
         skipDelete: true,
       }),
       awsResourceTest
-    )());
-  it("CustomDataIdentifier", () =>
+    )
+  );
+  it(
+    "CustomDataIdentifier",
     pipe(
       () => ({
         groupType: "Macie2::CustomDataIdentifier",
@@ -38,8 +45,10 @@ describe("Macie2", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("FindingsFilter", () =>
+    )
+  );
+  it(
+    "FindingsFilter",
     pipe(
       () => ({
         groupType: "Macie2::FindingsFilter",
@@ -48,8 +57,10 @@ describe("Macie2", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("InvitationAccepter", () =>
+    )
+  );
+  it(
+    "InvitationAccepter",
     pipe(
       () => ({
         groupType: "Macie2::InvitationAccepter",
@@ -58,21 +69,26 @@ describe("Macie2", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Member", () =>
+    )
+  );
+  it(
+    "Member",
     pipe(
       () => ({
         groupType: "Macie2::Member",
         livesNotFound: ({ config }) => [{ accountId: "123456789012" }],
       }),
       awsResourceTest
-    )());
-  it("OrganizationAdminAccount", () =>
+    )
+  );
+  it(
+    "OrganizationAdminAccount",
     pipe(
       () => ({
         groupType: "Macie2::OrganizationAdminAccount",
         livesNotFound: ({ config }) => [{ adminAccountId: "123456789012" }],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

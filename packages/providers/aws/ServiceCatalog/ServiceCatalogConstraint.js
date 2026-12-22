@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { all, assign, defaultsDeep, get, omit, pipe, tap, when } from "riocuru";
+import { all, assign, defaultsDeep, get, pipe, tap, when } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -129,11 +129,8 @@ export const ServiceCatalogConstraint = () => ({
       ({ live }) =>
       ({ ConstraintDetail, ConstraintParameters, Status }) =>
         pipe(
-          () => ({
-            ...ConstraintDetail,
-            Status,
-            Parameters: ConstraintParameters,
-          }),
+          () => ConstraintDetail,
+          assign({ Status, Parameters: ConstraintParameters }),
           toConstraintId,
           assign({ Parameters: pipe(get("Parameters"), JSON.parse) })
         )(),

@@ -62,11 +62,11 @@ const createPatchOperations = pipe(
       () => settings,
       map.entries(([key, value]) => [
         key,
-        pipe(() => ({
+        all({
           op: "replace",
-          path: `/${path}/${translateProperty(key)}`,
-          value: value.toString(),
-        }))(),
+          path: () => `/${path}/${translateProperty(key)}`,
+          value: () => value.toString(),
+        })(),
       ]),
       values
     )(),

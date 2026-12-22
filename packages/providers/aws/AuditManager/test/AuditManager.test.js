@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("AuditManager", function () {
-  it("AccountRegistration", () =>
+  it(
+    "AccountRegistration",
     pipe(
       () => ({
         groupType: "AuditManager::AccountRegistration",
@@ -12,8 +13,10 @@ describe("AuditManager", function () {
         skipDelete: true,
       }),
       awsResourceTest
-    )());
-  it("Assessment", () =>
+    )
+  );
+  it(
+    "Assessment",
     pipe(
       () => ({
         groupType: "AuditManager::Assessment",
@@ -22,8 +25,10 @@ describe("AuditManager", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("AssessmentDelegation", () =>
+    )
+  );
+  it(
+    "AssessmentDelegation",
     pipe(
       () => ({
         groupType: "AuditManager::AssessmentDelegation",
@@ -35,8 +40,10 @@ describe("AuditManager", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("AssessmentFramework", () =>
+    )
+  );
+  it(
+    "AssessmentFramework",
     pipe(
       () => ({
         groupType: "AuditManager::AssessmentFramework",
@@ -45,8 +52,10 @@ describe("AuditManager", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("AssessmentFrameworkShare", () =>
+    )
+  );
+  it(
+    "AssessmentFrameworkShare",
     pipe(
       () => ({
         groupType: "AuditManager::AssessmentFrameworkShare",
@@ -55,8 +64,10 @@ describe("AuditManager", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("AssessmentReport", () =>
+    )
+  );
+  it(
+    "AssessmentReport",
     pipe(
       () => ({
         groupType: "AuditManager::AssessmentReport",
@@ -68,8 +79,10 @@ describe("AuditManager", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Control", () =>
+    )
+  );
+  it(
+    "Control",
     pipe(
       () => ({
         groupType: "AuditManager::Control",
@@ -78,8 +91,10 @@ describe("AuditManager", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Settings", () =>
+    )
+  );
+  it(
+    "Settings",
     pipe(
       () => ({
         groupType: "AuditManager::Settings",
@@ -89,13 +104,16 @@ describe("AuditManager", function () {
         skipGetByName: true,
       }),
       awsResourceTest
-    )());
-  it("OrganizationAdminAccount", () =>
+    )
+  );
+  it(
+    "OrganizationAdminAccount",
     pipe(
       () => ({
         groupType: "AuditManager::OrganizationAdminAccount",
         livesNotFound: ({ config }) => [{ adminAccountId: "123456789012" }],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

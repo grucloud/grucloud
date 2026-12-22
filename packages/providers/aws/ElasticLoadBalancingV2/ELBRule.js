@@ -54,11 +54,7 @@ const findName =
       tap((listenerName) => {
         assert(listenerName);
       }),
-      switchCase(
-        () => live.IsDefault,
-        prepend("rule-default-"),
-        prepend("rule::")
-      ),
+      prepend(switchCase(() => live.IsDefault, "rule-default-", "rule::")()),
       append(`::${live.Priority}`)
     )();
 

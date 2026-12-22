@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("GuardDuty", function () {
-  it("Detector", () =>
+  it(
+    "Detector",
     pipe(
       () => ({
         groupType: "GuardDuty::Detector",
@@ -13,8 +14,10 @@ describe("GuardDuty", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Filter", () =>
+    )
+  );
+  it(
+    "Filter",
     pipe(
       () => ({
         groupType: "GuardDuty::Filter",
@@ -26,16 +29,20 @@ describe("GuardDuty", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it.skip("InviteAccepter", () =>
+    )
+  );
+  it.skip(
+    "InviteAccepter",
     pipe(
       () => ({
         groupType: "GuardDuty::InviteAccepter",
         livesNotFound: ({ config }) => [{}],
       }),
       awsResourceTest
-    )());
-  it("IpSet", () =>
+    )
+  );
+  it(
+    "IpSet",
     pipe(
       () => ({
         groupType: "GuardDuty::IPSet",
@@ -44,8 +51,10 @@ describe("GuardDuty", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Member", () =>
+    )
+  );
+  it(
+    "Member",
     pipe(
       () => ({
         groupType: "GuardDuty::Member",
@@ -57,8 +66,10 @@ describe("GuardDuty", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("OrganizationAdminAccount", () =>
+    )
+  );
+  it(
+    "OrganizationAdminAccount",
     pipe(
       () => ({
         groupType: "GuardDuty::OrganizationAdminAccount",
@@ -66,8 +77,10 @@ describe("GuardDuty", function () {
         skipGetByName: true,
       }),
       awsResourceTest
-    )());
-  it("OrganizationConfiguration", () =>
+    )
+  );
+  it(
+    "OrganizationConfiguration",
     pipe(
       () => ({
         groupType: "GuardDuty::OrganizationConfiguration",
@@ -77,8 +90,10 @@ describe("GuardDuty", function () {
         skipDelete: true,
       }),
       awsResourceTest
-    )());
-  it("PublishingDestination", () =>
+    )
+  );
+  it(
+    "PublishingDestination",
     pipe(
       () => ({
         groupType: "GuardDuty::PublishingDestination",
@@ -90,8 +105,10 @@ describe("GuardDuty", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("ThreatIntelSet", () =>
+    )
+  );
+  it(
+    "ThreatIntelSet",
     pipe(
       () => ({
         groupType: "GuardDuty::ThreatIntelSet",
@@ -103,5 +120,6 @@ describe("GuardDuty", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

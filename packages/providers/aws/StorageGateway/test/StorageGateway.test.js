@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("StorageGateway", function () {
-  it("Cache", () =>
+  it(
+    "Cache",
     pipe(
       () => ({
         groupType: "StorageGateway::Cache",
@@ -18,8 +19,10 @@ describe("StorageGateway", function () {
         skipDelete: true,
       }),
       awsResourceTest
-    )());
-  it("Gateway", () =>
+    )
+  );
+  it(
+    "Gateway",
     pipe(
       () => ({
         groupType: "StorageGateway::Gateway",
@@ -32,8 +35,10 @@ describe("StorageGateway", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("TapePool", () =>
+    )
+  );
+  it(
+    "TapePool",
     pipe(
       () => ({
         groupType: "StorageGateway::TapePool",
@@ -46,8 +51,10 @@ describe("StorageGateway", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Volume", () =>
+    )
+  );
+  it(
+    "Volume",
     pipe(
       () => ({
         groupType: "StorageGateway::Volume",
@@ -60,5 +67,6 @@ describe("StorageGateway", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

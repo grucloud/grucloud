@@ -4,15 +4,18 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Rekognition", function () {
-  it("Collection", () =>
+  it(
+    "Collection",
     pipe(
       () => ({
         groupType: "Rekognition::Collection",
         livesNotFound: ({ config }) => [{ CollectionId: "c1234567" }],
       }),
       awsResourceTest
-    )());
-  it("Project", () =>
+    )
+  );
+  it(
+    "Project",
     pipe(
       () => ({
         groupType: "Rekognition::Project",
@@ -26,8 +29,10 @@ describe("Rekognition", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("StreamProcessor", () =>
+    )
+  );
+  it(
+    "StreamProcessor",
     pipe(
       () => ({
         groupType: "Rekognition::StreamProcessor",
@@ -38,5 +43,6 @@ describe("Rekognition", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

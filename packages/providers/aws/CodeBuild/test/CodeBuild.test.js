@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("CodeBuild", function () {
-  it("Project", () =>
+  it(
+    "Project",
     pipe(
       () => ({
         groupType: "CodeBuild::Project",
@@ -15,8 +16,10 @@ describe("CodeBuild", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("ReportGroup", () =>
+    )
+  );
+  it(
+    "ReportGroup",
     pipe(
       () => ({
         groupType: "CodeBuild::ReportGroup",
@@ -29,8 +32,10 @@ describe("CodeBuild", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it.skip("ResourcePolicy", () =>
+    )
+  );
+  it.skip(
+    "ResourcePolicy",
     pipe(
       () => ({
         groupType: "CodeBuild::ResourcePolicy",
@@ -41,8 +46,10 @@ describe("CodeBuild", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it.skip("SourceCredential", () =>
+    )
+  );
+  it.skip(
+    "SourceCredential",
     pipe(
       () => ({
         groupType: "CodeBuild::SourceCredential",
@@ -53,8 +60,10 @@ describe("CodeBuild", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it.skip("Webhook", () =>
+    )
+  );
+  it.skip(
+    "Webhook",
     pipe(
       () => ({
         groupType: "CodeBuild::Webhook",
@@ -65,5 +74,6 @@ describe("CodeBuild", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

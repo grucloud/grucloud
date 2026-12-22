@@ -4,15 +4,18 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("CloudHSMV2", function () {
-  it("Cluster", () =>
+  it(
+    "Cluster",
     pipe(
       () => ({
         groupType: "CloudHSMV2::Cluster",
         livesNotFound: ({ config }) => [{ ClusterId: "cluster-igklspoyj5v" }],
       }),
       awsResourceTest
-    )());
-  it("Hsm", () =>
+    )
+  );
+  it(
+    "Hsm",
     pipe(
       () => ({
         groupType: "CloudHSMV2::Hsm",
@@ -22,5 +25,6 @@ describe("CloudHSMV2", function () {
         skipGetByName: true,
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

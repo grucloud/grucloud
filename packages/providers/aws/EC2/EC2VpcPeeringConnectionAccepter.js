@@ -5,7 +5,7 @@ import {
   filter,
   first,
   get,
-  includes,
+  isIn,
   isObject,
   not,
   pick,
@@ -17,8 +17,9 @@ import {
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { retryCall } from "@grucloud/core/Retry.js";
 
-const isInstanceDown = pipe(get("Status.Code"), (code) =>
-  pipe(() => ["deleted", "failed", "pending-acceptance"], includes(code))()
+const isInstanceDown = pipe(
+  get("Status.Code"),
+  isIn(["deleted", "failed", "pending-acceptance"])
 );
 
 const findId = () => pipe(get("VpcPeeringConnectionId"));
@@ -70,9 +71,7 @@ export const EC2VpcPeeringConnectionAccepter = ({ compare }) => ({
     "RequesterVpcInfo",
   ],
   ignoreResource: () =>
-    pipe(get("live.Status.Code"), (code) =>
-      pipe(() => ["deleted", "failed"], includes(code))()
-    ),
+    pipe(get("live.Status.Code"), isIn(["deleted", "failed"])),
   filterLive: ({ providerConfig }) => pipe(pick([])),
   compare: compare({
     filterTarget: () => pipe(pick([])),
@@ -116,13 +115,12 @@ export const EC2VpcPeeringConnectionAccepter = ({ compare }) => ({
                 //What if multiple peer connections ? for instance in the same region
                 first,
                 tap.if(
-                  pipe(get("Status"), ({ Code }) =>
-                    pipe(() => ["rejected", "failed"], includes(Code))()
-                  ),
                   pipe(
-                    get("Status.Message"),
-                    Error,
-                    (err) => Promise.reject(err)
+                    get("Status"),
+                    pipe(get("Code"), isIn(["rejected", "failed"]))
+                  ),
+                  pipe(get("Status.Message"), Error, (err) =>
+                    Promise.reject(err)
                   )
                 )
               ),

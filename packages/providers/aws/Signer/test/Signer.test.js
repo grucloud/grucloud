@@ -6,7 +6,8 @@ import { awsResourceTest } from "../../AwsResourceTester.js";
 const config = () => ({ includeGroups: ["Signer"] });
 
 describe("Signer", function () {
-  it("SigningJob", () =>
+  it(
+    "SigningJob",
     pipe(
       () => ({
         config,
@@ -16,8 +17,10 @@ describe("Signer", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("SigningProfile", () =>
+    )
+  );
+  it(
+    "SigningProfile",
     pipe(
       () => ({
         config,
@@ -27,8 +30,10 @@ describe("Signer", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("SigningProfilePermission", () =>
+    )
+  );
+  it(
+    "SigningProfilePermission",
     pipe(
       () => ({
         config,
@@ -38,5 +43,6 @@ describe("Signer", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

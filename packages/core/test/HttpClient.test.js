@@ -20,51 +20,53 @@ const sendJson = ({ res, status = 200, headers = {}, body }) => {
 };
 
 const handleRequest = ({ req, res }) =>
-  pipe(
-    req,
-    readBody,
-    (body) =>
-      pipe(
-        req,
-        get("url"),
-        switchCase(
-          eq("/fail"),
-          pipe(
-            () => ({
-              res,
-              status: 400,
-              body: { error: { message: "bad input" } },
-            }),
-            sendJson
-          ),
-          eq("/empty"),
-          () => {
-            res.writeHead(204);
-            res.end();
-          },
-          eq("/text"),
-          () => {
-            res.writeHead(200, { "content-type": "text/plain" });
-            res.end("plain-ok");
-          },
-          eq("/slow"),
-          () => setTimeout(() => sendJson({ res, body: { slow: true } }), 200),
-          pipe(
-            () => ({
-              res,
-              headers: { "x-custom": "yes", location: "/created/1" },
-              body: {
-                method: req.method,
-                url: req.url,
-                auth: req.headers.authorization,
-                contentType: req.headers["content-type"],
-                body,
-              },
-            }),
-            sendJson
-          )
+  pipe(req, readBody, (body) =>
+    pipe(
+      req,
+      get("url"),
+      switchCase(
+        eq("/fail"),
+        pipe(
+          () => ({
+            res,
+            status: 400,
+            body: { error: { message: "bad input" } },
+          }),
+          sendJson
+        ),
+        eq("/empty"),
+        () => {
+          res.writeHead(204);
+          res.end();
+        },
+        eq("/binary"),
+        () => {
+          res.writeHead(200, { "content-type": "application/octet-stream" });
+          res.end(Buffer.from([0, 128, 255, 13, 10]));
+        },
+        eq("/text"),
+        () => {
+          res.writeHead(200, { "content-type": "text/plain" });
+          res.end("plain-ok");
+        },
+        eq("/slow"),
+        () => setTimeout(() => sendJson({ res, body: { slow: true } }), 200),
+        pipe(
+          () => ({
+            res,
+            headers: { "x-custom": "yes", location: "/created/1" },
+            body: {
+              method: req.method,
+              url: req.url,
+              auth: req.headers.authorization,
+              contentType: req.headers["content-type"],
+              body,
+            },
+          }),
+          sendJson
         )
       )
+    )
   );
 
 describe("HttpClient", function () {
@@ -86,6 +88,20 @@ describe("HttpClient", function () {
   );
 
   after(() => new Promise((resolve) => server.close(resolve)));
+
+  it(
+    "returns raw bytes for arraybuffer responses",
+    pipe(
+      () =>
+        state.client.get("/binary", {
+          baseURL: state.origin,
+          responseType: "arraybuffer",
+        }),
+      tap(({ data }) => {
+        assert.deepEqual(data, Buffer.from([0, 128, 255, 13, 10]));
+      })
+    )
+  );
 
   it(
     "get joins baseURL, applies onHeaders, and returns lowercase headers",

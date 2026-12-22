@@ -8,19 +8,18 @@ describe("AwsDomain", function () {
   const types = ["Domain"];
   const domainName = "grucloud.org";
 
-  const createProvider = () =>
-    pipe(
-      () => ({
-        config: () => ({}),
-      }),
-      AwsProvider,
-      tap((provider) => {
-        state.domain = provider.Route53Domains.useDomain({
-          name: domainName,
-        });
-      }),
-      tap(callProp("start"))
-    )();
+  const createProvider = pipe(
+    () => ({
+      config: () => ({}),
+    }),
+    AwsProvider,
+    tap((provider) => {
+      state.domain = provider.Route53Domains.useDomain({
+        name: domainName,
+      });
+    }),
+    tap(callProp("start"))
+  );
   before(() =>
     pipe(createProvider, (created) => {
       state.provider = created;

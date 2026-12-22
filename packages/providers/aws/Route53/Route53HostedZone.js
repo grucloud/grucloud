@@ -128,7 +128,8 @@ const decorate =
   ({ endpoint, config }) =>
   ({ DelegationSet, HostedZone }) =>
     pipe(
-      () => ({ ...HostedZone, DelegationSet }),
+      () => HostedZone,
+      assign({ DelegationSet }),
       tap(({ Id }) => {
         assert(Id);
       }),

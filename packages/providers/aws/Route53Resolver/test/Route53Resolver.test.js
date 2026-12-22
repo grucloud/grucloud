@@ -4,47 +4,58 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Route53Resolver", function () {
-  it("Config", () =>
+  it(
+    "Config",
     pipe(
       () => ({
         groupType: "Route53Resolver::Config",
         livesNotFound: ({ config }) => [{ ResourceId: "vpc-123456" }],
       }),
       awsResourceTest
-    )());
-  it("DnssecConfig", () =>
+    )
+  );
+  it(
+    "DnssecConfig",
     pipe(
       () => ({
         groupType: "Route53Resolver::DnssecConfig",
         livesNotFound: ({ config }) => [{ ResourceId: "vpc-123456" }],
       }),
       awsResourceTest
-    )());
-  it("Endpoint", () =>
+    )
+  );
+  it(
+    "Endpoint",
     pipe(
       () => ({
         groupType: "Route53Resolver::Endpoint",
         livesNotFound: ({ config }) => [{ Id: "12345" }],
       }),
       awsResourceTest
-    )());
-  it("FirewallConfig", () =>
+    )
+  );
+  it(
+    "FirewallConfig",
     pipe(
       () => ({
         groupType: "Route53Resolver::FirewallConfig",
         livesNotFound: ({ config }) => [{ ResourceId: "vpc-123456" }],
       }),
       awsResourceTest
-    )());
-  it("FirewallDomainList", () =>
+    )
+  );
+  it(
+    "FirewallDomainList",
     pipe(
       () => ({
         groupType: "Route53Resolver::FirewallDomainList",
         livesNotFound: ({ config }) => [{ FirewallDomainListId: "f123" }],
       }),
       awsResourceTest
-    )());
-  it("FirewallRule", () =>
+    )
+  );
+  it(
+    "FirewallRule",
     pipe(
       () => ({
         groupType: "Route53Resolver::FirewallRule",
@@ -58,16 +69,20 @@ describe("Route53Resolver", function () {
         skipGetByName: true,
       }),
       awsResourceTest
-    )());
-  it("FirewallRuleGroup", () =>
+    )
+  );
+  it(
+    "FirewallRuleGroup",
     pipe(
       () => ({
         groupType: "Route53Resolver::FirewallRuleGroup",
         livesNotFound: ({ config }) => [{ FirewallRuleGroupId: "f123" }],
       }),
       awsResourceTest
-    )());
-  it("FirewallRuleGroupAssociation", () =>
+    )
+  );
+  it(
+    "FirewallRuleGroupAssociation",
     pipe(
       () => ({
         groupType: "Route53Resolver::FirewallRuleGroupAssociation",
@@ -80,16 +95,20 @@ describe("Route53Resolver", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("QueryLogConfig", () =>
+    )
+  );
+  it(
+    "QueryLogConfig",
     pipe(
       () => ({
         groupType: "Route53Resolver::QueryLogConfig",
         livesNotFound: ({ config }) => [{ ResolverQueryLogConfigId: "i123" }],
       }),
       awsResourceTest
-    )());
-  it("QueryLogConfigAssociation", () =>
+    )
+  );
+  it(
+    "QueryLogConfigAssociation",
     pipe(
       () => ({
         groupType: "Route53Resolver::QueryLogConfigAssociation",
@@ -102,16 +121,20 @@ describe("Route53Resolver", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Rule", () =>
+    )
+  );
+  it(
+    "Rule",
     pipe(
       () => ({
         groupType: "Route53Resolver::Rule",
         livesNotFound: ({ config }) => [{ Id: "12345" }],
       }),
       awsResourceTest
-    )());
-  it("RuleAssociation", () =>
+    )
+  );
+  it(
+    "RuleAssociation",
     pipe(
       () => ({
         groupType: "Route53Resolver::RuleAssociation",
@@ -120,5 +143,6 @@ describe("Route53Resolver", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

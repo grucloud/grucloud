@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("RAM", function () {
-  it("Permission", () =>
+  it(
+    "Permission",
     pipe(
       () => ({
         groupType: "RAM::Permission",
@@ -17,8 +18,10 @@ describe("RAM", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("PrincipalAssociation", () =>
+    )
+  );
+  it(
+    "PrincipalAssociation",
     pipe(
       () => ({
         groupType: "RAM::PrincipalAssociation",
@@ -32,8 +35,10 @@ describe("RAM", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("ResourceAssociation", () =>
+    )
+  );
+  it(
+    "ResourceAssociation",
     pipe(
       () => ({
         groupType: "RAM::ResourceAssociation",
@@ -49,8 +54,10 @@ describe("RAM", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("ResourceShare", () =>
+    )
+  );
+  it(
+    "ResourceShare",
     pipe(
       () => ({
         groupType: "RAM::ResourceShare",
@@ -63,5 +70,6 @@ describe("RAM", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

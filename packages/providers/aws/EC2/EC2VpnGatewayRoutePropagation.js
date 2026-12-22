@@ -148,9 +148,9 @@ export const EC2VpnGatewayRoutePropagation = ({ compare }) => ({
         assert(routeTable);
         assert(vpnGateway);
       }),
-      () => ({
-        RouteTableId: getField(routeTable, "RouteTableId"),
-        GatewayId: getField(vpnGateway, "VpnGatewayId"),
+      all({
+        RouteTableId: () => getField(routeTable, "RouteTableId"),
+        GatewayId: () => getField(vpnGateway, "VpnGatewayId"),
       })
     )(),
 });

@@ -179,10 +179,10 @@ const s3ObjectGetByKey =
                     `getByKey error ${Bucket}/${Key}: ${tos(error)}`
                   );
                 }),
-                () => ({
+                all({
                   Bucket,
                   Key,
-                  error: convertError({ error }),
+                  error: pipe(() => ({ error }), convertError),
                 })
               )()
             )

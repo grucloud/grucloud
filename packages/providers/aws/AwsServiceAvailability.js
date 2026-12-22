@@ -36,26 +36,25 @@ const listApi =
     listPages({ client, method, property, payload, data: [] });
 
 // https://aws.amazon.com/blogs/aws/new-query-for-aws-regions-endpoints-and-more-using-aws-systems-manager-parameter-store/
-const fetchServiceAvailability = () =>
-  pipe(
-    () => ({
-      Path: `/aws/service/global-infrastructure/regions`,
-    }),
-    listApi({
-      client: ssm,
-      method: "getParametersByPath",
-      property: "Parameters",
-    }),
-    pluck("Value"),
-    map.pool(6, (region) =>
-      pipe(
-        () => region,
-        fetchServiceAvailabilityPerRegion,
-        (services) => ({ region, services })
-      )()
-    ),
-    callProp("sort", (a, b) => a.region.localeCompare(b.region))
-  )();
+const fetchServiceAvailability = pipe(
+  () => ({
+    Path: `/aws/service/global-infrastructure/regions`,
+  }),
+  listApi({
+    client: ssm,
+    method: "getParametersByPath",
+    property: "Parameters",
+  }),
+  pluck("Value"),
+  map.pool(6, (region) =>
+    pipe(
+      () => region,
+      fetchServiceAvailabilityPerRegion,
+      (services) => ({ region, services })
+    )()
+  ),
+  callProp("sort", (a, b) => a.region.localeCompare(b.region))
+);
 
 const fetchServiceAvailabilityPerRegion = (region) =>
   pipe(

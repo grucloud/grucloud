@@ -262,10 +262,12 @@ export const SyntheticsCanary = () => ({
     ],
   },
   getByName: getByNameCore,
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,
@@ -275,8 +277,8 @@ export const SyntheticsCanary = () => ({
     programOptions,
   }) =>
     pipe(
-      () => ({
-        localPath: path.resolve(programOptions.workingDirectory, name),
+      all({
+        localPath: () => path.resolve(programOptions.workingDirectory, name),
       }),
       createZipBuffer,
       (ZipFile) =>

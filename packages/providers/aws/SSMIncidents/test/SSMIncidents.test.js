@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("SSMIncidents", function () {
-  it("ReplicationSet", () =>
+  it(
+    "ReplicationSet",
     pipe(
       () => ({
         groupType: "SSMIncidents::ReplicationSet",
@@ -17,8 +18,10 @@ describe("SSMIncidents", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("ResponsePlan", () =>
+    )
+  );
+  it(
+    "ResponsePlan",
     pipe(
       () => ({
         groupType: "SSMIncidents::ResponsePlan",
@@ -31,5 +34,6 @@ describe("SSMIncidents", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

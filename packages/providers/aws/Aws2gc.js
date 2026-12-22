@@ -294,17 +294,17 @@ export const generateCode = ({
         assert(specs);
         assert(providers);
       }),
-      () => ({
-        providers,
+      all({
+        providers: () => providers,
         name: "aws2gc",
         providerName,
         providerType: "aws",
-        specs,
-        providerConfig,
+        specs: () => specs,
+        providerConfig: () => providerConfig,
         commandOptions,
         programOptions,
-        configTpl,
-        filterModel: filterModel({ commandOptions }),
+        configTpl: () => configTpl,
+        filterModel: pipe(() => ({ commandOptions }), filterModel),
       }),
       generatorMain,
 

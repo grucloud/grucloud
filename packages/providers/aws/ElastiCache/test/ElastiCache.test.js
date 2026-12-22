@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("ElastiCache", function () {
-  it("CacheCluster", () =>
+  it(
+    "CacheCluster",
     pipe(
       () => ({
         groupType: "ElastiCache::CacheCluster",
@@ -15,8 +16,10 @@ describe("ElastiCache", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("CacheParameterGroup", () =>
+    )
+  );
+  it(
+    "CacheParameterGroup",
     pipe(
       () => ({
         groupType: "ElastiCache::CacheParameterGroup",
@@ -27,8 +30,10 @@ describe("ElastiCache", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("CacheSubnetGroup", () =>
+    )
+  );
+  it(
+    "CacheSubnetGroup",
     pipe(
       () => ({
         groupType: "ElastiCache::CacheSubnetGroup",
@@ -39,8 +44,10 @@ describe("ElastiCache", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("ReplicationGroup", () =>
+    )
+  );
+  it(
+    "ReplicationGroup",
     pipe(
       () => ({
         groupType: "ElastiCache::ReplicationGroup",
@@ -51,16 +58,20 @@ describe("ElastiCache", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("GlobalReplicationGroup", () =>
+    )
+  );
+  it(
+    "GlobalReplicationGroup",
     pipe(
       () => ({
         groupType: "ElastiCache::GlobalReplicationGroup",
         livesNotFound: ({ config }) => [{ GlobalReplicationGroupId: "g-123" }],
       }),
       awsResourceTest
-    )());
-  it("User", () =>
+    )
+  );
+  it(
+    "User",
     pipe(
       () => ({
         groupType: "ElastiCache::User",
@@ -71,8 +82,10 @@ describe("ElastiCache", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("UserGroup", () =>
+    )
+  );
+  it(
+    "UserGroup",
     pipe(
       () => ({
         groupType: "ElastiCache::UserGroup",
@@ -83,5 +96,6 @@ describe("ElastiCache", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

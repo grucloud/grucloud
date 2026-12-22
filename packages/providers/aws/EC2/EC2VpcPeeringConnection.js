@@ -6,8 +6,8 @@ import {
   eq,
   filter,
   get,
-  includes,
   isEmpty,
+  isIn,
   isObject,
   not,
   or,
@@ -110,9 +110,7 @@ export const EC2VpcPeeringConnection = ({ compare }) => ({
         prepend(`vpc-peering::${vpc}::`)
       )(),
   ignoreResource: () =>
-    pipe(get("live.Status.Code"), (code) =>
-      pipe(() => ["deleted", "failed"], includes(code))()
-    ),
+    pipe(get("live.Status.Code"), isIn(["deleted", "failed"])),
   omitProperties: [
     "Status",
     "ExpirationTime",
@@ -190,8 +188,7 @@ export const EC2VpcPeeringConnection = ({ compare }) => ({
         logger.debug(`VpcPeeringConnection State: ${JSON.stringify(Status)}`);
       }),
       get("Status.Code"),
-      (Code) =>
-        pipe(() => ["available", "pending-acceptance"], includes(Code))()
+      isIn(["available", "pending-acceptance"])
     ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#deleteVpcPeeringConnection-property
@@ -214,12 +211,12 @@ export const EC2VpcPeeringConnection = ({ compare }) => ({
         assert(vpc);
         assert(vpcPeer);
       }),
-      () => ({
-        PeerOwnerId: AccepterVpcInfo.OwnerId,
-        PeerRegion: AccepterVpcInfo.Region,
-        PeerVpcId: getField(vpcPeer, "VpcId"),
-        VpcId: getField(vpc, "VpcId"),
-        TagSpecifications: [
+      all({
+        PeerOwnerId: () => AccepterVpcInfo.OwnerId,
+        PeerRegion: () => AccepterVpcInfo.Region,
+        PeerVpcId: () => getField(vpcPeer, "VpcId"),
+        VpcId: () => getField(vpc, "VpcId"),
+        TagSpecifications: () => [
           {
             ResourceType: "vpc-peering-connection",
             Tags: buildTags({ config, namespace, UserTags: Tags }),

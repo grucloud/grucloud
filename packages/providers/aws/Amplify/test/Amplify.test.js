@@ -4,15 +4,18 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Amplify", function () {
-  it("App", () =>
+  it(
+    "App",
     pipe(
       () => ({
         groupType: "Amplify::App",
         livesNotFound: ({ config }) => [{ appId: "d123" }],
       }),
       awsResourceTest
-    )());
-  it("BackendEnvironment", () =>
+    )
+  );
+  it(
+    "BackendEnvironment",
     pipe(
       () => ({
         groupType: "Amplify::BackendEnvironment",
@@ -21,16 +24,20 @@ describe("Amplify", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Branch", () =>
+    )
+  );
+  it(
+    "Branch",
     pipe(
       () => ({
         groupType: "Amplify::Branch",
         livesNotFound: ({ config }) => [{ appId: "d123", branchName: "e123" }],
       }),
       awsResourceTest
-    )());
-  it("DomainAssociation", () =>
+    )
+  );
+  it(
+    "DomainAssociation",
     pipe(
       () => ({
         groupType: "Amplify::DomainAssociation",
@@ -39,13 +46,16 @@ describe("Amplify", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Webhook", () =>
+    )
+  );
+  it(
+    "Webhook",
     pipe(
       () => ({
         groupType: "Amplify::Webhook",
         livesNotFound: ({ config }) => [{ webhookId: "11111111111111111111" }],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

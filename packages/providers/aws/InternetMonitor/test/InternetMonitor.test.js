@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("InternetMonitor", function () {
-  it("Monitor", () =>
+  it(
+    "Monitor",
     pipe(
       () => ({
         groupType: "InternetMonitor::Monitor",
@@ -13,5 +14,6 @@ describe("InternetMonitor", function () {
         skipGetByName: true,
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

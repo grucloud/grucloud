@@ -8,7 +8,6 @@ import {
   map,
   pick,
   pipe,
-  tap,
 } from "riocuru";
 import { buildTagsObject, omitIfEmpty } from "@grucloud/core/Common.js";
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -118,7 +117,7 @@ export const BackupReportPlan = ({}) => ({
     method: "createReportPlan",
     pickCreated: ({ payload }) => pipe(() => payload),
     filterPayload: ({ Tags, ...other }) =>
-      pipe(() => ({ ...other, ReportPlanTags: Tags }))(),
+      pipe(other, assign({ ReportPlanTags: Tags }))(),
     isInstanceUp: pipe(eq(get("DeploymentStatus"), "COMPLETED")),
     isInstanceError: pipe(eq(get("DeploymentStatus"), "FAILED")),
   },
@@ -132,10 +131,12 @@ export const BackupReportPlan = ({}) => ({
     method: "deleteReportPlan",
     pickId,
   },
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,

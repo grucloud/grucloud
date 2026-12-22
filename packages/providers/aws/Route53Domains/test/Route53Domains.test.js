@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Route53Domains", function () {
-  it("Domain", () =>
+  it(
+    "Domain",
     pipe(
       () => ({
         groupType: "Route53Domains::Domain",
@@ -14,5 +15,6 @@ describe("Route53Domains", function () {
         skipGetById: true,
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

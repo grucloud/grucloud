@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("NetworkFirewall", function () {
-  it("Firewall", () =>
+  it(
+    "Firewall",
     pipe(
       () => ({
         groupType: "NetworkFirewall::Firewall",
@@ -17,8 +18,10 @@ describe("NetworkFirewall", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("LoggingConfiguration", () =>
+    )
+  );
+  it(
+    "LoggingConfiguration",
     pipe(
       () => ({
         groupType: "NetworkFirewall::LoggingConfiguration",
@@ -32,8 +35,10 @@ describe("NetworkFirewall", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Policy", () =>
+    )
+  );
+  it(
+    "Policy",
     pipe(
       () => ({
         groupType: "NetworkFirewall::Policy",
@@ -46,8 +51,10 @@ describe("NetworkFirewall", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("RuleGroup", () =>
+    )
+  );
+  it(
+    "RuleGroup",
     pipe(
       () => ({
         groupType: "NetworkFirewall::RuleGroup",
@@ -60,5 +67,6 @@ describe("NetworkFirewall", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

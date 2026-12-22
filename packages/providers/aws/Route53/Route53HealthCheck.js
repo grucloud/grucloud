@@ -5,7 +5,7 @@ import {
   defaultsDeep,
   eq,
   get,
-  includes,
+  isIn,
   omit,
   pipe,
   prepend,
@@ -67,17 +67,10 @@ export const Route53HealthCheck = ({ compare }) => ({
         () => properties,
         get("HealthCheckConfig"),
         switchCase(
-          ({ Type }) =>
-            pipe(
-              () => [
-                "HTTP",
-                "HTTPS",
-                "HTTP_STR_MATCH",
-                "HTTPS_STR_MATCH",
-                "TCP",
-              ],
-              includes(Type)
-            )(),
+          pipe(
+            get("Type"),
+            isIn(["HTTP", "HTTPS", "HTTP_STR_MATCH", "HTTPS_STR_MATCH", "TCP"])
+          ),
           ({ Type, FullyQualifiedDomainName, IPAddress }) =>
             `heathcheck::${Type}::${FullyQualifiedDomainName ?? IPAddress}`,
           //TODO
@@ -100,17 +93,10 @@ export const Route53HealthCheck = ({ compare }) => ({
         () => live,
         get("HealthCheckConfig"),
         switchCase(
-          ({ Type }) =>
-            pipe(
-              () => [
-                "HTTP",
-                "HTTPS",
-                "HTTP_STR_MATCH",
-                "HTTPS_STR_MATCH",
-                "TCP",
-              ],
-              includes(Type)
-            )(),
+          pipe(
+            get("Type"),
+            isIn(["HTTP", "HTTPS", "HTTP_STR_MATCH", "HTTPS_STR_MATCH", "TCP"])
+          ),
           ({ Type, FullyQualifiedDomainName, IPAddress }) =>
             `heathcheck::${Type}::${FullyQualifiedDomainName ?? IPAddress}`,
           //TODO
@@ -208,11 +194,13 @@ export const Route53HealthCheck = ({ compare }) => ({
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#deleteHealthCheck-property
   destroy: { method: "deleteHealthCheck", pickId },
   getByName: getByNameCore,
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
       additionalParams: pipe(() => ({ ResourceType })),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,

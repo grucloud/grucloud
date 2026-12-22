@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("ResilienceHub", function () {
-  it("App", () =>
+  it(
+    "App",
     pipe(
       () => ({
         groupType: "ResilienceHub::App",
@@ -17,8 +18,10 @@ describe("ResilienceHub", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("ResiliencyPolicy", () =>
+    )
+  );
+  it(
+    "ResiliencyPolicy",
     pipe(
       () => ({
         groupType: "ResilienceHub::ResiliencyPolicy",
@@ -31,5 +34,6 @@ describe("ResilienceHub", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

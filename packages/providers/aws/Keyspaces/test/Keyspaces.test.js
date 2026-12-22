@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Keyspaces", function () {
-  it("Keyspace", () =>
+  it(
+    "Keyspace",
     pipe(
       () => ({
         groupType: "Keyspaces::Keyspace",
@@ -15,8 +16,10 @@ describe("Keyspaces", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Table", () =>
+    )
+  );
+  it(
+    "Table",
     pipe(
       () => ({
         groupType: "Keyspaces::Table",
@@ -28,5 +31,6 @@ describe("Keyspaces", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

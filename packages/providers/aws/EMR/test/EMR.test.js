@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("EMR", function () {
-  it("BlockPublicAccessConfiguration", () =>
+  it(
+    "BlockPublicAccessConfiguration",
     pipe(
       () => ({
         groupType: "EMR::BlockPublicAccessConfiguration",
@@ -14,8 +15,10 @@ describe("EMR", function () {
         skipDelete: true,
       }),
       awsResourceTest
-    )());
-  it("Cluster", () =>
+    )
+  );
+  it(
+    "Cluster",
     pipe(
       () => ({
         groupType: "EMR::Cluster",
@@ -26,8 +29,10 @@ describe("EMR", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Studio", () =>
+    )
+  );
+  it(
+    "Studio",
     pipe(
       () => ({
         groupType: "EMR::Studio",
@@ -36,8 +41,10 @@ describe("EMR", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("StudioSessionMapping", () =>
+    )
+  );
+  it(
+    "StudioSessionMapping",
     pipe(
       () => ({
         groupType: "EMR::StudioSessionMapping",
@@ -51,5 +58,6 @@ describe("EMR", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

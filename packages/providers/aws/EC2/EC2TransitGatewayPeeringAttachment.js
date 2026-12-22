@@ -5,7 +5,7 @@ import {
   eq,
   filterOut,
   get,
-  includes,
+  isIn,
   isObject,
   pick,
   pipe,
@@ -172,8 +172,7 @@ export const EC2TransitGatewayPeeringAttachment = ({ compare }) => ({
       tap(({ State }) => {
         logger.debug(`TransitGatewayPeeringAttachment State: ${State}`);
       }),
-      ({ State }) =>
-        pipe(() => ["available", "pendingAcceptance"], includes(State))()
+      pipe(get("State"), isIn(["available", "pendingAcceptance"]))
     ),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#deleteTransitGatewayPeeringAttachment-property
@@ -198,12 +197,13 @@ export const EC2TransitGatewayPeeringAttachment = ({ compare }) => ({
         assert(transitGatewayPeer);
         assert(AccepterTgwInfo);
       }),
-      () => ({
-        PeerAccountId: AccepterTgwInfo.OwnerId,
-        PeerRegion: AccepterTgwInfo.Region,
-        TransitGatewayId: getField(transitGateway, "TransitGatewayId"),
-        PeerTransitGatewayId: getField(transitGatewayPeer, "TransitGatewayId"),
-        TagSpecifications: [
+      all({
+        PeerAccountId: () => AccepterTgwInfo.OwnerId,
+        PeerRegion: () => AccepterTgwInfo.Region,
+        TransitGatewayId: () => getField(transitGateway, "TransitGatewayId"),
+        PeerTransitGatewayId: () =>
+          getField(transitGatewayPeer, "TransitGatewayId"),
+        TagSpecifications: () => [
           {
             ResourceType: "transit-gateway-attachment",
             Tags: buildTags({ config, namespace, name, UserTags: Tags }),

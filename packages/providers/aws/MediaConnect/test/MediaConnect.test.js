@@ -6,7 +6,8 @@ import { awsResourceTest } from "../../AwsResourceTester.js";
 const config = () => ({ includeGroups: ["MediaConnect"] });
 
 describe("MediaConnect", function () {
-  it.skip("Bridge", () =>
+  it.skip(
+    "Bridge",
     pipe(
       () => ({
         config,
@@ -14,8 +15,10 @@ describe("MediaConnect", function () {
         livesNotFound: ({ config }) => [{}],
       }),
       awsResourceTest
-    )());
-  it("Flow", () =>
+    )
+  );
+  it(
+    "Flow",
     pipe(
       () => ({
         config,
@@ -23,8 +26,10 @@ describe("MediaConnect", function () {
         livesNotFound: ({ config }) => [{ FlowArn: "n123" }],
       }),
       awsResourceTest
-    )());
-  it.skip("Gateway", () =>
+    )
+  );
+  it.skip(
+    "Gateway",
     pipe(
       () => ({
         config,
@@ -32,5 +37,6 @@ describe("MediaConnect", function () {
         livesNotFound: ({ config }) => [{}],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

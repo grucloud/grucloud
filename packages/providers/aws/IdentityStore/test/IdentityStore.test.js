@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("IdentityStore", function () {
-  it("User", () =>
+  it(
+    "User",
     pipe(
       () => ({
         groupType: "IdentityStore::User",
@@ -16,8 +17,10 @@ describe("IdentityStore", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Group", () =>
+    )
+  );
+  it(
+    "Group",
     pipe(
       () => ({
         groupType: "IdentityStore::Group",
@@ -29,8 +32,10 @@ describe("IdentityStore", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("GroupMembership", () =>
+    )
+  );
+  it(
+    "GroupMembership",
     pipe(
       () => ({
         groupType: "IdentityStore::GroupMembership",
@@ -42,5 +47,6 @@ describe("IdentityStore", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

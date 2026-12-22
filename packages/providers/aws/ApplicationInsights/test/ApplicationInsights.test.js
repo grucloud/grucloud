@@ -4,12 +4,14 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("ApplicationInsights", function () {
-  it("Application", () =>
+  it(
+    "Application",
     pipe(
       () => ({
         groupType: "ApplicationInsights::Application",
         livesNotFound: ({ config }) => [{ ResourceGroupName: "123" }],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("VpcLattice", function () {
-  it("AccessLogSubscription", () =>
+  it(
+    "AccessLogSubscription",
     pipe(
       () => ({
         groupType: "VpcLattice::AccessLogSubscription",
@@ -15,8 +16,10 @@ describe("VpcLattice", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("VpcLatticeAuthPolicy", () =>
+    )
+  );
+  it(
+    "VpcLatticeAuthPolicy",
     pipe(
       () => ({
         groupType: "VpcLattice::AuthPolicy",
@@ -27,8 +30,10 @@ describe("VpcLattice", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Listener", () =>
+    )
+  );
+  it(
+    "Listener",
     pipe(
       () => ({
         groupType: "VpcLattice::Listener",
@@ -40,8 +45,10 @@ describe("VpcLattice", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it.skip("VpcLatticeResourcePolicy", () =>
+    )
+  );
+  it.skip(
+    "VpcLatticeResourcePolicy",
     pipe(
       () => ({
         groupType: "VpcLattice::ResourcePolicy",
@@ -54,8 +61,10 @@ describe("VpcLattice", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Rule", () =>
+    )
+  );
+  it(
+    "Rule",
     pipe(
       () => ({
         groupType: "VpcLattice::Rule",
@@ -68,8 +77,10 @@ describe("VpcLattice", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Service", () =>
+    )
+  );
+  it(
+    "Service",
     pipe(
       () => ({
         groupType: "VpcLattice::Service",
@@ -78,8 +89,10 @@ describe("VpcLattice", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("ServiceNetwork", () =>
+    )
+  );
+  it(
+    "ServiceNetwork",
     pipe(
       () => ({
         groupType: "VpcLattice::ServiceNetwork",
@@ -88,8 +101,10 @@ describe("VpcLattice", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("ServiceNetworkServiceAssociation", () =>
+    )
+  );
+  it(
+    "ServiceNetworkServiceAssociation",
     pipe(
       () => ({
         groupType: "VpcLattice::ServiceNetworkServiceAssociation",
@@ -101,8 +116,10 @@ describe("VpcLattice", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("ServiceNetworkVpcAssociation", () =>
+    )
+  );
+  it(
+    "ServiceNetworkVpcAssociation",
     pipe(
       () => ({
         groupType: "VpcLattice::ServiceNetworkVpcAssociation",
@@ -113,8 +130,10 @@ describe("VpcLattice", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("TargetGroup", () =>
+    )
+  );
+  it(
+    "TargetGroup",
     pipe(
       () => ({
         groupType: "VpcLattice::TargetGroup",
@@ -123,5 +142,6 @@ describe("VpcLattice", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

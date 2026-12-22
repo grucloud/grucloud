@@ -4,23 +4,28 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("CodeDeploy", function () {
-  it("Application", () =>
+  it(
+    "Application",
     pipe(
       () => ({
         groupType: "CodeDeploy::Application",
         livesNotFound: ({ config }) => [{ applicationName: "my-project" }],
       }),
       awsResourceTest
-    )());
-  it("DeploymentConfig", () =>
+    )
+  );
+  it(
+    "DeploymentConfig",
     pipe(
       () => ({
         groupType: "CodeDeploy::DeploymentConfig",
         livesNotFound: ({ config }) => [{ deploymentConfigName: "aaaa" }],
       }),
       awsResourceTest
-    )());
-  it("DeploymentGroup", () =>
+    )
+  );
+  it(
+    "DeploymentGroup",
     pipe(
       () => ({
         groupType: "CodeDeploy::DeploymentGroup",
@@ -29,5 +34,6 @@ describe("CodeDeploy", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Imagebuilder", function () {
-  it("Component", () =>
+  it(
+    "Component",
     pipe(
       () => ({
         groupType: "Imagebuilder::Component",
@@ -17,8 +18,10 @@ describe("Imagebuilder", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("ContainerRecipe", () =>
+    )
+  );
+  it(
+    "ContainerRecipe",
     pipe(
       () => ({
         groupType: "Imagebuilder::ContainerRecipe",
@@ -31,8 +34,10 @@ describe("Imagebuilder", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("DistributionConfiguration", () =>
+    )
+  );
+  it(
+    "DistributionConfiguration",
     pipe(
       () => ({
         groupType: "Imagebuilder::DistributionConfiguration",
@@ -45,8 +50,10 @@ describe("Imagebuilder", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Image", () =>
+    )
+  );
+  it(
+    "Image",
     pipe(
       () => ({
         groupType: "Imagebuilder::Image",
@@ -59,8 +66,10 @@ describe("Imagebuilder", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("ImagePipeline", () =>
+    )
+  );
+  it(
+    "ImagePipeline",
     pipe(
       () => ({
         groupType: "Imagebuilder::ImagePipeline",
@@ -73,8 +82,10 @@ describe("Imagebuilder", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("ImageRecipe", () =>
+    )
+  );
+  it(
+    "ImageRecipe",
     pipe(
       () => ({
         groupType: "Imagebuilder::ImageRecipe",
@@ -87,8 +98,10 @@ describe("Imagebuilder", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("InfrastructureConfiguration", () =>
+    )
+  );
+  it(
+    "InfrastructureConfiguration",
     pipe(
       () => ({
         groupType: "Imagebuilder::InfrastructureConfiguration",
@@ -101,5 +114,6 @@ describe("Imagebuilder", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

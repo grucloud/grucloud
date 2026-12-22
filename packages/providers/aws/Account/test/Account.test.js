@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Account", function () {
-  it("AccountAlternateAccount", () =>
+  it(
+    "AccountAlternateAccount",
     pipe(
       () => ({
         groupType: "Account::AlternateAccount",
@@ -12,13 +13,16 @@ describe("Account", function () {
         skipGetById: true,
       }),
       awsResourceTest
-    )());
-  it("ContactInformation", () =>
+    )
+  );
+  it(
+    "ContactInformation",
     pipe(
       () => ({
         groupType: "Account::ContactInformation",
         skipDelete: true,
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

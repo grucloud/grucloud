@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("IAM", function () {
-  it("InstanceProfile", () =>
+  it(
+    "InstanceProfile",
     pipe(
       () => ({
         groupType: "IAM::InstanceProfile",
@@ -15,8 +16,10 @@ describe("IAM", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Group", () =>
+    )
+  );
+  it(
+    "Group",
     pipe(
       () => ({
         groupType: "IAM::Group",
@@ -27,8 +30,10 @@ describe("IAM", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("GroupPolicy", () =>
+    )
+  );
+  it(
+    "GroupPolicy",
     pipe(
       () => ({
         groupType: "IAM::GroupPolicy",
@@ -40,8 +45,10 @@ describe("IAM", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("OpenIDConnectProvider", () =>
+    )
+  );
+  it(
+    "OpenIDConnectProvider",
     pipe(
       () => ({
         groupType: "IAM::OpenIDConnectProvider",
@@ -54,8 +61,10 @@ describe("IAM", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Policy", () =>
+    )
+  );
+  it(
+    "Policy",
     pipe(
       () => ({
         groupType: "IAM::Policy",
@@ -66,8 +75,10 @@ describe("IAM", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Role", () =>
+    )
+  );
+  it(
+    "Role",
     pipe(
       () => ({
         groupType: "IAM::Role",
@@ -78,8 +89,10 @@ describe("IAM", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("SAMLProvider", () =>
+    )
+  );
+  it(
+    "SAMLProvider",
     pipe(
       () => ({
         groupType: "IAM::SAMLProvider",
@@ -92,7 +105,8 @@ describe("IAM", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
   // AWS recommend to use ACM Certificate
   // it.skip("ServerCertificate", () =>
   //   pipe([
@@ -106,7 +120,8 @@ describe("IAM", function () {
   //     }),
   //     awsResourceTest,
   //   ])());
-  it.skip("ServiceSpecificCredential", () =>
+  it.skip(
+    "ServiceSpecificCredential",
     pipe(
       () => ({
         groupType: "IAM::ServiceSpecificCredential",
@@ -117,7 +132,8 @@ describe("IAM", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
   // it.skip("SigningCertificate", () =>
   //   pipe([
   //     () => ({
@@ -130,7 +146,8 @@ describe("IAM", function () {
   //     }),
   //     awsResourceTest,
   //   ])());
-  it("User", () =>
+  it(
+    "User",
     pipe(
       () => ({
         groupType: "IAM::User",
@@ -141,8 +158,10 @@ describe("IAM", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("UserPolicy", () =>
+    )
+  );
+  it(
+    "UserPolicy",
     pipe(
       () => ({
         groupType: "IAM::User",
@@ -154,8 +173,10 @@ describe("IAM", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("VirtualMFADevice", () =>
+    )
+  );
+  it(
+    "VirtualMFADevice",
     pipe(
       () => ({
         groupType: "IAM::VirtualMFADevice",
@@ -168,5 +189,6 @@ describe("IAM", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

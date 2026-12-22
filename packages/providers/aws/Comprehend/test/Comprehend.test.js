@@ -6,7 +6,8 @@ import { awsResourceTest } from "../../AwsResourceTester.js";
 const config = () => ({ includeGroups: ["Comprehend"] });
 
 describe("Comprehend", function () {
-  it.skip("DominantLanguageDetectionJob", () =>
+  it.skip(
+    "DominantLanguageDetectionJob",
     pipe(
       () => ({
         config,
@@ -14,8 +15,10 @@ describe("Comprehend", function () {
         livesNotFound: ({ config }) => [{}],
       }),
       awsResourceTest
-    )());
-  it("DocumentClassifier", () =>
+    )
+  );
+  it(
+    "DocumentClassifier",
     pipe(
       () => ({
         config,
@@ -29,8 +32,10 @@ describe("Comprehend", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it.skip("Endpoint", () =>
+    )
+  );
+  it.skip(
+    "Endpoint",
     pipe(
       () => ({
         config,
@@ -38,8 +43,10 @@ describe("Comprehend", function () {
         livesNotFound: ({ config }) => [{ EndpointArn: "b123" }],
       }),
       awsResourceTest
-    )());
-  it.skip("EntitiesDetectionJob", () =>
+    )
+  );
+  it.skip(
+    "EntitiesDetectionJob",
     pipe(
       () => ({
         config,
@@ -47,8 +54,10 @@ describe("Comprehend", function () {
         livesNotFound: ({ config }) => [{}],
       }),
       awsResourceTest
-    )());
-  it("EntityRecognizer", () =>
+    )
+  );
+  it(
+    "EntityRecognizer",
     pipe(
       () => ({
         config,
@@ -62,8 +71,10 @@ describe("Comprehend", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it.skip("KeyPhrasesDetectionJob", () =>
+    )
+  );
+  it.skip(
+    "KeyPhrasesDetectionJob",
     pipe(
       () => ({
         config,
@@ -71,8 +82,10 @@ describe("Comprehend", function () {
         livesNotFound: ({ config }) => [{}],
       }),
       awsResourceTest
-    )());
-  it.skip("SentimentDetectionJob", () =>
+    )
+  );
+  it.skip(
+    "SentimentDetectionJob",
     pipe(
       () => ({
         config,
@@ -80,5 +93,6 @@ describe("Comprehend", function () {
         livesNotFound: ({ config }) => [{}],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

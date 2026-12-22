@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("MQ", function () {
-  it("Broker", () =>
+  it(
+    "Broker",
     pipe(
       () => ({
         groupType: "MQ::Broker",
@@ -15,8 +16,10 @@ describe("MQ", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Configuration", () =>
+    )
+  );
+  it(
+    "Configuration",
     pipe(
       () => ({
         groupType: "MQ::Configuration",
@@ -29,9 +32,11 @@ describe("MQ", function () {
         skipDelete: true, // NO AWS API to delete a configuration
       }),
       awsResourceTest
-    )());
+    )
+  );
   // TODO
-  it.skip("User", () =>
+  it.skip(
+    "User",
     pipe(
       () => ({
         groupType: "MQ::User",
@@ -43,5 +48,6 @@ describe("MQ", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

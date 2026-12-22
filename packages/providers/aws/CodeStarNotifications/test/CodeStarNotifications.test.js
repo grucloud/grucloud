@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("CodeStarNotifications", function () {
-  it("NotificationRule", () =>
+  it(
+    "NotificationRule",
     pipe(
       () => ({
         groupType: "CodeStarNotifications::NotificationRule",
@@ -17,5 +18,6 @@ describe("CodeStarNotifications", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

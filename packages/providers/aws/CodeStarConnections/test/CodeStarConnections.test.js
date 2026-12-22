@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("CodeStarConnections", function () {
-  it("Connection", () =>
+  it(
+    "Connection",
     pipe(
       () => ({
         groupType: "CodeStarConnections::Connection",
@@ -17,8 +18,10 @@ describe("CodeStarConnections", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it.skip("Host", () =>
+    )
+  );
+  it.skip(
+    "Host",
     pipe(
       () => ({
         groupType: "CodeStarConnections::Host",
@@ -31,5 +34,6 @@ describe("CodeStarConnections", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

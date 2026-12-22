@@ -1,6 +1,7 @@
 import assert from "node:assert";
 
 import {
+  all,
   and,
   append,
   assign,
@@ -446,9 +447,12 @@ const route53RecordGetByName =
         assert(dependencies, "dependencies");
       }),
 
-      () => ({
+      all({
         name,
-        properties: properties({ getId: () => undefined, config }),
+        properties: pipe(
+          () => ({ getId: () => undefined, config }),
+          properties
+        ),
         dependencies: resolvedDependencies,
       }),
       configDefault,
@@ -574,7 +578,7 @@ const route53RecordUpdate =
         assert(hostedZone, "missing the hostedZone dependency.");
         assert(hostedZone.live.Id, "hostedZone.live.Id");
       }),
-      () => ({ createSet: payload, deleteSet: liveToResourceSet(live) }),
+      all({ createSet: payload, deleteSet: () => liveToResourceSet(live) }),
       switchCase(
         ({ createSet, deleteSet }) => isDeepEqual(createSet)(deleteSet),
         () => {
@@ -606,12 +610,13 @@ const route53RecordAppRunnerCustomDomainRecord = ({ appRunnerCustomDomain }) =>
     () => appRunnerCustomDomain,
     unless(
       isEmpty,
-      pipe(() => ({
-        Name: getField(
-          appRunnerCustomDomain,
-          "CertificateValidationRecords[0].Name"
-        ),
-        ResourceRecords: [
+      all({
+        Name: () =>
+          getField(
+            appRunnerCustomDomain,
+            "CertificateValidationRecords[0].Name"
+          ),
+        ResourceRecords: () => [
           {
             Value: getField(
               appRunnerCustomDomain,
@@ -621,7 +626,7 @@ const route53RecordAppRunnerCustomDomainRecord = ({ appRunnerCustomDomain }) =>
         ],
         TTL: 300,
         Type: "CNAME",
-      }))
+      })
     )
   )();
 
@@ -632,12 +637,13 @@ const route53RecordAppRunnerCustomDomain2Record = ({
     () => appRunnerCustomDomain2,
     unless(
       isEmpty,
-      pipe(() => ({
-        Name: getField(
-          appRunnerCustomDomain2,
-          "CertificateValidationRecords[1].Name"
-        ),
-        ResourceRecords: [
+      all({
+        Name: () =>
+          getField(
+            appRunnerCustomDomain2,
+            "CertificateValidationRecords[1].Name"
+          ),
+        ResourceRecords: () => [
           {
             Value: getField(
               appRunnerCustomDomain2,
@@ -647,7 +653,7 @@ const route53RecordAppRunnerCustomDomain2Record = ({
         ],
         TTL: 300,
         Type: "CNAME",
-      }))
+      })
     )
   )();
 
@@ -656,12 +662,13 @@ const route53RecordCertificateRecord = ({ certificate }) =>
     () => certificate,
     unless(
       isEmpty,
-      pipe(() => ({
-        Name: getField(
-          certificate,
-          "DomainValidationOptions[0].ResourceRecord.Name"
-        ),
-        ResourceRecords: [
+      all({
+        Name: () =>
+          getField(
+            certificate,
+            "DomainValidationOptions[0].ResourceRecord.Name"
+          ),
+        ResourceRecords: () => [
           {
             Value: getField(
               certificate,
@@ -671,7 +678,7 @@ const route53RecordCertificateRecord = ({ certificate }) =>
         ],
         TTL: 300,
         Type: "CNAME",
-      }))
+      })
     )
   )();
 
@@ -836,7 +843,7 @@ const route53RecordCannotBeDeleted = () =>
     tap((Type) => {
       assert(Type);
     }),
-    (Type) => pipe(() => ["SOA", "NS"], includes(Type))()
+    isIn(["SOA", "NS"])
   );
 
 const route53RecordIsOurMinion =

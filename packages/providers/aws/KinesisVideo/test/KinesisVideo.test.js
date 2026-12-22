@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("KinesisVideo", function () {
-  it("Stream", () =>
+  it(
+    "Stream",
     pipe(
       () => ({
         groupType: "KinesisVideo::Stream",
@@ -18,14 +19,17 @@ describe("KinesisVideo", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it.skip("SignalingChannel", () =>
+    )
+  );
+  it.skip(
+    "SignalingChannel",
     pipe(
       () => ({
         groupType: "SignalingChannel::Stream",
         livesNotFound: ({ config }) => [{}],
       }),
       awsResourceTest
-    )());
+    )
+  );
   //
 });

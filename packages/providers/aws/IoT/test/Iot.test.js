@@ -15,166 +15,206 @@ IotThingTypeState
  */
 
 describe("Iot", function () {
-  it.skip("AccountAuditConfiguration", () =>
+  it.skip(
+    "AccountAuditConfiguration",
     pipe(
       () => ({
         groupType: "IoT::AccountAuditConfiguration",
         livesNotFound: ({ config }) => [{ authorizerName: "a123" }],
       }),
       awsResourceTest
-    )());
-  it("Authorizer", () =>
+    )
+  );
+  it(
+    "Authorizer",
     pipe(
       () => ({
         groupType: "IoT::Authorizer",
         livesNotFound: ({ config }) => [{ authorizerName: "a123" }],
       }),
       awsResourceTest
-    )());
-  it.skip("BillingGroup", () =>
+    )
+  );
+  it.skip(
+    "BillingGroup",
     pipe(
       () => ({
         groupType: "IoT::BillingGroup",
         livesNotFound: ({ config }) => [{ authorizerName: "a123" }],
       }),
       awsResourceTest
-    )());
-  it.skip("Certificate", () =>
+    )
+  );
+  it.skip(
+    "Certificate",
     pipe(
       () => ({
         groupType: "IoT::Certificate",
         livesNotFound: ({ config }) => [{}],
       }),
       awsResourceTest
-    )());
-  it.skip("CACertificate", () =>
+    )
+  );
+  it.skip(
+    "CACertificate",
     pipe(
       () => ({
         groupType: "IoT::CACertificate",
         livesNotFound: ({ config }) => [{}],
       }),
       awsResourceTest
-    )());
-  it.skip("CustomMetric", () =>
+    )
+  );
+  it.skip(
+    "CustomMetric",
     pipe(
       () => ({
         groupType: "IoT::CustomMetric",
         livesNotFound: ({ config }) => [{}],
       }),
       awsResourceTest
-    )());
-  it.skip("FleetMetric", () =>
+    )
+  );
+  it.skip(
+    "FleetMetric",
     pipe(
       () => ({
         groupType: "IoT::FleetMetric",
         livesNotFound: ({ config }) => [{}],
       }),
       awsResourceTest
-    )());
-  it.skip("IndexingConfiguration", () =>
+    )
+  );
+  it.skip(
+    "IndexingConfiguration",
     pipe(
       () => ({
         groupType: "IoT::IndexingConfiguration",
         livesNotFound: ({ config }) => [{}],
       }),
       awsResourceTest
-    )());
-  it.skip("LoggingOptions", () =>
+    )
+  );
+  it.skip(
+    "LoggingOptions",
     pipe(
       () => ({
         groupType: "IoT::LoggingOptions",
         livesNotFound: ({ config }) => [{}],
       }),
       awsResourceTest
-    )());
-  it.skip("Policy", () =>
+    )
+  );
+  it.skip(
+    "Policy",
     pipe(
       () => ({
         groupType: "IoT::Policy",
         livesNotFound: ({ config }) => [{}],
       }),
       awsResourceTest
-    )());
-  it.skip("PolicyAttachment", () =>
+    )
+  );
+  it.skip(
+    "PolicyAttachment",
     pipe(
       () => ({
         groupType: "IoT::PolicyAttachment",
         livesNotFound: ({ config }) => [{}],
       }),
       awsResourceTest
-    )());
-  it.skip("ProvisioningTemplate", () =>
+    )
+  );
+  it.skip(
+    "ProvisioningTemplate",
     pipe(
       () => ({
         groupType: "IoT::ProvisioningTemplate",
         livesNotFound: ({ config }) => [{}],
       }),
       awsResourceTest
-    )());
+    )
+  );
 
-  it.skip("RoleAlias", () =>
+  it.skip(
+    "RoleAlias",
     pipe(
       () => ({
         groupType: "IoT::RoleAlias",
         livesNotFound: ({ config }) => [{}],
       }),
       awsResourceTest
-    )());
-  it.skip("ScheduledAudit", () =>
+    )
+  );
+  it.skip(
+    "ScheduledAudit",
     pipe(
       () => ({
         groupType: "IoT::ScheduledAudit",
         livesNotFound: ({ config }) => [{}],
       }),
       awsResourceTest
-    )());
-  it.skip("Thing", () =>
+    )
+  );
+  it.skip(
+    "Thing",
     pipe(
       () => ({
         groupType: "IoT::Thing",
         livesNotFound: ({ config }) => [{}],
       }),
       awsResourceTest
-    )());
-  it.skip("ThingGroup", () =>
+    )
+  );
+  it.skip(
+    "ThingGroup",
     pipe(
       () => ({
         groupType: "IoT::ThingGroup",
         livesNotFound: ({ config }) => [{}],
       }),
       awsResourceTest
-    )());
-  it.skip("ThingGroupMembership", () =>
+    )
+  );
+  it.skip(
+    "ThingGroupMembership",
     pipe(
       () => ({
         groupType: "IoT::ThingGroupMembership",
         livesNotFound: ({ config }) => [{}],
       }),
       awsResourceTest
-    )());
-  it.skip("ThingType", () =>
+    )
+  );
+  it.skip(
+    "ThingType",
     pipe(
       () => ({
         groupType: "IoT::ThingType",
         livesNotFound: ({ config }) => [{}],
       }),
       awsResourceTest
-    )());
-  it.skip("TopicRule", () =>
+    )
+  );
+  it.skip(
+    "TopicRule",
     pipe(
       () => ({
         groupType: "IoT::TopicRule",
         livesNotFound: ({ config }) => [{}],
       }),
       awsResourceTest
-    )());
-  it.skip("TopicRuleDestination", () =>
+    )
+  );
+  it.skip(
+    "TopicRuleDestination",
     pipe(
       () => ({
         groupType: "IoT::TopicRuleDestination",
         livesNotFound: ({ config }) => [{}],
       }),
       awsResourceTest
-    )());
+    )
+  );
   //
 });

@@ -6,7 +6,8 @@ import { awsResourceTest } from "../../AwsResourceTester.js";
 const config = () => ({ region: "us-west-2", includeGroups: ["DeviceFarm"] });
 
 describe("DeviceFarm", function () {
-  it.skip("DevicePool", () =>
+  it.skip(
+    "DevicePool",
     pipe(
       () => ({
         config,
@@ -14,8 +15,10 @@ describe("DeviceFarm", function () {
         livesNotFound: ({ config }) => [{}],
       }),
       awsResourceTest
-    )());
-  it.skip("InstanceProfile", () =>
+    )
+  );
+  it.skip(
+    "InstanceProfile",
     pipe(
       () => ({
         config,
@@ -23,8 +26,10 @@ describe("DeviceFarm", function () {
         livesNotFound: ({ config }) => [{}],
       }),
       awsResourceTest
-    )());
-  it.skip("NetworkProfile", () =>
+    )
+  );
+  it.skip(
+    "NetworkProfile",
     pipe(
       () => ({
         config,
@@ -32,8 +37,10 @@ describe("DeviceFarm", function () {
         livesNotFound: ({ config }) => [{}],
       }),
       awsResourceTest
-    )());
-  it("Project", () =>
+    )
+  );
+  it(
+    "Project",
     pipe(
       () => ({
         config,
@@ -47,8 +54,10 @@ describe("DeviceFarm", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it.skip("TestGridProject", () =>
+    )
+  );
+  it.skip(
+    "TestGridProject",
     pipe(
       () => ({
         config,
@@ -62,8 +71,10 @@ describe("DeviceFarm", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it.skip("VPCEConfiguration", () =>
+    )
+  );
+  it.skip(
+    "VPCEConfiguration",
     pipe(
       () => ({
         config,
@@ -77,6 +88,7 @@ describe("DeviceFarm", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
   //
 });

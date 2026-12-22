@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("DirectoryService", function () {
-  it("ConditionalForwarder", () =>
+  it(
+    "ConditionalForwarder",
     pipe(
       () => ({
         groupType: "DirectoryService::ConditionalForwarder",
@@ -13,24 +14,30 @@ describe("DirectoryService", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Directory", () =>
+    )
+  );
+  it(
+    "Directory",
     pipe(
       () => ({
         groupType: "DirectoryService::Directory",
         livesNotFound: ({ config }) => [{ DirectoryId: "d-1234567890" }],
       }),
       awsResourceTest
-    )());
-  it("Region", () =>
+    )
+  );
+  it(
+    "Region",
     pipe(
       () => ({
         groupType: "DirectoryService::Region",
         livesNotFound: ({ config }) => [{ DirectoryId: "d-1234567890" }],
       }),
       awsResourceTest
-    )());
-  it("SharedDirectory", () =>
+    )
+  );
+  it(
+    "SharedDirectory",
     pipe(
       () => ({
         groupType: "DirectoryService::SharedDirectory",
@@ -43,16 +50,20 @@ describe("DirectoryService", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it.skip("SharedDirectoryAccepter", () =>
+    )
+  );
+  it.skip(
+    "SharedDirectoryAccepter",
     pipe(
       () => ({
         groupType: "DirectoryService::SharedDirectoryAccepter",
         livesNotFound: ({ config }) => [{ DirectoryId: "d-1234567890" }],
       }),
       awsResourceTest
-    )());
-  it("Trust", () =>
+    )
+  );
+  it(
+    "Trust",
     pipe(
       () => ({
         groupType: "DirectoryService::Trust",
@@ -61,5 +72,6 @@ describe("DirectoryService", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

@@ -4,12 +4,14 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Pipes", function () {
-  it("Pipe", () =>
+  it(
+    "Pipe",
     pipe(
       () => ({
         groupType: "Pipes::Pipe",
         livesNotFound: ({ config }) => [{ Name: "123456789012" }],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("GlobalAccelerator", function () {
-  it("Accelerator", () =>
+  it(
+    "Accelerator",
     pipe(
       () => ({
         groupType: "GlobalAccelerator::Accelerator",
@@ -17,8 +18,10 @@ describe("GlobalAccelerator", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("CustomRoutingAccelerator", () =>
+    )
+  );
+  it(
+    "CustomRoutingAccelerator",
     pipe(
       () => ({
         groupType: "GlobalAccelerator::CustomRoutingAccelerator",
@@ -31,8 +34,10 @@ describe("GlobalAccelerator", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("CustomRoutingEndpointGroup", () =>
+    )
+  );
+  it(
+    "CustomRoutingEndpointGroup",
     pipe(
       () => ({
         groupType: "GlobalAccelerator::CustomRoutingEndpointGroup",
@@ -45,8 +50,10 @@ describe("GlobalAccelerator", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("CustomRoutingListener", () =>
+    )
+  );
+  it(
+    "CustomRoutingListener",
     pipe(
       () => ({
         groupType: "GlobalAccelerator::CustomRoutingListener",
@@ -59,8 +66,10 @@ describe("GlobalAccelerator", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("EndpointGroup", () =>
+    )
+  );
+  it(
+    "EndpointGroup",
     pipe(
       () => ({
         groupType: "GlobalAccelerator::EndpointGroup",
@@ -73,8 +82,10 @@ describe("GlobalAccelerator", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Listener", () =>
+    )
+  );
+  it(
+    "Listener",
     pipe(
       () => ({
         groupType: "GlobalAccelerator::Listener",
@@ -87,5 +98,6 @@ describe("GlobalAccelerator", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

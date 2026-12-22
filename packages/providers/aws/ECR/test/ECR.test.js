@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("ECR", function () {
-  it("Registry", () =>
+  it(
+    "Registry",
     pipe(
       () => ({
         groupType: "ECR::Registry",
@@ -15,13 +16,16 @@ describe("ECR", function () {
         skipGetByName: true,
       }),
       awsResourceTest
-    )());
-  it("Repository", () =>
+    )
+  );
+  it(
+    "Repository",
     pipe(
       () => ({
         groupType: "ECR::Repository",
         livesNotFound: ({ config }) => [{ repositoryName: "12345" }],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

@@ -4,15 +4,18 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("AccessAnalyzer", function () {
-  it("Analyzer", () =>
+  it(
+    "Analyzer",
     pipe(
       () => ({
         groupType: "AccessAnalyzer::Analyzer",
         livesNotFound: ({ config }) => [{ analyzerName: "idonotexist" }],
       }),
       awsResourceTest
-    )());
-  it("ArchiveRule", () =>
+    )
+  );
+  it(
+    "ArchiveRule",
     pipe(
       () => ({
         groupType: "AccessAnalyzer::ArchiveRule",
@@ -21,5 +24,6 @@ describe("AccessAnalyzer", function () {
         ],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });

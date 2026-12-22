@@ -4,7 +4,8 @@ import { pipe, tap } from "riocuru";
 import { awsResourceTest } from "../../AwsResourceTester.js";
 
 describe("Transfer", function () {
-  it("Access", () =>
+  it(
+    "Access",
     pipe(
       () => ({
         groupType: "Transfer::Access",
@@ -16,16 +17,20 @@ describe("Transfer", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Server", () =>
+    )
+  );
+  it(
+    "Server",
     pipe(
       () => ({
         groupType: "Transfer::Server",
         livesNotFound: ({ config }) => [{ ServerId: "s-dc21f45ec5764e801" }],
       }),
       awsResourceTest
-    )());
-  it("User", () =>
+    )
+  );
+  it(
+    "User",
     pipe(
       () => ({
         groupType: "Transfer::User",
@@ -34,13 +39,16 @@ describe("Transfer", function () {
         ],
       }),
       awsResourceTest
-    )());
-  it("Workflow", () =>
+    )
+  );
+  it(
+    "Workflow",
     pipe(
       () => ({
         groupType: "Transfer::Workflow",
         livesNotFound: ({ config }) => [{ WorkflowId: "w-01234567891234567" }],
       }),
       awsResourceTest
-    )());
+    )
+  );
 });
