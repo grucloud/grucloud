@@ -65,4 +65,3 @@ const loggerNode = ({ prefix = "" }) => {
   };
 };
 export default loggerNode;
-export { loggerNode as "module.exports" };

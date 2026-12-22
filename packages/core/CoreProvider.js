@@ -1766,6 +1766,5 @@ ${content}`
 };
 
 export default CoreProvider;
-export { CoreProvider as "module.exports" };
 
 export { buildProviderConfig };

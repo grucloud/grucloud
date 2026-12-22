@@ -384,4 +384,3 @@ const CoreClient = ({
     })
   )();
 export default CoreClient;
-export { CoreClient as "module.exports" };

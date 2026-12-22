@@ -83,4 +83,3 @@ const AxiosMaker = ({
   )();
 };
 export default AxiosMaker;
-export { AxiosMaker as "module.exports" };

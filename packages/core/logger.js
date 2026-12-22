@@ -20,4 +20,3 @@ const logger = ({ prefix = "" }) => {
   }
 };
 export default logger;
-export { logger as "module.exports" };
