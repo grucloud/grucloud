@@ -344,7 +344,12 @@ export const ProviderGru = ({
           }),
           () => ({ onStateChange, options, readWrite }),
           provider.listLives,
-          tap(pipe(assign({ onStateChange }), provider.spinnersStopListLives)),
+          tap(
+            pipe(
+              assign({ onStateChange: () => onStateChange }),
+              provider.spinnersStopListLives
+            )
+          ),
           tap(pipe(assign({ provider }), onProviderEnd))
         )()
       ),
@@ -598,7 +603,10 @@ export const ProviderGru = ({
               () => ({ onStateChange, options, livesData }),
               provider.planQueryDestroy,
               tap(
-                pipe(assign({ onStateChange }), provider.spinnersStopProvider)
+                pipe(
+                  assign({ onStateChange: () => onStateChange }),
+                  provider.spinnersStopProvider
+                )
               )
             )()
           ),
