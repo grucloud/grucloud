@@ -21,8 +21,7 @@
   "license": "ISC",
   "dependencies": {
     "@grucloud/core": "^13.2.5",
-    "@grucloud/provider-k8s": "^13.2.5",
-    "riocuru": "0.9.0"
+    "@grucloud/provider-k8s": "^13.2.5"
   },
   "devDependencies": {
     "@grucloud/k8s-manifest2code": "^12.14.1"

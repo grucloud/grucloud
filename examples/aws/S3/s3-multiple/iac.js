@@ -1,32 +1,23 @@
-const { pipe, map } = require("rubico");
+import config from "./config.js";
 
-const { AwsProvider } = require("@grucloud/provider-aws");
+import { AwsProvider } from "@grucloud/provider-aws";
 
-const createResources = async ({ provider }) => {
-  const maxBuckets = 2;
-  const resources = await pipe([
-    () => maxBuckets,
-    (maxBuckets) =>
-      Array(maxBuckets)
-        .fill("")
-        .map((value, index) => `grucloud-bucket-${index}`),
-
-    map((bucket) =>
+export const createResources = ({ provider, riocuru: { map, pipe } }) =>
+  pipe(
+    2,
+    (count) =>
+      Array.from({ length: count }, (_, index) => `grucloud-bucket-${index}`),
+    map((Name) =>
       provider.S3.makeBucket({
-        properties: () => ({ Name: bucket }),
+        properties: () => ({ Name }),
       })
-    ),
-  ])();
+    )
+  );
 
-  return resources;
-};
-
-exports.createResources = createResources;
-
-exports.createStack = async ({ createProvider }) => {
+export const createStack = async ({ createProvider }) => {
   const provider = await createProvider(AwsProvider, {
     createResources,
-    config: require("./config"),
+    config,
   });
   return { provider };
 };

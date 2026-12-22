@@ -1,6 +1,6 @@
 const assert = require("assert");
 const path = require("path");
-const { map } = require("rubico");
+
 const mime = require("mime-types");
 
 const hook = require("./hook");

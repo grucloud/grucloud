@@ -1,7 +1,6 @@
-const assert = require("assert");
-const { get, eq } = require("rubico");
-const { find } = require("rubico/x");
-module.exports = ({ stacks }) => {
+import assert from "node:assert";
+import { eq, find, get } from "riocuru";
+const hookGlobal = ({ stacks }) => {
   assert(stacks);
   const stack1 = find(eq(get("provider.name"), "mock-1"))(stacks);
   assert(stack1);
@@ -38,3 +37,5 @@ module.exports = ({ stacks }) => {
     },
   };
 };
+
+export { hookGlobal as default, hookGlobal as "module.exports" };

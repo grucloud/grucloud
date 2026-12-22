@@ -78,9 +78,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/ACM/certificate-import:
     dependencies:
@@ -93,9 +90,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/APIGateway/apigw-api-key:
     dependencies:
@@ -111,9 +105,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/APIGateway/apigw-canary-deployment-cdk:
     dependencies:
@@ -129,9 +120,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/APIGateway/apigw-client-certificate:
     dependencies:
@@ -147,9 +135,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/APIGateway/apigw-cloudwatch:
     dependencies:
@@ -168,9 +153,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/APIGateway/apigw-custom-resource-policy:
     dependencies:
@@ -186,9 +168,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/APIGateway/apigw-dynamodb-terraform:
     dependencies:
@@ -204,9 +183,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/APIGateway/apigw-lambda-authorizer:
     dependencies:
@@ -222,9 +198,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/APIGateway/apigw-lambda-cdk:
     dependencies:
@@ -240,9 +213,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/APIGateway/apigw-lambda-dynamodb-xray:
     dependencies:
@@ -261,9 +231,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/APIGateway/apigw-lambda-json-xml-vtl-transformation:
     dependencies:
@@ -279,9 +246,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/APIGateway/apigw-lambda-request-validator:
     dependencies:
@@ -297,9 +261,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/APIGateway/apigw-mappingtemplate-lambda:
     dependencies:
@@ -315,9 +276,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/APIGateway/apigw-method-cache:
     dependencies:
@@ -333,9 +291,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/APIGateway/apigw-resource-policy:
     dependencies:
@@ -351,9 +306,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/APIGateway/apigw-rest-api-dynamodb:
     dependencies:
@@ -369,9 +321,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/APIGateway/apigw-rest-api-eventbridge-terraform:
     dependencies:
@@ -390,9 +339,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/APIGateway/apigw-rest-api-http-integration:
     dependencies:
@@ -405,9 +351,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/APIGateway/apigw-rest-api-mock-integration:
     dependencies:
@@ -420,9 +363,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/APIGateway/apigw-rest-apigw-rest:
     dependencies:
@@ -438,9 +378,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/APIGateway/apigw-rest-stepfunction:
     dependencies:
@@ -462,9 +399,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/APIGateway/apigw-s3-cdk:
     dependencies:
@@ -480,9 +414,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/APIGateway/apigw-sns-sms:
     dependencies:
@@ -498,9 +429,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/APIGateway/apigw-sns-sqs-lambda-cdk:
     dependencies:
@@ -522,9 +450,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/APIGateway/private-apigw-lambda-cdk:
     dependencies:
@@ -549,9 +474,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/APIGateway/restapi-lambda:
     dependencies:
@@ -570,9 +492,9 @@ importers:
       axios:
         specifier: 1.3.6
         version: 1.3.6(debug@4.4.3(supports-color@8.1.1))
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
+      riocuru:
+        specifier: 0.9.0
+        version: 0.9.0
 
   examples/aws/AccessAnalyzer/accessanalyzer-simple:
     dependencies:
@@ -588,9 +510,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Account/account-simple:
     dependencies:
@@ -603,9 +522,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Amplify/amplify-nextjs:
     dependencies:
@@ -621,9 +537,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Amplify/amplify_cognito_apigateway_lambda_envvariables:
     dependencies:
@@ -648,9 +561,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/ApiGatewayV2/apigw-fargate-cdk:
     dependencies:
@@ -675,9 +585,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/ApiGatewayV2/apigw-http-api-eventbridge:
     dependencies:
@@ -696,9 +603,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/ApiGatewayV2/apigw-http-api-eventbridge-cdk:
     dependencies:
@@ -720,9 +624,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/ApiGatewayV2/apigw-http-api-lambda:
     dependencies:
@@ -738,9 +639,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/ApiGatewayV2/apigw-http-api-sqs-lambda-cdk:
     dependencies:
@@ -759,9 +657,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/ApiGatewayV2/apigw-http-eventbridge-terraform:
     dependencies:
@@ -780,9 +675,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/ApiGatewayV2/apigw-iam:
     dependencies:
@@ -798,9 +690,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/ApiGatewayV2/apigw-lambda-observability:
     dependencies:
@@ -828,9 +717,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/ApiGatewayV2/apigw-mutualtls-lambda:
     dependencies:
@@ -855,9 +741,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/ApiGatewayV2/apigw-sfn:
     dependencies:
@@ -876,9 +759,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/ApiGatewayV2/apigw-sqs-lambda:
     dependencies:
@@ -897,9 +777,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/ApiGatewayV2/apigw-vpclink-pvt-alb:
     dependencies:
@@ -921,9 +798,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/ApiGatewayV2/apigw-websocket-api-connection-dynamodb:
     dependencies:
@@ -942,9 +816,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/ApiGatewayV2/apigw-websocket-api-lambda:
     dependencies:
@@ -966,9 +837,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/ApiGatewayV2/apigw-websocket-api-sfn-async:
     dependencies:
@@ -987,9 +855,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/ApiGatewayV2/apigw-websocket-api-sfn-sync:
     dependencies:
@@ -1008,9 +873,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/ApiGatewayV2/apigw-websocket-api-sqs-lambda:
     dependencies:
@@ -1029,9 +891,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/ApiGatewayV2/auth0:
     dependencies:
@@ -1062,9 +921,9 @@ importers:
       axios:
         specifier: 1.3.6
         version: 1.3.6(debug@4.4.3(supports-color@8.1.1))
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
+      riocuru:
+        specifier: 0.9.0
+        version: 0.9.0
 
   examples/aws/ApiGatewayV2/http-lambda:
     dependencies:
@@ -1095,9 +954,9 @@ importers:
       axios:
         specifier: 1.3.6
         version: 1.3.6(debug@4.4.3(supports-color@8.1.1))
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
+      riocuru:
+        specifier: 0.9.0
+        version: 0.9.0
 
   examples/aws/AppConfig/appconfig-feature-flag-sam:
     dependencies:
@@ -1116,9 +975,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/AppConfig/appconfig-metrics:
     dependencies:
@@ -1140,9 +996,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/AppConfig/appconfig-simple:
     dependencies:
@@ -1161,9 +1014,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/AppIntegrations/appintegration-simple:
     dependencies:
@@ -1179,9 +1029,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/AppRunner/apprunner-cdk:
     dependencies:
@@ -1197,9 +1044,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/AppRunner/apprunner-github:
     dependencies:
@@ -1227,9 +1071,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/AppRunner/apprunner-leaderboard:
     dependencies:
@@ -1257,9 +1098,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/AppRunner/apprunner-ngnix:
     dependencies:
@@ -1287,9 +1125,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/AppRunner/apprunner-secrets-manager:
     dependencies:
@@ -1314,9 +1149,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/AppRunner/apprunner-simple:
     dependencies:
@@ -1344,9 +1176,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/AppStream/appstream-simple:
     dependencies:
@@ -1365,9 +1194,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/AppStream/appstream-stack:
     dependencies:
@@ -1386,9 +1212,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/AppSync/appsync-direct-lambda-resolver:
     dependencies:
@@ -1404,9 +1227,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/AppSync/appsync-dynamodb:
     dependencies:
@@ -1422,9 +1242,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/AppSync/appsync-eventbridge:
     dependencies:
@@ -1440,9 +1257,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/AppSync/appsync-lambda-sfn-sam:
     dependencies:
@@ -1467,9 +1281,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/AppSync/appsync-sqs:
     dependencies:
@@ -1485,9 +1296,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/AppSync/cdk-appsync-sqs:
     dependencies:
@@ -1506,9 +1314,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/AppSync/graphql:
     dependencies:
@@ -1530,9 +1335,9 @@ importers:
       axios:
         specifier: 1.3.6
         version: 1.3.6(debug@4.4.3(supports-color@8.1.1))
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
+      riocuru:
+        specifier: 0.9.0
+        version: 0.9.0
 
   examples/aws/AppSync/graphql-alarm:
     dependencies:
@@ -1554,9 +1359,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/AppSync/graphql-js:
     dependencies:
@@ -1575,9 +1377,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Appflow/appflow-redshift:
     dependencies:
@@ -1596,9 +1395,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Appflow/appflow-s3-s3:
     dependencies:
@@ -1614,9 +1410,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/ApplicationAutoScaling/appautoscaling-dynamodb:
     dependencies:
@@ -1632,9 +1425,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/ApplicationAutoScaling/application-autoscaling-simple:
     dependencies:
@@ -1650,9 +1440,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/ApplicationInsights/application-insights-simple:
     dependencies:
@@ -1665,9 +1452,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Aps/prometheus-simple:
     dependencies:
@@ -1680,9 +1464,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Athena/athena-simple:
     dependencies:
@@ -1695,9 +1476,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/AuditManager/auditmanager-simple:
     dependencies:
@@ -1713,9 +1491,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/AutoScaling/autoScalingGroup:
     dependencies:
@@ -1734,9 +1509,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Backup/backup-simple:
     dependencies:
@@ -1755,9 +1527,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Batch/apigw-rest-api-batch-sam:
     dependencies:
@@ -1776,9 +1545,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Batch/batch-eks:
     dependencies:
@@ -1797,9 +1563,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Batch/batch-simple:
     dependencies:
@@ -1815,9 +1578,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Budgets/budget-simple:
     dependencies:
@@ -1833,9 +1593,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/CloudFront/cloudfront-cachepolicy:
     dependencies:
@@ -1848,9 +1605,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/CloudFront/cloudfront-cff-s3-cdk-python:
     dependencies:
@@ -1872,9 +1626,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/CloudFront/cloudfront-distribution:
     dependencies:
@@ -1899,9 +1650,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/CloudFront/cloudfront-function:
     dependencies:
@@ -1914,9 +1662,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/CloudFront/cloudfront-lambda-edge-cdk-python:
     dependencies:
@@ -1935,9 +1680,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/CloudFront/cloudfront-lambda-url-java:
     dependencies:
@@ -1953,9 +1695,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/CloudFront/cloudfront-le-apigw-cdk:
     dependencies:
@@ -1980,9 +1719,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/CloudFront/cloudfront-origin-request-policy:
     dependencies:
@@ -1995,9 +1731,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/CloudFront/cloudfront-publickey:
     dependencies:
@@ -2010,9 +1743,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/CloudFront/cloudfront-response-header-policy:
     dependencies:
@@ -2025,9 +1755,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/CloudFront/origin-access-identity:
     dependencies:
@@ -2040,9 +1767,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/CloudFront/website-https:
     dependencies:
@@ -2073,9 +1797,9 @@ importers:
       mime-types:
         specifier: 2.1.35
         version: 2.1.35
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
+      riocuru:
+        specifier: 0.9.0
+        version: 0.9.0
 
   examples/aws/CloudHSMv2/cloudhsmv2:
     dependencies:
@@ -2091,9 +1815,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/CloudTrail/cloudtrail-simple:
     dependencies:
@@ -2109,9 +1830,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/CloudWatch/alarm-stop-ec2:
     dependencies:
@@ -2130,9 +1848,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/CloudWatch/cloudwatch-composite-alarm:
     dependencies:
@@ -2154,9 +1869,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/CloudWatch/cloudwatch-dashboard:
     dependencies:
@@ -2169,9 +1881,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/CloudWatchEvent/delayed-eventbridge-events:
     dependencies:
@@ -2190,9 +1899,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/CloudWatchEvent/event:
     dependencies:
@@ -2205,9 +1911,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/CloudWatchEvent/eventbridge-api-destinations/1-webhook-site:
     dependencies:
@@ -2220,9 +1923,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/CloudWatchEvent/eventbridge-api-destinations/5-zendesk:
     dependencies:
@@ -2238,9 +1938,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/CloudWatchEvent/eventbridge-cloudwatch:
     dependencies:
@@ -2256,9 +1953,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/CloudWatchEvent/eventbridge-cross-account:
     dependencies:
@@ -2289,9 +1983,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/CloudWatchEvent/eventbridge-enrichment-with-lambda:
     dependencies:
@@ -2310,9 +2001,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/CloudWatchEvent/eventbridge-globalendpoint-sqs:
     dependencies:
@@ -2337,9 +2025,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/CloudWatchEvent/eventbridge-lambda:
     dependencies:
@@ -2358,9 +2043,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/CloudWatchEvent/eventbridge-scheduled-lambda-terraform:
     dependencies:
@@ -2382,9 +2064,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/CloudWatchEvent/eventbridge-schema-notifications:
     dependencies:
@@ -2406,9 +2085,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/CloudWatchEvent/eventbridge-sfn:
     dependencies:
@@ -2430,9 +2106,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/CloudWatchEvent/eventbridge-sfn-terraform:
     dependencies:
@@ -2454,9 +2127,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/CloudWatchEvent/eventbridge-sns:
     dependencies:
@@ -2472,9 +2142,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/CloudWatchEvent/eventbridge-sqs:
     dependencies:
@@ -2496,9 +2163,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/CloudWatchEvent/eventbridge-webhooks/2-github:
     dependencies:
@@ -2517,9 +2181,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/CloudWatchEvent/s3-lambda:
     dependencies:
@@ -2538,9 +2199,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/CloudWatchLogs/cloudwatch-logs-subscription-firehose-cdk:
     dependencies:
@@ -2562,9 +2220,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/CloudWatchLogs/cloudwatch-logs-subscription-lambda-cdk:
     dependencies:
@@ -2580,9 +2235,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/CloudWatchLogs/log-stream:
     dependencies:
@@ -2595,9 +2247,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/CloudWatchLogs/loggroup-data-protection-policy:
     dependencies:
@@ -2610,9 +2259,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/CloudWatchLogs/loggroup-key:
     dependencies:
@@ -2628,9 +2274,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/CloudWatchLogs/logs:
     dependencies:
@@ -2643,9 +2286,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/CloudWatchLogs/subscription-filter:
     dependencies:
@@ -2661,9 +2301,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/CodeArtifact/codeartifact-simple:
     dependencies:
@@ -2679,9 +2316,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/CodeBuild/codebuild-simple:
     dependencies:
@@ -2697,9 +2331,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/CodeBuild/eventbridge-codebuild-sns:
     dependencies:
@@ -2721,9 +2352,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/CodeCommit/codecommit-simple:
     dependencies:
@@ -2742,9 +2370,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/CodeDeploy/codedeploy-ecs:
     dependencies:
@@ -2769,9 +2394,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/CodePipeline/code-pipeline-ecr:
     dependencies:
@@ -2796,9 +2418,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/CodePipeline/code-pipeline-simple:
     dependencies:
@@ -2823,9 +2442,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/CodePipeline/parallel-e2e-pipeline-cdk:
     dependencies:
@@ -2850,9 +2466,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/CognitoIdentity/appsync-cognito-lambda-cdk:
     dependencies:
@@ -2877,9 +2490,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/CognitoIdentity/cognito-httpapi:
     dependencies:
@@ -2898,9 +2508,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/CognitoIdentity/cognito-identity-simple:
     dependencies:
@@ -2916,9 +2523,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/CognitoIdentity/cognito-restapi-vpclink:
     dependencies:
@@ -2946,9 +2550,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/CognitoIdentity/cognito-user-pool:
     dependencies:
@@ -2961,9 +2562,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/CognitoIdentityServiceProvider/identity-provider:
     dependencies:
@@ -2982,9 +2580,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Comprehend/comprehend-simple:
     dependencies:
@@ -3003,9 +2598,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Config/config-organization-custom-rule:
     dependencies:
@@ -3027,9 +2619,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Config/config-simple:
     dependencies:
@@ -3051,9 +2640,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/ControlTower/control-tower-simple:
     dependencies:
@@ -3066,9 +2652,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/CostExplorer/cost-explorer-simple:
     dependencies:
@@ -3084,9 +2667,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/DAX/dax-simple:
     dependencies:
@@ -3108,9 +2688,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/DMS/dms-event-subscription:
     dependencies:
@@ -3126,9 +2703,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/DMS/dms-mysql-secret-manager:
     dependencies:
@@ -3144,9 +2718,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/DMS/dms-postgres-secret-manager:
     dependencies:
@@ -3162,9 +2733,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/DMS/dms-replication-instance:
     dependencies:
@@ -3180,9 +2748,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/DMS/dms-s3:
     dependencies:
@@ -3198,9 +2763,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/DMS/dms-simple:
     dependencies:
@@ -3213,9 +2775,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/DMS/dms-subnet-group:
     dependencies:
@@ -3231,9 +2790,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/DataBrew/databrew-simple:
     dependencies:
@@ -3246,9 +2802,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/DataSync/datasync-efs-s3:
     dependencies:
@@ -3270,9 +2823,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/DataSync/datasync-fsxlustre-s3:
     dependencies:
@@ -3294,9 +2844,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/DataSync/datasync-fsxopenzfs:
     dependencies:
@@ -3318,9 +2865,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/DataSync/datasync-fsxwindows:
     dependencies:
@@ -3345,9 +2889,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Detective/detective-simple:
     dependencies:
@@ -3366,9 +2907,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/DeviceFarm/devicefarm-simple:
     dependencies:
@@ -3384,9 +2922,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/DirectConnect/direct-connect-macsec:
     dependencies:
@@ -3399,9 +2934,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/DirectConnect/direct-connect-simple:
     dependencies:
@@ -3414,9 +2946,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/DirectoryService/directory-service-microsoft-ad:
     dependencies:
@@ -3435,9 +2964,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/DirectoryService/directory-service-small:
     dependencies:
@@ -3456,9 +2982,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/DocDB/docdb-global-cluster:
     dependencies:
@@ -3480,9 +3003,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/DocDB/docdb-simple:
     dependencies:
@@ -3498,9 +3018,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/DocDBElastic/docdbelastic-simple:
     dependencies:
@@ -3516,9 +3033,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/DynamoDb/dynamodb-kinesis:
     dependencies:
@@ -3534,9 +3048,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/DynamoDb/dynamodb-lambda:
     dependencies:
@@ -3552,9 +3063,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/DynamoDb/dynamodb-streams-lambda-terraform:
     dependencies:
@@ -3570,9 +3078,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/DynamoDb/dynamodb-streams-to-eventbridge-outbox-pattern:
     dependencies:
@@ -3591,9 +3096,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/DynamoDb/table:
     dependencies:
@@ -3606,9 +3108,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/EC2/Fleet/ec2-fleet:
     dependencies:
@@ -3621,9 +3120,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/EC2/Instance/ec2:
     dependencies:
@@ -3639,9 +3135,6 @@ importers:
       ping:
         specifier: 0.4.1
         version: 0.4.1
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
       ssh2:
         specifier: 1.17.0
         version: 1.17.0
@@ -3657,9 +3150,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/EC2/Instance/ec2-simple:
     dependencies:
@@ -3672,9 +3162,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/EC2/Instance/ec2-ssm:
     dependencies:
@@ -3687,9 +3174,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/EC2/Instance/ec2-vpc:
     dependencies:
@@ -3705,9 +3189,9 @@ importers:
       ping:
         specifier: 0.4.1
         version: 0.4.1
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
+      riocuru:
+        specifier: 0.9.0
+        version: 0.9.0
       ssh2:
         specifier: 1.17.0
         version: 1.17.0
@@ -3723,9 +3207,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/EC2/LaunchTemplate/launchTemplate-sg:
     dependencies:
@@ -3738,9 +3219,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/EC2/LaunchTemplate/launchTemplate-simple:
     dependencies:
@@ -3753,9 +3231,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/EC2/NatGateway/nat-gateway-private-ip:
     dependencies:
@@ -3768,9 +3243,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/EC2/RouteTable/route-prefix-list:
     dependencies:
@@ -3783,9 +3255,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/EC2/RouteTable/route-table-association:
     dependencies:
@@ -3798,9 +3267,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/EC2/RouteTable/route-table-igw-default:
     dependencies:
@@ -3813,9 +3279,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/EC2/RouteTable/route-to-instance:
     dependencies:
@@ -3828,9 +3291,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/EC2/SecurityGroup/security-group-prefix-list:
     dependencies:
@@ -3843,9 +3303,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/EC2/SecurityGroup/securityGroup-simple:
     dependencies:
@@ -3858,9 +3315,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/EC2/SecurityGroup/securityGroupDefault:
     dependencies:
@@ -3873,9 +3327,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/EC2/SecurityGroup/securityGroupFrom:
     dependencies:
@@ -3888,9 +3339,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/EC2/SecurityGroup/securityGroupSelf:
     dependencies:
@@ -3903,9 +3351,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/EC2/Subnet/subnet-all:
     dependencies:
@@ -3918,9 +3363,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/EC2/Subnet/subnet-dns64:
     dependencies:
@@ -3933,9 +3375,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/EC2/Subnet/subnet-ipv4-ipv6:
     dependencies:
@@ -3948,9 +3387,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/EC2/Subnet/subnet-ipv6:
     dependencies:
@@ -3963,9 +3399,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/EC2/Subnet/subnet-simple:
     dependencies:
@@ -3978,9 +3411,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/EC2/TrafficMirror/traffic-mirror-ec2:
     dependencies:
@@ -3996,9 +3426,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/EC2/TransitGateway/transit-gateway:
     dependencies:
@@ -4011,9 +3438,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/EC2/TransitGateway/transit-gateway-peering:
     dependencies:
@@ -4026,9 +3450,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/EC2/VerifiedAccess/verified-access-simple:
     dependencies:
@@ -4056,9 +3477,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/EC2/Vpc/vpc-all:
     dependencies:
@@ -4071,9 +3489,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/EC2/Vpc/vpc-cidr-block-association:
     dependencies:
@@ -4086,9 +3501,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/EC2/Vpc/vpc-endpoint:
     dependencies:
@@ -4104,9 +3516,6 @@ importers:
       ping:
         specifier: 0.4.1
         version: 0.4.1
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
       ssh2:
         specifier: 1.17.0
         version: 1.17.0
@@ -4122,9 +3531,9 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
+      riocuru:
+        specifier: 0.9.0
+        version: 0.9.0
 
   examples/aws/EC2/Vpc/vpc-peering:
     dependencies:
@@ -4137,9 +3546,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/EC2/Vpc/vpc-simple:
     dependencies:
@@ -4152,9 +3558,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/EC2/Vpc/vpc-use:
     dependencies:
@@ -4167,9 +3570,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/EC2/VpcEndpointService/vpc-endpoint-service:
     dependencies:
@@ -4185,9 +3585,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/EC2/client-vpn-endpoint:
     dependencies:
@@ -4206,9 +3603,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/EC2/dhcp-options:
     dependencies:
@@ -4221,9 +3615,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/EC2/egress-only-internet-gateway:
     dependencies:
@@ -4236,9 +3627,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/EC2/flow-logs/flow-logs-firehose:
     dependencies:
@@ -4260,9 +3648,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/EC2/flow-logs/flow-logs-interface:
     dependencies:
@@ -4275,9 +3660,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/EC2/flow-logs/flow-logs-subnet:
     dependencies:
@@ -4290,9 +3672,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/EC2/flow-logs/flow-logs-tgw:
     dependencies:
@@ -4305,9 +3684,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/EC2/flow-logs/flow-logs-tgw-vpn:
     dependencies:
@@ -4320,9 +3696,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/EC2/flow-logs/flow-logs-vpc:
     dependencies:
@@ -4335,9 +3708,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/EC2/flow-logs/flow-logs-vpc-no-name:
     dependencies:
@@ -4350,9 +3720,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/EC2/flow-logs/flow-logs-vpc-s3:
     dependencies:
@@ -4368,9 +3735,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/EC2/internet-gateway:
     dependencies:
@@ -4383,9 +3747,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/EC2/ipam:
     dependencies:
@@ -4398,9 +3759,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/EC2/keyPair:
     dependencies:
@@ -4416,9 +3774,6 @@ importers:
       ping:
         specifier: 0.4.1
         version: 0.4.1
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
       ssh2:
         specifier: 1.17.0
         version: 1.17.0
@@ -4434,9 +3789,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/EC2/placement-group-cluster:
     dependencies:
@@ -4449,9 +3801,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/EC2/prefix-list:
     dependencies:
@@ -4464,9 +3813,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/EC2/site2site:
     dependencies:
@@ -4479,9 +3825,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/EC2/volume:
     dependencies:
@@ -4497,9 +3840,6 @@ importers:
       ping:
         specifier: 0.4.1
         version: 0.4.1
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
       ssh2:
         specifier: 1.17.0
         version: 1.17.0
@@ -4515,9 +3855,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/ECS/ecs-cli:
     dependencies:
@@ -4536,9 +3873,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/ECS/ecs-grucloud:
     dependencies:
@@ -4572,9 +3906,6 @@ importers:
       dotenv-cli:
         specifier: ^7.3.0
         version: 7.4.4
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/ECS/ecs-simple:
     dependencies:
@@ -4596,9 +3927,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/ECS/ecs-taskset:
     dependencies:
@@ -4635,9 +3963,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/ECS/fargate-cdk:
     dependencies:
@@ -4659,9 +3984,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/ECS/fargate-dynamodb-cdk:
     dependencies:
@@ -4686,9 +4008,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/ECS/fargate-eventbridge:
     dependencies:
@@ -4713,9 +4032,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/ECS/fargate-eventbridge-cdk:
     dependencies:
@@ -4740,9 +4056,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/EFS/apigw-lambda-efs-sam:
     dependencies:
@@ -4767,9 +4080,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/EFS/efs-simple:
     dependencies:
@@ -4788,9 +4098,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/EFS/lambda-efs-cdk:
     dependencies:
@@ -4812,9 +4119,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/EKS/eks-load-balancer:
     dependencies:
@@ -4848,9 +4152,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/EKS/eks-simple:
     dependencies:
@@ -4866,9 +4167,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/EKS/eks-workshop:
     dependencies:
@@ -4935,9 +4233,9 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
+      riocuru:
+        specifier: 0.9.0
+        version: 0.9.0
 
   examples/aws/EKS/retail-store-sample-app:
     dependencies:
@@ -4986,9 +4284,9 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
+      riocuru:
+        specifier: 0.9.0
+        version: 0.9.0
 
   examples/aws/EMR/emr-simple:
     dependencies:
@@ -5007,9 +4305,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/EMR/emr-studio:
     dependencies:
@@ -5028,9 +4323,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/EMRServerless/emr-serverless-simple:
     dependencies:
@@ -5043,9 +4335,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/ElastiCache/elasticache-global-replication-group:
     dependencies:
@@ -5061,9 +4350,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/ElastiCache/elasticache-memcached:
     dependencies:
@@ -5079,9 +4365,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/ElastiCache/elasticache-redis:
     dependencies:
@@ -5100,9 +4383,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/ElastiCache/elasticache-redis-full:
     dependencies:
@@ -5130,9 +4410,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/ElastiCache/elasticache-user-iam:
     dependencies:
@@ -5145,9 +4422,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/ElasticBeanstalk/elasticbeanstalk-simple:
     dependencies:
@@ -5166,9 +4440,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/ElasticLoadBalancingV2/alb-lambda-cdk:
     dependencies:
@@ -5196,9 +4467,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/ElasticLoadBalancingV2/load-balancer:
     dependencies:
@@ -5226,9 +4494,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Elemental/elemental-mediaconnect-medialive-mediapackage:
     dependencies:
@@ -5247,9 +4512,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/FIS/fis-simple:
     dependencies:
@@ -5271,9 +4533,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/FSx/fsx-lustre:
     dependencies:
@@ -5292,9 +4551,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/FSx/fsx-ontap:
     dependencies:
@@ -5313,9 +4569,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/FSx/fsx-openzfs:
     dependencies:
@@ -5334,9 +4587,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Firehose/fifo-sns-sqs-lambda-firehose-s3:
     dependencies:
@@ -5361,9 +4611,9 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
+      riocuru:
+        specifier: 0.9.0
+        version: 0.9.0
 
   examples/aws/Firehose/firehose-delivery-stream:
     dependencies:
@@ -5379,9 +4629,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Firehose/firehose-delivery-stream-http:
     dependencies:
@@ -5400,9 +4647,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Firehose/firehose-transformation-sam:
     dependencies:
@@ -5424,9 +4668,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Glacier/glacier-simple:
     dependencies:
@@ -5445,9 +4686,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/GlobalAccelerator/global-accelerator-ec2-instance:
     dependencies:
@@ -5466,9 +4704,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/GlobalAccelerator/global-accelerator-ip-address:
     dependencies:
@@ -5484,9 +4719,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/GlobalAccelerator/global-accelerator-loadbalancer:
     dependencies:
@@ -5505,9 +4737,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Glue/glue-simple:
     dependencies:
@@ -5523,9 +4752,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Glue/lambda-glue-s3:
     dependencies:
@@ -5544,9 +4770,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Grafana/grafana-vpc:
     dependencies:
@@ -5562,9 +4785,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/GuardDuty/guardduty-invitations:
     dependencies:
@@ -5586,9 +4806,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/GuardDuty/guardduty-simple:
     dependencies:
@@ -5610,9 +4827,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/IAM/iam:
     dependencies:
@@ -5622,9 +4836,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/IAM/iam-ecs:
     dependencies:
@@ -5634,9 +4845,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/IAM/iam-group:
     dependencies:
@@ -5646,9 +4854,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/IAM/iam-policy:
     dependencies:
@@ -5658,9 +4863,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/IAM/iam-role:
     dependencies:
@@ -5670,9 +4872,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/IAM/iam-saml-provider:
     dependencies:
@@ -5682,9 +4881,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/IAM/iam-user:
     dependencies:
@@ -5694,9 +4890,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/IAM/iam-user-policy:
     dependencies:
@@ -5706,9 +4899,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/IAM/oidc:
     dependencies:
@@ -5718,9 +4908,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/IAM/oidc-grucloud:
     dependencies:
@@ -5730,9 +4917,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/IVS/ivs-full:
     dependencies:
@@ -5748,9 +4932,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/IVS/ivs-simple:
     dependencies:
@@ -5766,9 +4947,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/IdentityStore/identity-store-simple:
     dependencies:
@@ -5784,9 +4962,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Imagebuilder/imagebuilder-docker:
     dependencies:
@@ -5802,9 +4977,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Imagebuilder/imagebuilder-win:
     dependencies:
@@ -5817,9 +4989,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Inspector2/inspector2-simple:
     dependencies:
@@ -5835,9 +5004,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/InternetMonitor/internetmonitor-simple:
     dependencies:
@@ -5856,9 +5022,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Ivschat/ivschat-full:
     dependencies:
@@ -5874,9 +5037,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Ivschat/ivschat-simple:
     dependencies:
@@ -5892,9 +5052,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/KMS/kms-replica-key:
     dependencies:
@@ -5907,9 +5064,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/KMS/symmetric:
     dependencies:
@@ -5922,9 +5076,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Kendra/kendra-simple:
     dependencies:
@@ -5943,9 +5094,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/KeySpaces/keyspaces-simple:
     dependencies:
@@ -5958,9 +5106,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Kinesis/kinesis-lambda:
     dependencies:
@@ -5976,9 +5121,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Kinesis/kinesis-lambda-efo:
     dependencies:
@@ -5994,9 +5136,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Kinesis/kinesis-stream:
     dependencies:
@@ -6012,9 +5151,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Kinesis/lambda-kinesis-lambda:
     dependencies:
@@ -6030,9 +5166,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/KinesisAnalyticsV2/kineticsanalyticsv2-simple:
     dependencies:
@@ -6045,9 +5178,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/KinesisVideo/kinesis-video-rekognition-lambda:
     dependencies:
@@ -6072,9 +5202,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/LakeFormation/lake-formation:
     dependencies:
@@ -6090,9 +5217,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Lambda/cdk-lambda-appsync:
     dependencies:
@@ -6108,9 +5232,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Lambda/cdk-vpc-lambda-sfn:
     dependencies:
@@ -6135,9 +5256,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Lambda/cdk-vpc-lambda-sfn/test-lambdaFunction: {}
 
@@ -6152,9 +5270,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Lambda/lambda-athena-sam:
     dependencies:
@@ -6167,9 +5282,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Lambda/lambda-cloudwatch:
     dependencies:
@@ -6182,9 +5294,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Lambda/lambda-dynamodb:
     dependencies:
@@ -6200,9 +5309,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Lambda/lambda-eventbridge:
     dependencies:
@@ -6218,9 +5324,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Lambda/lambda-function-url:
     dependencies:
@@ -6233,9 +5336,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Lambda/lambda-lambda:
     dependencies:
@@ -6248,9 +5348,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Lambda/lambda-layer-ssm-parameters:
     dependencies:
@@ -6266,9 +5363,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Lambda/lambda-layer-terraform:
     dependencies:
@@ -6281,9 +5375,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Lambda/lambda-rekognition:
     dependencies:
@@ -6299,9 +5390,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Lambda/lambda-s3:
     dependencies:
@@ -6317,9 +5405,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Lambda/lambda-s3-async-lambda:
     dependencies:
@@ -6335,9 +5420,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Lambda/lambda-sns:
     dependencies:
@@ -6359,9 +5441,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Lambda/lambda-sns-filters-lambda:
     dependencies:
@@ -6380,9 +5459,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Lambda/lambda-sqs:
     dependencies:
@@ -6401,9 +5477,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Lambda/lambda-ssm-parameter:
     dependencies:
@@ -6425,9 +5498,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Lambda/lambda-vpc-interface-endpoints-secrets-manager:
     dependencies:
@@ -6449,9 +5519,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Lambda/lambda-web-adapter-cdk:
     dependencies:
@@ -6464,9 +5531,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Lambda/nodejs/helloworld:
     dependencies:
@@ -6479,9 +5543,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Lambda/nodejs/lambda-url:
     dependencies:
@@ -6494,9 +5555,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Lambda/nodejs/sqs-lambda:
     dependencies:
@@ -6512,9 +5570,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Lambda/terraform-lambda-sfn:
     dependencies:
@@ -6536,9 +5591,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Lex/lex-simple:
     dependencies:
@@ -6551,9 +5603,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/LicenseManager/licensemanager-simple:
     dependencies:
@@ -6569,9 +5618,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Lightsail/lightsail-container:
     dependencies:
@@ -6590,9 +5636,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Lightsail/lightsail-database:
     dependencies:
@@ -6605,9 +5648,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Lightsail/lightsail-wordpress:
     dependencies:
@@ -6626,9 +5666,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Location/location-simple:
     dependencies:
@@ -6641,9 +5678,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/MQ/mq-simple:
     dependencies:
@@ -6656,9 +5690,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/MQ/rabbitmq-lambda:
     dependencies:
@@ -6677,9 +5708,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/MSK/msk-lambda-cdk:
     dependencies:
@@ -6698,9 +5726,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/MSK/msk-serverless:
     dependencies:
@@ -6716,9 +5741,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/MWAA/mwaa-simple:
     dependencies:
@@ -6737,9 +5759,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Macie/macie-simple:
     dependencies:
@@ -6758,9 +5777,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/MediaConvert/mediaconvert-simple:
     dependencies:
@@ -6773,9 +5789,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/MediaLive/medialive-simple:
     dependencies:
@@ -6788,9 +5801,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/MediaPackage/elemental-medialive-mediapackage-cdk-ts:
     dependencies:
@@ -6821,9 +5831,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/MediaPackage/elemental-mediapackage-cloudfront-cdk-ts:
     dependencies:
@@ -6863,9 +5870,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/MediaTailor/media-tailor:
     dependencies:
@@ -6878,9 +5882,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/MemoryDB/memorydb-iam:
     dependencies:
@@ -6899,9 +5900,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/MemoryDB/memorydb-parameter-group:
     dependencies:
@@ -6914,9 +5912,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/MemoryDB/memorydb-parameter-group-default:
     dependencies:
@@ -6935,9 +5930,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/MemoryDB/memorydb-simple:
     dependencies:
@@ -6956,9 +5948,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Neptune/neptune-serverless:
     dependencies:
@@ -6974,9 +5963,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Neptune/neptune-simple:
     dependencies:
@@ -6992,9 +5978,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/NetworkFirewall/firewall-rulegroup:
     dependencies:
@@ -7007,9 +5990,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/NetworkManager/cloud-wan:
     dependencies:
@@ -7025,9 +6005,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/OpenSearch/opensearch-simple:
     dependencies:
@@ -7040,9 +6017,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/OpenSearchServerless/opensearchserverless-vpce:
     dependencies:
@@ -7058,9 +6032,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Organisation/account-bulk:
     dependencies:
@@ -7073,9 +6044,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Organisation/organisations-policy:
     dependencies:
@@ -7094,9 +6062,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Pipes/eventbridge-pipes-ddb-stream-lambda-sfn-enrich:
     dependencies:
@@ -7127,9 +6092,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Pipes/eventbridge-pipes-ddbstream-to-eventbridge:
     dependencies:
@@ -7157,9 +6119,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Pipes/eventbridge-pipes-ddbstream-with-filters-to-eventbridge:
     dependencies:
@@ -7187,9 +6146,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Pipes/eventbridge-pipes-dynamodbstream-sns:
     dependencies:
@@ -7217,9 +6173,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Pipes/eventbridge-pipes-kinesis-to-kinesis-with-filtering:
     dependencies:
@@ -7235,9 +6188,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Pipes/eventbridge-pipes-sqs-enrich-with-api-destination:
     dependencies:
@@ -7259,9 +6209,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Pipes/eventbridge-pipes-sqs-to-eventbridge-cdk:
     dependencies:
@@ -7283,9 +6230,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Pipes/eventbridge-pipes-sqs-to-lambda-with-stepfunction-enrichment:
     dependencies:
@@ -7316,9 +6260,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Pipes/eventbridge-pipes-sqs-to-stepfunctions:
     dependencies:
@@ -7349,9 +6290,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/QuickSight/quicksight-simple:
     dependencies:
@@ -7367,9 +6305,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/RAM/resource-share:
     dependencies:
@@ -7388,9 +6323,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/RDS/apigw-http-api-lambda-rds-proxy:
     dependencies:
@@ -7409,9 +6341,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/RDS/aurora-v2:
     dependencies:
@@ -7427,9 +6356,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/RDS/auroraserverless-secretsmanager:
     dependencies:
@@ -7448,9 +6374,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/RDS/fargate-aurora-serverless-cdk:
     dependencies:
@@ -7478,9 +6401,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/RDS/globalcluster:
     dependencies:
@@ -7499,9 +6419,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/RDS/lambda-aurora-serverless:
     dependencies:
@@ -7523,9 +6440,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/RDS/postgres:
     dependencies:
@@ -7544,9 +6458,9 @@ importers:
       pg:
         specifier: ^8.6.0
         version: 8.23.1
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
+      riocuru:
+        specifier: 0.9.0
+        version: 0.9.0
 
   examples/aws/RDS/postgres-stateless:
     dependencies:
@@ -7562,9 +6476,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
       ssh2:
         specifier: 1.17.0
         version: 1.17.0
@@ -7580,9 +6491,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/RUM/cloudwatch-rum-cognito:
     dependencies:
@@ -7598,9 +6506,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/RUM/rum-simple:
     dependencies:
@@ -7619,9 +6524,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Rbin/recycle-bin-simple:
     dependencies:
@@ -7634,9 +6536,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Redshift/redshift-simple:
     dependencies:
@@ -7655,9 +6554,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/RedshiftServerless/redshiftserverless-simple:
     dependencies:
@@ -7676,9 +6572,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/ResilienceHub/resiliencehub-simple:
     dependencies:
@@ -7691,9 +6584,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/ResourceExplorer2/resourceexplorer2-simple:
     dependencies:
@@ -7706,9 +6596,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/ResourceGroups/resourcegroups-simple:
     dependencies:
@@ -7721,9 +6608,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/RoleEverywhere/role-everywhere:
     dependencies:
@@ -7736,9 +6620,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Route53/dns-record-ip-address:
     dependencies:
@@ -7754,9 +6635,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Route53/health-check:
     dependencies:
@@ -7775,9 +6653,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Route53/hostedzone-comment:
     dependencies:
@@ -7790,9 +6665,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Route53/hostedzone-private:
     dependencies:
@@ -7808,9 +6680,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Route53/record-alias-s3:
     dependencies:
@@ -7826,9 +6695,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Route53/record-vpc-endpoint:
     dependencies:
@@ -7844,9 +6710,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Route53/record-weighted:
     dependencies:
@@ -7859,9 +6722,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Route53/route53-cidr-collection:
     dependencies:
@@ -7874,9 +6734,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Route53/route53-delegation-set:
     dependencies:
@@ -7892,9 +6749,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Route53/route53-querylog:
     dependencies:
@@ -7910,9 +6764,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Route53/route53-traffic-policy:
     dependencies:
@@ -7925,9 +6776,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Route53/routing-failover-policy:
     dependencies:
@@ -7946,9 +6794,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Route53/txt-record:
     dependencies:
@@ -7961,9 +6806,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Route53/vpc-association-authorization:
     dependencies:
@@ -7982,9 +6824,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Route53RecoveryControlConfig/route53-recovery-control-config:
     dependencies:
@@ -8000,9 +6839,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Route53RecoveryReadiness/route53-recovery-readiness:
     dependencies:
@@ -8018,9 +6854,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Route53Resolver/route53-resolver:
     dependencies:
@@ -8036,9 +6869,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Route53Resolver/route53-resolver-query-log-config:
     dependencies:
@@ -8060,9 +6890,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/S3/s3:
     dependencies:
@@ -8075,9 +6902,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/S3/s3-accesspoint:
     dependencies:
@@ -8093,9 +6917,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/S3/s3-eventbridge:
     dependencies:
@@ -8117,9 +6938,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/S3/s3-eventbridge-direct:
     dependencies:
@@ -8138,9 +6956,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/S3/s3-lambda-dynamodb-cdk:
     dependencies:
@@ -8162,9 +6977,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/S3/s3-lambda-mediaconvert:
     dependencies:
@@ -8183,9 +6995,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/S3/s3-multiple:
     dependencies:
@@ -8201,9 +7010,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/S3/s3-multiregion-accesspoint:
     dependencies:
@@ -8219,9 +7025,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/S3/s3-object-lambda:
     dependencies:
@@ -8240,9 +7043,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/S3/s3-s3-replication-cdk:
     dependencies:
@@ -8255,9 +7055,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/S3/s3-sns:
     dependencies:
@@ -8273,9 +7070,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/S3/s3-to-eventbridge-claim-check-pattern:
     dependencies:
@@ -8294,9 +7088,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/S3Control/s3-storage-lens:
     dependencies:
@@ -8312,9 +7103,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/SESV2/sesv2-simple:
     dependencies:
@@ -8327,9 +7115,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/SNS/sns-multi-region:
     dependencies:
@@ -8342,9 +7127,9 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
+      riocuru:
+        specifier: 0.9.0
+        version: 0.9.0
 
   examples/aws/SNS/sns-platform-application:
     dependencies:
@@ -8357,9 +7142,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/SNS/sns-simple:
     dependencies:
@@ -8372,9 +7154,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/SNS/sns-sqs:
     dependencies:
@@ -8390,9 +7169,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/SNS/sns-subscription-filter-policy:
     dependencies:
@@ -8411,9 +7187,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/SQS/sqs-lambda:
     dependencies:
@@ -8429,9 +7202,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/SQS/sqs-lambda-dynamodb-cdk:
     dependencies:
@@ -8450,9 +7220,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/SQS/sqs-lambda-eb-cdk-python:
     dependencies:
@@ -8471,9 +7238,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/SQS/sqs-lambda-terraform-python:
     dependencies:
@@ -8489,9 +7253,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/SQS/sqs-redrive-policy:
     dependencies:
@@ -8504,9 +7265,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/SQS/sqs-simple:
     dependencies:
@@ -8519,9 +7277,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/SQS/sqs_fargate_cdk_python:
     dependencies:
@@ -8546,9 +7301,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/SSM/maintenance-task-automation:
     dependencies:
@@ -8561,9 +7313,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/SSM/maintenance-task-lambda:
     dependencies:
@@ -8579,9 +7328,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/SSM/maintenance-task-run-command:
     dependencies:
@@ -8603,9 +7349,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/SSM/maintenance-task-stepfunction:
     dependencies:
@@ -8624,9 +7367,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/SSM/ssm-activation:
     dependencies:
@@ -8639,9 +7379,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/SSM/ssm-association:
     dependencies:
@@ -8654,9 +7391,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/SSM/ssm-param:
     dependencies:
@@ -8669,9 +7403,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/SSM/ssm-param-secure-string:
     dependencies:
@@ -8684,9 +7415,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/SSM/ssm-patch-baseline:
     dependencies:
@@ -8699,9 +7427,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/SSM/ssm-service-settings:
     dependencies:
@@ -8714,9 +7439,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/SSM/systems-manager-automation-to-lambda:
     dependencies:
@@ -8735,9 +7457,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/SSOAdmin/ssoadmin-simple:
     dependencies:
@@ -8756,9 +7475,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/SageMaker/sagemaker-simple:
     dependencies:
@@ -8777,9 +7493,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Scheduler/eventbridge-schedule-remove-one-time-schedules:
     dependencies:
@@ -8804,9 +7517,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Scheduler/eventbridge-schedule-to-ec2-cdk:
     dependencies:
@@ -8831,9 +7541,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Scheduler/eventbridge-schedule-to-eventbridge-cdk:
     dependencies:
@@ -8855,9 +7562,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Scheduler/eventbridge-schedule-to-lambda:
     dependencies:
@@ -8879,9 +7583,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Scheduler/eventbridge-schedule-to-step-function-cdk-python:
     dependencies:
@@ -8909,9 +7610,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Scheduler/scheduler-lambda:
     dependencies:
@@ -8927,9 +7625,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Scheduler/scheduler-sns:
     dependencies:
@@ -8945,9 +7640,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Scheduler/scheduler-sqs:
     dependencies:
@@ -8963,9 +7655,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Schema/schema-simple:
     dependencies:
@@ -8981,9 +7670,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/SecretsManager/lambda-secrets-manager-extension-python:
     dependencies:
@@ -8999,9 +7685,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/SecretsManager/lambda-secretsmanager-node-sdkv3-sam:
     dependencies:
@@ -9017,9 +7700,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/SecretsManager/secrets-manager-simple:
     dependencies:
@@ -9032,9 +7712,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/SecretsManager/secrets-rotation:
     dependencies:
@@ -9050,9 +7727,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/SecurityHub/securityhub-simple:
     dependencies:
@@ -9068,9 +7742,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/ServiceCatalog/servicecatalog-simple:
     dependencies:
@@ -9095,9 +7766,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/ServiceDiscovery/servicediscovery:
     dependencies:
@@ -9116,9 +7784,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/ServiceQuotas/service-quota:
     dependencies:
@@ -9131,9 +7796,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Signer/signer-lambda:
     dependencies:
@@ -9152,9 +7814,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/StepFunctions/lambda-s3-sfn:
     dependencies:
@@ -9179,9 +7838,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/StepFunctions/lambda-s3-sfn/sam-app-AddFooterFunction-Sj4FdUksNsgI: {}
 
@@ -9212,9 +7868,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/StepFunctions/s3-eventbridge-sfn:
     dependencies:
@@ -9242,9 +7895,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/StepFunctions/sfn-apigw:
     dependencies:
@@ -9269,9 +7919,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/StepFunctions/sfn-dynamodb:
     dependencies:
@@ -9290,9 +7937,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/StepFunctions/sfn-eventbridge:
     dependencies:
@@ -9317,9 +7961,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/StepFunctions/sfn-glue:
     dependencies:
@@ -9344,9 +7985,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/StepFunctions/sfn-glue-terraform:
     dependencies:
@@ -9371,9 +8009,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/StepFunctions/sfn-s3:
     dependencies:
@@ -9395,9 +8030,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/StepFunctions/sfn-sns:
     dependencies:
@@ -9413,9 +8045,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/StepFunctions/sfn-sqs:
     dependencies:
@@ -9434,9 +8063,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/StepFunctions/sns-lambda:
     dependencies:
@@ -9452,9 +8078,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/StepFunctions/step-function-lambda-terraform:
     dependencies:
@@ -9476,9 +8099,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Synthetics/synthetics-simple:
     dependencies:
@@ -9500,9 +8120,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Transfer/transfer-ftps-s3:
     dependencies:
@@ -9527,9 +8144,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Transfer/transfer-sftp-efs:
     dependencies:
@@ -9551,9 +8165,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/Transfer/transfer-sftp-s3:
     dependencies:
@@ -9569,9 +8180,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/VpcLattice/vpc-lattice-cousous:
     dependencies:
@@ -9596,9 +8204,9 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
+      riocuru:
+        specifier: 0.9.0
+        version: 0.9.0
 
   examples/aws/VpcLattice/vpc-lattice-simple:
     dependencies:
@@ -9617,9 +8225,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/WAFv2/waf-appsync-cdk:
     dependencies:
@@ -9638,9 +8243,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/WAFv2/waf-ipset:
     dependencies:
@@ -9653,9 +8255,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/WAFv2/wafv2-apigateway-rest:
     dependencies:
@@ -9674,9 +8273,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/WAFv2/wafv2-cloudfront:
     dependencies:
@@ -9698,9 +8294,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/WAFv2/wafv2-graphql:
     dependencies:
@@ -9716,9 +8309,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/WAFv2/wafv2-loadbalancer:
     dependencies:
@@ -9737,9 +8327,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/WorkSpaces/workspaces-simple:
     dependencies:
@@ -9761,9 +8348,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/WorkSpacesWeb/workspaces-web-simple:
     dependencies:
@@ -9782,9 +8366,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/XRay/xray-group:
     dependencies:
@@ -9797,9 +8378,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/XRay/xray-lambdalayers-cdk-python:
     dependencies:
@@ -9818,9 +8396,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/XRay/xray-simple:
     dependencies:
@@ -9836,9 +8411,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/aws-cdk-examples/application-load-balancer-fargate-service:
     dependencies:
@@ -9860,9 +8432,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/aws-cdk-examples/openid-connect-github:
     dependencies:
@@ -9872,9 +8441,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/aws-samples/aws-cloudwan-workshop-code:
     dependencies:
@@ -9890,9 +8456,9 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
+      riocuru:
+        specifier: 0.9.0
+        version: 0.9.0
 
   examples/aws/aws-samples/aws-network-hub-for-terraform:
     dependencies:
@@ -9929,9 +8495,9 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
+      riocuru:
+        specifier: 0.9.0
+        version: 0.9.0
 
   examples/aws/aws-samples/aws-networking-chad:
     dependencies:
@@ -9953,9 +8519,9 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
+      riocuru:
+        specifier: 0.9.0
+        version: 0.9.0
 
   examples/aws/aws-samples/aws-route53-recovery-control-config:
     dependencies:
@@ -9992,9 +8558,9 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
+      riocuru:
+        specifier: 0.9.0
+        version: 0.9.0
 
   examples/aws/aws-samples/hub-and-spoke-with-inspection-vpc:
     dependencies:
@@ -10016,9 +8582,9 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
+      riocuru:
+        specifier: 0.9.0
+        version: 0.9.0
 
   examples/aws/aws-samples/hub-and-spoke-with-shared-services-vpc-terraform:
     dependencies:
@@ -10043,9 +8609,9 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
+      riocuru:
+        specifier: 0.9.0
+        version: 0.9.0
 
   examples/aws/docker:
     dependencies:
@@ -10583,9 +9149,9 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
+      riocuru:
+        specifier: 0.9.0
+        version: 0.9.0
 
   examples/aws/kops:
     dependencies:
@@ -10595,9 +9161,9 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
+      riocuru:
+        specifier: 0.9.0
+        version: 0.9.0
       shelljs:
         specifier: 0.8.5
         version: 0.8.5
@@ -10610,9 +9176,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/aws/terraform-backend-s3-dynamodb:
     dependencies:
@@ -10628,9 +9191,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../packages/providers/aws
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/azure/Compute/disk-encrypted:
     dependencies:
@@ -10640,9 +9200,6 @@ importers:
       '@grucloud/provider-azure':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/azure
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/azure/Compute/ssh-public-key:
     dependencies:
@@ -10652,9 +9209,6 @@ importers:
       '@grucloud/provider-azure':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/azure
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/azure/Compute/virtual-machine-scale-set:
     dependencies:
@@ -10664,9 +9218,6 @@ importers:
       '@grucloud/provider-azure':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/azure
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/azure/Compute/virtual-machine-scale-set-load-balancer:
     dependencies:
@@ -10676,9 +9227,6 @@ importers:
       '@grucloud/provider-azure':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/azure
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/azure/Compute/vm:
     dependencies:
@@ -10691,9 +9239,6 @@ importers:
       ping:
         specifier: 0.4.1
         version: 0.4.1
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
       ssh2:
         specifier: 1.17.0
         version: 1.17.0
@@ -10706,9 +9251,6 @@ importers:
       '@grucloud/provider-azure':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/azure
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/azure/Compute/vm-disks:
     dependencies:
@@ -10718,9 +9260,6 @@ importers:
       '@grucloud/provider-azure':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/azure
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/azure/Compute/vm-managed-identity:
     dependencies:
@@ -10730,9 +9269,6 @@ importers:
       '@grucloud/provider-azure':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/azure
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/azure/Compute/vm-vault:
     dependencies:
@@ -10742,9 +9278,6 @@ importers:
       '@grucloud/provider-azure':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/azure
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/azure/ContainerService/aks-application-gateway:
     dependencies:
@@ -10754,9 +9287,6 @@ importers:
       '@grucloud/provider-azure':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/azure
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/azure/ContainerService/aks-application-gateway/k8s-app:
     dependencies:
@@ -10766,9 +9296,6 @@ importers:
       '@grucloud/provider-k8s':
         specifier: ^13.2.5
         version: link:../../../../../packages/providers/k8s
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/azure/ContainerService/aks-basic:
     dependencies:
@@ -10778,9 +9305,6 @@ importers:
       '@grucloud/provider-azure':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/azure
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/azure/ContainerService/aks-vault:
     dependencies:
@@ -10790,9 +9314,6 @@ importers:
       '@grucloud/provider-azure':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/azure
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/azure/DBforPostgreSQL/azure-postgresql:
     dependencies:
@@ -10802,9 +9323,6 @@ importers:
       '@grucloud/provider-azure':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/azure
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/azure/DocumentDB/cosmosdb-sql:
     dependencies:
@@ -10817,9 +9335,9 @@ importers:
       '@grucloud/provider-azure':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/azure
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
+      riocuru:
+        specifier: 0.9.0
+        version: 0.9.0
 
   examples/azure/KeyVault/vault-access-policies:
     dependencies:
@@ -10829,9 +9347,6 @@ importers:
       '@grucloud/provider-azure':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/azure
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/azure/KeyVault/vault-rbac:
     dependencies:
@@ -10847,9 +9362,6 @@ importers:
       '@grucloud/provider-azure':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/azure
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/azure/ManagedIdentity/managed-identity-basic:
     dependencies:
@@ -10859,9 +9371,6 @@ importers:
       '@grucloud/provider-azure':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/azure
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/azure/Network/application-gateway:
     dependencies:
@@ -10871,9 +9380,6 @@ importers:
       '@grucloud/provider-azure':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/azure
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/azure/Network/bastion:
     dependencies:
@@ -10883,9 +9389,6 @@ importers:
       '@grucloud/provider-azure':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/azure
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/azure/Network/firewall:
     dependencies:
@@ -10895,9 +9398,6 @@ importers:
       '@grucloud/provider-azure':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/azure
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/azure/Network/load-balancer:
     dependencies:
@@ -10907,9 +9407,6 @@ importers:
       '@grucloud/provider-azure':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/azure
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/azure/Network/local-network-gateway:
     dependencies:
@@ -10919,9 +9416,6 @@ importers:
       '@grucloud/provider-azure':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/azure
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/azure/Network/nat-gateway:
     dependencies:
@@ -10931,9 +9425,6 @@ importers:
       '@grucloud/provider-azure':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/azure
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/azure/Network/vpn-connection:
     dependencies:
@@ -10943,9 +9434,6 @@ importers:
       '@grucloud/provider-azure':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/azure
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/azure/Storage/website:
     dependencies:
@@ -10958,9 +9446,9 @@ importers:
       axios:
         specifier: 1.3.6
         version: 1.3.6(debug@4.4.3(supports-color@8.1.1))
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
+      riocuru:
+        specifier: 0.9.0
+        version: 0.9.0
 
   examples/azure/Web/appService:
     dependencies:
@@ -10970,9 +9458,6 @@ importers:
       '@grucloud/provider-azure':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/azure
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/azure/Web/appServiceContainer:
     dependencies:
@@ -10982,9 +9467,6 @@ importers:
       '@grucloud/provider-azure':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/azure
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/azure/Web/containerapps/helloword:
     dependencies:
@@ -10994,9 +9476,6 @@ importers:
       '@grucloud/provider-azure':
         specifier: ^13.2.5
         version: link:../../../../../packages/providers/azure
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/azure/Web/containerapps/plantuml:
     dependencies:
@@ -11006,9 +9485,6 @@ importers:
       '@grucloud/provider-azure':
         specifier: ^13.2.5
         version: link:../../../../../packages/providers/azure
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/azure/empty:
     dependencies:
@@ -11018,9 +9494,6 @@ importers:
       '@grucloud/provider-azure':
         specifier: ^13.2.5
         version: link:../../../packages/providers/azure
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/cross-cloud/vpn-aws-azure:
     dependencies:
@@ -11036,9 +9509,6 @@ importers:
       '@grucloud/provider-azure':
         specifier: ^13.2.5
         version: link:../../../packages/providers/azure
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
     devDependencies:
       mocha:
         specifier: 10.2.0
@@ -11061,9 +9531,6 @@ importers:
       '@grucloud/provider-google':
         specifier: ^13.2.5
         version: link:../../../packages/providers/google
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
     devDependencies:
       mocha:
         specifier: 10.2.0
@@ -11080,9 +9547,6 @@ importers:
       '@grucloud/provider-google':
         specifier: ^13.2.5
         version: link:../../../packages/providers/google
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
     devDependencies:
       mocha:
         specifier: 10.2.0
@@ -11096,9 +9560,6 @@ importers:
       '@grucloud/provider-google':
         specifier: ^13.2.5
         version: link:../../../packages/providers/google
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/google/hybrid/vpn:
     dependencies:
@@ -11108,9 +9569,6 @@ importers:
       '@grucloud/provider-google':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/google
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/google/iam/iam-binding:
     dependencies:
@@ -11120,9 +9578,6 @@ importers:
       '@grucloud/provider-google':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/google
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/google/iam/iam-policy:
     dependencies:
@@ -11144,9 +9599,6 @@ importers:
       axios:
         specifier: 1.3.6
         version: 1.3.6(debug@4.4.3(supports-color@8.1.1))
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/google/storage/simple:
     dependencies:
@@ -11156,9 +9608,6 @@ importers:
       '@grucloud/provider-google':
         specifier: ^13.2.5
         version: link:../../../../packages/providers/google
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/google/storage/website-https:
     dependencies:
@@ -11174,9 +9623,9 @@ importers:
       mime-types:
         specifier: 2.1.35
         version: 2.1.35
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
+      riocuru:
+        specifier: 0.9.0
+        version: 0.9.0
       shelljs:
         specifier: 0.8.5
         version: 0.8.5
@@ -11192,9 +9641,6 @@ importers:
       ping:
         specifier: 0.4.1
         version: 0.4.1
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
       ssh2:
         specifier: 1.17.0
         version: 1.17.0
@@ -11210,9 +9656,6 @@ importers:
       ping:
         specifier: 0.4.1
         version: 0.4.1
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
       ssh2:
         specifier: 1.17.0
         version: 1.17.0
@@ -11225,9 +9668,6 @@ importers:
       '@grucloud/provider-google':
         specifier: ^13.2.5
         version: link:../../../packages/providers/google
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/google/vm-ssh-keys:
     dependencies:
@@ -11237,9 +9677,6 @@ importers:
       '@grucloud/provider-google':
         specifier: ^13.2.5
         version: link:../../../packages/providers/google
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
       ssh2:
         specifier: 1.17.0
         version: 1.17.0
@@ -11252,9 +9689,6 @@ importers:
       '@grucloud/provider-k8s':
         specifier: ^13.2.5
         version: link:../../../packages/providers/k8s
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
 
   examples/k8s/service-account-role:
     dependencies:
@@ -11267,9 +9701,9 @@ importers:
       '@grucloud/provider-k8s':
         specifier: ^13.2.5
         version: link:../../../packages/providers/k8s
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
+      riocuru:
+        specifier: 0.9.0
+        version: 0.9.0
 
   examples/k8s/tuto1:
     dependencies:
@@ -11282,9 +9716,9 @@ importers:
       axios:
         specifier: 1.3.6
         version: 1.3.6(debug@4.4.3(supports-color@8.1.1))
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
+      riocuru:
+        specifier: 0.9.0
+        version: 0.9.0
       shelljs:
         specifier: 0.8.5
         version: 0.8.5
@@ -11295,27 +9729,27 @@ importers:
         specifier: ^13.2.5
         version: link:../../../packages/core
       '@grucloud/provider-mock':
-        specifier: ^1.10.22
-        version: 1.10.22(debug@4.4.3(supports-color@8.1.1))
+        specifier: ^13.2.5
+        version: link:../../../packages/providers/mock
+      axios:
+        specifier: 1.3.6
+        version: 1.3.6(debug@4.4.3(supports-color@8.1.1))
       bluebird:
         specifier: 3.7.2
         version: 3.7.2
       ping:
         specifier: 0.4.1
         version: 0.4.1
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
       url-join:
         specifier: 4.0.1
         version: 4.0.1
     devDependencies:
       mocha:
-        specifier: 10.2.0
-        version: 10.2.0
+        specifier: 12.0.3
+        version: 12.0.3
       mocha-junit-reporter:
         specifier: 2.2.0
-        version: 2.2.0(mocha@10.2.0)(supports-color@8.1.1)
+        version: 2.2.0(mocha@12.0.3)(supports-color@8.1.1)
 
   examples/mock/mock-multi:
     dependencies:
@@ -11323,11 +9757,14 @@ importers:
         specifier: ^13.2.5
         version: link:../../../packages/core
       '@grucloud/provider-mock':
-        specifier: ^1.10.22
-        version: 1.10.22(debug@4.4.3(supports-color@8.1.1))
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
+        specifier: ^13.2.5
+        version: link:../../../packages/providers/mock
+      axios:
+        specifier: 1.3.6
+        version: 1.3.6(debug@4.4.3(supports-color@8.1.1))
+      riocuru:
+        specifier: 0.9.0
+        version: 0.9.0
       url-join:
         specifier: 4.0.1
         version: 4.0.1
@@ -11345,18 +9782,21 @@ importers:
         specifier: ^13.2.5
         version: link:../../../packages/core
       '@grucloud/provider-mock':
-        specifier: ^1.10.22
-        version: 1.10.22(debug@4.4.3(supports-color@8.1.1))
+        specifier: ^13.2.5
+        version: link:../../../packages/providers/mock
+      axios:
+        specifier: 1.3.6
+        version: 1.3.6(debug@4.4.3(supports-color@8.1.1))
       url-join:
         specifier: 4.0.1
         version: 4.0.1
     devDependencies:
       mocha:
-        specifier: 10.2.0
-        version: 10.2.0
+        specifier: 12.0.3
+        version: 12.0.3
       mocha-junit-reporter:
         specifier: 2.2.0
-        version: 2.2.0(mocha@10.2.0)(supports-color@8.1.1)
+        version: 2.2.0(mocha@12.0.3)(supports-color@8.1.1)
 
   examples/multi:
     dependencies:
@@ -11403,9 +9843,9 @@ importers:
       axios:
         specifier: 1.3.6
         version: 1.3.6(debug@4.4.3(supports-color@8.1.1))
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
+      riocuru:
+        specifier: 0.9.0
+        version: 0.9.0
 
   examples/starhackit/eks-lbc:
     dependencies:
@@ -11418,9 +9858,9 @@ importers:
       '@grucloud/provider-k8s':
         specifier: ^13.2.5
         version: link:../../../packages/providers/k8s
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
+      riocuru:
+        specifier: 0.9.0
+        version: 0.9.0
     devDependencies:
       mocha:
         specifier: 10.2.0
@@ -11443,9 +9883,6 @@ importers:
       axios:
         specifier: 1.3.6
         version: 1.3.6(debug@4.4.3(supports-color@8.1.1))
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
     devDependencies:
       mocha:
         specifier: 10.2.0
@@ -11462,9 +9899,12 @@ importers:
       '@grucloud/provider-k8s':
         specifier: ^13.2.5
         version: link:../../../packages/providers/k8s
-      rubico:
-        specifier: 1.9.6
-        version: 1.9.6
+      axios:
+        specifier: 1.3.6
+        version: 1.3.6(debug@4.4.3(supports-color@8.1.1))
+      riocuru:
+        specifier: 0.9.0
+        version: 0.9.0
     devDependencies:
       mocha:
         specifier: 10.2.0
@@ -11574,9 +10014,6 @@ importers:
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../../providers/aws
-      riocuru:
-        specifier: 0.9.0
-        version: 0.9.0
 
   packages/core/template/azure:
     dependencies:
@@ -11586,9 +10023,6 @@ importers:
       '@grucloud/provider-azure':
         specifier: ^13.2.5
         version: link:../../../providers/azure
-      riocuru:
-        specifier: 0.9.0
-        version: 0.9.0
 
   packages/core/template/google:
     dependencies:
@@ -11598,9 +10032,6 @@ importers:
       '@grucloud/provider-google':
         specifier: ^13.2.5
         version: link:../../../providers/google
-      riocuru:
-        specifier: 0.9.0
-        version: 0.9.0
 
   packages/core/template/k8s:
     dependencies:
@@ -11610,9 +10041,6 @@ importers:
       '@grucloud/provider-k8s':
         specifier: ^13.2.5
         version: link:../../../providers/k8s
-      riocuru:
-        specifier: 0.9.0
-        version: 0.9.0
     devDependencies:
       '@grucloud/k8s-manifest2code':
         specifier: ^12.14.1
@@ -14469,10 +12897,6 @@ packages:
     resolution: {integrity: sha512-Ir+AOibqzrIsL6ajt3Rz3LskB7OiMVHqltZmspbW/TJuTVuyOMirVqAkjfY6JISiLHgyNqicAC8AyHHGzNd/dA==}
     engines: {node: '>=0.1.90'}
 
-  '@colors/colors@1.6.1':
-    resolution: {integrity: sha512-dTmUJzXSuayBK+hZydEaXd2mhx61qWQwkwaBBY6LyEOVx/L9aQU5ac8eFNEsd9nrD1+zb9zvDCphLSe8g1F4Qw==}
-    engines: {node: '>=0.1.90'}
-
   '@conventional-changelog/git-client@3.2.0':
     resolution: {integrity: sha512-sD/E0vzpkoDz/dqM1Hhv0ihC4KBw6RXjefeO8SG1XrX+wGkMxe1pKeedkKDPCtr2JjuhbuS9aJNgOvnT8hbeBw==}
     engines: {node: '>=22'}
@@ -14700,17 +13124,10 @@ packages:
     resolution: {integrity: sha512-Dz1msXSaJO73/qMM0sDjmK52xXnfsIpwLuGrrL1RjI1zElUES/z05Wi+ekc5bJOLxfdS1kB/METbEHXTkQDjdw==}
     hasBin: true
 
-  '@grucloud/core@1.39.0':
-    resolution: {integrity: sha512-6ofDnGM1XHJTya800M7jGqT4+phNIoOh3odGZ1eV3sCCog8QNpP5dHJUUxqelmNuL89k38rhVTnbb1Lc9M8vvQ==}
-    hasBin: true
-
   '@grucloud/mindmap@0.4.0':
     resolution: {integrity: sha512-jYdpMdMRNmL6HAYFqCyFkWG78kww3/iUn9EDdtLhP0ep1YlK4UG4tF9cRAOirnN0Bf5KHfGfxhHWP6csUR65sg==}
     engines: {node: '>=22.12'}
     hasBin: true
-
-  '@grucloud/provider-mock@1.10.22':
-    resolution: {integrity: sha512-H5KrUCc6eoBfCR6rblqeq7kEYNOrAVsqPTOHSVvhTSR+9S17ruSm1Yddwwgpjm5vb3A43Dz75Iu11OTXFBWl9g==}
 
   '@hapi/bourne@3.0.0':
     resolution: {integrity: sha512-Waj1cwPXJDucOib4a3bAISsKJVb15MKi9IvmTI/7ssVEm6sywXGjVJDhl6/umt1pK1ZS7PacXU3A1PmFKHEZ2w==}
@@ -15741,9 +14158,6 @@ packages:
     peerDependencies:
       axios: '>= 0.17.0'
 
-  axios@0.21.4:
-    resolution: {integrity: sha512-ut5vewkiu8jjGBdqpM44XxjuCjq9LAKeHVmoVfHVzy8eHgxxq8SbAVQNovDA8mVi05kP0Ea/n/UzcSHcTJQfNg==}
-
   axios@1.3.6:
     resolution: {integrity: sha512-PEcdkk7JcdPiMDkvM4K6ZBRYq9keuVJsToxm2zQIM70Qqo2WHTdJZMXcG9X+RmRp2VPNUQC8W1RAGbgt6b1yMg==}
 
@@ -16067,10 +14481,6 @@ packages:
     resolution: {integrity: sha512-P0CysNDQ7rtVw4QIQtm+MRxV66vKFSvlsQvGYXZWR3qFU0jlMKHZZZgw8e+8DSah4UDKMqnknRDQz+xuQXQ/Zg==}
     engines: {node: '>= 6'}
 
-  commander@7.2.0:
-    resolution: {integrity: sha512-QrWXB+ZQSVPmIWIhtEO9H+gwHaMGYiF5ChvoJ+K9ZGHG/sVsa6yiesAD1GC/x46sET00Xlwo1u49RVVVzvcSkw==}
-    engines: {node: '>= 10'}
-
   common-ancestor-path@2.0.0:
     resolution: {integrity: sha512-dnN3ibLeoRf2HNC+OlCiNc5d2zxbLJXOtiZUudNFSXZrNSydxcCsSpRzXwfu7BBWCIfHPw+xTayeBvJCP/D8Ng==}
     engines: {node: '>= 18'}
@@ -16172,10 +14582,6 @@ packages:
   cssstyle@3.0.0:
     resolution: {integrity: sha512-N4u2ABATi3Qplzf0hWbVCdjenim8F3ojEXpBDF5hBpjzW182MjNGLqfmQ0SkSPeQ+V86ZXgeH8aXj6kayd4jgg==}
     engines: {node: '>=14'}
-
-  d@1.0.2:
-    resolution: {integrity: sha512-MOqHvMWF9/9MX6nza0KgvFH4HpMU0EF5uUDXqX/BtxtU8NfB0QzRtJ8Oe/6SuS4kbhyzVJwjd97EA4PKrzJ8bw==}
-    engines: {node: '>=0.12'}
 
   data-urls@4.0.0:
     resolution: {integrity: sha512-/mMTei/JXPqvFqQtfyTowxmJVwr2PVAeCcDxyFf6LhoOu/09TX2OX3kb2wzi4DMXcfj4OItwDOnhl5oziPnT6g==}
@@ -16313,10 +14719,6 @@ packages:
   dot-case@3.0.4:
     resolution: {integrity: sha512-Kv5nKlh6yRrdrGvxeJ2e5y2eRUpkUosIW4A2AS38zwSz27zu7ufDwQPi5Jhs3XAlGNetl3bmnGhQsMtkKJnj3w==}
 
-  dotenv-cli@4.1.1:
-    resolution: {integrity: sha512-XvKv1pa+UBrsr3CtLGBsR6NdsoS7znqaHUf4Knj0eZO+gOI/hjj9KgWDP+KjpfEbj6wAba1UpbhaP9VezNkWhg==}
-    hasBin: true
-
   dotenv-cli@7.2.1:
     resolution: {integrity: sha512-ODHbGTskqRtXAzZapDPvgNuDVQApu4oKX8lZW7Y0+9hKA6le1ZJlyRS687oU9FXjOVEDU/VFV6zI125HzhM1UQ==}
     hasBin: true
@@ -16333,9 +14735,6 @@ packages:
     resolution: {integrity: sha512-uc47g4b+4k/M/SeaW1y4OApx+mtLWl92l5LMPP0GNXctZqELk+YGgOPIIC5elYmUH4OuoK3JLhuRUYegeySiFA==}
     engines: {node: '>=12'}
 
-  dotenv-expand@5.1.0:
-    resolution: {integrity: sha512-YXQl1DSa4/PQyRfgrv6aoNjhasp/p4qs9FjJ4q4cQk+8m4r6k4ZSiEyytKG8f8W9gi8WsQtIObNmKd+tMzNTmA==}
-
   dotenv@16.0.3:
     resolution: {integrity: sha512-7GO6HghkA5fYG9TYnNxi14/7K9f5occMlp3zXAuSxn7CKCxt9xbNWG7yF8hTCSUchlfWSe3uLmlPfigevRItzQ==}
     engines: {node: '>=12'}
@@ -16348,16 +14747,9 @@ packages:
     resolution: {integrity: sha512-uBq4egWHTcTt33a72vpSG0z3HnPuIl6NqYcTrKEg2azoEyl2hpW0zqlxysq2pK9HlDIHyHyakeYaYnSAwd8bow==}
     engines: {node: '>=12'}
 
-  dotenv@8.6.0:
-    resolution: {integrity: sha512-IrPdXQsk2BbzvCBGBOTmmSH5SodmqZNt4ERAZDmW4CT+tL8VtvinqywuANaFu4bOMWki16nqf0e4oC0QIaDr/g==}
-    engines: {node: '>=10'}
-
   dunder-proto@1.0.1:
     resolution: {integrity: sha512-KIN/nDJBQRcXw0MLVhZE9iQHmG68qAVIBg9CqmUYjmQIhgij9U5MFvrqkUL5FbtyyzZuOeOt0zdeRe4UY7ct+A==}
     engines: {node: '>= 0.4'}
-
-  duration@0.2.2:
-    resolution: {integrity: sha512-06kgtea+bGreF5eKYgI/36A6pLXggY7oR4p1pq4SmdFBn1ReOL5D8RhG64VrqfTTKNucqqtBAwEj8aB88mcqrg==}
 
   ecdsa-sig-formatter@1.0.11:
     resolution: {integrity: sha512-nagl3RYrbNv6kQkeJIpt6NJZy8twLB/2vtz6yN9Z4vRKHN4/QZJIEbqohALSgwKdnksuY3k5Addp5lg8sVoVcQ==}
@@ -16424,19 +14816,8 @@ packages:
     resolution: {integrity: sha512-j6vWzfrGVfyXxge+O0x5sh6cvxAog0a/4Rdd2K36zCMV5eJ+/+tOAngRO8cODMNWbVRdVlmGZQL2YS3yR8bIUA==}
     engines: {node: '>= 0.4'}
 
-  es5-ext@0.10.64:
-    resolution: {integrity: sha512-p2snDhiLaXe6dahss1LddxqEm+SkuDvV8dnIQG0MWjyHpcMNfXKPE+/Cc0y+PhxJX3A4xGNeFCj5oc0BUh6deg==}
-    engines: {node: '>=0.10'}
-
   es6-error@4.1.1:
     resolution: {integrity: sha512-Um/+FxMr9CISWh0bi5Zv0iOD+4cFh5qLeks1qhAopKVAJw3drgKbKySikp7wGhDL0HPeaja0P5ULZrxLkniUVg==}
-
-  es6-iterator@2.0.3:
-    resolution: {integrity: sha512-zw4SRzoUkd+cl+ZoE15A9o1oQd920Bb0iOJMQkQhl3jNc03YqVjAhG7scf9C5KWRU/R13Orf588uCC6525o02g==}
-
-  es6-symbol@3.1.4:
-    resolution: {integrity: sha512-U9bFFjX8tFiATgtkJ1zg25+KviIXpgRvRHS8sau3GfhVzThRQrOeksPeT0BWW2MNZs1OEWJ1DPXOQMn0KKRkvg==}
-    engines: {node: '>=0.12'}
 
   esbuild@0.21.5:
     resolution: {integrity: sha512-mg3OPMV4hXywwpoDxu3Qda5xCKQi+vCTZq8S9J/EpkhB2HzKXq4SNFZE3+NK93JYxc8VMSep+lOUSC/RVKaBqw==}
@@ -16510,10 +14891,6 @@ packages:
     deprecated: This version is no longer supported. Please see https://eslint.org/version-support for other options.
     hasBin: true
 
-  esniff@2.0.1:
-    resolution: {integrity: sha512-kTUIGKQ/mDPFoJ0oVfcmyJn4iBDRptjNVIzwIFR7tqWXdVI9xfA2RMwY/gbSpJG3lkdWNEjLap/NqVHZiJsdfg==}
-    engines: {node: '>=0.10'}
-
   espree@11.2.0:
     resolution: {integrity: sha512-7p3DrVEIopW1B1avAGLuCSh1jubc01H2JHc8B4qqGblmg5gI9yumBgACjWo4JlIc04ufug4xJ3SQI8HkS/Rgzw==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
@@ -16543,10 +14920,6 @@ packages:
     resolution: {integrity: sha512-kVscqXk4OCp68SZ0dkgEKVi6/8ij300KBWTJq32P/dYeWTSwK41WyTxalN1eRmA5Z9UU/LX9D7FWSmV9SAYx6g==}
     engines: {node: '>=0.10.0'}
 
-  event-emitter@0.3.7:
-    resolution: {integrity: sha512-R9h/VgWniW4ZRqx3Pd2/n3aGGbPmWilvHwzgrc6YQcFd2HzwPsIFLbrtfoU0hWorKUowd5Iqr5x3ZNv5H6bP+w==}
-    engines: {node: '>=0.12'}
-
   eventemitter3@5.0.4:
     resolution: {integrity: sha512-mlsTRyGaPBjPedk6Bvw+aqbsXDtoAyAzm5MO7JgU+yVRyMQ5O8bD4Kcci7BS85f93veegeCPkL8R4GLClnjLFw==}
 
@@ -16568,9 +14941,6 @@ packages:
 
   exponential-backoff@3.1.3:
     resolution: {integrity: sha512-ZgEeZXj30q+I0EN+CbSSpIyPaJ5HVQD18Z1m+u1FXbAeT94mr1zw50q4q6jiiC447Nl/YTcIYSAftiGqetwXCA==}
-
-  ext@1.7.0:
-    resolution: {integrity: sha512-6hxeJYaL110a9b5TEJSj0gojyHQAmA2ch5Os+ySCiA1QGdS697XWY1pzsrSjqA9LDEEgdB/KypIlR59RcLuHYw==}
 
   extend-shallow@2.0.1:
     resolution: {integrity: sha512-zCnTtlxNoAiDc3gqY2aYAWFx7XWWiasuF2K8Me5WbN8otHKTUKBwjPtNpRs/rbUZm7KxWAaNj7P1a/p52GbVug==}
@@ -17803,9 +16173,6 @@ packages:
     resolution: {integrity: sha512-dBpDMdxv9Irdq66304OLfEmQ9tbNRFnFTuZiLo+bD+r332bBmMJ8GBLXklIXXgxd3+v9+KUnZaUR5PJMa75Gsg==}
     engines: {node: '>= 0.4.0'}
 
-  next-tick@1.1.0:
-    resolution: {integrity: sha512-CXdUiJembsNjuToQvxayPZF9Vqht7hewsvy2sOWafLvi2awflj9mOC6bHIg50orX8IJvWKY9wYQ/zB2kogPslQ==}
-
   nice-try@1.0.5:
     resolution: {integrity: sha512-1nh45deeb5olNY7eX82BkPO7SSxR5SSYJiPTrTdFUVYwAl8CKMA5N9PjTYkHiRjisVcxcQ1HXdLhx2qxxJzLNQ==}
 
@@ -18459,9 +16826,6 @@ packages:
   rrweb-cssom@0.6.0:
     resolution: {integrity: sha512-APM0Gt1KoXBz0iIkkdB/kfvGOwC4UuJFeG/c+yV7wSc7q96cG/kJ0HiYCnzivD9SB53cLV1MlHFNfOuPaadYSw==}
 
-  rubico@1.9.6:
-    resolution: {integrity: sha512-/xIOpme9ZDjGCFZaqXc9O4YUGgjq2QcurwyPyOCsLy+BNsiYVenB/K9jfrjX3/RiCyPcSyBK3FcJievJ4g8yPg==}
-
   rubico@2.0.1:
     resolution: {integrity: sha512-wxu2C4BgKPqa8X3R3BD8LozevkAry//+jh2l1oyakjN9i01KkaeJaKJAN11BTPLTc6GkPEBSHPGIPEApMd4xxA==}
 
@@ -18474,10 +16838,6 @@ packages:
 
   run-parallel@1.2.0:
     resolution: {integrity: sha512-5l4VyZR86LZ/lDxZTR6jqL8AFE2S0IFLMP26AbjsLVADxHdhB/c0GUsH+y39UfCi3dzz8OlQuPmnaJOMoDHQBA==}
-
-  rxjs@6.6.7:
-    resolution: {integrity: sha512-hTdwr+7yYNIT5n4AMYp85KA6yw2Va0FLa3Rguvbpa4W3I5xynaBZo41cM3XM+4Q6fRMj3sBYIR1VAmZMXYJvRQ==}
-    engines: {npm: '>=2.0.0'}
 
   sade@1.8.1:
     resolution: {integrity: sha512-xal3CZX1Xlo/k4ApwCFrHVACi9fBqJ7V+mwhBsuf/1IOKbBy098Fex+Wa/5QMubw09pSZ/u8EY8PWgevJsXp1A==}
@@ -18674,9 +17034,6 @@ packages:
 
   sprintf-js@1.0.3:
     resolution: {integrity: sha512-D9cPgkvLlV3t3IzL0D0YLvGA9Ahk4PcvVwUbN0dSGr1aP0Nrt4AEnTUbuGvquEC0mA64Gqt1fzirlRs5ibXx8g==}
-
-  sql.js@1.17.0:
-    resolution: {integrity: sha512-HNdo5+2eSTEm7iLcfXUd2mjZX3Oe+5mJ0uDgIpirS7gSLHhZIw9kWDWxNcDVeFGEIBxJlkgo525g0CZJoH8GgA==}
 
   ssh2@1.17.0:
     resolution: {integrity: sha512-wPldCk3asibAjQ/kziWQQt1Wh3PgDFpC0XpwclzKcdT1vql6KeYxf5LIt4nlFkUeR8WuphYMKqUA56X4rjbfgQ==}
@@ -18927,9 +17284,6 @@ packages:
     resolution: {integrity: sha512-TkRKr9sUTxEH8MdfuCSP7VizJyzRNMjj2J2do2Jr3Kym598JVdEksuzPQCnlFPW4ky9Q+iA+ma9BGm06XQBy8g==}
     engines: {node: '>= 0.6'}
 
-  type@2.7.3:
-    resolution: {integrity: sha512-8j+1QmAbPvLZow5Qpi6NCaN8FB60p/6x8/vfNqOk/hC+HuvFZhL4+WfekuhQLiqFZXOgQdrs3B+XxEmCc6b3FQ==}
-
   typedarray-to-buffer@3.1.5:
     resolution: {integrity: sha512-zdu8XMNEDepKKR+XYOXAVPtWui0ly0NtohUscw+UmaHiAWT8hrV1rr//H6V+0DvJ3OQ19S979M0laLfX8rm82Q==}
 
@@ -19160,10 +17514,6 @@ packages:
 
   winston-transport@4.9.0:
     resolution: {integrity: sha512-8drMJ4rkgaPo1Me4zD/3WLfI/zPdA9o2IipKODunnGDcuqbHwjsbB79ylv04LCGGzU0xQ6vTznOMpQGaLhhm6A==}
-    engines: {node: '>= 12.0.0'}
-
-  winston@3.19.0:
-    resolution: {integrity: sha512-LZNJgPzfKR+/J3cHkxcpHKpKKvGfDZVPS4hfJCc4cCG0CgYzvlD6yE/S3CIL/Yt91ak327YCpiF/0MyeZHEHKA==}
     engines: {node: '>= 12.0.0'}
 
   winston@3.8.2:
@@ -27439,8 +25789,6 @@ snapshots:
 
   '@colors/colors@1.6.0': {}
 
-  '@colors/colors@1.6.1': {}
-
   '@conventional-changelog/git-client@3.2.0(conventional-commits-filter@6.0.1)(conventional-commits-parser@7.1.4)':
     dependencies:
       '@simple-libs/child-process-utils': 2.0.0
@@ -27652,43 +26000,7 @@ snapshots:
       - terser
       - utf-8-validate
 
-  '@grucloud/core@1.39.0(debug@4.4.3(supports-color@8.1.1))':
-    dependencies:
-      axios: 0.21.4(debug@4.4.3(supports-color@8.1.1))
-      bluebird: 3.7.2
-      change-case: 4.1.2
-      cli-table3: 0.6.5
-      colors: 1.4.0
-      commander: 7.2.0
-      deep-object-diff: 1.1.9
-      dotenv: 8.6.0
-      dotenv-cli: 4.1.1
-      duration: 0.2.2
-      fs-extra: 10.1.0
-      js-yaml: 4.3.2
-      lodash: 4.18.1
-      md5-file: 5.0.0
-      pluralize: 8.0.0
-      prettier: 2.8.8
-      prompts: 2.4.2
-      remedial: 1.0.8
-      rubico: 1.9.6
-      rxjs: 6.6.7
-      shelljs: 0.8.5
-      spinnies: 0.5.1
-      sql.js: 1.17.0
-      url-join: 4.0.1
-      winston: 3.19.0
-    transitivePeerDependencies:
-      - debug
-
   '@grucloud/mindmap@0.4.0': {}
-
-  '@grucloud/provider-mock@1.10.22(debug@4.4.3(supports-color@8.1.1))':
-    dependencies:
-      '@grucloud/core': 1.39.0(debug@4.4.3(supports-color@8.1.1))
-    transitivePeerDependencies:
-      - debug
 
   '@hapi/bourne@3.0.0': {}
 
@@ -28742,12 +27054,6 @@ snapshots:
       fast-deep-equal: 3.1.3
       is-buffer: 2.0.5
 
-  axios@0.21.4(debug@4.4.3(supports-color@8.1.1)):
-    dependencies:
-      follow-redirects: 1.16.3(debug@4.4.3(supports-color@8.1.1))
-    transitivePeerDependencies:
-      - debug
-
   axios@1.3.6(debug@4.4.3(supports-color@8.1.1)):
     dependencies:
       follow-redirects: 1.16.3(debug@4.4.3(supports-color@8.1.1))
@@ -29111,8 +27417,6 @@ snapshots:
 
   commander@5.1.0: {}
 
-  commander@7.2.0: {}
-
   common-ancestor-path@2.0.0: {}
 
   commondir@1.0.1: {}
@@ -29223,11 +27527,6 @@ snapshots:
     dependencies:
       rrweb-cssom: 0.6.0
 
-  d@1.0.2:
-    dependencies:
-      es5-ext: 0.10.64
-      type: 2.7.3
-
   data-urls@4.0.0:
     dependencies:
       abab: 2.0.6
@@ -29330,13 +27629,6 @@ snapshots:
       no-case: 3.0.4
       tslib: 2.9.1
 
-  dotenv-cli@4.1.1:
-    dependencies:
-      cross-spawn: 7.0.6
-      dotenv: 8.6.0
-      dotenv-expand: 5.1.0
-      minimist: 1.2.8
-
   dotenv-cli@7.2.1:
     dependencies:
       cross-spawn: 7.0.6
@@ -29357,26 +27649,17 @@ snapshots:
     dependencies:
       dotenv: 16.4.7
 
-  dotenv-expand@5.1.0: {}
-
   dotenv@16.0.3: {}
 
   dotenv@16.4.7: {}
 
   dotenv@16.6.1: {}
 
-  dotenv@8.6.0: {}
-
   dunder-proto@1.0.1:
     dependencies:
       call-bind-apply-helpers: 1.0.2
       es-errors: 1.3.0
       gopd: 1.2.0
-
-  duration@0.2.2:
-    dependencies:
-      d: 1.0.2
-      es5-ext: 0.10.64
 
   ecdsa-sig-formatter@1.0.11:
     dependencies:
@@ -29427,25 +27710,7 @@ snapshots:
       has-tostringtag: 1.0.2
       hasown: 2.0.4
 
-  es5-ext@0.10.64:
-    dependencies:
-      es6-iterator: 2.0.3
-      es6-symbol: 3.1.4
-      esniff: 2.0.1
-      next-tick: 1.1.0
-
   es6-error@4.1.1: {}
-
-  es6-iterator@2.0.3:
-    dependencies:
-      d: 1.0.2
-      es5-ext: 0.10.64
-      es6-symbol: 3.1.4
-
-  es6-symbol@3.1.4:
-    dependencies:
-      d: 1.0.2
-      ext: 1.7.0
 
   esbuild@0.21.5:
     optionalDependencies:
@@ -29591,13 +27856,6 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  esniff@2.0.1:
-    dependencies:
-      d: 1.0.2
-      es5-ext: 0.10.64
-      event-emitter: 0.3.7
-      type: 2.7.3
-
   espree@11.2.0:
     dependencies:
       acorn: 8.19.0
@@ -29623,12 +27881,6 @@ snapshots:
   estraverse@5.3.0: {}
 
   esutils@2.0.3: {}
-
-  event-emitter@0.3.7:
-    dependencies:
-      d: 1.0.2
-      es5-ext: 0.10.64
-      type: 2.7.3
 
   eventemitter3@5.0.4: {}
 
@@ -29672,10 +27924,6 @@ snapshots:
       strip-final-newline: 2.0.0
 
   exponential-backoff@3.1.3: {}
-
-  ext@1.7.0:
-    dependencies:
-      type: 2.7.3
 
   extend-shallow@2.0.1:
     dependencies:
@@ -31298,8 +29546,6 @@ snapshots:
 
   netmask@2.0.2: {}
 
-  next-tick@1.1.0: {}
-
   nice-try@1.0.5: {}
 
   nise@5.1.9:
@@ -32136,8 +30382,6 @@ snapshots:
 
   rrweb-cssom@0.6.0: {}
 
-  rubico@1.9.6: {}
-
   rubico@2.0.1: {}
 
   rubico@2.3.5: {}
@@ -32147,10 +30391,6 @@ snapshots:
   run-parallel@1.2.0:
     dependencies:
       queue-microtask: 1.2.3
-
-  rxjs@6.6.7:
-    dependencies:
-      tslib: 1.14.1
 
   sade@1.8.1:
     dependencies:
@@ -32350,8 +30590,6 @@ snapshots:
   split2@4.2.0: {}
 
   sprintf-js@1.0.3: {}
-
-  sql.js@1.17.0: {}
 
   ssh2@1.17.0:
     dependencies:
@@ -32575,8 +30813,6 @@ snapshots:
       media-typer: 0.3.0
       mime-types: 2.1.35
 
-  type@2.7.3: {}
-
   typedarray-to-buffer@3.1.5:
     dependencies:
       is-typedarray: 1.0.0
@@ -32772,20 +31008,6 @@ snapshots:
       logform: 2.7.0
       readable-stream: 3.6.2
       triple-beam: 1.4.1
-
-  winston@3.19.0:
-    dependencies:
-      '@colors/colors': 1.6.1
-      '@dabh/diagnostics': 2.0.9
-      async: 3.2.6
-      is-stream: 2.0.1
-      logform: 2.7.0
-      one-time: 1.0.0
-      readable-stream: 3.6.2
-      safe-stable-stringify: 2.5.0
-      stack-trace: 0.0.10
-      triple-beam: 1.4.1
-      winston-transport: 4.9.0
 
   winston@3.8.2:
     dependencies:

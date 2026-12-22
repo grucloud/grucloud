@@ -1,6 +1,5 @@
 const assert = require("assert");
-const { pipe, get, tap, and, eq } = require("rubico");
-const { find } = require("rubico/x");
+const { findLoadBalancer } = require("./findLoadBalancer");
 
 const { AwsProvider } = require("@grucloud/provider-aws");
 
@@ -141,27 +140,7 @@ exports.createStack = async ({ createProvider }) => {
 
   const loadBalancer = await stackAws.provider.ELBv2.useLoadBalancer({
     name: "load-balancer",
-    filterLives: ({ resources }) =>
-      pipe([
-        () => resources,
-        find(
-          pipe([
-            tap((xxx) => {
-              assert(true);
-            }),
-            get("live.Tags"),
-            find(
-              and([
-                eq(get("Key"), "elbv2.k8s.aws/cluster"),
-                eq(get("Value"), eks.cluster.name),
-              ])
-            ),
-          ])
-        ),
-        tap((lb) => {
-          assert(true);
-        }),
-      ])(),
+    filterLives: findLoadBalancer(eks.cluster.name),
   });
 
   const loadBalancerRecord = stackAws.provider.Route53.makeRecord({

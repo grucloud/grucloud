@@ -1,33 +1,32 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, fork, or } = require("rubico");
-const { find, first } = require("rubico/x");
-const Axios = require("axios");
-const { retryCallOnError } = require("@grucloud/core/Retry");
+import assert from "node:assert";
+import { all, eq, find, first, get, or, pipe, tap } from "riocuru";
+import Axios from "axios";
+import { retryCallOnError } from "@grucloud/core/Retry.js";
 
 const getGraphqlApi = ({ provider }) =>
-  pipe([
+  pipe(
     () => ({ options: { types: ["AppSync::GraphqlApi"] } }),
     provider.listLives,
     get("results"),
     find(eq(get("groupType"), "AppSync::GraphqlApi")),
     get("resources"),
     first,
-    get("live"),
-  ])();
+    get("live")
+  )();
 
-module.exports = ({ provider }) => {
+const hook = ({ provider }) => {
   return {
     name: "GraphqlApi",
     onDeployed: {
-      init: pipe([
+      init: pipe(
         () => ({ provider }),
         getGraphqlApi,
         tap((params) => {
           assert(true);
         }),
-        fork({
+        all({
           graphqlUrl: get("uris.GRAPHQL"),
-          apiKey: pipe([get("apiKeys"), first, get("id")]),
+          apiKey: pipe(get("apiKeys"), first, get("id")),
         }),
         tap(({ graphqlUrl, apiKey }) => {
           assert(graphqlUrl);
@@ -39,18 +38,17 @@ module.exports = ({ provider }) => {
             baseURL: graphqlUrl,
             headers: { "x-api-key": apiKey },
           }),
-        }),
-      ]),
+        })
+      ),
       actions: [
         {
           name: "Mutation ",
-          command: pipe([
-            ({ axios }) =>
-              retryCallOnError({
-                name: `query MyQuery`,
-                fn: () =>
-                  axios.post("", {
-                    query: `
+          command: pipe(({ axios }) =>
+            retryCallOnError({
+              name: `query MyQuery`,
+              fn: () =>
+                axios.post("", {
+                  query: `
                     mutation MyMutation ($id:ID!, $name:String!){
                       createNote(note: {completed: false, id: $id, name: $name}) {
                         completed
@@ -59,36 +57,33 @@ module.exports = ({ provider }) => {
                       }
                     }
                     `,
-                    variables: {
-                      id: "123",
-                      name: "my-note",
-                    },
-                  }),
-                shouldRetryOnException: or([
-                  eq(get("error.code"), "ENOTFOUND"),
-                ]),
-                isExpectedResult: pipe([
-                  tap(({ data }) => {
-                    assert(
-                      !data.errors,
-                      `error ${JSON.stringify(data.errors, null, 4)}`
-                    );
-                  }),
-                  eq(get("status"), 200),
-                ]),
-                config: { retryCount: 10, retryDelay: 5e3 },
-              }),
-          ]),
+                  variables: {
+                    id: "123",
+                    name: "my-note",
+                  },
+                }),
+              shouldRetryOnException: or(eq(get("error.code"), "ENOTFOUND")),
+              isExpectedResult: pipe(
+                tap(({ data }) => {
+                  assert(
+                    !data.errors,
+                    `error ${JSON.stringify(data.errors, null, 4)}`
+                  );
+                }),
+                eq(get("status"), 200)
+              ),
+              config: { retryCount: 10, retryDelay: 5e3 },
+            })
+          ),
         },
         {
           name: "Query",
-          command: pipe([
-            ({ axios }) =>
-              retryCallOnError({
-                name: `query MyQuery`,
-                fn: () =>
-                  axios.post("", {
-                    query: `
+          command: pipe(({ axios }) =>
+            retryCallOnError({
+              name: `query MyQuery`,
+              fn: () =>
+                axios.post("", {
+                  query: `
                     query MyQuery {
                       listNotes {
                         completed
@@ -97,21 +92,21 @@ module.exports = ({ provider }) => {
                       }
                     }
                 `,
-                  }),
-                shouldRetryOnException: or([
-                  eq(get("error.code"), "ENOTFOUND"),
-                ]),
-                isExpectedResult: pipe([
-                  tap((params) => {
-                    assert(true);
-                  }),
-                  eq(get("status"), 200),
-                ]),
-                config: { retryCount: 10, retryDelay: 5e3 },
-              }),
-          ]),
+                }),
+              shouldRetryOnException: or(eq(get("error.code"), "ENOTFOUND")),
+              isExpectedResult: pipe(
+                tap((params) => {
+                  assert(true);
+                }),
+                eq(get("status"), 200)
+              ),
+              config: { retryCount: 10, retryDelay: 5e3 },
+            })
+          ),
         },
       ],
     },
   };
 };
+
+export { hook as default, hook as "module.exports" };

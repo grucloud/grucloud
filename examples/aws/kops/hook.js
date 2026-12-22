@@ -1,22 +1,26 @@
-const assert = require("assert");
-const { pipe, tap, tryCatch, switchCase, eq, get } = require("rubico");
-const path = require("path");
-const shell = require("shelljs");
-const fs = require("fs").promises;
-const constants = require("fs");
+import assert from "node:assert";
+import { eq, get, pipe, switchCase, tap, tryCatch } from "riocuru";
+import path from "node:path";
+import shell from "shelljs";
+import fs from "node:fs/promises";
+import constants from "node:fs";
 
-const buildKopsEnvFilename = (options) => path.resolve(__dirname, "./kops.env");
+const buildKopsEnvFilename = (options) =>
+  path.resolve(import.meta.dirname, "./kops.env");
 
 const fileExist = ({ fileName }) =>
   tryCatch(
-    pipe([() => fs.access(fileName, constants.F_OK), () => true]),
+    pipe(
+      () => fs.access(fileName, constants.F_OK),
+      () => true
+    ),
     () => false
   )();
 
 const writeAccessKeyFile =
   ({ region, zone, subDomainName, fileName }) =>
   (contentAccessKey) =>
-    pipe([
+    pipe(
       () => contentAccessKey,
       JSON.parse,
       ({ AccessKey }) => `
@@ -29,31 +33,31 @@ export KOPS_STATE_STORE=s3://${subDomainName}
 export REGION=${region}
 export ZONE=${zone}
     `,
-      (content) => fs.writeFile(fileName, content),
-    ])();
+      (content) => fs.writeFile(fileName, content)
+    )();
 
 const createAndSaveAccessKey = (options) =>
-  pipe([
+  pipe(
     () =>
       shell.exec(createAccessKeyCommand({ userName: options.userName }), {
         silent: true,
       }),
-    switchCase([
+    switchCase(
       eq(get("code"), 0),
-      pipe([get("stdout"), writeAccessKeyFile(options)]),
+      pipe(get("stdout"), writeAccessKeyFile(options)),
       (error) => {
         console.error(
           `Error creating access key: ${JSON.stringify(error, null, 4)}`
         );
         throw error;
-      },
-    ]),
-  ])();
+      }
+    )
+  )();
 
 const createAccessKeyCommand = ({ userName }) =>
   `aws iam create-access-key --user-name ${userName}`;
 
-module.exports = ({ resources: {}, provider }) => {
+const hook = ({ resources: {}, provider }) => {
   const { config } = provider;
   const kopsEnvFilename = buildKopsEnvFilename(config);
   return {
@@ -64,9 +68,8 @@ module.exports = ({ resources: {}, provider }) => {
       actions: [
         {
           name: "Create User Access Key",
-          //TODO rubico unless
-          command: pipe([
-            switchCase([
+          command: pipe(
+            switchCase(
               () => fileExist({ fileName: kopsEnvFilename }),
               tap((xxx) => {
                 // console.log(
@@ -79,22 +82,24 @@ module.exports = ({ resources: {}, provider }) => {
                   zone: config.zone(),
                   ...config.kops,
                   fileName: kopsEnvFilename,
-                }),
-            ]),
-          ]),
+                })
+            )
+          ),
         },
       ],
     },
     onDestroyed: {
-      init: pipe([
+      init: pipe(
         tryCatch(
           () => fs.rm(kopsEnvFilename),
           (error) => {
             //Ignore if file not there
             assert(true);
           }
-        ),
-      ]),
+        )
+      ),
     },
   };
 };
+
+export { hook as default, hook as "module.exports" };

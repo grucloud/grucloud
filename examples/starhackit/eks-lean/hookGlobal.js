@@ -1,8 +1,7 @@
 const assert = require("assert");
 const Axios = require("axios");
-const { get, eq } = require("rubico");
-const { find } = require("rubico/x");
-const { retryCallOnError } = require("@grucloud/core").Retry;
+
+const { retryCallOnError } = require("@grucloud/core/Retry.js");
 
 module.exports = ({ stacks }) => {
   assert(stacks);

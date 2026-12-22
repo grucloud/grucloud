@@ -1,11 +1,10 @@
-const assert = require("assert");
-const { get, pipe } = require("rubico");
-const { first } = require("rubico/x");
-const Axios = require("axios");
+import assert from "node:assert";
+import { first, get, pipe } from "riocuru";
+import Axios from "axios";
 
-const { retryCallOnError } = require("@grucloud/core").Retry;
+import { retryCallOnError } from "@grucloud/core/Retry.js";
 
-module.exports = ({ provider }) => {
+const hook = ({ provider }) => {
   const axios = Axios.create({
     timeout: 15e3,
     withCredentials: true,
@@ -18,11 +17,11 @@ module.exports = ({ provider }) => {
         const ingress = resources.Ingress.ingress;
         const ingressLive = await ingress.getLive();
         assert(ingressLive);
-        const ingressIp = pipe([
+        const ingressIp = pipe(
           get("status.loadBalancer.ingress"),
           first,
-          get("ip"),
-        ])(ingressLive);
+          get("ip")
+        )(ingressLive);
         assert(ingressIp);
         return { ingressIp };
       },
@@ -71,3 +70,5 @@ module.exports = ({ provider }) => {
     },
   };
 };
+
+export { hook as default, hook as "module.exports" };

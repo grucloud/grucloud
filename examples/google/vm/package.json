@@ -26,7 +26,6 @@
     "@grucloud/core": "^13.2.5",
     "@grucloud/provider-google": "^13.2.5",
     "ping": "0.4.1",
-    "rubico": "1.9.6",
     "ssh2": "1.17.0"
   }
 }

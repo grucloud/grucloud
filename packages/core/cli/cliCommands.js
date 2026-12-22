@@ -1814,8 +1814,7 @@ export const Cli = ({
               )
             )
           ),
-        }),
-        tap.if(() => createResources, createResources)
+        })
       ),
     }),
     tap.if(not(get("infra")), () =>

@@ -17,7 +17,7 @@
     "@grucloud/core": "^13.2.5",
     "@grucloud/provider-aws": "^13.2.5",
     "@grucloud/provider-k8s": "^13.2.5",
-    "rubico": "1.9.6"
+    "riocuru": "0.9.0"
   },
   "devDependencies": {
     "mocha": "10.2.0",

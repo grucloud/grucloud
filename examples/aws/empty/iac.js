@@ -1,5 +1,5 @@
-const assert = require("assert");
-const { map, pipe, tap } = require("rubico");
+import { AwsProvider } from "@grucloud/provider-aws";
+import { map, pipe } from "riocuru";
 
 const region = "us-east-1";
 const includeGroups = ["ECR", "S3", "S3Control"];
@@ -24,11 +24,11 @@ const profiles = [
   "e2e-papa",
 ];
 
-exports.createStack = pipe([
+export const createStack = pipe(
   () => profiles,
   map((profile) => ({
     name: `${profile}`,
-    providerFactory: require("@grucloud/provider-aws").AwsProvider,
+    providerFactory: AwsProvider,
     createResources: () => [],
     config: () => ({
       region,
@@ -39,5 +39,5 @@ exports.createStack = pipe([
   })),
   (stacks) => ({
     stacks,
-  }),
-]);
+  })
+);

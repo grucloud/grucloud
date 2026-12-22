@@ -1,10 +1,9 @@
-const assert = require("assert");
-const { Resolver } = require("dns").promises;
-const { retryCallOnError, retryCall } = require("@grucloud/core").Retry;
-const Axios = require("axios");
-const { pipe, get, switchCase } = require("rubico");
-const { first, find, isEmpty } = require("rubico/x");
-const { makeDomainName } = require("./dumpster");
+import assert from "node:assert";
+import { Resolver } from "node:dns/promises";
+import { retryCallOnError, retryCall } from "@grucloud/core/Retry.js";
+import Axios from "axios";
+import { isEmpty, switchCase } from "riocuru";
+import { makeDomainName } from "./dumpster.js";
 
 const checkDig = async ({ nameServer, domain, type = "A" }) => {
   let commandParam = [domain, type];
@@ -17,14 +16,13 @@ const checkDig = async ({ nameServer, domain, type = "A" }) => {
 
   await retryCall({
     name: `dig ${commandParam}`,
-    // TODO rubico when
-    fn: switchCase([
+    fn: switchCase(
       () => type === "A",
       () => resolver.resolve4(domain),
       () => {
         //TODO
-      },
-    ]),
+      }
+    ),
     shouldRetryOnException: ({ error, name }) => {
       return true;
     },
@@ -35,7 +33,7 @@ const checkDig = async ({ nameServer, domain, type = "A" }) => {
   });
 };
 
-module.exports = ({ provider }) => {
+const hook = ({ provider }) => {
   const { DomainName, stage } = provider.config;
 
   const domainName = makeDomainName({
@@ -179,3 +177,5 @@ module.exports = ({ provider }) => {
     },
   };
 };
+
+export { hook as default, hook as "module.exports" };

@@ -1,9 +1,10 @@
-const assert = require("assert");
-const { get, pipe } = require("rubico");
-const { first } = require("rubico/x");
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url);
+import assert from "node:assert";
+import { first, get, pipe } from "riocuru";
 
-const { AwsProvider } = require("@grucloud/provider-aws");
-const { K8sProvider } = require("@grucloud/provider-k8s");
+import { AwsProvider } from "@grucloud/provider-aws";
+import { K8sProvider } from "@grucloud/provider-k8s";
 
 const podPolicy = require("./pod-policy.json");
 
@@ -125,7 +126,7 @@ const createK8sStack = async ({
   };
 };
 
-exports.createStack = async ({ createProvider }) => {
+export const createStack = async ({ createProvider }) => {
   const awsStack = await createAwsStack({
     createProvider,
     config: require("./configAws"),
@@ -150,10 +151,10 @@ exports.createStack = async ({ createProvider }) => {
     name: `record-alias-load-balancer-${domainName}.`,
     dependencies: { hostedZone, ingress },
     properties: ({ dependencies: { ingress } }) => {
-      const loadBalancer = pipe([
+      const loadBalancer = pipe(
         get("live.status.loadBalancer.ingress"),
-        first,
-      ])(ingress);
+        first
+      )(ingress);
       if (!loadBalancer) {
         return {
           message: "loadBalancer not up yet",

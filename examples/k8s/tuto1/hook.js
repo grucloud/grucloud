@@ -1,11 +1,10 @@
-const assert = require("assert");
-const Axios = require("axios");
-const { pipe, tap, eq, get, or } = require("rubico");
-const { first } = require("rubico/x");
-const { retryCallOnError } = require("@grucloud/core").Retry;
-const shell = require("shelljs");
+import assert from "node:assert";
+import Axios from "axios";
+import { eq, first, get, or, pipe } from "riocuru";
+import { retryCallOnError } from "@grucloud/core/Retry.js";
+import shell from "shelljs";
 
-module.exports = ({ provider }) => {
+const hook = ({ provider }) => {
   const localPort = 8081;
 
   const axios = Axios.create({
@@ -21,12 +20,12 @@ module.exports = ({ provider }) => {
         const serviceName = "nginx-service";
         const service = resources.Service[`myapp::${serviceName}`];
         assert(service);
-        const servicePort = pipe([
+        const servicePort = pipe(
           () => service.properties({}),
           get("spec.ports"),
           first,
-          get("port"),
-        ])();
+          get("port")
+        )();
         assert(servicePort);
 
         const kubectlPortForwardCommand = `kubectl --namespace ${resources.Namespace.myapp.name} port-forward svc/${serviceName} ${localPort}:${servicePort}`;
@@ -56,10 +55,10 @@ module.exports = ({ provider }) => {
               name: `get ${url}`,
               fn: () => axios.get(url),
               shouldRetryOnException: ({ error }) =>
-                or([
+                or(
                   eq(get("code"), "ECONNREFUSED"),
-                  eq(get("response.status"), 404),
-                ])(error),
+                  eq(get("response.status"), 404)
+                )(error),
               isExpectedResult: (result) => {
                 assert(result.headers["content-type"], `text/html`);
                 return [200].includes(result.status);
@@ -77,3 +76,5 @@ module.exports = ({ provider }) => {
     },
   };
 };
+
+export { hook as default, hook as "module.exports" };

@@ -1,5 +1,5 @@
 const assert = require("assert");
-const { tap, pipe } = require("rubico");
+
 const { MockProvider } = require("@grucloud/provider-mock");
 const hook = require("./hook");
 

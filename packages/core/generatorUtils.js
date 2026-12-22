@@ -87,10 +87,7 @@ export const filterModel = ({ field }) =>
                       key,
                       pipe(
                         value,
-                        when(
-                          () => key.startsWith("gc-"),
-                          undefined
-                        )
+                        when(() => key.startsWith("gc-"), undefined)
                       ),
                     ]),
                     filterOut(isEmpty)
@@ -508,14 +505,20 @@ const dependencyValue = ({ key, list, resource, providerConfig }) =>
       assert(Array.isArray(dependencyVarNames));
       assert(providerConfig);
     }),
-    tap.if(and(not(() => list), gt(size, 1)), () => {
-      assert(key);
-      assert(resource);
-      assert(
-        false,
-        `key ${key} has multiple dependencies for ${resource.groupType}`
-      );
-    }),
+    tap.if(
+      and(
+        not(() => list),
+        gt(size, 1)
+      ),
+      () => {
+        assert(key);
+        assert(resource);
+        assert(
+          false,
+          `key ${key} has multiple dependencies for ${resource.groupType}`
+        );
+      }
+    ),
     callProp("sort"),
     map(
       pipe(
@@ -775,7 +778,8 @@ const createESLint = () =>
         node: true,
       },
       parserOptions: {
-        ecmaVersion: 2017,
+        ecmaVersion: "latest",
+        sourceType: "module",
       },
       extends: ["eslint:recommended"],
       plugins: ["autofix"],
@@ -806,6 +810,12 @@ const formatContent = ({ content }) =>
             () => content
           ),
           get("output", content)
+        ),
+        // ESLint removes unused helpers but leaves the empty nested parameter.
+        callProp(
+          "replace",
+          /^(export const createResources = )\(\{ riocuru: \{\s*\} \}\)/m,
+          "$1()"
         ),
         tryCatch(
           (output) => prettier.format(output, { parser: "babel" }),

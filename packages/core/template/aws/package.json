@@ -22,7 +22,6 @@
   "dependencies": {
     "@aws-sdk/client-ec2": "3.332.0",
     "@grucloud/core": "^13.2.5",
-    "@grucloud/provider-aws": "^13.2.5",
-    "riocuru": "0.9.0"
+    "@grucloud/provider-aws": "^13.2.5"
   }
 }

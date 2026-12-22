@@ -1,7 +1,6 @@
 const assert = require("assert");
-const { retryCallOnError } = require("@grucloud/core").Retry;
+const { retryCallOnError } = require("@grucloud/core/Retry.js");
 const Axios = require("axios");
-const { pipe, get, switchCase } = require("rubico");
 
 module.exports = ({ provider }) => {
   const axios = Axios.create({

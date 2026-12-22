@@ -18,7 +18,6 @@
   "license": "ISC",
   "dependencies": {
     "@grucloud/core": "^13.2.5",
-    "@grucloud/provider-aws": "^13.2.5",
-    "rubico": "1.9.6"
+    "@grucloud/provider-aws": "^13.2.5"
   }
 }

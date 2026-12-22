@@ -1,7 +1,5 @@
 // const assert = require("assert");
 // const { AwsProvider } = require("@grucloud/provider-aws");
-// const { map, get, pipe, eq, tap } = require("rubico");
-// const { find } = require("rubico/x");
 // const hook = require("./hook");
 
 // const namespace = "";

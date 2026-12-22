@@ -1,11 +1,10 @@
-const { resolve } = require("path");
-const { readdir } = require("fs").promises;
-const { pipe, map, filter } = require("rubico");
-const { includes } = require("rubico/x");
+import { resolve } from "node:path";
+import { readdir } from "node:fs/promises";
+import { filter, includes, map, pipe } from "riocuru";
 const ExcludesFiles = [".DS_Store", ".git"];
 
 const getFilesWalk = ({ dir, dirResolved, excludesFiles }) =>
-  pipe([
+  pipe(
     () => readdir(dir, { withFileTypes: true }),
     filter(({ name }) => !includes(name)(excludesFiles)),
     map((dirent) => {
@@ -15,10 +14,10 @@ const getFilesWalk = ({ dir, dirResolved, excludesFiles }) =>
         : res;
     }),
     (files) => files.flat(),
-    map((file) => file.replace(`${dirResolved}/`, "")),
-  ])();
+    map((file) => file.replace(`${dirResolved}/`, ""))
+  )();
 
-exports.getFiles = async ({ dir, excludesFiles = ExcludesFiles }) => {
+export const getFiles = async ({ dir, excludesFiles = ExcludesFiles }) => {
   const dirResolved = resolve(dir);
   const files = await getFilesWalk({ dir, excludesFiles, dirResolved });
   return files;

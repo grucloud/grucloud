@@ -21,7 +21,6 @@
   "license": "ISC",
   "dependencies": {
     "@grucloud/core": "^13.2.5",
-    "@grucloud/provider-google": "^13.2.5",
-    "riocuru": "0.9.0"
+    "@grucloud/provider-google": "^13.2.5"
   }
 }

@@ -1,11 +1,10 @@
-const assert = require("assert");
-const { pipe, tap, get, eq, fork, or } = require("rubico");
-const { find, first } = require("rubico/x");
-const Axios = require("axios");
-const { retryCallOnError } = require("@grucloud/core/Retry");
+import assert from "node:assert";
+import { all, eq, find, first, get, or, pipe, tap } from "riocuru";
+import Axios from "axios";
+import { retryCallOnError } from "@grucloud/core/Retry.js";
 
 const getHttpUrl = ({ provider }) =>
-  pipe([
+  pipe(
     () => ({ options: { types: ["ApiGatewayV2::Api"] } }),
     provider.listLives,
     get("results"),
@@ -15,11 +14,11 @@ const getHttpUrl = ({ provider }) =>
     get("live.ApiEndpoint"),
     tap((ApiEndpoint) => {
       assert(ApiEndpoint);
-    }),
-  ]);
+    })
+  );
 
 const getStage = ({ provider }) =>
-  pipe([
+  pipe(
     () => ({ options: { types: ["ApiGatewayV2::Stage"] } }),
     provider.listLives,
     get("results"),
@@ -32,15 +31,15 @@ const getStage = ({ provider }) =>
     get("name"),
     tap((stageName) => {
       assert(stageName);
-    }),
-  ]);
+    })
+  );
 
-module.exports = ({ provider }) => {
+const hook = ({ provider }) => {
   return {
     name: "Http",
     onDeployed: {
-      init: pipe([
-        fork({
+      init: pipe(
+        all({
           httpUrl: getHttpUrl({ provider }),
           stageName: getStage({ provider }),
         }),
@@ -50,25 +49,24 @@ module.exports = ({ provider }) => {
             baseURL: `${httpUrl}/${stageName}`,
             //headers: { "x-api-key": apiKey },
           }),
-        }),
-      ]),
+        })
+      ),
       actions: [
         {
           name: "GET",
-          command: pipe([
-            ({ axios }) =>
-              retryCallOnError({
-                name: `GET`,
-                fn: () => axios.get("/my-function"),
-                isExpectedException: pipe([eq(get("response.status"), 401)]),
-                shouldRetryOnException: or([
-                  eq(get("error.code"), "ENOTFOUND"),
-                ]),
-                config: { retryCount: 40, retryDelay: 5e3 },
-              }),
-          ]),
+          command: pipe(({ axios }) =>
+            retryCallOnError({
+              name: `GET`,
+              fn: () => axios.get("/my-function"),
+              isExpectedException: pipe(eq(get("response.status"), 401)),
+              shouldRetryOnException: or(eq(get("error.code"), "ENOTFOUND")),
+              config: { retryCount: 40, retryDelay: 5e3 },
+            })
+          ),
         },
       ],
     },
   };
 };
+
+export { hook as default, hook as "module.exports" };

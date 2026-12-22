@@ -1,4 +1,5 @@
 import assert from "assert";
+import * as riocuru from "riocuru";
 import {
   all,
   and,
@@ -1240,7 +1241,7 @@ const makeStartBase =
                         "createResources should be a function"
                       );
                     }),
-                    () => ({ provider }),
+                    () => ({ provider, riocuru }),
                     cr
                   )()
                 ),

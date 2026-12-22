@@ -1,22 +1,17 @@
-const { pipe, tap, get, not } = require("rubico");
-const { includes } = require("rubico/x");
+import { createRequire } from "node:module";
+import { get, isIn, not, pipe } from "riocuru";
 
-const pkg = require("../package.json");
+const pkg = createRequire(import.meta.url)("../package.json");
 
 // https://www.npmjs.com/package/@aws-sdk/credential-providers#fromini
-module.exports = () => ({
+const config = () => ({
   projectName: pkg.name,
   credentials: { profile: "regionA" },
   includeGroups: ["CloudWatchLogs", "DynamoDB", "EC2", "S3"],
-  filterTags: pipe([
-    tap((params) => {
-      //assert(true);
-    }),
+  filterTags: pipe(
     get("Key"),
-    (key) =>
-      pipe([
-        () => ["costcenter", "environment", "ManagedBy"],
-        not(includes(key)),
-      ])(),
-  ]),
+    not(isIn(["costcenter", "environment", "ManagedBy"]))
+  ),
 });
+
+export { config as default, config as "module.exports" };
