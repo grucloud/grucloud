@@ -1,6 +1,6 @@
-const querystring = require("querystring");
+import querystring from "querystring";
 
-exports.containersSpec = () => ({
+export const containersSpec = () => ({
   create: {
     method: "post",
     url: ({ name }) => `/containers/create?name=${name}`,
@@ -34,7 +34,7 @@ exports.containersSpec = () => ({
   },
 });
 
-exports.imagesSpec = () => ({
+export const imagesSpec = () => ({
   pull: {
     method: "post",
     url: ({ image }) => `/images/create?fromImage=${image}`,

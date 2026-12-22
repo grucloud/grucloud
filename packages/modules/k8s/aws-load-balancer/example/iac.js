@@ -1,5 +1,3 @@
-const { pipe, tap } = require("rubico");
-
 const { AwsProvider } = require("@grucloud/provider-aws");
 const ModuleAwsVpc = require("@grucloud/module-aws-vpc");
 const ModuleAwsEks = require("@grucloud/module-aws-eks");

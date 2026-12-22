@@ -1,13 +1,12 @@
-const assert = require("assert");
-const path = require("path");
-const { v4: uuidv4 } = require("uuid");
-const fs = require("fs").promises;
-const constants = require("fs");
+import assert from "assert";
+import path from "path";
+import { v4 as uuidv4 } from "uuid";
+import fs from "node:fs/promises";
+import constants from "fs";
 
-const { pipe, tap, switchCase, tryCatch, eq, get } = require("rubico");
-const { callProp } = require("rubico/x");
+import { pipe, tryCatch, callProp } from "riocuru";
 
-const { DockerClient } = require("../src/docker");
+import { DockerClient } from "../src/docker.js";
 
 const containerImage = "grucloud-cli";
 const outputGcList = "gc-list.json";
@@ -17,20 +16,15 @@ const localVolumePath = path.resolve(localVolume);
 const outputGcListLocalPath = path.resolve(localVolumePath, outputGcList);
 
 const getEnv = ({ fileName = "aws.env" }) =>
-  pipe([
-    () => fs.readFile(fileName, "utf8"), //
-    callProp("split", "\n"),
-  ])();
+  pipe(() => fs.readFile(fileName, "utf8"), callProp("split", "\n"))();
 
 const fileExist = ({ fileName }) =>
   tryCatch(
-    pipe([() => fs.access(fileName, constants.R_OK), () => true]),
-    pipe([
-      tap((error) => {
-        assert(true);
-      }),
-      () => false,
-    ])
+    pipe(
+      () => fs.access(fileName, constants.R_OK),
+      () => true
+    ),
+    () => false
   )();
 
 const promisifyWsClient = (stream) =>
@@ -62,7 +56,7 @@ describe("container", function () {
       const docker = DockerClient({});
 
       try {
-        fs.unlink(outputGcListLocalPath);
+        await fs.unlink(outputGcListLocalPath);
       } catch (error) {
         assert(true);
       }

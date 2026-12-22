@@ -331,8 +331,6 @@ const downloadDiscovery = pipe(
   fetch,
   callProp("json"),
   get("items"),
-
-  //TODO rubico isIn
   filter(({ id }) => pipe(() => ApisIncludes, some(eq(identity, id)))()),
   map.pool(5, downloadRest),
 

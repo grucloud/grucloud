@@ -1,7 +1,5 @@
 // const assert = require("assert");
 
-// const { pipe, tryCatch, tap, get } = require("rubico");
-
 // const { getResourcesDeep } = require("../GcpGetResourcesDeep");
 // const runSchema = require("./fixture/run-v1.json");
 // const iamSchema = require("./fixture/iam-v1.json");

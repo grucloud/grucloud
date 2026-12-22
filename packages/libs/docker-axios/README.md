@@ -7,7 +7,7 @@ npm i @grucloud/docker-axios
 ```
 
 - Based on [axios](https://github.com/axios/axios) for commnucation with the docker API: UNIX socket and HTTP
-- Implemented with the amazing functional programming library [rubico](https://rubico.land/docs/), a better alternative to lodash and ramda.
+- Uses [Riocuru](https://www.npmjs.com/package/riocuru) to build Docker API operations from request specifications.
 
 ## Setup
 

@@ -16,7 +16,8 @@
     "@grucloud/module-k8s-cert-manager": "^13.2.5",
     "@grucloud/provider-aws": "^13.2.5",
     "@grucloud/provider-k8s": "^13.2.5",
-    "rubico": "1.9.6"
+    "js-yaml": "4.1.0",
+    "riocuru": "0.9.0"
   },
   "devDependencies": {
     "@grucloud/k8s-manifest2code": "^12.14.1",

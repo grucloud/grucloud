@@ -31,8 +31,7 @@
     "@grucloud/core": "^13.2.5",
     "@grucloud/module-k8s-prometheus": "^13.2.5",
     "@grucloud/provider-k8s": "^13.2.5",
-    "js-yaml": "4.1.0",
-    "rubico": "1.9.6"
+    "js-yaml": "4.1.0"
   },
   "devDependencies": {
     "mocha": "10.2.0"

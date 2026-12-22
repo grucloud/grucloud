@@ -1,11 +1,9 @@
-const { assign } = require("rubico");
-const { K8sProvider } = require("@grucloud/provider-k8s");
-const { createResources } = require("./resources");
+import { assign } from "riocuru";
+import { K8sProvider } from "@grucloud/provider-k8s";
+import { createResources } from "./resources.js";
+import config from "./config.js";
 
-exports.createStack = assign({
+export const createStack = assign({
   provider: ({ createProvider }) =>
-    createProvider(K8sProvider, {
-      createResources,
-      config: require("./config"),
-    }),
+    createProvider(K8sProvider, { createResources, config }),
 });

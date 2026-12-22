@@ -1,15 +1,6 @@
-const assert = require("assert");
-const path = require("path");
-const { v4: uuidv4 } = require("uuid");
-const fs = require("fs").promises;
-const constants = require("fs");
+import assert from "assert";
 
-const { pipe, tap, switchCase, tryCatch, eq, get } = require("rubico");
-const { callProp } = require("rubico/x");
-
-const { DockerClient } = require("../src/docker");
-
-const containerImage = "grucloud-aws";
+import { DockerClient } from "../src/docker.js";
 
 describe("DockerClient Image", function () {
   before(async () => {
