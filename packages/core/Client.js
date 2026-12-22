@@ -1,5 +1,6 @@
 import assert from "assert";
 import {
+  all,
   and,
   assign,
   callProp,
@@ -127,47 +128,52 @@ const decorateLive =
         );
         assert(config);
       }),
-      () => ({
-        memoFindName: memoize(
-          pipe(
-            () => live,
-            client.findName({ lives, config }),
-            tap.if(not(isString), () => {
-              logger.error(
-                `no name in ${tos({ live })}, ${client.spec.groupType}`
-              );
-              assert(
-                false,
-                `no name in  ${client.spec.groupType} ${tos({ live })}`
-              );
-            })
+      all({
+        memoFindName: () =>
+          memoize(
+            pipe(
+              () => live,
+              client.findName({ lives, config }),
+              tap.if(not(isString), () => {
+                logger.error(
+                  `no name in ${tos({ live })}, ${client.spec.groupType}`
+                );
+                assert(
+                  false,
+                  `no name in  ${client.spec.groupType} ${tos({ live })}`
+                );
+              })
+            ),
+            defaultMemoizeResolver
           ),
-          defaultMemoizeResolver
-        ),
-        memoFindId: memoize(
-          pipe(
-            () => live,
-            client.findId({ lives, config }),
-            tap((id) => {
-              assert(
-                isString(id),
-                `no id in live for type ${
-                  client.spec.groupType
-                }: ${JSON.stringify(live, null, 4)}`
-              );
-            })
+        memoFindId: () =>
+          memoize(
+            pipe(
+              () => live,
+              client.findId({ lives, config }),
+              tap((id) => {
+                assert(
+                  isString(id),
+                  `no id in live for type ${
+                    client.spec.groupType
+                  }: ${JSON.stringify(live, null, 4)}`
+                );
+              })
+            ),
+            defaultMemoizeResolver
           ),
-          defaultMemoizeResolver
-        ),
-        memoFindMeta: memoize(
-          pipe(() => live, client.findMeta({ lives, config })),
-          defaultMemoizeResolver
-        ),
-        memoIsDefault: memoize(
-          pipe(() => live, client.isDefault({ lives, config })),
-          defaultMemoizeResolver
-        ),
-        memoDependencies: memoize(
+        memoFindMeta: () =>
+          memoize(
+            pipe(() => live, client.findMeta({ lives, config })),
+            defaultMemoizeResolver
+          ),
+        memoIsDefault: () =>
+          memoize(
+            pipe(() => live, client.isDefault({ lives, config })),
+            defaultMemoizeResolver
+          ),
+        memoDependencies: () =>
+          memoize(
           pipe(
             () => ({ live, lives, config }),
             client.findDependencies,
@@ -242,7 +248,7 @@ const decorateLive =
               tap((params) => {
                 assert(memoFindId);
               }),
-              () => ({ id: memoFindId(), groupType: client.spec.groupType }),
+              all({ id: memoFindId, groupType: client.spec.groupType }),
               findUsedBy({ lives, config })
             ),
             defaultMemoizeResolver
@@ -449,12 +455,12 @@ const createClient = ({
         tryCatch(
             ({ lives, options }) =>
               pipe(
-                () => ({
+                all({
                   options,
                   lives,
                   config,
                   deep: true,
-                  resources: getResourcesByType(client.spec),
+                  resources: () => getResourcesByType(client.spec),
                 }),
                 client.getList,
                 decorateLives({

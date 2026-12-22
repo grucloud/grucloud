@@ -21,47 +21,43 @@ const deepDefaultByPath =
       switchCase(
         () => isEmpty(remainingKeys),
         // No more remaining keys
-        pipe(
-          unless(
-            callProp("hasOwnProperty", firstKey),
-            set(firstKey, defaultValue)
-          )
+        unless(
+          callProp("hasOwnProperty", firstKey),
+          set(firstKey, defaultValue)
         ),
         // More remaining keys
-        pipe(
-          switchCase(
-            () => hasKeyBracket(firstKey),
-            // Is array
-            pipe(
-              get(removeKeyBracket(firstKey)),
-              switchCase(
-                isEmpty,
-                // no key
-                pipe(() => source),
-                // has key
-                pipe(
-                  map(pipe(deepDefaultByPath([remainingKeys, defaultValue]))),
-                  (childObj) =>
-                    pipe(
-                      () => source,
-                      unless(
-                        () => isEmpty(childObj),
-                        set(removeKeyBracket(firstKey), childObj)
-                      )
-                    )()
-                )
+        switchCase(
+          () => hasKeyBracket(firstKey),
+          // Is array
+          pipe(
+            get(removeKeyBracket(firstKey)),
+            switchCase(
+              isEmpty,
+              // no key
+              pipe(() => source),
+              // has key
+              pipe(
+                map(pipe(deepDefaultByPath([remainingKeys, defaultValue]))),
+                (childObj) =>
+                  pipe(
+                    () => source,
+                    unless(
+                      () => isEmpty(childObj),
+                      set(removeKeyBracket(firstKey), childObj)
+                    )
+                  )()
               )
-            ),
-            // No array
-            pipe(
-              get(firstKey),
-              deepDefaultByPath([remainingKeys, defaultValue]),
-              (childObj) =>
-                pipe(
-                  () => source,
-                  unless(() => isEmpty(childObj), set(firstKey, childObj))
-                )()
             )
+          ),
+          // No array
+          pipe(
+            get(firstKey),
+            deepDefaultByPath([remainingKeys, defaultValue]),
+            (childObj) =>
+              pipe(
+                () => source,
+                unless(() => isEmpty(childObj), set(firstKey, childObj))
+              )()
           )
         )
       )

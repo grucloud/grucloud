@@ -487,22 +487,26 @@ const runAsyncCommandHook = ({ hookType, commandTitle, providerGru }) =>
       //logger.debug(`runAsyncCommandHook hookType: ${hookType}`);
       assert(providerGru);
     }),
-    () => ({
-      text: displayCommandHeader({
-        providers: providerGru.getProviders(),
-        verb: commandTitle,
-      }),
-      command: ({ onStateChange }) =>
-        pipe(
-          providerGru,
-          callProp("getProviders"),
-          map(callProp("spinnersStartHook", { onStateChange, hookType })),
-          () => ({
-            onStateChange,
-            functionName: commandToFunction(hookType),
-          }),
-          providerGru.runCommand
-        ),
+    all({
+      text: pipe(
+        () => providerGru,
+        callProp("getProviders"),
+        all({ providers: identity, verb: commandTitle }),
+        displayCommandHeader
+      ),
+      command:
+        () =>
+        ({ onStateChange }) =>
+          pipe(
+            providerGru,
+            callProp("getProviders"),
+            map(callProp("spinnersStartHook", { onStateChange, hookType })),
+            all({
+              onStateChange: () => onStateChange,
+              functionName: pipe(() => hookType, commandToFunction),
+            }),
+            providerGru.runCommand
+          ),
     }),
     runAsyncCommand,
     throwIfError
@@ -514,13 +518,17 @@ const runAsyncCommandHookGlobal = ({ hookType, commandTitle, providerGru }) =>
       //logger.debug(`runAsyncCommandHookGlobal hookType: ${hookType}`);
       assert(providerGru);
     }),
-    () => ({
-      text: displayCommandHeader({
-        providers: providerGru.getProviders(),
-        verb: commandTitle,
-      }),
-      command: ({ onStateChange }) =>
-        pipe({ onStateChange, hookType }, providerGru.runCommandGlobal),
+    all({
+      text: pipe(
+        () => providerGru,
+        callProp("getProviders"),
+        all({ providers: identity, verb: commandTitle }),
+        displayCommandHeader
+      ),
+      command:
+        () =>
+        ({ onStateChange }) =>
+          pipe({ onStateChange, hookType }, providerGru.runCommandGlobal),
     }),
     runAsyncCommand
   )();
@@ -950,31 +958,37 @@ const doPlansDestroy = ({
       assert(resultQueryDestroy);
       assert(programOptions);
     }),
-    () => ({
-      text: displayCommandHeader({
-        providers: providerGru.getProviders(), //TODO pick provider names from  resultQueryDestroy.results
-        verb: "Destroying",
-      }),
-      command: ({ onStateChange }) =>
-        pipe(
-          tap(
-            pipe(
-              () => resultQueryDestroy.results,
-              filterOut(get("error")),
-              map.series(({ providerName, plans }) =>
-                providerGru.getProvider({ providerName }).spinnersStartDestroy({
-                  onStateChange,
-                  plans,
-                })
+    all({
+      text: pipe(
+        () => providerGru,
+        callProp("getProviders"),
+        all({ providers: identity, verb: "Destroying" }),
+        displayCommandHeader
+      ),
+      command:
+        () =>
+        ({ onStateChange }) =>
+          pipe(
+            tap(
+              pipe(
+                () => resultQueryDestroy.results,
+                filterOut(get("error")),
+                map.series(({ providerName, plans }) =>
+                  providerGru
+                    .getProvider({ providerName })
+                    .spinnersStartDestroy({
+                      onStateChange,
+                      plans,
+                    })
+                )
               )
-            )
-          ),
-          () => ({
-            onStateChange,
-            plan: resultQueryDestroy,
-          }),
-          providerGru.planDestroy
-        )(),
+            ),
+            () => ({
+              onStateChange,
+              plan: resultQueryDestroy,
+            }),
+            providerGru.planDestroy
+          )(),
     }),
     runAsyncCommand,
     tap((params) => {
@@ -1265,13 +1279,18 @@ const listDoOk = ({
         callProp("getProviders"),
         (providers) =>
           pipe(
-            () => ({
+            all({
               ws,
-              text: displayCommandHeader({
-                providers,
-                verb: "Listing",
-              }),
-              command: ({ onStateChange }) =>
+              text: pipe(
+                () => ({
+                  providers,
+                  verb: "Listing",
+                }),
+                displayCommandHeader
+              ),
+              command:
+                () =>
+                ({ onStateChange }) =>
                 pipe(
                   providers,
                   map.series(
@@ -1390,7 +1409,7 @@ const list = ({
     () => infra,
     tryCatch(
       switchCase(
-        () => eq(commandOptions.inventoryFetch, false)(),
+        eq(commandOptions.inventoryFetch, false),
         listFromInventory({
           mapGloblalNameToResource,
           commandOptions,
@@ -1731,11 +1750,11 @@ export const Cli = ({
     tap.if(not(isEmpty), () => {
       prompts.inject(promptsInject);
     }),
-    () => ({
+    all({
       programOptions: pipe(
         () => programOptions,
         defaultsDeep({ workingDirectory: process.cwd() })
-      )(),
+      ),
     }),
     tap(
       pipe(
@@ -1795,12 +1814,12 @@ export const Cli = ({
     ({ infra, programOptions }) => ({
       list: ({ commandOptions, programOptions: programOptionsUser = {} }) =>
         pipe(
-          () => ({
+          all({
             ws,
             infra,
             mapGloblalNameToResource,
             programOptions: pipe(
-              programOptionsUser,
+              () => programOptionsUser,
               defaultsDeep(programOptions)
             ),
             commandOptions: pipe(
@@ -1812,7 +1831,7 @@ export const Cli = ({
                   "artifacts/diagram-live.svg"
                 ),
               })
-            )(),
+            ),
           }),
           list
         )(),
@@ -1910,12 +1929,12 @@ export const Cli = ({
         programOptions: programOptionsUser = {},
       } = {}) =>
         pipe(
-          () => ({
+          all({
             infra,
             mapGloblalNameToResource,
             ws,
             programOptions: pipe(
-              programOptionsUser,
+              () => programOptionsUser,
               defaultsDeep(programOptions)
             ),
             commandOptions: pipe(
@@ -1924,7 +1943,7 @@ export const Cli = ({
                 svgFile: "artifacts/resources-mindmap.svg",
                 title: defaultTitle(programOptions),
               })
-            )(),
+            ),
           }),
           graphTree
         )(),
@@ -1934,11 +1953,11 @@ export const Cli = ({
         programOptions: programOptionsUser = {},
       } = {}) =>
         pipe(
-          () => ({
+          all({
             infra,
             mapGloblalNameToResource,
             programOptions: pipe(
-              programOptionsUser,
+              () => programOptionsUser,
               defaultsDeep(programOptions)
             ),
             commandOptions: pipe(
@@ -1950,7 +1969,7 @@ export const Cli = ({
                   "artifacts/diagram-target.svg"
                 ),
               })
-            )(),
+            ),
           }),
           graphTarget
         )(),

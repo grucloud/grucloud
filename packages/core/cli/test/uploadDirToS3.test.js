@@ -11,7 +11,8 @@ describe("UploadDirToS3", function () {
     );
   });
 
-  it("upload", () =>
+  it(
+    "upload",
     pipe(
       () => Path.join(import.meta.dirname, "uploadDir"),
       (s3LocalDir) => ({
@@ -28,5 +29,6 @@ describe("UploadDirToS3", function () {
           (error) => Promise.reject(error)
         )
       )
-    )());
+    )
+  );
 });

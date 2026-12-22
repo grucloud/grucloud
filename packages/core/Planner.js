@@ -2,6 +2,7 @@ import assert from "assert";
 import createLogger from "./logger.js";
 import { tos } from "./tos.js";
 import {
+  all,
   and,
   assign,
   callProp,
@@ -239,56 +240,54 @@ const DependencyTree = ({ plans, dependsOnType, dependsOnInstance, down }) =>
     switchCase(
       () => down,
       // DOWN
-      () =>
-        pipe(
-          () => plans,
-          pluck("resource"),
-          map(({ name, providerName, type, group, uri }) => ({
-            name,
-            uri,
-            dependsOn: uniq([
-              // ...findDependsOnType({
-              //   group,
-              //   providerName,
-              //   type,
-              //   plans,
-              //   dependsOnType: dependsOnTypeReverse(dependsOnType),
-              // }),
-              ...findDependsOnInstance({
-                uri,
+      pipe(
+        () => plans,
+        pluck("resource"),
+        map(({ name, providerName, type, group, uri }) => ({
+          name,
+          uri,
+          dependsOn: uniq([
+            // ...findDependsOnType({
+            //   group,
+            //   providerName,
+            //   type,
+            //   plans,
+            //   dependsOnType: dependsOnTypeReverse(dependsOnType),
+            // }),
+            ...findDependsOnInstance({
+              uri,
+              plans,
+              dependsOnInstance: dependsOnInstanceReverse({
                 plans,
-                dependsOnInstance: dependsOnInstanceReverse({
-                  plans,
-                  specs: dependsOnType,
-                }),
+                specs: dependsOnType,
               }),
-            ]),
-          }))
-        )(),
+            }),
+          ]),
+        }))
+      ),
       // UP
-      () =>
-        pipe(
-          () => plans,
-          pluck("resource"),
-          map(({ name, providerName, group, type, uri }) => ({
-            name,
-            uri,
-            dependsOn: uniq([
-              ...findDependsOnType({
-                providerName,
-                group,
-                type,
-                plans,
-                dependsOnType: dependsOnTypeForward(dependsOnType),
-              }),
-              ...findDependsOnInstance({
-                uri,
-                plans,
-                dependsOnInstance,
-              }),
-            ]),
-          }))
-        )()
+      pipe(
+        () => plans,
+        pluck("resource"),
+        map(({ name, providerName, group, type, uri }) => ({
+          name,
+          uri,
+          dependsOn: uniq([
+            ...findDependsOnType({
+              providerName,
+              group,
+              type,
+              plans,
+              dependsOnType: dependsOnTypeForward(dependsOnType),
+            }),
+            ...findDependsOnInstance({
+              uri,
+              plans,
+              dependsOnInstance,
+            }),
+          ]),
+        }))
+      )
     )
   )();
 
@@ -428,9 +427,12 @@ const makeOnEnd =
                 isEmpty,
                 tryCatch(
                   pipe(
-                    () => ({
+                    all({
                       entry,
-                      onEnd: makeOnEnd({ statusValues, runItem }),
+                      onEnd: pipe(
+                        () => ({ statusValues, runItem }),
+                        makeOnEnd
+                      ),
                     }),
                     runItem
                   ),
@@ -474,14 +476,17 @@ export const Planner = ({
       logger.info(`Planner #plans: ${size(plans)}`);
       //logger.debug(`Planner #plans: ${plans.length} ${tos({ plans })} `);
     }),
-    () => ({
-      dependencyTree: DependencyTree({
-        plans,
-        dependsOnType,
-        dependsOnInstance,
-        down,
-      }),
-      statusMap: new Map(),
+    all({
+      dependencyTree: pipe(
+        () => ({
+          plans,
+          dependsOnType,
+          dependsOnInstance,
+          down,
+        }),
+        DependencyTree
+      ),
+      statusMap: () => new Map(),
     }),
     tap(({ statusMap, dependencyTree }) =>
       pipe(
@@ -549,12 +554,12 @@ export const Planner = ({
                     )()
                 )
               ),
-              () => ({
+              all({
                 error: pipe(
                   statusValues,
                   some(eq(get("state"), STATES.ERROR))
-                )(),
-                results: statusValues(),
+                ),
+                results: statusValues,
                 plans,
               })
             )

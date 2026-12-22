@@ -3,6 +3,7 @@ import assert from "assert";
 import fse from "fs-extra";
 import path from "path";
 import {
+  all,
   assign,
   callProp,
   eq,
@@ -243,13 +244,16 @@ const runAsyncCommand = ({ ws, text, command }) =>
     ({ spinnies, spinnerList, spinnerMap }) =>
       tryCatch(
         pipe(
-          () => ({
-            onStateChange: createOnStateChange({
-              ws,
-              spinnies,
-              spinnerList,
-              spinnerMap,
-            }),
+          all({
+            onStateChange: pipe(
+              () => ({
+                ws,
+                spinnies,
+                spinnerList,
+                spinnerMap,
+              }),
+              createOnStateChange
+            ),
           }),
           command,
           tap(() => {

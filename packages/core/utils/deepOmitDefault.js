@@ -24,44 +24,42 @@ const deepOmitDefaultByPath =
       switchCase(
         () => isEmpty(remainingKeys),
         // No more remaining keys
-        pipe(when(eq(get(firstKey), defaultValue), omit([firstKey]))),
+        when(eq(get(firstKey), defaultValue), omit([firstKey])),
         // More remaining keys
-        pipe(
-          switchCase(
-            () => hasKeyBracket(firstKey),
-            // Is array
-            pipe(
-              get(removeKeyBracket(firstKey)),
-              switchCase(
-                isEmpty,
-                // no key
-                pipe(() => source),
-                // has key
-                pipe(
-                  map(
-                    pipe(deepOmitDefaultByPath([remainingKeys, defaultValue]))
-                  ),
-                  (childObj) =>
-                    pipe(
-                      () => source,
-                      unless(
-                        () => isEmpty(childObj),
-                        set(removeKeyBracket(firstKey), childObj)
-                      )
-                    )()
-                )
+        switchCase(
+          () => hasKeyBracket(firstKey),
+          // Is array
+          pipe(
+            get(removeKeyBracket(firstKey)),
+            switchCase(
+              isEmpty,
+              // no key
+              pipe(() => source),
+              // has key
+              pipe(
+                map(
+                  pipe(deepOmitDefaultByPath([remainingKeys, defaultValue]))
+                ),
+                (childObj) =>
+                  pipe(
+                    () => source,
+                    unless(
+                      () => isEmpty(childObj),
+                      set(removeKeyBracket(firstKey), childObj)
+                    )
+                  )()
               )
-            ),
-            // No array
-            pipe(
-              get(firstKey),
-              deepOmitDefaultByPath([remainingKeys, defaultValue]),
-              (childObj) =>
-                pipe(
-                  () => source,
-                  unless(() => isEmpty(childObj), set(firstKey, childObj))
-                )()
             )
+          ),
+          // No array
+          pipe(
+            get(firstKey),
+            deepOmitDefaultByPath([remainingKeys, defaultValue]),
+            (childObj) =>
+              pipe(
+                () => source,
+                unless(() => isEmpty(childObj), set(firstKey, childObj))
+              )()
           )
         )
       )

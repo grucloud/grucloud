@@ -1,6 +1,6 @@
 import assert from "assert";
 import shell from "shelljs";
-import { eq, map, pipe, switchCase, tap } from "riocuru";
+import { all, eq, map, pipe, switchCase, tap } from "riocuru";
 import createLogger from "../logger.js";
 import { runAsyncCommand } from "./cliUtils.js";
 const logger = createLogger({ prefix: "ShellCommands" });
@@ -29,8 +29,8 @@ export const runShellCommands =
               pipe(
                 tap(
                   pipe(
-                    () => ({
-                      context: buildContext({ command, index }),
+                    all({
+                      context: pipe(() => ({ command, index }), buildContext),
                       nextState: "WAITING",
                     }),
                     onStateChange
@@ -38,8 +38,8 @@ export const runShellCommands =
                 ),
                 tap(
                   pipe(
-                    () => ({
-                      context: buildContext({ command, index }),
+                    all({
+                      context: pipe(() => ({ command, index }), buildContext),
                       nextState: "RUNNING",
                     }),
                     onStateChange
@@ -60,8 +60,11 @@ export const runShellCommands =
                             pipe(
                               tap(
                                 pipe(
-                                  () => ({
-                                    context: buildContext({ command, index }),
+                                  all({
+                                    context: pipe(
+                                      () => ({ command, index }),
+                                      buildContext
+                                    ),
                                     nextState: "DONE",
                                   }),
                                   onStateChange

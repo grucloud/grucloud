@@ -15,7 +15,7 @@ const retryDelay = 50;
 const createMock = ({ seq }) =>
   pipe(
     () => [...seq],
-    (steps) => () =>
+    (steps) =>
       pipe(
         () => steps.shift(),
         tap((step) => {
@@ -26,7 +26,7 @@ const createMock = ({ seq }) =>
           pipe(get("throwError"), (error) => Promise.reject(error)),
           pipe(get("return"), (value) => Promise.resolve(value))
         )
-      )()
+      )
   )();
 
 describe("Retry", function () {

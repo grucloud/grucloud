@@ -1,5 +1,6 @@
 import assert from "assert";
 import {
+  all,
   assign,
   defaultsDeep,
   eq,
@@ -8,6 +9,7 @@ import {
   identity,
   includes,
   isEmpty,
+  isIn,
   map,
   not,
   pipe,
@@ -24,12 +26,12 @@ const logger = createLogger({ prefix: "CoreClient" });
 
 const shouldRetryOnExceptionCreateDefault = pipe(
   get("error.response.status"),
-  (status) => pipe(() => [409, 429], includes(status))()
+  isIn([409, 429])
 );
 
 const shouldRetryOnExceptionDeleteDefault = pipe(
   get("error.response.status"),
-  (status) => pipe(() => [409, 429], includes(status))()
+  isIn([409, 429])
 );
 
 const CoreClient = ({
@@ -211,7 +213,7 @@ const CoreClient = ({
                 assert(!spec.singleton);
                 assert(!spec.listOnly);
               }),
-              () => ({ dependencies: dependencies(), name, payload }),
+              all({ dependencies: () => dependencies(), name, payload }),
               pathCreate,
               tap((path) => {
                 logger.info(`create ${spec.groupType}/${name}, path: ${path}`);
@@ -261,11 +263,10 @@ const CoreClient = ({
                             pipe(
                               () => ({
                                 name: `create isUpById ${spec.type}/${name}, id: ${id}`,
-                                fn: () =>
-                                  pipe(
-                                    () => ({ type: spec.type, name, id }),
-                                    isUpById
-                                  )(),
+                                fn: pipe(
+                                  () => ({ type: spec.type, name, id }),
+                                  isUpById
+                                ),
                                 config,
                               }),
                               retryCall,
@@ -293,7 +294,7 @@ const CoreClient = ({
               tap(() => {
                 logger.info(`update ${tos({ type, name, id })}`);
               }),
-              () => ({ id, name, payload, dependencies: dependencies() }),
+              all({ id, name, payload, dependencies: () => dependencies() }),
               pathUpdate,
               (path) => ({
                 name: `update type ${spec.type}, path: ${path}`,
@@ -312,7 +313,7 @@ const CoreClient = ({
                 pipe(
                   () => ({
                     name: `update type: ${spec.type}, name: ${name}, isDownById`,
-                    fn: () => pipe(() => ({ id, name }), isUpById)(),
+                    fn: pipe(() => ({ id, name }), isUpById),
                     config,
                   }),
                   retryCall
@@ -336,7 +337,7 @@ const CoreClient = ({
                 assert(!spec.listOnly);
                 assert(!isEmpty(id), `destroy ${type}: invalid id`);
               }),
-              () => ({ id, name, dependencies: dependencies() }),
+              all({ id, name, dependencies: () => dependencies() }),
               pathDelete,
               (path) => ({
                 name: `destroy type ${spec.groupType}, path: ${path}`,
@@ -353,7 +354,7 @@ const CoreClient = ({
                 pipe(
                   () => ({
                     name: `destroy type: ${spec.type}, name: ${name}, isDownById`,
-                    fn: () => pipe(() => ({ id, name }), isDownById)(),
+                    fn: pipe(() => ({ id, name }), isDownById),
                     config,
                   }),
                   retryCall

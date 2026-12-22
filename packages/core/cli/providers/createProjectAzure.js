@@ -151,14 +151,13 @@ const fetchServicePrincipalObjectId = pipe(
   callProp("replace", os.EOL, "")
 );
 
-const registerNamespaces = () =>
-  pipe(
-    () => NamespacesDefault,
-    map(prepend("az provider register --namespace ")),
-    runShellCommands({
-      text: "Register namespaces",
-    })
-  )();
+const registerNamespaces = pipe(
+  () => NamespacesDefault,
+  map(prepend("az provider register --namespace ")),
+  runShellCommands({
+    text: "Register namespaces",
+  })
+);
 
 const consentPermission = ({ principalId, resourceId, appRoleId }) =>
   pipe(

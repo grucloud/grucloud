@@ -87,7 +87,8 @@ describe("HttpClient", function () {
 
   after(() => new Promise((resolve) => server.close(resolve)));
 
-  it("get joins baseURL, applies onHeaders, and returns lowercase headers", () =>
+  it(
+    "get joins baseURL, applies onHeaders, and returns lowercase headers",
     pipe(
       () => state.client.get("/items"),
       tap(({ status, headers, data }) => {
@@ -98,9 +99,11 @@ describe("HttpClient", function () {
         assert.equal(data.url, "/api/items");
         assert.equal(data.auth, "Bearer tok");
       })
-    )());
+    )
+  );
 
-  it("post appends :action suffix and serializes JSON body", () =>
+  it(
+    "post appends :action suffix and serializes JSON body",
     pipe(
       () => state.client.post(":setIamPolicy", { a: 1 }),
       tap(({ data }) => {
@@ -109,9 +112,11 @@ describe("HttpClient", function () {
         assert.equal(data.contentType, "application/json");
         assert.equal(data.body, JSON.stringify({ a: 1 }));
       })
-    )());
+    )
+  );
 
-  it("put, patch, and delete send raw/JSON bodies and methods", () =>
+  it(
+    "put, patch, and delete send raw/JSON bodies and methods",
     pipe(
       () => state.client.put("/upload", Buffer.from("raw-bytes")),
       tap(({ data }) => {
@@ -129,9 +134,11 @@ describe("HttpClient", function () {
         assert.equal(data.method, "DELETE");
         assert.equal(data.url, "/api/item/1");
       })
-    )());
+    )
+  );
 
-  it("request supports single config object, absolute URL, and baseURL override", () =>
+  it(
+    "request supports single config object, absolute URL, and baseURL override",
     pipe(
       () =>
         state.client.request({
@@ -152,9 +159,11 @@ describe("HttpClient", function () {
       tap(({ data }) => {
         assert.equal(data.url, "/v2/other");
       })
-    )());
+    )
+  );
 
-  it("httpRequest handles URLSearchParams without duplicating content-type", () =>
+  it(
+    "httpRequest handles URLSearchParams without duplicating content-type",
     pipe(
       () => ({
         url: `${state.origin}/oauth/token`,
@@ -168,9 +177,11 @@ describe("HttpClient", function () {
         assert.equal(data.contentType, "application/x-www-form-urlencoded");
         assert.equal(data.body, "grant_type=client_credentials");
       })
-    )());
+    )
+  );
 
-  it("handles plain text and empty 204 responses", () =>
+  it(
+    "handles plain text and empty 204 responses",
     pipe(
       () => state.client.request(`${state.origin}/text`),
       tap(({ status, data }) => {
@@ -182,7 +193,8 @@ describe("HttpClient", function () {
         assert.equal(status, 204);
         assert.equal(data, "");
       })
-    )());
+    )
+  );
 
   it("rejects non-2xx with http error shape", () =>
     tryCatch(

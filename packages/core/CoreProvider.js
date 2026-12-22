@@ -247,13 +247,11 @@ const docPrefix = ({ providerName, group, type }) =>
     append(`${type}.md`)
   )();
 
-const makeGetProgramOptions =
-  ({ programOptions }) =>
-  () =>
-    pipe(
-      () => programOptions,
-      defaultsDeep({ workingDirectory: process.cwd() })
-    )();
+const makeGetProgramOptions = ({ programOptions }) =>
+  pipe(
+    () => programOptions,
+    defaultsDeep({ workingDirectory: process.cwd() })
+  );
 
 const makeGetLives = ({ state, setLives }) =>
   pipe(
@@ -539,8 +537,11 @@ const makeRunScriptCommands =
       }),
       tap(
         pipe(
-          () => ({
-            context: contextFromHook({ providerName, hookName, hookType }),
+          all({
+            context: pipe(
+              () => ({ providerName, hookName, hookType }),
+              contextFromHook
+            ),
             nextState: "RUNNING",
           }),
           onStateChange
@@ -675,37 +676,36 @@ const makeRunHook =
   ({ onStateChange, hookType, onHook, skip }) =>
     switchCase(
       not(() => skip),
-      () =>
-        pipe(
-          () => [...hookMap.values()],
-          tap((hooks) => {
-            // logger.debug(
-            //   `runHook hookType: ${hookType}, #hooks ${hooks.length}`
-            // );
-            assert(onStateChange);
-            assert(hookType);
-            assert(onHook);
-          }),
-          map((hook) =>
-            pipe(
-              tap(() => {
-                assert(hook.name, "name");
-                assert(hook[onHook], `hook[onHook]: ${onHook}`);
-                logger.debug(`runHook start ${hook.name}`);
-              }),
-              () => hook[onHook],
-              runScriptCommands({
-                onStateChange,
-                hookType,
-                hookName: hook.name,
-              }),
-              tap((obj) => {
-                logger.info(`runHook ${hookType} stop`);
-              })
-            )()
-          ),
-          all({ error: some(get("error")), results: identity })
-        )(),
+      pipe(
+        () => [...hookMap.values()],
+        tap((hooks) => {
+          // logger.debug(
+          //   `runHook hookType: ${hookType}, #hooks ${hooks.length}`
+          // );
+          assert(onStateChange);
+          assert(hookType);
+          assert(onHook);
+        }),
+        map((hook) =>
+          pipe(
+            tap(() => {
+              assert(hook.name, "name");
+              assert(hook[onHook], `hook[onHook]: ${onHook}`);
+              logger.debug(`runHook start ${hook.name}`);
+            }),
+            () => hook[onHook],
+            runScriptCommands({
+              onStateChange,
+              hookType,
+              hookName: hook.name,
+            }),
+            tap((obj) => {
+              logger.info(`runHook ${hookType} stop`);
+            })
+          )()
+        ),
+        all({ error: some(get("error")), results: identity })
+      ),
       undefined
     )();
 
@@ -747,13 +747,16 @@ const makeSpinnersStartProvider =
   ({ onStateChange }) =>
     tap(
       pipe(
-        () => ({
-          context: contextFromProvider({ providerName: displayName() }),
+        all({
+          context: pipe(
+            all({ providerName: () => displayName() }),
+            contextFromProvider
+          ),
           nextState: "WAITING",
         }),
         onStateChange,
-        () => ({
-          context: contextFromProviderInit({ providerName }),
+        all({
+          context: pipe(() => ({ providerName }), contextFromProviderInit),
           nextState: "WAITING",
           indent: 2,
         }),
@@ -790,12 +793,15 @@ const makeSpinnersStartResources =
           //   )}`
           // );
         }),
-        () => ({
-          context: contextFromPlanner({
-            providerName,
-            title,
-            total: resourcesPerType.length,
-          }),
+        all({
+          context: pipe(
+            () => ({
+              providerName,
+              title,
+              total: resourcesPerType.length,
+            }),
+            contextFromPlanner
+          ),
           nextState: "WAITING",
           indent: 2,
         }),
@@ -829,12 +835,15 @@ const makeSpinnersStartClient =
         }),
         tap(
           pipe(
-            () => ({
-              context: contextFromPlanner({
-                providerName,
-                title,
-                total: size(specs),
-              }),
+            all({
+              context: pipe(
+                all({
+                  providerName,
+                  title,
+                  total: () => size(specs),
+                }),
+                contextFromPlanner
+              ),
               nextState: "WAITING",
               indent: 2,
             }),
@@ -863,9 +872,12 @@ const makeSpinnersStopClient =
         }),
         tap(
           pipe(
-            () => ({
-              context: contextFromPlanner({ providerName, title }),
-              nextState: nextStateOnError(error),
+            all({
+              context: pipe(
+                () => ({ providerName, title }),
+                contextFromPlanner
+              ),
+              nextState: () => nextStateOnError(error),
               error,
             }),
             onStateChange
@@ -1123,9 +1135,9 @@ const makeRegister =
           tap(() => {
             assert(isFunction(hook), "hook must be a function.");
           }),
-          () => ({
+          all({
             resources,
-            config: getProviderConfig(),
+            config: () => getProviderConfig(),
             provider,
           }),
           hook,
@@ -1166,7 +1178,7 @@ const makeValidate = ({ mapTypeToResources }) =>
                 )}`
               );
             }),
-            () => ({ error, resource: resource.toString() })
+            all({ error, resource: () => resource.toString() })
           )()
       )
     ),
@@ -1203,8 +1215,8 @@ const makeStartBase =
         }),
         tap(
           pipe(
-            () => ({
-              context: contextFromProviderInit({ providerName }),
+            all({
+              context: pipe(() => ({ providerName }), contextFromProviderInit),
               nextState: "RUNNING",
             }),
             onStateChange
@@ -1251,7 +1263,7 @@ const makeStartBase =
                 forEach(
                   when(get("setup"), (spec) =>
                     pipe(
-                      () => ({ config: getProviderConfig() }),
+                      all({ config: () => getProviderConfig() }),
                       spec.setup,
                       (result = {}) => {
                         state.context = {
@@ -1463,11 +1475,14 @@ const makePlanUpsert =
     pipe(
       tap(
         pipe(
-          () => ({
-            context: contextFromPlanner({
-              providerName: providerName,
-              title: TitleQuery,
-            }),
+          all({
+            context: pipe(
+              () => ({
+                providerName: providerName,
+                title: TitleQuery,
+              }),
+              contextFromPlanner
+            ),
             nextState: "RUNNING",
           }),
           onStateChange
@@ -1499,10 +1514,10 @@ const makePlanUpsert =
                   nextState: "RUNNING",
                 });
               }),
-              () => ({
+              all({
                 resource,
-                targetResources: getTargetResources(),
-                lives: getLives(),
+                targetResources: () => getTargetResources(),
+                lives: () => getLives(),
               }),
               resource.planUpsert,
               tap((params) => {
@@ -1620,16 +1635,17 @@ const makeDestroyById =
           (client) => ({
             name: `destroy ${client.spec.groupType}/${resource.name}`,
             fn: pipe(
-              () => ({
+              all({
                 live,
-                id: client.findId({
-                  lives: getLives(),
-                  config: getProviderConfig(),
-                })(live), // TODO remove id, only use live
+                id: () =>
+                  client.findId({
+                    lives: getLives(),
+                    config: getProviderConfig(),
+                  })(live), // TODO remove id, only use live
                 name: resource.name,
                 resource,
-                lives: getLives(),
-                config: getProviderConfig(),
+                lives: () => getLives(),
+                config: () => getProviderConfig(),
               }),
               client.destroy
             ),
@@ -1660,11 +1676,14 @@ const makePlanDestroy =
       providerRunning({ onStateChange, providerName }),
       tap(
         pipe(
-          () => ({
-            context: contextFromPlanner({
-              providerName,
-              title: TitleDestroying,
-            }),
+          all({
+            context: pipe(
+              () => ({
+                providerName,
+                title: TitleDestroying,
+              }),
+              contextFromPlanner
+            ),
             nextState: "RUNNING",
           }),
           onStateChange
@@ -1920,23 +1939,23 @@ const CoreProvider = ({
     tap(() => {
       assert(makeConfig);
     }),
-    () => ({
+    all({
       providerName,
-      displayName,
+      displayName: () => displayName,
       directory,
       dependencies,
       type,
       programOptions,
-      fnSpecs,
-      makeConfig,
-      info,
-      init,
-      unInit,
-      start,
-      generateCode,
-      getListHof,
-      filterClient,
-      createResources,
+      fnSpecs: () => fnSpecs,
+      makeConfig: () => makeConfig,
+      info: () => info,
+      init: () => init,
+      unInit: () => unInit,
+      start: () => start,
+      generateCode: () => generateCode,
+      getListHof: () => getListHof,
+      filterClient: () => filterClient,
+      createResources: () => createResources,
       mapGloblalNameToResource,
       // The provider's mutable state: its context, its lives and its target resources.
       state: { context: {}, lives: undefined, resourcesObj: {} },
@@ -1945,7 +1964,10 @@ const CoreProvider = ({
       resourcesSet: new Set(),
       mapNameToResource: new Map(),
       provider: {},
-      getResource: createGetResource({ mapGloblalNameToResource }),
+      getResource: pipe(
+        () => ({ mapGloblalNameToResource }),
+        createGetResource
+      ),
     }),
     assign({
       getContext:

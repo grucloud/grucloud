@@ -101,16 +101,19 @@ const SpecDefault = ({ providerName }) => ({
     ({ provider, spec, programOptions }) =>
     (params) =>
       pipe(
-        () => ({
-          ...params,
+        params,
+        assign({
           spec,
           provider,
-          config: defaultConfig({ provider, config: params.config }),
+          config: pipe(
+            () => ({ provider, config: params.config }),
+            defaultConfig
+          ),
           programOptions,
         }),
         ResourceMaker,
         tap(provider.targetResourcesAdd)
-      )(),
+      ),
   useResource:
     ({ provider, spec, programOptions }) =>
     (params) =>

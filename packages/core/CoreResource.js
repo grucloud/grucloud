@@ -73,7 +73,7 @@ const makeResourceNameToString =
   (resourceName) =>
     switchCase(
       () => isFunction(resourceName),
-      pipe(() => ({ config: provider.getConfig() }), resourceName),
+      pipe(all({ config: () => provider.getConfig() }), resourceName),
       () => resourceName
     )();
 
@@ -102,16 +102,14 @@ const makeDependencyNameToResource =
           );
         },
         pipe(
-          assign({ name: () => value }),
-          switchCase(
-            () => providerName,
-            assign({
-              providerName: () => providerName,
-            }),
-            assign({
-              providerName: () => spec.providerName,
-            })
-          ),
+          assign({
+            name: () => value,
+            providerName: switchCase(
+              () => providerName,
+              () => providerName,
+              () => spec.providerName
+            ),
+          }),
           provider.getResource,
           tap.if(isEmpty, () => {
             logger.info(`no resource`);
@@ -257,7 +255,7 @@ const makeGetResourceName = ({
           })
         ),
         () => isFunction(resourceName),
-        pipe(() => ({ config: provider.getConfig() }), resourceName),
+        pipe(all({ config: () => provider.getConfig() }), resourceName),
         () => isString(resourceName),
         () => resourceName,
         (resourceName) => {
@@ -324,8 +322,8 @@ const makeResolveDependencies =
                     )}`
                   );
                 }),
-                () => ({
-                  error: convertError({ error }),
+                all({
+                  error: pipe(() => ({ error }), convertError),
                 })
               )()
           ),
@@ -437,9 +435,9 @@ const makeResolveConfig =
         not(() => isEmpty(resolvedDependencies)),
         () => resolvedDependencies,
         pipe(
-          () => ({
-            resourceName: getResourceName(),
-            dependencies: getDependencies(),
+          all({
+            resourceName: () => getResourceName(),
+            dependencies: () => getDependencies(),
           }),
           resolveDependencies
         )
@@ -470,12 +468,12 @@ const makeResolveConfig =
             get("live")
           ),
           pipe(
-            () => ({
-              config: provider.getConfig(),
+            all({
+              config: () => provider.getConfig(),
               dependencies: resolvedDependencies,
-              getId,
-              generatePassword: generator.generate,
-              multiline,
+              getId: () => getId,
+              generatePassword: () => generator.generate,
+              multiline: () => multiline,
             }),
             properties,
             (properties = {}) =>
@@ -601,11 +599,11 @@ const makePlanUpdate =
         assert(Array.isArray(spec.omitProperties));
         assert(Array.isArray(spec.omitPropertiesExtra));
       }),
-      () => ({
-        ...spec,
+      () => spec,
+      assign({
         target,
         live,
-        dependencies: resource.dependencies(),
+        dependencies: () => resource.dependencies(),
         lives: provider.lives,
         config,
         programOptions,
@@ -792,22 +790,23 @@ const makeUpdate =
             name: `update ${toString()}`,
             fn: tryCatch(
               pipe(
-                () => ({
-                  name: getResourceName(),
+                all({
+                  name: () => getResourceName(),
                   payload,
-                  dependencies: getDependencies(),
+                  dependencies: () => getDependencies(),
                   resolvedDependencies,
                   diff,
                   live,
                   lives: provider.lives,
-                  config: provider.getConfig(),
+                  config: () => provider.getConfig(),
                   //TODO do we need that id ?
-                  id: client.findId({
-                    lives: provider.lives,
-                    config: provider.getConfig(),
-                  })(live),
+                  id: () =>
+                    client.findId({
+                      lives: provider.lives,
+                      config: provider.getConfig(),
+                    })(live),
                   programOptions,
-                  compare: spec.compare,
+                  compare: () => spec.compare,
                 }),
                 client.update
               ),
@@ -924,9 +923,9 @@ const makeWaitForResourceUp =
                 })
               ),
               resolveDependencies: pipe(
-                () => ({
-                  resourceName: getResourceName(),
-                  dependencies: getDependencies(),
+                all({
+                  resourceName: () => getResourceName(),
+                  dependencies: () => getDependencies(),
                 }),
                 resolveDependencies
               ),
@@ -977,22 +976,24 @@ const makeToJSON = ({
   toString,
 }) =>
   pipe(
-    () => ({
+    all({
       providerName: provider.name,
       groupType,
       type,
       group,
-      namespace: getClient().findNamespaceFromTarget({ namespace, properties }),
-      name: getResourceName(),
+      namespace: () =>
+        getClient().findNamespaceFromTarget({ namespace, properties }),
+      name: () => getResourceName(),
       meta,
       readOnly,
-      displayName: getClient().displayNameResource({
-        name: getResourceName(),
-        meta,
-        properties,
-        dependencies: getDependencies(),
-      }),
-      uri: toString(),
+      displayName: () =>
+        getClient().displayNameResource({
+          name: getResourceName(),
+          meta,
+          properties,
+          dependencies: getDependencies(),
+        }),
+      uri: () => toString(),
     }),
     tap((json) => {
       assert(json);
@@ -1056,9 +1057,9 @@ const buildResourceObject = ({
   getDependencyList,
   resolveDependencies: ({ dependenciesMustBeUp }) =>
     pipe(
-      () => ({
-        resourceName,
-        dependencies: getDependencies(),
+      all({
+        resourceName: () => resourceName,
+        dependencies: () => getDependencies(),
         dependenciesMustBeUp,
       }),
       resolveDependencies
@@ -1104,24 +1105,24 @@ export const ResourceMaker = ({
       assert(spec.groupType);
       assert(provider);
     }),
-    () => ({
-      resourceName,
+    all({
+      resourceName: () => resourceName,
       namespace,
       meta,
-      dependencies,
+      dependencies: () => dependencies,
       readOnly,
       isDefault,
       spec,
       type: spec.type,
       group: spec.group,
       groupType: spec.groupType,
-      filterLives,
-      properties,
-      attributes,
+      filterLives: () => filterLives,
+      properties: () => properties,
+      attributes: () => attributes,
       provider,
       programOptions,
-      config: provider.getConfig(),
-      getClient: () => provider.getClient(spec),
+      config: () => provider.getConfig(),
+      getClient: () => () => provider.getClient(spec),
     }),
     assign({
       getId: makeGetId,

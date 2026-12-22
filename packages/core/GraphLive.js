@@ -1,5 +1,6 @@
 import assert from "assert";
 import {
+  all,
   and,
   append,
   assign,
@@ -244,14 +245,20 @@ const associationIdString = ({
     switchCase(
       pipe(find(matchId(idTo)), get("show")),
       pipe(
-        () => ({
-          nodeFrom: buildNodeFrom({ type, namespaceFrom, idFrom, nameFrom }),
-          nodeTo: buildNodeToId({
-            dependency,
-            resources,
-            idTo,
-            nameTo,
-          }),
+        all({
+          nodeFrom: pipe(
+            () => ({ type, namespaceFrom, idFrom, nameFrom }),
+            buildNodeFrom
+          ),
+          nodeTo: pipe(
+            () => ({
+              dependency,
+              resources,
+              idTo,
+              nameTo,
+            }),
+            buildNodeToId
+          ),
         }),
         ({ nodeFrom, nodeTo }) =>
           `"${nodeFrom}" -> "${nodeTo}" [color="${edge.color}"];`

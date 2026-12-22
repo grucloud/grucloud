@@ -722,19 +722,15 @@ const findIdsByKeys =
       switchCase(
         () => isEmpty(otherKeys),
         // Last key
-        pipe((result) => [result]),
+        (result) => [result],
         // Go down
-        pipe(
-          switchCase(
-            () => hasBracket(key),
-            pipe(
-              // tap((values) => {
-              //   assert(Array.isArray(values));
-              // }),
-              flatMap(findIdsByKeys(otherKeys))
-            ),
-            pipe(findIdsByKeys(otherKeys))
-          )
+        switchCase(
+          () => hasBracket(key),
+          // tap((values) => {
+          //   assert(Array.isArray(values));
+          // }),
+          flatMap(findIdsByKeys(otherKeys)),
+          findIdsByKeys(otherKeys)
         )
       ),
       filterOut(isEmpty)

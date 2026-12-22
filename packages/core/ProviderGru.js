@@ -146,8 +146,8 @@ const startHookGlobalSpinners = ({ hookType, onStateChange, hookInstance }) =>
       assert(onStateChange);
       assert(hookInstance[hookType]);
     },
-    () => ({
-      context: contextFromHookGlobalInit({ hookType }),
+    all({
+      context: pipe(() => ({ hookType }), contextFromHookGlobalInit),
       nextState: "WAITING",
       indent: 2,
     }),
@@ -191,11 +191,14 @@ const runGlobalActions = ({
         }),
         tap(
           pipe(
-            () => ({
-              context: contextFromHookGlobalAction({
-                hookType,
-                name: action.name,
-              }),
+            all({
+              context: pipe(
+                () => ({
+                  hookType,
+                  name: action.name,
+                }),
+                contextFromHookGlobalAction
+              ),
               nextState: "RUNNING",
             }),
             onStateChange
@@ -256,8 +259,8 @@ const runHookInstance = ({ hookType, onStateChange, hookInstance }) =>
     ),
     tap(
       pipe(
-        () => ({
-          context: contextFromHookGlobalInit({ hookType }),
+        all({
+          context: pipe(() => ({ hookType }), contextFromHookGlobalInit),
           nextState: "RUNNING",
         }),
         onStateChange
@@ -273,8 +276,8 @@ const runHookInstance = ({ hookType, onStateChange, hookInstance }) =>
         }),
         tap(
           pipe(
-            () => ({
-              context: contextFromHookGlobalInit({ hookType }),
+            all({
+              context: pipe(() => ({ hookType }), contextFromHookGlobalInit),
               nextState: "DONE",
             }),
             onStateChange
@@ -375,19 +378,25 @@ const makeOnStateChangeResource =
       tap.if(
         () => error,
         pipe(
-          () => ({
-            context: contextFromPlanner({
-              providerName: resource.providerName,
-              title: TitleDeploying,
-            }),
-            nextState: nextStateOnError(true),
+          all({
+            context: pipe(
+              () => ({
+                providerName: resource.providerName,
+                title: TitleDeploying,
+              }),
+              contextFromPlanner
+            ),
+            nextState: pipe(() => true, nextStateOnError),
           }),
           onStateChange,
-          () => ({
-            context: contextFromProvider({
-              providerName: getProvider(resource).displayName(),
-            }),
-            nextState: nextStateOnError(true),
+          all({
+            context: pipe(
+              all({
+                providerName: () => getProvider(resource).displayName(),
+              }),
+              contextFromProvider
+            ),
+            nextState: pipe(() => true, nextStateOnError),
           }),
           onStateChange
         )
@@ -499,15 +508,18 @@ const makeUpsertResources =
         isEmpty,
         pipe(() => ({ error: false, plans })),
         pipe(
-          () => ({
+          all({
             plans,
-            dependsOnType: getSpecs(),
-            dependsOnInstance: mapToGraph(mapGloblalNameToResource),
-            executor: plannerExecutor,
-            onStateChange: onStateChangeResource({
-              operation: TitleDeploying,
-              onStateChange,
-            }),
+            dependsOnType: () => getSpecs(),
+            dependsOnInstance: () => mapToGraph(mapGloblalNameToResource),
+            executor: () => plannerExecutor,
+            onStateChange: pipe(
+              () => ({
+                operation: TitleDeploying,
+                onStateChange,
+              }),
+              onStateChangeResource
+            ),
           }),
           Planner,
           callProp("run")
@@ -608,8 +620,8 @@ const makePlanApply =
                     `planApply start error ${tos(convertError({ error }))}`
                   );
                 }),
-                () => ({
-                  error: convertError({ error, name: "Apply" }),
+                all({
+                  error: pipe(() => ({ error, name: "Apply" }), convertError),
                   providerName,
                 })
               )()
@@ -643,8 +655,11 @@ const makePlanApply =
                       `planApply hooks error ${tos(convertError({ error }))}`
                     );
                   }),
-                  () => ({
-                    error: convertError({ error, name: "Apply" }),
+                  all({
+                    error: pipe(
+                      () => ({ error, name: "Apply" }),
+                      convertError
+                    ),
                     providerName,
                   })
                 )()
@@ -696,18 +711,25 @@ const makePlanApply =
           get("plans"),
           map(({ providerName }) =>
             pipe(
-              () => ({
-                context: contextFromPlanner({
-                  providerName,
-                  title: TitleDeploying,
-                }),
+              all({
+                context: pipe(
+                  () => ({
+                    providerName,
+                    title: TitleDeploying,
+                  }),
+                  contextFromPlanner
+                ),
                 nextState: "DONE",
               }),
               onStateChange,
-              () => ({
-                context: contextFromProvider({
-                  providerName: getProvider({ providerName }).displayName(),
-                }),
+              all({
+                context: pipe(
+                  all({
+                    providerName: () =>
+                      getProvider({ providerName }).displayName(),
+                  }),
+                  contextFromProvider
+                ),
                 nextState: "DONE",
               }),
               onStateChange
@@ -920,8 +942,8 @@ const makeRunCommandGlobal =
         pipe(
           tap(
             pipe(
-              () => ({
-                context: contextFromHookGlobal({ hookType }),
+              all({
+                context: pipe(() => ({ hookType }), contextFromHookGlobal),
                 nextState: "WAITING",
               }),
               onStateChange
@@ -929,8 +951,8 @@ const makeRunCommandGlobal =
           ),
           tap(
             pipe(
-              () => ({
-                context: contextFromHookGlobal({ hookType }),
+              all({
+                context: pipe(() => ({ hookType }), contextFromHookGlobal),
                 nextState: "RUNNING",
               }),
               onStateChange
@@ -966,10 +988,16 @@ const makeRunCommandGlobal =
                 }),
                 tap(
                   pipe(
-                    () => ({
-                      context: contextFromHookGlobalInit({ hookType }),
+                    all({
+                      context: pipe(
+                        () => ({ hookType }),
+                        contextFromHookGlobalInit
+                      ),
                       nextState: "ERROR",
-                      error: convertError({ error, name: hookType }),
+                      error: pipe(
+                        () => ({ error, name: hookType }),
+                        convertError
+                      ),
                     }),
                     onStateChange
                   )
@@ -1052,10 +1080,10 @@ const buildProviderGruObject = ({
   runCommandGlobal,
   buildGraphTarget: ({ options }) =>
     pipe(
-      () => ({
-        providers: getProviders(),
+      all({
+        providers: () => getProviders(),
         options: pipe(
-          options,
+          () => options,
           defaultsDeep(GraphCommon.optionsDefault({ kind: "target" }))
         ),
       }),
@@ -1063,10 +1091,10 @@ const buildProviderGruObject = ({
     )(),
   buildGraphLive: ({ lives, options }) =>
     pipe(
-      () => ({
+      all({
         lives,
         options: pipe(
-          options,
+          () => options,
           defaultsDeep(GraphCommon.optionsDefault({ kind: "live" }))
         ),
       }),
@@ -1074,8 +1102,8 @@ const buildProviderGruObject = ({
     )(),
   buildGraphTree: ({ options }) =>
     pipe(
-      () => ({
-        providers: getProviders(),
+      all({
+        providers: () => getProviders(),
         options,
       }),
       buildGraphTree
@@ -1113,13 +1141,16 @@ export const ProviderGru = ({
         )
       )
     ),
-    () => ({
+    all({
       mapGloblalNameToResource,
-      hookGlobal,
+      hookGlobal: () => hookGlobal,
       stacks,
       lives,
       programOptions,
-      getResource: createGetResource({ mapGloblalNameToResource }),
+      getResource: pipe(
+        () => ({ mapGloblalNameToResource }),
+        createGetResource
+      ),
     }),
     assign({
       getProviders: makeGetProviders,

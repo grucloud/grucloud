@@ -143,9 +143,8 @@ const runCommand =
         )()
     )();
 
-export const createProgram = () =>
-  pipe(
-    () => new Command(),
+export const createProgram = pipe(
+  () => new Command(),
     tap((program) => {
       program.storeOptionsAsProperties(false);
       program.allowUnknownOption(); // For testing
@@ -355,4 +354,4 @@ export const createProgram = () =>
         .option(...optionFilteredByProvider)
         .action(runCommand({ commandName: "genCode", program }));
     })
-  )();
+);
