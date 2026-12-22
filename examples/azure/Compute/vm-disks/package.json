@@ -15,6 +15,7 @@
     "destroy": "gc destroy -f",
     "onDeployed": "gc run --onDeployed",
     "onDestroyed": "gc run --onDestroyed",
+    "init": "gc init",
     "info": "gc info",
     "test": "node test/iac.test.js"
   },
