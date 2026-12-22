@@ -359,7 +359,9 @@ export const displayPlan = tap.if(
                   table.push([
                     {
                       content: colors.yellow(
-                        `${size(resources)} ${fullType} from ${plan.providerName}`
+                        `${size(resources)} ${fullType} from ${
+                          plan.providerName
+                        }`
                       ),
                     },
                   ]);
@@ -423,7 +425,8 @@ const tablePerTypeDefault = {
       all({
         name: get("displayName"),
         managedByUs: displayManagedByUs,
-        live: ({ displayResource, live }) => displayResource?.({ live }) ?? live,
+        live: ({ displayResource, live }) =>
+          displayResource?.({ live }) ?? live,
       }),
       stringifyLimit
     ),

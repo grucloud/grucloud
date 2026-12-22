@@ -20,10 +20,7 @@ const testPattern = (pattern) => (value) => pattern.test(value);
 
 // Keeps the directories to walk them, and the files matching includePattern.
 const isDirectoryOrMatch = (includePattern) =>
-  or(
-    callProp("isDirectory"),
-    pipe(get("name"), testPattern(includePattern))
-  );
+  or(callProp("isDirectory"), pipe(get("name"), testPattern(includePattern)));
 
 const getFilesWalk = ({ dir, dirResolved, includePattern }) =>
   pipe(

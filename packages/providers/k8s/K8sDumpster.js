@@ -84,10 +84,8 @@ export const createResourceNamespace =
           namespace = "default",
           apiVersion = getApiVersion(),
         }) => `${baseUrl({ namespace, apiVersion })}/${name}`,
-        pathCreate: ({
-          namespace = "default",
-          apiVersion = getApiVersion(),
-        }) => pipe(() => ({ namespace, apiVersion }), baseUrl)(),
+        pathCreate: ({ namespace = "default", apiVersion = getApiVersion() }) =>
+          pipe(() => ({ namespace, apiVersion }), baseUrl)(),
       }),
       ({ getApiVersion, pathGet, pathCreate }) =>
         pipe(
@@ -102,23 +100,23 @@ export const createResourceNamespace =
             pathCreate,
             pathUpdate: pathGet,
             pathDelete: pathGet,
-          configDefault: ({ name, properties }) =>
-            pipe(
-              properties,
-              defaultsDeep({
-                apiVersion: getApiVersion(),
-                kind,
-                metadata: {
-                  annotations: buildTagsObject({ name, config }),
-                },
-              })
-            ),
-          cannotBeDeleted,
-          isInstanceUp,
-          displayName: displayNameNamespace,
-          displayNameResource: displayNameResourceNamespace,
-          findDependencies,
-        }),
-        K8sClient
-      )()
+            configDefault: ({ name, properties }) =>
+              pipe(
+                properties,
+                defaultsDeep({
+                  apiVersion: getApiVersion(),
+                  kind,
+                  metadata: {
+                    annotations: buildTagsObject({ name, config }),
+                  },
+                })
+              ),
+            cannotBeDeleted,
+            isInstanceUp,
+            displayName: displayNameNamespace,
+            displayNameResource: displayNameResourceNamespace,
+            findDependencies,
+          }),
+          K8sClient
+        )()
     )();

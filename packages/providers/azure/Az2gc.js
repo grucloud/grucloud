@@ -91,10 +91,7 @@ const downloadAssets = ({ specs, commandOptions, programOptions }) =>
     }),
 
     ({ lives }) =>
-      pipe(
-        () => ({ lives, commandOptions, programOptions }),
-        downloadBlobs
-      )()
+      pipe(() => ({ lives, commandOptions, programOptions }), downloadBlobs)()
   )();
 
 const replaceLocation = (providerConfig) =>

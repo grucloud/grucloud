@@ -103,18 +103,15 @@ const handleDelete =
         logger.debug(`delete path: ${path}, id: ${id}`);
       }),
       (id) =>
-        pipe(
-          mapRoutes,
-          callProp("get", path),
-          (mapResources) =>
-            pipe(
-              mapResources,
-              callProp("get", id),
-              tap(() => {
-                mapResources.delete(id);
-              }),
-              respond({ context, id })
-            )
+        pipe(mapRoutes, callProp("get", path), (mapResources) =>
+          pipe(
+            mapResources,
+            callProp("get", id),
+            tap(() => {
+              mapResources.delete(id);
+            }),
+            respond({ context, id })
+          )
         )
     );
 

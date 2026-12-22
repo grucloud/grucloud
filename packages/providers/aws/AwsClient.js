@@ -452,34 +452,34 @@ const clientCreate =
       () => ({
         name: `create ${groupType} ${name}`,
         fn: pipe(
-            () => payload,
-            filterPayload,
+          () => payload,
+          filterPayload,
 
-            endpoint(getEndpointConfig(getContext()))[
-              pipe(
-                () => method,
-                when(isFunction, (method) => method()(payload))
-              )()
-            ],
-            tap((params) => {
-              logger.debug(
-                `create ${groupType}, name: ${name}, response: ${JSON.stringify(
-                  params
-                )}`
-              );
-            })
-          ),
-          config,
-          isExpectedException,
-          shouldRetryOnException: or(
-            shouldRetryOnException,
-            shouldRetryOnExceptionDefault({
-              shouldRetryOnExceptionCodes,
-              shouldRetryOnExceptionMessages,
-            })
-          ),
-        }),
-        retryCall,
+          endpoint(getEndpointConfig(getContext()))[
+            pipe(
+              () => method,
+              when(isFunction, (method) => method()(payload))
+            )()
+          ],
+          tap((params) => {
+            logger.debug(
+              `create ${groupType}, name: ${name}, response: ${JSON.stringify(
+                params
+              )}`
+            );
+          })
+        ),
+        config,
+        isExpectedException,
+        shouldRetryOnException: or(
+          shouldRetryOnException,
+          shouldRetryOnExceptionDefault({
+            shouldRetryOnExceptionCodes,
+            shouldRetryOnExceptionMessages,
+          })
+        ),
+      }),
+      retryCall,
 
       (created) =>
         pipe(
@@ -825,7 +825,14 @@ const AwsClient =
         assert(endpoint);
       }),
       () => ({ spec, config, endpoint, getContext, getEndpointConfig }),
-      all({ getById: clientGetById, getList: clientGetList, getListWithParent: clientGetListWithParent, create: clientCreate, update: clientUpdate, destroy: clientDestroy })
+      all({
+        getById: clientGetById,
+        getList: clientGetList,
+        getListWithParent: clientGetListWithParent,
+        create: clientCreate,
+        update: clientUpdate,
+        destroy: clientDestroy,
+      })
     )();
 
 export { AwsClient };

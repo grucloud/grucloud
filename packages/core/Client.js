@@ -174,72 +174,72 @@ const decorateLive =
           ),
         memoDependencies: () =>
           memoize(
-          pipe(
-            () => ({ live, lives, config }),
-            client.findDependencies,
-            tap((ids) => {
-              assert(
-                Array.isArray(ids),
-                `no ids in findDependencies for ${client.spec.groupType}`
-              );
-            }),
-            filterOut(isEmpty),
-            when(
-              pipe(() => client.spec.dependencies, not(isEmpty)),
-              (deps = []) =>
+            pipe(
+              () => ({ live, lives, config }),
+              client.findDependencies,
+              tap((ids) => {
+                assert(
+                  Array.isArray(ids),
+                  `no ids in findDependencies for ${client.spec.groupType}`
+                );
+              }),
+              filterOut(isEmpty),
+              when(
+                pipe(() => client.spec.dependencies, not(isEmpty)),
+                (deps = []) =>
+                  pipe(
+                    () => client.spec,
+                    get("dependencies", {}),
+                    tap((dependencies) => {
+                      assert(!Array.isArray(dependencies));
+                    }),
+                    Object.entries,
+                    map(
+                      ([
+                        dependencyKey,
+                        { dependencyId, dependencyIds, type, group },
+                      ]) =>
+                        pipe(
+                          tap(() => {
+                            assert(dependencyKey);
+                            assert(type);
+                          }),
+                          () => live,
+                          switchCase(
+                            () => dependencyId,
+                            () =>
+                              pipe(
+                                live,
+                                dependencyId({ lives, config }),
+                                (id) => [id]
+                              ),
+                            () => dependencyIds,
+                            () => pipe(live, dependencyIds({ lives, config })),
+                            undefined
+                          ),
+                          (ids) => ({ type, group, dependencyKey, ids })
+                        )()
+                    ),
+                    filter(pipe(get("ids"), not(isEmpty))),
+                    (additionalDeps) => [...deps, ...additionalDeps]
+                  )()
+              ),
+              filter(pipe(get("ids", []), not(isEmpty))),
+              map(
                 pipe(
-                  () => client.spec,
-                  get("dependencies", {}),
-                  tap((dependencies) => {
-                    assert(!Array.isArray(dependencies));
+                  tap(({ type }) => {
+                    assert(type);
                   }),
-                  Object.entries,
-                  map(
-                    ([
-                      dependencyKey,
-                      { dependencyId, dependencyIds, type, group },
-                    ]) =>
-                      pipe(
-                        tap(() => {
-                          assert(dependencyKey);
-                          assert(type);
-                        }),
-                        () => live,
-                        switchCase(
-                          () => dependencyId,
-                          () =>
-                            pipe(
-                              live,
-                              dependencyId({ lives, config }),
-                              (id) => [id]
-                            ),
-                          () => dependencyIds,
-                          () => pipe(live, dependencyIds({ lives, config })),
-                          undefined
-                        ),
-                        (ids) => ({ type, group, dependencyKey, ids })
-                      )()
-                  ),
-                  filter(pipe(get("ids"), not(isEmpty))),
-                  (additionalDeps) => [...deps, ...additionalDeps]
-                )()
-            ),
-            filter(pipe(get("ids", []), not(isEmpty))),
-            map(
-              pipe(
-                tap(({ type }) => {
-                  assert(type);
-                }),
-                assign({
-                  providerName: () => client.spec.providerName,
-                  groupType: buildGroupType,
-                  ids: pipe(get("ids", []), filterOut(isEmpty), uniq),
-                })
+                  assign({
+                    providerName: () => client.spec.providerName,
+                    groupType: buildGroupType,
+                    ids: pipe(get("ids", []), filterOut(isEmpty), uniq),
+                  })
+                )
               )
-            )
+            ),
+            defaultMemoizeResolver
           ),
-          defaultMemoizeResolver
-        ),
       }),
       assign({
         memoUsedBy: ({ memoFindId }) =>
@@ -453,41 +453,41 @@ const createClient = ({
     assign({
       getLives: (client) =>
         tryCatch(
-            ({ lives, options }) =>
-              pipe(
-                all({
-                  options,
-                  lives,
-                  config,
-                  deep: true,
-                  resources: () => getResourcesByType(client.spec),
-                }),
-                client.getList,
-                decorateLives({
-                  client,
-                  config,
-                  options,
-                  lives,
-                }),
-                tap(
-                  pipe(
-                    (resources) => ({
-                      groupType: client.spec.groupType,
-                      resources,
-                    }),
-                    lives.addResources
-                  )
-                ),
-                objOf("resources")
-              )(),
+          ({ lives, options }) =>
             pipe(
-              tap((error) => {
-                logger.error(`list error ${client.spec.groupType}`);
+              all({
+                options,
+                lives,
+                config,
+                deep: true,
+                resources: () => getResourcesByType(client.spec),
               }),
-              pick(["message", "code", "stack", "config", "response"]),
-              objOf("error")
-            )
-          ),
+              client.getList,
+              decorateLives({
+                client,
+                config,
+                options,
+                lives,
+              }),
+              tap(
+                pipe(
+                  (resources) => ({
+                    groupType: client.spec.groupType,
+                    resources,
+                  }),
+                  lives.addResources
+                )
+              ),
+              objOf("resources")
+            )(),
+          pipe(
+            tap((error) => {
+              logger.error(`list error ${client.spec.groupType}`);
+            }),
+            pick(["message", "code", "stack", "config", "response"]),
+            objOf("error")
+          )
+        ),
     })
   )();
 

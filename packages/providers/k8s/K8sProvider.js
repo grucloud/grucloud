@@ -292,87 +292,84 @@ const fnSpecs = pipe(
       ],
       compare: compareK8s({
         filterTarget: () =>
-          pipe(
-            () => ({
-              spec: pipe(
-                get("spec"),
-                assign({
-                  template: pipe(
-                    get("template"),
-                    assign({
-                      spec: pipe(
-                        get("spec"),
-                        when(
-                          get("volumes"),
-                          assign({
-                            volumes: pipe(
-                              get("volumes"),
-                              map(
-                                pipe(
-                                  when(
-                                    get("configMap"),
-                                    defaultsDeep({
-                                      configMap: { defaultMode: 420 },
-                                    })
-                                  ),
-                                  when(
-                                    get("secret"),
-                                    defaultsDeep({
-                                      secret: { defaultMode: 420 },
-                                    })
-                                  )
-                                )
-                              )
-                            ),
-                          })
-                        ),
+          pipe(() => ({
+            spec: pipe(
+              get("spec"),
+              assign({
+                template: pipe(
+                  get("template"),
+                  assign({
+                    spec: pipe(
+                      get("spec"),
+                      when(
+                        get("volumes"),
                         assign({
-                          containers: pipe(
-                            get("containers"),
+                          volumes: pipe(
+                            get("volumes"),
                             map(
                               pipe(
-                                omitIfEmpty(["env"]),
                                 when(
-                                  get("volumeMounts"),
-                                  assign({
-                                    volumeMounts: pipe(
-                                      get("volumeMounts"),
-                                      map(
-                                        when(
-                                          eq(get("readOnly"), false),
-                                          omit(["readOnly"])
-                                        )
-                                      )
-                                    ),
+                                  get("configMap"),
+                                  defaultsDeep({
+                                    configMap: { defaultMode: 420 },
                                   })
                                 ),
                                 when(
-                                  get("ports"),
-                                  assign({
-                                    ports: pipe(
-                                      get("ports"),
-                                      map(defaultsDeep({ protocol: "TCP" }))
-                                    ),
+                                  get("secret"),
+                                  defaultsDeep({
+                                    secret: { defaultMode: 420 },
                                   })
-                                ),
-                                defaultsDeep({
-                                  imagePullPolicy: "IfNotPresent",
-                                  resources: {},
-                                  terminationMessagePath:
-                                    "/dev/termination-log",
-                                  terminationMessagePolicy: "File",
-                                })
+                                )
                               )
                             )
                           ),
                         })
                       ),
-                    })
-                  ),
-                })
-              ),
-            })
-          ),
+                      assign({
+                        containers: pipe(
+                          get("containers"),
+                          map(
+                            pipe(
+                              omitIfEmpty(["env"]),
+                              when(
+                                get("volumeMounts"),
+                                assign({
+                                  volumeMounts: pipe(
+                                    get("volumeMounts"),
+                                    map(
+                                      when(
+                                        eq(get("readOnly"), false),
+                                        omit(["readOnly"])
+                                      )
+                                    )
+                                  ),
+                                })
+                              ),
+                              when(
+                                get("ports"),
+                                assign({
+                                  ports: pipe(
+                                    get("ports"),
+                                    map(defaultsDeep({ protocol: "TCP" }))
+                                  ),
+                                })
+                              ),
+                              defaultsDeep({
+                                imagePullPolicy: "IfNotPresent",
+                                resources: {},
+                                terminationMessagePath: "/dev/termination-log",
+                                terminationMessagePolicy: "File",
+                              })
+                            )
+                          )
+                        ),
+                      })
+                    ),
+                  })
+                ),
+              })
+            ),
+          })),
       }),
       Client: ({ config, spec }) =>
         createResourceNamespace({

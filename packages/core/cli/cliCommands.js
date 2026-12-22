@@ -269,7 +269,9 @@ const displayErrorResults = ({ results = [], name }) =>
                       console.log(`Client ${type}`);
                     }),
                     tap(({ error }) => {
-                      console.log(YAML.stringify(convertError({ error, name })));
+                      console.log(
+                        YAML.stringify(convertError({ error, name }))
+                      );
                     })
                   )
                 )
@@ -631,15 +633,11 @@ const promptConfirmDeploy = (result) =>
     ({ providers, types, create, destroy }) => ({
       type: "confirm",
       name: "confirmDeploy",
-      message: `Are you sure to deploy ${plu(
-        "resource",
-        create,
+      message: `Are you sure to deploy ${plu("resource", create, true)}, ${plu(
+        "type",
+        types,
         true
-      )}, ${plu("type", types, true)} on ${plu(
-        "provider",
-        providers,
-        true
-      )}${pipe(
+      )} on ${plu("provider", providers, true)}${pipe(
         destroy,
         switchCase(
           gt(identity, 0),
@@ -1295,50 +1293,50 @@ const listDoOk = ({
               command:
                 () =>
                 ({ onStateChange }) =>
-                pipe(
-                  providers,
-                  map.series(
-                    callProp("spinnersStartListLives", {
-                      onStateChange,
-                      options: commandOptions,
-                    })
-                  ),
-                  all({
-                    start: pipe(
-                      () => ({ onStateChange }),
-                      providerGru.startProvider
+                  pipe(
+                    providers,
+                    map.series(
+                      callProp("spinnersStartListLives", {
+                        onStateChange,
+                        options: commandOptions,
+                      })
                     ),
-                  }),
-                  unless(get("start.error"), ({ start }) =>
-                    pipe(
-                      () => providers,
-                      all({
-                        lives: pipe(
-                          providerGru.listLives({
-                            onStateChange,
-                            onProviderEnd: ({ provider, error }) =>
-                              provider.spinnersStopProvider({
-                                onStateChange,
-                                error,
-                              }),
-                            options: commandOptions,
-                          }),
-                          tap(
-                            doGraphLive({
-                              providerGru,
-                              commandOptions,
-                              programOptions,
-                            })
+                    all({
+                      start: pipe(
+                        () => ({ onStateChange }),
+                        providerGru.startProvider
+                      ),
+                    }),
+                    unless(get("start.error"), ({ start }) =>
+                      pipe(
+                        () => providers,
+                        all({
+                          lives: pipe(
+                            providerGru.listLives({
+                              onStateChange,
+                              onProviderEnd: ({ provider, error }) =>
+                                provider.spinnersStopProvider({
+                                  onStateChange,
+                                  error,
+                                }),
+                              options: commandOptions,
+                            }),
+                            tap(
+                              doGraphLive({
+                                providerGru,
+                                commandOptions,
+                                programOptions,
+                              })
+                            ),
+                            filterShow,
+                            tap(displayLives),
+                            tap(displayListResult)
                           ),
-                          filterShow,
-                          tap(displayLives),
-                          tap(displayListResult)
-                        ),
-                      }),
-                      defaultsDeep({ start })
-                    )()
-                  )
-                ),
+                        }),
+                        defaultsDeep({ start })
+                      )()
+                    )
+                  ),
             }),
             runAsyncCommand
           )(),
@@ -1762,7 +1760,9 @@ export const Cli = ({
     }),
     tap(
       pipe(
-        ({ programOptions }) => ({ configDir: programOptions.workingDirectory }),
+        ({ programOptions }) => ({
+          configDir: programOptions.workingDirectory,
+        }),
         envLoader
       )
     ),

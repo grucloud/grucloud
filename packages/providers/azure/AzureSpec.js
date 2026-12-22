@@ -333,17 +333,17 @@ const buildDefaultSpec = all({
 
             omit(omitProperties),
             omit(omitPropertiesExtra),
-          omit([
-            "type",
-            //TODO keep the name and add inferName
-            "name",
-            "properties.provisioningState",
-            "etag",
-            "location", // feed 'uksouth' in, get 'UK South' out.
-            "identity", //TODO
-          ]),
-          omitIfEmpty(["properties"])
-        ),
+            omit([
+              "type",
+              //TODO keep the name and add inferName
+              "name",
+              "properties.provisioningState",
+              "etag",
+              "location", // feed 'uksouth' in, get 'UK South' out.
+              "identity", //TODO
+            ]),
+            omitIfEmpty(["properties"])
+          ),
       }),
       compare
     )(),

@@ -253,7 +253,9 @@ export const AzureProvider = ({
         pipe(
           tap(() => {
             checkEnv(mandatoryEnvs);
-            logger.info(`start AZURE_LOCATION: '${process.env.AZURE_LOCATION}'`);
+            logger.info(
+              `start AZURE_LOCATION: '${process.env.AZURE_LOCATION}'`
+            );
           }),
           () => AUDIENCES,
           map.pool(

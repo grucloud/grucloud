@@ -5,6 +5,8 @@
   "private": true,
   "homepage": "https://www.grucloud.com",
   "scripts": {
+    "format": "prettier --write",
+    "format:check": "prettier --check",
     "lint": "eslint packages",
     "graph": "pnpm --filter './examples/**' -r --if-present --no-bail --workspace-concurrency=8 run graph --noOpen",
     "tree": "pnpm --filter './examples/**' -r --if-present --no-bail --workspace-concurrency=8 run tree --noOpen",

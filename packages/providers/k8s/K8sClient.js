@@ -93,11 +93,8 @@ const findNamespaceFromTarget = ({ properties }) =>
 const filterList =
   ({ type }) =>
   (data) =>
-    pipe(
-      data,
-      get("items"),
-      map(omit(["metadata.managedFields"])),
-      (items) => pipe(data, assign({ type: () => type, items: () => items }))
+    pipe(data, get("items"), map(omit(["metadata.managedFields"])), (items) =>
+      pipe(data, assign({ type: () => type, items: () => items }))
     );
 
 const rejectHttpLog =
@@ -260,7 +257,8 @@ export default ({
               (path) => urljoin(getServerUrl(kubeConfig()), path),
               (fullPath) => ({
                 name: `create ${type}/${name} path: ${fullPath}`,
-                fn: () => pipe(httpClient, callProp("post", fullPath, payload))(),
+                fn: () =>
+                  pipe(httpClient, callProp("post", fullPath, payload))(),
                 config,
                 shouldRetryOnException: ({ error }) =>
                   pipe(

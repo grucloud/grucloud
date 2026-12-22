@@ -85,14 +85,9 @@ describe("MockServer", function () {
               }),
               // Delete again
               () =>
-                pipe(
-                  id,
-                  prepend(`${route}/`),
-                  request("DELETE"),
-                  (res) => {
-                    assert.equal(res.status, 404);
-                  }
-                )
+                pipe(id, prepend(`${route}/`), request("DELETE"), (res) => {
+                  assert.equal(res.status, 404);
+                })
             )
         )
       )
