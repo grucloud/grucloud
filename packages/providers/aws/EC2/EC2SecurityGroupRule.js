@@ -10,7 +10,6 @@ import {
   first,
   flatMap,
   get,
-  identity,
   isDeepEqual,
   isEmpty,
   isIn,
@@ -91,7 +90,7 @@ const protocolFromToPortToName = ({ IpProtocol, FromPort, ToPort }) =>
     () =>
       pipe(
         ToPort,
-        switchCase(eq(identity, FromPort), "", prepend("-")),
+        switchCase(eq(FromPort), "", prepend("-")),
         prepend(`${IpProtocol}-${FromPort}`)
       ),
     eq(() => IpProtocol, "-1"),

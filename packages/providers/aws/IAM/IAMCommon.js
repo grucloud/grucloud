@@ -24,6 +24,7 @@ import {
   unless,
   values,
   when,
+  applyTo,
 } from "riocuru";
 import querystring from "node:querystring";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -201,7 +202,7 @@ const replaceCondition = ({ conditionCriteria, providerConfig, lives }) =>
               lives,
               withSuffix: true,
             }),
-            when(isFunction, (params) => params())
+            when(isFunction, applyTo())
           )(),
           // value
           pipe(

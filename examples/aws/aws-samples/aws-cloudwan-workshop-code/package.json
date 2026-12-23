@@ -24,6 +24,6 @@
     "@aws-sdk/client-networkmanager": "3.332.0",
     "@grucloud/core": "^13.2.5",
     "@grucloud/provider-aws": "^13.2.5",
-    "riocuru": "0.9.0"
+    "riocuru": "0.10.1"
   }
 }

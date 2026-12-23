@@ -10,7 +10,6 @@ import {
   flatten,
   get,
   groupBy,
-  identity,
   includes,
   map,
   objOf,
@@ -131,7 +130,7 @@ const deregisterAndDeleteFamilyRevisions =
           )()
         )
       ),
-      filterOut(eq(identity, taskDefinitionArn)),
+      filterOut(eq(taskDefinitionArn)),
       map.series((arn) =>
         pipe(
           () => ({ taskDefinitions: [arn] }),

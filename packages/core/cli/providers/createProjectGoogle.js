@@ -9,7 +9,6 @@ import {
   findIndex,
   get,
   gt,
-  identity,
   includes,
   isEmpty,
   map,
@@ -57,7 +56,7 @@ const authLogin = pipe(
 
 const initialAccountIndex = pipe(
   findIndex(eq(get("status"), "ACTIVE")),
-  when(eq(identity, -1), 0)
+  when(eq(-1), 0)
 );
 
 const promptAccount = pipe(
@@ -108,7 +107,7 @@ const initialProjectIndex = ({ projectCurrent, choices }) =>
   pipe(
     () => choices,
     findIndex(eq(get("value"), projectCurrent)),
-    when(eq(identity, -1), 0)
+    when(eq(-1), 0)
   )();
 
 const execListProjects = pipe(() => `projects list`, gcloudExecCommand());
@@ -146,7 +145,7 @@ const initialRegionIndex = ({ regionCurrent, regions }) =>
   pipe(
     () => regions,
     findIndex(eq(get("name"), regionCurrent)),
-    when(eq(identity, -1), 0)
+    when(eq(-1), 0)
   )();
 
 const promptRegion = pipe(
@@ -189,7 +188,7 @@ const initialZoneIndex = ({ zoneCurrent, zones }) =>
     }),
     () => zones,
     findIndex(eq(get("name"), zoneCurrent)),
-    when(eq(identity, -1), 0)
+    when(eq(-1), 0)
   )();
 
 const promptZone = pipe(

@@ -23,6 +23,7 @@ import {
   uniq,
   values,
   when,
+  applyTo,
 } from "riocuru";
 import pluralize from "pluralize";
 
@@ -111,7 +112,7 @@ const configRead = ({ programOptions }) =>
     pipe(
       () => path.resolve(programOptions.workingDirectory, "config.js"),
       require,
-      (fnConfig) => fnConfig()
+      applyTo()
     ),
     () => undefined
   )();

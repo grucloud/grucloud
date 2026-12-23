@@ -1159,7 +1159,7 @@ const replaceArnWithAccountAndRegion =
           () => Id,
           replaceAccountId({ providerConfig }),
           callProp("replaceAll", providerConfig.region, "${config.region}"),
-          when(not(eq(identity, Id)), (resource) => () => "`" + resource + "`")
+          when(not(eq(Id)), (resource) => () => "`" + resource + "`")
         )
       )
     )();
@@ -1173,7 +1173,7 @@ const replaceAccountAndRegion =
       () => prop,
       replaceAccountId({ providerConfig }),
       callProp("replaceAll", providerConfig.region, "${config.region}"),
-      unless(eq(identity, prop), (resource) => () => "`" + resource + "`")
+      unless(eq(prop), (resource) => () => "`" + resource + "`")
     )();
 
 export { replaceAccountAndRegion };

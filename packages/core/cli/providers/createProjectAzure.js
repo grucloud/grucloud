@@ -8,7 +8,6 @@ import {
   find,
   findIndex,
   get,
-  identity,
   includes,
   isEmpty,
   map,
@@ -100,7 +99,7 @@ const promptSubscribtionId = (params) =>
           initial: pipe(
             () => accounts,
             findIndex(get("isDefault")),
-            when(eq(identity, -1), 0)
+            when(eq(-1), 0)
           ),
         }),
         myPrompts,
@@ -252,7 +251,7 @@ const findDefaultLocation = ({ config, choices }) =>
   pipe(
     () => choices,
     findIndex(eq(get("value"), config.location)),
-    when(eq(identity, -1), 0)
+    when(eq(-1), 0)
   )();
 
 const promptLocation = ({ config = {} }) =>

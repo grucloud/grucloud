@@ -8,7 +8,6 @@ import {
   first,
   flatMap,
   get,
-  identity,
   isObject,
   map,
   not,
@@ -41,7 +40,7 @@ const managedByOther =
           find(eq(get("type"), "Vpc")),
           get("ids"),
           first,
-          eq(identity, live.VPC.VPCId)
+          eq(live.VPC.VPCId)
         )
       )
     )();

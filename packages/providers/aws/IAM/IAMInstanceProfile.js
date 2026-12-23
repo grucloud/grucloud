@@ -8,7 +8,6 @@ import {
   forEach,
   get,
   isEmpty,
-  map,
   not,
   omit,
   or,
@@ -191,10 +190,13 @@ export const IAMInstanceProfile = ({ compare }) => ({
             () => Roles,
             //TODO
             forEach(({ RoleName }) =>
-              removeRoleFromInstanceProfile({ endpoint })({
-                RoleName,
-                InstanceProfileName,
-              })
+              pipe(
+                {
+                  RoleName,
+                  InstanceProfileName,
+                },
+                removeRoleFromInstanceProfile({ endpoint })
+              )
             )
           )()
         )

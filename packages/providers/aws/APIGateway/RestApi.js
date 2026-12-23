@@ -1011,7 +1011,7 @@ export const RestApi = ({ compare }) => ({
       dependencyIds: ({ lives, config }) =>
         pipe(
           get("schema.paths"),
-          flattenObject({ filterKey: eq(identity, "credentials") }),
+          flattenObject({ filterKey: eq("credentials") }),
           map(
             pipe(
               lives.getById({

@@ -113,51 +113,46 @@ const findDependentType =
         // logger.debug(`findDependentType ${groupType} ${size(groupTypesAcc)}`);
         //assert(!includes(groupType)(groupTypesAcc));
       }),
-      pipe(
-        () => specs,
-        find(eq(get("groupType"), groupType)),
-        get("dependsOnList", []),
-        filterOut(eq(identity, groupType)),
-        // tap((groupTypes) => {
-        //   logger.debug("groupType", groupType, `, groupTypes: ${groupTypes}`);
-        // }),
-        (groupTypes) =>
-          pipe(
-            () => groupTypes,
-            filterOut((groupType) =>
-              pipe(
-                () => groupTypesAcc,
-                // tap(() => {
-                //   logger.debug(
-                //     `AA ${groupType} ${size(groupTypesAcc)}, ${groupTypesAcc}`
-                //   );
-                // }),
-                some(eq(identity, groupType))
-                // tap.if(identity, (params) => {
-                //   logger.debug("reject ", groupType);
-                // }),
-              )()
-            ),
-            (groupTypes) =>
-              pipe(
-                () => groupTypes,
-                // tap((params) => {
-                //   logger.debug(
-                //     `BB ${groupType} #groupTypesAcc ${size(
-                //       groupTypesAcc
-                //     )}, #groupTypes ${size(groupTypes)}`
-                //   );
-                // }),
-                flatMap(
-                  findDependentType({
-                    groupTypesAcc: [...groupTypesAcc, ...groupTypes],
-                    specs,
-                  })
-                )
-              )(),
-            prepend(groupType)
-          )()
-      )
+      () => specs,
+      find(eq(get("groupType"), groupType)),
+      get("dependsOnList", []),
+      filterOut(eq(groupType)),
+      (groupTypes) =>
+        pipe(
+          () => groupTypes,
+          filterOut((groupType) =>
+            pipe(
+              () => groupTypesAcc,
+              // tap(() => {
+              //   logger.debug(
+              //     `AA ${groupType} ${size(groupTypesAcc)}, ${groupTypesAcc}`
+              //   );
+              // }),
+              some(eq(groupType))
+              // tap.if(identity, (params) => {
+              //   logger.debug("reject ", groupType);
+              // }),
+            )()
+          ),
+          (groupTypes) =>
+            pipe(
+              () => groupTypes,
+              // tap((params) => {
+              //   logger.debug(
+              //     `BB ${groupType} #groupTypesAcc ${size(
+              //       groupTypesAcc
+              //     )}, #groupTypes ${size(groupTypes)}`
+              //   );
+              // }),
+              flatMap(
+                findDependentType({
+                  groupTypesAcc: [...groupTypesAcc, ...groupTypes],
+                  specs,
+                })
+              )
+            )(),
+          prepend(groupType)
+        )()
       // ]),
     )();
 
@@ -242,7 +237,7 @@ const findClientDependencies =
       }),
       () => specs,
       get("dependsOnList", []),
-      filterOut(eq(identity, spec.groupType)),
+      filterOut(eq(spec.groupType)),
       map(findClientByGroupType(specs)),
       filterOut(isEmpty),
       flatMap(findClientDependencies({ specs })),
@@ -320,7 +315,7 @@ const setCompleted = ({ state, uri, spinnies, spinnerMap, displayText }) =>
       spinnerMap.set(uri, { state: newState });
     }),
     get("completed"),
-    tap.if(eq(identity, state.total), () => {
+    tap.if(eq(state.total), () => {
       spinnies.succeed(uri);
       spinnerMap.delete(uri);
     })

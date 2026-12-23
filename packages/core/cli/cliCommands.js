@@ -20,7 +20,6 @@ import {
   forEach,
   get,
   gt,
-  gte,
   identity,
   isEmpty,
   isFunction,
@@ -39,6 +38,8 @@ import {
   uniq,
   unless,
   when,
+  lte,
+  lt,
 } from "riocuru";
 import { envLoader } from "./EnvLoader.js";
 import createLogger from "../logger.js";
@@ -425,7 +426,7 @@ const displayQueryPlanSummary = ({ providers, create, destroy }) =>
     `${plu("resource", create, true)} to deploy${pipe(
       destroy,
       switchCase(
-        gt(identity, 0),
+        lt(0),
         (count) => ` and ${plu("resource", count, true)} to destroy`,
         ""
       )
@@ -643,7 +644,7 @@ const promptConfirmDeploy = (result) =>
       )} on ${plu("provider", providers, true)}${pipe(
         destroy,
         switchCase(
-          gt(identity, 0),
+          lt(0),
           (count) => ` and destroy ${plu("resource", count, true)}`,
           ""
         )
@@ -668,7 +669,7 @@ const displayDeploySuccess = pipe(
       `${plu("resource", create, true)} deployed${pipe(
         destroy,
         switchCase(
-          gt(identity, 0),
+          lt(0),
           (count) => ` and ${plu("resource", count, true)} destroyed`,
           ""
         )
@@ -778,7 +779,7 @@ const isMultiProvider = ({ infra }) =>
     tap((providerSize) => {
       logger.debug(`isMultiProvider #providers ${providerSize}`);
     }),
-    gte(identity, 2),
+    lte(2),
     tap((result) => {
       logger.debug(`isMultiProvider ${result}`);
     })

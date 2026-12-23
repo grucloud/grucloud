@@ -45,7 +45,7 @@ const lineStart = ({ inArray, index, indent }) =>
   pipe(
     index,
     switchCase(
-      and(() => inArray, eq(identity, 0)),
+      and(() => inArray, eq(0)),
       "",
       () => `\n${indent}`
     )
@@ -107,7 +107,7 @@ const handlers = {
             // the user should delete obj.key, not set obj.key = undefined,
             // but we'll error on the side of caution
             switchCase(
-              pipe(last, eq(identity, undefined)),
+              pipe(last, eq(undefined)),
               "",
               ([key, child], index) =>
                 `${lineStart({

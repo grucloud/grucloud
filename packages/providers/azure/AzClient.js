@@ -13,7 +13,6 @@ import {
   findIndex,
   first,
   get,
-  identity,
   includes,
   isEmpty,
   isIn,
@@ -176,17 +175,12 @@ const substituteDependency =
     )();
 
 const substituteSubscriptionId = () =>
-  map(
-    when(
-      eq(identity, "{subscriptionId}"),
-      () => process.env.AZURE_SUBSCRIPTION_ID
-    )
-  );
+  map(when(eq("{subscriptionId}"), () => process.env.AZURE_SUBSCRIPTION_ID));
 const substituteScope = ({ payload }) =>
   pipe(
     map(
       when(
-        eq(identity, "{scope}"),
+        eq("{scope}"),
         pipe(
           () => payload,
           get("properties.scope", ""),
@@ -248,7 +242,7 @@ const azClientFindIdfromPath = ({ path, id, name, type }) =>
     }),
     () => path,
     callProp("split", "/"),
-    findIndex(eq(identity, `{${name}}`)),
+    findIndex(eq(`{${name}}`)),
     tap((index) => {
       assert(
         index >= 1,

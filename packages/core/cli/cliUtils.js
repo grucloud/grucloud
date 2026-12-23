@@ -93,7 +93,7 @@ const createOnStateChange =
           unless(
             () => process.env.CONTINUOUS_INTEGRATION,
             switchCase(
-              eq(identity, "WAITING"),
+              eq("WAITING"),
               pipe(
                 tap(() => {
                   //logger.debug(`spinnies: create uri: ${uri}`);
@@ -115,7 +115,7 @@ const createOnStateChange =
                   }
                 )
               ),
-              eq(identity, "RUNNING"),
+              eq("RUNNING"),
               pipe(
                 () => spinnerMap.get(uri),
                 switchCase(
@@ -141,7 +141,7 @@ const createOnStateChange =
                   )
                 )
               ),
-              eq(identity, "DONE"),
+              eq("DONE"),
               tap.if(
                 or(
                   () => hide,
@@ -162,7 +162,7 @@ const createOnStateChange =
                   )
                 )
               ),
-              eq(identity, "ERROR"),
+              eq("ERROR"),
               pipe(
                 tap(() => {
                   logger.error(`spinnies: uri: ${uri} ERROR: ${tos(error)}`);

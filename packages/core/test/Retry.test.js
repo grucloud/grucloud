@@ -1,15 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "assert";
-import {
-  eq,
-  get,
-  identity,
-  objOf,
-  pipe,
-  switchCase,
-  tap,
-  tryCatch,
-} from "riocuru";
+import { eq, get, objOf, pipe, switchCase, tap, tryCatch } from "riocuru";
 import { retryCall } from "../Retry.js";
 const retryDelay = 50;
 
@@ -149,7 +140,7 @@ describe("Retry", function () {
       (fn) => ({
         name: "retryCall expect 42 success",
         fn,
-        isExpectedResult: eq(identity, 42),
+        isExpectedResult: eq(42),
         config: { retryCount: 2, retryDelay },
       }),
       retryCall,
@@ -167,7 +158,7 @@ describe("Retry", function () {
         name: "retryCall expect 42 success",
         fn,
         shouldRetryOnException: () => false,
-        isExpectedResult: eq(identity, 42),
+        isExpectedResult: eq(42),
         config: { retryCount: 1, retryDelay },
       }),
       tryCatch(
@@ -191,7 +182,7 @@ describe("Retry", function () {
         name: "retryCall timeout",
         fn,
         shouldRetryOnException: () => false,
-        isExpectedResult: eq(identity, 42),
+        isExpectedResult: eq(42),
         config: { retryCount: 1, retryDelay },
       }),
       tryCatch(

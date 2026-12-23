@@ -22,6 +22,7 @@ import {
   tryCatch,
   uniq,
   unless,
+  applyTo,
 } from "riocuru";
 
 import assert from "node:assert";
@@ -403,10 +404,7 @@ export const fnSpecs = (config) =>
         uniq,
         callProp("sort", (a, b) => a.localeCompare(b)),
         flatMap(
-          pipe(
-            (group) => require(`./${group}/index.js`).default,
-            (fn) => fn()
-          )
+          pipe((group) => require(`./${group}/index.js`).default, applyTo())
         ),
 
         filterOut(isEmpty),

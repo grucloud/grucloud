@@ -485,7 +485,7 @@ const removeOurTagObject = ({ tags = "tags" }) =>
                 or(
                   callProp("startsWith", "gc-"),
                   callProp("startsWith", "aws:"),
-                  eq(identity, "Name")
+                  eq("Name")
                 )
               )
             ),
@@ -644,7 +644,7 @@ export const replaceWithName =
             () => Id,
             switchCase(
               () => groupType,
-              switchCase(() => withSuffix, includes(id), eq(identity, id)),
+              switchCase(() => withSuffix, includes(id), eq(id)),
               or(
                 callProp("startsWith", id),
                 pipe(

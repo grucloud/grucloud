@@ -15,7 +15,6 @@ import {
   flatten,
   get,
   gte,
-  identity,
   includes,
   isEmpty,
   keys,
@@ -218,7 +217,7 @@ const findGetAllOnSubscription =
       (pathArray) =>
         pipe(
           () => pathArray,
-          findIndex(eq(identity, "providers")),
+          findIndex(eq("providers")),
           (index) =>
             pipe(
               () => pathArray,

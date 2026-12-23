@@ -261,15 +261,14 @@ export const ServiceCatalogPortfolioShare = () => ({
     )(),
 });
 
-const getPrincipalId = ({ account, organisationalUnit, organisation }) =>
-  switchCase(
-    () => account,
-    () => getField(account, "Id"),
-    () => organisationalUnit,
-    () => getField(organisationalUnit, "Id"),
-    () => organisation,
-    () => getField(organisation, "Id"),
-    () => {
-      assert(false, "missing principal");
-    }
-  )();
+const getPrincipalId = switchCase(
+  get("account"),
+  ({ account }) => getField(account, "Id"),
+  get("organisationalUnit"),
+  ({ organisationalUnit }) => getField(organisationalUnit, "Id"),
+  get("organisation"),
+  ({ organisation }) => getField(organisation, "Id"),
+  () => {
+    assert(false, "missing principal");
+  }
+);

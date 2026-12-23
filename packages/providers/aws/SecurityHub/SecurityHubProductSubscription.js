@@ -86,7 +86,7 @@ export const SecurityHubProductSubscription = () => ({
         }),
         get("ProductSubscriptions"),
         map(subscriptionToProduct({ config })),
-        find(eq(identity, ProductArn)),
+        find(eq(ProductArn)),
         unless(isEmpty, objOf("ProductArn"))
       ),
   },

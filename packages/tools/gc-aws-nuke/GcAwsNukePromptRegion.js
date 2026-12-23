@@ -78,7 +78,7 @@ const selectRegions = ({ regionsAvailable, currentRegion }) =>
         title: identity,
         description: identity,
         value: identity,
-        selected: eq(identity, currentRegion),
+        selected: eq(currentRegion),
       })
     ),
     (choices) => ({

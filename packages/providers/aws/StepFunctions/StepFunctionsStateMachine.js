@@ -7,7 +7,6 @@ import {
   eq,
   find,
   get,
-  identity,
   isIn,
   isString,
   map,
@@ -86,7 +85,7 @@ export const StepFunctionsStateMachine = () => ({
       dependencyIds: ({ lives, config }) =>
         pipe(
           get("definition.States"),
-          flattenObject({ filterKey: eq(identity, "ApiEndpoint") }),
+          flattenObject({ filterKey: eq("ApiEndpoint") }),
           map((ApiEndpoint) =>
             pipe(
               lives.getByType({
@@ -108,7 +107,7 @@ export const StepFunctionsStateMachine = () => ({
       dependencyIds: ({ lives, config }) =>
         pipe(
           get("definition.States"),
-          flattenObject({ filterKey: eq(identity, "ApiEndpoint") }),
+          flattenObject({ filterKey: eq("ApiEndpoint") }),
           map((ApiEndpoint) =>
             pipe(
               lives.getByType({
@@ -130,7 +129,7 @@ export const StepFunctionsStateMachine = () => ({
       dependencyId: ({ lives, config }) =>
         pipe(
           get("definition.States"),
-          flattenObject({ filterKey: eq(identity, "JobName") }),
+          flattenObject({ filterKey: eq("JobName") }),
           map(
             pipe(
               lives.getById({
@@ -174,7 +173,7 @@ export const StepFunctionsStateMachine = () => ({
       dependencyIds: ({ lives, config }) =>
         pipe(
           get("definition.States"),
-          flattenObject({ filterKey: eq(identity, "FunctionName") }),
+          flattenObject({ filterKey: eq("FunctionName") }),
           map(
             pipe(
               lives.getById({
@@ -203,7 +202,7 @@ export const StepFunctionsStateMachine = () => ({
       dependencyIds: ({ lives, config }) =>
         pipe(
           get("definition.States"),
-          flattenObject({ filterKey: eq(identity, "QueueUrl") }),
+          flattenObject({ filterKey: eq("QueueUrl") }),
           map((QueueUrl) =>
             pipe(
               lives.getByType({

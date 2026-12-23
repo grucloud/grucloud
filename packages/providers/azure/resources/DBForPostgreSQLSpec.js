@@ -4,7 +4,6 @@ import {
   defaultsDeep,
   eq,
   get,
-  identity,
   last,
   map,
   or,
@@ -28,7 +27,7 @@ export const fnSpecs = ({ config }) =>
             get("name"),
             callProp("split", "::"),
             last,
-            or(callProp("startsWith", "azure_"), eq(identity, "postgres"))
+            or(callProp("startsWith", "azure_"), eq("postgres"))
           ),
         cannotBeDeleted: () => pipe(() => true),
       },

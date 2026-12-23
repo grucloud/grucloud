@@ -8,7 +8,6 @@ import {
   filter,
   find,
   get,
-  identity,
   isEmpty,
   isFunction,
   isIn,
@@ -87,11 +86,7 @@ const findResourceById =
             pipe(
               () => idToMatch,
               callProp("toUpperCase"),
-              switchCase(
-                () => withSuffix,
-                callProp("startsWith", id),
-                eq(identity, id)
-              )
+              switchCase(() => withSuffix, callProp("startsWith", id), eq(id))
             )()
           )
         )

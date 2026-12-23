@@ -2,7 +2,6 @@ import assert from "assert";
 import {
   and,
   get,
-  gte,
   identity,
   isIn,
   lt,
@@ -12,6 +11,7 @@ import {
   switchCase,
   tap,
   tryCatch,
+  lte,
 } from "riocuru";
 import createLogger from "./logger.js";
 import { convertError } from "./Common.js";
@@ -26,7 +26,7 @@ const attempt =
     pipe(
       () => index,
       switchCase(
-        gte(identity, params.retryCount),
+        lte(params.retryCount),
         () =>
           Promise.reject(
             lastError ?? {

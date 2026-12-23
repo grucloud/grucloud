@@ -12,6 +12,7 @@ import {
   or,
   pipe,
   tap,
+  pick,
 } from "riocuru";
 
 import Logger from "@grucloud/core/logger.js";
@@ -109,8 +110,7 @@ const onResponseList =
       () => accounts,
       map(
         assign({
-          iamPolicy: (account) =>
-            fetchIamPolicy({ httpClient })({ name: account.name }),
+          iamPolicy: pipe(pick(["name"]), fetchIamPolicy({ httpClient })),
         })
       )
     )();

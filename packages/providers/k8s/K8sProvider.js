@@ -123,13 +123,12 @@ const fnSpecs = pipe(
     {
       type: "APIService",
       inferName: inferNameNamespaceLess,
-      Client: ({ config, spec }) =>
-        createResourceNamespaceless({
-          baseUrl: ({ apiVersion }) => `/apis/${apiVersion}/apiservices`,
-          configKey: "apiService",
-          apiVersion: "apiregistration.k8s.io/v1",
-          kind: "APIService",
-        })({ config, spec }),
+      Client: createResourceNamespaceless({
+        baseUrl: ({ apiVersion }) => `/apis/${apiVersion}/apiservices`,
+        configKey: "apiService",
+        apiVersion: "apiregistration.k8s.io/v1",
+        kind: "APIService",
+      }),
     },
     {
       type: "ConfigMap",
@@ -570,30 +569,29 @@ const fnSpecs = pipe(
         },
       },
       inferName: inferNameNamespace,
-      Client: ({ config, spec }) =>
-        createResourceNamespace({
-          baseUrl: ({ namespace, apiVersion }) =>
-            `/api/${apiVersion}/namespaces/${namespace}/persistentvolumeclaims`,
-          pathList: ({ apiVersion }) =>
-            `/api/${apiVersion}/persistentvolumeclaims`,
-          configKey: "secret",
-          apiVersion: "v1",
-          kind: "PersistentVolumeClaim",
-          findDependencies: ({ live, lives }) => [
-            {
-              type: "PersistentVolume",
-              ids: pipe(
-                () => live,
-                tap((xxx) => {
-                  logger.debug(``, lives);
-                }),
-                get("spec.volumeName"),
-                (volumeName) => [{ namespace: "default", name: volumeName }],
-                filterOut(isEmpty)
-              )(),
-            },
-          ],
-        })({ config, spec }),
+      Client: createResourceNamespace({
+        baseUrl: ({ namespace, apiVersion }) =>
+          `/api/${apiVersion}/namespaces/${namespace}/persistentvolumeclaims`,
+        pathList: ({ apiVersion }) =>
+          `/api/${apiVersion}/persistentvolumeclaims`,
+        configKey: "secret",
+        apiVersion: "v1",
+        kind: "PersistentVolumeClaim",
+        findDependencies: ({ live, lives }) => [
+          {
+            type: "PersistentVolume",
+            ids: pipe(
+              () => live,
+              tap((xxx) => {
+                logger.debug(``, lives);
+              }),
+              get("spec.volumeName"),
+              (volumeName) => [{ namespace: "default", name: volumeName }],
+              filterOut(isEmpty)
+            )(),
+          },
+        ],
+      }),
       isOurMinion: isOurMinionPersistentVolumeClaim,
     },
     {

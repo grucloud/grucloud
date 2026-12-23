@@ -8,7 +8,6 @@ import {
   find,
   first,
   get,
-  identity,
   isEmpty,
   isString,
   last,
@@ -157,7 +156,7 @@ export const AwsCertificate = ({ compare }) => ({
         ({ DomainName, SubjectAlternativeNames }) =>
           pipe(
             () => SubjectAlternativeNames,
-            and(eq(size, 1), pipe(first, eq(identity, DomainName)))
+            and(eq(size, 1), pipe(first, eq(DomainName)))
           )(),
         omit(["SubjectAlternativeNames"])
       )

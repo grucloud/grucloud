@@ -1,11 +1,11 @@
 import { describe, it } from "node:test";
 import assert from "assert";
-import { eq, identity, isDeepEqual } from "riocuru";
+import { eq, isDeepEqual } from "riocuru";
 import { differenceObject, flattenObject } from "../Common.js";
 describe("Common", function () {
   it("flattenObject", function () {
     const result = flattenObject({
-      filterKey: eq(identity, "c"),
+      filterKey: eq("c"),
     })({
       a: true,
       b: { c: "toto" },

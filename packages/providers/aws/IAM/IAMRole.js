@@ -13,8 +13,6 @@ import {
   flatten,
   forEach,
   get,
-  gt,
-  identity,
   includes,
   isEmpty,
   keys,
@@ -30,6 +28,7 @@ import {
   tap,
   tryCatch,
   when,
+  lt,
 } from "riocuru";
 import querystring from "node:querystring";
 import Logger from "@grucloud/core/logger.js";
@@ -93,7 +92,7 @@ const cannotBeDeleted = () =>
           includes("cdk-"),
           //callProp("startsWith", "AWS"),
           callProp("startsWith", "stacksets-exec-"),
-          eq(identity, "OrganizationAccountAccessRole")
+          eq("OrganizationAccountAccessRole")
         )
       ),
       //Path
@@ -314,7 +313,7 @@ const iamRoleGetList = ({ client }) =>
         pipe(
           get("CreateDate"),
           (createDate) => new Date(createDate),
-          gt(identity, new Date("2021-09-11"))
+          lt(new Date("2021-09-11"))
         ),
         pipe(
           get("RoleName"),

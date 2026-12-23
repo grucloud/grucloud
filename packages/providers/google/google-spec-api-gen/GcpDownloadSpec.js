@@ -11,7 +11,6 @@ import {
   find,
   flatten,
   get,
-  identity,
   includes,
   isEmpty,
   isIn,
@@ -331,7 +330,7 @@ const downloadDiscovery = pipe(
   fetch,
   callProp("json"),
   get("items"),
-  filter(({ id }) => pipe(() => ApisIncludes, some(eq(identity, id)))()),
+  filter(({ id }) => pipe(() => ApisIncludes, some(eq(id)))()),
   map.pool(5, downloadRest),
 
   mergeRest,

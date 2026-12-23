@@ -12,6 +12,8 @@ import {
   switchCase,
   tap,
   when,
+  all,
+  identity,
 } from "riocuru";
 
 import Logger from "@grucloud/core/logger.js";
@@ -268,12 +270,12 @@ export const EKSNodeGroup = ({ compare }) => ({
           logger.info(`updateNodegroupConfig: ${tos({ result })}`);
         }),
         get("id"),
-        (updateId) =>
-          waitForUpdate({ endpoint })({
-            name: live.clusterName,
-            nodegroupName: live.nodegroupName,
-            updateId,
-          })
+        all({
+          name: () => live.clusterName,
+          nodegroupName: () => live.nodegroupName,
+          updateId: identity,
+        }),
+        waitForUpdate({ endpoint })
       )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EKS.html#deleteNodeGroup-property
   destroy: {

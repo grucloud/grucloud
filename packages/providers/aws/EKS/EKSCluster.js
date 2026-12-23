@@ -17,6 +17,8 @@ import {
   set,
   tap,
   when,
+  all,
+  identity,
 } from "riocuru";
 
 import Logger from "@grucloud/core/logger.js";
@@ -236,11 +238,8 @@ export const EKSCluster = ({ compare }) => ({
           logger.info(`updateClusterConfig: ${tos({ result })}`);
         }),
         get("id"),
-        (updateId) =>
-          waitForUpdate({ endpoint })({
-            name,
-            updateId: updateId,
-          })
+        all({ name, updateId: identity }),
+        waitForUpdate({ endpoint })
       )(),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EKS.html#deleteCluster-property
   destroy: {

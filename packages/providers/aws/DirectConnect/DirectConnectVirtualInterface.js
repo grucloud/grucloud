@@ -149,11 +149,11 @@ export const DirectConnectVirtualInterface = ({ compare }) => ({
       pipe(
         () => virtualInterfaceType,
         switchCase(
-          eq(identity, "public"),
+          eq("public"),
           () => ({ newPublicVirtualInterface: other }),
-          eq(identity, "private"),
+          eq("private"),
           () => ({ newPrivateVirtualInterface: other }),
-          eq(identity, "transit"),
+          eq("transit"),
           () => ({ newTransitVirtualInterface: other }),
           (payload) => {
             assert(false, `should be public or private`);

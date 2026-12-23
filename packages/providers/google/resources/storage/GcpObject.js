@@ -16,6 +16,7 @@ import {
   switchCase,
   tap,
   tryCatch,
+  all,
 } from "riocuru";
 import {
   logError,
@@ -102,7 +103,8 @@ const getByName =
       }),
       () => name,
       callProp("split", "::"),
-      ([bucket, name]) => getObject({ httpClient, config })({ bucket, name }),
+      all({ bucket: first, name: get(1) }),
+      getObject({ httpClient, config }),
       tap((result) => {
         logger.debug(`getByName name: ${name}, result: ${tos(result)}`);
       })

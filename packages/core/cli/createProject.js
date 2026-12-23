@@ -4,7 +4,6 @@ import {
   assign,
   eq,
   get,
-  identity,
   isEmpty,
   not,
   pipe,
@@ -96,7 +95,7 @@ const writeDirectory =
             pipe(
               () => sourceFile,
               path.basename,
-              not(eq(identity, "node_modules")),
+              not(eq("node_modules")),
               tap((params) => {
                 logger.debug(`copy ${sourceFile}`);
               })

@@ -1,14 +1,5 @@
 import assert from "node:assert";
-import {
-  assign,
-  eq,
-  identity,
-  pipe,
-  switchCase,
-  tap,
-  unless,
-  when,
-} from "riocuru";
+import { assign, eq, pipe, switchCase, tap, unless, when } from "riocuru";
 import Spinnies from "spinnies";
 
 const onDoneDefault = ({ uri, displayText, spinnies, spinnerMap }) => {
@@ -97,7 +88,7 @@ const dispatchStateChange = ({
     unless(
       () => process.env.CONTINUOUS_INTEGRATION,
       switchCase(
-        eq(identity, "WAITING"),
+        eq("WAITING"),
         pipe(
           () => ({
             uri,
@@ -109,7 +100,7 @@ const dispatchStateChange = ({
           }),
           handleWaiting
         ),
-        eq(identity, "RUNNING"),
+        eq("RUNNING"),
         pipe(
           () => spinnerMap.get(uri),
           when(
@@ -125,7 +116,7 @@ const dispatchStateChange = ({
             )
           )
         ),
-        eq(identity, "DONE"),
+        eq("DONE"),
         withSpinner({
           uri,
           spinnies,
@@ -135,7 +126,7 @@ const dispatchStateChange = ({
             onDone
           ),
         }),
-        eq(identity, "ERROR"),
+        eq("ERROR"),
         withSpinner({
           uri,
           spinnies,

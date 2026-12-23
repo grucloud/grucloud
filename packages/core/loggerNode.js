@@ -19,10 +19,7 @@ const formatTimestamp = format.combine(
     pipe(
       all({
         info: identity,
-        suffix: pipe(
-          get("splat"),
-          switchCase(eq(identity, undefined), " ", String)
-        ),
+        suffix: pipe(get("splat"), switchCase(eq(undefined), " ", String)),
       }),
       ({ info, suffix }) =>
         `${info.timestamp} ${info.level.padEnd(5, " ")}: ${

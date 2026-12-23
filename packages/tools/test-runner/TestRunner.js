@@ -4,7 +4,6 @@ import {
   filter,
   find,
   get,
-  identity,
   isEmpty,
   isIn,
   map,
@@ -55,7 +54,7 @@ const attachChildListeners =
     });
     child.on("exit", (code) => {
       console.log(directory, "exit", code);
-      pipe(code, switchCase(eq(identity, 0), resolve, reject));
+      pipe(code, switchCase(eq(0), resolve, reject));
     });
   };
 

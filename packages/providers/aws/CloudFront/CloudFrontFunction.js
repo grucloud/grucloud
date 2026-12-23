@@ -8,7 +8,6 @@ import {
   eq,
   first,
   get,
-  identity,
   or,
   pick,
   pipe,
@@ -60,7 +59,7 @@ const findName = () =>
       }),
       () => FunctionMetadata,
       get("Stage", "LIVE"),
-      switchCase(eq(identity, "DEVELOPMENT"), "::DEVELOPMENT", ""),
+      switchCase(eq("DEVELOPMENT"), "::DEVELOPMENT", ""),
       prepend(Name)
     )()
   );

@@ -50,6 +50,7 @@ import {
   unless,
   values,
   when,
+  applyTo,
 } from "riocuru";
 import * as Diff from "diff";
 import { resourcesTpl } from "./resourcesTpl.js";
@@ -191,8 +192,8 @@ const isNotOurTagKey = not(
         () => ignoredTags,
         some((ignoredTag) => tag.startsWith(ignoredTag))
       )(),
-    eq(identity, "Name"),
-    eq(identity, "fingerprint") // GCP
+    eq("Name"),
+    eq("fingerprint") // GCP
   )
 );
 const omitDependencyIds =
@@ -366,7 +367,7 @@ const printPropertiesDo = (value) =>
     () => value,
     switchCase(
       isFunction,
-      (fun) => fun(),
+      applyTo(),
       isString,
       pipe(
         switchCase(
@@ -1508,7 +1509,8 @@ const writeResources =
       }),
       map(
         tryCatch(
-          pipe((resource) =>
+          pipe(
+            all({ resource: identity, lives, mapping }),
             writeResource({
               providerType,
               providerConfig,
@@ -1531,10 +1533,6 @@ const writeResources =
               hasNoProperty,
               addCode,
               spec,
-            })({
-              resource,
-              lives,
-              mapping,
             })
           ),
           (error) =>

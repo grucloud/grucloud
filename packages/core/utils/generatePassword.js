@@ -1,15 +1,6 @@
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
-import {
-  and,
-  callProp,
-  get,
-  gte,
-  identity,
-  isObject,
-  pipe,
-  unless,
-} from "riocuru";
+import { and, callProp, get, isObject, pipe, unless, lte } from "riocuru";
 
 export const minPasswordLength = 8;
 const alphabet =
@@ -23,7 +14,7 @@ export const generatePassword = (options = {}) =>
       assert.fail(new TypeError("Expected password options"))
     ),
     get("length", 10),
-    unless(and(Number.isSafeInteger, gte(identity, minPasswordLength)), () =>
+    unless(and(Number.isSafeInteger, lte(minPasswordLength)), () =>
       assert.fail(
         new RangeError(
           `Password length must be an integer of at least ${minPasswordLength}`

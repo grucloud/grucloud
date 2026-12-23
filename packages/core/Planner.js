@@ -14,7 +14,6 @@ import {
   flatMap,
   forEach,
   get,
-  identity,
   includes,
   isDeepEqual,
   isEmpty,
@@ -192,7 +191,7 @@ const dependsOnInstanceReverse = ({ plans, specs }) =>
             flatMap(({ providerName, groupType, ids }) =>
               pipe(() => ids, map(prepend(`${providerName}::${groupType}::`)))()
             ),
-            find(eq(identity, `${providerName}::${groupType}::${id}`))
+            find(eq(`${providerName}::${groupType}::${id}`))
           )()
         ),
         map(

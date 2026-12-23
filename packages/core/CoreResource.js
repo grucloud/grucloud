@@ -33,6 +33,7 @@ import {
   unless,
   values,
   when,
+  applyTo,
 } from "riocuru";
 import { generatePassword } from "./utils/generatePassword.js";
 import createLogger from "./logger.js";
@@ -318,10 +319,13 @@ const makeResolveDependencies =
           not(get("getLive")),
           tryCatch(
             (dependency) =>
-              makeResolveDependencies({ toString })({
-                dependencies: () => dependency,
-                dependenciesMustBeUp,
-              }),
+              pipe(
+                {
+                  dependencies: () => dependency,
+                  dependenciesMustBeUp,
+                },
+                makeResolveDependencies({ toString })
+              ),
             (error, dependency) =>
               pipe(
                 tap(() => {
@@ -650,7 +654,7 @@ const makeGetDependencyList =
   () =>
     pipe(
       getDependencies,
-      (dependenciesOf) => dependenciesOf(),
+      applyTo(),
       filter(and(not(isString), not(isEmpty))),
       values,
       flatten,

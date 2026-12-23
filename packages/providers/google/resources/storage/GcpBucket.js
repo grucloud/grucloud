@@ -82,7 +82,7 @@ const getById =
 const getByName =
   ({ client, config }) =>
   ({ name, deep }) =>
-    getById({ client, config })({ id: name, name, deep });
+    pipe({ id: name, name, deep }, getById({ client, config }));
 
 const create =
   ({ client, config }) =>

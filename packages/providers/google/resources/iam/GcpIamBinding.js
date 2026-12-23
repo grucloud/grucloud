@@ -126,7 +126,7 @@ const getByName =
 
 const isDownById = ({ httpClient, config }) =>
   isDownByIdCore({
-    getById: ({ id }) => getByName({ httpClient, config })({ name: id }),
+    getById: ({ id }) => pipe({ name: id }, getByName({ httpClient, config })),
     getList: getList({ httpClient, config }),
     findId,
   });
