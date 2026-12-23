@@ -10,7 +10,7 @@ import {
   tap,
   tryCatch,
 } from "riocuru";
-import urljoin from "url-join";
+import { joinUrl } from "@grucloud/core/utils/joinUrl.js";
 import { omitIfEmpty, compare } from "@grucloud/core/Common.js";
 import HttpClient from "@grucloud/core/HttpClient.js";
 import Logger from "@grucloud/core/logger.js";
@@ -37,7 +37,8 @@ export const createHttpClientGoogle = ({
     tap((params) => {
       assert(baseURL);
     }),
-    () => urljoin(baseURL, url),
+    () => url,
+    joinUrl(baseURL),
     (baseURL) => ({
       baseURL,
       contentType,

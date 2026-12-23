@@ -1,7 +1,7 @@
 import { before, describe, it } from "node:test";
 import assert from "node:assert";
 import Axios from "axios";
-import urljoin from "url-join";
+import { joinUrl } from "@grucloud/core/utils/joinUrl.js";
 
 import { createStack } from "./MockStack.js";
 import { callProp, forEach, get, pipe, tap } from "riocuru";
@@ -11,8 +11,9 @@ const BASE_URL = "http://localhost:8089";
 const createAxios = pipe(
   get("url"),
   tap(assert),
-  (url) => ({
-    baseURL: urljoin(BASE_URL, url),
+  joinUrl(BASE_URL),
+  (baseURL) => ({
+    baseURL,
     headers: { "Content-Type": "application/json" },
   }),
   Axios.create

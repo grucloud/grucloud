@@ -2,6 +2,7 @@ import assert from "node:assert";
 import {
   all,
   and,
+  applyTo,
   assign,
   defaultsDeep,
   eq,
@@ -28,6 +29,7 @@ import { Agent } from "undici";
 import Logger from "@grucloud/core/logger.js";
 const logger = Logger({ prefix: "K8sCommon" });
 import { tos } from "@grucloud/core/tos.js";
+import { joinUrl } from "@grucloud/core/utils/joinUrl.js";
 import HttpClient from "@grucloud/core/HttpClient.js";
 import {
   isOurMinionObject,
@@ -166,7 +168,6 @@ export const getServerUrl = (kubeConfig) =>
     get("clusters"),
     find(eq(get("name"), kubeConfig["current-context"])),
     get("cluster.server"),
-    // Stays synchronous: callers pass the url to urljoin inline.
     tap((server) => {
       assert(
         !isEmpty(server),
@@ -177,6 +178,19 @@ export const getServerUrl = (kubeConfig) =>
       logger.debug(`getServerUrl ${server}`);
     })
   )();
+
+export const joinServerUrl = (kubeConfig) => (path) =>
+  pipe(kubeConfig, getServerUrl, joinUrl, applyTo(path))();
+
+export const joinDeleteUrl = (kubeConfig) =>
+  pipe(
+    joinServerUrl(kubeConfig),
+    (url) => new URL(url),
+    tap((url) => {
+      url.searchParams.set("gracePeriodSeconds", "10");
+    }),
+    get("href")
+  );
 
 const findCluster = (kubeConfig) =>
   pipe(

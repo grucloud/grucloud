@@ -16,8 +16,7 @@
     "@grucloud/core": "^13.2.5",
     "axios": "1.3.6",
     "axios-mock-adapter": "1.21.4",
-    "riocuru": "0.9.0",
-    "url-join": "4.0.1"
+    "riocuru": "0.9.0"
   },
   "devDependencies": {
     "prompts": "2.4.2",

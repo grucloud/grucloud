@@ -1,7 +1,7 @@
 import assert from "node:assert";
-import urljoin from "url-join";
+import { joinUrl } from "@grucloud/core/utils/joinUrl.js";
 import MockAdapter from "axios-mock-adapter";
-import { callProp, get, pipe, tap, tryCatch } from "riocuru";
+import { callProp, get, objOf, pipe, tap, tryCatch } from "riocuru";
 import Logger from "@grucloud/core/logger.js";
 import Axios from "axios";
 import { tos } from "@grucloud/core/tos.js";
@@ -101,7 +101,8 @@ export const createAxiosMock = ({
       assert(url);
       assert(mockCloud);
     }),
-    (path) => ({ baseURL: urljoin(BASE_URL, path) }),
+    joinUrl(BASE_URL),
+    objOf("baseURL"),
     Axios.create,
     tap(pipe((axios) => new MockAdapter(axios), register({ type, mockCloud })))
   );

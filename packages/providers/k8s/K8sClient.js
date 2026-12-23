@@ -1,5 +1,4 @@
 import assert from "node:assert";
-import urljoin from "url-join";
 
 import {
   all,
@@ -31,7 +30,8 @@ import Logger from "@grucloud/core/logger.js";
 const logger = Logger({ prefix: "K8sClient" });
 import {
   createHttpClientK8s,
-  getServerUrl,
+  joinServerUrl,
+  joinDeleteUrl,
   getNamespace,
   displayNameResourceNamespace,
   displayNameNamespace,
@@ -149,7 +149,7 @@ export default ({
               logger.debug(`getList k8s ${type}`);
             }),
             pathList,
-            (path) => urljoin(getServerUrl(kubeConfig()), path),
+            joinServerUrl(kubeConfig),
             (fullPath) => ({
               name: `getList type: ${type}, path ${fullPath}`,
               fn: () => pipe(httpClient, callProp("get", fullPath))(),
@@ -187,7 +187,7 @@ export default ({
               }),
               () => ({ name, namespace }),
               resolvePath,
-              (path) => urljoin(getServerUrl(kubeConfig()), path),
+              joinServerUrl(kubeConfig),
               (fullPath) => ({
                 name: `getByKey type ${type}, name: ${name}, path: ${fullPath}`,
                 fn: () => pipe(httpClient, callProp("get", fullPath))(),
@@ -254,7 +254,7 @@ export default ({
               tap((path) => {
                 logger.info(`create ${type}/${name}, path: ${path}`);
               }),
-              (path) => urljoin(getServerUrl(kubeConfig()), path),
+              joinServerUrl(kubeConfig),
               (fullPath) => ({
                 name: `create ${type}/${name} path: ${fullPath}`,
                 fn: () =>
@@ -317,7 +317,7 @@ export default ({
                   tap((path) => {
                     logger.info(`update ${type}/${name}, path: ${path}`);
                   }),
-                  (path) => urljoin(getServerUrl(kubeConfig()), path)
+                  joinServerUrl(kubeConfig)
                 ),
                 data: pipe(
                   () => payload,
@@ -358,13 +358,7 @@ export default ({
                 logger.info(`destroy k8s ${JSON.stringify({ params })}`);
               }),
               pathDelete,
-              //TODO check gracePeriodSeconds
-              (path) =>
-                urljoin(
-                  getServerUrl(kubeConfig()),
-                  path,
-                  "?gracePeriodSeconds=10"
-                ),
+              joinDeleteUrl(kubeConfig),
               (fullPath) => ({
                 name: `destroy type ${type}, path: ${fullPath}`,
                 fn: () => pipe(httpClient, callProp("delete", fullPath))(),

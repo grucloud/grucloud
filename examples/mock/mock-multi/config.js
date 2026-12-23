@@ -1,13 +1,13 @@
 const Axios = require("axios");
 const assert = require("assert");
-const urljoin = require("url-join");
+const { joinUrl } = require("@grucloud/core/utils/joinUrl.js");
 
-const BASE_URL = "http://localhost:8089";
+const mockUrl = joinUrl("http://localhost:8089");
 
 const createAxios = ({ url }) => {
   assert(url);
   return Axios.create({
-    baseURL: urljoin(BASE_URL, url),
+    baseURL: mockUrl(url),
     headers: { "Content-Type": "application/json" },
   });
 };

@@ -19,14 +19,13 @@ import {
   tryCatch,
 } from "riocuru";
 import assert from "node:assert";
-import urljoin from "url-join";
 
 import Logger from "@grucloud/core/logger.js";
 const logger = Logger({ prefix: "K8sUtils" });
 import { tos } from "@grucloud/core/tos.js";
 import { retryCallOnError } from "@grucloud/core/Retry.js";
 
-import { getServerUrl, createHttpClientK8s } from "./K8sCommon.js";
+import { joinServerUrl, createHttpClientK8s } from "./K8sCommon.js";
 
 const toApiVersion = ({ group, versions }) =>
   `${group}/${pipe(() => versions, last, get("name"))()}`;
@@ -46,7 +45,7 @@ const createGetPods =
       keys,
       callProp("join", "&"),
       prepend(`/api/v1/namespaces/${namespace}/pods?`),
-      (path) => urljoin(getServerUrl(config.kubeConfig()), path),
+      joinServerUrl(config.kubeConfig),
       (fullPath) => ({
         name: `get pods path: ${fullPath}`,
         fn: () => pipe(httpClient, callProp("get", fullPath))(),
@@ -91,7 +90,7 @@ const createIsUpByCrd =
         assert(spec);
       }),
       () => `/apis/${toApiVersion(spec)}/${spec.names.plural}`,
-      (path) => urljoin(getServerUrl(config.kubeConfig()), path),
+      joinServerUrl(config.kubeConfig),
       tryCatch(
         pipe(
           (path) => pipe(httpClient, callProp("get", path))(),
