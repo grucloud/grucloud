@@ -7,7 +7,7 @@ Provides a [Secret](https://console.aws.amazon.com/secretsmanager/listsecrets)
 
 ## Examples
 
-Create a Secret:
+Call `generatePassword({ length })` with an integer of at least 8. The default length is 10. Each character is drawn from uppercase and lowercase letters, digits, and the symbols `!#$%&*+-_`.
 
 ```js
 exports.createResources = () => [

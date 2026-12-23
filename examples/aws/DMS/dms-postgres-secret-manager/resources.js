@@ -55,7 +55,7 @@ export const createResources = () => [
       SecretString: {
         dbname: "db",
         engine: "postgres",
-        password: generatePassword({ length: 7 }),
+        password: generatePassword({ length: 8 }),
         port: "5432",
         username: "dbuser",
       },

@@ -17,6 +17,7 @@ import {
   tryCatch,
   when,
 } from "riocuru";
+import { minPasswordLength } from "@grucloud/core/utils/generatePassword.js";
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { replaceWithName } from "@grucloud/core/Common.js";
 
@@ -83,7 +84,9 @@ const assignGeneratePassword = (path) =>
       assign({
         [path]: pipe(
           get(path),
-          (password) => () => `generatePassword({length:${size(password)}})`
+          size,
+          (length) => Math.max(minPasswordLength, length),
+          (length) => () => `generatePassword({ length: ${length} })`
         ),
       })
     )
@@ -256,10 +259,12 @@ export const SecretsManagerSecret = ({ compare }) => ({
     isInstanceDown: pipe(() => true),
   },
   getByName: getByNameCore,
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,

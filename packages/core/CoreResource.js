@@ -34,7 +34,7 @@ import {
   values,
   when,
 } from "riocuru";
-import generator from "generate-password";
+import { generatePassword } from "./utils/generatePassword.js";
 import createLogger from "./logger.js";
 import { tos } from "./tos.js";
 import { retryCall } from "./Retry.js";
@@ -240,7 +240,7 @@ const makeGetResourceName = ({
               () => ({
                 config,
                 getId,
-                generatePassword: generator.generate,
+                generatePassword,
                 multiline,
               }),
               properties,
@@ -485,7 +485,7 @@ const makeResolveConfig =
               config: () => provider.getConfig(),
               dependencies: resolvedDependencies,
               getId: () => getId,
-              generatePassword: () => generator.generate,
+              generatePassword: () => generatePassword,
               multiline: () => multiline,
             }),
             properties,
