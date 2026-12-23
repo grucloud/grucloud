@@ -1,5 +1,6 @@
 import assert from "node:assert";
-import shell from "shelljs";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
 import {
   all,
   and,
@@ -12,7 +13,6 @@ import {
   isEmpty,
   not,
   pipe,
-  switchCase,
   tap,
 } from "riocuru";
 
@@ -65,74 +65,37 @@ const buildChangeDelete = pipe(
   })
 );
 
+const execute = promisify(execFile);
+
+const route53 = (args) =>
+  execute("aws", ["route53", ...args], { maxBuffer: 20 * 1024 * 1024 });
+
+const query = pipe(route53, get("stdout"), JSON.parse);
+
 const resourceRecordFind = ({ hostedZoneId, name, type }) =>
   pipe(
-    () =>
-      `aws route53 list-resource-record-sets --hosted-zone-id ${hostedZoneId}`,
-    tap((command) => {
-      assert(command, name, type);
-    }),
-    (command) =>
-      shell.exec(command, {
-        silent: true,
-      }),
-    tap((result) => {
-      //assert(result);
-    }),
-    JSON.parse,
-    tap((result) => {
-      assert(result);
-    }),
+    ["list-resource-record-sets", "--hosted-zone-id", hostedZoneId],
+    query,
     get("ResourceRecordSets"),
-    find(and(eq(get("Name"), name), eq(get("Type"), type))),
-    tap((result) => {
-      //assert(result);
-    })
-  )();
+    find(and(eq(get("Name"), name), eq(get("Type"), type)))
+  );
 
 const findHostedZoneId = ({ hostedZoneName }) =>
   pipe(
-    tap((result) => {
-      assert(true);
-    }),
-    () => `aws route53 list-hosted-zones-by-name --dns-name ${hostedZoneName}`,
-    (command) =>
-      shell.exec(command, {
-        silent: true,
-      }),
-    tap((result) => {
-      assert(result);
-    }),
-    JSON.parse,
-    tap((result) => {
-      assert(result);
-    }),
+    ["list-hosted-zones-by-name", "--dns-name", hostedZoneName],
+    query,
     get("HostedZones[0].Id", ""),
-    callProp("replace", "/hostedzone/", ""),
-    tap((result) => {
-      assert(true);
-    })
-  )();
+    callProp("replace", "/hostedzone/", "")
+  );
 
 const awsRoute53ChangeResourceRecordSets = ({ hostedZoneId, changeBatch }) =>
-  pipe(
-    () =>
-      `aws route53 change-resource-record-sets --hosted-zone-id ${hostedZoneId} --change-batch '${changeBatch}'`,
-    (command) =>
-      shell.exec(command, {
-        silent: true,
-      }),
-    tap((result) => {
-      //console.log(result);
-    }),
-    switchCase(
-      eq(get("code"), 0),
-      pipe(get("stdout"), (stdout) => {}),
-      ({ stderr }) => {
-        throw Error(stderr);
-      }
-    )
-  )();
+  route53([
+    "change-resource-record-sets",
+    "--hosted-zone-id",
+    hostedZoneId,
+    "--change-batch",
+    changeBatch,
+  ]);
 
 export const dnsEntryAdd = ({ config, globalForwardingRule }) =>
   pipe(

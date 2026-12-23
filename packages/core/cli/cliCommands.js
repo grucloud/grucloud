@@ -3,7 +3,6 @@ import plu from "pluralize";
 import prompts from "prompts";
 import { promises as fs } from "fs";
 import path from "path";
-import shell from "shelljs";
 import util from "node:util";
 import { displayLive } from "./displayUtils.js";
 import {

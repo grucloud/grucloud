@@ -18,7 +18,6 @@
     "diff": "5.1.0",
     "js-yaml": "4.1.0",
     "riocuru": "0.9.0",
-    "shelljs": "0.8.5",
     "undici": "8.14.1",
     "url-join": "4.0.1"
   },

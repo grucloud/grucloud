@@ -33,7 +33,6 @@
   "dependencies": {
     "commander": "10.0.1",
     "riocuru": "0.9.0",
-    "shelljs": "0.8.5",
     "spinnies": "0.5.1",
     "winston": "3.8.2"
   },

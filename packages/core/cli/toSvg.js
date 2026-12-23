@@ -1,6 +1,6 @@
 import assert from "assert";
 import path from "path";
-import shell from "shelljs";
+import { openTarget } from "../utils/shellRun.js";
 import { outputFile } from "../utils/outputFile.js";
 import { pipe, tap, unless } from "riocuru";
 import { render } from "@grucloud/mindmap";
@@ -32,11 +32,7 @@ export const dotToSvg = ({
             outputFile(fileResolved),
             unless(
               () => noOpen,
-              () => {
-                shell.exec(`open ${fileResolved}`, {
-                  silent: true,
-                });
-              }
+              pipe(() => fileResolved, openTarget)
             )
           )()
       )()
@@ -61,11 +57,7 @@ export const mindmapToSvg =
           outputFile(svgFileFull),
           unless(
             () => noOpen,
-            () => {
-              shell.exec(`open ${svgFileFull}`, {
-                silent: true,
-              });
-            }
+            pipe(() => svgFileFull, openTarget)
           ),
           tap(() => {
             console.log(`Resource tree written to: ${svgFileFull}`);

@@ -1,9 +1,13 @@
+import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 import assert from "node:assert";
 import path from "node:path";
-import shell from "shelljs";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
 import { main } from "@grucloud/core/cli/cliMain.js";
 import { map, pipe, unless } from "riocuru";
+
+const execute = promisify(execFile);
 
 const filename = "./test/MockStack.js";
 const configFileDefault = "./test/config.js";
@@ -172,16 +176,17 @@ describe("cli", function () {
         assert.equal(error.error.message, "no provider provided");
       },
     }));
-  it.skip("version", function () {
-    const program = path.join(import.meta.dirname, "../cliEntry.js");
-    const command = `${program} --version`;
-    shell.cd("test"); // Avoid deleting the main log file
-    const { stdout, code } = shell.exec(command);
-    shell.cd("..");
-    const version = stdout.replace(/(\r\n|\n|\r)/gm, "");
-    const re = /^\d+\.\d+\.\d+$/;
-    assert.equal(code, 0);
-    assert(re.test(version));
+  it("version", function () {
+    const program = fileURLToPath(
+      import.meta.resolve("@grucloud/core/cli/cliEntry.js")
+    );
+    return pipe(
+      () =>
+        execute(process.execPath, [program, "--version"], {
+          cwd: import.meta.dirname,
+        }),
+      ({ stdout }) => assert.match(stdout.trim(), /^\d+\.\d+\.\d+/)
+    )();
   });
   it("save to json", () =>
     runProgram({ cmds: ["plan", "--json", "gc.result.json"] }));

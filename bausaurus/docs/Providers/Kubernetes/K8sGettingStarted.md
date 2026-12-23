@@ -215,7 +215,7 @@ const Axios = require("axios");
 const { pipe, tap, eq, get, or } = require("rubico");
 const { first } = require("rubico/x");
 const { retryCallOnError } = require("@grucloud/core").Retry;
-const shell = require("shelljs");
+const { spawn, execFile } = require("node:child_process");
 
 module.exports = ({ resources, provider }) => {
   const localPort = 8081;
@@ -228,7 +228,7 @@ module.exports = ({ resources, provider }) => {
     get("port"),
   ])();
 
-  const kubectlPortForwardCommand = `kubectl --namespace ${resources.namespace.name} port-forward svc/${resources.service.name} ${localPort}:${servicePort}`;
+  const portForwardArgs = ["--namespace", resources.namespace.name, "port-forward", `svc/${resources.service.name}`, `${localPort}:${servicePort}`];
 
   const axios = Axios.create({
     timeout: 15e3,
@@ -240,13 +240,12 @@ module.exports = ({ resources, provider }) => {
       init: async () => {},
       actions: [
         {
-          name: `exec: '${kubectlPortForwardCommand}', check web server at ${url}`,
+          name: `Check web server at ${url}`,
           command: async () => {
             // start kubectl port-forward
-            var child = shell.exec(kubectlPortForwardCommand, { async: true });
-            child.stdout.on("data", function (data) {});
+            const child = spawn("kubectl", portForwardArgs, { stdio: "inherit" });
+            child.on("error", (error) => console.error(error));
 
-            // Get the web page, retry until it succeeds
             await retryCallOnError({
               name: `get ${url}`,
               fn: () => axios.get(url),
@@ -262,7 +261,7 @@ module.exports = ({ resources, provider }) => {
               config: { retryCount: 20, retryDelay: 5e3 },
             });
             // Open a browser
-            shell.exec(`open ${url}`, { async: true });
+            execFile("open", [url]);
           },
         },
       ],

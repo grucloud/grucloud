@@ -21,7 +21,7 @@ import {
   unless,
   when,
 } from "riocuru";
-import shell from "shelljs";
+import { openTarget } from "../../utils/shellRun.js";
 import { execCommandShell, myPrompts } from "./createProjectCommon.js";
 
 const createConfig = ({ profile, partition }) =>
@@ -214,11 +214,13 @@ const execAwsConfigure = ({ profile = "" }) =>
       initial: true,
     }),
     myPrompts,
-    tap.if(get("confirmOpen"), () => {
-      shell.exec(
-        "open https://console.aws.amazon.com/iam/home#/security_credentials"
-      );
-    }),
+    tap.if(
+      get("confirmOpen"),
+      pipe(
+        () => "https://console.aws.amazon.com/iam/home#/security_credentials",
+        openTarget
+      )
+    ),
     assign({
       AWSAccessKeyId: promptAccessKeyId,
     }),
@@ -268,7 +270,11 @@ const isAuthenticated = ({ profile = "", regionMain = "us-east-1" }) =>
         switchCase(
           includes("could not be found"),
           objOf("error"),
-          pipe(execAwsConfigure({ profile }), () => ({ profile }), isAuthenticated)
+          pipe(
+            execAwsConfigure({ profile }),
+            () => ({ profile }),
+            isAuthenticated
+          )
         )
       )
     )

@@ -1,7 +1,7 @@
 import assert from "assert";
 import {
   all,
-  eq,
+  get,
   identity,
   isFunction,
   pipe,
@@ -9,7 +9,7 @@ import {
   tap,
   tryCatch,
 } from "riocuru";
-import shell from "shelljs";
+import { captureCommand } from "../../utils/shellRun.js";
 import prompts from "prompts";
 import Spinnies from "spinnies";
 const frames = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
@@ -73,30 +73,16 @@ export const execCommandShell =
   ({ transform = identity, textEnd } = {}) =>
   (command) =>
     pipe(
-      () => () =>
-        new Promise((resolve, reject) => {
-          shell.exec(
-            transform(command),
-            {
-              silent: true,
-              async: true,
-            },
-            (code, stdout, stderr) =>
-              pipe(
-                switchCase(
-                  eq(() => code, 0),
-                  pipe(
-                    () => stdout,
-                    pipe(
-                      tryCatch(JSON.parse, (error, output) => output),
-                      resolve
-                    )
-                  ),
-                  pipe(() => stderr, reject)
-                )
-              )()
-          );
-        }),
+      () =>
+        pipe(
+          () => command,
+          transform,
+          tryCatch(captureCommand, (error) =>
+            Promise.reject(error.stderr ?? error.message)
+          ),
+          get("stdout"),
+          tryCatch(JSON.parse, (error, output) => output)
+        ),
       execCommand({ textStart: command, textEnd })
     )();
 

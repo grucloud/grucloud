@@ -15,8 +15,7 @@ import {
 import prompts from "prompts";
 import path from "path";
 import { promises as fs } from "fs";
-import shell from "shelljs";
-import live from "shelljs-live/promise";
+import { runLive } from "../utils/shellRun.js";
 import createLogger from "../logger.js";
 import { createProjectAws } from "./providers/createProjectAws.js";
 import { createProjectGoogle } from "./providers/createProjectGoogle.js";
@@ -123,21 +122,12 @@ const displayGuide = ({ provider, dirs: { destination } }) =>
     })
   )();
 
-const npmInstall = ({ provider, dirs: { destination } }) =>
+const npmInstall = ({ dirs: { destination } }) =>
   pipe(
-    tap((params) => {
-      console.log(`cd ${destination}`);
-    }),
-    () =>
-      shell.cd(destination, {
-        silent: false,
-      }),
-    tap((params) => {
-      console.log(`npm install`);
-    }),
-    () => ["npm", "install"],
-    live
-  )();
+    "npm install",
+    tap((command) => console.log(`${command} in ${destination}`)),
+    runLive(destination)
+  );
 
 const writeToFile = (filename) => (content) => fs.writeFile(filename, content);
 const writeFileContent = (content) => (filename) =>

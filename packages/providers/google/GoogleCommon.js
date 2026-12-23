@@ -15,7 +15,7 @@ import { omitIfEmpty, compare } from "@grucloud/core/Common.js";
 import HttpClient from "@grucloud/core/HttpClient.js";
 import Logger from "@grucloud/core/logger.js";
 const logger = Logger({ prefix: "GoogleCommon" });
-import shell from "shelljs";
+import { runCommandSync } from "@grucloud/core/utils/shellRun.js";
 
 export const buildLabel = ({
   managedByKey,
@@ -106,14 +106,14 @@ const toCommandError = pipe(
   objOf("error")
 );
 
-// Synchronous: shell.exec runs the command before returning.
 const runGCloudCommand = tryCatch(
   ({ command }) =>
     pipe(
       tap(() => {
         logger.debug(`runGCloudCommand: ${command}`);
       }),
-      () => shell.exec(command, { silent: true }),
+      () => command,
+      runCommandSync,
       switchCase(
         eq(get("code"), 0),
         pipe(

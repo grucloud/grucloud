@@ -1,7 +1,8 @@
 import assert from "node:assert";
-import { eq, get, pipe, switchCase, tap, tryCatch } from "riocuru";
+import { get, pipe, switchCase, tap, tryCatch } from "riocuru";
 import path from "node:path";
-import shell from "shelljs";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
 import fs from "node:fs/promises";
 import constants from "node:fs";
 
@@ -36,26 +37,15 @@ export ZONE=${zone}
       (content) => fs.writeFile(fileName, content)
     )();
 
+const execute = promisify(execFile);
+
 const createAndSaveAccessKey = (options) =>
   pipe(
-    () =>
-      shell.exec(createAccessKeyCommand({ userName: options.userName }), {
-        silent: true,
-      }),
-    switchCase(
-      eq(get("code"), 0),
-      pipe(get("stdout"), writeAccessKeyFile(options)),
-      (error) => {
-        console.error(
-          `Error creating access key: ${JSON.stringify(error, null, 4)}`
-        );
-        throw error;
-      }
-    )
-  )();
-
-const createAccessKeyCommand = ({ userName }) =>
-  `aws iam create-access-key --user-name ${userName}`;
+    ["iam", "create-access-key", "--user-name", options.userName],
+    (args) => execute("aws", args),
+    get("stdout"),
+    writeAccessKeyFile(options)
+  );
 
 const hook = ({ resources: {}, provider }) => {
   const { config } = provider;

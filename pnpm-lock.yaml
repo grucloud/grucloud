@@ -9158,9 +9158,6 @@ importers:
       riocuru:
         specifier: 0.9.0
         version: 0.9.0
-      shelljs:
-        specifier: 0.8.5
-        version: 0.8.5
 
   examples/aws/sst/nextjs-sst/next-sst-grucloud:
     dependencies:
@@ -9620,9 +9617,6 @@ importers:
       riocuru:
         specifier: 0.9.0
         version: 0.9.0
-      shelljs:
-        specifier: 0.8.5
-        version: 0.8.5
 
   examples/google/vm:
     dependencies:
@@ -9713,9 +9707,6 @@ importers:
       riocuru:
         specifier: 0.9.0
         version: 0.9.0
-      shelljs:
-        specifier: 0.8.5
-        version: 0.8.5
 
   examples/mock/mock:
     dependencies:
@@ -9963,12 +9954,6 @@ importers:
       riocuru:
         specifier: 0.9.0
         version: 0.9.0
-      shelljs:
-        specifier: 0.8.5
-        version: 0.8.5
-      shelljs-live:
-        specifier: 0.0.5
-        version: 0.0.5(shelljs@0.8.5)
       spinnies:
         specifier: 0.5.1
         version: 0.5.1
@@ -10293,9 +10278,6 @@ importers:
       riocuru:
         specifier: 0.9.0
         version: 0.9.0
-      shelljs:
-        specifier: 0.8.5
-        version: 0.8.5
     devDependencies:
       '@aws-sdk/client-accessanalyzer':
         specifier: 3.332.0
@@ -10829,9 +10811,6 @@ importers:
       riocuru:
         specifier: 0.9.0
         version: 0.9.0
-      shelljs:
-        specifier: 0.8.5
-        version: 0.8.5
       url-join:
         specifier: 4.0.1
         version: 4.0.1
@@ -10882,9 +10861,6 @@ importers:
       riocuru:
         specifier: 0.9.0
         version: 0.9.0
-      shelljs:
-        specifier: 0.8.5
-        version: 0.8.5
       undici:
         specifier: 8.14.1
         version: 8.14.1
@@ -10913,9 +10889,6 @@ importers:
       riocuru:
         specifier: 0.9.0
         version: 0.9.0
-      shelljs:
-        specifier: 0.8.5
-        version: 0.8.5
       url-join:
         specifier: 4.0.1
         version: 4.0.1
@@ -11532,9 +11505,6 @@ importers:
       riocuru:
         specifier: 0.9.0
         version: 0.9.0
-      shelljs:
-        specifier: 0.8.5
-        version: 0.8.5
       spinnies:
         specifier: 0.5.1
         version: 0.5.1
@@ -15326,10 +15296,6 @@ packages:
       '@types/node':
         optional: true
 
-  interpret@1.4.0:
-    resolution: {integrity: sha512-agE4QfB2Lkp9uICn7BAqoscw4SZP9kTE2hxiFI3jBPmXJfdqiahTbUuKGsMoN2GtqL9AxhYioAcVvgsb1HvRbA==}
-    engines: {node: '>= 0.10'}
-
   ip-address@10.7.6:
     resolution: {integrity: sha512-00LYkM6byILa9eQIx6qoaXCM40xTLd56AZ4vyaPW3YTyb49VZYPo5xsiAq4tuQ54GH4R7gVdYScJ1B7B77PuTg==}
     engines: {node: '>= 12'}
@@ -16599,10 +16565,6 @@ packages:
     resolution: {integrity: sha512-Kko+Y5XQ6fM+Ce3dq3m9YGxnacYZYl9cA1wZjaF3Vbry2L3i1qVg8+CAgNPsXRArPMUMCaOR7oa9Nqntc43JKA==}
     engines: {node: '>= 20.19.0'}
 
-  rechoir@0.6.2:
-    resolution: {integrity: sha512-HFM8rkZ+i3zrV+4LQjwQ0W+ez98pApMGM3HUrN04j3CqzPOzl9nmP15Y8YXNm8QHGv/eacOVEjqhmWpkRV0NAw==}
-    engines: {node: '>= 0.10'}
-
   rehype-stringify@9.0.3:
     resolution: {integrity: sha512-kWiZ1bgyWlgOxpqD5HnxShKAdXtb2IUljn3hQAhySeak6IOQPPt6DeGnsIh4ixm7yKJWzm8TXFuC/lPfcWHJqw==}
 
@@ -16785,16 +16747,6 @@ packages:
   shebang-regex@3.0.0:
     resolution: {integrity: sha512-7++dFhtcx3353uBaq8DDR4NuxBetBzC7ZQOhmTQInHEd6bSrXdiEyzCvG07Z44UYdLShWUyXt5M/yhz8ekcb1A==}
     engines: {node: '>=8'}
-
-  shelljs-live@0.0.5:
-    resolution: {integrity: sha512-IR5+gA7f+v/V8ao7ZKE4TQpbG6ABeGxQhwL0seIbOXvHdoFAHw3MEiUICrhUfuroRREKL0n7HDA5b/R5it8KHg==}
-    peerDependencies:
-      shelljs: ^0.8.4
-
-  shelljs@0.8.5:
-    resolution: {integrity: sha512-TiwcRcrkhHvbrZbnRcFYMLl30Dfov3HKqzp5tO5b4pt6G/SezKcYhmDg15zXVBswHmctSAQKznqNW2LO5tTDow==}
-    engines: {node: '>=4'}
-    hasBin: true
 
   side-channel-list@1.0.1:
     resolution: {integrity: sha512-mjn/0bi/oUURjc5Xl7IaWi/OJJJumuoJFQJfDDyO46+hBWsfaVM65TBHq2eoZBhzl9EchxOijpkbRC8SVBQU0w==}
@@ -28292,8 +28244,6 @@ snapshots:
     optionalDependencies:
       '@types/node': 26.6.11
 
-  interpret@1.4.0: {}
-
   ip-address@10.7.6: {}
 
   ip-bigint@6.0.0: {}
@@ -30020,10 +29970,6 @@ snapshots:
 
   readdirp@5.1.1: {}
 
-  rechoir@0.6.2:
-    dependencies:
-      resolve: 1.22.14
-
   rehype-stringify@9.0.3:
     dependencies:
       '@types/hast': 2.3.10
@@ -30216,17 +30162,6 @@ snapshots:
   shebang-regex@1.0.0: {}
 
   shebang-regex@3.0.0: {}
-
-  shelljs-live@0.0.5(shelljs@0.8.5):
-    dependencies:
-      cross-spawn: 7.0.6
-      shelljs: 0.8.5
-
-  shelljs@0.8.5:
-    dependencies:
-      glob: 7.2.3
-      interpret: 1.4.0
-      rechoir: 0.6.2
 
   side-channel-list@1.0.1:
     dependencies:

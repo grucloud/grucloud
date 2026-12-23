@@ -2,7 +2,7 @@ import assert from "node:assert";
 import Axios from "axios";
 import { eq, first, get, or, pipe } from "riocuru";
 import { retryCallOnError } from "@grucloud/core/Retry.js";
-import shell from "shelljs";
+import { spawn, execFile } from "node:child_process";
 
 const hook = ({ provider }) => {
   const localPort = 8081;
@@ -28,29 +28,26 @@ const hook = ({ provider }) => {
         )();
         assert(servicePort);
 
-        const kubectlPortForwardCommand = `kubectl --namespace ${resources.Namespace.myapp.name} port-forward svc/${serviceName} ${localPort}:${servicePort}`;
+        const portForwardArgs = [
+          "--namespace",
+          resources.Namespace.myapp.name,
+          "port-forward",
+          `svc/${serviceName}`,
+          `${localPort}:${servicePort}`,
+        ];
 
-        return { kubectlPortForwardCommand, url };
+        return { portForwardArgs, url };
       },
       actions: [
         {
           name: `exec: check web server at`,
-          command: async ({ kubectlPortForwardCommand, url }) => {
+          command: async ({ portForwardArgs, url }) => {
             // start kubectl port-forward
-            var child = shell.exec(kubectlPortForwardCommand, { async: true });
-            child.stdout.on("data", function (data) {
-              //console.log(data);
+            const child = spawn("kubectl", portForwardArgs, {
+              stdio: "inherit",
             });
-            child.stderr.on("data", function (data) {
-              console.error(data);
-            });
+            child.on("error", (error) => console.error(error));
 
-            // child.on("exit", function (code, signal) {
-            //   console.log(
-            //     `${kubectlPortForwardCommand} code ${code} and signal ${signal}`
-            //   );
-            // });
-            // Retry to get the web page.
             await retryCallOnError({
               name: `get ${url}`,
               fn: () => axios.get(url),
@@ -66,7 +63,7 @@ const hook = ({ provider }) => {
               config: { retryCount: 20, retryDelay: 5e3 },
             });
             // Open a browser
-            shell.exec(`open ${url}`, { async: true });
+            execFile("open", [url]);
           },
         },
       ],
