@@ -14,9 +14,9 @@
   "license": "ISC",
   "dependencies": {
     "@grucloud/core": "^13.2.5",
+    "@grucloud/http-client": "^13.2.5",
     "@grucloud/yaml": "^13.2.5",
-    "riocuru": "0.10.2",
-    "undici": "8.14.1"
+    "riocuru": "0.10.2"
   },
   "devDependencies": {
     "mocha": "12.0.3",

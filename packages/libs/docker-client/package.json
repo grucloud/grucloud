@@ -16,8 +16,7 @@
   "license": "ISC",
   "dependencies": {
     "@grucloud/http-client": "^13.2.5",
-    "riocuru": "0.10.2",
-    "undici": "8.14.1"
+    "riocuru": "0.10.2"
   },
   "publishConfig": {
     "access": "public"

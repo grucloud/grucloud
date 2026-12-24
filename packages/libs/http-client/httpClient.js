@@ -139,17 +139,15 @@ const buildFetchInit = ({
   data,
   timeout,
   body,
-  dispatcher,
 }) => ({
   method,
   headers: buildHeaders({ contentType, onHeaders, headers, data }),
   signal: AbortSignal.timeout(timeout),
   ...(not(eq(body, undefined))() && { body }),
-  ...(dispatcher && { dispatcher }),
 });
 
 const executeRequest =
-  ({ baseURL, dispatcher, onHeaders, contentType, timeout, fetch, logger }) =>
+  ({ baseURL, onHeaders, contentType, timeout, fetch, logger }) =>
   ({
     url = "",
     method = "GET",
@@ -158,12 +156,10 @@ const executeRequest =
     baseURL: reqBaseURL,
     responseType,
     timeout: reqTimeout,
-    dispatcher: reqDispatcher,
   }) =>
     pipe(
       () => ({
         effectiveBaseURL: reqBaseURL ?? baseURL,
-        effectiveDispatcher: reqDispatcher ?? dispatcher,
       }),
       assign({
         fullUrl: pipe(
@@ -190,7 +186,6 @@ const executeRequest =
             data: () => data,
             timeout: () => reqTimeout ?? timeout,
             body: get("body"),
-            dispatcher: get("effectiveDispatcher"),
           }),
           buildFetchInit
         ),
@@ -269,7 +264,6 @@ const callOnce = callProp("fn");
 // retry gets { name, fn }, and calls fn until it is happy with the result: only for get and post
 export const createHttpClient = ({
   baseURL = "",
-  dispatcher,
   onHeaders = () => ({}),
   contentType = "application/json",
   timeout = 30e3,
@@ -278,7 +272,7 @@ export const createHttpClient = ({
   retry = callOnce,
 } = {}) =>
   pipe(
-    { baseURL, dispatcher, onHeaders, contentType, timeout, fetch, logger },
+    { baseURL, onHeaders, contentType, timeout, fetch, logger },
     makeRequest,
     (request) => ({
       request,
@@ -306,3 +300,5 @@ export const createHttpClient = ({
         request(url, { ...config, method: "DELETE" }),
     })
   );
+
+export { createNodeFetch } from "./nodeFetch.js";

@@ -23,7 +23,7 @@ const docker = DockerClient({
 });
 ```
 
-These options and the other ones of [@grucloud/http-client](https://github.com/grucloud/grucloud/tree/main/packages/libs/http-client) are optional. `dispatcher` is ignored: the client creates its own. The default timeout is 10 minutes, and does not apply to the logs.
+These options and the other ones of [@grucloud/http-client](https://github.com/grucloud/grucloud/tree/main/packages/libs/http-client) are optional. `fetch` is ignored: the client creates its own. The default timeout is 10 minutes, and does not apply to the logs.
 
 To use HTTP instead of the socket:
 

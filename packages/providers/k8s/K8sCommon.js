@@ -20,10 +20,11 @@ import {
   pipe,
   switchCase,
   tap,
+  when,
 } from "riocuru";
 
 import fs from "node:fs/promises";
-import { Agent } from "undici";
+import { createNodeFetch } from "@grucloud/http-client";
 import Logger from "@grucloud/core/logger.js";
 const logger = Logger({ prefix: "K8sCommon" });
 import { tos } from "@grucloud/core/tos.js";
@@ -241,14 +242,9 @@ export const createHttpClientK8s = ({ config, contentType }) =>
           tap((cluster) => {
             assert(cluster);
           }),
-          (cluster) =>
-            new Agent({
-              connect: {
-                ca: [
-                  Buffer.from(cluster["certificate-authority-data"], "base64"),
-                ],
-              },
-            })
+          (cluster) => ({
+            ca: Buffer.from(cluster["certificate-authority-data"], "base64"),
+          })
         ),
         // AWS EKS, minikube
         and(get("client-certificate"), get("client-key")),
@@ -257,30 +253,21 @@ export const createHttpClientK8s = ({ config, contentType }) =>
             cert: pipe(get("client-certificate"), fs.readFile),
             key: pipe(get("client-key"), fs.readFile),
           }),
-          ({ cert, key }) =>
-            new Agent({
-              connect: {
-                rejectUnauthorized: false,
-                cert,
-                key,
-              },
-            })
+          assign({ rejectUnauthorized: false })
         ),
         // Azure AKS
         and(get("client-certificate-data"), get("client-key-data")),
-        (user) =>
-          new Agent({
-            connect: {
-              rejectUnauthorized: false,
-              cert: Buffer.from(user["client-certificate-data"], "base64"),
-              key: Buffer.from(user["client-key-data"], "base64"),
-            },
-          }),
+        (user) => ({
+          rejectUnauthorized: false,
+          cert: Buffer.from(user["client-certificate-data"], "base64"),
+          key: Buffer.from(user["client-key-data"], "base64"),
+        }),
         undefined
       ),
-      (dispatcher) => ({
+      when(Boolean, createNodeFetch),
+      (fetch) => ({
         contentType,
-        dispatcher,
+        fetch,
         timeout: 15e3,
         onHeaders: pipe(
           tap(() => {

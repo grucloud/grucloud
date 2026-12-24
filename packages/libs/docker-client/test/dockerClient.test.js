@@ -22,13 +22,13 @@ const DOCKER_SOCKET = "/var/run/docker.sock";
 const answers = new Map([
   ["POST /v1.41/images/create?fromImage=hello-world:latest", [200, "{}\n{}"]],
   ["POST /v1.41/containers/create?name=test", [201, '{"Id":"1"}']],
-  ["GET /v1.41/containers/1/json?", [200, '{"State":{"Status":"created"}}']],
+  ["GET /v1.41/containers/1/json", [200, '{"State":{"Status":"created"}}']],
   ["POST /v1.41/containers/test/start", [204]],
   ["POST /v1.41/containers/test/wait", [200, '{"StatusCode":0}']],
   ["GET /v1.41/containers/test/logs?stdout=1", [200, "Hello from Docker!"]],
   ["GET /v1.41/containers/json?all=1", [200, '[{"Names":["/test"]}]']],
   ["DELETE /v1.41/containers/test", [204]],
-  ["GET /v1.41/containers/json?", [200, "[]"]],
+  ["GET /v1.41/containers/json", [200, "[]"]],
 ]);
 
 const NOT_FOUND = [404, '{"message":"No such container"}'];
@@ -141,7 +141,7 @@ describe("DockerClient", function () {
         assert.deepEqual(requests, [
           "POST /v1.41/images/create?fromImage=hello-world:latest",
           'POST /v1.41/containers/create?name=test {"Image":"hello-world"}',
-          "GET /v1.41/containers/1/json?",
+          "GET /v1.41/containers/1/json",
           "POST /v1.41/containers/test/start",
           "POST /v1.41/containers/test/wait",
           "GET /v1.41/containers/test/logs?stdout=1",

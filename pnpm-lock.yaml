@@ -9979,9 +9979,6 @@ importers:
       riocuru:
         specifier: 0.10.2
         version: 0.10.2
-      undici:
-        specifier: 8.14.1
-        version: 8.14.1
 
   packages/libs/graph:
     dependencies:
@@ -10851,15 +10848,15 @@ importers:
       '@grucloud/core':
         specifier: ^13.2.5
         version: link:../../core
+      '@grucloud/http-client':
+        specifier: ^13.2.5
+        version: link:../../libs/http-client
       '@grucloud/yaml':
         specifier: ^13.2.5
         version: link:../../libs/yaml
       riocuru:
         specifier: 0.10.2
         version: 0.10.2
-      undici:
-        specifier: 8.14.1
-        version: 8.14.1
     devDependencies:
       mocha:
         specifier: 12.0.3

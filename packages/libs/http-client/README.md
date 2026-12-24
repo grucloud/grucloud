@@ -17,18 +17,37 @@ await client.request("/items/1", { method: "DELETE", timeout: 5e3 });
 
 The methods are `get(url, config)`, `delete(url, config)`, `post(url, data, config)`, `put(url, data, config)`, `patch(url, data, config)` and `request(url, config)`. An object is sent as JSON, and a JSON answer is parsed.
 
-| Option        | Default              |                                                                   |
-| ------------- | -------------------- | ----------------------------------------------------------------- |
-| `baseURL`     | `""`                 | Added before the URLs, except the absolute ones                   |
-| `onHeaders`   | `() => ({})`         | Called for each request, not async                                |
-| `contentType` | `"application/json"` |                                                                   |
-| `timeout`     | `30000`              | In milliseconds                                                   |
-| `dispatcher`  |                      | An `Agent` of undici, for the certificates                        |
-| `fetch`       | `globalThis.fetch`   | For the tests                                                     |
-| `logger`      | logs nothing         | `{ debug, info }`                                                 |
-| `retry`       | tries once           | Gets `{ name, fn }` and calls `fn`. Only used by `get` and `post` |
+| Option        | Default              |                                                                    |
+| ------------- | -------------------- | ------------------------------------------------------------------ |
+| `baseURL`     | `""`                 | Added before the URLs, except the absolute ones                    |
+| `onHeaders`   | `() => ({})`         | Called for each request, not async                                 |
+| `contentType` | `"application/json"` |                                                                    |
+| `timeout`     | `30000`              | In milliseconds                                                    |
+| `fetch`       | `globalThis.fetch`   | For the certificates and the sockets, see below, and for the tests |
+| `logger`      | logs nothing         | `{ debug, info }`                                                  |
+| `retry`       | tries once           | Gets `{ name, fn }` and calls `fn`. Only used by `get` and `post`  |
 
-The `config` of a request can have `headers`, `baseURL`, `timeout`, `dispatcher`, and `responseType`: `"arraybuffer"` to get a `Buffer`, or `"stream"` to get a `Readable`. The timeout includes the time to read the answer.
+The `config` of a request can have `headers`, `baseURL`, `timeout`, and `responseType`: `"arraybuffer"` to get a `Buffer`, or `"stream"` to get a `Readable`. The timeout includes the time to read the answer.
+
+## Certificates and unix sockets
+
+`createNodeFetch` gives a function like `fetch`, with the options that `fetch` does not have:
+
+```js
+import { createHttpClient, createNodeFetch } from "@grucloud/http-client";
+
+const kubernetes = createHttpClient({
+  baseURL: "https://cluster.example.com",
+  fetch: createNodeFetch({ ca, cert, key }),
+});
+
+const docker = createHttpClient({
+  baseURL: "http://localhost/v1.41",
+  fetch: createNodeFetch({ socketPath: "/var/run/docker.sock" }),
+});
+```
+
+The options are the ones of the [`Agent` of Node](https://nodejs.org/api/https.html#class-httpsagent). There are differences with `fetch`: the body is a string or a buffer, the redirections are not followed, and the answers are not decompressed because it does not ask for it.
 
 ## Errors
 

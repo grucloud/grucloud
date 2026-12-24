@@ -1,6 +1,5 @@
-import { Agent } from "undici";
-import { all, assign, defaultsDeep, get, map, omit, pipe } from "riocuru";
-import { createHttpClient } from "@grucloud/http-client";
+import { all, assign, defaultsDeep, get, map, omit, pick, pipe } from "riocuru";
+import { createHttpClient, createNodeFetch } from "@grucloud/http-client";
 import { containersSpec, imagesSpec } from "./specs.js";
 
 const configDefault = {
@@ -8,14 +7,6 @@ const configDefault = {
   socketPath: "/var/run/docker.sock",
   timeout: 10 * 60e3,
 };
-
-// Only `timeout` limits a request: undici would stop after 5 minutes, too early to wait for a container.
-const createDispatcher = ({ socketPath }) =>
-  new Agent({
-    headersTimeout: 0,
-    bodyTimeout: 0,
-    connect: { ...(socketPath && { socketPath }) },
-  });
 
 // An operation sends the request of its spec, and gives the data of the answer.
 const createOperation =
@@ -32,7 +23,7 @@ const createOperations = (specs) => (client) =>
 
 export const DockerClient = pipe(
   defaultsDeep(configDefault),
-  assign({ dispatcher: createDispatcher }),
+  assign({ fetch: pipe(pick(["socketPath"]), createNodeFetch) }),
   omit(["socketPath"]),
   createHttpClient,
   all({
