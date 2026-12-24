@@ -138,10 +138,10 @@
     "@aws-sdk/node-config-provider": "3.329.0",
     "@aws-sdk/s3-request-presigner": "3.332.0",
     "@grucloud/change-case": "^13.2.5",
+    "@grucloud/cidr": "^13.2.5",
     "@grucloud/core": "^13.2.5",
     "@grucloud/diff": "^13.2.5",
     "@grucloud/yaml": "^13.2.5",
-    "cidr-tools": "5.1.4",
     "riocuru": "0.10.2"
   },
   "devDependencies": {

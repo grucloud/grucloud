@@ -21,7 +21,7 @@ import {
 } from "riocuru";
 import assert from "node:assert";
 
-import { ipToInt32, ipDotFromInt32 } from "@grucloud/core/ipUtils.js";
+import { ipToInt32, ipDotFromInt32 } from "@grucloud/cidr";
 import Logger from "@grucloud/core/logger.js";
 const logger = Logger({ prefix: "AwsNatGateway" });
 import { tos } from "@grucloud/core/tos.js";

@@ -38,7 +38,8 @@ import {
   cidrSubnetV4,
   cidrsToNewBits,
   cidrsToNetworkNumber,
-} from "@grucloud/core/ipUtils.js";
+  cidrToSubnetPrefixV6,
+} from "@grucloud/cidr";
 
 import {
   findNameInTagsOrId,
@@ -156,14 +157,7 @@ const filterLiveSubnetV4 = ({ lives, providerConfig }) =>
 const filterLiveSubnetV6 = when(
   getFirstIpv6CidrBlock,
   assign({
-    Ipv6SubnetPrefix: pipe(
-      getFirstIpv6CidrBlock,
-
-      callProp("split", "/"),
-      first,
-      callProp("replaceAll", "::", ""),
-      callProp("slice", -2)
-    ),
+    Ipv6SubnetPrefix: pipe(getFirstIpv6CidrBlock, cidrToSubnetPrefixV6),
   })
 );
 
@@ -445,10 +439,7 @@ export const EC2Subnet = ({ compare }) => ({
               pipe(
                 first,
                 get("Ipv6CidrBlock"),
-                cidrSubnetV6({
-                  subnetPrefix: Ipv6SubnetPrefix,
-                  prefixLength: "64",
-                })
+                cidrSubnetV6({ subnetPrefix: Ipv6SubnetPrefix })
               )
             )
           ),

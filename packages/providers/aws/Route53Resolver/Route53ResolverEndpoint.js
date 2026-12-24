@@ -19,7 +19,7 @@ import {
   when,
 } from "riocuru";
 import { getField } from "@grucloud/core/ProviderCommon.js";
-import { ipToInt32 } from "@grucloud/core/ipUtils.js";
+import { ipToInt32 } from "@grucloud/cidr";
 import { replaceWithName } from "@grucloud/core/Common.js";
 
 import { buildTags, getNewCallerReference } from "../AwsCommon.js";
@@ -165,10 +165,12 @@ export const Route53ResolverEndpoint = ({}) => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html#deleteResolverEndpoint-property
   destroy: { method: "deleteResolverEndpoint", pickId },
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,

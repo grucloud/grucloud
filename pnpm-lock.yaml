@@ -9936,9 +9936,6 @@ importers:
       eslint-plugin-autofix:
         specifier: 1.1.0
         version: 1.1.0(eslint@8.54.0(supports-color@8.1.1))
-      netmask:
-        specifier: 2.0.2
-        version: 2.0.2
       prettier:
         specifier: 3.1.0
         version: 3.1.0
@@ -9990,6 +9987,12 @@ importers:
         version: link:../../../tools/k8sManifest2Code
 
   packages/libs/change-case:
+    dependencies:
+      riocuru:
+        specifier: 0.10.2
+        version: 0.10.2
+
+  packages/libs/cidr:
     dependencies:
       riocuru:
         specifier: 0.10.2
@@ -10311,6 +10314,9 @@ importers:
       '@grucloud/change-case':
         specifier: ^13.2.5
         version: link:../../libs/change-case
+      '@grucloud/cidr':
+        specifier: ^13.2.5
+        version: link:../../libs/cidr
       '@grucloud/core':
         specifier: ^13.2.5
         version: link:../../core
@@ -10320,9 +10326,6 @@ importers:
       '@grucloud/yaml':
         specifier: ^13.2.5
         version: link:../../libs/yaml
-      cidr-tools:
-        specifier: 5.1.4
-        version: 5.1.4
       riocuru:
         specifier: 0.10.2
         version: 0.10.2
@@ -14214,14 +14217,6 @@ packages:
     resolution: {integrity: sha512-77PSwercCZU2Fc4sX94eF8k8Pxte6JAwL4/ICZLFjJLqegs7kCuAsqqj/70NQF6TvDpgFjkubQB2FW2ZZddvQg==}
     engines: {node: '>=8'}
 
-  cidr-regex@4.0.2:
-    resolution: {integrity: sha512-xvqVyyE8emYjipWVxsA+Vcsbt8TbJJsTHbOeMMA5qsmXUu5VZJzNBGwI4rr1IZ0FQI2z7bfry4NNACP5Cf67CA==}
-    engines: {node: '>=14'}
-
-  cidr-tools@5.1.4:
-    resolution: {integrity: sha512-B/bAEkLqIKjPq24m4htyDClMd+SODEOPEbqiA5mC3HoJsq+QAJfPJCd7ajhecE3fGY26dxj8AxAvNyFFZlPa/Q==}
-    engines: {node: '>=14'}
-
   clean-stack@2.2.0:
     resolution: {integrity: sha512-4diC9HaTE+KRAMWhDhrGOECgWZxoevMc5TlkObMqNSsVU62PYzXZ/SMTjzyGAFF1YusgxGcSWTEXBhp0CPwQ1A==}
     engines: {node: '>=6'}
@@ -15210,14 +15205,6 @@ packages:
     resolution: {integrity: sha512-00LYkM6byILa9eQIx6qoaXCM40xTLd56AZ4vyaPW3YTyb49VZYPo5xsiAq4tuQ54GH4R7gVdYScJ1B7B77PuTg==}
     engines: {node: '>= 12'}
 
-  ip-bigint@6.0.0:
-    resolution: {integrity: sha512-68+9IteBghKVV49Aqw9Q5qnz4nF4wy1y63iN+DQSeJU75nO/NASEBFEg+mgfEK96p2m8yNWaFod4jP01pHObiw==}
-    engines: {node: '>=14'}
-
-  ip-regex@5.0.0:
-    resolution: {integrity: sha512-fOCG6lhoKKakwv+C6KdsOnGvgXnmgfmp0myi3bcNwj3qfwPAxRKWEuFhvEFF7ceYIz6+1jRZ+yguLFAmUNPEfw==}
-    engines: {node: ^12.20.0 || ^14.13.1 || >=16.0.0}
-
   is-arrayish@0.2.1:
     resolution: {integrity: sha512-zz06S8t0ozoDXMG+ube26zeCTNXcKIPJZJi8hBrF4idCLms4CG9QtK7qBl1boi5ODzFpjswb5JPmHCbMpjaYzg==}
 
@@ -15901,10 +15888,6 @@ packages:
 
   neo-async@2.6.2:
     resolution: {integrity: sha512-Yd3UES5mWCSqR+qNT93S3UoYUkqAZ9lLg8a7g9rimsWmYGK8cVToA4/sF3RrshdyV3sAGMXVUmpMYOw+dLpOuw==}
-
-  netmask@2.0.2:
-    resolution: {integrity: sha512-dBpDMdxv9Irdq66304OLfEmQ9tbNRFnFTuZiLo+bD+r332bBmMJ8GBLXklIXXgxd3+v9+KUnZaUR5PJMa75Gsg==}
-    engines: {node: '>= 0.4.0'}
 
   nice-try@1.0.5:
     resolution: {integrity: sha512-1nh45deeb5olNY7eX82BkPO7SSxR5SSYJiPTrTdFUVYwAl8CKMA5N9PjTYkHiRjisVcxcQ1HXdLhx2qxxJzLNQ==}
@@ -16717,9 +16700,6 @@ packages:
 
   stream-browserify@3.0.0:
     resolution: {integrity: sha512-H73RAHsVBapbim0tU2JwwOiXUj+fikfiaoYAKHF3VJfA0pe2BCzkhAHBlLG6REzE+2WNZcxOXjK7lkso+9euLA==}
-
-  string-natural-compare@3.0.1:
-    resolution: {integrity: sha512-n3sPwynL1nwKi3WJ6AIsClwBMa0zTi54fn2oLU6ndfTSIO05xaznjSf15PcBZU6FNWbmN5Q6cxT4V5hGvB4taw==}
 
   string-similarity@4.0.4:
     resolution: {integrity: sha512-/q/8Q4Bl4ZKAPjj8WerIBJWALKkaPRfrvhfF8k/B23i4nzrlRj2/go1m90In7nG/3XDSbOo0+pu6RvCTM9RGMQ==}
@@ -26826,17 +26806,6 @@ snapshots:
 
   ci-info@4.4.0: {}
 
-  cidr-regex@4.0.2:
-    dependencies:
-      ip-regex: 5.0.0
-
-  cidr-tools@5.1.4:
-    dependencies:
-      cidr-regex: 4.0.2
-      ip-bigint: 6.0.0
-      ip-regex: 5.0.0
-      string-natural-compare: 3.0.1
-
   clean-stack@2.2.0: {}
 
   cli-cursor@3.1.0:
@@ -27948,10 +27917,6 @@ snapshots:
 
   ip-address@10.7.6: {}
 
-  ip-bigint@6.0.0: {}
-
-  ip-regex@5.0.0: {}
-
   is-arrayish@0.2.1: {}
 
   is-binary-path@2.1.0:
@@ -28943,8 +28908,6 @@ snapshots:
 
   neo-async@2.6.2: {}
 
-  netmask@2.0.2: {}
-
   nice-try@1.0.5: {}
 
   nise@5.1.9:
@@ -29920,8 +29883,6 @@ snapshots:
     dependencies:
       inherits: 2.0.4
       readable-stream: 3.6.2
-
-  string-natural-compare@3.0.1: {}
 
   string-similarity@4.0.4: {}
 

@@ -22,7 +22,7 @@ import {
 } from "riocuru";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { omitIfEmpty } from "@grucloud/core/Common.js";
-import { ipToInt32 } from "@grucloud/core/ipUtils.js";
+import { ipToInt32 } from "@grucloud/cidr";
 
 import { buildTags, getNewCallerReference } from "../AwsCommon.js";
 import { Tagger, assignTags } from "./Route53ResolverCommon.js";
@@ -168,10 +168,12 @@ export const Route53ResolverRule = ({ spec, config }) => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53Resolver.html#deleteResolverRule-property
   destroy: { method: "deleteResolverRule", pickId },
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,

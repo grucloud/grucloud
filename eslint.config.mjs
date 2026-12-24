@@ -4,6 +4,7 @@ import riocuru from "eslint-plugin-riocuru";
 const riocuruPackages = [
   "packages/core",
   "packages/libs/change-case",
+  "packages/libs/cidr",
   "packages/libs/cli-table",
   "packages/libs/commander",
   "packages/libs/deep-object-diff",
