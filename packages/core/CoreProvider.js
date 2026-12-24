@@ -1908,6 +1908,7 @@ const finalizeProvider = (ctx) =>
       })
     ),
     // The closures above hold provider: complete that same object.
+    // enhanced only has functions: Object.assign would freeze a getter to its first value.
     // eslint-disable-next-line riocuru/no-object-assign-mutation
     (enhanced) => Object.assign(ctx.provider, enhanced)
   )();
