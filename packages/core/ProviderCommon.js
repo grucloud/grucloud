@@ -307,16 +307,16 @@ const setCompleted = ({ state, uri, spinnies, spinnerMap, displayText }) =>
     state,
     assign({ completed: () => state.completed + 1 }),
     tap((newState) => {
-      spinnies.update(uri, {
+      spinnies.update({
+        name: uri,
         text: displayText(newState),
         color: "cyanBright",
-        status: "spinning",
       });
       spinnerMap.set(uri, { state: newState });
     }),
     get("completed"),
     tap.if(eq(state.total), () => {
-      spinnies.succeed(uri);
+      spinnies.succeed({ name: uri });
       spinnerMap.delete(uri);
     })
   );

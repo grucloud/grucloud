@@ -11,9 +11,7 @@ import {
 } from "riocuru";
 import { captureCommand } from "../../utils/shellRun.js";
 import prompts from "prompts";
-import Spinnies from "spinnies";
-const frames = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
-const spinner = { interval: 300, frames };
+import { createSpinnies } from "@grucloud/spinnies";
 
 const promptOnCancel = (prompt) => {
   console.log("Canceled, quit now");
@@ -26,47 +24,47 @@ export const myPrompts = (question) =>
 const execCommand =
   ({ textStart, textEnd, textError }) =>
   (asyncCommand) =>
-    pipe(
-      () => new Spinnies({ spinner }),
-      (spinnies) =>
-        pipe(
-          tap((params) => {
-            assert(isFunction(asyncCommand));
-          }),
-          tap(() => {
-            spinnies.add(textStart, {
-              text: textStart,
-              color: "green",
-              status: "spinning",
-            });
-          }),
-          tryCatch(
-            pipe(
-              asyncCommand,
-              tap((result) => {
-                spinnies.succeed(textStart, {
-                  text: pipe(
-                    textEnd,
-                    switchCase(
-                      identity,
-                      pipe(() => ({ textStart, result }), textEnd),
-                      () => textStart
-                    )
-                  ),
-                });
-              })
-            ),
-            pipe(
-              tap((error) => {
-                spinnies.fail(textStart, {
-                  text: `${textError ?? textStart}, error: ${error}`,
-                });
-              }),
-              all({ displayed: true, message: identity }),
-              (error) => Promise.reject(error)
-            )
+    pipe(createSpinnies, (spinnies) =>
+      pipe(
+        tap((params) => {
+          assert(isFunction(asyncCommand));
+        }),
+        tap(() => {
+          spinnies.add({
+            name: textStart,
+            text: textStart,
+            color: "green",
+          });
+        }),
+        tryCatch(
+          pipe(
+            asyncCommand,
+            tap((result) => {
+              spinnies.succeed({
+                name: textStart,
+                text: pipe(
+                  textEnd,
+                  switchCase(
+                    identity,
+                    pipe(() => ({ textStart, result }), textEnd),
+                    () => textStart
+                  )
+                ),
+              });
+            })
+          ),
+          pipe(
+            tap((error) => {
+              spinnies.fail({
+                name: textStart,
+                text: `${textError ?? textStart}, error: ${error}`,
+              });
+            }),
+            all({ displayed: true, message: identity }),
+            (error) => Promise.reject(error)
           )
-        )()
+        )
+      )()
     )();
 
 export const execCommandShell =

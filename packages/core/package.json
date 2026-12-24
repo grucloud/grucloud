@@ -33,6 +33,7 @@
     "@grucloud/diff": "^13.2.5",
     "@grucloud/mindmap": "0.4.0",
     "@grucloud/pluralize": "^13.2.5",
+    "@grucloud/spinnies": "^13.2.5",
     "@knowvah/dot-engine": "2.13.1",
     "commander": "10.0.1",
     "eslint": "8.54.0",
@@ -44,7 +45,6 @@
     "prettier": "3.1.0",
     "prompts": "2.4.2",
     "riocuru": "0.10.2",
-    "spinnies": "0.5.1",
     "winston": "3.8.2"
   },
   "repository": {

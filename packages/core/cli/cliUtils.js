@@ -1,4 +1,4 @@
-import Spinnies from "spinnies";
+import { createSpinnies } from "@grucloud/spinnies";
 import assert from "assert";
 import { outputFile } from "../utils/outputFile.js";
 import path from "path";
@@ -29,22 +29,10 @@ import { tos } from "../tos.js";
 import { ProviderGru } from "../ProviderGru.js";
 const logger = createLogger({ prefix: "CliUtils" });
 
-const frames = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
-
-const spinner = { interval: 300, frames };
-
 const createOnDoneDefault =
   ({ spinnies, uri, displayText }) =>
   ({ state, spinnerMap }) => {
-    // logger.debug(
-    //   `onDoneDefault: uri: ${uri} `,
-    //   JSON.stringify(spinnies.spinners.mock)
-    // );
-
-    spinnies.update(uri, {
-      text: displayText(state),
-      status: "succeed",
-    });
+    spinnies.succeed({ name: uri, text: displayText(state) });
 
     spinnerMap.delete(uri);
   };
@@ -99,7 +87,7 @@ const createOnStateChange =
                   //logger.debug(`spinnies: create uri: ${uri}`);
                   spinnerList.push(uri);
                   assert(
-                    !spinnies.pick(uri),
+                    !spinnies.get(uri),
                     `${uri} already created, list: ${tos(spinnerList)}`
                   );
                   spinnerMap.set(uri, { state: context.state });
@@ -107,7 +95,8 @@ const createOnStateChange =
                 tap.if(
                   not(() => hide),
                   () => {
-                    spinnies.add(uri, {
+                    spinnies.add({
+                      name: uri,
                       text: displayText(context.state),
                       indent,
                       color: "yellow",
@@ -127,15 +116,15 @@ const createOnStateChange =
                     not(() => hide),
                     (spinner) => {
                       assert(
-                        spinnies.pick(uri),
+                        spinnies.get(uri),
                         `spinnies create in running state: ${uri}, spinnerList: ${spinnerList.join(
                           "\n"
                         )}`
                       );
-                      spinnies.update(uri, {
+                      spinnies.update({
+                        name: uri,
                         text: displayText(spinner.state),
                         color: "cyanBright",
-                        status: "spinning",
                       });
                     }
                   )
@@ -145,7 +134,7 @@ const createOnStateChange =
               tap.if(
                 or(
                   () => hide,
-                  () => spinnies.pick(uri)
+                  () => spinnies.get(uri)
                 ),
                 pipe(
                   () => spinnerMap.get(uri),
@@ -170,10 +159,14 @@ const createOnStateChange =
                 switchCase(
                   () => hide,
                   () => {
-                    onError({ state: spinner.state, spinnerMap, spinnies });
+                    onError({
+                      state: spinnerMap.get(uri)?.state,
+                      spinnerMap,
+                      spinnies,
+                    });
                   },
                   pipe(
-                    () => spinnies.pick(uri),
+                    () => spinnies.get(uri),
                     switchCase(
                       not(identity),
                       () => {
@@ -207,9 +200,9 @@ const createOnStateChange =
                             tap((textWithError) => {
                               logger.error(textWithError);
 
-                              spinnies.fail(uri, { text: textWithError });
+                              spinnies.fail({ name: uri, text: textWithError });
                               onError({
-                                state: spinner.state,
+                                state: spinnerMap.get(uri).state,
                                 spinnerMap,
                                 spinnies,
                               });
@@ -236,10 +229,10 @@ const runAsyncCommand = ({ ws, text, command }) =>
       assert(text);
       assert(command);
     }),
-    () => ({
-      spinnies: new Spinnies({ spinner }),
-      spinnerList: [],
-      spinnerMap: new Map(),
+    all({
+      spinnies: () => createSpinnies(),
+      spinnerList: () => [],
+      spinnerMap: () => new Map(),
     }),
     ({ spinnies, spinnerList, spinnerMap }) =>
       tryCatch(

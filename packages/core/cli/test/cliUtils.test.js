@@ -1,7 +1,46 @@
 import { describe, it } from "node:test";
 import assert from "assert";
-import { get, pipe, tap, tryCatch, unless } from "riocuru";
+import {
+  all,
+  assign,
+  callProp,
+  first,
+  forEach,
+  get,
+  map,
+  objOf,
+  pick,
+  pipe,
+  tap,
+  tryCatch,
+  unless,
+} from "riocuru";
 import { runAsyncCommand } from "../cliUtils.js";
+const contextOf = assign({
+  displayText:
+    ({ uri }) =>
+    () =>
+      uri,
+  state: pick(["uri"]),
+});
+
+const sendStates =
+  ({ onError }) =>
+  ({ onStateChange }) =>
+    pipe(
+      [
+        { uri: "a", nextState: "WAITING" },
+        { uri: "a", nextState: "RUNNING" },
+        { uri: "a", nextState: "DONE" },
+        { uri: "b", nextState: "WAITING", onError },
+        { uri: "b", nextState: "ERROR", onError },
+        { uri: "c", nextState: "WAITING", onError, hide: true },
+        { uri: "c", nextState: "ERROR", onError, hide: true },
+      ],
+      map(all({ nextState: get("nextState"), context: contextOf })),
+      forEach(onStateChange)
+    );
+
 describe("cliUtils", function () {
   it("runAsyncCommand", () =>
     pipe(
@@ -50,4 +89,23 @@ describe("cliUtils", function () {
         )
       )
     ));
+  it(
+    "StateChange, an error gives the state to onError",
+    pipe(
+      get("mock"),
+      callProp("fn"),
+      objOf("onError"),
+      tap(
+        pipe(
+          all({ text: () => "states", command: sendStates }),
+          runAsyncCommand
+        )
+      ),
+      get("onError.mock.calls"),
+      map(pipe(get("arguments"), first, get("state"))),
+      (states) => {
+        assert.deepEqual(states, [{ uri: "b" }, { uri: "c" }]);
+      }
+    )
+  );
 });

@@ -1,6 +1,6 @@
 import assert from "node:assert";
-import { assign, eq, pipe, switchCase, tap, unless, when } from "riocuru";
-import Spinnies from "spinnies";
+import { all, assign, eq, pipe, switchCase, tap, unless, when } from "riocuru";
+import { createSpinnies as createSpinners } from "@grucloud/spinnies";
 
 const onDoneDefault = ({ uri, displayText, spinnies, spinnerMap }) => {
   assert(uri);
@@ -26,9 +26,10 @@ const handleWaiting = ({
   spinnies,
   spinnerMap,
 }) => {
-  assert(!spinnies.pick(uri), `${uri} already created`);
+  assert(!spinnies.get(uri), `${uri} already created`);
   spinnerMap.set(uri, { state });
-  spinnies.add(uri, {
+  spinnies.add({
+    name: uri,
     text: displayText(state),
     indent,
     color: "yellow",
@@ -36,11 +37,11 @@ const handleWaiting = ({
 };
 
 const handleRunning = ({ uri, displayText, state, spinnies }) => {
-  assert(spinnies.pick(uri), `spinnies create in running state: ${uri}`);
-  spinnies.update(uri, {
+  assert(spinnies.get(uri), `spinnies create in running state: ${uri}`);
+  spinnies.update({
+    name: uri,
     text: displayText(state),
     color: "blue",
-    status: "spinning",
   });
 };
 
@@ -53,7 +54,8 @@ const handleSpinnerError = ({
   spinnies,
   spinnerMap,
 }) => {
-  spinnies.fail(uri, {
+  spinnies.fail({
+    name: uri,
     text: `${displayText(state).padEnd(30, " ")} ${error.Message ?? ""} ${
       error.message ?? ""
     }`,
@@ -64,7 +66,7 @@ const handleSpinnerError = ({
 // Runs the handler with the spinner, when both the spinny and the spinner exist.
 const withSpinner = ({ uri, spinnies, spinnerMap, handler }) =>
   pipe(
-    () => spinnies.pick(uri),
+    () => spinnies.get(uri),
     when(
       Boolean,
       pipe(() => spinnerMap.get(uri), when(Boolean, handler))
@@ -179,14 +181,9 @@ const onStateChange =
     )();
 
 export const createSpinnies = pipe(
-  () => ({
-    spinnies: new Spinnies({
-      spinner: {
-        interval: 300,
-        frames: ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"],
-      },
-    }),
-    spinnerMap: new Map(),
+  all({
+    spinnies: () => createSpinners(),
+    spinnerMap: () => new Map(),
   }),
   assign({
     onStateChange,
