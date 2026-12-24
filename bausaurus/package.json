@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "bausaurus dev",
-    "build": "bausaurus build",
+    "build": "bausaurus build && node scripts/sitemap.js",
     "preview": "bausaurus preview",
     "deploy": "gh-pages -d dist --nojekyll --cname www.grucloud.com"
   },
