@@ -16,7 +16,7 @@ import {
 } from "riocuru";
 import Path from "path";
 import { promises as fs } from "fs";
-import mime from "mime-types";
+import { lookup } from "@grucloud/mime-types";
 import { walkDir } from "./walkDir.js";
 import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import createLogger from "../logger.js";
@@ -59,11 +59,7 @@ const uploadFileToS3 =
         }),
         assign({
           ContentType: () =>
-            pipe(
-              filename,
-              mime.lookup,
-              unless(identity, "text/plain")
-            ),
+            pipe(filename, lookup, unless(identity, "text/plain")),
         }),
         tap(({ Key, ContentType }) => {
           logger.debug(`uploadFileToS3 ${s3Bucket} ${Key}, ${ContentType}`);

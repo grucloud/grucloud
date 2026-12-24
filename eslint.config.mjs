@@ -9,6 +9,7 @@ const riocuruPackages = [
   "packages/libs/deep-object-diff",
   "packages/libs/diff",
   "packages/libs/jose",
+  "packages/libs/mime-types",
   "packages/libs/pluralize",
   "packages/libs/prompts",
   "packages/libs/spinnies",

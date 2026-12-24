@@ -1,7 +1,7 @@
 const assert = require("assert");
 const path = require("path");
 
-const mime = require("mime-types");
+const mime = require("@grucloud/mime-types");
 
 const hook = require("./hook");
 const { getFiles } = require("./utils");

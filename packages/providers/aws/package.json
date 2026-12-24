@@ -142,7 +142,6 @@
     "@grucloud/diff": "^13.2.5",
     "@grucloud/yaml": "^13.2.5",
     "cidr-tools": "5.1.4",
-    "mime-types": "2.1.35",
     "riocuru": "0.10.2"
   },
   "devDependencies": {

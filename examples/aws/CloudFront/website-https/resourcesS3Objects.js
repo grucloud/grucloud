@@ -1,6 +1,6 @@
 import assert from "node:assert";
 import path from "node:path";
-import mime from "mime-types";
+import { lookup } from "@grucloud/mime-types";
 
 import { getFiles } from "./dumpster.js";
 
@@ -21,7 +21,7 @@ export const createResourcesS3Object = async ({
       dependencies: () => ({ bucket: bucketName }),
       properties: () => ({
         Key: file,
-        ContentType: mime.lookup(file) || "text/plain",
+        ContentType: lookup(file) || "text/plain",
         source: path.join(websiteDir, file),
       }),
     }))

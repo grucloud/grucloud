@@ -33,6 +33,7 @@
     "@grucloud/deep-object-diff": "^13.2.5",
     "@grucloud/diff": "^13.2.5",
     "@grucloud/jose": "^13.2.5",
+    "@grucloud/mime-types": "^13.2.5",
     "@grucloud/mindmap": "0.4.0",
     "@grucloud/pluralize": "^13.2.5",
     "@grucloud/prompts": "^13.2.5",
@@ -41,7 +42,6 @@
     "@knowvah/dot-engine": "2.13.1",
     "eslint": "8.54.0",
     "eslint-plugin-autofix": "1.1.0",
-    "mime-types": "2.1.35",
     "netmask": "2.0.2",
     "prettier": "3.1.0",
     "riocuru": "0.10.2"
