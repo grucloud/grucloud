@@ -1627,6 +1627,8 @@ const graphTarget = ({
         pipe(
           () => ({ onStateChange: identity, offline: true }),
           providerGru.startProvider,
+          // A stack which cannot start must not overwrite its diagram
+          throwIfError,
           () => ({ options: commandOptions }),
           providerGru.buildGraphTarget
         )(),
@@ -1655,6 +1657,8 @@ const graphTree = ({
         pipe(
           () => ({ onStateChange: identity, offline: true }),
           providerGru.startProvider,
+          // A stack which cannot start must not overwrite its mind map
+          throwIfError,
           () => ({ options: commandOptions }),
           providerGru.buildGraphTree
         )(),

@@ -1,5 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert";
+import { access } from "node:fs/promises";
+import { join } from "node:path";
 import { createResources } from "./MockStack.js";
 import { injectAnswers } from "@grucloud/prompts";
 
@@ -18,6 +20,11 @@ const createCli =
         ),
       }),
     });
+const svgFile = "artifacts/diagram-start-error.svg";
+const graphOptions = {
+  commandOptions: { svgFile },
+  programOptions: { workingDirectory: import.meta.dirname },
+};
 const failure = () => Promise.reject(new Error("stub-error"));
 const checkInit = ({ code, error }) => {
   assert.equal(code, 422);
@@ -65,6 +72,25 @@ describe("MockProviderCli", function () {
       startFailure("planDestroy")
     )
   );
+  ["graphTarget", "graphTree"].forEach((name) => {
+    it(
+      `${name} stops on a start error and writes no file`,
+      pipe(
+        createCli(
+          tap((provider) => {
+            provider.start = failure;
+          })
+        ),
+        tap(
+          expectFailure(callProp(name, graphOptions), ({ code, error }) => {
+            assert.equal(code, 422);
+            assert.equal(error.results[0].error.message, "stub-error");
+          })
+        ),
+        () => assert.rejects(access(join(import.meta.dirname, svgFile)))
+      )
+    );
+  });
   it(
     "delete with multiple ids",
     pipe(createCli(), (cli) =>
