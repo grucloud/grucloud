@@ -33,12 +33,14 @@ export default function (context) {
   const Feature = ({ title, Content }) =>
     div({ className: "feature" }, h1(title), p(Content()));
 
-  return function Features({ featuresContent }) {
+  function Features({ featuresContent }) {
     return div(
       {
         class: className,
       },
       featuresContent.map(Feature)
     );
-  };
+  }
+
+  return { Features };
 }

@@ -6,10 +6,10 @@ import gcCommands from "./GcCommands";
 export default function (context) {
   const { bau, css } = context;
   const { div, p } = bau.tags;
-  const Hero = hero(context);
-  const Features = features(context);
-  const GettingStarted = gettingStarted(context);
-  const GcCommands = gcCommands(context);
+  const { Hero } = hero(context);
+  const { Features } = features(context);
+  const { GettingStarted } = gettingStarted(context);
+  const { GcCommands } = gcCommands(context);
 
   const className = css`
     grid-area: main;
@@ -47,7 +47,7 @@ export default function (context) {
     },
   ];
 
-  return function Main({}) {
+  function Main({}) {
     return div(
       {
         class: className,
@@ -61,5 +61,7 @@ export default function (context) {
       GettingStarted(),
       GcCommands()
     );
-  };
+  }
+
+  return { Main };
 }

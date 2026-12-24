@@ -4,12 +4,12 @@ export default function (context) {
   const { bau, css } = context;
   const { article, a, code, div, em, h2, img, p, section, pre } = bau.tags;
 
-  const HighlightContainer = highlightContainer(context);
+  const { HighlightContainer } = highlightContainer(context);
   const className = css`
     padding: 1rem;
   `;
 
-  return function GcCommands() {
+  function GcCommands() {
     return article(
       { class: className },
       section(
@@ -80,5 +80,7 @@ export default function (context) {
         )
       )
     );
-  };
+  }
+
+  return { GcCommands };
 }

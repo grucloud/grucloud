@@ -71,10 +71,10 @@ The `npm init` command will create a basic _package.json_:
 npm init
 ```
 
-Let's install the [GruCloud Kubernetes provider](https://www.npmjs.com/package/@grucloud/provider-k8s) and the SDK. We'll also install [rubico](https://rubico.land/), needed for the post-deployment hooks, which does some final health check.
+Let's install the [GruCloud Kubernetes provider](https://www.npmjs.com/package/@grucloud/provider-k8s) and the SDK. We'll also install [riocuru](https://www.npmjs.com/package/riocuru), needed for the post-deployment hooks, which does some final health check.
 
 ```sh
-npm install @grucloud/core @grucloud/provider-k8s rubico
+npm install @grucloud/core @grucloud/provider-k8s riocuru
 ```
 
 ### config.js
@@ -210,31 +210,14 @@ When the website is up, it will open a browser at [http://localhost:8081](http:/
 
 ```js
 // hook.js
-const assert = require("assert");
-const { default: HttpClient } = require("@grucloud/core/HttpClient.js");
-const { pipe, tap, eq, get, or } = require("rubico");
-const { first } = require("rubico/x");
-const { retryCallOnError } = require("@grucloud/core/Retry.js");
-const { spawn, execFile } = require("node:child_process");
+import assert from "node:assert";
+import HttpClient from "@grucloud/core/HttpClient.js";
+import { eq, first, get, or, pipe } from "riocuru";
+import { retryCallOnError } from "@grucloud/core/Retry.js";
+import { spawn, execFile } from "node:child_process";
 
-module.exports = ({ resources, provider }) => {
+const hook = ({ provider }) => {
   const localPort = 8081;
-  const url = `http://localhost:${localPort}`;
-
-  const servicePort = pipe([
-    () => resources.service.properties({}),
-    get("spec.ports"),
-    first,
-    get("port"),
-  ])();
-
-  const portForwardArgs = [
-    "--namespace",
-    resources.namespace.name,
-    "port-forward",
-    `svc/${resources.service.name}`,
-    `${localPort}:${servicePort}`,
-  ];
 
   const client = HttpClient({
     timeout: 15e3,
@@ -242,11 +225,34 @@ module.exports = ({ resources, provider }) => {
 
   return {
     onDeployed: {
-      init: async () => {},
+      init: async () => {
+        const url = `http://localhost:${localPort}`;
+        const resources = provider.resources();
+        const serviceName = "nginx-service";
+        const service = resources.Service[`myapp::${serviceName}`];
+        assert(service);
+        const servicePort = pipe(
+          () => service.properties({}),
+          get("spec.ports"),
+          first,
+          get("port")
+        )();
+        assert(servicePort);
+
+        const portForwardArgs = [
+          "--namespace",
+          resources.Namespace.myapp.name,
+          "port-forward",
+          `svc/${serviceName}`,
+          `${localPort}:${servicePort}`,
+        ];
+
+        return { portForwardArgs, url };
+      },
       actions: [
         {
-          name: `Check web server at ${url}`,
-          command: async () => {
+          name: `exec: check web server at`,
+          command: async ({ portForwardArgs, url }) => {
             // start kubectl port-forward
             const child = spawn("kubectl", portForwardArgs, {
               stdio: "inherit",
@@ -257,10 +263,10 @@ module.exports = ({ resources, provider }) => {
               name: `get ${url}`,
               fn: () => client.request(url),
               shouldRetryOnException: ({ error }) =>
-                or([
+                or(
                   eq(get("code"), "ECONNREFUSED"),
-                  eq(get("response.status"), 404),
-                ])(error),
+                  eq(get("response.status"), 404)
+                )(error),
               isExpectedResult: (result) => {
                 assert(result.headers["content-type"], `text/html`);
                 return [200].includes(result.status);
@@ -278,6 +284,8 @@ module.exports = ({ resources, provider }) => {
     },
   };
 };
+
+export { hook as default, hook as "module.exports" };
 ```
 
 ## Workflow

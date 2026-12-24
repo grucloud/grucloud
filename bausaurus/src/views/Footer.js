@@ -72,7 +72,7 @@ export default function ({ bau, css }) {
     }
   `;
 
-  return function Footer() {
+  function Footer() {
     return footer(
       {
         class: className,
@@ -129,5 +129,7 @@ export default function ({ bau, css }) {
         )
       )
     );
-  };
+  }
+
+  return { Footer };
 }

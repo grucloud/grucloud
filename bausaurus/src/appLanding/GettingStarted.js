@@ -6,7 +6,7 @@ export default function (context) {
 
   const { svg, use } = bau.tagsNS("http://www.w3.org/2000/svg");
 
-  const Button = button(context);
+  const { Button } = button(context);
 
   const ButtonLogo = ({ href, svgHref, viewBox, ariaLabel }) =>
     Button(
@@ -19,7 +19,7 @@ export default function (context) {
     padding: 30px;
   `;
 
-  return function GettingStarted() {
+  function GettingStarted() {
     return section(
       {
         class: className,
@@ -78,5 +78,7 @@ export default function (context) {
         })
       )
     );
-  };
+  }
+
+  return { GettingStarted };
 }

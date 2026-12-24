@@ -21,12 +21,12 @@ export default function (context) {
     min-height: 100vh;
   `;
 
-  const Header = header(context);
-  const Footer = footer(context);
+  const { Header } = header(context);
+  const { Footer } = footer(context);
 
-  const LandingPage = landingPage(context);
+  const { Main: LandingPage } = landingPage(context);
 
-  return function Layout({}) {
+  function Layout({}) {
     return div(
       {
         class: className,
@@ -35,5 +35,7 @@ export default function (context) {
       LandingPage({}),
       Footer()
     );
-  };
+  }
+
+  return { Layout };
 }

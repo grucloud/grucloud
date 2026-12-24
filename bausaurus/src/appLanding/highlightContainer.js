@@ -92,5 +92,5 @@ export default function (context) {
       })
     );
 
-  return HighlightContainer;
+  return { HighlightContainer };
 }

@@ -97,7 +97,7 @@ example
 Install the npm dependencies for this AWS module:
 
 ```
-npm install @grucloud/core @grucloud/provider-aws rubico
+npm install @grucloud/core @grucloud/provider-aws
 ```
 
 ## config.js
