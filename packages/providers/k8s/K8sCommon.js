@@ -18,6 +18,7 @@ import {
   or,
   pick,
   pipe,
+  set,
   switchCase,
   tap,
   when,
@@ -64,31 +65,26 @@ const getNamespace = pipe(
 
 export { getNamespace };
 
+const omitVolumeMountsReadOnly = map(
+  when(
+    get("volumeMounts"),
+    assign({ volumeMounts: pipe(get("volumeMounts"), omit(["readOnly"])) })
+  )
+);
+
 const pickCompare = ({ metadata, spec, data }) => ({
   metadata: pipe(metadata, pick(["annotations", "labels"])),
   spec: pipe(
     () => spec,
     //TODO move in compare
-    assign({
-      template: pipe(
-        get("template"),
-        assign({
-          spec: pipe(
-            get("spec"),
-            assign({
-              containers: pipe(
-                get("containers"),
-                map(
-                  assign({
-                    volumeMounts: pipe(get("volumeMounts"), omit(["readOnly"])),
-                  })
-                )
-              ),
-            })
-          ),
-        })
-      ),
-    })
+    // Only the workloads have a template: do not add an empty one to a Pod or a Service
+    when(
+      get("template.spec.containers"),
+      set(
+        "template.spec.containers",
+        pipe(get("template.spec.containers"), omitVolumeMountsReadOnly)
+      )
+    )
   )(),
   data,
 });

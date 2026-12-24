@@ -117,7 +117,7 @@ const resourceKey = pipe(
     `${providerName}${type}::${name ?? id}`
 );
 
-const fnSpecs = pipe(
+export const fnSpecs = pipe(
   () => [
     // https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.20/#apiservice-v1-apiregistration-k8s-io
     {
@@ -291,7 +291,7 @@ const fnSpecs = pipe(
       ],
       compare: compareK8s({
         filterTarget: () =>
-          pipe(() => ({
+          assign({
             spec: pipe(
               get("spec"),
               assign({
@@ -368,7 +368,7 @@ const fnSpecs = pipe(
                 ),
               })
             ),
-          })),
+          }),
       }),
       Client: ({ config, spec }) =>
         createResourceNamespace({
@@ -1098,40 +1098,38 @@ export const K8sProvider = ({
         "config must be a function"
       );
     }),
-    () => ({
-      accessToken: undefined,
-      kubeConfig: undefined,
-    }),
+    // Set by start and read later: assign copies its input, so what changes is kept in one shared object.
+    () => ({ session: { accessToken: undefined, kubeConfig: undefined } }),
     assign({
       //TODO use common mergedConfig
-      mergedConfig: (state) =>
+      mergedConfig: ({ session }) =>
         pipe(
           () => [...configs, config],
           filter(identity),
           reduce((acc, config) => pipe(acc, defaultsDeep(config(acc))), {
             stage,
-            accessToken: () => state.accessToken,
+            accessToken: () => session.accessToken,
             kubeConfig: () =>
               pipe(
                 tap(() => {
                   assert(
-                    state.kubeConfig,
+                    session.kubeConfig,
                     "kubeConfig not set, provider not started"
                   );
                 }),
-                () => state.kubeConfig
+                () => session.kubeConfig
               )(),
           })
         )(),
     }),
     assign({
-      start: (state) =>
+      start: ({ mergedConfig, session }) =>
         pipe(
           tap(() => {
             logger.info("start k8s");
           }),
           () => ({
-            kubeConfigFile: state.mergedConfig.kubeConfigFile,
+            kubeConfigFile: mergedConfig.kubeConfigFile,
           }),
           readKubeConfig,
           switchCase(
@@ -1139,13 +1137,13 @@ export const K8sProvider = ({
             undefined,
             pipe(
               tap((newKubeConfig) => {
-                state.kubeConfig = newKubeConfig;
+                session.kubeConfig = newKubeConfig;
               }),
               objOf("kubeConfig"),
               getAuthToken,
               tap((token) => {
-                logger.info(`start set accessToken to ${token}`);
-                state.accessToken = token;
+                logger.info(`start has accessToken: ${!!token}`);
+                session.accessToken = token;
               })
             )
           )

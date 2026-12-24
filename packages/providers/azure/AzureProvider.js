@@ -155,10 +155,10 @@ export const AzureProvider = ({
   ...other
 }) =>
   pipe(
+    // Set by start and read later: assign copies its input, so what changes is kept in one shared object.
     () => ({
       bearerTokenMap: {},
-      livesTypes: [],
-      objectId: undefined,
+      session: { livesTypes: [], objectId: undefined },
     }),
     assign({
       httpClient: (state) =>
@@ -191,7 +191,7 @@ export const AzureProvider = ({
           get("data.id"),
           tap((id) => {
             assert(id, "fetchObjectId");
-            state.objectId = id;
+            state.session.objectId = id;
           })
         ),
       configProviderDefault: (state) => ({
@@ -203,12 +203,12 @@ export const AzureProvider = ({
         tenantId: process.env.AZURE_TENANT_ID,
         appId: process.env.AZURE_CLIENT_ID,
         location: process.env.AZURE_LOCATION,
-        objectId: () => state.objectId,
+        objectId: () => state.session.objectId,
       }),
       filterClient: (state) =>
         switchCase(
           or(
-            () => isEmpty(state.livesTypes),
+            () => isEmpty(state.session.livesTypes),
             pipe(get("spec.type"), (type) =>
               pipe(() => ResourceInclusionList, includes(type))()
             )
@@ -222,7 +222,7 @@ export const AzureProvider = ({
               values,
               (deps) => [...deps, { group, type }],
               some((dep) =>
-                pipe(() => state.livesTypes, isGroupTypeIncluded(dep))()
+                pipe(() => state.session.livesTypes, isGroupTypeIncluded(dep))()
               )
             )()
           )
@@ -239,7 +239,7 @@ export const AzureProvider = ({
           uniq,
           tap((livesTypes) => {
             logger.info(`livesTypes: ${livesTypes}`);
-            state.livesTypes = livesTypes;
+            state.session.livesTypes = livesTypes;
           })
         ),
       makeConfig: (state) => () =>

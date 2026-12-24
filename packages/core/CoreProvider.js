@@ -1875,8 +1875,11 @@ const finalizeProvider = (ctx) =>
   pipe(
     tap(() => {
       // The closures above hold provider: populate it before building resource makers.
-      // eslint-disable-next-line riocuru/no-object-assign-mutation
-      Object.assign(ctx.provider, buildProviderBase(ctx));
+      // Object.assign would freeze the config and lives getters to their first value.
+      Object.defineProperties(
+        ctx.provider,
+        Object.getOwnPropertyDescriptors(buildProviderBase(ctx))
+      );
     }),
     () => ({}),
     defaultsDeep(

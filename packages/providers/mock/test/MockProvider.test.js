@@ -1,6 +1,7 @@
 import { before, describe, it } from "node:test";
 import assert from "node:assert";
 import HttpClient from "@grucloud/core/HttpClient.js";
+import { createLives } from "@grucloud/core/Lives.js";
 import { joinUrl } from "@grucloud/core/utils/joinUrl.js";
 
 import { createStack } from "./MockStack.js";
@@ -39,6 +40,17 @@ describe("MockProvider", function () {
   it("type", function () {
     assert.equal(provider.type(), "mock");
   });
+
+  it(
+    "lives follows setLives",
+    pipe(
+      createLives,
+      tap(provider.setLives),
+      tap((lives) => {
+        assert.equal(provider.lives, lives);
+      })
+    )
+  );
 
   it(
     "list config",

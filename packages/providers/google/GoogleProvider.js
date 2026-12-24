@@ -85,8 +85,11 @@ export const GoogleProvider = ({
     }),
     all({
       gcloudConfig: () => getConfig(),
-      serviceAccountAccessToken: undefined,
-      projectNumber: undefined,
+      // Set by start and read later: assign copies its input, so what changes is kept in one shared object.
+      session: () => ({
+        serviceAccountAccessToken: undefined,
+        projectNumber: undefined,
+      }),
     }),
     assign({
       mergedConfig: (state) =>
@@ -98,8 +101,8 @@ export const GoogleProvider = ({
             managedByTag: "-managed-by-gru",
             managedByKey: "gc-managed-by",
             managedByValue: "grucloud",
-            accessToken: () => state.serviceAccountAccessToken,
-            projectNumber: () => state.projectNumber,
+            accessToken: () => state.session.serviceAccountAccessToken,
+            projectNumber: () => state.session.projectNumber,
           }),
           defaultsDeep({
             region: process.env.GOOGLE_REGION,
@@ -159,7 +162,7 @@ export const GoogleProvider = ({
       // Authorizes once: later starts reuse the token.
       authorizeOnce: (state) =>
         unless(
-          () => state.serviceAccountAccessToken,
+          () => state.session.serviceAccountAccessToken,
           pipe(
             () => state.readCredentialsJson(),
             (credentials) => ({
@@ -170,7 +173,7 @@ export const GoogleProvider = ({
             }),
             authorize,
             tap((accessToken) => {
-              state.serviceAccountAccessToken = accessToken;
+              state.session.serviceAccountAccessToken = accessToken;
             })
           )
         ),
@@ -185,7 +188,7 @@ export const GoogleProvider = ({
           () => ({
             baseURL: `https://cloudresourcemanager.googleapis.com/v1/projects/${state.projectId()}`,
             onHeaders: () => ({
-              Authorization: `Bearer ${state.serviceAccountAccessToken}`,
+              Authorization: `Bearer ${state.session.serviceAccountAccessToken}`,
             }),
           }),
           HttpClient,
@@ -193,7 +196,7 @@ export const GoogleProvider = ({
           get("data"),
           tap(({ projectNumber }) => {
             logger.debug(`started`);
-            state.projectNumber = projectNumber;
+            state.session.projectNumber = projectNumber;
           })
         )(),
     }),
