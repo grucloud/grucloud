@@ -17,7 +17,6 @@
     "riocuru": "0.10.2"
   },
   "devDependencies": {
-    "@grucloud/prompts": "^13.2.5",
-    "sinon": "15.0.4"
+    "@grucloud/prompts": "^13.2.5"
   }
 }

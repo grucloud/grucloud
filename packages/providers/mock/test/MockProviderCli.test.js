@@ -2,7 +2,6 @@ import { describe, it } from "node:test";
 import assert from "node:assert";
 import { createResources } from "./MockStack.js";
 import { injectAnswers } from "@grucloud/prompts";
-import sinon from "sinon";
 
 import { MockProvider } from "../MockProvider.js";
 import { Cli } from "@grucloud/core/cli/cliCommands.js";
@@ -19,7 +18,7 @@ const createCli =
         ),
       }),
     });
-const failure = () => sinon.stub().rejects(new Error("stub-error"));
+const failure = () => Promise.reject(new Error("stub-error"));
 const checkInit = ({ code, error }) => {
   assert.equal(code, 422);
   assert(error.error);
@@ -44,8 +43,8 @@ describe("MockProviderCli", function () {
     pipe(
       createCli(
         tap((provider) => {
-          provider.init = failure();
-          provider.unInit = failure();
+          provider.init = failure;
+          provider.unInit = failure;
         })
       ),
       tap(expectFailure(command("init")(), checkInit)),
@@ -57,7 +56,7 @@ describe("MockProviderCli", function () {
     pipe(
       createCli(
         tap((provider) => {
-          provider.start = failure();
+          provider.start = failure;
         })
       ),
       tap(startFailure("list")),

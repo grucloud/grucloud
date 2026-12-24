@@ -1,23 +1,26 @@
-import { it } from "node:test";
+import { it, mock } from "node:test";
 import assert from "node:assert";
-import sinon from "sinon";
-import { noop, pipe, tap } from "riocuru";
+import { callProp, get, noop, pipe, tap } from "riocuru";
 import { tos } from "@grucloud/core/tos.js";
 import config404 from "./config/config.404.js";
 import { command, expectFailure, force } from "./commands.js";
 
+const fail = (message) => () => assert.fail(new Error(message));
+
+const wasCalled = pipe(get("mock"), callProp("callCount"), Boolean);
+
 const spies = () => ({
   name: "mock",
-  onDeployed: { init: sinon.spy() },
-  onDestroyed: { init: sinon.spy() },
+  onDeployed: { init: mock.fn() },
+  onDestroyed: { init: mock.fn() },
 });
 const initFailure = () => ({
   name: "mock-init",
   onDeployed: {
-    init: sinon.stub().throws(new Error("i throw in onDeployed init")),
+    init: fail("i throw in onDeployed init"),
   },
   onDestroyed: {
-    init: sinon.stub().throws(new Error("i throw in onDestroyed init")),
+    init: fail("i throw in onDestroyed init"),
   },
 });
 const failingActions = () => ({
@@ -53,11 +56,11 @@ export const hookScenarios = ({
         createSuccessCli,
         tap(force("planApply")),
         tap(() => {
-          assert(hook.onDeployed.init.called);
+          assert(wasCalled(hook.onDeployed.init));
         }),
         force("planDestroy"),
         () => {
-          assert(hook.onDestroyed.init.called);
+          assert(wasCalled(hook.onDestroyed.init));
         }
       )
     )
@@ -71,7 +74,7 @@ export const hookScenarios = ({
         tap(
           expectFailure(force("planApply"), (error) => {
             assert(error.error, tos(error));
-            assert(!hook.onDeployed.init.called);
+            assert(!wasCalled(hook.onDeployed.init));
           })
         ),
         expectFailure(
@@ -81,7 +84,10 @@ export const hookScenarios = ({
               error.lives.results[0].results[0].error.response.status,
               404
             );
-            assert.equal(hook.onDestroyed.init.called, destroyedAfterFailure);
+            assert.equal(
+              wasCalled(hook.onDestroyed.init),
+              destroyedAfterFailure
+            );
           }
         )
       )
