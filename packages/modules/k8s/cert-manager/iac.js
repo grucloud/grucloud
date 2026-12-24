@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import yaml from "js-yaml";
+import { loadAll } from "@grucloud/yaml";
 import { pipe } from "riocuru";
 import hook from "./hook.js";
 
@@ -11,7 +11,7 @@ export const config = () => ({});
 
 export const loadManifest = pipe(
   () => readFile(new URL("./cert-manager.yaml", import.meta.url), "utf8"),
-  yaml.loadAll
+  loadAll
 );
 
 export const isProviderUp = ({ resources }) =>

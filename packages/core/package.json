@@ -41,7 +41,6 @@
     "@knowvah/dot-engine": "2.13.1",
     "eslint": "8.54.0",
     "eslint-plugin-autofix": "1.1.0",
-    "js-yaml": "4.1.0",
     "mime-types": "2.1.35",
     "netmask": "2.0.2",
     "prettier": "3.1.0",

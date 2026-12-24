@@ -13,6 +13,7 @@ const riocuruPackages = [
   "packages/libs/prompts",
   "packages/libs/spinnies",
   "packages/libs/winston",
+  "packages/libs/yaml",
   "packages/providers/aws",
   "packages/providers/azure",
   "packages/providers/google",

@@ -19,7 +19,7 @@ import {
   tryCatch,
   values,
 } from "riocuru";
-import yaml from "js-yaml";
+import { loadAll } from "@grucloud/yaml";
 import prettier from "prettier";
 import { camelCase } from "@grucloud/change-case";
 import fs from "node:fs/promises";
@@ -157,7 +157,7 @@ export const main = (options) =>
         )
       ),
 
-      yaml.loadAll,
+      loadAll,
 
       writeResources,
       callProp("flat"),

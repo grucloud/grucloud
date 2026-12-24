@@ -4,7 +4,9 @@
   "description": "The GruCloud AWS provider",
   "main": "AwsProvider.js",
   "type": "module",
-  "engines": { "node": ">=26.8.0" },
+  "engines": {
+    "node": ">=26.8.0"
+  },
   "homepage": "https://github.com/grucloud/grucloud/tree/main/packages/providers/aws",
   "scripts": {
     "update-deps": "node scripts/AwsUpdateDeps.mjs",
@@ -138,8 +140,8 @@
     "@grucloud/change-case": "^13.2.5",
     "@grucloud/core": "^13.2.5",
     "@grucloud/diff": "^13.2.5",
+    "@grucloud/yaml": "^13.2.5",
     "cidr-tools": "5.1.4",
-    "js-yaml": "4.1.0",
     "mime-types": "2.1.35",
     "riocuru": "0.10.2"
   },

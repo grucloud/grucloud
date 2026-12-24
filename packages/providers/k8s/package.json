@@ -14,7 +14,7 @@
   "license": "ISC",
   "dependencies": {
     "@grucloud/core": "^13.2.5",
-    "js-yaml": "4.1.0",
+    "@grucloud/yaml": "^13.2.5",
     "riocuru": "0.10.2",
     "undici": "8.14.1"
   },

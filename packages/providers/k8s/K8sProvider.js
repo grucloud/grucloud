@@ -34,7 +34,7 @@ import {
 import os from "node:os";
 import path from "node:path";
 import fs from "node:fs/promises";
-import yaml from "js-yaml";
+import { load } from "@grucloud/yaml";
 
 import Logger from "@grucloud/core/logger.js";
 const logger = Logger({ prefix: "K8sProvider" });
@@ -982,7 +982,7 @@ const readKubeConfig = ({
   kubeConfigFile = path.resolve(os.homedir(), ".kube/config"),
 }) =>
   tryCatch(
-    pipe(() => fs.readFile(kubeConfigFile, "utf-8"), yaml.load),
+    pipe(() => fs.readFile(kubeConfigFile, "utf-8"), load),
     (error) => {
       logger.error(
         `Cannot read kube config file: ${kubeConfigFile}, error: ${error}`

@@ -14,7 +14,7 @@ import {
   tap,
   when,
 } from "riocuru";
-import yaml from "js-yaml";
+import { loadJson } from "@grucloud/yaml";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -86,7 +86,7 @@ const decorate = ({ endpoint, config }) =>
         tap((TemplateBody) => {
           assert(TemplateBody);
         }),
-        (TemplateBody) => yaml.load(TemplateBody, { schema: yaml.JSON_SCHEMA })
+        loadJson
       ),
       Resources: pipe(
         pickId,

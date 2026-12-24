@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import yaml from "js-yaml";
+import { loadAll } from "@grucloud/yaml";
 import { pipe } from "riocuru";
 export { createResources } from "./resources.js";
 
@@ -11,5 +11,5 @@ export const loadManifest = pipe(
       new URL("./aws-load-balancer-controller.yaml", import.meta.url),
       "utf8"
     ),
-  yaml.loadAll
+  loadAll
 );
