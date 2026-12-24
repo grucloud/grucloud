@@ -22,6 +22,6 @@
   "dependencies": {
     "@grucloud/core": "^13.2.5",
     "@grucloud/provider-mock": "^13.2.5",
-    "riocuru": "0.10.2"
+    "riocuru": "0.10.3"
   }
 }

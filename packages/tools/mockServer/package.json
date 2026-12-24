@@ -34,6 +34,6 @@
     "@koa/router": "*",
     "koa": "2.14.2",
     "koa-body": "6.0.1",
-    "riocuru": "0.10.2"
+    "riocuru": "0.10.3"
   }
 }
