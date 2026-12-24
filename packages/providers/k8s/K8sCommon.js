@@ -21,7 +21,6 @@ import {
   switchCase,
   tap,
 } from "riocuru";
-import { detailedDiff } from "deep-object-diff";
 import * as Diff from "diff";
 
 import fs from "node:fs/promises";

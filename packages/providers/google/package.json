@@ -14,7 +14,6 @@
   "dependencies": {
     "@grucloud/change-case": "^13.2.5",
     "@grucloud/core": "^13.2.5",
-    "deep-object-diff": "1.1.9",
     "jose": "4.15.4",
     "mime-types": "2.1.35",
     "riocuru": "0.10.1"

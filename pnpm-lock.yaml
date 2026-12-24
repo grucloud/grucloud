@@ -9894,6 +9894,9 @@ importers:
       '@grucloud/change-case':
         specifier: ^13.2.5
         version: link:../libs/change-case
+      '@grucloud/deep-object-diff':
+        specifier: ^13.2.5
+        version: link:../libs/deep-object-diff
       '@grucloud/mindmap':
         specifier: 0.4.0
         version: 0.4.0
@@ -9909,9 +9912,6 @@ importers:
       commander:
         specifier: 10.0.1
         version: 10.0.1
-      deep-object-diff:
-        specifier: 1.1.9
-        version: 1.1.9
       diff:
         specifier: 5.1.0
         version: 5.1.0
@@ -9993,6 +9993,12 @@ importers:
         version: link:../../../tools/k8sManifest2Code
 
   packages/libs/change-case:
+    dependencies:
+      riocuru:
+        specifier: 0.10.1
+        version: 0.10.1
+
+  packages/libs/deep-object-diff:
     dependencies:
       riocuru:
         specifier: 0.10.1
@@ -10263,9 +10269,6 @@ importers:
       cidr-tools:
         specifier: 5.1.4
         version: 5.1.4
-      deep-object-diff:
-        specifier: 1.1.9
-        version: 1.1.9
       diff:
         specifier: 5.1.0
         version: 5.1.0
@@ -10777,9 +10780,6 @@ importers:
       '@grucloud/pluralize':
         specifier: ^13.2.5
         version: link:../../libs/pluralize
-      deep-object-diff:
-        specifier: 1.1.9
-        version: 1.1.9
       mime-types:
         specifier: 2.1.35
         version: 2.1.35
@@ -10799,9 +10799,6 @@ importers:
       '@grucloud/core':
         specifier: ^13.2.5
         version: link:../../core
-      deep-object-diff:
-        specifier: 1.1.9
-        version: 1.1.9
       jose:
         specifier: 4.15.4
         version: 4.15.4
@@ -10846,9 +10843,6 @@ importers:
       '@grucloud/core':
         specifier: ^13.2.5
         version: link:../../core
-      deep-object-diff:
-        specifier: 1.1.9
-        version: 1.1.9
       diff:
         specifier: 5.1.0
         version: 5.1.0
@@ -14494,9 +14488,6 @@ packages:
 
   deep-is@0.1.4:
     resolution: {integrity: sha512-oIPzksmTg4/MriiaYGO+okXDT7ztn/w3Eptv/+gSIdMdKsJo0u4CfYNFJPy+4SKMuCqGw2wxnA+URMg3t8a/bQ==}
-
-  deep-object-diff@1.1.9:
-    resolution: {integrity: sha512-Rn+RuwkmkDwCi2/oXOFS9Gsr5lJZu/yTGpK7wAaAIE75CC+LCGEZHpY6VQJa/RoJcrmaA/docWJZvYohlNkWPA==}
 
   default-require-extensions@3.0.1:
     resolution: {integrity: sha512-eXTJmRbm2TIt9MgWTsOH1wEuhew6XGZcMeGKCtLedIg/NCsg1iBePXkceTdK4Fii7pzmN9tGsZhKzZ4h7O/fxw==}
@@ -27228,8 +27219,6 @@ snapshots:
   deep-equal@1.0.1: {}
 
   deep-is@0.1.4: {}
-
-  deep-object-diff@1.1.9: {}
 
   default-require-extensions@3.0.1:
     dependencies:

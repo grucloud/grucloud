@@ -1,6 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "assert";
-import { detailedDiff } from "deep-object-diff";
+import { get, pipe } from "riocuru";
+import { deepDiff } from "@grucloud/deep-object-diff";
 const live = {
   rules: [
     {
@@ -26,11 +27,17 @@ const target = {
   ],
 };
 
-describe("detailedDiff", function () {
-  it("detailedDiff undefined", function () {
-    const resultTargetLive = detailedDiff(target, live);
-    const resultLiveTarget = detailedDiff(live, target);
-    assert(resultTargetLive);
-    assert(resultLiveTarget);
+describe("deepDiff", function () {
+  it("reports a key added with the value undefined", function () {
+    pipe(
+      { target, live },
+      deepDiff({ from: get("target"), to: get("live") }),
+      (targetDiff) =>
+        assert.deepEqual(targetDiff, {
+          added: { rules: { 0: { repositoryFilters: undefined } } },
+          deleted: {},
+          updated: {},
+        })
+    );
   });
 });

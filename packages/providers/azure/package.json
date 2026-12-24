@@ -17,7 +17,6 @@
     "@grucloud/change-case": "^13.2.5",
     "@grucloud/core": "^13.2.5",
     "@grucloud/pluralize": "^13.2.5",
-    "deep-object-diff": "1.1.9",
     "mime-types": "2.1.35",
     "riocuru": "0.10.1"
   },

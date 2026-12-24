@@ -45,7 +45,7 @@ import {
   values,
   when,
 } from "riocuru";
-import { detailedDiff } from "deep-object-diff";
+import { deepDiff } from "@grucloud/deep-object-diff";
 import * as Diff from "diff";
 import { deepOmit } from "./utils/deepOmit.js";
 import { deepPick } from "./utils/deepPick.js";
@@ -562,11 +562,11 @@ export const compare = ({
     }),
     assign({
       targetDiff: pipe(
-        ({ target, live }) => detailedDiff(target, live),
+        deepDiff({ from: get("target"), to: get("live") }),
         omitIfEmpty(["deleted", "updated", "added"])
       ),
       liveDiff: pipe(
-        ({ target, live }) => detailedDiff(live, target),
+        deepDiff({ from: get("live"), to: get("target") }),
         omitIfEmpty(["added", "updated", "deleted"])
       ),
       jsonDiff: pipe(({ target = {}, live = {} }) =>

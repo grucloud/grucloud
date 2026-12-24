@@ -14,7 +14,6 @@
     "@grucloud/core": "^13.2.5",
     "@grucloud/pluralize": "^13.2.5",
     "azure-rest-api-specs": "https://github.com/Azure/azure-rest-api-specs.git#2feaf7f24cc26a7274c9fd79015ae62b1d273986",
-    "deep-object-diff": "1.1.9",
     "prettier": "2.8.8",
     "riocuru": "0.10.1"
   },

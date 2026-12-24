@@ -14,7 +14,6 @@
   "license": "ISC",
   "dependencies": {
     "@grucloud/core": "^13.2.5",
-    "deep-object-diff": "1.1.9",
     "diff": "5.1.0",
     "js-yaml": "4.1.0",
     "riocuru": "0.10.1",
