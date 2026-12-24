@@ -1,4 +1,4 @@
-![GruCloud](./docusaurus/static/img/grucloud-logo.png "GruCloud")
+<img src="./bausaurus/public/grucloud.svg" alt="GruCloud" width="120" />
 
 **GruCloud** is a low/no-code infrastructure as a code tool. 
 It can generate code from live infrastructure, and deploy resources to the cloud from code. 
@@ -6,10 +6,10 @@ Benefit from infrastructure as code without the hassle of manually authoring the
 
 # Getting Started
 
-- [AWS](./docusaurus/docs/aws/AwsGettingStarted.md)
-- [Google Cloud](./docusaurus/docs/google/GoogleGettingStarted.md)
-- [Microsoft Azure](./docusaurus/docs/azure/AzureGettingStarted.md)
-- [Kubernetes](./docusaurus/docs/k8s/K8sGettingStarted.md)
+- [AWS](./bausaurus/docs/Providers/AWS/AwsGettingStarted.md)
+- [Google Cloud](./bausaurus/docs/Providers/Google/GoogleGettingStarted.md)
+- [Microsoft Azure](./bausaurus/docs/Providers/Azure/AzureGettingStarted.md)
+- [Kubernetes](./bausaurus/docs/Providers/Kubernetes/K8sGettingStarted.md)
 
 # Workflow
 
