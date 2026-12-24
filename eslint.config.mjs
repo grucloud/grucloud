@@ -36,7 +36,6 @@ export default [
   {
     ignores: [
       "**/node_modules/",
-      "**/mochawesome-report/",
       "packages/core/template/",
       "packages/core/build/",
       "packages/{core,providers/mock}/artifacts/",

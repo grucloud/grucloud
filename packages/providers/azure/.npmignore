@@ -12,5 +12,4 @@ coverage
 *.dot
 *.svg
 azure-rest-api-specs
-mochawesome-report
 az-spec-api-gen/

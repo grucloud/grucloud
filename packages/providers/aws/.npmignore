@@ -12,6 +12,5 @@ coverage
 *.dot
 *.svg
 *.pem
-mochawesome-report
 bun.lockb
 scripts
