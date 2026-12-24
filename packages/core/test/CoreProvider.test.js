@@ -4,11 +4,14 @@ import {
   assign,
   callProp,
   defaultsDeep,
+  eq,
+  filter,
   get,
   map,
   noop,
   pick,
   pipe,
+  switchCase,
   tap,
   tryCatch,
 } from "riocuru";
@@ -187,6 +190,65 @@ describe("CoreProvider methods", function () {
         "targetResourcesBuildMap",
       ]),
       isEqualTo({})
+    ));
+});
+
+// A client which finds nothing, and which cannot build the config of a disk
+const createEmptyClient = ({ spec }) => ({
+  spec,
+  findName: () => get("name"),
+  getList: () => [],
+  configDefault: switchCase(
+    eq(() => spec.type, "Disk"),
+    () => Promise.reject(new Error("no image")),
+    get("properties")
+  ),
+});
+
+const failingQuery = {
+  fnSpecs: () => [
+    { type: "Disk", group: "Compute", Client: createEmptyClient },
+    { type: "Ip", group: "Net", Client: createEmptyClient },
+  ],
+  createResources: [
+    () => [
+      { type: "Disk", group: "Compute", name: "disk" },
+      { type: "Ip", group: "Net", name: "ip" },
+    ],
+  ],
+};
+
+const createStartedProvider = pipe(createProvider, tap(callProp("start", {})));
+
+describe("CoreProvider planQuery", function () {
+  it("returns the error of a resource, and the plan of the others", () =>
+    pipe(
+      failingQuery,
+      createStartedProvider,
+      callProp("planQuery", { livesData: { results: [] } }),
+      tap(({ error, resultCreate }) => {
+        assert.equal(error, true);
+        assert.deepEqual(pipe(resultCreate, map(pick(["action"]))), [
+          {},
+          { action: "CREATE" },
+        ]);
+        assert.equal(resultCreate[0].error.message, "no image");
+        assert.equal(resultCreate[0].resource.uri, "test::Compute::Disk::disk");
+        assert.equal(resultCreate[1].resource.uri, "test::Net::Ip::ip");
+      })
+    ));
+
+  it("reports the error of a resource, then of the query and the provider", () =>
+    pipe(
+      failingQuery,
+      createStartedProvider,
+      eventsOf("planQuery", { livesData: { results: [] } }),
+      filter(callProp("endsWith", "ERROR")),
+      isEqualTo([
+        "test::Querying::Compute::Disk ERROR",
+        "test::Querying ERROR",
+        "Test ERROR",
+      ])
     ));
 });
 
