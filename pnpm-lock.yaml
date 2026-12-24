@@ -9870,6 +9870,9 @@ importers:
       '@grucloud/jose':
         specifier: ^13.2.5
         version: link:../libs/jose
+      '@grucloud/js-format':
+        specifier: ^13.2.5
+        version: link:../libs/js-format
       '@grucloud/mime-types':
         specifier: ^13.2.5
         version: link:../libs/mime-types
@@ -9888,9 +9891,6 @@ importers:
       '@grucloud/winston':
         specifier: ^13.2.5
         version: link:../libs/winston
-      prettier:
-        specifier: 3.1.0
-        version: 3.1.0
       riocuru:
         specifier: 0.10.2
         version: 0.10.2
@@ -9999,6 +9999,12 @@ importers:
         version: 0.10.2
 
   packages/libs/jose:
+    dependencies:
+      riocuru:
+        specifier: 0.10.2
+        version: 0.10.2
+
+  packages/libs/js-format:
     dependencies:
       riocuru:
         specifier: 0.10.2
@@ -16086,11 +16092,6 @@ packages:
   prettier@2.8.8:
     resolution: {integrity: sha512-tdN8qQGvNjw4CHbY+XXk0JgCXn9QiF21a55rBe5LJAU+kDyC4WQn4+awm2Xfk2lQMk5fKup9XgzTZtGkjBdP9Q==}
     engines: {node: '>=10.13.0'}
-    hasBin: true
-
-  prettier@3.1.0:
-    resolution: {integrity: sha512-TQLvXjq5IAibjh8EpBIkNKxO749UEWABoiIZehEPiY4GNpVdhaFKqSTu+QrlU6D2dPAfubRmtJTi4K4YkQ5eXw==}
-    engines: {node: '>=14'}
     hasBin: true
 
   pretty-ms@9.3.1:
@@ -29039,8 +29040,6 @@ snapshots:
   prelude-ls@1.2.1: {}
 
   prettier@2.8.8: {}
-
-  prettier@3.1.0: {}
 
   pretty-ms@9.3.1:
     dependencies:

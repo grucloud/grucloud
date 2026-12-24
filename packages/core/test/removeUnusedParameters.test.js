@@ -1,10 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import prettier from "prettier";
+import { format } from "@grucloud/js-format";
 import { forEach, pipe } from "riocuru";
 import { removeUnusedParameters } from "../removeUnusedParameters.js";
-
-const format = (code) => prettier.format(code, { parser: "babel" });
 
 const assertEqual = (expected) => (actual) => assert.equal(actual, expected);
 
@@ -19,7 +17,7 @@ const cases = [
     "f(({ riocuru: { a, b } }) => a());",
     "f(({ riocuru: { a } }) => a());\n",
   ],
-  ["renamed", "f(({ a: b, c: d }) => d + a);", "f(({ c: d }) => d + a);\n"],
+  ["renamed", "f(({ a: b, c: d }) => [d, a]);", "f(({ c: d }) => [d, a]);\n"],
   [
     "in nested functions",
     "f(({ a, b }) => [a, ({ c, d }) => ({ e: d, g: b })]);",
@@ -47,8 +45,8 @@ const cases = [
   ],
   [
     "a name that is only in a comment",
-    "f(({ a }) => /* a */ 1);",
-    "f(({}) => /* a */ 1);\n",
+    "f(({ a }) => { /* a */ });",
+    "f(({}) => {\n  /* a */\n});\n",
   ],
   ["but not the other parameters", "f((a, b) => 1);", "f((a, b) => 1);\n"],
   [

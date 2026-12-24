@@ -35,13 +35,13 @@
     "@grucloud/graph": "^13.2.5",
     "@grucloud/http-client": "^13.2.5",
     "@grucloud/jose": "^13.2.5",
+    "@grucloud/js-format": "^13.2.5",
     "@grucloud/mime-types": "^13.2.5",
     "@grucloud/mindmap": "0.4.0",
     "@grucloud/pluralize": "^13.2.5",
     "@grucloud/prompts": "^13.2.5",
     "@grucloud/spinnies": "^13.2.5",
     "@grucloud/winston": "^13.2.5",
-    "prettier": "3.1.0",
     "riocuru": "0.10.2"
   },
   "repository": {

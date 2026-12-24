@@ -1,3 +1,4 @@
+import { parse } from "@grucloud/js-format";
 import {
   callProp,
   eq,
@@ -16,7 +17,6 @@ import {
   unless,
   values,
 } from "riocuru";
-import { parsers } from "prettier/plugins/babel";
 
 const hasType = (type) => eq(get("type"), type);
 
@@ -64,8 +64,6 @@ const unusedNames = (node) =>
   );
 
 const blankComma = callProp("replace", /^(\s*),/, "$1 ");
-
-const parse = (code) => parsers.babel.parse(code, {});
 
 // The generator gives every function all the names that it may need, such as ({ config, getId }) => ...
 // This removes the ones that the function does not use.

@@ -2,7 +2,7 @@ import assert from "assert";
 import path from "path";
 import { promises as fs } from "fs";
 import { snakeCase } from "@grucloud/change-case";
-import prettier from "prettier";
+import { format } from "@grucloud/js-format";
 import { prompt } from "@grucloud/prompts";
 import { deepOmit } from "./utils/deepOmit.js";
 import { deepOmitDefaults } from "./utils/deepOmitDefault.js";
@@ -767,9 +767,7 @@ const formatContent = ({ content }) =>
     }),
     () => content,
     tryCatch(
-      pipe(removeUnusedParameters, removeEmptyParameter, (code) =>
-        prettier.format(code, { parser: "babel" })
-      ),
+      pipe(removeUnusedParameters, removeEmptyParameter, format),
       pipe(
         tap((error) => {
           console.error(error);

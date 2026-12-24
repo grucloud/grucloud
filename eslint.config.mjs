@@ -13,6 +13,7 @@ const riocuruPackages = [
   "packages/libs/graph",
   "packages/libs/http-client",
   "packages/libs/jose",
+  "packages/libs/js-format",
   "packages/libs/mime-types",
   "packages/libs/pluralize",
   "packages/libs/prompts",
