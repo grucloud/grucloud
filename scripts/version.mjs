@@ -12,139 +12,121 @@
 // Then, from main: git push --follow-tags && pnpm release:publish
 // pnpm publishes the packages whose version is not on npm yet, so it can be run again after a
 // failure. A prerelease, 14.0.0-alpha.0, needs: pnpm release:publish --tag next
-import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import assert from "node:assert/strict";
+import { execFile } from "node:child_process";
+import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { parseArgs, promisify } from "node:util";
+import {
+  all,
+  assign,
+  callProp,
+  filterOut,
+  forEach,
+  get,
+  identity,
+  isEmpty,
+  map,
+  pipe,
+  size,
+  tap,
+  tryCatch,
+  unless,
+} from "riocuru";
+import { bumpManifests, nextVersion } from "./bump.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
-const REFERENCE = "packages/core/package.json";
-const VERSION = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9a-z-]+(?:\.[0-9a-z-]+)*))?$/i;
 
-const parseVersion = (version) => {
-  const match = VERSION.exec(version);
-  if (!match) {
-    throw new Error(`"${version}" is not major, minor, patch or x.y.z`);
-  }
-  const [, major, minor, patch, prerelease] = match;
-  return { numbers: [major, minor, patch].map(Number), prerelease };
-};
+const execute = promisify(execFile);
 
-// A release is after its prereleases, the numeric parts are compared as numbers
-const isAfter = (version, current) => {
-  const a = parseVersion(version);
-  const b = parseVersion(current);
-  const index = a.numbers.findIndex((number, i) => number !== b.numbers[i]);
-  if (index !== -1) {
-    return a.numbers[index] > b.numbers[index];
-  }
-  if (!a.prerelease || !b.prerelease) {
-    return !a.prerelease && Boolean(b.prerelease);
-  }
-  return a.prerelease.localeCompare(b.prerelease, "en", { numeric: true }) > 0;
-};
+const run = (command) => (args) =>
+  pipe(() => execute(command, args, { cwd: ROOT }), get("stdout"))();
 
-export const nextVersion = (current, release) => {
-  const {
-    numbers: [major, minor, patch],
-    prerelease,
-  } = parseVersion(current);
-  const releases = {
-    // 14.0.0-alpha.0 is released as 14.0.0
-    major: prerelease && !minor && !patch ? `${major}.0.0` : `${major + 1}.0.0`,
-    minor:
-      prerelease && !patch ? `${major}.${minor}.0` : `${major}.${minor + 1}.0`,
-    patch: `${major}.${minor}.${prerelease ? patch : patch + 1}`,
-  };
-  const next = Object.hasOwn(releases, release) ? releases[release] : release;
-  if (!isAfter(next, current)) {
-    throw new Error(`${next} is not after the current version, ${current}`);
-  }
-  return next;
-};
+const git = run("git");
 
-const escape = (text) => text.replace(/[.+]/g, "\\$&");
+const readText = (file) => readFile(path.join(ROOT, file), "utf8");
 
-// Edits the text to keep the format of each file
-export const bumpManifests = ({ manifests, current, next }) => {
-  const released = manifests
-    .map(({ file, text }) => ({ file, text, json: JSON.parse(text) }))
-    .filter(({ json }) => json.version === current);
-  const names = new Set(released.map(({ json }) => json.name));
-  const files = new Set(released.map(({ file }) => file));
-  const range = new RegExp(`^(\\s*"([^"]+)": "[~^]?)${escape(current)}"`, "gm");
-  return manifests
-    .map(({ file, text }) => ({
-      file,
-      before: text,
-      text: text.replace(range, (line, start, key) =>
-        (key === "version" ? files.has(file) : names.has(key))
-          ? `${start}${next}"`
-          : line
-      ),
-    }))
-    .filter(({ before, text }) => before !== text)
-    .map(({ file, text }) => ({ file, text }));
-};
+const readCurrent = pipe(
+  () => "packages/core/package.json",
+  readText,
+  JSON.parse,
+  get("version")
+);
 
-const run = (command, args, options) =>
-  execFileSync(command, args, { cwd: ROOT, encoding: "utf8", ...options });
+const readManifests = pipe(
+  () => ["ls-files", "-z", "package.json", "**/package.json"],
+  git,
+  callProp("split", "\0"),
+  filterOut(isEmpty),
+  map(all({ file: identity, text: readText }))
+);
 
-const main = ([release, ...flags]) => {
-  const dryRun = flags.includes("--dry-run");
-  if (!release || flags.some((flag) => flag !== "--dry-run")) {
-    throw new Error(
-      "Usage: pnpm release:version <major|minor|patch|x.y.z> [--dry-run]"
-    );
-  }
-  const read = (file) => readFileSync(path.join(ROOT, file), "utf8");
-  const current = JSON.parse(read(REFERENCE)).version;
-  const next = nextVersion(current, release);
-  const tag = `v${next}`;
-  if (run("git", ["tag", "--list", tag])) {
-    throw new Error(`The tag ${tag} already exists`);
-  }
-  if (!dryRun && run("git", ["status", "--porcelain"])) {
-    throw new Error("Commit or stash your changes first");
-  }
+const USAGE =
+  "Usage: pnpm release:version <major|minor|patch|x.y.z> [--dry-run]";
 
-  const manifests = run("git", [
-    "ls-files",
-    "-z",
-    "package.json",
-    "**/package.json",
-  ])
-    .split("\0")
-    .filter(Boolean)
-    .map((file) => ({ file, text: read(file) }));
-  const changes = bumpManifests({ manifests, current, next });
-  console.log(`${current} => ${next}: ${changes.length} package.json`);
-  if (dryRun) {
-    return;
-  }
+const parseCommand = pipe(
+  all({
+    args: identity,
+    allowPositionals: true,
+    options: { "dry-run": { type: "boolean", default: false } },
+  }),
+  parseArgs,
+  tap(({ positionals: [release, ...others] }) => {
+    assert(release, USAGE);
+    assert(isEmpty(others), USAGE);
+  }),
+  all({ release: get("positionals.0"), isDryRun: get("values.dry-run") })
+);
 
-  changes.forEach(({ file, text }) =>
-    writeFileSync(path.join(ROOT, file), text)
+const checkTag = ({ tag }) =>
+  pipe(
+    ["tag", "--list", tag],
+    git,
+    tap((tags) => {
+      assert(isEmpty(tags), `The tag ${tag} already exists`);
+    })
   );
-  try {
-    run("pnpm", ["install", "--lockfile-only"], { stdio: "inherit" });
-    run("git", ["commit", "--quiet", "--all", "--message", tag]);
-    run("git", ["tag", "--annotate", tag, "--message", tag]);
-  } catch (error) {
-    throw new Error(
-      `${error.message}\nThe release is not complete: see git status`
-    );
-  }
-  console.log(
-    `Committed and tagged ${tag}. From main: git push --follow-tags && pnpm release:publish`
-  );
-};
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  try {
-    main(process.argv.slice(2));
-  } catch (error) {
-    console.error(error.message);
-    process.exitCode = 1;
-  }
-}
+const checkClean = pipe(
+  () => ["status", "--porcelain"],
+  git,
+  tap((changes) => {
+    assert(isEmpty(changes), "Commit or stash your changes first");
+  })
+);
+
+const writeChange = ({ file, text }) => writeFile(path.join(ROOT, file), text);
+
+const commit = pipe(
+  tap(pipe(get("changes"), forEach(writeChange))),
+  tap(pipe(() => ["install", "--lockfile-only"], run("pnpm"))),
+  tap(pipe(({ tag }) => ["commit", "--quiet", "--all", "--message", tag], git)),
+  tap(pipe(({ tag }) => ["tag", "--annotate", tag, "--message", tag], git)),
+  tap(({ tag }) => {
+    console.log(
+      `Committed and tagged ${tag}. From main: git push --follow-tags && pnpm release:publish`
+    );
+  })
+);
+
+const release = pipe(
+  parseCommand,
+  assign({ current: readCurrent }),
+  assign({ next: nextVersion }),
+  assign({ tag: ({ next }) => `v${next}` }),
+  tap(checkTag),
+  tap(unless(get("isDryRun"), checkClean)),
+  assign({ manifests: readManifests }),
+  assign({ changes: bumpManifests }),
+  tap(({ current, next, changes }) => {
+    console.log(`${current} => ${next}: ${size(changes)} package.json`);
+  }),
+  unless(get("isDryRun"), commit)
+);
+
+const main = tryCatch(release, ({ message, stdout = "" }) => {
+  console.error(message, stdout);
+  process.exitCode = 1;
+});
+
+pipe(process.argv, callProp("slice", 2), main);
