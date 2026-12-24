@@ -18,6 +18,7 @@ import {
   identity,
   isEmpty,
   last,
+  lt,
   map,
   not,
   or,
@@ -53,7 +54,9 @@ const displayManagedByUs = switchCase(
   pipe(() => "NO", red)
 );
 
-const getColumnSize = () => process.stdout.columns ?? 140;
+// Some terminals have 0 columns: their width is unknown.
+const getColumnSize = () =>
+  pipe(process, get("stdout.columns"), unless(lt(0), 140));
 
 const maxGroupTypeLength = pipe(
   pluck("groupType"),

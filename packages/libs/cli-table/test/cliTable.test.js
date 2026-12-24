@@ -82,6 +82,12 @@ describe("drawTable", () => {
       expected: ["┌───┬──┐", "│ … │ … │", "└───┴──┘"],
     },
     {
+      name: "a negative width is one column",
+      colWidths: [-4, 0],
+      rows: [["abc", ""]],
+      expected: ["┌─┬─┐", "│ … │ … │", "└─┴─┘"],
+    },
+    {
       name: "without wordWrap, a long line is cut",
       colWidths: [9],
       rows: [["one two three"]],

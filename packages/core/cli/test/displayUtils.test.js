@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { stripVTControlCharacters } from "node:util";
 import { after, before, beforeEach, describe, it } from "node:test";
-import { callProp, first, flatMap, get, map, pipe } from "riocuru";
+import { callProp, first, flatMap, get, map, pipe, size } from "riocuru";
 import {
   displayListSummary,
   displayLive,
@@ -247,5 +247,14 @@ describe("displayUtils", () => {
       "",
       "",
     ]);
+  });
+
+  it("a terminal with 0 columns has the default width", () => {
+    process.stdout.columns = 0;
+    displayPlanSummary([
+      { providerName: "aws", resultCreate: [create], resultDestroy: [] },
+    ]);
+    process.stdout.columns = 40;
+    assert.deepEqual(printed().map(size), Array(7).fill(137));
   });
 });

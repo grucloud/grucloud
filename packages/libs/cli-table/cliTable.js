@@ -158,7 +158,13 @@ const drawRows =
 // A row is an array of cells, and a cell is { content, colSpan } or its content alone.
 export const drawTable = ({ colWidths, wordWrap = false }) =>
   pipe(
-    map(layoutRow({ colWidths, wordWrap })),
-    unless(isEmpty, drawRows({ colWidths })),
-    callProp("join", "\n")
+    colWidths,
+    // A narrow terminal can leave no room for a column.
+    map((colWidth) => Math.max(1, colWidth)),
+    (colWidths) =>
+      pipe(
+        map(layoutRow({ colWidths, wordWrap })),
+        unless(isEmpty, drawRows({ colWidths })),
+        callProp("join", "\n")
+      )
   );
