@@ -14,7 +14,7 @@ exports.createResources = () => [];
 - [site2site](https://github.com/grucloud/grucloud/blob/main/examples/aws/EC2/site2site)
 - [vpn aws azure](https://github.com/grucloud/grucloud/blob/main/examples/cross-cloud/vpn-aws-azure)
 
-### Properties
+### Properties
 
 - [EnableVgwRoutePropagationCommandInput](https://docs.aws.amazon.com/AWSJavaScriptSDK/v3/latest/clients/client-ec2/interfaces/enablevgwroutepropagationcommandinput.html)
 

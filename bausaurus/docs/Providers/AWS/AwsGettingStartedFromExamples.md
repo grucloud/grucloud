@@ -125,7 +125,7 @@ module.exports = ({ stage }) => ({
 });
 ```
 
-### resources.js
+### resources.js
 
 This file exports the _createResources_ functions
 

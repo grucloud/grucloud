@@ -45,7 +45,7 @@ exports.createResources = () => [
 
 - [vpc-peering](https://github.com/grucloud/grucloud/tree/main/examples/aws/EC2/Vpc/vpc-peering)
 
-### Properties
+### Properties
 
 - [CreateVpcPeeringConnectionCommandInput](https://docs.aws.amazon.com/AWSJavaScriptSDK/v3/latest/clients/client-ec2/interfaces/createvpcpeeringconnectioncommandinput.html)
 

@@ -62,7 +62,7 @@ exports.createResources = () => [
 - [vpn-aws-azure](https://github.com/grucloud/grucloud/blob/main/examples/cross-cloud/vpn-aws-azure)
 - [vpn-aws-gcp](https://github.com/grucloud/grucloud/blob/main/examples/cross-cloud/vpn-aws-gcp)
 
-  ### Properties
+  ### Properties
 
 - [CreateVpcEndpointCommandInput](https://docs.aws.amazon.com/AWSJavaScriptSDK/v3/latest/clients/client-ec2/interfaces/createvpcendpointcommandinput.html)
 

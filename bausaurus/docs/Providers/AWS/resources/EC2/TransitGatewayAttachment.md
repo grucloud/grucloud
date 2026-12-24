@@ -27,7 +27,7 @@ exports.createResources = () => [
 
 - [flow-logs-tgw-vpn](https://github.com/grucloud/grucloud/blob/main/examples/aws/EC2/flow-logs/flow-logs-tgw-vpn)
 
-### Properties
+### Properties
 
 - [CreateTransitGatewayCommandInput](https://docs.aws.amazon.com/AWSJavaScriptSDK/v3/latest/clients/client-ec2/interfaces/createtransitgatewaycommandinput.html)
 
