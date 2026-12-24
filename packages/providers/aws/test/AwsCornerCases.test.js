@@ -1,4 +1,5 @@
 import assert from "node:assert";
+import { describe, it } from "node:test";
 import { AwsProvider } from "../AwsProvider.js";
 import { get, pipe, tap, tryCatch } from "riocuru";
 import { loadConfig } from "@aws-sdk/node-config-provider";

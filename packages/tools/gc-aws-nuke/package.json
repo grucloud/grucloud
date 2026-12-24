@@ -14,7 +14,7 @@
     "url": "https://github.com/grucloud/grucloud"
   },
   "scripts": {
-    "test": "mocha test"
+    "test": "node --test --test-force-exit --test-timeout=300000 './test/**/*.test.js'"
   },
   "author": "Frederic Heem",
   "license": "ISC",
@@ -197,8 +197,5 @@
     "@grucloud/core": "^13.2.5",
     "@grucloud/provider-aws": "^13.2.5",
     "riocuru": "0.10.2"
-  },
-  "devDependencies": {
-    "mocha": "12.0.3"
   }
 }

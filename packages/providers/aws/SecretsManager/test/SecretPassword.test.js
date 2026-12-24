@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { it } from "node:test";
 import { identity } from "riocuru";
 import { SecretsManagerSecret } from "../SecretsManagerSecret.js";
 

@@ -1,4 +1,5 @@
 import assert from "node:assert";
+import { describe, it } from "node:test";
 import { get, pipe, tap } from "riocuru";
 
 import { getCommonNameFromCertificate } from "../AwsCertificate.js";

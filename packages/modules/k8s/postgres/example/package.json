@@ -5,7 +5,7 @@
   "main": "iac.js",
   "private": true,
   "scripts": {
-    "test": "mocha",
+    "test": "node test/iac.test.js",
     "graph-target": "gc graph --title 'Postgres Module'",
     "graph-live": "gc list --graph --title 'Postgres Module'",
     "e2e": "gc d -f && gc d && gc l && gc a -f && gc a && gc d -f && gc d && gc l -o"
@@ -16,8 +16,5 @@
     "@grucloud/core": "^13.2.5",
     "@grucloud/module-k8s-postgres": "^13.2.5",
     "@grucloud/provider-k8s": "^13.2.5"
-  },
-  "devDependencies": {
-    "mocha": "10.2.0"
   }
 }

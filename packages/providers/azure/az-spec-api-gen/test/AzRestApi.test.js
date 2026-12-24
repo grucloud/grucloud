@@ -1,4 +1,5 @@
 import path from "node:path";
+import { describe, it } from "node:test";
 
 import { all, pipe } from "riocuru";
 
@@ -37,7 +38,7 @@ describe("AzureRestApi", function () {
       processSwagger
     )
   );
-  it.only(
+  it(
     "processSwaggerFiles",
     pipe(
       all({

@@ -7,8 +7,8 @@
   "homepage": "https://github.com/grucloud/grucloud/tree/main/packages/providers/k8s",
   "scripts": {
     "e2e": "gc d -a -f && gc d -a && gc l && gc a -f && gc a && gc d -f && gc d && gc l -o",
-    "test": "NODE_PATH=. mocha --exit './test/**/*.test.js' '../../modules/k8s/**/iac.test.js' '../../../examples/k8s/**/iac.test.js' ",
-    "coverage": "nyc npm run test"
+    "test": "NODE_PATH=. node --test --test-force-exit --test-concurrency=1 --test-timeout=300000 './test/**/*.test.js' '../../modules/k8s/**/iac.test.js' '../../../examples/k8s/**/iac.test.js'",
+    "coverage": "NODE_PATH=. node --test --experimental-test-coverage --test-force-exit --test-concurrency=1 --test-timeout=300000 './test/**/*.test.js' '../../modules/k8s/**/iac.test.js' '../../../examples/k8s/**/iac.test.js'"
   },
   "author": "",
   "license": "ISC",
@@ -17,10 +17,6 @@
     "@grucloud/http-client": "^13.2.5",
     "@grucloud/yaml": "^13.2.5",
     "riocuru": "0.10.2"
-  },
-  "devDependencies": {
-    "mocha": "12.0.3",
-    "nyc": "15.1.0"
   },
   "repository": {
     "type": "git",

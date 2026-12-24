@@ -7,9 +7,9 @@
   "homepage": "https://github.com/grucloud/grucloud/tree/main/packages/providers/azure",
   "author": "",
   "scripts": {
-    "test": "node --env-file-if-exists=../../../secrets/default.env ./node_modules/mocha/bin/mocha.js './test/**.test.js' ",
-    "test-examples": "node --env-file-if-exists=../../../secrets/default.env ./node_modules/mocha/bin/mocha.js '../../../examples/azure/**/iac.test.js' ",
-    "coverage": "npx nyc npm run test"
+    "test": "node --env-file-if-exists=../../../secrets/default.env --test --test-concurrency=1 --test-timeout=1000000 './test/**.test.js'",
+    "test-examples": "node --env-file-if-exists=../../../secrets/default.env --test --test-concurrency=1 --test-timeout=1000000 '../../../examples/azure/**/iac.test.js'",
+    "coverage": "node --env-file-if-exists=../../../secrets/default.env --test --experimental-test-coverage --test-concurrency=1 --test-timeout=1000000 './test/**.test.js'"
   },
   "license": "ISC",
   "dependencies": {
@@ -18,9 +18,6 @@
     "@grucloud/core": "^13.2.5",
     "@grucloud/pluralize": "^13.2.5",
     "riocuru": "0.10.2"
-  },
-  "devDependencies": {
-    "mocha": "12.0.3"
   },
   "repository": {
     "type": "git",

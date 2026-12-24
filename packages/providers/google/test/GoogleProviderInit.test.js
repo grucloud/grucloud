@@ -1,3 +1,4 @@
+import { before, describe, it } from "node:test";
 import { GoogleProvider } from "../GoogleProvider.js";
 import { createProviderMaker } from "@grucloud/core/cli/infra.js";
 import { Cli } from "@grucloud/core/cli/cliCommands.js";
@@ -16,7 +17,7 @@ describe("GoogleProviderInit", function () {
     return state.provider.start();
   });
 
-  it("init and unit", function () {
+  it("init and unit", { timeout: 1000e3 }, function () {
     return pipe(
       () => ({
         createStack: () => ({ provider: state.provider }),
@@ -34,5 +35,5 @@ describe("GoogleProviderInit", function () {
           () => cli.init()
         )()
     )();
-  }).timeout(1000e3);
+  });
 });

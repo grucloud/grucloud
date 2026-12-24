@@ -5,6 +5,7 @@ import { buffer } from "node:stream/consumers";
 import { createZipArchive, ZipBuffer, ZipEntry } from "node:zlib";
 import { all, callProp, get, pipe, prepend, tap, tryCatch } from "riocuru";
 import path from "node:path";
+import { describe, it } from "node:test";
 
 import { createZipBuffer, computeHash256, openZip, fetchZip } from "../zip.js";
 

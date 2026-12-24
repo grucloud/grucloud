@@ -1,6 +1,7 @@
 import { pipe, tap } from "riocuru";
 
 import assert from "node:assert";
+import { describe, it } from "node:test";
 import { GcAwsNuke } from "../GcAwsNuke.js";
 
 describe("GcAwsNuke", () => {

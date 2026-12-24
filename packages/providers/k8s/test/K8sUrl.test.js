@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { describe, it } from "node:test";
 import { joinDeleteUrl, joinServerUrl } from "../K8sCommon.js";
 
 const server = "https://example.org/clusters/demo";

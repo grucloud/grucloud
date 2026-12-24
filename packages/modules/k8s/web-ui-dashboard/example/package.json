@@ -8,7 +8,7 @@
     "graph-target": "gc graph --title Dashboard",
     "graph-live": "gc list --graph",
     "key": "kubectl -n kubernetes-dashboard get secret $(kubectl -n kubernetes-dashboard get sa/dashboard-admin-user -o jsonpath='{.secrets[0].name}') -o go-template='{{.data.token | base64decode}}'",
-    "test": "mocha"
+    "test": "node test/iac.test.js"
   },
   "repository": {
     "type": "git",
@@ -29,8 +29,5 @@
     "@grucloud/core": "^13.2.5",
     "@grucloud/module-k8s-web-ui-dashboard": "^13.2.5",
     "@grucloud/provider-k8s": "^13.2.5"
-  },
-  "devDependencies": {
-    "mocha": "10.2.0"
   }
 }

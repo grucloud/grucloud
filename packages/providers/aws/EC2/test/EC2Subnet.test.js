@@ -1,4 +1,5 @@
 import assert from "node:assert";
+import { describe, it } from "node:test";
 import { forEach, get, has, identity, pipe } from "riocuru";
 import { configProviderDefault } from "@grucloud/core/Common.js";
 import { EC2Subnet } from "../EC2Subnet.js";

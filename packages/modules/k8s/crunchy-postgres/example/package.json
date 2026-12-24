@@ -5,7 +5,7 @@
   "main": "iac.js",
   "private": true,
   "scripts": {
-    "test": "mocha",
+    "test": "node test/iac.test.js",
     "graph-target": "gc graph --title 'CrunchData Postgres'",
     "graph-live": "gc list --graph --title 'CrunchData Postgres'"
   },
@@ -30,9 +30,5 @@
     "@grucloud/core": "^13.2.5",
     "@grucloud/module-k8s-crunchy-postgres": "^13.2.5",
     "@grucloud/provider-k8s": "^13.2.5"
-  },
-  "devDependencies": {
-    "mocha": "10.2.0",
-    "mocha-junit-reporter": "2.2.0"
   }
 }

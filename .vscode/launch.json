@@ -72,16 +72,6 @@
       "cwd": "${workspaceRoot}/packages/providers/mock"
     },
     {
-      "name": "Debug test",
-      "type": "node",
-      "request": "launch",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "test:mocha"],
-      "internalConsoleOptions": "openOnSessionStart",
-      "console": "integratedTerminal",
-      "cwd": "${workspaceRoot}/"
-    },
-    {
       "name": "Azure Gen Spec and doc",
       "type": "node",
       "request": "launch",

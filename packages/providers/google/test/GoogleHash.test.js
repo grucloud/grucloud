@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { describe, it } from "node:test";
 import { assign, callProp, forEach, get, map, pipe, size, tap } from "riocuru";
 
 const sharedSecret1 = "tMlAgmatqxI9ET5qe8J7bhsXIkcKCNON";

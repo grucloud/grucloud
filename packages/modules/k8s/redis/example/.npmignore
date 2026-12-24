@@ -5,7 +5,6 @@ node_modules/
 coverage
 *.log
 .vscode/
-.mocharc.json
 .github
 **/test/*
 example/

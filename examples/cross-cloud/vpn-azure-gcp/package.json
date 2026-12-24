@@ -15,7 +15,7 @@
     "destroy": "gc destroy -f",
     "onDeployed": "gc run --onDeployed",
     "onDestroyed": "gc run --onDestroyed",
-    "test": "mocha",
+    "test": "node test/iac.test.js",
     "init": "gc init"
   },
   "author": "",
@@ -24,8 +24,5 @@
     "@grucloud/core": "^13.2.5",
     "@grucloud/provider-azure": "^13.2.5",
     "@grucloud/provider-google": "^13.2.5"
-  },
-  "devDependencies": {
-    "mocha": "10.2.0"
   }
 }

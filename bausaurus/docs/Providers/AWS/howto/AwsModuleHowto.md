@@ -100,12 +100,6 @@ Install the npm dependencies for this AWS module:
 npm install @grucloud/core @grucloud/provider-aws rubico
 ```
 
-For testing, we'll use mocha that we install as a _devDependencies_:
-
-```
-npm install -D mocha
-```
-
 ## config.js
 
 Create the _config.js_ file:
@@ -253,31 +247,16 @@ gc graph
 
 At this stage, one can use the usual _gc_ commands: _plan_, _apply_, _list_ and _destroy_
 
-# Testing with mocha
+# Testing with Node.js
 
-Testing the module is not an option. We'll use mocha to write and run the test suite.
-
-First of all create the file _.mocharc.json_ and the following content:
-
-```json
-{
-  "watch-files": ["**/*.js"],
-  "extension": ["js"],
-  "exclude": "node_modules",
-  "reporter": "spec",
-  "timeout": 300e3,
-  "ui": "bdd",
-  "bail": false,
-  "recursive": true
-}
-```
+Testing the module is not an option. We'll use the test runner of Node.js to write and run the test suite, so there is nothing to install.
 
 Now we'll add a new entry in the _scripts_ section of our _package.json_
 
 ```json
 //package.json
   "scripts": {
-    "test": "mocha 'test/**/*.test.js'"
+    "test": "node --test --test-timeout=300000 'test/**/*.test.js'"
   },
 ```
 
@@ -286,6 +265,7 @@ Create the _test_ directory and add _iac.test.js_ with the following content:
 
 ```js
 // test/iac.test.js
+const { before, describe, it } = require("node:test");
 const assert = require("assert");
 const cliCommands = require("@grucloud/core/cli/cliCommands");
 const { createStack } = require("../example/iac");
@@ -293,7 +273,7 @@ const config = require("../example/config");
 
 describe("AWS VPC Module", async function () {
   before(async function () {});
-  it("run workflow", async function () {
+  it("run workflow", { timeout: 35 * 60e3 }, async function () {
     const infra = await createStack({ config });
 
     await cliCommands.planDestroy({
@@ -314,7 +294,7 @@ describe("AWS VPC Module", async function () {
       commandOptions: { our: true },
     });
     assert(result);
-  }).timeout(35 * 60e3);
+  });
 });
 ```
 
