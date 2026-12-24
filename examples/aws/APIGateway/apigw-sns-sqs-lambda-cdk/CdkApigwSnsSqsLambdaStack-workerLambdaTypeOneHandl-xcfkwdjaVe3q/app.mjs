@@ -2,10 +2,6 @@
   *  SPDX-License-Identifier: MIT-0
  */
 
-'use strict'
-
-import { Handler } from "aws-lambda";
-
-export const handler: Handler = async (event) => {
+export const handler = async (event) => {
     console.log(event);
 };

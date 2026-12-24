@@ -1,6 +1,3 @@
-import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
-import fetch from 'node-fetch';
-
 /**
  *
  * Event doc: https://docs.aws.amazon.com/apigateway/latest/developerguide/set-up-lambda-proxy-integrations.html#api-gateway-simple-proxy-for-lambda-input-format
@@ -11,10 +8,10 @@ import fetch from 'node-fetch';
  *
  */
 
-const configPath = process.env.SAM_CONFIG_PATH!;
+const configPath = process.env.SAM_CONFIG_PATH;
 
-export const lambdaHandler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
-    let response: APIGatewayProxyResult;
+export const lambdaHandler = async (event) => {
+    let response;
     try {
 
         const configResponse = await fetch(
@@ -33,7 +30,7 @@ export const lambdaHandler = async (event: APIGatewayProxyEvent): Promise<APIGat
 
         const config = (await configResponse.json());
 
-        const configurationResponse: Configuration = {
+        const configurationResponse = {
             Pagination: {
                 Enabled: config.pagination.enabled,
                 PageSize: config.pagination.pageSize
@@ -58,15 +55,4 @@ export const lambdaHandler = async (event: APIGatewayProxyEvent): Promise<APIGat
     }
 
     return response;
-};
-
-type Configuration ={
-    Pagination: PaginationFeature;
-    WizardSwitch: Feature;
-};
-type PaginationFeature = Feature & {
-    PageSize: number
-};
-type Feature = {
-    Enabled: boolean
 };

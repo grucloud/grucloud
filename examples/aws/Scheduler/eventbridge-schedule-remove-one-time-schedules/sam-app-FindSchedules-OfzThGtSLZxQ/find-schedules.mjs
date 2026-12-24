@@ -1,11 +1,11 @@
 import { SchedulerClient, ListSchedulesCommand } from '@aws-sdk/client-scheduler';
 import { SendMessageBatchCommand, SQSClient } from '@aws-sdk/client-sqs';
-import { v4 as uuid } from 'uuid';
+import { randomUUID } from 'node:crypto';
 
 const client = new SchedulerClient({});
 const sqsClient = new SQSClient({});
 
-const getSchedulesToProcess = async (token?: string) => {
+const getSchedulesToProcess = async (token) => {
     return client.send(
         new ListSchedulesCommand({
             State: 'ENABLED',
@@ -14,20 +14,20 @@ const getSchedulesToProcess = async (token?: string) => {
     );
 };
 
-export const handler = async (event: any): Promise<any> => {
+export const handler = async (event) => {
     let { Schedules, NextToken } = await getSchedulesToProcess();
 
     // Find all schedules
-    do {
+    while (NextToken) {
         const data = await getSchedulesToProcess(NextToken);
         NextToken = data.NextToken;
         Schedules = data.Schedules ? Schedules?.concat(data.Schedules) : Schedules;
-    } while (NextToken);
+    }
 
     // Write all schedules onto SQS queue for processing
     const sqsMessages = Schedules?.map((schedule) => {
         return {
-            Id: uuid(),
+            Id: randomUUID(),
             MessageBody: JSON.stringify({
                 ARN: schedule.Arn,
                 Name: schedule.Name,

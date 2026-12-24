@@ -1,19 +1,13 @@
 import { SchedulerClient, DeleteScheduleCommand, GetScheduleCommand } from '@aws-sdk/client-scheduler';
-import { SQSEvent } from 'aws-lambda';
-import { differenceInDays } from 'date-fns';
 
 // Will delete one-time schedules that happened more than 2 days ago.
 const AGE_IN_DAYS_TO_DELETE_SCHEDULES_FROM = 2;
 
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
 const client = new SchedulerClient({});
 
-interface Schedule {
-    Arn: string;
-    Name: string;
-    GroupName: string;
-}
-
-const processSchedules = async (scheduleList: Schedule[]) => {
+const processSchedules = async (scheduleList) => {
     const info = scheduleList.map((schedule) =>
         client.send(
             new GetScheduleCommand({
@@ -37,7 +31,7 @@ const processSchedules = async (scheduleList: Schedule[]) => {
         if (dateOfSchedule) {
             // const today = new Date('2022-12-19T23:50:00');
             const today = new Date();
-            const numberOfDaysOld = differenceInDays(today, new Date(dateOfSchedule));
+            const numberOfDaysOld = Math.trunc((today - new Date(dateOfSchedule)) / MS_PER_DAY);
             return numberOfDaysOld >= AGE_IN_DAYS_TO_DELETE_SCHEDULES_FROM;
         }
 
@@ -55,13 +49,15 @@ const processSchedules = async (scheduleList: Schedule[]) => {
         );
     });
 
+    await Promise.all(removeSchedules);
+
     console.log(`Removed ${removeSchedules.length} one time schedules.`);
 };
 
 /**
  * Process schedule removal in batches of 10 from SQS.
  */
-export const handler = async (event: SQSEvent): Promise<any> => {
+export const handler = async (event) => {
     const { Records: schedules } = event;
 
     const schedulesToProcess = schedules.map((schedule) => JSON.parse(schedule.body));

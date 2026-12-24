@@ -116,7 +116,7 @@ export const createResources = () => [
     properties: ({}) => ({
       Configuration: {
         FunctionName: "process-usersids-records",
-        Handler: "index.handler",
+        Handler: "app.handler",
         Runtime: "nodejs24.x",
       },
     }),
