@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "assert";
-import { eq, isDeepEqual } from "riocuru";
-import { differenceObject, flattenObject } from "../Common.js";
+import { eq, get, isDeepEqual, pipe } from "riocuru";
+import { compare, differenceObject, flattenObject } from "../Common.js";
 describe("Common", function () {
   it("flattenObject", function () {
     const result = flattenObject({
@@ -51,4 +51,23 @@ describe("Common", function () {
     });
     assert(isDeepEqual(result)({ a: ["new"] }));
   });
+  it("compare detects a size or a length changed to 0", () =>
+    pipe(
+      {
+        live: { size: 1, length: 1 },
+        target: { size: 0, length: 0 },
+      },
+      compare(),
+      ({ hasDiff, liveDiff }) => {
+        assert.equal(hasDiff, true);
+        assert.deepEqual(liveDiff, { updated: { size: 0, length: 0 } });
+      }
+    ));
+  it("compare finds no difference between equal objects", () =>
+    pipe(
+      { live: { size: 0 }, target: { size: 0 } },
+      compare(),
+      get("hasDiff"),
+      (hasDiff) => assert.equal(Boolean(hasDiff), false)
+    ));
 });

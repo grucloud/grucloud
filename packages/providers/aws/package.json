@@ -141,7 +141,7 @@
     "diff": "5.1.0",
     "js-yaml": "4.1.0",
     "mime-types": "2.1.35",
-    "riocuru": "0.10.1"
+    "riocuru": "0.10.2"
   },
   "devDependencies": {
     "@aws-sdk/client-accessanalyzer": "3.332.0",

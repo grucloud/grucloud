@@ -43,7 +43,7 @@
     "netmask": "2.0.2",
     "prettier": "3.1.0",
     "prompts": "2.4.2",
-    "riocuru": "0.10.1",
+    "riocuru": "0.10.2",
     "spinnies": "0.5.1",
     "winston": "3.8.2"
   },
