@@ -33,23 +33,48 @@ var createTodo = `
 // appsyncRequest.ts
 var https = __toModule(require("https"));
 var import_url = __toModule(require("url"));
-var import_aws_sdk = __toModule(require("aws-sdk"));
-var AWS = require("aws-sdk");
+var import_crypto = __toModule(require("crypto"));
 var region = process.env.AWS_REGION;
+var sha256 = (text) => import_crypto.createHash("sha256").update(text).digest("hex");
+var hmac = (key, text) => import_crypto.createHmac("sha256", key).update(text).digest();
+// AWS Signature Version 4, with the credentials of the function
+var sign = ({ method, path, headers, body }) => {
+  const amzDate = new Date().toISOString().replace(/[:-]|\.\d{3}/g, "");
+  const date = amzDate.slice(0, 8);
+  const scope = `${date}/${region}/appsync/aws4_request`;
+  const allHeaders = {
+    ...headers,
+    "x-amz-date": amzDate,
+    ...process.env.AWS_SESSION_TOKEN && { "x-amz-security-token": process.env.AWS_SESSION_TOKEN }
+  };
+  const names = Object.keys(allHeaders).sort();
+  const signedHeaders = names.join(";");
+  const canonicalRequest = [
+    method,
+    path,
+    "",
+    ...names.map((name) => `${name}:${allHeaders[name]}`),
+    "",
+    signedHeaders,
+    sha256(body)
+  ].join("\n");
+  const stringToSign = ["AWS4-HMAC-SHA256", amzDate, scope, sha256(canonicalRequest)].join("\n");
+  const key = [date, region, "appsync", "aws4_request"].reduce(hmac, `AWS4${process.env.AWS_SECRET_ACCESS_KEY}`);
+  const signature = hmac(key, stringToSign).toString("hex");
+  return {
+    ...allHeaders,
+    authorization: `AWS4-HMAC-SHA256 Credential=${process.env.AWS_ACCESS_KEY_ID}/${scope}, SignedHeaders=${signedHeaders}, Signature=${signature}`
+  };
+};
 var request2 = (queryDetails, appsyncUrl, apiKey) => {
   const endpoint = new import_url.URL(appsyncUrl).hostname;
-  const req = new import_aws_sdk.HttpRequest(new import_aws_sdk.Endpoint(endpoint), region);
-  req.method = "POST";
-  req.path = "/graphql";
-  req.headers.host = endpoint;
-  req.headers["Content-Type"] = "application/json";
-  req.body = JSON.stringify(queryDetails);
-  if (apiKey) {
-    req.headers["x-api-key"] = apiKey;
-  } else {
-    const signer = new AWS.Signers.V4(req, "appsync", true);
-    signer.addAuthorization(AWS.config.credentials, AWS.util.date.getDate());
-  }
+  const req = {
+    method: "POST",
+    path: "/graphql",
+    headers: { host: endpoint, "content-type": "application/json" },
+    body: JSON.stringify(queryDetails)
+  };
+  req.headers = apiKey ? { ...req.headers, "x-api-key": apiKey } : sign(req);
   return new Promise((resolve, reject) => {
     const httpRequest = https.request({ ...req, host: endpoint }, (result) => {
       result.on("data", (data) => {

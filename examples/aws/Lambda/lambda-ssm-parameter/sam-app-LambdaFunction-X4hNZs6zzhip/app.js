@@ -6,8 +6,17 @@
 // 2. GET or PUT an SSM Parameter Store parameter.
 // 3. Return a response with parameter result.
 
-const AWS = require("aws-sdk")
-const ssm = new AWS.SSM()
+const {
+  SSMClient,
+  GetParameterCommand,
+  PutParameterCommand,
+} = require("@aws-sdk/client-ssm")
+const ssm = new SSMClient()
+
+const send = async (command) => {
+  const { $metadata, ...result } = await ssm.send(command)
+  return result
+}
 
 exports.handler = async (event, context) => {
   try {
@@ -34,12 +43,12 @@ exports.handler = async (event, context) => {
         Overwrite: true,
         Type: "String",
       };
-      result = await ssm.putParameter(ssmPutParams).promise()
+      result = await send(new PutParameterCommand(ssmPutParams))
     } else if (method == "GET") {
       const ssmGetParams = {
         Name: parameterName,
       };
-      result = await ssm.getParameter(ssmGetParams).promise()
+      result = await send(new GetParameterCommand(ssmGetParams))
     } else {
       result = "Method not supported"
     }

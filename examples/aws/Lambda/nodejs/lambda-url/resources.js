@@ -61,7 +61,7 @@ export const createResources = () => [
       Configuration: {
         FunctionName: "my-function-url",
         Handler: "index.handler",
-        Runtime: "nodejs14.x",
+        Runtime: "nodejs24.x",
       },
       FunctionUrlConfig: {
         AuthType: "NONE",

@@ -500,7 +500,7 @@ export const createResources = () => [
         FunctionName:
           "lambdaStack-LogRetentionaae0aa3c5b4d4f87b02d85b201-c8VHz1jOeFFc",
         Handler: "index.handler",
-        Runtime: "nodejs14.x",
+        Runtime: "nodejs24.x",
       },
     }),
     dependencies: ({}) => ({
@@ -516,7 +516,7 @@ export const createResources = () => [
         FunctionName: "test-lambdaFunction",
         Handler: "app.lambdaHandler",
         MemorySize: 512,
-        Runtime: "nodejs14.x",
+        Runtime: "nodejs24.x",
       },
     }),
     dependencies: ({ config }) => ({

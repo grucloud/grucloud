@@ -342,7 +342,7 @@ export const createResources = () => [
         },
         FunctionName: "TransactionHandler",
         Handler: "index.handler",
-        Runtime: "nodejs14.x",
+        Runtime: "nodejs24.x",
         Timeout: 60,
       },
     }),

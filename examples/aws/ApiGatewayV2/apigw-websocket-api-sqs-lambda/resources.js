@@ -206,7 +206,7 @@ export const createResources = () => [
         },
         FunctionName: "sam-app-SQSWebsocketResponse-xvCVTmGEZ2xx",
         Handler: "SQSWebsocketResponse.handler",
-        Runtime: "nodejs14.x",
+        Runtime: "nodejs24.x",
         Timeout: 15,
       },
     }),

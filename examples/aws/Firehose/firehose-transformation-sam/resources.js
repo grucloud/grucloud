@@ -209,7 +209,7 @@ export const createResources = () => [
       Configuration: {
         FunctionName: "TransformationFunction",
         Handler: "index.handler",
-        Runtime: "nodejs14.x",
+        Runtime: "nodejs24.x",
         Timeout: 90,
       },
     }),

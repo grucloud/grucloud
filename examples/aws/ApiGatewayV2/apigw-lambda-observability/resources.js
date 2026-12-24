@@ -403,7 +403,7 @@ export const createResources = () => [
         },
         FunctionName: "sam-app-SampleFunction-7LguHNIijNN9",
         Handler: "src/app.handler",
-        Runtime: "nodejs14.x",
+        Runtime: "nodejs24.x",
         Timeout: 100,
         TracingConfig: {
           Mode: "Active",

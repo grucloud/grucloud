@@ -91,7 +91,7 @@ export const createResources = () => [
         },
         FunctionName: "aurora-test-cluster-function",
         Handler: "app.handler",
-        Runtime: "nodejs14.x",
+        Runtime: "nodejs24.x",
         Timeout: 30,
       },
     }),

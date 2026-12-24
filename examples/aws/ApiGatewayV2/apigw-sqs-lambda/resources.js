@@ -191,7 +191,7 @@ export const createResources = () => [
         Description: "Lambda to be invoked by the SQS Queue",
         FunctionName: "MyLambdaFunction",
         Handler: "app.handler",
-        Runtime: "nodejs14.x",
+        Runtime: "nodejs24.x",
       },
     }),
     dependencies: ({}) => ({

@@ -78,7 +78,7 @@ export const createResources = () => [
       Configuration: {
         FunctionName: "sam-app-MyFunction-d0RdgPN8djZ9",
         Handler: "app.handler",
-        Runtime: "nodejs14.x",
+        Runtime: "nodejs24.x",
       },
     }),
     dependencies: ({}) => ({

@@ -34,7 +34,7 @@ export const createResources = () => [
       Configuration: {
         FunctionName: "sam-app-FURLFunction-Bz8T4iC79I5S",
         Handler: "app.handler",
-        Runtime: "nodejs14.x",
+        Runtime: "nodejs24.x",
       },
       FunctionUrlConfig: {
         AuthType: "AWS_IAM",

@@ -1,10 +1,5 @@
 // lib/main.resolver.ts
-var AWS = require("aws-sdk");
-var {
-  util: {
-    uuid: { v4: uuid }
-  }
-} = AWS;
+var { randomUUID: uuid } = require("crypto");
 var createdAt = new Date();
 var todos = [
   { id: uuid(), name: "first todo", createdAt, updatedAt: createdAt },

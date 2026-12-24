@@ -48,7 +48,7 @@ export const createResources = () => [
       Configuration: {
         FunctionName: "sam-app-PutMetricFunction-IRljDZikgnoj",
         Handler: "app.lambdaHandler",
-        Runtime: "nodejs14.x",
+        Runtime: "nodejs24.x",
       },
     }),
     dependencies: ({}) => ({

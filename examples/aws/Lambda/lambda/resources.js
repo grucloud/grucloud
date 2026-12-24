@@ -35,7 +35,7 @@ export const createResources = () => [
         FunctionName: "sam-app-SimpleFunction-Ts3MqUXuWKqN",
         Handler: "app.handler",
         MemorySize: 512,
-        Runtime: "nodejs14.x",
+        Runtime: "nodejs24.x",
       },
     }),
     dependencies: ({}) => ({

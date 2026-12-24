@@ -58,7 +58,7 @@ export const createResources = () => [
             path: "live.LayerVersionArn",
           })}`,
         ],
-        Runtime: "nodejs14.x",
+        Runtime: "nodejs24.x",
       },
       Tags: {
         mykey: "value",

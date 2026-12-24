@@ -66,7 +66,7 @@ exports.createResources = () => [
       Configuration: {
         FunctionName: "lambda-hello-world",
         Handler: "helloworld.handler",
-        Runtime: "nodejs14.x",
+        Runtime: "nodejs24.x",
       },
     }),
     dependencies: () => ({

@@ -118,7 +118,7 @@ export const createResources = () => [
         },
         FunctionName: "eb-source-WebhookFunction-WcSn4y9a1e6V",
         Handler: "app.handler",
-        Runtime: "nodejs14.x",
+        Runtime: "nodejs24.x",
       },
     }),
     dependencies: ({}) => ({

@@ -151,7 +151,7 @@ export const createResources = () => [
         FunctionName:
           "NotifyConsumersOfSchemaCh-AWS679f53fac002430cb0da5-l01Fhmp6GKn0",
         Handler: "index.handler",
-        Runtime: "nodejs14.x",
+        Runtime: "nodejs24.x",
         Timeout: 120,
       },
     }),
@@ -175,7 +175,7 @@ export const createResources = () => [
           "NotifyConsumersOfSchemaCh-TeamXSchemaNotifications-T6ZnRQpt1cSj",
         Handler: "index.handler",
         MemorySize: 1024,
-        Runtime: "nodejs16.x",
+        Runtime: "nodejs24.x",
         Timeout: 5,
       },
     }),

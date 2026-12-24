@@ -64,7 +64,7 @@ export const createResources = () => [
             path: "live.LayerVersionArn",
           })}`,
         ],
-        Runtime: "nodejs14.x",
+        Runtime: "nodejs24.x",
       },
       FunctionUrlConfig: {
         AuthType: "NONE",
@@ -81,7 +81,7 @@ export const createResources = () => [
     group: "Lambda",
     properties: ({}) => ({
       LayerName: "config-example-layer",
-      CompatibleRuntimes: ["nodejs14.x"],
+      CompatibleRuntimes: ["nodejs24.x"],
     }),
   },
   {

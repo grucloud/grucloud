@@ -168,7 +168,7 @@ export const createResources = () => [
       Configuration: {
         FunctionName: "my-function",
         Handler: "my-function.handler",
-        Runtime: "nodejs14.x",
+        Runtime: "nodejs24.x",
       },
     }),
     dependencies: ({}) => ({

@@ -55,7 +55,7 @@ export const createResources = () => [
         },
         FunctionName: "sam-app-LambdaFunction-X4hNZs6zzhip",
         Handler: "app.handler",
-        Runtime: "nodejs14.x",
+        Runtime: "nodejs24.x",
         Timeout: 15,
       },
     }),

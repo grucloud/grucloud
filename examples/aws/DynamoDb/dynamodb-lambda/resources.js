@@ -85,7 +85,7 @@ export const createResources = () => [
           "An Amazon DynamoDB trigger that logs the updates made to a table.",
         FunctionName: "sam-app-DynamoDBProcessStreamFunction-Rjtb7LWZGPCE",
         Handler: "app.handler",
-        Runtime: "nodejs14.x",
+        Runtime: "nodejs24.x",
       },
     }),
     dependencies: ({}) => ({

@@ -108,7 +108,7 @@ $util.qr($context.args.put("updatedAt", $createdAt))
         },
         FunctionName: "CdkLambdaCallAppSyncStack-trigger73DC69F8-Fn5wBU5v76VC",
         Handler: "index.handler",
-        Runtime: "nodejs14.x",
+        Runtime: "nodejs24.x",
       },
     }),
     dependencies: ({}) => ({
