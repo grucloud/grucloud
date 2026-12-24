@@ -4,8 +4,6 @@ import { promises as fs } from "fs";
 import { snakeCase } from "@grucloud/change-case";
 import prettier from "prettier";
 import { prompt } from "@grucloud/prompts";
-import { ESLint } from "eslint";
-import { fixupPluginRules } from "@eslint/compat";
 import { deepOmit } from "./utils/deepOmit.js";
 import { deepOmitDefaults } from "./utils/deepOmitDefault.js";
 import { differenceObject, omitIfEmpty } from "./Common.js";
@@ -55,7 +53,7 @@ import {
 } from "riocuru";
 import { diffHunks } from "@grucloud/diff";
 import { resourcesTpl } from "./resourcesTpl.js";
-import eslintPluginAutofix from "eslint-plugin-autofix";
+import { removeUnusedParameters } from "./removeUnusedParameters.js";
 // TOdO this is AWS Specific
 const ignoredTags = [
   "gc-",
@@ -755,60 +753,31 @@ const promptSave =
       )
     )();
 
-// Only removes what the generated code does not use.
-const createESLint = () =>
-  new ESLint({
-    fix: true,
-    // Ignore the ESLint config of the user's project.
-    overrideConfigFile: true,
-    baseConfig: {
-      // The plugin calls functions that ESLint 10 has removed.
-      plugins: { autofix: fixupPluginRules(eslintPluginAutofix) },
-      linterOptions: { reportUnusedDisableDirectives: "off" },
-      rules: { "autofix/no-unused-vars": "warn" },
-    },
-  });
+// Without any helper, the parameter of createResources is not needed.
+const removeEmptyParameter = callProp(
+  "replace",
+  /^(export const createResources = )\(\{ riocuru: \{\s*\} \}\)/m,
+  "$1()"
+);
 
 const formatContent = ({ content }) =>
   pipe(
     tap((params) => {
       assert(content);
     }),
-    () => createESLint(),
-    (eslint) =>
+    () => content,
+    tryCatch(
+      pipe(removeUnusedParameters, removeEmptyParameter, (code) =>
+        prettier.format(code, { parser: "babel" })
+      ),
       pipe(
-        () => eslint.lintText(content),
-        first,
-        switchCase(
-          get("fatalErrorCount"),
-          pipe(
-            tap((result) => {
-              console.log("Error linting");
-              console.log(content);
-              console.log(JSON.stringify(result, null, 4));
-            }),
-            () => content
-          ),
-          get("output", content)
-        ),
-        // ESLint removes unused helpers but leaves the empty nested parameter.
-        callProp(
-          "replace",
-          /^(export const createResources = )\(\{ riocuru: \{\s*\} \}\)/m,
-          "$1()"
-        ),
-        tryCatch(
-          (output) => prettier.format(output, { parser: "babel" }),
-          (error, output) =>
-            pipe(
-              tap(() => {
-                console.error(error);
-                console.error(output);
-              }),
-              () => Promise.reject(error)
-            )()
-        )
-      )()
+        tap((error) => {
+          console.error(error);
+          console.error(content);
+        }),
+        (error) => Promise.reject(error)
+      )
+    )
   );
 
 const loadCurrentAndTarget =

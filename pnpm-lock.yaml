@@ -9891,9 +9891,6 @@ importers:
       '@aws-sdk/client-s3':
         specifier: 3.332.0
         version: 3.332.0
-      '@eslint/compat':
-        specifier: 2.1.1
-        version: 2.1.1(eslint@10.17.0(supports-color@8.1.1))
       '@grucloud/change-case':
         specifier: ^13.2.5
         version: link:../libs/change-case
@@ -9933,12 +9930,6 @@ importers:
       '@knowvah/dot-engine':
         specifier: 2.13.1
         version: 2.13.1
-      eslint:
-        specifier: 10.17.0
-        version: 10.17.0(supports-color@8.1.1)
-      eslint-plugin-autofix:
-        specifier: 2.2.0
-        version: 2.2.0(eslint@10.17.0(supports-color@8.1.1))
       prettier:
         specifier: 3.1.0
         version: 3.1.0
@@ -12979,15 +12970,6 @@ packages:
     resolution: {integrity: sha512-1qH3WeISXHFS8P3QI0lntHlMrlfTh1OarxlRbPNDEkSCqoyXC3apBE7MDyRKOL8HpuW48aQtff30wvEFww/4ww==}
     engines: {node: ^12.0.0 || ^14.0.0 || >=16.0.0}
 
-  '@eslint/compat@2.1.1':
-    resolution: {integrity: sha512-rMcy8GSrwNzcISX/BlTDY/GLB4eCopEuy9woIls3To+15OLxykZrxxq+WUcylCPCQ6F4MujjBM1DX5V1aqI3Vw==}
-    engines: {node: ^20.19.0 || ^22.13.0 || >=24}
-    peerDependencies:
-      eslint: ^8.40 || 9 || 10
-    peerDependenciesMeta:
-      eslint:
-        optional: true
-
   '@eslint/config-array@0.23.7':
     resolution: {integrity: sha512-Ix1tmZjA7/OmE7ROAfORe83hVnqlDzLpZVHFjHQt5mvLm1U03qMexpaxKqFIL362QV32SoPaZqmKQr3tdqFY2w==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
@@ -14607,21 +14589,11 @@ packages:
     resolution: {integrity: sha512-/veY75JbMK4j1yjvuUxuVsiS/hr/4iHs9FTT6cgTexxdE0Ly/glccBAkloH/DofkjRbZU3bnoj38mOmhkZ0lHw==}
     engines: {node: '>=12'}
 
-  eslint-plugin-autofix@2.2.0:
-    resolution: {integrity: sha512-lu8+0r+utyTroROqXIL+a8sUpICi6za22hIzlpb0+x0tQGRnOjhOKU7v8mC/NS/faDoVsw6xW3vUpc+Mcz5NWA==}
-    engines: {node: '>=18'}
-    peerDependencies:
-      eslint: '>=8'
-
   eslint-plugin-riocuru@0.56.0:
     resolution: {integrity: sha512-FhE2P5lFC350Irnh4en8kTFTuLqUYuS4ICzcXzoWyv9bXa+JCwLUK9ihUL4PG/JD/Ko8LXFhcm/p0cnfcmKzVg==}
     engines: {node: '>=26'}
     peerDependencies:
       eslint: '>=8.0.0'
-
-  eslint-rule-composer@0.3.0:
-    resolution: {integrity: sha512-bt+Sh8CtDmn2OajxvNO+BX7Wn4CIWMpTRm3MaiKPCQcnnlm0CS2mhui6QaoeQugs+3Kj2ESKEEGJUdVafwhiCg==}
-    engines: {node: '>=4.0.0'}
 
   eslint-scope@7.2.2:
     resolution: {integrity: sha512-dOt21O7lTMhDM+X9mB4GX+DZrZtCUJPL/wlcTqxyrx5IvO0IYtILdtrQGQp+8n5S0gwSVmOf9NQrjMOgfQZlIg==}
@@ -16651,10 +16623,6 @@ packages:
 
   stream-browserify@3.0.0:
     resolution: {integrity: sha512-H73RAHsVBapbim0tU2JwwOiXUj+fikfiaoYAKHF3VJfA0pe2BCzkhAHBlLG6REzE+2WNZcxOXjK7lkso+9euLA==}
-
-  string-similarity@4.0.4:
-    resolution: {integrity: sha512-/q/8Q4Bl4ZKAPjj8WerIBJWALKkaPRfrvhfF8k/B23i4nzrlRj2/go1m90In7nG/3XDSbOo0+pu6RvCTM9RGMQ==}
-    deprecated: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
 
   string-width@4.2.3:
     resolution: {integrity: sha512-wKyQRQpjJ0sIp62ErSZdGsjMJWsap5oRNihHhu6G7JVO/9jIB6UyevL+tXuOqrng8j/cxKTWyWUwvSTriiZz/g==}
@@ -25413,12 +25381,6 @@ snapshots:
 
   '@eslint-community/regexpp@4.12.4': {}
 
-  '@eslint/compat@2.1.1(eslint@10.17.0(supports-color@8.1.1))':
-    dependencies:
-      '@eslint/core': 1.2.1
-    optionalDependencies:
-      eslint: 10.17.0(supports-color@8.1.1)
-
   '@eslint/config-array@0.23.7(supports-color@8.1.1)':
     dependencies:
       '@eslint/object-schema': 3.0.5
@@ -27080,20 +27042,10 @@ snapshots:
 
   escape-string-regexp@5.0.0: {}
 
-  eslint-plugin-autofix@2.2.0(eslint@10.17.0(supports-color@8.1.1)):
-    dependencies:
-      eslint: 10.17.0(supports-color@8.1.1)
-      eslint-rule-composer: 0.3.0
-      espree: 9.6.1
-      esutils: 2.0.3
-      string-similarity: 4.0.4
-
   eslint-plugin-riocuru@0.56.0(eslint@10.17.0(supports-color@8.1.1)):
     dependencies:
       eslint: 10.17.0(supports-color@8.1.1)
       riocuru: 0.10.0
-
-  eslint-rule-composer@0.3.0: {}
 
   eslint-scope@7.2.2:
     dependencies:
@@ -29724,8 +29676,6 @@ snapshots:
     dependencies:
       inherits: 2.0.4
       readable-stream: 3.6.2
-
-  string-similarity@4.0.4: {}
 
   string-width@4.2.3:
     dependencies:
