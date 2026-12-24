@@ -598,6 +598,6 @@ A picture is worth a thousand words, GruCloud generates an SVG file describing t
 gc graph
 ```
 
-Here is the graph of a typical web application managed by Kubernetes running on AWS where the master node is managed by EKS.
+Here is the graph of a Kubernetes cluster running on AWS, where the control plane is managed by EKS.
 
-![kubernetes eks](https://raw.githubusercontent.com/grucloud/grucloud/main/examples/starhackit/eks-lean/artifacts/diagram-target.svg)
+![kubernetes eks](https://raw.githubusercontent.com/grucloud/grucloud/main/examples/aws/EKS/eks-simple/artifacts/diagram-target.svg)

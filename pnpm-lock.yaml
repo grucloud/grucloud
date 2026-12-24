@@ -9717,66 +9717,6 @@ importers:
         specifier: ^13.2.5
         version: link:../../packages/providers/k8s
 
-  examples/starhackit/base:
-    dependencies:
-      '@grucloud/core':
-        specifier: ^13.2.5
-        version: link:../../../packages/core
-      '@grucloud/module-k8s-postgres':
-        specifier: ^13.2.5
-        version: link:../../../packages/modules/k8s/postgres
-      '@grucloud/module-k8s-redis':
-        specifier: ^13.2.5
-        version: link:../../../packages/modules/k8s/redis
-      '@grucloud/module-k8s-web-ui-dashboard':
-        specifier: ^13.2.5
-        version: link:../../../packages/modules/k8s/web-ui-dashboard
-      '@grucloud/provider-k8s':
-        specifier: ^13.2.5
-        version: link:../../../packages/providers/k8s
-      riocuru:
-        specifier: 0.10.4
-        version: 0.10.4
-
-  examples/starhackit/eks-lbc:
-    dependencies:
-      '@grucloud/core':
-        specifier: ^13.2.5
-        version: link:../../../packages/core
-      '@grucloud/provider-aws':
-        specifier: ^13.2.5
-        version: link:../../../packages/providers/aws
-      '@grucloud/provider-k8s':
-        specifier: ^13.2.5
-        version: link:../../../packages/providers/k8s
-      riocuru:
-        specifier: 0.10.4
-        version: 0.10.4
-
-  examples/starhackit/eks-lean:
-    dependencies:
-      '@grucloud/core':
-        specifier: ^13.2.5
-        version: link:../../../packages/core
-      '@grucloud/provider-aws':
-        specifier: ^13.2.5
-        version: link:../../../packages/providers/aws
-      '@grucloud/provider-k8s':
-        specifier: ^13.2.5
-        version: link:../../../packages/providers/k8s
-
-  examples/starhackit/minikube:
-    dependencies:
-      '@grucloud/core':
-        specifier: ^13.2.5
-        version: link:../../../packages/core
-      '@grucloud/provider-k8s':
-        specifier: ^13.2.5
-        version: link:../../../packages/providers/k8s
-      riocuru:
-        specifier: 0.10.4
-        version: 0.10.4
-
   packages/core:
     dependencies:
       '@grucloud/change-case':

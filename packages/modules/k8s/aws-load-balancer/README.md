@@ -6,8 +6,6 @@ Integrate the [Aws Load Balancer Controller](https://kubernetes-sigs.github.io/a
 
 See a simple [example](example/README.md).
 
-This module is also used to deploy a [full starter kit](https://github.com/grucloud/grucloud/tree/main/examples/starhackit/eks-lbc)
-
 ## Dependecencies
 
 This module depends on the [cert-manager](https://www.npmjs.com/package/@grucloud/module-k8s-cert-manager) which install Custom Resource Definition, aka CRD

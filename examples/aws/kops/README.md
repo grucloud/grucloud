@@ -236,12 +236,6 @@ Have a look at:
 
 On the Kubernetes side, be aware of the [GruCloud Kubernetes Provider](https://www.npmjs.com/package/@grucloud/provider-k8s). In a nutshell, instead of writing YAML manifest, Javascript is used instead to define the manifests, no more templating engine, enjoy a real programming language instead.
 
-Would you like to deploy a [full stack application](https://github.com/FredericHeem/starhackit) on EKS ? Choose the flavour depending on who is reponsible to create the load balancer, target groups, listener and rules:
-
-- Load balancer resources created inside the cluster with the AWS Load Balancer Controller: [eks-lbc](https://github.com/grucloud/grucloud/tree/main/examples/starhackit/eks-lbc).
-
-- A leaner solution where the load balancer resources are created by GruCloud outside the cluster: [eks-lean](https://github.com/grucloud/grucloud/tree/main/examples/starhackit/eks-lean).
-
 ## Links
 
 - [GitHub](https://github.com/grucloud/grucloud)

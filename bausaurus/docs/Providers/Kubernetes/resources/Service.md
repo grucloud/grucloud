@@ -71,7 +71,7 @@ const service = provider.makeService({
 
 ## Source Code Examples
 
-- [NodePort service for rest server](https://github.com/grucloud/grucloud/blob/main/examples/starhackit/base/charts/rest-server.js#L129)
+- [NodePort service](https://github.com/grucloud/grucloud/blob/main/examples/k8s/tuto1/resources.js#L20)
 
 - [Headless service for postgres](https://github.com/grucloud/grucloud/blob/main/packages/modules/k8s/postgres/iac.js#L159)
 

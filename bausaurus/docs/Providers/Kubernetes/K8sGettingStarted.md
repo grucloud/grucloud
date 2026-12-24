@@ -734,9 +734,9 @@ This example contains a vs code file called [launch.json](https://github.com/gru
 This tutorial described how to deploy, list, and destroy Kubernetes manifests from Javascript code.
 In this case, a namespace, a service, and a deployment.
 
-What's next? Let's see how to deploy a [full stack application on minikube](https://github.com/grucloud/grucloud/tree/main/examples/starhackit/minikube).
+What's next? Have a look at the other [Kubernetes examples](./K8sExamples).
 
-Ready to try Kubernetes on EKS, the Amazon Elastic Kubernetes Service? Have a look at the project [full stack application on EKS](https://github.com/grucloud/grucloud/tree/main/examples/starhackit/eks-lean).
+Ready to try Kubernetes on EKS, the Amazon Elastic Kubernetes Service? Have a look at the [EKS example](https://github.com/grucloud/grucloud/tree/main/examples/aws/EKS/eks-simple).
 
 Maybe you prefer using [kops](https://kops.sigs.k8s.io/) to set up your cluster? The tutorial [Setup Kops on AWS with Grucloud](https://dev.to/fredericheem/setup-kops-on-aws-with-grucloud-oia) explains how to automate the _kops_ setup
 

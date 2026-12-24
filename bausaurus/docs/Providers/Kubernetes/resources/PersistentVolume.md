@@ -31,7 +31,7 @@ const persistentVolume = provider.makePersistentVolume({
 
 ## Source Code Examples
 
-- [starhackit](https://github.com/grucloud/grucloud/blob/main/packages/modules/k8s/postgres/example/iac.js#L15)
+- [postgres](https://github.com/grucloud/grucloud/blob/main/packages/modules/k8s/postgres/example/iac.js#L15)
 
 ## List
 
