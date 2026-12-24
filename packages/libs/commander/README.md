@@ -48,7 +48,9 @@ run(program)(process.argv);
 - `isMany`: the option can be repeated, and gives an array.
 - `isRequired`: it is an error to leave the option out.
 
-The options of the program are read first, wherever they are: when a command has an option with the same flag, the program gets it.
+The options of the program can be anywhere. After the name of a command, the options of the command win: when both have the same flag, the command gets it.
+
+An option is never the value of another one: `--name -f` is an error. Attach the value to give it anyway: `--name=-f`.
 
 ## Commands
 

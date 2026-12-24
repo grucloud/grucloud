@@ -55,9 +55,13 @@ export const toOptions = map((option) => ({
 const defaultOf = switchCase(get("isNegated"), true, get("default"));
 
 // { name: the default value }, without the options that have none
-export const defaultValues = pipe(
+const defaultValues = pipe(
   map(assign({ value: defaultOf })),
   filterOut(eq(get("value"), undefined)),
   map(({ name, value }) => [name, value]),
   Object.fromEntries
 );
+
+export const withDefaults =
+  ({ options }) =>
+  (values) => ({ ...defaultValues(options), ...values });

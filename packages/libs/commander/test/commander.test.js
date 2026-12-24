@@ -31,6 +31,8 @@ const program = {
     { flags: "--s3-dir <dir>", description: "directory", default: "artifacts" },
     { flags: "--noOpen", description: "do not open" },
     { flags: "--regions <region...>", description: "regions" },
+    { flags: "-g, --group <group>", description: "group" },
+    { flags: "-j, --json <file>", description: "json file" },
   ],
   commands: [
     {
@@ -42,6 +44,7 @@ const program = {
         { flags: "-g, --graph", description: "draw them" },
         { flags: "-t, --types <type>", description: "types", isMany: true },
         { flags: "--no-inventory-fetch", description: "do not fetch" },
+        { flags: "-j, --json <file>", description: "inventory file" },
       ],
       run: list,
     },
@@ -89,9 +92,22 @@ describe("parse", () => {
       { line: "l -t vpc --types ec2", options: { types: ["vpc", "ec2"] } },
       { line: "l -tvpc --types=a=b", options: { types: ["vpc", "a=b"] } },
       { line: "l --types=", options: { types: [""] } },
-      { line: "l -t -a", options: { types: ["-a"] } },
+      { line: "l -t -1", options: { types: ["-1"] } },
+      { line: "l -t-a --types=-g", options: { types: ["-a", "-g"] } },
       { line: "l other - -a", options: { all: true } },
-      { line: "l -- -z", options: {} },
+      { line: "l -- -z" },
+      { line: "-- l -a" },
+      { line: "l -g", options: { graph: true } },
+      {
+        line: "-g vpc l -ag --group ec2",
+        options: { all: true, graph: true },
+        programOptions: { group: "ec2" },
+      },
+      {
+        line: "-j program.json l -j list.json",
+        options: { json: "list.json" },
+        programOptions: { json: "program.json" },
+      },
       { line: "l -a -- -z", options: { all: true } },
       {
         line: "-i iac.js --noOpen l -a",
@@ -128,6 +144,13 @@ describe("parse", () => {
       ["l --all=yes", "error: unknown option '--all=yes'"],
       ["-i", "error: option '-i, --infra <file>' argument missing"],
       ["l -t", "error: option '-t, --types <type>' argument missing"],
+      ["l -t -a", "error: option '-t, --types <type>' argument missing"],
+      ["l -t -i iac.js", "error: option '-t, --types <type>' argument missing"],
+      ["l -t -iiac.js", "error: option '-t, --types <type>' argument missing"],
+      [
+        "l -t --infra=iac.js",
+        "error: option '-t, --types <type>' argument missing",
+      ],
       ["output", "error: required option '-n, --name <name>' not specified"],
     ],
     forEach(([line, error]) =>
@@ -153,6 +176,8 @@ Options:
   --s3-dir <dir>         directory (default: "artifacts")
   --noOpen               do not open
   --regions <region...>  regions
+  -g, --group <group>    group
+  -j, --json <file>      json file
   -h, --help             display help for command
 
 Commands:
@@ -170,6 +195,7 @@ Options:
   -g, --graph           draw them
   -t, --types <type>    types
   --no-inventory-fetch  do not fetch
+  -j, --json <file>     inventory file
   -h, --help            display help for command`;
 
 const trimLines = callProp("replaceAll", / +$/gm, "");
@@ -217,6 +243,7 @@ describe("help", () => {
       ["-V", "1.2.3"],
       ["l --version", "1.2.3"],
       ["-V -i", "1.2.3"],
+      ["-V l", "1.2.3"],
     ],
     forEach(testOutput)
   );

@@ -8,6 +8,7 @@ import {
   findIndex,
   first,
   get,
+  gt,
   identity,
   isEmpty,
   not,
@@ -18,10 +19,9 @@ import {
   switchCase,
   unless,
 } from "riocuru";
-import { defaultValues } from "./options.js";
 
 // Reads the options among the arguments, one after the other.
-// The state is { options, args, values, operands, unknown, error }, `args` being the ones left to read.
+// The state is { options, args, values, operands, unknown, start, error }, `args` being the ones left to read.
 
 const isDashed = (arg) => /^-./s.test(arg);
 
@@ -65,7 +65,7 @@ const splitArgument = switchCase(
 const splitFirst = ({ options, args: [arg, ...others] }) =>
   pipe({ options, arg }, splitArgument, append(others));
 
-// Every value until the next option. The first one may start with a dash.
+// Every value until the next option. The first one may start with a dash, like -1.
 const takeMany = ([value, ...others]) =>
   pipe(
     others,
@@ -73,6 +73,8 @@ const takeMany = ([value, ...others]) =>
     switchCase(eq(-1), others.length, identity),
     (count) => [value, ...others.slice(0, count)]
   );
+
+const isAttached = gt(get("args.length"), get("initial.length"));
 
 // An attached value is the only one: --regions=us-east-1
 const takeValues = ({ option, args, initial }) =>
@@ -112,9 +114,13 @@ const addOption = pipe(
   })
 );
 
+const isKnown = ({ options, args: [, arg] }) =>
+  pipe(options, findOption(first(splitArgument({ options, arg }))));
+
+// Another option is not a value, unless it is attached: --name=-a
 const isValueMissing = and(
   get("option.hasValue"),
-  pipe(get("args"), size, eq(1))
+  or(eq(get("args.length"), 1), and(not(isAttached), isKnown))
 );
 
 const failMissing = ({ option, ...state }) => ({
@@ -123,17 +129,26 @@ const failMissing = ({ option, ...state }) => ({
   error: `option '${option.flags}' argument missing`,
 });
 
+const removeFirst = assign({ args: ({ args }) => args.slice(1) });
+
+const addUnknown = pipe(
+  assign({ unknown: ({ unknown, args: [arg] }) => [...unknown, arg] }),
+  removeFirst
+);
+
+// `start` is what comes with the first operand: the values before it, and the arguments after it.
+const addOperand = pipe(
+  assign({ operands: ({ operands, args: [arg] }) => [...operands, arg] }),
+  removeFirst,
+  assign({ start: ({ start, values, args }) => start ?? { values, args } })
+);
+
 // What follows an unknown option may be its value: it is unknown too.
-const addOther = ({ args: [arg, ...args], ...state }) =>
-  pipe(
-    state,
-    switchCase(
-      or(() => isDashed(arg), get("unknown.length")),
-      assign({ unknown: pipe(get("unknown"), append([arg])) }),
-      assign({ operands: pipe(get("operands"), append([arg])) })
-    ),
-    set("args", args)
-  );
+const addOther = switchCase(
+  or(pipe(get("args.0"), isDashed), get("unknown.length")),
+  addUnknown,
+  addOperand
+);
 
 // Nothing is an option after "--".
 const addRest = ({ args, ...state }) =>
@@ -166,13 +181,9 @@ const readNext = switchCase(eq(get("args.0"), "--"), addRest, readFirst);
 const readAll = (state) =>
   pipe(state, unless(pipe(get("args"), isEmpty), pipe(readNext, readAll)));
 
-// scan(options)(args) => { values, operands, unknown, error }
+// scan({ options, values })(args) => { values, operands, unknown, start, error }
 // The operands are the arguments that are neither options nor their values.
-export const scan = (options) => (args) =>
-  pipe(
-    { options, args, values: {}, operands: [], unknown: [] },
-    readAll,
-    assign({
-      values: ({ values }) => ({ ...defaultValues(options), ...values }),
-    })
-  );
+export const scan =
+  ({ options, values = {} }) =>
+  (args) =>
+    pipe({ options, args, values, operands: [], unknown: [] }, readAll);

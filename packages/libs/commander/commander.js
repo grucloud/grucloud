@@ -14,8 +14,11 @@ import {
   map,
   not,
   objOf,
+  omit,
   or,
+  pick,
   pipe,
+  pluck,
   prepend,
   set,
   some,
@@ -23,7 +26,7 @@ import {
   tap,
 } from "riocuru";
 import { commandHelp, programHelp } from "./help.js";
-import { toOptions } from "./options.js";
+import { toOptions, withDefaults } from "./options.js";
 import { scan } from "./scan.js";
 
 const VERSION = {
@@ -74,47 +77,85 @@ const showHelp = pipe(programHelp, objOf("output"));
 const failWithHelp = pipe(programHelp, objOf("error"));
 const showCommandHelp = pipe(commandHelp, objOf("output"));
 
+const showVersion = pipe(get("program.version"), objOf("output"));
+const failScan = pipe(get("error"), fail);
+
 // The state is what scan gives, with the program, and the command once it is known.
 
 const finish = all({
   command: get("command.name"),
   run: ({ command }) => command.run,
   programOptions: get("programOptions"),
-  commandOptions: get("values"),
+  commandOptions: get("commandOptions"),
 });
 
-// The command reads the arguments that the program doesn't know.
-const parseCommand = ({ program, command, values: programOptions, unknown }) =>
+// The options of the command win over the ones of the program.
+const scanCommand = ({ program, command, names, start: { values, args } }) =>
   pipe(
-    unknown,
-    scan(command.options),
-    assign({
-      program: () => program,
-      command: () => command,
-      programOptions: () => programOptions,
-    }),
-    assign({
-      missing: ({ values }) =>
-        missingOption({ options: command.options, values }) ??
-        missingOption({ options: program.options, values: programOptions }),
-    }),
-    switchCase(
-      get("error"),
-      pipe(get("error"), fail),
-      isHelpAsked,
-      showCommandHelp,
-      get("missing"),
-      failMissing,
-      hasUnknown,
-      failUnknownOption,
-      finish
-    )
+    args,
+    scan({
+      options: [...command.options, ...program.options],
+      values: pipe(values, omit(names)),
+    })
   );
+
+const programValues = ({ program, names, start, scanned }) =>
+  pipe(
+    scanned,
+    get("values"),
+    omit(names),
+    (values) => ({ ...start.values, ...values }),
+    withDefaults(program)
+  );
+
+const commandValues = ({ command, names, scanned }) =>
+  pipe(scanned, get("values"), pick(names), withDefaults(command));
+
+const missingInCommand = ({
+  program,
+  command,
+  programOptions,
+  commandOptions,
+}) =>
+  missingOption({ options: command.options, values: commandOptions }) ??
+  missingOption({ options: program.options, values: programOptions });
+
+const parseCommand = pipe(
+  assign({ names: pipe(get("command.options"), pluck("name")) }),
+  assign({ scanned: scanCommand }),
+  assign({
+    programOptions: programValues,
+    commandOptions: commandValues,
+    error: get("scanned.error"),
+    unknown: get("scanned.unknown"),
+  }),
+  assign({ missing: missingInCommand }),
+  switchCase(
+    get("programOptions.version"),
+    showVersion,
+    get("error"),
+    failScan,
+    isHelpAsked,
+    showCommandHelp,
+    get("missing"),
+    failMissing,
+    hasUnknown,
+    failUnknownOption,
+    finish
+  )
+);
 
 const namedCommand = ({ program, operands }) =>
   pipe(program, get("commands"), findCommand(first(operands)));
 
-const parseNamed = pipe(assign({ command: namedCommand }), parseCommand);
+const parseNamed = pipe(
+  assign({
+    command: namedCommand,
+    // Without a start, the command comes after "--".
+    start: ({ start, values }) => start ?? { values, args: [] },
+  }),
+  parseCommand
+);
 
 // A program without commands runs by itself.
 const programCommand = pipe(
@@ -126,7 +167,13 @@ const defaultCommand = ({ program }) =>
   pipe(program, get("commands"), findCommand(program.defaultCommand)) ??
   programCommand({ program });
 
-const parseDefault = pipe(assign({ command: defaultCommand }), parseCommand);
+const parseDefault = pipe(
+  assign({
+    command: defaultCommand,
+    start: all({ values: get("values"), args: get("unknown") }),
+  }),
+  parseCommand
+);
 
 const isHelpCommand = and(
   eq(get("operands.0"), "help"),
@@ -152,12 +199,12 @@ const failUnknownCommand = pipe(
 );
 
 const parseProgram = switchCase(
-  get("values.version"),
-  pipe(get("program.version"), objOf("output")),
-  get("error"),
-  pipe(get("error"), fail),
   namedCommand,
   parseNamed,
+  get("values.version"),
+  showVersion,
+  get("error"),
+  failScan,
   isHelpCommand,
   parseHelp,
   isHelpAsked,
@@ -172,12 +219,7 @@ const parseProgram = switchCase(
 );
 
 const scanProgram = (argv) => (program) =>
-  pipe(
-    argv,
-    callProp("slice", 2),
-    scan(program.options),
-    set("program", program)
-  );
+  pipe(argv, callProp("slice", 2), scan(program), set("program", program));
 
 // parse(program)(argv) => { command, run, programOptions, commandOptions },
 // { output } for the help and the version, or { error }
