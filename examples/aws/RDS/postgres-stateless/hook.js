@@ -1,6 +1,6 @@
 const assert = require("assert");
 const path = require("path");
-const { retryCall } = require("@grucloud/core").Retry;
+const { retryCall } = require("@grucloud/core/Retry.js");
 const Client = require("ssh2").Client;
 
 // ssh ec2-user@18.130.101.5

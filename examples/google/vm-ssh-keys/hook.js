@@ -1,6 +1,6 @@
 const assert = require("assert");
 const Client = require("ssh2").Client;
-const { retryCall } = require("@grucloud/core").Retry;
+const { retryCall } = require("@grucloud/core/Retry.js");
 
 // TODO create privateKey
 const testSsh = async ({ host, username = "ubuntu" }) =>

@@ -1,6 +1,6 @@
 const assert = require("assert");
 const ping = require("ping");
-const { retryCall } = require("@grucloud/core").Retry;
+const { retryCall } = require("@grucloud/core/Retry.js");
 
 const testPing = ({ host }) =>
   ping.promise.probe(host, {

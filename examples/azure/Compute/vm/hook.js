@@ -2,7 +2,7 @@ const assert = require("assert");
 const path = require("path");
 const ping = require("ping");
 const Client = require("ssh2").Client;
-const { retryCall } = require("@grucloud/core").Retry;
+const { retryCall } = require("@grucloud/core/Retry.js");
 
 const testPing = ({ host }) =>
   ping.promise.probe(host, {
