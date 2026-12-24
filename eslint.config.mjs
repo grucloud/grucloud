@@ -11,6 +11,7 @@ const riocuruPackages = [
   "packages/libs/pluralize",
   "packages/libs/prompts",
   "packages/libs/spinnies",
+  "packages/libs/winston",
   "packages/providers/aws",
   "packages/providers/azure",
   "packages/providers/google",

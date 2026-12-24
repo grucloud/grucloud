@@ -2,7 +2,6 @@ import { pipe, switchCase } from "riocuru";
 import createLoggerNode from "./loggerNode.js";
 
 const LoggerBrowser = ({ prefix }) => ({
-  logger: { end: () => undefined },
   error: (...args) => console.error(`${prefix.padEnd(12, " ")} ${args}`),
   info: (...args) => console.log(`${prefix.padEnd(12, " ")} ${args}`),
   debug: (...args) => console.log(`${prefix.padEnd(12, " ")} ${args}`),

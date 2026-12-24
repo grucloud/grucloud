@@ -30,11 +30,11 @@
   },
   "homepage": "https://github.com/grucloud/grucloud#readme",
   "dependencies": {
+    "@grucloud/winston": "^13.2.5",
     "@koa/router": "*",
     "koa": "2.14.2",
     "koa-body": "6.0.1",
-    "riocuru": "0.10.2",
-    "winston": "3.8.2"
+    "riocuru": "0.10.2"
   },
   "devDependencies": {
     "mocha": "12.0.3",
