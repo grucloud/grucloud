@@ -8,6 +8,8 @@
     "format": "prettier --write",
     "format:check": "prettier --check",
     "lint": "eslint packages",
+    "test": "pnpm --filter './packages/libs/*' --filter @grucloud/core --filter @grucloud/provider-mock --filter './packages/tools/{mockServer,test-runner,k8sManifest2Code}' -r --no-bail --workspace-concurrency=1 run test",
+    "ci:install": "pnpm --filter . --filter './packages/libs/*...' --filter @grucloud/core... --filter @grucloud/provider-mock... --filter './packages/tools/{mockServer,test-runner,k8sManifest2Code}...' install --frozen-lockfile --ignore-scripts",
     "graph": "pnpm --filter './examples/**' -r --if-present --no-bail --workspace-concurrency=8 run graph --noOpen",
     "tree": "pnpm --filter './examples/**' -r --if-present --no-bail --workspace-concurrency=8 run tree --noOpen",
     "cpd": "jscpd -i resource.js -i hook.js -i 'packages/core/template/**' -i '**/node_modules/**'  -r console --format 'javascript,typescript' ./packages/core ./packages/providers",
