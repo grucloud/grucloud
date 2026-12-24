@@ -1,76 +1,101 @@
 import assert from "node:assert";
+import { execFile, spawn } from "node:child_process";
+import { once } from "node:events";
+import { promisify } from "node:util";
 import HttpClient from "@grucloud/core/HttpClient.js";
-import { eq, first, get, or, pipe } from "riocuru";
 import { retryCallOnError } from "@grucloud/core/Retry.js";
-import { spawn, execFile } from "node:child_process";
+import { eq, get, pipe, tap, tryCatch } from "riocuru";
 
-const hook = ({ provider }) => {
-  const localPort = 8081;
+const localPort = 8081;
+const url = `http://localhost:${localPort}`;
 
-  const client = HttpClient({
-    timeout: 15e3,
+const client = HttpClient({ timeout: 5e3 });
+
+const kubectl = (args) => promisify(execFile)("kubectl", args);
+
+const startPortForward = ({ namespace, service, servicePort }) =>
+  spawn(
+    "kubectl",
+    [
+      "--namespace",
+      namespace,
+      "port-forward",
+      "--pod-running-timeout=5s",
+      `svc/${service}`,
+      `${localPort}:${servicePort}`,
+    ],
+    { stdio: ["ignore", "pipe", "ignore"] }
+  );
+
+// kubectl prints "Forwarding from" once ready, or exits when it cannot connect.
+const waitUntilReady = (child) =>
+  Promise.race([
+    once(child.stdout, "data"),
+    once(child, "exit").then(() =>
+      Promise.reject(new Error("kubectl port-forward stopped"))
+    ),
+  ]);
+
+const stop = (child) => tap(() => child.kill());
+
+// Each check has its own port-forward, which stops with it: kubectl does not
+// reconnect when its pod goes away, for instance during an update.
+const getThroughPortForward = pipe(startPortForward, (child) =>
+  pipe(
+    child,
+    tryCatch(
+      pipe(waitUntilReady, () => client.request(url), stop(child)),
+      pipe(stop(child), (error) => Promise.reject(error))
+    )
+  )
+);
+
+const checkWebServer = (params) =>
+  retryCallOnError({
+    name: `get ${url}`,
+    fn: () => getThroughPortForward(params),
+    shouldRetryOnException: () => true,
+    isExpectedResult: eq(get("status"), 200),
+    config: { retryCount: 10, retryDelay: 2e3 },
   });
 
-  return {
-    onDeployed: {
-      init: async () => {
-        const url = `http://localhost:${localPort}`;
-        const resources = provider.resources();
-        const serviceName = "nginx-service";
-        const service = resources.Service[`myapp::${serviceName}`];
-        assert(service);
-        const servicePort = pipe(
-          () => service.properties({}),
-          get("spec.ports"),
-          first,
-          get("port")
-        )();
-        assert(servicePort);
-
-        const portForwardArgs = [
-          "--namespace",
-          resources.Namespace.myapp.name,
-          "port-forward",
-          `svc/${serviceName}`,
-          `${localPort}:${servicePort}`,
-        ];
-
-        return { portForwardArgs, url };
+const hook = ({ provider }) => ({
+  onDeployed: {
+    init: () => {
+      const { namespace, deployment, service } = provider.config;
+      const target = provider.resources().Service[
+        `${namespace}::${service.name}`
+      ];
+      assert(target);
+      return {
+        namespace,
+        deployment: deployment.name,
+        service: service.name,
+        servicePort: get("spec.ports[0].port")(target.properties({})),
+      };
+    },
+    actions: [
+      {
+        name: "wait for the deployment",
+        command: ({ namespace, deployment }) =>
+          kubectl([
+            "--namespace",
+            namespace,
+            "rollout",
+            "status",
+            `deployment/${deployment}`,
+            "--timeout=120s",
+          ]),
       },
-      actions: [
-        {
-          name: `exec: check web server at`,
-          command: async ({ portForwardArgs, url }) => {
-            // start kubectl port-forward
-            const child = spawn("kubectl", portForwardArgs, {
-              stdio: "inherit",
-            });
-            child.on("error", (error) => console.error(error));
-
-            await retryCallOnError({
-              name: `get ${url}`,
-              fn: () => client.request(url),
-              shouldRetryOnException: ({ error }) =>
-                or(
-                  eq(get("code"), "ECONNREFUSED"),
-                  eq(get("response.status"), 404)
-                )(error),
-              isExpectedResult: (result) => {
-                assert(result.headers["content-type"], `text/html`);
-                return [200].includes(result.status);
-              },
-              config: { retryCount: 20, retryDelay: 5e3 },
-            });
-            // Open a browser
-            execFile("open", [url]);
-          },
-        },
-      ],
-    },
-    onDestroyed: {
-      init: () => {},
-    },
-  };
-};
+      {
+        name: `check web server at ${url}`,
+        command: checkWebServer,
+      },
+    ],
+  },
+  onDestroyed: {
+    init: () => {},
+  },
+});
 
 export { hook as default, hook as "module.exports" };
