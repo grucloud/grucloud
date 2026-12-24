@@ -9,6 +9,7 @@
   "scripts": {
     "test": "node --env-file-if-exists=../../../secrets/default.env --test --test-concurrency=1 --test-timeout=1000000 './test/**.test.js'",
     "test-examples": "node --env-file-if-exists=../../../secrets/default.env --test --test-concurrency=1 --test-timeout=1000000 '../../../examples/azure/**/iac.test.js'",
+    "test:offline": "node --test --test-force-exit test/AzureOffline.test.js",
     "coverage": "node --env-file-if-exists=../../../secrets/default.env --test --experimental-test-coverage --test-concurrency=1 --test-timeout=1000000 './test/**.test.js'"
   },
   "license": "ISC",

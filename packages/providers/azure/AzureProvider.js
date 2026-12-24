@@ -278,30 +278,30 @@ export const AzureProvider = ({
       }),
     }),
     (state) => ({
-      ...CoreProvider({
-        ...other,
-        type: "azure",
-        name,
-        mandatoryConfigKeys: ["location"],
-        makeConfig: state.makeConfig,
-        fnSpecs,
-        start: state.start,
-        info: state.info,
-        init,
-        filterClient: state.filterClient,
-        generateCode: ({ commandOptions, programOptions, providers }) =>
-          pipe(
-            all({
-              providers,
-              providerName: name,
-              providerConfig: () => state.makeConfig(),
-              specs: pipe(() => state.makeConfig(), fnSpecs),
-              commandOptions,
-              programOptions,
-            }),
-            generateCode
-          )(),
-        getListHof,
-      }),
-    })
+      ...other,
+      type: "azure",
+      name,
+      mandatoryConfigKeys: ["location"],
+      makeConfig: state.makeConfig,
+      fnSpecs,
+      start: state.start,
+      info: state.info,
+      init,
+      filterClient: state.filterClient,
+      generateCode: ({ commandOptions, programOptions, providers }) =>
+        pipe(
+          all({
+            providers,
+            providerName: name,
+            providerConfig: () => state.makeConfig(),
+            specs: pipe(() => state.makeConfig(), fnSpecs),
+            commandOptions,
+            programOptions,
+          }),
+          generateCode
+        )(),
+      getListHof,
+    }),
+    // Returned as is: a spread would freeze its config and lives getters.
+    CoreProvider
   )();

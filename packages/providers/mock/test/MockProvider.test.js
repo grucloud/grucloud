@@ -53,6 +53,31 @@ describe("MockProvider", function () {
   );
 
   it(
+    "config follows makeConfig",
+    pipe(
+      () => ({ token: "before" }),
+      (session) =>
+        pipe(
+          () => ({
+            createProvider: (provider) =>
+              provider({
+                config: () => ({ createHttpClient, token: session.token }),
+              }),
+          }),
+          createStack,
+          get("provider"),
+          tap(({ config }) => {
+            assert.equal(config.token, "before");
+            session.token = "after";
+          }),
+          tap(({ config }) => {
+            assert.equal(config.token, "after");
+          })
+        )()
+    )
+  );
+
+  it(
     "list config",
     pipe(() => provider, callProp("listConfig"), assert)
   );
