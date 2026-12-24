@@ -4,22 +4,17 @@ import { openTarget } from "../utils/shellRun.js";
 import { outputFile } from "../utils/outputFile.js";
 import { pipe, tap, unless } from "riocuru";
 import { render } from "@grucloud/mindmap";
-import { renderSvg } from "@knowvah/dot-engine";
-import createLogger from "../logger.js";
-process.env.GV_FONT_QUIET = "1";
-const logger = createLogger({ prefix: "dot2Svg" });
+import { renderGraph } from "@grucloud/graph";
 
-const renderSvgFormat = (format) => (content) => renderSvg(content, format);
-
-export const dotToSvg = ({
+export const graphToSvg = ({
   commandOptions: { svgFile = "diagram.svg" },
   programOptions: { workingDirectory = process.cwd(), noOpen = false },
 }) =>
   pipe(
-    tap((content) => {
-      assert(content);
+    tap((graph) => {
+      assert(graph);
     }),
-    renderSvgFormat("dot"),
+    renderGraph,
     tap((svg) => {
       assert(svg);
     }),

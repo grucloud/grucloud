@@ -3,30 +3,34 @@ import assert from "assert";
 import { pipe, tap } from "riocuru";
 import path from "path";
 import { readFile } from "node:fs/promises";
-import { renderSvg } from "@knowvah/dot-engine";
-import { dotToSvg, mindmapToSvg } from "../toSvg.js";
-process.env.GV_FONT_QUIET = "1";
+import { graphToSvg, mindmapToSvg } from "../toSvg.js";
 
 const readWithEncoding = (encoding) => (file) => readFile(file, encoding);
 
-const dot = `
-  digraph {
-    a -> b;
-    b -> c;
-    a -> c;
-  }
-`;
+const graph = {
+  title: "Project test",
+  frames: [
+    {
+      title: "Provider aws",
+      frames: [
+        {
+          title: "",
+          boxes: [
+            { id: "a", type: "EC2::Subnet", name: "a" },
+            { id: "b", type: "EC2::Vpc", name: "b" },
+          ],
+        },
+      ],
+    },
+  ],
+  arrows: [{ from: "a", to: "b" }],
+};
 
 describe("toSvg", function () {
-  it("renderSvg", function () {
-    const svg = renderSvg(dot, "dot");
-    //console.log(svg);
-    assert(svg.startsWith("<?xml"));
-  });
-  it("dotToSvg", function () {
+  it("graphToSvg", function () {
     return pipe(
-      () => dot,
-      dotToSvg({
+      () => graph,
+      graphToSvg({
         commandOptions: { svgFile: "diagram-test.svg" },
         programOptions: {
           workingDirectory: path.resolve(

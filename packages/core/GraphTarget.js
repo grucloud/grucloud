@@ -1,60 +1,44 @@
 import assert from "assert";
 import {
+  all,
   callProp,
   filterOut,
+  flatMap,
   get,
   groupBy,
-  isEmpty,
   isIn,
   map,
   or,
   pipe,
   tap,
-  tryCatch,
-  values,
 } from "riocuru";
 import createLogger from "./logger.js";
 import { tos } from "./tos.js";
 import {
-  formatNodeName,
+  buildGraph,
+  buildProviderFrame,
   formatNamespace,
-  buildSubGraphClusterNamespace,
-  buildSubGraphClusterProvider,
-  buildGraphRootLabel,
+  formatNodeName,
 } from "./GraphCommon.js";
 const logger = createLogger({ prefix: "GraphTarget" });
 
-const buildNode =
-  ({ cluster }) =>
-  (resource) =>
-    `"${resource.type}::${resource.name}" [label=<
-  <table color='${cluster.node.color}' border="0">
-     <tr><td align="text"><FONT color='${
-       cluster.node.type.fontColor
-     }' POINT-SIZE="${cluster.node.type.pointSize}"><B>${resource.group}::${
-      resource.type
-    }</B></FONT><br align="left" /></td></tr>
-     <tr><td align="text"><FONT color='${
-       cluster.node.name.fontColor
-     }' POINT-SIZE="${cluster.node.name.pointSize}">${formatNodeName({
-      name: resource.name,
-    })}</FONT><br align="left" /></td></tr>
-  </table>>];\n`;
+const idOf = ({ type, name }) => `${type}::${name}`;
 
-const buildNodes = ({ options }) =>
-  pipe(map(buildNode(options)), callProp("join", "\n"));
+const buildBox = all({
+  id: idOf,
+  type: ({ group, type }) => `${group}::${type}`,
+  name: pipe(get("name"), formatNodeName),
+});
 
-const buildEdge =
-  ({ options: { edge }, resource }) =>
-  (dependency) =>
-    `"${resource.type}::${resource.name}" -> "${dependency.type}::${dependency.name}" [color="${edge.color}"];\n`;
+const buildNamespaceFrame = ([namespace, resources]) => ({
+  title: formatNamespace(namespace),
+  boxes: resources.map(buildBox),
+});
 
-const buildNamespaceGraph = ({ options, providerName, namespace, resources }) =>
-  pipe(
-    () => resources,
-    buildNodes({ options, namespace }),
-    buildSubGraphClusterNamespace({ namespace, providerName, options })
-  )();
+const buildArrow = (resource) => (dependency) => ({
+  from: idOf(resource),
+  to: idOf(dependency),
+});
 
 const matchesAny = (list) =>
   or(
@@ -65,93 +49,40 @@ const matchesAny = (list) =>
 
 const excludeResources = (list = []) => filterOut(matchesAny(list));
 
-const buildSubGraphTargetNode = ({ providerName, resources, options }) =>
+const buildFrameTarget = ({ typesExclude }) =>
   pipe(
-    tap(() => {
-      logger.debug(`buildSubGraphTargetNode`);
+    all({
+      providerName: get("name"),
+      frames: pipe(
+        callProp("getTargetResources"),
+        excludeResources(typesExclude),
+        groupBy("namespace"),
+        Array.from,
+        map(buildNamespaceFrame)
+      ),
     }),
-    () => resources,
-    excludeResources(options.typesExclude),
-    groupBy("namespace"),
-    map.entries(([namespace, resources]) => [
-      namespace,
-      buildNamespaceGraph({
-        providerName,
-        options,
-        namespace: formatNamespace(namespace),
-        resources,
+    buildProviderFrame
+  );
+
+const buildResourceArrows =
+  ({ typesExclude }) =>
+  (resource) =>
+    pipe(
+      resource,
+      callProp("getDependencyList"),
+      tap((deps) => {
+        assert(Array.isArray(deps));
       }),
-    ]),
-    values,
-    callProp("join", "\n"),
-    buildSubGraphClusterProvider({ options, providerName })
-  )();
+      excludeResources(typesExclude),
+      map(buildArrow(resource))
+    );
 
-const buildSubGraphTargetNodeAssociation = ({ resources, options }) =>
+const buildArrowsTarget = ({ typesExclude }) =>
   pipe(
-    tap(() => {
-      logger.debug(`buildSubGraphTargetNodeAssociation `);
-      assert(Array.isArray(resources));
-    }),
-    () => resources,
-    excludeResources(options.typesExclude),
-    map((resource) =>
-      pipe(
-        resource,
-        callProp("getDependencyList"),
-        tap((deps) => {
-          assert(Array.isArray(deps));
-        }),
-        excludeResources(options.typesExclude),
-        map(buildEdge({ options, resource })),
-        callProp("join", "\n")
-      )
-    ),
-    filterOut(isEmpty),
-    callProp("join", "\n")
-  )();
-
-const buildGraphTargetNodes = ({ providers, options }) =>
-  pipe(
-    () => providers,
-    map(
-      tryCatch(
-        (provider) =>
-          buildSubGraphTargetNode({
-            providerName: provider.name,
-            resources: provider.getTargetResources(),
-            options,
-          }),
-        (error, provider) => ({ error, provider: provider.toString() })
-      )
-    ),
-    tap.if(get("error"), (error) => Promise.reject(error)),
-    callProp("join", "\n")
-  )();
-
-const buildGraphTargetAssociation = ({ providers, options }) =>
-  pipe(
-    () => providers,
-    map(
-      tryCatch(
-        (provider) =>
-          buildSubGraphTargetNodeAssociation({
-            providerName: provider.name,
-            resources: provider.getTargetResources(),
-            options,
-          }),
-        (error, provider) =>
-          pipe(
-            error,
-            tap((err) => {
-              console.error(err);
-            }),
-            (err) => ({ error: err, provider: provider.toString() })
-          )
-      )
-    ),
-    callProp("join", "\n")
-  )();
+    callProp("getTargetResources"),
+    excludeResources(typesExclude),
+    flatMap(buildResourceArrows({ typesExclude }))
+  );
 
 export const buildGraphTarget = ({ providers, options }) =>
   pipe(
@@ -159,12 +90,13 @@ export const buildGraphTarget = ({ providers, options }) =>
       assert(providers);
       logger.info(`buildGraphTarget ${tos(options)}`);
     }),
-    () => `digraph graphname {
-  ${buildGraphRootLabel({ options })}
-  ${buildGraphTargetNodes({ providers, options })}
-
-${buildGraphTargetAssociation({ providers, options })}
-}`,
+    () => providers,
+    all({
+      options: () => options,
+      frames: map(buildFrameTarget(options)),
+      arrows: flatMap(buildArrowsTarget(options)),
+    }),
+    buildGraph,
     tap(() => {
       logger.info(`buildGraphTarget done`);
     })

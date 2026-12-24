@@ -61,7 +61,7 @@ import {
 } from "./displayUtils.js";
 import { convertError, HookType } from "../Common.js";
 import { tos } from "../tos.js";
-import { dotToSvg, mindmapToSvg } from "./toSvg.js";
+import { graphToSvg, mindmapToSvg } from "./toSvg.js";
 const logger = createLogger({ prefix: "CliCommands" });
 const DisplayAndThrow =
   ({ name }) =>
@@ -1195,7 +1195,7 @@ const doGraphLive =
       pipe(
         () => ({ lives: lives.results, options: commandOptions }),
         providerGru.buildGraphLive,
-        dotToSvg({ commandOptions, programOptions })
+        graphToSvg({ commandOptions, programOptions })
       )
     )();
 
@@ -1631,7 +1631,7 @@ const graphTarget = ({
           providerGru.buildGraphTarget
         )(),
       // TODO add title from config.projectName
-      dotToSvg({ commandOptions, programOptions })
+      graphToSvg({ commandOptions, programOptions })
     ),
     DisplayAndThrow({ name: "graphTarget" })
   )();

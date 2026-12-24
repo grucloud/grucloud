@@ -32,6 +32,7 @@
     "@grucloud/commander": "^13.2.5",
     "@grucloud/deep-object-diff": "^13.2.5",
     "@grucloud/diff": "^13.2.5",
+    "@grucloud/graph": "^13.2.5",
     "@grucloud/jose": "^13.2.5",
     "@grucloud/mime-types": "^13.2.5",
     "@grucloud/mindmap": "0.4.0",
@@ -39,7 +40,6 @@
     "@grucloud/prompts": "^13.2.5",
     "@grucloud/spinnies": "^13.2.5",
     "@grucloud/winston": "^13.2.5",
-    "@knowvah/dot-engine": "2.13.1",
     "prettier": "3.1.0",
     "riocuru": "0.10.2"
   },

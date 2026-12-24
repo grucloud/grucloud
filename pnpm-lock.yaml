@@ -9906,6 +9906,9 @@ importers:
       '@grucloud/diff':
         specifier: ^13.2.5
         version: link:../libs/diff
+      '@grucloud/graph':
+        specifier: ^13.2.5
+        version: link:../libs/graph
       '@grucloud/jose':
         specifier: ^13.2.5
         version: link:../libs/jose
@@ -9927,9 +9930,6 @@ importers:
       '@grucloud/winston':
         specifier: ^13.2.5
         version: link:../libs/winston
-      '@knowvah/dot-engine':
-        specifier: 2.13.1
-        version: 2.13.1
       prettier:
         specifier: 3.1.0
         version: 3.1.0
@@ -10028,6 +10028,12 @@ importers:
       mocha:
         specifier: 12.0.3
         version: 12.0.3
+
+  packages/libs/graph:
+    dependencies:
+      riocuru:
+        specifier: 0.10.2
+        version: 0.10.2
 
   packages/libs/jose:
     dependencies:
@@ -13242,15 +13248,6 @@ packages:
 
   '@keyv/serialize@1.1.1':
     resolution: {integrity: sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==}
-
-  '@knowvah/dot-engine@2.13.1':
-    resolution: {integrity: sha512-eozvk+8XR1XRcie8+tfwU8Ie4sxzuEJbdJLf86PVekRf2NpZm6O/BMA4GJQYzC/CBNlgQlSD/wnp1Sn6xtq4eg==}
-    engines: {node: '>=22.0.0'}
-    peerDependencies:
-      canvas: '>=2 <4'
-    peerDependenciesMeta:
-      canvas:
-        optional: true
 
   '@koa/router@15.7.1':
     resolution: {integrity: sha512-dAMN3Sp/YBSSpaJ/Mgb2emPs4nPWnrKyfv+Zy22AQGBDC53gClhBwiyXdaC/ZPccMs7JWnzgIl1ungYyzyoScg==}
@@ -25685,8 +25682,6 @@ snapshots:
       keyv: 5.6.0
 
   '@keyv/serialize@1.1.1': {}
-
-  '@knowvah/dot-engine@2.13.1': {}
 
   '@koa/router@15.7.1(koa@2.14.2(supports-color@8.1.1))(supports-color@8.1.1)':
     dependencies:
