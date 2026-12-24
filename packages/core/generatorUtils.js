@@ -5,6 +5,7 @@ import { snakeCase } from "@grucloud/change-case";
 import prettier from "prettier";
 import { prompt } from "@grucloud/prompts";
 import { ESLint } from "eslint";
+import { fixupPluginRules } from "@eslint/compat";
 import { deepOmit } from "./utils/deepOmit.js";
 import { deepOmitDefaults } from "./utils/deepOmitDefault.js";
 import { differenceObject, omitIfEmpty } from "./Common.js";
@@ -754,26 +755,17 @@ const promptSave =
       )
     )();
 
+// Only removes what the generated code does not use.
 const createESLint = () =>
   new ESLint({
     fix: true,
-    plugins: {
-      autofix: eslintPluginAutofix,
-    },
+    // Ignore the ESLint config of the user's project.
+    overrideConfigFile: true,
     baseConfig: {
-      env: {
-        es6: true,
-        node: true,
-      },
-      parserOptions: {
-        ecmaVersion: "latest",
-        sourceType: "module",
-      },
-      extends: ["eslint:recommended"],
-      plugins: ["autofix"],
-      rules: {
-        "autofix/no-unused-vars": "warn",
-      },
+      // The plugin calls functions that ESLint 10 has removed.
+      plugins: { autofix: fixupPluginRules(eslintPluginAutofix) },
+      linterOptions: { reportUnusedDisableDirectives: "off" },
+      rules: { "autofix/no-unused-vars": "warn" },
     },
   });
 
