@@ -2,8 +2,11 @@
  *  SPDX-License-Identifier: MIT-0
  */
 
-const { S3Client, WriteGetObjectResponseCommand } = require("@aws-sdk/client-s3");
-const axios = require("axios").default;  // Promise-based HTTP requests
+const {
+  S3Client,
+  WriteGetObjectResponseCommand,
+} = require("@aws-sdk/client-s3");
+const axios = require("axios").default; // Promise-based HTTP requests
 const sharp = require("sharp"); // Used for image resizing
 
 const s3 = new S3Client({});
@@ -24,7 +27,10 @@ exports.handler = async (event) => {
   // Resize the image
   // Height is optional, will automatically maintain aspect ratio.
   // withMetadata retains the EXIF data which preserves the orientation of the image.
-  const resized = await sharp(data).resize({ width: 100, height: 100 }).withMetadata().toBuffer();
+  const resized = await sharp(data)
+    .resize({ width: 100, height: 100 })
+    .withMetadata()
+    .toBuffer();
 
   // Send the resized image back to S3 Object Lambda.
   const params = {

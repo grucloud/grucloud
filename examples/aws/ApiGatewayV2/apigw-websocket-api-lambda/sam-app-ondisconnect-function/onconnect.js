@@ -14,25 +14,28 @@
 // OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 // SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-const { DynamoDBClient } = require('@aws-sdk/client-dynamodb');
-const { DynamoDBDocumentClient, PutCommand } = require('@aws-sdk/lib-dynamodb');
+const { DynamoDBClient } = require("@aws-sdk/client-dynamodb");
+const { DynamoDBDocumentClient, PutCommand } = require("@aws-sdk/lib-dynamodb");
 
 const ddb = DynamoDBDocumentClient.from(new DynamoDBClient({}));
 
-exports.handler = async event => {
+exports.handler = async (event) => {
   const putParams = {
     TableName: process.env.TABLE_NAME,
     Item: {
       connectionId: event.requestContext.connectionId,
-      ttl:  parseInt((Date.now() / 1000) + 3600)
-    }
+      ttl: parseInt(Date.now() / 1000 + 3600),
+    },
   };
 
   try {
     await ddb.send(new PutCommand(putParams));
   } catch (err) {
-    return { statusCode: 500, body: 'Failed to connect: ' + JSON.stringify(err) };
+    return {
+      statusCode: 500,
+      body: "Failed to connect: " + JSON.stringify(err),
+    };
   }
 
-  return { statusCode: 200, body: 'Connected.' };
+  return { statusCode: 200, body: "Connected." };
 };

@@ -2,11 +2,11 @@
  *  SPDX-License-Identifier: MIT-0
  */
 
-'use strict'
+"use strict";
 
 exports.handler = async (event) => {
-  event.Records.forEach(item => {
-        let payload = Buffer.from(item.kinesis.data, 'base64').toString("ascii")
-        console.log(payload)
-    })
-}
+  event.Records.forEach((item) => {
+    let payload = Buffer.from(item.kinesis.data, "base64").toString("ascii");
+    console.log(payload);
+  });
+};

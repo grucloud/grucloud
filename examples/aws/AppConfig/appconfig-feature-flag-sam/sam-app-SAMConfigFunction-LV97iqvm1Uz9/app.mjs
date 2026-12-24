@@ -11,48 +11,44 @@
 const configPath = process.env.SAM_CONFIG_PATH;
 
 export const lambdaHandler = async (event) => {
-    let response;
-    try {
+  let response;
+  try {
+    const configResponse = await fetch("http://localhost:2772/" + configPath, {
+      method: "GET",
+      headers: {
+        Accept: "application/json",
+      },
+    });
 
-        const configResponse = await fetch(
-            "http://localhost:2772/" + configPath,
-            {
-                method: 'GET',
-                headers: {
-                    Accept: 'application/json'
-                }
-            }
-        );
-
-        if (!configResponse.ok) {
-            throw new Error(`Error! status: ${configResponse.status}`);
-        }
-
-        const config = (await configResponse.json());
-
-        const configurationResponse = {
-            Pagination: {
-                Enabled: config.pagination.enabled,
-                PageSize: config.pagination.pageSize
-            },
-            WizardSwitch: {
-                Enabled: config.wizardSwitch.enabled
-            }
-        };
-
-        response = {
-            statusCode: 200,
-            body: JSON.stringify(configurationResponse),
-        };
-    } catch (err) {
-        console.log(err);
-        response = {
-            statusCode: 500,
-            body: JSON.stringify({
-                message: 'some error happened',
-            }),
-        };
+    if (!configResponse.ok) {
+      throw new Error(`Error! status: ${configResponse.status}`);
     }
 
-    return response;
+    const config = await configResponse.json();
+
+    const configurationResponse = {
+      Pagination: {
+        Enabled: config.pagination.enabled,
+        PageSize: config.pagination.pageSize,
+      },
+      WizardSwitch: {
+        Enabled: config.wizardSwitch.enabled,
+      },
+    };
+
+    response = {
+      statusCode: 200,
+      body: JSON.stringify(configurationResponse),
+    };
+  } catch (err) {
+    console.log(err);
+    response = {
+      statusCode: 500,
+      body: JSON.stringify({
+        message: "some error happened",
+      }),
+    };
+  }
+
+  return response;
 };

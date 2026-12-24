@@ -2,19 +2,19 @@
  *  SPDX-License-Identifier: MIT-0
  */
 
-const { SNSClient, PublishCommand } = require('@aws-sdk/client-sns')
-const sns = new SNSClient({})
+const { SNSClient, PublishCommand } = require("@aws-sdk/client-sns");
+const sns = new SNSClient({});
 
 // The Lambda handler
 exports.handler = async (event) => {
   // Params object for SNS
   const params = {
     Message: `Message at ${Date()}`,
-    Subject: 'New message from publisher',
-    TopicArn: process.env.SNStopic
-  }
-  
+    Subject: "New message from publisher",
+    TopicArn: process.env.SNStopic,
+  };
+
   // Send to SNS
-  const result = await sns.send(new PublishCommand(params))
-  console.log(result)
-}
+  const result = await sns.send(new PublishCommand(params));
+  console.log(result);
+};

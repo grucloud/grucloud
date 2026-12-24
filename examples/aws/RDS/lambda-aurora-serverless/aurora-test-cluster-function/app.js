@@ -4,7 +4,7 @@ const {
 } = require("@aws-sdk/client-rds-data");
 const rdsDataService = new RDSDataClient({});
 
-async function RunCommand(sqlStatement, sqlValues){
+async function RunCommand(sqlStatement, sqlValues) {
   // Prepare the SQL parameters required for Data API
   let sqlParams = {
     secretArn: process.env.SecretArn,
@@ -52,9 +52,12 @@ exports.handler = async (event, context) => {
     }
 
     // Create SQL statements
-    const sqlCreate = "CREATE TABLE IF NOT EXISTS music (id INT AUTO_INCREMENT PRIMARY KEY, artist VARCHAR(128), album VARCHAR(128));";
-    const sqlInsert = "INSERT INTO music (artist, album) VALUES (:artist, :album);";
-    const sqlSelect = "SELECT id, artist, album FROM music WHERE id=(SELECT LAST_INSERT_ID());";
+    const sqlCreate =
+      "CREATE TABLE IF NOT EXISTS music (id INT AUTO_INCREMENT PRIMARY KEY, artist VARCHAR(128), album VARCHAR(128));";
+    const sqlInsert =
+      "INSERT INTO music (artist, album) VALUES (:artist, :album);";
+    const sqlSelect =
+      "SELECT id, artist, album FROM music WHERE id=(SELECT LAST_INSERT_ID());";
     const sqlValues = {
       artist: artist,
       album: album,

@@ -14,24 +14,30 @@
 // OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 // SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-const { DynamoDBClient } = require('@aws-sdk/client-dynamodb');
-const { DynamoDBDocumentClient, DeleteCommand } = require('@aws-sdk/lib-dynamodb');
+const { DynamoDBClient } = require("@aws-sdk/client-dynamodb");
+const {
+  DynamoDBDocumentClient,
+  DeleteCommand,
+} = require("@aws-sdk/lib-dynamodb");
 
 const ddb = DynamoDBDocumentClient.from(new DynamoDBClient({}));
 
-exports.handler = async event => {
+exports.handler = async (event) => {
   const deleteParams = {
     TableName: process.env.TABLE_NAME,
     Key: {
-      connectionId: event.requestContext.connectionId
-    }
+      connectionId: event.requestContext.connectionId,
+    },
   };
 
   try {
     await ddb.send(new DeleteCommand(deleteParams));
   } catch (err) {
-    return { statusCode: 500, body: 'Failed to disconnect: ' + JSON.stringify(err) };
+    return {
+      statusCode: 500,
+      body: "Failed to disconnect: " + JSON.stringify(err),
+    };
   }
 
-  return { statusCode: 200, body: 'Disconnected.' };
+  return { statusCode: 200, body: "Disconnected." };
 };
