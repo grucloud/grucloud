@@ -67,7 +67,7 @@ export const createResources = () => [
     properties: ({}) => ({
       Configuration: {
         FunctionName: "sam-app-ApplicationFunction-HBClwcgvRw7Z",
-        Handler: "app.lambdaHandler",
+        Handler: "app.handler",
         Runtime: "nodejs24.x",
         TracingConfig: {
           Mode: "Active",

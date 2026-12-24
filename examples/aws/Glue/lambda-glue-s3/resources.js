@@ -241,7 +241,7 @@ export const createResources = () => [
           "Lambda function for auto-deleting objects in gc-glue-job-bucket S3 bucket.",
         FunctionName:
           "CdkLambdaGlueS3Stack-CustomS3AutoDeleteObjectsCust-wGB7tRJC8sgA",
-        Handler: "__entrypoint__.handler",
+        Handler: "index.handler",
         Runtime: "nodejs24.x",
         Timeout: 900,
       },
