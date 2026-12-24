@@ -3,17 +3,13 @@ id: Tree
 title: gc tree
 ---
 
-The **tree** commands generates a [mind map](https://plantuml.com/mindmap-diagram) tree of the target resources.
+The **tree** command generates a mind map tree of the target resources as an SVG file.
 
 ```
 gc tree
 ```
 
-## Requirements
-
-The conversion from \*.puml to SVG/PNG is performed by [plantuml](https://plantuml.com/download).
-
-> Do not forget to download the [plantuml.jar](https://plantuml.com/download).
+The diagram is rendered by [@grucloud/mindmap](https://github.com/grucloud/mindmap), a plain JavaScript renderer for the [PlantUML mind map](https://plantuml.com/mindmap-diagram) syntax. Java and plantuml.jar are not required.
 
 ## Help
 
@@ -25,13 +21,12 @@ gc tree --help
 Output the target resources as a mind map tree
 
 Options:
-  --pumlFile <file>         plantuml output file name (default: "resources-mindmap.puml")
-  --title <value>           title (default: "multi")
-  -t, --type <type>         file type: png, svg (default: "svg")
-  -f, --full                display resources name
-  -j, --plantumlJar <type>  plantuml.jar location (default: "/Users/mario/Downloads/plantuml.jar")
-  -p, --provider <value>    Filter by provider, multiple values allowed
-  -h, --help                display help for command
+  --svg-file <svgFile>    output filename for the resource mind map (default:
+                          "artifacts/resources-mindmap.svg")
+  --title <value>         title (default: "multi")
+  -f, --full              display resources name
+  -p, --provider <value>  Filter by provider, multiple values allowed
+  -h, --help              display help for command
 ```
 
 ## Example
@@ -49,7 +44,7 @@ A kubernetes cluster running on AWS EKS:
 ### Full
 
 ```sh
-gc tree --full --pumlFile resources-all-mindmap.svg
+gc tree --full --svg-file resources-all-mindmap.svg
 ```
 
 ![tree-eks](https://raw.githubusercontent.com/grucloud/grucloud/main/examples/starhackit/eks-lean/resources-all-mindmap.svg)
