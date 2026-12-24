@@ -215,7 +215,7 @@ export const createResources = () => [
         FunctionName: "lambda-fns",
         Handler: "main.handler",
         MemorySize: 1024,
-        Runtime: "nodejs18.x",
+        Runtime: "nodejs24.x",
       },
     }),
     dependencies: ({}) => ({

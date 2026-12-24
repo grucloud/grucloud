@@ -1499,7 +1499,7 @@ nohup ./startup.sh &
       Configuration: {
         FunctionName: "appmesh-workshop-KeyPairHelperLambda-LhMHddWOuSgf",
         Handler: "index.handler",
-        Runtime: "python3.7",
+        Runtime: "python3.14",
         Timeout: 30,
       },
     }),

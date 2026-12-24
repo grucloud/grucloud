@@ -133,7 +133,7 @@ export const createResources = () => [
         FunctionName:
           "CloudfrontLambdaEdgeCdkPythonSt-LambdaEdge6A7A1843-wys4Xq7Szfxn",
         Handler: "index.handler",
-        Runtime: "python3.7",
+        Runtime: "python3.14",
       },
     }),
     dependencies: ({}) => ({

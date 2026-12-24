@@ -98,7 +98,7 @@ export const createResources = () => [
         FunctionName:
           "KVSRekognitionStack-processinglambda6F2FFA55-kdeJoOnyx0zM",
         Handler: "index.lambda_handler",
-        Runtime: "python3.9",
+        Runtime: "python3.14",
       },
     }),
     dependencies: ({}) => ({

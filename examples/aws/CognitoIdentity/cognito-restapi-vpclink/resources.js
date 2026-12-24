@@ -762,7 +762,7 @@ export const createResources = () => [
         FunctionName:
           "sam-app-NetworkStack-1M5Q-rLambdaFunctionNLBIPAddr-pvkPZbn3ljRW",
         Handler: "index.handler",
-        Runtime: "python3.9",
+        Runtime: "python3.14",
         Timeout: 30,
       },
     }),
@@ -787,7 +787,7 @@ export const createResources = () => [
         FunctionName:
           "sam-app-NetworkStack-1M5Q-rLambdaFunctionSecurityG-errZiUsLBuaE",
         Handler: "index.lambda_handler",
-        Runtime: "python3.9",
+        Runtime: "python3.14",
         Timeout: 30,
       },
     }),

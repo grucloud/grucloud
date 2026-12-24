@@ -1,5 +1,6 @@
-const AWS = require('aws-sdk');
-const docClient = new AWS.DynamoDB.DocumentClient();
+const { DynamoDBClient } = require('@aws-sdk/client-dynamodb');
+const { DynamoDBDocumentClient, UpdateCommand } = require('@aws-sdk/lib-dynamodb');
+const docClient = DynamoDBDocumentClient.from(new DynamoDBClient({}));
 
 type Params = {
   TableName: string | undefined,
@@ -34,7 +35,7 @@ async function updateNote(note: any) {
  }
   console.log('params: ', params)
   try {
-    await docClient.update(params).promise()
+    await docClient.send(new UpdateCommand(params))
     return note
   } catch (err) {
     console.log('DynamoDB error: ', err)

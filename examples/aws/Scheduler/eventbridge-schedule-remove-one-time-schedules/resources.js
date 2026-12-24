@@ -166,7 +166,7 @@ export const createResources = () => [
         },
         FunctionName: "sam-app-FindSchedules-OfzThGtSLZxQ",
         Handler: "find-schedules.handler",
-        Runtime: "nodejs16.x",
+        Runtime: "nodejs24.x",
         Timeout: 300,
       },
     }),
@@ -181,7 +181,7 @@ export const createResources = () => [
       Configuration: {
         FunctionName: "sam-app-ProcessSchedules-36SgkAOF1r92",
         Handler: "process-schedule-batch.handler",
-        Runtime: "nodejs16.x",
+        Runtime: "nodejs24.x",
         Timeout: 300,
       },
     }),

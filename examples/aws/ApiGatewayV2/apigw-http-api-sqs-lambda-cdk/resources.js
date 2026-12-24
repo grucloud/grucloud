@@ -196,7 +196,7 @@ export const createResources = () => [
         FunctionName:
           "ApigwHttpApiSqsLambdaStac-SqsMessageHandlerE373F75-y85OnXm16stq",
         Handler: "app.handler",
-        Runtime: "python3.8",
+        Runtime: "python3.14",
         Timeout: 180,
       },
     }),

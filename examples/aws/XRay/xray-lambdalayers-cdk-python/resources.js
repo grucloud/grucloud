@@ -105,7 +105,7 @@ export const createResources = () => [
     properties: ({}) => ({
       LayerName: "xraylayerF67027DB",
       Description: "Lambda Layer containing Xray SDK Python Library",
-      CompatibleRuntimes: ["python3.7", "python3.8"],
+      CompatibleRuntimes: ["python3.14"],
     }),
   },
   {
@@ -118,7 +118,7 @@ export const createResources = () => [
         Description:
           'AWS CloudFormation handler for "Custom::S3BucketNotifications" resources (@aws-cdk/aws-s3)',
         Handler: "index.handler",
-        Runtime: "python3.7",
+        Runtime: "python3.14",
         Timeout: 300,
       },
     }),
@@ -133,7 +133,7 @@ export const createResources = () => [
       Configuration: {
         FunctionName: "xray-handler",
         Handler: "lambda-handler.lambda_handler",
-        Runtime: "python3.8",
+        Runtime: "python3.14",
         TracingConfig: {
           Mode: "Active",
         },

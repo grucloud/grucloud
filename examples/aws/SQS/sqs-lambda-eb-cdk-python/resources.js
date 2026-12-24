@@ -87,7 +87,7 @@ export const createResources = () => [
         FunctionName:
           "SqsLambdaEbCdkStack-MyLambdaFunction67CCA873-0GgdD060fFho",
         Handler: "submit_job.handler",
-        Runtime: "python3.9",
+        Runtime: "python3.14",
       },
     }),
     dependencies: ({}) => ({

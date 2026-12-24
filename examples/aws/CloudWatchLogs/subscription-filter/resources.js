@@ -81,7 +81,7 @@ export const createResources = () => [
       Configuration: {
         FunctionName: "receive-cloudwatch-log-group",
         Handler: "index.handler",
-        Runtime: "nodejs16.x",
+        Runtime: "nodejs24.x",
       },
     }),
     dependencies: ({}) => ({

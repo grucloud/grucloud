@@ -123,7 +123,7 @@ export const createResources = () => [
       Configuration: {
         FunctionName: "sam-app-LambdaFunction-SzMn1A4Jbksd",
         Handler: "app.handler",
-        Runtime: "python3.7",
+        Runtime: "python3.14",
         Timeout: 60,
       },
     }),

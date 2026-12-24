@@ -6,7 +6,7 @@
 
 exports.handler = async (event) => {
   event.Records.forEach(item => {
-        let payload = new Buffer(item.kinesis.data, 'base64').toString("ascii")
+        let payload = Buffer.from(item.kinesis.data, 'base64').toString("ascii")
         console.log(payload)
     })
 }

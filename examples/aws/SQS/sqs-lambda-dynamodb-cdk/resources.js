@@ -103,7 +103,7 @@ export const createResources = () => [
       Configuration: {
         FunctionName: "vsam-to-dynamo-SQSToDynamoFunction17164FFE-9HwjnbSRjKQt",
         Handler: "insertRecord.handler",
-        Runtime: "python3.9",
+        Runtime: "python3.14",
       },
     }),
     dependencies: ({}) => ({

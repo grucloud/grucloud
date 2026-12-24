@@ -1,5 +1,6 @@
-const AWS = require('aws-sdk');
-const docClient = new AWS.DynamoDB.DocumentClient();
+const { DynamoDBClient } = require('@aws-sdk/client-dynamodb');
+const { DynamoDBDocumentClient, DeleteCommand } = require('@aws-sdk/lib-dynamodb');
+const docClient = DynamoDBDocumentClient.from(new DynamoDBClient({}));
 
 async function deleteNote(noteId: String) {
     const params = {
@@ -9,7 +10,7 @@ async function deleteNote(noteId: String) {
         }
     }
     try {
-        await docClient.delete(params).promise()
+        await docClient.send(new DeleteCommand(params))
         return noteId
     } catch (err) {
         console.log('DynamoDB error: ', err)

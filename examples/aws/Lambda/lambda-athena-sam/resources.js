@@ -122,7 +122,7 @@ export const createResources = () => [
       Configuration: {
         FunctionName: "sam-app-AthenaQueryFunction-2up4aj6n2l4M",
         Handler: "athenaquerymaker.lambda_handler",
-        Runtime: "python3.9",
+        Runtime: "python3.14",
         Timeout: 10,
       },
     }),

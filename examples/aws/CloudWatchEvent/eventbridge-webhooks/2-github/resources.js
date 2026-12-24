@@ -108,7 +108,7 @@ export const createResources = () => [
         FunctionName:
           "InboundWebhook-Lambda-cb9166b0-ac6d-11ed-9aac-0a4580dc23a9",
         Handler: "app.lambda_handler",
-        Runtime: "python3.7",
+        Runtime: "python3.14",
         Timeout: 100,
       },
       FunctionUrlConfig: {

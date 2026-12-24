@@ -57,7 +57,7 @@ export const createResources = () => [
         },
         FunctionName: "sam-app-TopicPublisherFunction-3UFzSVBp2h7r",
         Handler: "app.handler",
-        Runtime: "nodejs18.x",
+        Runtime: "nodejs24.x",
       },
     }),
     dependencies: ({}) => ({

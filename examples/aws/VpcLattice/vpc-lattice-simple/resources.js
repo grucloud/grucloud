@@ -243,7 +243,7 @@ export const createResources = () => [
       Configuration: {
         FunctionName: "vpclatticedemo-InboundLambdaFunction-yfe1VEdAiTP6",
         Handler: "index.handler",
-        Runtime: "python3.9",
+        Runtime: "python3.14",
         Timeout: 10,
         TracingConfig: {
           Mode: "Active",
@@ -273,7 +273,7 @@ export const createResources = () => [
         },
         FunctionName: "vpclatticedemo-OutboundLambdaFunction-lNIKqW9bcE8F",
         Handler: "index.handler",
-        Runtime: "python3.9",
+        Runtime: "python3.14",
         Timeout: 10,
         TracingConfig: {
           Mode: "Active",

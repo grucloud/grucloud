@@ -467,7 +467,7 @@ export const createResources = () => [
         ],
         FunctionName: "LambdaEfsCdkStack-lambdaEfsHandlerBBFE6EBB-AzvJusy7C1Tt",
         Handler: "lambda_function.lambda_handler",
-        Runtime: "python3.8",
+        Runtime: "python3.14",
       },
     }),
     dependencies: ({}) => ({

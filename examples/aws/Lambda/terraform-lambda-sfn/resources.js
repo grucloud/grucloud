@@ -388,7 +388,7 @@ export const createResources = () => [
         },
         FunctionName: "robust-gelding-lambda",
         Handler: "LambdaFunction.lambda_handler",
-        Runtime: "python3.8",
+        Runtime: "python3.14",
       },
       Tags: {
         Module: "lambda_function",

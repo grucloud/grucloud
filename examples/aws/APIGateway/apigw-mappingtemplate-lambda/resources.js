@@ -117,7 +117,7 @@ $input.json("$")`,
       Configuration: {
         FunctionName: "sam-app-APIFunction-2STg887QFKzr",
         Handler: "lambda_function4.lambda_handler",
-        Runtime: "python3.9",
+        Runtime: "python3.14",
       },
     }),
     dependencies: ({}) => ({

@@ -116,7 +116,7 @@ export const createResources = () => [
       Configuration: {
         FunctionName: "sam-app-OnFailureFunction-IFj57VVcPFjr",
         Handler: "app.handler",
-        Runtime: "nodejs18.x",
+        Runtime: "nodejs24.x",
       },
     }),
     dependencies: ({}) => ({
@@ -130,7 +130,7 @@ export const createResources = () => [
       Configuration: {
         FunctionName: "sam-app-OnSuccessFunction-MZzIdxTUTmet",
         Handler: "app.handler",
-        Runtime: "nodejs18.x",
+        Runtime: "nodejs24.x",
       },
     }),
     dependencies: ({}) => ({
@@ -144,7 +144,7 @@ export const createResources = () => [
       Configuration: {
         FunctionName: "sam-app-ProducerFunction-rCp6FupDywg8",
         Handler: "app.handler",
-        Runtime: "nodejs18.x",
+        Runtime: "nodejs24.x",
       },
       EventInvokeConfig: {
         DestinationConfig: {

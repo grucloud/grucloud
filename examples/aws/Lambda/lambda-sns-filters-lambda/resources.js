@@ -107,7 +107,7 @@ export const createResources = () => [
         FunctionName:
           "LambdaSNSFiltersLambdaSta-ConsumerAllFunctionE7B9A-OCRphOAW6tVQ",
         Handler: "consumer.handler",
-        Runtime: "nodejs16.x",
+        Runtime: "nodejs24.x",
       },
     }),
     dependencies: ({}) => ({
@@ -122,7 +122,7 @@ export const createResources = () => [
         FunctionName:
           "LambdaSNSFiltersLambdaSta-ConsumerRedFunction02912-5MU7iT8MlodZ",
         Handler: "consumerRed.handler",
-        Runtime: "nodejs16.x",
+        Runtime: "nodejs24.x",
       },
     }),
     dependencies: ({}) => ({
@@ -144,7 +144,7 @@ export const createResources = () => [
         FunctionName:
           "LambdaSNSFiltersLambdaStack-SenderFunction5DD1AB71-WGFXHhVyVLi7",
         Handler: "senderFilter.handler",
-        Runtime: "nodejs16.x",
+        Runtime: "nodejs24.x",
       },
     }),
     dependencies: ({}) => ({

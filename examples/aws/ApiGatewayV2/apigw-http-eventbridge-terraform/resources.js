@@ -176,7 +176,7 @@ export const createResources = () => [
       Configuration: {
         FunctionName: "apigw-http-eventbridge-terraform-demo-840541460064",
         Handler: "LambdaFunction.lambda_handler",
-        Runtime: "python3.9",
+        Runtime: "python3.14",
       },
     }),
     dependencies: ({}) => ({

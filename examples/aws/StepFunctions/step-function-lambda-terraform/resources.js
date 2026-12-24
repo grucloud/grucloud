@@ -136,7 +136,7 @@ export const createResources = () => [
         },
         FunctionName: "aws_lambda_example",
         Handler: "lambda.lambda_handler",
-        Runtime: "python3.7",
+        Runtime: "python3.14",
       },
     }),
     dependencies: ({}) => ({

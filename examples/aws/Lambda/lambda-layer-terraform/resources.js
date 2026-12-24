@@ -87,7 +87,7 @@ export const createResources = () => [
     group: "Lambda",
     properties: ({}) => ({
       LayerName: "mysql-connector-python",
-      CompatibleRuntimes: ["python3.8"],
+      CompatibleRuntimes: ["python3.14"],
     }),
   },
   {
@@ -97,7 +97,7 @@ export const createResources = () => [
       Configuration: {
         FunctionName: "lambda_with_layer",
         Handler: "app.lambda_handler",
-        Runtime: "python3.8",
+        Runtime: "python3.14",
       },
     }),
     dependencies: () => ({
@@ -112,7 +112,7 @@ export const createResources = () => [
       Configuration: {
         FunctionName: "lambda_without_layer",
         Handler: "app.lambda_handler",
-        Runtime: "python3.8",
+        Runtime: "python3.14",
       },
     }),
     dependencies: () => ({

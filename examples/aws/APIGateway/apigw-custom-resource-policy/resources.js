@@ -130,7 +130,7 @@ export const createResources = () => [
         Code: {},
         FunctionName: "sam-app-HelloWorldFunction-mNxHkrOxjPyE",
         Handler: "app.lambda_handler",
-        Runtime: "python3.9",
+        Runtime: "python3.14",
       },
     }),
     dependencies: ({}) => ({

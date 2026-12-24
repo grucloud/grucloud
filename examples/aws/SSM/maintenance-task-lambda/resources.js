@@ -149,7 +149,7 @@ export const createResources = () => [
       Configuration: {
         FunctionName: "maintenance-window",
         Handler: "index.handler",
-        Runtime: "nodejs18.x",
+        Runtime: "nodejs24.x",
       },
     }),
     dependencies: ({}) => ({

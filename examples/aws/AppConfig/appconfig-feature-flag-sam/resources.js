@@ -219,7 +219,7 @@ export const createResources = () => [
         Layers: [
           "arn:aws:lambda:us-east-1:027255383542:layer:AWS-AppConfig-Extension:82",
         ],
-        Runtime: "nodejs16.x",
+        Runtime: "nodejs24.x",
       },
     }),
     dependencies: ({}) => ({

@@ -95,7 +95,7 @@ export const createResources = () => [
           "Lambda function that will recieve CloudWatch events and will trigger CodeBuild build job.",
         FunctionName: "TextRecognitionLambdaFunction",
         Handler: "app.handler",
-        Runtime: "nodejs18.x",
+        Runtime: "nodejs24.x",
         Timeout: 250,
       },
     }),

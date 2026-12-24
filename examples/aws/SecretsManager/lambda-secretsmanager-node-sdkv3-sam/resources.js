@@ -72,7 +72,7 @@ export const createResources = () => [
         },
         FunctionName: "sam-app-GetSecretFunction-kteTLisAJ3QO",
         Handler: "app.handler",
-        Runtime: "nodejs16.x",
+        Runtime: "nodejs24.x",
         Timeout: 15,
         TracingConfig: {
           Mode: "Active",

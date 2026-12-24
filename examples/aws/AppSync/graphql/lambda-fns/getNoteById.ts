@@ -1,5 +1,6 @@
-const AWS = require('aws-sdk');
-const docClient = new AWS.DynamoDB.DocumentClient();
+const { DynamoDBClient } = require('@aws-sdk/client-dynamodb');
+const { DynamoDBDocumentClient, GetCommand } = require('@aws-sdk/lib-dynamodb');
+const docClient = DynamoDBDocumentClient.from(new DynamoDBClient({}));
 
 async function getNoteById(noteId: String) {
     const params = {
@@ -7,7 +8,7 @@ async function getNoteById(noteId: String) {
         Key: { id: noteId }
     }
     try {
-        const { Item } = await docClient.get(params).promise()
+        const { Item } = await docClient.send(new GetCommand(params))
         return Item
     } catch (err) {
         console.log('DynamoDB error: ', err)

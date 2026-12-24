@@ -147,7 +147,7 @@ export const createResources = () => [
         FunctionName:
           "MyServerlessApplicationStack-MyFunction3BAA72D1-EXv7XTdWy2mX",
         Handler: "index.handler",
-        Runtime: "python3.9",
+        Runtime: "python3.14",
       },
     }),
     dependencies: ({}) => ({

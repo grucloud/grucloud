@@ -98,7 +98,7 @@ export const createResources = () => [
         },
         FunctionName: "sam-app-LambdaProxy-3WUHNeLsP7OO",
         Handler: "app.handler",
-        Runtime: "nodejs18.x",
+        Runtime: "nodejs24.x",
       },
     }),
     dependencies: ({}) => ({

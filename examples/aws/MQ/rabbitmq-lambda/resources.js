@@ -115,7 +115,7 @@ export const createResources = () => [
       Configuration: {
         FunctionName: "sam-app-MQConsumer-fNre3FdF3RjH",
         Handler: "app.lambda_handler",
-        Runtime: "python3.7",
+        Runtime: "python3.14",
       },
     }),
     dependencies: ({}) => ({

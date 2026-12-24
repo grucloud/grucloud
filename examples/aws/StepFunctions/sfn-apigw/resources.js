@@ -150,7 +150,7 @@ export const createResources = () => [
       Configuration: {
         FunctionName: "sam-app-ExampleLambdaFunction-EE7UB1WbNVKM",
         Handler: "app.handler",
-        Runtime: "nodejs18.x",
+        Runtime: "nodejs24.x",
       },
     }),
     dependencies: ({}) => ({

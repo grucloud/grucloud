@@ -57,7 +57,7 @@ export const createResources = () => [
         },
         FunctionName: "sam-app-QueuePublisherFunction-3oAO6gZ7WBN5",
         Handler: "app.handler",
-        Runtime: "nodejs18.x",
+        Runtime: "nodejs24.x",
       },
     }),
     dependencies: ({}) => ({

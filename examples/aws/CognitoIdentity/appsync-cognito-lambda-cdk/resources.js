@@ -212,7 +212,7 @@ export const createResources = () => [
           "CognitoAuthCdkStack-CognitoUserHandler17FBEBDA-ld0mYxp25X7E",
         Handler: "index.handler",
         MemorySize: 1024,
-        Runtime: "nodejs16.x",
+        Runtime: "nodejs24.x",
         TracingConfig: {
           Mode: "Active",
         },

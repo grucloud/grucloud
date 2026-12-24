@@ -188,7 +188,7 @@ export const createResources = () => [
       Configuration: {
         FunctionName: "LambdaFunctionPrivate",
         Handler: "handler.lambda_handler",
-        Runtime: "python3.9",
+        Runtime: "python3.14",
         Timeout: 60,
       },
     }),

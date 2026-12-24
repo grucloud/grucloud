@@ -189,7 +189,7 @@ export const createResources = () => [
       Configuration: {
         FunctionName: "sam-app-target-lambda",
         Handler: "index.handler",
-        Runtime: "nodejs16.x",
+        Runtime: "nodejs24.x",
         Timeout: 15,
       },
     }),

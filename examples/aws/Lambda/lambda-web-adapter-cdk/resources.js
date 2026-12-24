@@ -46,7 +46,7 @@ export const createResources = () => [
           "arn:aws:lambda:us-east-1:753240598075:layer:LambdaAdapterLayerX86:3",
         ],
         MemorySize: 1024,
-        Runtime: "nodejs16.x",
+        Runtime: "nodejs24.x",
         Timeout: 60,
       },
       FunctionUrlConfig: {

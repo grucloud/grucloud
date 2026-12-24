@@ -130,7 +130,7 @@ export const createResources = () => [
         FunctionName:
           "S3LambdaDynamodbCdkStack-BucketNotificationsHandle-aXy3EfjTqVMi",
         Handler: "index.handler",
-        Runtime: "python3.7",
+        Runtime: "python3.14",
         Timeout: 300,
       },
     }),
@@ -153,7 +153,7 @@ export const createResources = () => [
         },
         FunctionName: "S3LambdaDynamodbCdkStack-dataloadD006E5C2-gtXcpb19cPHr",
         Handler: "data-load.handler",
-        Runtime: "python3.7",
+        Runtime: "python3.14",
         Timeout: 300,
       },
     }),

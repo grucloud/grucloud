@@ -176,7 +176,7 @@ export const createResources = () => [
         },
         FunctionName: "fifo-sns-sqs-lambda-firehose-s3-lambda-5d62e6b5",
         Handler: "lambdaFirehoseLogger.lambdaFirehoseLogger",
-        Runtime: "python3.8",
+        Runtime: "python3.14",
       },
     }),
     dependencies: ({}) => ({

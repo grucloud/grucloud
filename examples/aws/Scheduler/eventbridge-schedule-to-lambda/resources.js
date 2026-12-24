@@ -72,7 +72,7 @@ export const createResources = () => [
       Configuration: {
         FunctionName: "sam-app-ScheduledLambdaFunction-yYv0pABTDhLS",
         Handler: "app.lambdaHandler",
-        Runtime: "nodejs16.x",
+        Runtime: "nodejs24.x",
       },
     }),
     dependencies: ({}) => ({

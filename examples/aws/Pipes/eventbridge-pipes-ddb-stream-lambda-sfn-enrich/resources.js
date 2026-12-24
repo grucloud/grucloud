@@ -197,7 +197,7 @@ export const createResources = () => [
         Architectures: ["arm64"],
         FunctionName: "sam-app-target-lambda",
         Handler: "lambda_function.lambda_handler",
-        Runtime: "python3.9",
+        Runtime: "python3.14",
         Timeout: 15,
       },
     }),

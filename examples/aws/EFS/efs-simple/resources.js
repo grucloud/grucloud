@@ -223,7 +223,7 @@ export const createResources = () => [
         ],
         FunctionName: "sam-app-HelloEfsFunction-kAB4qyDAUDSl",
         Handler: "app.lambda_handler",
-        Runtime: "python3.8",
+        Runtime: "python3.14",
         Timeout: 15,
       },
     }),

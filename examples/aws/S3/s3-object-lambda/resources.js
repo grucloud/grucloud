@@ -74,7 +74,7 @@ export const createResources = () => [
         FunctionName: "sam-app-ResizeFunction-NiODFBqJDB40",
         Handler: "app.handler",
         MemorySize: 2048,
-        Runtime: "nodejs18.x",
+        Runtime: "nodejs24.x",
       },
     }),
     dependencies: ({}) => ({

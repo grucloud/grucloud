@@ -3559,7 +3559,7 @@ export const createResources = ({ riocuru: { pipe, get, eq, and, find } }) => [
       Configuration: {
         FunctionName: "eks-workshop-cloud9-bootstrap",
         Handler: "bootstrap.lambda_handler",
-        Runtime: "python3.9",
+        Runtime: "python3.14",
         Timeout: 900,
       },
     }),

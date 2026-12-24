@@ -94,7 +94,7 @@ export const createResources = () => [
       Configuration: {
         FunctionName: "read-kinesis-stream",
         Handler: "index.handler",
-        Runtime: "nodejs16.x",
+        Runtime: "nodejs24.x",
       },
     }),
     dependencies: ({}) => ({

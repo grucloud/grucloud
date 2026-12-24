@@ -242,7 +242,7 @@ export const createResources = () => [
         FunctionName:
           "CloudfrontLeApigwCdkStack-HelloWorld7964D1E8-655RE6TlN8Ag",
         Handler: "index.handler",
-        Runtime: "python3.7",
+        Runtime: "python3.14",
       },
     }),
     dependencies: ({}) => ({
@@ -257,7 +257,7 @@ export const createResources = () => [
         FunctionName:
           "CloudfrontLeApigwCdkStack-LambdaEdge6A7A1843-EWePh7YaUkoR",
         Handler: "index.handler",
-        Runtime: "nodejs18.x",
+        Runtime: "nodejs24.x",
       },
     }),
     dependencies: ({}) => ({

@@ -149,7 +149,7 @@ export const createResources = () => [
       Configuration: {
         FunctionName: "sam-app-ConsumerFunction-2xHfZ11YBuSk",
         Handler: "consumer-function.lambda_handler",
-        Runtime: "python3.9",
+        Runtime: "python3.14",
       },
     }),
     dependencies: ({}) => ({
@@ -168,7 +168,7 @@ export const createResources = () => [
         },
         FunctionName: "sam-app-ProducerFunction-0KTxIrsT0BCP",
         Handler: "producer-function.lambda_handler",
-        Runtime: "python3.9",
+        Runtime: "python3.14",
       },
     }),
     dependencies: ({}) => ({

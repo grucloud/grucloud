@@ -224,7 +224,7 @@ export const createResources = () => [
         FunctionName:
           "CdkLambdaGlueS3Stack-CustomCDKBucketDeployment8693-mhVJN0MvgnZ0",
         Handler: "index.handler",
-        Runtime: "python3.7",
+        Runtime: "python3.14",
         Timeout: 900,
       },
     }),
@@ -242,7 +242,7 @@ export const createResources = () => [
         FunctionName:
           "CdkLambdaGlueS3Stack-CustomS3AutoDeleteObjectsCust-wGB7tRJC8sgA",
         Handler: "__entrypoint__.handler",
-        Runtime: "nodejs18.x",
+        Runtime: "nodejs24.x",
         Timeout: 900,
       },
     }),
@@ -262,7 +262,7 @@ export const createResources = () => [
         },
         FunctionName: "MyGlueHandler",
         Handler: "glue.handler",
-        Runtime: "python3.7",
+        Runtime: "python3.14",
       },
     }),
     dependencies: ({}) => ({

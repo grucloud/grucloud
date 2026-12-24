@@ -120,7 +120,7 @@ export const createResources = () => [
       Configuration: {
         FunctionName: "mylambda",
         Handler: "index.handler",
-        Runtime: "nodejs16.x",
+        Runtime: "nodejs24.x",
       },
     }),
     dependencies: ({}) => ({
