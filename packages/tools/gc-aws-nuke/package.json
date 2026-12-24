@@ -193,9 +193,9 @@
     "@aws-sdk/client-workspaces": "3.332.0",
     "@aws-sdk/client-workspaces-web": "3.332.0",
     "@aws-sdk/client-xray": "3.332.0",
+    "@grucloud/commander": "^13.2.5",
     "@grucloud/core": "^13.2.5",
     "@grucloud/provider-aws": "^13.2.5",
-    "commander": "10.0.1",
     "riocuru": "0.10.2"
   },
   "devDependencies": {

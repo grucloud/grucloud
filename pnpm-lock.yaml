@@ -9897,6 +9897,9 @@ importers:
       '@grucloud/cli-table':
         specifier: ^13.2.5
         version: link:../libs/cli-table
+      '@grucloud/commander':
+        specifier: ^13.2.5
+        version: link:../libs/commander
       '@grucloud/deep-object-diff':
         specifier: ^13.2.5
         version: link:../libs/deep-object-diff
@@ -9918,9 +9921,6 @@ importers:
       '@knowvah/dot-engine':
         specifier: 2.13.1
         version: 2.13.1
-      commander:
-        specifier: 10.0.1
-        version: 10.0.1
       eslint:
         specifier: 8.54.0
         version: 8.54.0(supports-color@8.1.1)
@@ -9999,6 +9999,12 @@ importers:
         version: 0.10.2
 
   packages/libs/cli-table:
+    dependencies:
+      riocuru:
+        specifier: 0.10.2
+        version: 0.10.2
+
+  packages/libs/commander:
     dependencies:
       riocuru:
         specifier: 0.10.2
@@ -11415,15 +11421,15 @@ importers:
       '@aws-sdk/client-xray':
         specifier: 3.332.0
         version: 3.332.0
+      '@grucloud/commander':
+        specifier: ^13.2.5
+        version: link:../../libs/commander
       '@grucloud/core':
         specifier: ^13.2.5
         version: link:../../core
       '@grucloud/provider-aws':
         specifier: ^13.2.5
         version: link:../../providers/aws
-      commander:
-        specifier: 10.0.1
-        version: 10.0.1
       riocuru:
         specifier: 0.10.2
         version: 0.10.2
@@ -11452,9 +11458,9 @@ importers:
       '@grucloud/change-case':
         specifier: ^13.2.5
         version: link:../../libs/change-case
-      commander:
-        specifier: 10.0.1
-        version: 10.0.1
+      '@grucloud/commander':
+        specifier: ^13.2.5
+        version: link:../../libs/commander
       js-yaml:
         specifier: 4.1.0
         version: 4.1.0
@@ -11499,12 +11505,12 @@ importers:
 
   packages/tools/test-runner:
     dependencies:
+      '@grucloud/commander':
+        specifier: ^13.2.5
+        version: link:../../libs/commander
       '@grucloud/spinnies':
         specifier: ^13.2.5
         version: link:../../libs/spinnies
-      commander:
-        specifier: 10.0.1
-        version: 10.0.1
       riocuru:
         specifier: 0.10.2
         version: 0.10.2
@@ -14313,10 +14319,6 @@ packages:
 
   comma-separated-tokens@2.0.3:
     resolution: {integrity: sha512-Fu4hJdvzeylCfQPp9SGWidpzrMs7tTrlu6Vb8XGaRGck8QSNZJJp538Wrb60Lax4fPwR64ViY468OIUTbRlGZg==}
-
-  commander@10.0.1:
-    resolution: {integrity: sha512-y4Mg2tXshplEbSGzx7amzPwKKOCGuoSRP/CjEdwwk0FOGlUbq6lKuoyDZTNZkmxHdJtp54hdfY/JUrdL7Xfdug==}
-    engines: {node: '>=14'}
 
   commander@11.0.0:
     resolution: {integrity: sha512-9HMlXtt/BNoYr8ooyjjNRdIilOTkVJXB+GhxMTtOKwk0R4j4lS4NpjuqmRxroBfnfTSHQIHQB7wryHhXarNjmQ==}
@@ -27006,8 +27008,6 @@ snapshots:
       delayed-stream: 1.0.0
 
   comma-separated-tokens@2.0.3: {}
-
-  commander@10.0.1: {}
 
   commander@11.0.0: {}
 

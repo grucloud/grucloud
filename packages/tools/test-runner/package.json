@@ -31,8 +31,8 @@
   },
   "homepage": "https://github.com/grucloud/grucloud#readme",
   "dependencies": {
+    "@grucloud/commander": "^13.2.5",
     "@grucloud/spinnies": "^13.2.5",
-    "commander": "10.0.1",
     "riocuru": "0.10.2",
     "winston": "3.8.2"
   },

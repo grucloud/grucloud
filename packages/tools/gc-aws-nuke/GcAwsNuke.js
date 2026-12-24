@@ -25,6 +25,7 @@ import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 const pkg = require("./package.json");
 
+import { run } from "@grucloud/commander";
 import { createProgram } from "./GcAwsNukeProgram.js";
 import { promptRegion } from "./GcAwsNukePromptRegion.js";
 import { getContactInformation } from "./GcAwsNukeContactInformation.js";
@@ -59,12 +60,9 @@ const createStack = ({
   );
 
 const commands = {
-  destroyResources: ({ program, commandOptions }) =>
+  destroyResources: ({ programOptions, commandOptions }) =>
     pipe(
-      tap(() => {
-        assert(program);
-      }),
-      all({ options: () => program.opts() }),
+      () => ({ options: programOptions }),
       isAwsPresent,
       assign({
         sts: pipe(get("options"), isAuthenticated),
@@ -89,7 +87,7 @@ const commands = {
       callProp("planDestroy", { commandOptions: { all: true } })
     )(),
   //
-  listGroups: ({ program, commandOptions = {} }) =>
+  listGroups: ({ commandOptions }) =>
     pipe(
       () => ({
         config: () => ({
@@ -109,9 +107,9 @@ export const GcAwsNuke = ({ argv }) =>
   pipe(
     tryCatch(
       pipe(
-        () => ({ version: pkg.version, argv, commands }),
+        () => ({ version: pkg.version, commands }),
         createProgram,
-        callProp("parseAsync", argv)
+        (program) => run(program)(argv)
       ),
       objOf("error")
     )

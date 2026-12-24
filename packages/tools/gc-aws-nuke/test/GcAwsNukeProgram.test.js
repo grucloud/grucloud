@@ -1,24 +1,48 @@
-import assert from "node:assert";
-import { callProp, isDeepEqual, map, pipe, tap, tryCatch } from "riocuru";
+import assert from "node:assert/strict";
+import { parse } from "@grucloud/commander";
+import { forEach, noop, pick, pipe } from "riocuru";
 
 import { createProgram } from "../GcAwsNukeProgram.js";
 
-describe("GcAwsNukeProgram", () => {
-  it(
-    "region simple",
+const program = createProgram({
+  commands: { listGroups: noop, destroyResources: noop },
+});
+
+const testArguments = ({ args, expected }) =>
+  it(args.join(" "), () =>
     pipe(
-      () => ["", "", "--regions", "us-east-1", "us-west-2"],
-      (argv) =>
-        pipe(
-          () => ({
-            argv,
-          }),
-          createProgram,
-          callProp("parse", argv),
-          callProp("opts"),
-          ({ regions }) => isDeepEqual(regions)(["us-east-1", "us-west-2"]),
-          assert
-        )
+      ["", "", ...args],
+      parse(program),
+      pick(["command", "programOptions", "commandOptions"]),
+      (actual) => {
+        assert.deepEqual(actual, expected);
+      }
     )
+  );
+
+describe("GcAwsNukeProgram", () => {
+  pipe(
+    [
+      {
+        args: ["--regions", "us-east-1", "us-west-2"],
+        expected: {
+          command: "nuke",
+          programOptions: {
+            profile: "default",
+            regions: ["us-east-1", "us-west-2"],
+          },
+          commandOptions: {},
+        },
+      },
+      {
+        args: ["--regions=us-east-1", "groups", "--all"],
+        expected: {
+          command: "groups",
+          programOptions: { profile: "default", regions: ["us-east-1"] },
+          commandOptions: { all: true },
+        },
+      },
+    ],
+    forEach(testArguments)
   );
 });

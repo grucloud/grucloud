@@ -16,7 +16,7 @@
   },
   "dependencies": {
     "@grucloud/change-case": "^13.2.5",
-    "commander": "10.0.1",
+    "@grucloud/commander": "^13.2.5",
     "js-yaml": "4.1.0",
     "prettier": "2.8.8",
     "riocuru": "0.10.2",
