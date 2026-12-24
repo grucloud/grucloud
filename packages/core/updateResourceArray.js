@@ -1,10 +1,6 @@
 import assert from "assert";
-import { filter, get, isDeepEqual, map, or, pipe, tap } from "riocuru";
-import * as Diff from "diff";
-const diffArrayOptions = {
-  // eslint-disable-next-line riocuru/no-multiple-params
-  comparator: (left, right) => isDeepEqual(left)(right),
-};
+import { get, map, or, pipe, tap } from "riocuru";
+import { diffArrays } from "@grucloud/diff";
 
 export const updateResourceArray =
   ({ endpoint, arrayPath, onAdd, onRemove }) =>
@@ -22,26 +18,15 @@ export const updateResourceArray =
           get(`liveDiff.added.${arrayPath}`)
         ),
         pipe(
-          () => [live, payload],
-          map(get(arrayPath, () => [])),
-          ([liveArray, payloadArray]) =>
-            Diff.diffArrays(liveArray, payloadArray, diffArrayOptions),
-          (arrayDiff) =>
-            pipe(
-              () => arrayDiff,
-              filter(get("removed")),
-              map.series(
-                pipe(get("value"), map.series(onRemove({ endpoint, live })))
-              ),
-              () => arrayDiff,
-              filter(get("added")),
-              map.series(
-                pipe(
-                  get("value"),
-                  map.series(onAdd({ endpoint, live, payload }))
-                )
-              )
-            )()
+          () => ({ live, payload }),
+          diffArrays({
+            from: get(`live.${arrayPath}`, () => []),
+            to: get(`payload.${arrayPath}`, () => []),
+          }),
+          tap(pipe(get("removed"), map.series(onRemove({ endpoint, live })))),
+          tap(
+            pipe(get("added"), map.series(onAdd({ endpoint, live, payload })))
+          )
         )
       )
     )();

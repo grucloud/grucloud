@@ -52,7 +52,7 @@ import {
   when,
   applyTo,
 } from "riocuru";
-import * as Diff from "diff";
+import { diffHunks } from "@grucloud/diff";
 import { resourcesTpl } from "./resourcesTpl.js";
 import eslintPluginAutofix from "eslint-plugin-autofix";
 // TOdO this is AWS Specific
@@ -702,19 +702,16 @@ const codeTpl = ({
     append("},")
   )();
 
-const displayDiff = pipe(
-  get("hunks"),
-  map(({ lines, newLines }) =>
-    pipe(
-      tap((params) => {
-        console.log(`New lines ${newLines}`);
-      }),
-      () => lines,
-      map((line) => {
-        console.log(line);
-      })
-    )()
-  )
+const displayDiff = map(({ lines, newLines }) =>
+  pipe(
+    tap((params) => {
+      console.log(`New lines ${newLines}`);
+    }),
+    () => lines,
+    map((line) => {
+      console.log(line);
+    })
+  )()
 );
 
 const promptSave =
@@ -725,17 +722,9 @@ const promptSave =
         assert(contentFormated);
         assert(contentOld);
       }),
-      () =>
-        Diff.structuredPatch(
-          `${filename}.old`,
-          `${filename}.new`,
-          contentOld,
-          contentFormated,
-          "old",
-          "new"
-        ),
+      diffHunks({ from: contentOld, to: contentFormated }),
       switchCase(
-        pipe(get("hunks"), isEmpty),
+        isEmpty,
         pipe(
           tap((params) => {
             console.log(`Infrastructure has not changed in ${filename}`);

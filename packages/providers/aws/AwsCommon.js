@@ -41,7 +41,7 @@ import {
   when,
 } from "riocuru";
 import { randomUUID } from "node:crypto";
-import * as Diff from "diff";
+import { diffJson } from "@grucloud/diff";
 import { fromIni } from "@aws-sdk/credential-providers";
 
 import Logger from "@grucloud/core/logger.js";
@@ -348,8 +348,10 @@ const compareAwsTags = ({ getTargetTags, getLiveTags, tagsKey, key }) =>
     }),
 
     assign({
-      diffTags: ({ targetTags = [], liveTags = [] }) =>
-        Diff.diffJson(liveTags, targetTags),
+      diffTags: diffJson({
+        from: get("liveTags", []),
+        to: get("targetTags", []),
+      }),
       targetKeys: pipe(get("targetTags"), extractKeys({ key })),
       liveKeys: pipe(get("liveTags"), extractKeys({ key })),
     }),

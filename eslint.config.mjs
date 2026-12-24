@@ -5,6 +5,7 @@ const riocuruPackages = [
   "packages/core",
   "packages/libs/change-case",
   "packages/libs/deep-object-diff",
+  "packages/libs/diff",
   "packages/libs/pluralize",
   "packages/providers/aws",
   "packages/providers/azure",

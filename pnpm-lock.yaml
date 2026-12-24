@@ -9897,6 +9897,9 @@ importers:
       '@grucloud/deep-object-diff':
         specifier: ^13.2.5
         version: link:../libs/deep-object-diff
+      '@grucloud/diff':
+        specifier: ^13.2.5
+        version: link:../libs/diff
       '@grucloud/mindmap':
         specifier: 0.4.0
         version: 0.4.0
@@ -9912,9 +9915,6 @@ importers:
       commander:
         specifier: 10.0.1
         version: 10.0.1
-      diff:
-        specifier: 5.1.0
-        version: 5.1.0
       eslint:
         specifier: 8.54.0
         version: 8.54.0(supports-color@8.1.1)
@@ -9999,6 +9999,12 @@ importers:
         version: 0.10.2
 
   packages/libs/deep-object-diff:
+    dependencies:
+      riocuru:
+        specifier: 0.10.2
+        version: 0.10.2
+
+  packages/libs/diff:
     dependencies:
       riocuru:
         specifier: 0.10.2
@@ -10266,12 +10272,12 @@ importers:
       '@grucloud/core':
         specifier: ^13.2.5
         version: link:../../core
+      '@grucloud/diff':
+        specifier: ^13.2.5
+        version: link:../../libs/diff
       cidr-tools:
         specifier: 5.1.4
         version: 5.1.4
-      diff:
-        specifier: 5.1.0
-        version: 5.1.0
       js-yaml:
         specifier: 4.1.0
         version: 4.1.0
@@ -10843,9 +10849,6 @@ importers:
       '@grucloud/core':
         specifier: ^13.2.5
         version: link:../../core
-      diff:
-        specifier: 5.1.0
-        version: 5.1.0
       js-yaml:
         specifier: 4.1.0
         version: 4.1.0
@@ -14528,10 +14531,6 @@ packages:
 
   diff@5.0.0:
     resolution: {integrity: sha512-/VTCrvm5Z0JGty/BWHljh+BAiw3IK+2j87NGMu8Nwc/f48WoDAC395uomO9ZD117ZOBaHmkX1oyLvkVM/aIT3w==}
-    engines: {node: '>=0.3.1'}
-
-  diff@5.1.0:
-    resolution: {integrity: sha512-D+mk+qE8VC/PAUrlAU34N+VfXev0ghe5ywmpqrawphmVZc1bEfn56uo9qpyGp1p4xpzOHkSW4ztBd6L7Xx4ACw==}
     engines: {node: '>=0.3.1'}
 
   diff@5.2.2:
@@ -27248,8 +27247,6 @@ snapshots:
       wrappy: 1.0.2
 
   diff@5.0.0: {}
-
-  diff@5.1.0: {}
 
   diff@5.2.2: {}
 

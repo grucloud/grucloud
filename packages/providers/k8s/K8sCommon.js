@@ -21,7 +21,6 @@ import {
   switchCase,
   tap,
 } from "riocuru";
-import * as Diff from "diff";
 
 import fs from "node:fs/promises";
 import { Agent } from "undici";
