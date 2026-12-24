@@ -1,21 +1,17 @@
 import assert from "node:assert";
 import {
   assign,
-  callProp,
   defaultsDeep,
   eq,
   filterOut,
   find,
-  forEach,
   get,
   includes,
   isEmpty,
-  isString,
   map,
   pick,
   pipe,
   pluck,
-  prepend,
   switchCase,
   tap,
   unless,
@@ -114,37 +110,6 @@ export default pipe(
           ),
       }),
       ignoreResource: ignoreResourceCdk,
-      transformDependencies: ({ provider }) =>
-        pipe(
-          assign({
-            policies: pipe(
-              get("policies", []),
-
-              forEach(
-                when(isString, (name) =>
-                  provider.IAM.usePolicy({
-                    name: pipe(
-                      () => name,
-                      callProp("replace", "arn:aws:iam::aws:policy/", "")
-                    )(),
-                    properties: () => ({
-                      Arn: name,
-                      PolicyName: name,
-                      Path: pipe(
-                        () => name,
-                        callProp("replace", "arn:aws:iam::aws:policy/", ""),
-                        callProp("split", "/"),
-                        callProp("slice", 0, -1),
-                        callProp("join", "/"),
-                        prepend("/")
-                      )(),
-                    }),
-                  })
-                )
-              )
-            ),
-          })
-        ),
       filterLive: ({ lives, resource, providerConfig }) =>
         pipe(
           tap((params) => {

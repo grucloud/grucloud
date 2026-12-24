@@ -75,18 +75,17 @@ const startWith = (resources) =>
 
 const targetNames = pipe(callProp("getTargetResources"), pluck("name"));
 
-const createResource = ({ name, listOnly = false }) => ({
+const createResource = ({ name }) => ({
   name,
   type: "Vpc",
   group: "Net",
   groupType: "Net::Vpc",
-  spec: { listOnly, providerName: "test", groupType: "Net::Vpc" },
+  spec: { providerName: "test", groupType: "Net::Vpc" },
   toString: () => `test::Net::Vpc::${name}`,
 });
 
 const one = createResource({ name: "one" });
 const two = createResource({ name: "two" });
-const oneListed = createResource({ name: "one", listOnly: true });
 
 const registerAll = (resources) => (registry) =>
   pipe(
@@ -159,14 +158,5 @@ describe("ProviderRegistry", function () {
       get("Net.Vpc"),
       keys,
       isEqualTo(["one", "two"])
-    ));
-
-  it("keeps the resource to deploy when it is also listed", () =>
-    pipe(
-      [one, oneListed],
-      createRegistryWith,
-      callProp("getTargetResources"),
-      pluck("spec.listOnly"),
-      isEqualTo([false])
     ));
 });

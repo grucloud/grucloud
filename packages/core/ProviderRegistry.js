@@ -1,6 +1,5 @@
 import assert from "assert";
 import {
-  and,
   assign,
   eq,
   filter,
@@ -9,7 +8,6 @@ import {
   get,
   isEmpty,
   isString,
-  not,
   pick,
   pipe,
   pluck,
@@ -38,23 +36,14 @@ const toGlobalName = ({ spec, group, type, name }) =>
   `${spec.providerName}::${group}::${type}::${name}`;
 
 // Stores a resource by its uri, for this provider and for the other ones.
-// A resource which is only listed does not replace the one to deploy.
 const makeRegister = ({ resourceMap, state, mapGloblalNameToResource }) =>
   pipe(
     checkResource,
-    tap.if(
-      not(
-        and(
-          (resource) => resourceMap.has(resource.toString()),
-          get("spec.listOnly")
-        )
-      ),
-      (resource) => {
-        resourceMap.set(resource.toString(), resource);
-        mapGloblalNameToResource.set(toGlobalName(resource), resource);
-        state.tree = undefined;
-      }
-    )
+    tap((resource) => {
+      resourceMap.set(resource.toString(), resource);
+      mapGloblalNameToResource.set(toGlobalName(resource), resource);
+      state.tree = undefined;
+    })
   );
 
 // Registers the resources, and returns those which cannot be registered yet.

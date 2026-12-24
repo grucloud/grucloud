@@ -63,42 +63,29 @@ const logger = createLogger({ prefix: "CoreProvider" });
 
 const groupName = switchCase(isEmpty, "", pipe(append(".")));
 
-const makerKinds = [
-  { prefix: "make", filterSpec: not(get("listOnly")) },
-  { prefix: "use", filterSpec: () => true },
-  { prefix: "useDefault", filterSpec: () => true },
-];
-
-// Creates the functions which declare the resources, by group:
-// { Compute: { makeDisk, useDisk, useDefaultDisk } }
+// Creates the functions which declare the resources, by group: { Compute: { makeDisk } }
 // They are part of the provider, hence they look it up when they are called.
 const createResourceMakers = ({ getProvider, getSpecs, getProgramOptions }) =>
   pipe(
-    makerKinds,
-    flatMap(({ prefix, filterSpec }) =>
-      pipe(
-        getSpecs,
-        filter(filterSpec),
-        map((spec) => ({
-          path: `${groupName(spec.group)}${prefix}${spec.type}`,
-          maker: (params) =>
-            spec[`${prefix}Resource`]({
-              provider: getProvider(),
-              spec,
-              programOptions: getProgramOptions(),
-            })(params),
-        }))
-      )()
-    ),
+    getSpecs,
+    filterOut(get("listOnly")),
     reduce(
-      (makers, { path, maker }) =>
+      (makers, spec) =>
         pipe(
           makers,
-          set(path, () => maker)
+          set(
+            `${groupName(spec.group)}make${spec.type}`,
+            () => (params) =>
+              spec.makeResource({
+                provider: getProvider(),
+                spec,
+                programOptions: getProgramOptions(),
+              })(params)
+          )
         ),
       {}
     )
-  );
+  )();
 
 const buildProviderConfig = ({ config = {}, providerName, programOptions }) =>
   pipe(

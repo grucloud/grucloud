@@ -14,7 +14,6 @@ import {
   map,
   pipe,
   prepend,
-  set,
   tap,
   unless,
   values,
@@ -44,15 +43,6 @@ const resourceKeyDefault = pipe(
 const defaultConfig = ({ config = {}, provider }) =>
   pipe(() => config, defaultsDeep(provider.getConfig()))();
 
-const useParams = ({ params, provider, programOptions, spec }) => ({
-  ...params,
-  readOnly: true,
-  spec: pipe(spec, set("listOnly", true)),
-  provider,
-  config: defaultConfig({ provider, config: params.config }),
-  programOptions,
-});
-
 const SpecDefault = ({ providerName }) => ({
   providerName,
   listOnly: false,
@@ -63,7 +53,6 @@ const SpecDefault = ({ providerName }) => ({
   omitPropertiesExtra: [],
   dependencies: {},
   resourceKey: resourceKeyDefault,
-  transformDependencies: () => identity,
   getAll: {},
   create: { postCreate: () => identity },
   destroy: { postDestroy: () => identity },
@@ -114,30 +103,6 @@ const SpecDefault = ({ providerName }) => ({
         ResourceMaker,
         tap(provider.targetResourcesAdd)
       ),
-  useResource:
-    ({ provider, spec, programOptions }) =>
-    (params) =>
-      pipe(
-        () => ({ params, provider, programOptions, spec }),
-        useParams,
-        defaultsDeep({
-          filterLives: spec.findResource,
-        }),
-        ResourceMaker,
-        tap(provider.targetResourcesAdd)
-      )(),
-  useDefaultResource:
-    ({ provider, spec, programOptions }) =>
-    (params) =>
-      pipe(
-        () => ({ params, provider, programOptions, spec }),
-        useParams,
-        defaultsDeep({
-          filterLives: spec.findDefault,
-        }),
-        ResourceMaker,
-        tap(provider.targetResourcesAdd)
-      )(),
 });
 const buildGroupType = ({ group, type }) => `${group}::${type}`;
 

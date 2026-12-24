@@ -194,7 +194,6 @@ const makeGetDependencies = ({
     () => dependencies,
     unless(isFunction, (dependencies) => () => ({ ...dependencies })),
     (dep) => () => dep({ config, resources: provider.resources() }),
-    (dep) => () => spec.transformDependencies({ provider })(dep()),
     (dep) => () =>
       mapDependenciesNameToResource(
         dep({ config, resources: provider.resources() })
