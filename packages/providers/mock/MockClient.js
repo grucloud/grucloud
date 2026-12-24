@@ -29,13 +29,13 @@ export const MockClient = pipe(
     assert(spec);
     assert(url);
     assert(config);
-    assert(config.createAxios);
+    assert(config.createHttpClient);
   }),
   ({ spec, url, config, findId, configDefault }) => ({
     type: "mock",
     spec,
     config,
-    httpClient: config.createAxios({ spec, url, config }),
+    httpClient: config.createHttpClient({ spec, url, config }),
     findId,
     configDefault,
     findName: pipe(() => "name", get),

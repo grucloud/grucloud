@@ -1,7 +1,7 @@
 import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import http from "node:http";
-import { eq, get, pipe, switchCase, tap, tryCatch } from "riocuru";
+import { callProp, eq, get, pipe, switchCase, tap, tryCatch } from "riocuru";
 import HttpClient, { httpRequest } from "../HttpClient.js";
 import { httpErrorToJSON } from "../Common.js";
 
@@ -229,6 +229,22 @@ describe("HttpClient", function () {
         assert.equal(httpErrorToJSON(error).response.status, 400);
       }
     )());
+
+  it(
+    "uses the given fetch",
+    pipe(
+      () => ({
+        baseURL: "http://mock",
+        fetch: () => new Response("from the given fetch"),
+      }),
+      HttpClient,
+      callProp("request", "/item/1", { method: "DELETE" }),
+      tap(({ status, data }) => {
+        assert.equal(status, 200);
+        assert.equal(data, "from the given fetch");
+      })
+    )
+  );
 
   it("aborts when timeout is exceeded", () =>
     tryCatch(

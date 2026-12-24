@@ -3,12 +3,12 @@ import { callProp, pipe } from "riocuru";
 import { checkSuccess } from "./commands.js";
 import { MockProvider } from "../MockProvider.js";
 import { MockCloud } from "../MockCloud.js";
-import { createAxiosMock } from "../MockAxios.js";
+import { createMockHttpClient } from "../MockHttpClient.js";
 import { Cli } from "@grucloud/core/cli/cliCommands.js";
 
 describe("MockProvider errors", function () {
   const mockCloud = MockCloud();
-  const config = () => ({ mockCloud, createAxios: createAxiosMock });
+  const config = () => ({ mockCloud, createHttpClient: createMockHttpClient });
 
   it(
     "create 2 resources with the same name",

@@ -1,8 +1,5 @@
-import { mockConfig } from "./config.common.js";
+import { mockConfig, reply } from "./mockConfig.js";
 
-export default mockConfig(
-  (mock) => {
-    mock.onGet(/^\/\w{3,}/).reply(500);
-  },
-  { options: { onNoMatch: "passthrough" } }
-);
+export default mockConfig([
+  { method: "GET", id: /^\w{3,}/, answer: reply(500) },
+]);

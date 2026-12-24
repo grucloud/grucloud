@@ -13,7 +13,6 @@
   "dependencies": {
     "@grucloud/core": "^13.2.5",
     "@grucloud/provider-mock": "^13.2.5",
-    "axios": "1.3.6",
     "ping": "0.4.1"
   },
   "devDependencies": {

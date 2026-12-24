@@ -1,8 +1,7 @@
-import { mockConfig } from "./config.common.js";
+import { ANY, mockConfig, networkError } from "./mockConfig.js";
 
-export default mockConfig(
-  (mock) => {
-    mock.onGet("").networkError();
-  },
-  { baseURL: "http://mock:1234" }
-);
+export default mockConfig([
+  { method: "GET", id: ANY, answer: networkError },
+  { method: "POST", id: ANY, answer: networkError },
+  { method: "DELETE", id: ANY, answer: networkError },
+]);

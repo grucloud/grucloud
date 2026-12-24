@@ -125,7 +125,7 @@ const buildFetchInit = ({
 });
 
 const executeRequest =
-  ({ baseURL, dispatcher, onHeaders, contentType, timeout }) =>
+  ({ baseURL, dispatcher, onHeaders, contentType, timeout, fetch }) =>
   ({
     url = "",
     method = "GET",
@@ -229,9 +229,10 @@ const HttpClient = ({
   onHeaders = () => ({}),
   contentType = "application/json",
   timeout = 30e3,
+  fetch = globalThis.fetch,
 } = {}) =>
   pipe(
-    { baseURL, dispatcher, onHeaders, contentType, timeout },
+    { baseURL, dispatcher, onHeaders, contentType, timeout, fetch },
     makeRequest,
     (request) => ({
       request,

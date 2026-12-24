@@ -1,10 +1,10 @@
-import { mockConfig } from "./config.common.js";
+import { NO_ID, mockConfig, reply } from "./mockConfig.js";
 
-export default mockConfig(
-  (mock) => {
-    mock
-      .onPost("")
-      .replyOnce(400, { error: { errors: [{ reason: "resourceNotReady" }] } });
+export default mockConfig([
+  {
+    method: "POST",
+    id: NO_ID,
+    once: true,
+    answer: reply(400, { error: { errors: [{ reason: "resourceNotReady" }] } }),
   },
-  { options: { onNoMatch: "passthrough" } }
-);
+]);

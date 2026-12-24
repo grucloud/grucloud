@@ -1,14 +1,7 @@
-import { mockConfig } from "./config.common.js";
+import { ANY, mockConfig, timeout } from "./mockConfig.js";
 
-export default mockConfig(
-  (mock) => {
-    mock
-      .onGet(/.*/)
-      .timeoutOnce()
-      .onPost(/.*/)
-      .timeoutOnce()
-      .onDelete(/.*/)
-      .timeoutOnce();
-  },
-  { options: { onNoMatch: "passthrough" } }
-);
+export default mockConfig([
+  { method: "GET", id: ANY, once: true, answer: timeout },
+  { method: "POST", id: ANY, once: true, answer: timeout },
+  { method: "DELETE", id: ANY, once: true, answer: timeout },
+]);

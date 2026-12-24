@@ -1,15 +1,12 @@
-const Axios = require("axios");
 const assert = require("assert");
+const { default: HttpClient } = require("@grucloud/core/HttpClient.js");
 const { joinUrl } = require("@grucloud/core/utils/joinUrl.js");
 
 const mockUrl = joinUrl("http://localhost:8089");
 
-const createAxios = ({ url }) => {
+const createHttpClient = ({ url }) => {
   assert(url);
-  return Axios.create({
-    baseURL: mockUrl(url),
-    headers: { "Content-Type": "application/json" },
-  });
+  return HttpClient({ baseURL: mockUrl(url) });
 };
 
-module.exports = () => ({ createAxios });
+module.exports = () => ({ createHttpClient });

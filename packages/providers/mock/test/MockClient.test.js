@@ -3,11 +3,14 @@ import assert from "node:assert";
 import { get, objOf, pipe, tap } from "riocuru";
 import { MockClient } from "../MockClient.js";
 import { createSpec } from "@grucloud/core/SpecDefault.js";
-import { createAxiosMock } from "../MockAxios.js";
+import { createMockHttpClient } from "../MockHttpClient.js";
 import { MockCloud } from "../MockCloud.js";
 
 describe("MockClient", function () {
-  const config = { mockCloud: MockCloud(), createAxios: createAxiosMock };
+  const config = {
+    mockCloud: MockCloud(),
+    createHttpClient: createMockHttpClient,
+  };
   const spec = createSpec({ config })({ type: "Server" });
   const mockClient = MockClient({ spec, url: "/server", config });
 

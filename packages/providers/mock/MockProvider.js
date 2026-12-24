@@ -17,7 +17,7 @@ import { compare } from "@grucloud/core/Common.js";
 import { MockClient } from "./MockClient.js";
 import { MockCloud } from "./MockCloud.js";
 import { isOurMinion } from "./MockTag.js";
-import { createAxiosMock } from "./MockAxios.js";
+import { createMockHttpClient } from "./MockHttpClient.js";
 
 const resourceDefaults =
   (config) =>
@@ -78,8 +78,8 @@ const serverDefaults =
     );
 
 const fnSpecs = pipe(
-  tap(({ createAxios }) => {
-    assert(createAxios);
+  tap(({ createHttpClient }) => {
+    assert(createHttpClient);
   }),
   all({ config: identity, configDefault: resourceDefaults }),
   ({ config, configDefault }) =>
@@ -188,7 +188,7 @@ export const MockProvider = pipe(
         retryCount: 2,
         retryDelay: 100,
         mockCloud: MockCloud(),
-        createAxios: createAxiosMock,
+        createHttpClient: createMockHttpClient,
       },
       config,
       configs,

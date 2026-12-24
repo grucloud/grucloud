@@ -1,8 +1,7 @@
-import { BASE_URL, mockConfig } from "./config.common.js";
+import { ANY, mockConfig, reply } from "./mockConfig.js";
 
-export default mockConfig(
-  (mock) => {
-    mock.onGet("").reply(404);
-  },
-  { baseURL: BASE_URL }
-);
+export default mockConfig([
+  { method: "GET", id: ANY, answer: reply(404) },
+  { method: "POST", id: ANY, answer: reply(404) },
+  { method: "DELETE", id: ANY, answer: reply(404) },
+]);

@@ -1,8 +1,3 @@
-import { mockConfig } from "./config.common.js";
+import { NO_ID, mockConfig, reply } from "./mockConfig.js";
 
-export default mockConfig(
-  (mock) => {
-    mock.onPost("").reply(409);
-  },
-  { options: { onNoMatch: "passthrough" } }
-);
+export default mockConfig([{ method: "POST", id: NO_ID, answer: reply(409) }]);
