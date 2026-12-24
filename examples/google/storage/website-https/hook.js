@@ -1,6 +1,6 @@
 import assert from "node:assert";
 import { retryCallOnError, retryCall } from "@grucloud/core/Retry.js";
-import Axios from "axios";
+import HttpClient from "@grucloud/core/HttpClient.js";
 import { all, eq, get, isEmpty, not, or, pipe, some, tap } from "riocuru";
 
 import { dnsEntryAdd, dnsEntryRemove } from "./route53Utils.js";
@@ -13,9 +13,8 @@ const hook = ({ resources, provider }) => {
   const bucketUrl404 = `${bucketStorageUrl}/404.html`;
   assert(resources.globalForwardingRule);
 
-  const axios = Axios.create({
+  const client = HttpClient({
     timeout: 5e3,
-    withCredentials: true,
   });
 
   return {
@@ -40,7 +39,7 @@ const hook = ({ resources, provider }) => {
           command: async ({}) => {
             await retryCallOnError({
               name: `get  ${bucketUrlIndex}`,
-              fn: () => axios.get(bucketUrlIndex),
+              fn: () => client.request(bucketUrlIndex),
               shouldRetryOnException: ({ error }) => {
                 return [404].includes(error.response?.status);
               },
@@ -53,7 +52,7 @@ const hook = ({ resources, provider }) => {
           command: async ({}) => {
             await retryCallOnError({
               name: `get  ${bucketStorageUrl}`,
-              fn: () => axios.get(bucketStorageUrl),
+              fn: () => client.request(bucketStorageUrl),
               shouldRetryOnException: ({ error }) => {
                 return [404].includes(error.response?.status);
               },
@@ -66,7 +65,7 @@ const hook = ({ resources, provider }) => {
         //   command: async ({}) => {
         //     await retryCallOnError({
         //       name: `get  ${bucketUrl404}`,
-        //       fn: () => axios.get(bucketUrl404),
+        //       fn: () => client.request(bucketUrl404),
         //       shouldRetryOnException: ({ error }) => {
         //         return [404].includes(error.response?.status);
         //       },
@@ -96,7 +95,7 @@ const hook = ({ resources, provider }) => {
           command: async () => {
             await retryCallOnError({
               name: `get  ${bucketUrl}`,
-              fn: () => axios.get(bucketUrl),
+              fn: () => client.request(bucketUrl),
               shouldRetryOnException: ({ error }) =>
                 pipe(
                   tap(() => {

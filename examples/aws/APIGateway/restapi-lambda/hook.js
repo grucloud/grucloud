@@ -1,6 +1,6 @@
 import assert from "node:assert";
 import { append, eq, find, get, pipe, tap } from "riocuru";
-import Axios from "axios";
+import HttpClient from "@grucloud/core/HttpClient.js";
 import { retryCallOnError } from "@grucloud/core/Retry.js";
 
 const buildUrl =
@@ -11,7 +11,7 @@ const buildUrl =
     }.amazonaws.com/${stageName}`;
 
 const hook = ({ provider }) => {
-  const axios = Axios.create({
+  const client = HttpClient({
     timeout: 15e3,
   });
 
@@ -39,7 +39,7 @@ const hook = ({ provider }) => {
             (url) =>
               retryCallOnError({
                 name: `get ${url}`,
-                fn: () => axios.get(url),
+                fn: () => client.request(url),
                 shouldRetryOnException: eq(get("error.response.status"), 404),
                 isExpectedResult: pipe(
                   tap(({ headers }) => {
@@ -56,7 +56,7 @@ const hook = ({ provider }) => {
           command: pipe(buildUrl({ provider }), append("/pets"), (url) =>
             retryCallOnError({
               name: `get ${url}`,
-              fn: () => axios.get(url),
+              fn: () => client.request(url),
               shouldRetryOnException: eq(get("error.response.status"), 404),
               isExpectedResult: pipe(eq(get("status"), 200)),
               config: { retryCount: 10, retryDelay: 5e3 },
@@ -68,7 +68,11 @@ const hook = ({ provider }) => {
           command: pipe(buildUrl({ provider }), append("/pets"), (url) =>
             retryCallOnError({
               name: `get ${url}`,
-              fn: () => axios.post(url, { type: "cat", price: 10 }),
+              fn: () =>
+                client.request(url, {
+                  method: "POST",
+                  data: { type: "cat", price: 10 },
+                }),
               isExpectedResult: pipe(
                 tap((params) => {
                   assert(true);

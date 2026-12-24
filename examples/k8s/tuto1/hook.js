@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import Axios from "axios";
+import HttpClient from "@grucloud/core/HttpClient.js";
 import { eq, first, get, or, pipe } from "riocuru";
 import { retryCallOnError } from "@grucloud/core/Retry.js";
 import { spawn, execFile } from "node:child_process";
@@ -7,9 +7,8 @@ import { spawn, execFile } from "node:child_process";
 const hook = ({ provider }) => {
   const localPort = 8081;
 
-  const axios = Axios.create({
+  const client = HttpClient({
     timeout: 15e3,
-    withCredentials: true,
   });
 
   return {
@@ -50,7 +49,7 @@ const hook = ({ provider }) => {
 
             await retryCallOnError({
               name: `get ${url}`,
-              fn: () => axios.get(url),
+              fn: () => client.request(url),
               shouldRetryOnException: ({ error }) =>
                 or(
                   eq(get("code"), "ECONNREFUSED"),

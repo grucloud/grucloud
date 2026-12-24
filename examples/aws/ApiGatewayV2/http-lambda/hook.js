@@ -1,6 +1,6 @@
 import assert from "node:assert";
 import { all, eq, find, first, get, or, pipe, tap } from "riocuru";
-import Axios from "axios";
+import HttpClient from "@grucloud/core/HttpClient.js";
 import { retryCallOnError } from "@grucloud/core/Retry.js";
 
 const getHttpUrl = ({ provider }) =>
@@ -44,20 +44,19 @@ const hook = ({ provider }) => {
           stageName: getStage({ provider }),
         }),
         ({ httpUrl, stageName }) => ({
-          axios: Axios.create({
+          client: HttpClient({
             timeout: 15e3,
             baseURL: `${httpUrl}/${stageName}`,
-            //headers: { "x-api-key": apiKey },
           }),
         })
       ),
       actions: [
         {
           name: "Query",
-          command: pipe(({ axios }) =>
+          command: pipe(({ client }) =>
             retryCallOnError({
               name: `GET`,
-              fn: () => axios.get("/my-function"),
+              fn: () => client.request("/my-function"),
               shouldRetryOnException: or(eq(get("error.code"), "ENOTFOUND")),
               isExpectedResult: pipe(
                 tap((params) => {

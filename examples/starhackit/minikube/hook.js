@@ -1,13 +1,12 @@
 import assert from "node:assert";
 import { first, get, pipe } from "riocuru";
-import Axios from "axios";
+import HttpClient from "@grucloud/core/HttpClient.js";
 
 import { retryCallOnError } from "@grucloud/core/Retry.js";
 
 const hook = ({ provider }) => {
-  const axios = Axios.create({
+  const client = HttpClient({
     timeout: 15e3,
-    withCredentials: true,
   });
 
   return {
@@ -33,7 +32,7 @@ const hook = ({ provider }) => {
             const url = `http://${ingressIp}`;
             await retryCallOnError({
               name: `get  ${ingressIp}`,
-              fn: () => axios.get(url),
+              fn: () => client.request(url),
               shouldRetryOnException: ({ error }) =>
                 [404].includes(error.response?.status),
               isExpectedResult: (result) => {
@@ -50,7 +49,7 @@ const hook = ({ provider }) => {
             const url = `http://${ingressIp}/api/v1/version`;
             await retryCallOnError({
               name: `get  ${ingressIp}`,
-              fn: () => axios.get(url),
+              fn: () => client.request(url),
               shouldRetryOnException: ({ error }) =>
                 [502].includes(error.response?.status),
               isExpectedResult: (result) => {

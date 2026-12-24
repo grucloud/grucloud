@@ -71,10 +71,10 @@ The `npm init` command will create a basic _package.json_:
 npm init
 ```
 
-Let's install the [GruCloud Kubernetes provider](https://www.npmjs.com/package/@grucloud/provider-k8s) and the SDK. We'll also install [axios](https://github.com/axios/axios) and [rubico](https://rubico.land/), needed for the post-deployment hooks, which does some final health check.
+Let's install the [GruCloud Kubernetes provider](https://www.npmjs.com/package/@grucloud/provider-k8s) and the SDK. We'll also install [rubico](https://rubico.land/), needed for the post-deployment hooks, which does some final health check.
 
 ```sh
-npm install @grucloud/core @grucloud/provider-k8s rubico axios
+npm install @grucloud/core @grucloud/provider-k8s rubico
 ```
 
 ### config.js
@@ -204,17 +204,17 @@ In this case, the _kubectl port-forward_ is called with the right option:
 kubectl --namespace myapp port-forward svc/nginx-service 8081:80
 ```
 
-Then, we'll use the _axios_ library to perform HTTP calls to the web server, retrying if necessary.
+Then, we'll use the _HttpClient_ of _@grucloud/core_ to perform HTTP calls to the web server, retrying if necessary.
 
 When the website is up, it will open a browser at [http://localhost:8081](http://localhost:8081)
 
 ```js
 // hook.js
 const assert = require("assert");
-const Axios = require("axios");
+const { default: HttpClient } = require("@grucloud/core/HttpClient.js");
 const { pipe, tap, eq, get, or } = require("rubico");
 const { first } = require("rubico/x");
-const { retryCallOnError } = require("@grucloud/core").Retry;
+const { retryCallOnError } = require("@grucloud/core/Retry.js");
 const { spawn, execFile } = require("node:child_process");
 
 module.exports = ({ resources, provider }) => {
@@ -228,11 +228,16 @@ module.exports = ({ resources, provider }) => {
     get("port"),
   ])();
 
-  const portForwardArgs = ["--namespace", resources.namespace.name, "port-forward", `svc/${resources.service.name}`, `${localPort}:${servicePort}`];
+  const portForwardArgs = [
+    "--namespace",
+    resources.namespace.name,
+    "port-forward",
+    `svc/${resources.service.name}`,
+    `${localPort}:${servicePort}`,
+  ];
 
-  const axios = Axios.create({
+  const client = HttpClient({
     timeout: 15e3,
-    withCredentials: true,
   });
 
   return {
@@ -243,12 +248,14 @@ module.exports = ({ resources, provider }) => {
           name: `Check web server at ${url}`,
           command: async () => {
             // start kubectl port-forward
-            const child = spawn("kubectl", portForwardArgs, { stdio: "inherit" });
+            const child = spawn("kubectl", portForwardArgs, {
+              stdio: "inherit",
+            });
             child.on("error", (error) => console.error(error));
 
             await retryCallOnError({
               name: `get ${url}`,
-              fn: () => axios.get(url),
+              fn: () => client.request(url),
               shouldRetryOnException: ({ error }) =>
                 or([
                   eq(get("code"), "ECONNREFUSED"),

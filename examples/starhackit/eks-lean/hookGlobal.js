@@ -1,5 +1,5 @@
 const assert = require("assert");
-const Axios = require("axios");
+const { default: HttpClient } = require("@grucloud/core/HttpClient.js");
 
 const { retryCallOnError } = require("@grucloud/core/Retry.js");
 
@@ -9,9 +9,8 @@ module.exports = ({ stacks }) => {
   const domainName = "grucloud.org";
   assert(domainName);
 
-  const axios = Axios.create({
+  const client = HttpClient({
     timeout: 15e3,
-    withCredentials: true,
   });
 
   return {
@@ -24,7 +23,7 @@ module.exports = ({ stacks }) => {
             const url = `http://${domainName}`;
             await retryCallOnError({
               name: `get ${domainName}`,
-              fn: () => axios.get(url),
+              fn: () => client.request(url),
               shouldRetryOnException: ({ error }) =>
                 [404].includes(error.response?.status),
               isExpectedResult: (result) => {
@@ -41,7 +40,7 @@ module.exports = ({ stacks }) => {
             const url = `https://${domainName}`;
             await retryCallOnError({
               name: `get ${domainName}`,
-              fn: () => axios.get(url),
+              fn: () => client.request(url),
               shouldRetryOnException: ({ error }) =>
                 [404].includes(error.response?.status),
               isExpectedResult: (result) => {
@@ -58,7 +57,7 @@ module.exports = ({ stacks }) => {
             const url = `https://${domainName}/api/v1/version`;
             await retryCallOnError({
               name: `get ${domainName}`,
-              fn: () => axios.get(url),
+              fn: () => client.request(url),
               shouldRetryOnException: ({ error }) =>
                 [502].includes(error.response?.status),
               isExpectedResult: (result) => {

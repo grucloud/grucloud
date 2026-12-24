@@ -1,10 +1,10 @@
 import assert from "node:assert";
-import Axios from "axios";
+import HttpClient from "@grucloud/core/HttpClient.js";
 import { eq, get, pipe, tap } from "riocuru";
 import { retryCallOnError } from "@grucloud/core/Retry.js";
 
 const hook = ({ provider }) => {
-  const axios = Axios.create({
+  const client = HttpClient({
     timeout: 15e3,
   });
   return {
@@ -23,7 +23,7 @@ const hook = ({ provider }) => {
           command: async ({ url }) =>
             retryCallOnError({
               name: `get ${url}`,
-              fn: () => axios.get(url),
+              fn: () => client.request(url),
               shouldRetryOnException: eq(get("error.response.status"), 404),
               isExpectedResult: pipe(
                 tap(({ headers }) => {

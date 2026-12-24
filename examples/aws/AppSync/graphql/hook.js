@@ -1,6 +1,6 @@
 import assert from "node:assert";
 import { all, eq, find, first, get, or, pipe, tap } from "riocuru";
-import Axios from "axios";
+import HttpClient from "@grucloud/core/HttpClient.js";
 import { retryCallOnError } from "@grucloud/core/Retry.js";
 
 const getGraphqlApi = ({ provider }) =>
@@ -33,22 +33,24 @@ const hook = ({ provider }) => {
           assert(apiKey);
         }),
         ({ graphqlUrl, apiKey }) => ({
-          axios: Axios.create({
+          client: HttpClient({
             timeout: 15e3,
             baseURL: graphqlUrl,
-            headers: { "x-api-key": apiKey },
+            onHeaders: () => ({ "x-api-key": apiKey }),
           }),
         })
       ),
       actions: [
         {
           name: "Mutation ",
-          command: pipe(({ axios }) =>
+          command: pipe(({ client }) =>
             retryCallOnError({
               name: `query MyQuery`,
               fn: () =>
-                axios.post("", {
-                  query: `
+                client.request("", {
+                  method: "POST",
+                  data: {
+                    query: `
                     mutation MyMutation ($id:ID!, $name:String!){
                       createNote(note: {completed: false, id: $id, name: $name}) {
                         completed
@@ -57,9 +59,10 @@ const hook = ({ provider }) => {
                       }
                     }
                     `,
-                  variables: {
-                    id: "123",
-                    name: "my-note",
+                    variables: {
+                      id: "123",
+                      name: "my-note",
+                    },
                   },
                 }),
               shouldRetryOnException: or(eq(get("error.code"), "ENOTFOUND")),
@@ -78,12 +81,14 @@ const hook = ({ provider }) => {
         },
         {
           name: "Query",
-          command: pipe(({ axios }) =>
+          command: pipe(({ client }) =>
             retryCallOnError({
               name: `query MyQuery`,
               fn: () =>
-                axios.post("", {
-                  query: `
+                client.request("", {
+                  method: "POST",
+                  data: {
+                    query: `
                     query MyQuery {
                       listNotes {
                         completed
@@ -92,6 +97,7 @@ const hook = ({ provider }) => {
                       }
                     }
                 `,
+                  },
                 }),
               shouldRetryOnException: or(eq(get("error.code"), "ENOTFOUND")),
               isExpectedResult: pipe(

@@ -1,7 +1,7 @@
 import assert from "node:assert";
 import { Resolver } from "node:dns/promises";
 import { retryCallOnError, retryCall } from "@grucloud/core/Retry.js";
-import Axios from "axios";
+import HttpClient from "@grucloud/core/HttpClient.js";
 import { isEmpty, switchCase } from "riocuru";
 import { makeDomainName } from "./dumpster.js";
 
@@ -45,9 +45,8 @@ const hook = ({ provider }) => {
 
   //const bucketUrl404 = `${bucketStorageUrl}/404.html`;
 
-  const axios = Axios.create({
+  const client = HttpClient({
     timeout: 15e3,
-    withCredentials: true,
   });
 
   return {
@@ -97,7 +96,7 @@ const hook = ({ provider }) => {
           command: async ({ bucketUrlIndex }) => {
             await retryCallOnError({
               name: `get  ${bucketUrlIndex}`,
-              fn: () => axios.get(bucketUrlIndex),
+              fn: () => client.request(bucketUrlIndex),
               shouldRetryOnException: ({ error }) =>
                 [404].includes(error.response?.status),
               isExpectedResult: (result) => {
@@ -113,7 +112,7 @@ const hook = ({ provider }) => {
           command: async ({ distrubutionUrl }) => {
             await retryCallOnError({
               name: `get  ${distrubutionUrl}`,
-              fn: () => axios.get(distrubutionUrl),
+              fn: () => client.request(distrubutionUrl),
               shouldRetryOnException: ({ error }) => {
                 return [404].includes(error.response?.status);
               },
@@ -162,7 +161,7 @@ const hook = ({ provider }) => {
         //   command: async () => {
         //     await retryCallOnError({
         //       name: `get  ${bucketUrl}`,
-        //       fn: () => axios.get(bucketUrl),
+        //       fn: () => client.request(bucketUrl),
         //       shouldRetryOnException: ({ error }) =>
         //         [404].includes(error.response?.status),
         //       isExpectedResult: (result) => {
