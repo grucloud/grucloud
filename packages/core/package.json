@@ -33,6 +33,7 @@
     "@grucloud/deep-object-diff": "^13.2.5",
     "@grucloud/diff": "^13.2.5",
     "@grucloud/graph": "^13.2.5",
+    "@grucloud/http-client": "^13.2.5",
     "@grucloud/jose": "^13.2.5",
     "@grucloud/mime-types": "^13.2.5",
     "@grucloud/mindmap": "0.4.0",

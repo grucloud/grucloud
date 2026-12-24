@@ -1,0 +1,27 @@
+{
+  "name": "@grucloud/http-client",
+  "version": "13.2.5",
+  "description": "Send HTTP requests with fetch",
+  "type": "module",
+  "main": "httpClient.js",
+  "files": [
+    "httpClient.js"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 --test-coverage-include=httpClient.js"
+  },
+  "author": "Frederic Heem",
+  "license": "ISC",
+  "dependencies": {
+    "riocuru": "0.10.2"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/grucloud/grucloud"
+  },
+  "homepage": "https://github.com/grucloud/grucloud/tree/main/packages/libs/http-client#readme"
+}

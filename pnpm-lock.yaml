@@ -9900,6 +9900,9 @@ importers:
       '@grucloud/graph':
         specifier: ^13.2.5
         version: link:../libs/graph
+      '@grucloud/http-client':
+        specifier: ^13.2.5
+        version: link:../libs/http-client
       '@grucloud/jose':
         specifier: ^13.2.5
         version: link:../libs/jose
@@ -10021,6 +10024,12 @@ importers:
         version: 12.0.3
 
   packages/libs/graph:
+    dependencies:
+      riocuru:
+        specifier: 0.10.2
+        version: 0.10.2
+
+  packages/libs/http-client:
     dependencies:
       riocuru:
         specifier: 0.10.2
