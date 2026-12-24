@@ -54,9 +54,9 @@ const handleSpinnerError = ({
   spinnerMap,
 }) => {
   spinnies.fail(uri, {
-    text: `${displayText(state).padEnd(30, " ")} ${
-      error.Message ?? ""
-    } ${error.message ?? ""}`,
+    text: `${displayText(state).padEnd(30, " ")} ${error.Message ?? ""} ${
+      error.message ?? ""
+    }`,
   });
   onError({ uri, displayText, state, spinnerMap, spinnies });
 };

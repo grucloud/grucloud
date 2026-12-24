@@ -432,7 +432,10 @@ export const contextFromProviderInit = pipe(
 export const contextFromResourceType = pipe(
   tap(({ operation, resourcesPerType }) => {
     assert(operation);
-    assert(Array.isArray(resourcesPerType.resources), "Array.isArray(resources)");
+    assert(
+      Array.isArray(resourcesPerType.resources),
+      "Array.isArray(resources)"
+    );
   }),
   ({ operation, resourcesPerType: { provider, type, group, resources } }) => ({
     uri: `${provider}::${operation}::${displayType({ group, type })}`,

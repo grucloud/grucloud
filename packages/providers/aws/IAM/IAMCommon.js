@@ -438,7 +438,10 @@ const sortStatements = pipe(
 
 export { sortStatements };
 
-export const createIAM = createEndpoint({ packageName: "iam", entryPoint: "IAM" });
+export const createIAM = createEndpoint({
+  packageName: "iam",
+  entryPoint: "IAM",
+});
 
 export const tagResourceIam =
   ({ propertyName, field, method }) =>

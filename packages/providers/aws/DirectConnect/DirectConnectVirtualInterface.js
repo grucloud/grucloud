@@ -195,10 +195,12 @@ export const DirectConnectVirtualInterface = ({ compare }) => ({
     isInstanceDown: pipe(eq(get("virtualInterfaceState"), "deleted")),
   },
   getByName: getByNameCore,
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,

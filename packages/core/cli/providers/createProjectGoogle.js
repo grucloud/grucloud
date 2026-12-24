@@ -112,7 +112,10 @@ const initialProjectIndex = ({ projectCurrent, choices }) =>
 
 const execListProjects = pipe(() => `projects list`, gcloudExecCommand());
 
-const listProjects = tryCatch(execListProjects, pipe(authLogin, execListProjects));
+const listProjects = tryCatch(
+  execListProjects,
+  pipe(authLogin, execListProjects)
+);
 
 const promptGoogleProjectId = pipe(
   () => `config get-value project`,

@@ -91,12 +91,14 @@ const isInstanceUp = pipe(
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ACM.html#requestCertificate-property
 const requestCertificate = ({ endpoint, getById }) =>
-  pipe(endpoint().requestCertificate, (params) =>
-    ({
+  pipe(
+    endpoint().requestCertificate,
+    (params) => ({
       name: `requestCertificate`,
       fn: pipe(() => params, getById({}), isInstanceUp),
       config: { retryCount: 40 * 12, retryDelay: 5e3 },
-    }), retryCall
+    }),
+    retryCall
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ACM.html#importCertificate-property

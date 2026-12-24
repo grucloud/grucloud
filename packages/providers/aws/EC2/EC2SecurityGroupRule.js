@@ -470,7 +470,8 @@ const destroy =
               tap(() => {
                 logger.error(`destroy sg rule error ${tos({ error, params })}`);
               }),
-              () => Error(error.message), (err) => Promise.reject(err)
+              () => Error(error.message),
+              (err) => Promise.reject(err)
             )
           )
         )()

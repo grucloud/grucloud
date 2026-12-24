@@ -358,8 +358,7 @@ export const ECSTaskDefinition = ({ compare }) => ({
       ),
     method: "listTaskDefinitions",
     getParam: "taskDefinitionArns",
-    decorate: ({ getById }) =>
-      pipe(objOf("taskDefinitionArn"), getById),
+    decorate: ({ getById }) => pipe(objOf("taskDefinitionArn"), getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ECS.html#registerTaskDefinition-property
   create: {
@@ -411,10 +410,12 @@ export const ECSTaskDefinition = ({ compare }) => ({
     ({ getList }) =>
     ({ name }) =>
       pipe(getList, find(eq(get("family"), name)))(),
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,

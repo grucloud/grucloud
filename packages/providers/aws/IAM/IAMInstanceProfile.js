@@ -163,13 +163,13 @@ export const IAMInstanceProfile = ({ compare }) => ({
             RoleName: iamRole.name,
           })
         ),
-        () =>
-          ({
-            name: `create instance profile, getById: ${name}`,
-            fn: pipe(() => ({ InstanceProfileName: name }), getById({})),
-            isExpectedResult: pipe(get("Roles"), not(isEmpty)),
-            config: { retryDelay: 2e3 },
-          }), retryCall,
+        () => ({
+          name: `create instance profile, getById: ${name}`,
+          fn: pipe(() => ({ InstanceProfileName: name }), getById({})),
+          isExpectedResult: pipe(get("Roles"), not(isEmpty)),
+          config: { retryDelay: 2e3 },
+        }),
+        retryCall,
         tap((instance) => {
           logger.info(`created iam instance profile  ${name}`);
           logger.debug(

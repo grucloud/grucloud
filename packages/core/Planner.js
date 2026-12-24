@@ -98,14 +98,11 @@ const dependsOnTypeForward = (dependsOnType) =>
       dependsOn: pipe(
         () => spec.dependsOnType,
         map(
-          pipe(
-            parseFullType,
-            ([group, type]) => ({
-              group,
-              type,
-              providerName: spec.providerName,
-            })
-          )
+          pipe(parseFullType, ([group, type]) => ({
+            group,
+            type,
+            providerName: spec.providerName,
+          }))
         )
       )(),
     }))
@@ -428,10 +425,7 @@ const makeOnEnd =
                   pipe(
                     all({
                       entry,
-                      onEnd: pipe(
-                        () => ({ statusValues, runItem }),
-                        makeOnEnd
-                      ),
+                      onEnd: pipe(() => ({ statusValues, runItem }), makeOnEnd),
                     }),
                     runItem
                   ),
@@ -507,7 +501,10 @@ export const Planner = ({
       )
     ),
     assign({
-      statusValues: ({ statusMap }) => () => [...statusMap.values()],
+      statusValues:
+        ({ statusMap }) =>
+        () =>
+          [...statusMap.values()],
       runItem: pipe(() => ({ executor, onStateChange }), makeRunItem),
     }),
     assign({
@@ -554,10 +551,7 @@ export const Planner = ({
                 )
               ),
               all({
-                error: pipe(
-                  statusValues,
-                  some(eq(get("state"), STATES.ERROR))
-                ),
+                error: pipe(statusValues, some(eq(get("state"), STATES.ERROR))),
                 results: statusValues,
                 plans,
               })
