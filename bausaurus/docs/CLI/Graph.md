@@ -25,7 +25,7 @@ Usage: gc graph|gt [options]
 Output the target resources in SVG
 
 Options:
-  --svg-file <svgFile>         output filename for the target diagam (default:
+  --svg-file <svgFile>         output filename for the target diagram (default:
                                "artifacts/diagram-target.svg")
   --title <value>              diagram title (default: "subnet-simple")
   -e, --types-exclude <value>  Exclude by type, multiple values allowed

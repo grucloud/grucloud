@@ -48,7 +48,7 @@ const optionFileResourceTree = {
 
 const optionDotFileTarget = {
   flags: "--svg-file <svgFile>",
-  description: "output filename for the target diagam",
+  description: "output filename for the target diagram",
   default: "artifacts/diagram-target.svg",
 };
 const optionDotFileLive = {
