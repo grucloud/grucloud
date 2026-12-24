@@ -63,31 +63,42 @@ const logger = createLogger({ prefix: "CoreProvider" });
 
 const groupName = switchCase(isEmpty, "", pipe(append(".")));
 
-const createResourceMakers = ({
-  specs,
-  provider,
-  filterResource = identity,
-  prefix,
-  programOptions,
-}) =>
+const makerKinds = [
+  { prefix: "make", filterSpec: not(get("listOnly")) },
+  { prefix: "use", filterSpec: () => true },
+  { prefix: "useDefault", filterSpec: () => true },
+];
+
+// Creates the functions which declare the resources, by group:
+// { Compute: { makeDisk, useDisk, useDefaultDisk } }
+// They are part of the provider, hence they look it up when they are called.
+const createResourceMakers = ({ getProvider, getSpecs, getProgramOptions }) =>
   pipe(
-    () => specs,
-    filter(filterResource),
-    reduce(
-      (acc, spec) =>
-        pipe(
-          acc,
-          set(`${groupName(spec.group)}${prefix}${spec.type}`, () =>
+    makerKinds,
+    flatMap(({ prefix, filterSpec }) =>
+      pipe(
+        getSpecs,
+        filter(filterSpec),
+        map((spec) => ({
+          path: `${groupName(spec.group)}${prefix}${spec.type}`,
+          maker: (params) =>
             spec[`${prefix}Resource`]({
-              provider,
+              provider: getProvider(),
               spec,
-              programOptions,
-            })
-          )
+              programOptions: getProgramOptions(),
+            })(params),
+        }))
+      )()
+    ),
+    reduce(
+      (makers, { path, maker }) =>
+        pipe(
+          makers,
+          set(path, () => maker)
         ),
       {}
     )
-  )();
+  );
 
 const buildProviderConfig = ({ config = {}, providerName, programOptions }) =>
   pipe(
@@ -156,7 +167,7 @@ const makeGetProviderConfig =
 const makeTargetResourcesBuildMap =
   ({
     getSpecs,
-    provider,
+    getProvider,
     getProgramOptions,
     targetResourcesAdd,
     registerDeclared,
@@ -177,7 +188,7 @@ const makeTargetResourcesBuildMap =
           findSpecByGroupType({ type, group }),
           (spec) => ({
             ...other,
-            provider,
+            provider: getProvider(),
             programOptions: getProgramOptions(),
             spec,
           }),
@@ -316,7 +327,7 @@ const makeStartBase =
     start,
     validate,
     createResources,
-    provider,
+    getProvider,
     targetResourcesBuildMap,
     getSpecs,
     getProviderConfig,
@@ -364,7 +375,7 @@ const makeStartBase =
                         "createResources should be a function"
                       );
                     }),
-                    () => ({ provider, riocuru }),
+                    all({ provider: getProvider, riocuru: () => riocuru }),
                     cr
                   )()
                 ),
@@ -552,7 +563,8 @@ List of ${resourcesCount} resources in ${servicesCount} services for provider ${
 ${content}`
     )();
 
-const buildProviderBase = ({
+// Builds the provider at once: a copy of it would freeze the config and the lives.
+const buildProvider = ({
   toString,
   directory,
   getProviderConfig,
@@ -585,6 +597,7 @@ const buildProviderBase = ({
   getSpecs,
   generateCode,
   getListHof,
+  resourceMakers,
 }) => ({
   toString,
   directory,
@@ -634,49 +647,8 @@ const buildProviderBase = ({
   getSpecs,
   generateCode,
   getListHof,
+  ...resourceMakers,
 });
-
-const finalizeProvider = (ctx) =>
-  pipe(
-    tap(() => {
-      // The closures above hold provider: populate it before building resource makers.
-      // Object.assign would freeze the config and lives getters to their first value.
-      Object.defineProperties(
-        ctx.provider,
-        Object.getOwnPropertyDescriptors(buildProviderBase(ctx))
-      );
-    }),
-    () => ({}),
-    defaultsDeep(
-      createResourceMakers({
-        provider: ctx.provider,
-        specs: ctx.getSpecs(),
-        prefix: "make",
-        filterResource: not(get("listOnly")),
-        programOptions: ctx.getProgramOptions(),
-      })
-    ),
-    defaultsDeep(
-      createResourceMakers({
-        provider: ctx.provider,
-        specs: ctx.getSpecs(),
-        prefix: "use",
-        programOptions: ctx.getProgramOptions(),
-      })
-    ),
-    defaultsDeep(
-      createResourceMakers({
-        provider: ctx.provider,
-        specs: ctx.getSpecs(),
-        prefix: "useDefault",
-        programOptions: ctx.getProgramOptions(),
-      })
-    ),
-    // The closures above hold provider: complete that same object.
-    // enhanced only has functions: Object.assign would freeze a getter to its first value.
-    // eslint-disable-next-line riocuru/no-object-assign-mutation
-    (enhanced) => Object.assign(ctx.provider, enhanced)
-  )();
 
 const CoreProvider = ({
   name: providerName,
@@ -719,9 +691,8 @@ const CoreProvider = ({
       filterClient: () => filterClient,
       createResources: () => createResources,
       mapGloblalNameToResource,
-      // The provider's mutable state: its context and its lives.
-      state: { context: {}, lives: undefined },
-      provider: {},
+      // The mutable state: the context, the lives, and the provider once it is built.
+      state: { context: {}, lives: undefined, provider: undefined },
       getResource: pipe(
         () => ({ mapGloblalNameToResource }),
         createGetResource
@@ -729,6 +700,10 @@ const CoreProvider = ({
     }),
     (ctx) => ({ ...ctx, ...createRegistry(ctx) }),
     assign({
+      getProvider:
+        ({ state }) =>
+        () =>
+          state.provider,
       getContext:
         ({ state }) =>
         () =>
@@ -777,8 +752,18 @@ const CoreProvider = ({
       listLives: makeListLives,
       plans: createPlans,
     }),
-    assign({ startBase: makeStartBase }),
-    finalizeProvider
+    assign({
+      startBase: makeStartBase,
+      resourceMakers: createResourceMakers,
+    }),
+    (ctx) =>
+      pipe(
+        ctx,
+        buildProvider,
+        tap((provider) => {
+          ctx.state.provider = provider;
+        })
+      )
   )();
 
 export default CoreProvider;

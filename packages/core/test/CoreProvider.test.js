@@ -142,6 +142,25 @@ describe("CoreProvider start", function () {
       })
     ));
 
+  it("gives itself to the resources made with its make functions", () =>
+    pipe(
+      {
+        createResources: [
+          pipe(
+            get("provider.Compute"),
+            callProp("makeDisk", { name: "disk" }),
+            () => []
+          ),
+        ],
+      },
+      createProvider,
+      tap(callProp("start", {})),
+      tap((provider) => {
+        assert.equal(provider.getTargetResources().length, 1);
+        assert.equal(provider.resources().Compute.Disk.disk.provider, provider);
+      })
+    ));
+
   it("reports the end of the initialisation", () =>
     pipe(
       {},

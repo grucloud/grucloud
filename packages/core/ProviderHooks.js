@@ -245,7 +245,7 @@ const makeRunHook =
     )();
 
 const makeRegister =
-  ({ getProviderConfig, provider, hookAdd }) =>
+  ({ getProviderConfig, getProvider, hookAdd }) =>
   ({ resources, hooks = [] }) =>
     pipe(
       () => hooks,
@@ -257,7 +257,7 @@ const makeRegister =
           all({
             resources,
             config: () => getProviderConfig(),
-            provider,
+            provider: () => getProvider(),
           }),
           hook,
           tap((hookInstance) => {
@@ -285,7 +285,7 @@ const makeRunOn =
 
 // The hooks of a provider: register adds them, runOnDeployed and runOnDestroyed run them.
 export const createHooks = pipe(
-  pick(["providerName", "provider", "getProviderConfig"]),
+  pick(["providerName", "getProvider", "getProviderConfig"]),
   assign({ hookMap: () => new Map() }),
   assign({
     getHooks:
