@@ -3,7 +3,7 @@ import path from "path";
 import { promises as fs } from "fs";
 import { snakeCase } from "@grucloud/change-case";
 import prettier from "prettier";
-import prompts from "prompts";
+import { prompt } from "@grucloud/prompts";
 import { ESLint } from "eslint";
 import { deepOmit } from "./utils/deepOmit.js";
 import { deepOmitDefaults } from "./utils/deepOmitDefault.js";
@@ -743,12 +743,10 @@ const promptSave =
             pipe(
               () => ({
                 type: "confirm",
-                name: "confirmWrite",
                 message: `Write new infrastructure to ${filename}`,
                 initial: false,
               }),
-              prompts,
-              get("confirmWrite")
+              prompt
             ),
             true
           )

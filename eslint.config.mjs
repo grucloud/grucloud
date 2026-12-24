@@ -8,6 +8,7 @@ const riocuruPackages = [
   "packages/libs/deep-object-diff",
   "packages/libs/diff",
   "packages/libs/pluralize",
+  "packages/libs/prompts",
   "packages/libs/spinnies",
   "packages/providers/aws",
   "packages/providers/azure",

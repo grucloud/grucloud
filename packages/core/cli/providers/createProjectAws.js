@@ -21,7 +21,7 @@ import {
   when,
 } from "riocuru";
 import { openTarget } from "../../utils/shellRun.js";
-import { execCommandShell, myPrompts } from "./createProjectCommon.js";
+import { execCommandShell, promptOrExit } from "./createProjectCommon.js";
 
 const createConfig = ({ profile, partition }) =>
   pipe(
@@ -84,23 +84,19 @@ const isAwsPresent = tap(
 const promptAccessKeyId = pipe(
   () => ({
     type: "text",
-    name: "AWSAccessKeyId",
     message: "AWS Access Key ID",
     validate: switchCase(isEmpty, `should not be empty`, true),
   }),
-  myPrompts,
-  get("AWSAccessKeyId")
+  promptOrExit
 );
 
 const promptSecretKey = pipe(
   () => ({
     type: "password",
-    name: "AWSSecretKey",
     message: "AWS Secret Access Key",
     validate: switchCase(isEmpty, `should not be empty`, true),
   }),
-  myPrompts,
-  get("AWSSecretKey")
+  promptOrExit
 );
 
 const initialRegionIndex = ({ currentRegion, regions }) =>
@@ -116,12 +112,10 @@ const initialRegionIndex = ({ currentRegion, regions }) =>
 const promptProfile = pipe(
   ({ profile = "" }) => ({
     type: "text",
-    name: "profile",
     message: "The AWS profile",
     initial: profile,
   }),
-  myPrompts,
-  get("profile")
+  promptOrExit
 );
 
 const promptPartition = pipe(
@@ -135,13 +129,11 @@ const promptPartition = pipe(
   ),
   (choices) => ({
     type: "select",
-    name: "partition",
     message: "Select a partition",
     choices,
     initial: 0,
   }),
-  myPrompts,
-  get("partition")
+  promptOrExit
 );
 
 const promptRegion = pipe(
@@ -177,15 +169,13 @@ const promptRegion = pipe(
         })
       ),
       (choices) => ({
-        type: "autocomplete",
+        type: "select",
         limit: 40,
-        name: "region",
         message: "Select a region",
         choices,
         initial: initialRegionIndex({ regions, currentRegion }),
       }),
-      myPrompts,
-      get("region"),
+      promptOrExit,
       unless(
         isEmpty,
         tap((region) =>
@@ -208,11 +198,11 @@ const execAwsConfigure = ({ profile = "" }) =>
     }),
     () => ({
       type: "confirm",
-      name: "confirmOpen",
       message: `Open https://console.aws.amazon.com/iam/home#/security_credentials`,
       initial: true,
     }),
-    myPrompts,
+    promptOrExit,
+    objOf("confirmOpen"),
     tap.if(
       get("confirmOpen"),
       pipe(

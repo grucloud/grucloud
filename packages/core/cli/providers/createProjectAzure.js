@@ -23,7 +23,7 @@ import path from "path";
 import os from "os";
 import { promises as fs } from "fs";
 import { runShellCommands } from "../runShellCommands.js";
-import { execCommandShell, myPrompts } from "./createProjectCommon.js";
+import { execCommandShell, promptOrExit } from "./createProjectCommon.js";
 //const logger = require("../../logger")({ prefix: "Azure" });
 
 assert(runShellCommands);
@@ -91,7 +91,6 @@ const promptSubscribtionId = (params) =>
         })),
         (choices) => ({
           type: "select",
-          name: "subscriptionId",
           message: "Select the Subscription Id",
           choices,
         }),
@@ -102,8 +101,7 @@ const promptSubscribtionId = (params) =>
             when(eq(-1), 0)
           ),
         }),
-        myPrompts,
-        get("subscriptionId"),
+        promptOrExit,
         (subscriptionId) =>
           pipe(
             () => accounts,
@@ -121,13 +119,11 @@ const fetchAppIdPassword = pipe(
   }),
   ({ projectName }) => ({
     type: "text",
-    name: "servicePrincipal",
     message: "Service Principal",
     initial: `sp-${projectName}`,
     validate: switchCase(isEmpty, `should not be empty`, true),
   }),
-  myPrompts,
-  get("servicePrincipal"),
+  promptOrExit,
   unless(
     isEmpty,
     pipe(
@@ -269,15 +265,13 @@ const promptLocation = ({ config = {} }) =>
       })
     ),
     (choices) => ({
-      type: "autocomplete",
+      type: "select",
       limit: 40,
-      name: "location",
       message: "Select a location",
       choices,
       initial: findDefaultLocation({ config, choices }),
     }),
-    myPrompts,
-    get("location")
+    promptOrExit
   )();
 
 const createConfig = ({}) =>

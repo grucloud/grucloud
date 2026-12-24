@@ -2,7 +2,7 @@ import { describe, it } from "node:test";
 import assert from "assert";
 import { isEmpty, or, pipe, tap } from "riocuru";
 import os from "os";
-import prompts from "prompts";
+import { injectAnswers } from "@grucloud/prompts";
 import path from "path";
 import { createProject } from "../createProject.js";
 import { promises as fs } from "fs";
@@ -10,7 +10,7 @@ const mkdtemp = (prefix) => fs.mkdtemp(prefix);
 
 const runProject = ({ injects, commandOptions = {} }) =>
   pipe(
-    tap(() => prompts.inject(injects)),
+    tap(() => injectAnswers(injects)),
     () => path.join(os.tmpdir(), "gc-"),
     mkdtemp,
     (tempPath) =>

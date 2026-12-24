@@ -9909,6 +9909,9 @@ importers:
       '@grucloud/pluralize':
         specifier: ^13.2.5
         version: link:../libs/pluralize
+      '@grucloud/prompts':
+        specifier: ^13.2.5
+        version: link:../libs/prompts
       '@grucloud/spinnies':
         specifier: ^13.2.5
         version: link:../libs/spinnies
@@ -9939,9 +9942,6 @@ importers:
       prettier:
         specifier: 3.1.0
         version: 3.1.0
-      prompts:
-        specifier: 2.4.2
-        version: 2.4.2
       riocuru:
         specifier: 0.10.2
         version: 0.10.2
@@ -10030,6 +10030,12 @@ importers:
         version: 12.0.3
 
   packages/libs/pluralize:
+    dependencies:
+      riocuru:
+        specifier: 0.10.2
+        version: 0.10.2
+
+  packages/libs/prompts:
     dependencies:
       riocuru:
         specifier: 0.10.2
@@ -10893,9 +10899,9 @@ importers:
         specifier: 0.10.2
         version: 0.10.2
     devDependencies:
-      prompts:
-        specifier: 2.4.2
-        version: 2.4.2
+      '@grucloud/prompts':
+        specifier: ^13.2.5
+        version: link:../../libs/prompts
       sinon:
         specifier: 15.0.4
         version: 15.0.4
@@ -11418,9 +11424,6 @@ importers:
       commander:
         specifier: 10.0.1
         version: 10.0.1
-      prompts:
-        specifier: 2.4.2
-        version: 2.4.2
       riocuru:
         specifier: 0.10.2
         version: 0.10.2
@@ -15519,10 +15522,6 @@ packages:
     resolution: {integrity: sha512-dcS1ul+9tmeD95T+x28/ehLgd9mENa3LsvDTtzm3vyBEO7RPptvAD+t44WVXaUjTBRcrpFeFlC8WCruUR456hw==}
     engines: {node: '>=0.10.0'}
 
-  kleur@3.0.3:
-    resolution: {integrity: sha512-eTIzlVOSUR+JxdDFepEYcBMtZ9Qqdef+rnzWdRZuMbOywu5tO2w2N7rqjoANZ5k9vywhL6Br1VRjUIgTQx4E8w==}
-    engines: {node: '>=6'}
-
   kleur@4.1.5:
     resolution: {integrity: sha512-o+NO+8WrRiQEE4/7nwRJhN1HWpVmJm511pBHUxPLtp0BUISzlBplORYSmTclCnJvQq2tKu/sgl3xVpkc7ZWuQQ==}
     engines: {node: '>=6'}
@@ -16358,10 +16357,6 @@ packages:
 
   promise@7.3.1:
     resolution: {integrity: sha512-nolQXZ/4L+bP/UGlkfaIujX9BKxGwmQ9OT4mOt5yvy8iK1h3wqTEJCijzGANTCCl9nWjY41juyAn2K3Q1hLLTg==}
-
-  prompts@2.4.2:
-    resolution: {integrity: sha512-NxNv/kLguCA7p3jE8oL2aEBsrJWgAakBpgmgK6lpPWV+WuOmY6r2/zbAVnP+T8bQlA0nzHXSJSJW0Hq7ylaD2Q==}
-    engines: {node: '>= 6'}
 
   promzard@4.0.0:
     resolution: {integrity: sha512-zqf38XGznB+ECFHQPGt0RNQCh0YF+r5iac0EZloSQlEWDxt0vCS39PEtUShBJOZU0tcJ+USPvmnyGo+3CEFwcQ==}
@@ -28338,8 +28333,6 @@ snapshots:
 
   kind-of@6.0.3: {}
 
-  kleur@3.0.3: {}
-
   kleur@4.1.5: {}
 
   koa-body@6.0.1:
@@ -29597,11 +29590,6 @@ snapshots:
   promise@7.3.1:
     dependencies:
       asap: 2.0.6
-
-  prompts@2.4.2:
-    dependencies:
-      kleur: 3.0.3
-      sisteransi: 1.0.5
 
   promzard@4.0.0:
     dependencies:

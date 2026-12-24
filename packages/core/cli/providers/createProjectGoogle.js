@@ -20,7 +20,7 @@ import {
   tryCatch,
   when,
 } from "riocuru";
-import { execCommandShell, myPrompts } from "./createProjectCommon.js";
+import { execCommandShell, promptOrExit } from "./createProjectCommon.js";
 
 const gcloudExecCommand =
   ({} = {}) =>
@@ -75,15 +75,13 @@ const promptAccount = pipe(
         initial: initialAccountIndex,
       }),
       ({ choices, initial }) => ({
-        type: "autocomplete",
+        type: "select",
         limit: 40,
-        name: "account",
         message: "Select the Google account",
         choices,
         initial,
       }),
-      myPrompts,
-      get("account")
+      promptOrExit
     ),
     undefined
   )
@@ -132,15 +130,13 @@ const promptGoogleProjectId = pipe(
         })
       ),
       (choices) => ({
-        type: "autocomplete",
+        type: "select",
         limit: 40,
-        name: "projectId",
         message: "Select the project Id",
         choices,
         initial: initialProjectIndex({ projectCurrent, choices }),
       }),
-      myPrompts,
-      get("projectId")
+      promptOrExit
     )()
 );
 
@@ -171,15 +167,13 @@ const promptRegion = pipe(
         })
       ),
       (choices) => ({
-        type: "autocomplete",
+        type: "select",
         limit: 40,
-        name: "region",
         message: "Select the region",
         choices,
         initial: initialRegionIndex({ regionCurrent, regions }),
       }),
-      myPrompts,
-      get("region")
+      promptOrExit
     )()
 );
 
@@ -222,15 +216,13 @@ const promptZone = pipe(
         })
       ),
       (choices) => ({
-        type: "autocomplete",
+        type: "select",
         limit: 40,
-        name: "zone",
         message: "Select the zone",
         choices,
         initial: initialZoneIndex({ zoneCurrent, zones }),
       }),
-      myPrompts,
-      get("zone")
+      promptOrExit
     )()
 );
 

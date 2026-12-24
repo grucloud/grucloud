@@ -11,11 +11,11 @@ import {
   tap,
   when,
 } from "riocuru";
-import prompts from "prompts";
 import path from "path";
 import { promises as fs } from "fs";
 import { runLive } from "../utils/shellRun.js";
 import createLogger from "../logger.js";
+import { promptOrExit } from "./providers/createProjectCommon.js";
 import { createProjectAws } from "./providers/createProjectAws.js";
 import { createProjectGoogle } from "./providers/createProjectGoogle.js";
 import { createProjectAzure } from "./providers/createProjectAzure.js";
@@ -33,7 +33,6 @@ node_modules
 const promptProvider = pipe(
   () => ({
     type: "select",
-    name: "provider",
     message: "Cloud Provider",
     choices: [
       { title: "AWS", description: "Amazon Web Service", value: "aws" },
@@ -54,19 +53,16 @@ const promptProvider = pipe(
       },
     ],
   }),
-  prompts,
-  get("provider")
+  promptOrExit
 );
 
 const promptProjectName = pipe(
   () => ({
     type: "text",
-    name: "projectName",
     message: "Project's name",
     validate: switchCase(isEmpty, `should not be empty`, true),
   }),
-  prompts,
-  get("projectName")
+  promptOrExit
 );
 
 const writeDirectory =

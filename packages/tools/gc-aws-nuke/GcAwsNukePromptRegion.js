@@ -17,9 +17,9 @@ import {
   tryCatch,
   when,
 } from "riocuru";
-import prompts from "prompts";
 import { EOL } from "node:os";
 import { awsExecCommand } from "@grucloud/core/cli/providers/createProjectAws.js";
+import { promptOrExit } from "@grucloud/core/cli/providers/createProjectCommon.js";
 
 const getCurrentRegion = pipe(
   tryCatch(
@@ -36,23 +36,16 @@ const getCurrentRegion = pipe(
   )
 );
 
-const promptOnCancel = (prompt) => {
-  console.log("Canceled, quit now");
-  process.exit(-2);
-};
-
 const confirmMoreRegion = pipe(
   tap(({ currentRegion }) => {
     assert(currentRegion);
   }),
   ({ currentRegion }) => ({
     type: "confirm",
-    name: "moreRegions",
     message: `Current region is ${currentRegion}, Choose other or additional regions ?`,
     initial: false,
   }),
-  (question) => prompts(question, { onCancel: promptOnCancel }),
-  get("moreRegions")
+  promptOrExit
 );
 
 const describeRegions = pipe(
@@ -82,16 +75,13 @@ const selectRegions = ({ regionsAvailable, currentRegion }) =>
       })
     ),
     (choices) => ({
-      type: "autocompleteMultiselect",
-      name: "regions",
+      type: "multiselect",
       message: "Select regions",
       choices,
-      optionsPerPage: 60,
+      limit: 60,
       hint: "- Space to select. Return to submit",
     }),
-    (question) => prompts(question, { onCancel: promptOnCancel }),
-
-    get("regions")
+    promptOrExit
   )();
 
 export const promptRegion = pipe(

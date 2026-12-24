@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert";
 import { createResources } from "./MockStack.js";
-import prompts from "prompts";
+import { injectAnswers } from "@grucloud/prompts";
 import sinon from "sinon";
 
 import { MockProvider } from "../MockProvider.js";
@@ -34,7 +34,7 @@ const startFailure = (name) =>
   });
 const answer = (value) =>
   tap(() => {
-    prompts.inject([value]);
+    injectAnswers([value]);
   });
 const apply = callProp("planApply", {});
 

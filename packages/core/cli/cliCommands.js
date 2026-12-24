@@ -1,6 +1,6 @@
 import assert from "assert";
 import { countOf } from "@grucloud/pluralize";
-import prompts from "prompts";
+import { injectAnswers, prompt } from "@grucloud/prompts";
 import { promises as fs } from "fs";
 import path from "path";
 import util from "node:util";
@@ -634,7 +634,6 @@ const promptConfirmDeploy = (result) =>
     countDeployResources,
     ({ providers, types, create, destroy }) => ({
       type: "confirm",
-      name: "confirmDeploy",
       message: `Are you sure to deploy ${countOf("resource")(
         create
       )}, ${countOf("type")(types)} on ${countOf("provider")(providers)}${pipe(
@@ -647,8 +646,7 @@ const promptConfirmDeploy = (result) =>
       )}?`,
       initial: false,
     }),
-    prompts,
-    get("confirmDeploy"),
+    prompt,
     tap((confirmDeploy) => {
       logger.debug(`promptConfirmDeploy ${confirmDeploy}`);
     })
@@ -927,7 +925,6 @@ const promptConfirmDestroy = (result) =>
     countDestroyed,
     ({ providers, types, resources }) => ({
       type: "confirm",
-      name: "confirmDestroy",
       message: util.styleText(
         "red",
         `Are you sure to destroy ${countOf("resource")(resources)}, ${countOf(
@@ -936,8 +933,7 @@ const promptConfirmDestroy = (result) =>
       ),
       initial: false,
     }),
-    prompts,
-    get("confirmDestroy"),
+    prompt,
     tap((confirmDestroy) => {
       logger.debug(`promptConfirmDestroy ${confirmDestroy}`);
     })
@@ -1746,7 +1742,7 @@ export const Cli = ({
     }),
     () => promptsInject,
     tap.if(not(isEmpty), () => {
-      prompts.inject(promptsInject);
+      injectAnswers(promptsInject);
     }),
     all({
       programOptions: pipe(

@@ -1,6 +1,7 @@
 import assert from "assert";
 import {
   all,
+  eq,
   get,
   identity,
   isFunction,
@@ -8,18 +9,19 @@ import {
   switchCase,
   tap,
   tryCatch,
+  when,
 } from "riocuru";
 import { captureCommand } from "../../utils/shellRun.js";
-import prompts from "prompts";
+import { prompt } from "@grucloud/prompts";
 import { createSpinnies } from "@grucloud/spinnies";
 
-const promptOnCancel = (prompt) => {
+const exitOnCancel = () => {
   console.log("Canceled, quit now");
   process.exit(-2);
 };
 
-export const myPrompts = (question) =>
-  prompts(question, { onCancel: promptOnCancel });
+// The answer of the question. The process exits when it is cancelled.
+export const promptOrExit = pipe(prompt, when(eq(undefined), exitOnCancel));
 
 const execCommand =
   ({ textStart, textEnd, textError }) =>
