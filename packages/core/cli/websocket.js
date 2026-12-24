@@ -1,8 +1,17 @@
-import { and, get, switchCase, tryCatch } from "riocuru";
+import { setTimeout } from "node:timers/promises";
+import { and, eq, get, switchCase, tryCatch, unless } from "riocuru";
 import createLogger from "../logger.js";
 const logger = createLogger({ prefix: "websocket" });
 
 const disconnected = { close: () => undefined, send: () => undefined };
+
+// The time for the last message to leave
+const DELIVERY_TIME = 1000;
+
+// Resolves at once when there is no WebSocket.
+export const waitForDelivery = unless(eq(disconnected), () =>
+  setTimeout(DELIVERY_TIME)
+);
 
 const connect = ({ wsUrl, wsRoom }) =>
   new Promise(function (resolve, reject) {

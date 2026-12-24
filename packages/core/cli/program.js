@@ -9,7 +9,7 @@ import * as YAML from "./json2yaml.js";
 import util from "node:util";
 import { uploadDirToS3 } from "./uploadDirToS3.js";
 import { createProject } from "./createProject.js";
-import { connectToWebSocketServer } from "./websocket.js";
+import { connectToWebSocketServer, waitForDelivery } from "./websocket.js";
 const pkg = createRequire(import.meta.url)("../package.json");
 
 const optionFilteredByProvider = {
@@ -129,6 +129,7 @@ const runCommand =
             pipe(
               () => uploadDirToS3(programOptions),
               sendEndCommand({ ws }),
+              () => waitForDelivery(ws),
               tap.if(
                 () => error,
                 () => Promise.reject(error)

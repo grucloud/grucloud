@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { all, get, map, pipe, tap } from "riocuru";
 import createLogger from "../logger.js";
 import { main } from "./cliMain.js";
 const logger = createLogger({ prefix: "CliEntry" });
@@ -16,14 +17,18 @@ process.on("exit", function (code) {
   //console.log("grucloud exit", code);
 });
 
-// The time for the last message to leave on the WebSocket
-const EXIT_DELAY = 1000;
+// Exiting before the output is written cuts it when it goes to a pipe.
+const flush = (stream) =>
+  new Promise((resolve) => stream.write("", () => resolve()));
+
+const flushOutput = () =>
+  pipe(process, all([get("stdout"), get("stderr")]), map(flush));
+
+const logExit = (code) => logger.debug(`onExit ${code}`);
+
+const exit = (code) => process.exit(code);
 
 main({
   argv: process.argv,
-  onExit: ({ code }) =>
-    new Promise(() => {
-      logger.debug(`onExit ${code}`);
-      setTimeout(() => process.exit(code), EXIT_DELAY);
-    }),
+  onExit: pipe(get("code"), tap(logExit), tap(flushOutput), exit),
 });
