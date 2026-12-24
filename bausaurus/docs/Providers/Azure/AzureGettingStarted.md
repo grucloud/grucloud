@@ -7,11 +7,11 @@ This document describes how to get started with GruCloud on Azure.
 
 ## Use Cases
 
-![grucloud-usecase](https://raw.githubusercontent.com/grucloud/grucloud/main/docusaurus/plantuml/gc-usecase.svg)
+![grucloud-usecase](https://raw.githubusercontent.com/grucloud/grucloud/main/bausaurus/plantuml/gc-usecase.svg)
 
 ## Workflow
 
-![gc-workflow](https://raw.githubusercontent.com/grucloud/grucloud/main/docusaurus/plantuml/gc-workflow.svg)
+![gc-workflow](https://raw.githubusercontent.com/grucloud/grucloud/main/bausaurus/plantuml/gc-workflow.svg)
 
 ## Requirement
 
@@ -39,7 +39,7 @@ Install it globally with:
 npm i -g @grucloud/core
 ```
 
-![gc-cli-install](https://raw.githubusercontent.com/grucloud/grucloud/main/docusaurus/plantuml/grucloud-cli-install.svg)
+![gc-cli-install](https://raw.githubusercontent.com/grucloud/grucloud/main/bausaurus/plantuml/grucloud-cli-install.svg)
 
 ## GruCloud CLI commands
 
@@ -47,7 +47,7 @@ npm i -g @grucloud/core
 
 Use the [new](../cli/New.md) command to create a new project:
 
-![gc-new-azure](https://raw.githubusercontent.com/grucloud/grucloud/main/docusaurus/plantuml/gc-new-azure.svg)
+![gc-new-azure](https://raw.githubusercontent.com/grucloud/grucloud/main/bausaurus/plantuml/gc-new-azure.svg)
 
 <div>
     <iframe
@@ -94,7 +94,7 @@ gc gencode
 
 The following flowchart explains in more detail the process of generating the code from the live infrastructure.
 
-![ggc-gencode.svg](https://raw.githubusercontent.com/grucloud/grucloud/main/docusaurus/plantuml/gc-gencode.svg)
+![ggc-gencode.svg](https://raw.githubusercontent.com/grucloud/grucloud/main/bausaurus/plantuml/gc-gencode.svg)
 
 <div>
     <iframe

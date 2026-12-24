@@ -57,15 +57,15 @@ The next flowchart tells the actions to perform to configure, deploy, update and
 
 #### AWS CLI
 
-![AWS Requirements](https://raw.githubusercontent.com/grucloud/grucloud/main/docusaurus/plantuml/aws-requirements.svg)
+![AWS Requirements](https://raw.githubusercontent.com/grucloud/grucloud/main/bausaurus/plantuml/aws-requirements.svg)
 
 #### GruCloud CLI:
 
-![gc-cli-install](https://raw.githubusercontent.com/grucloud/grucloud/main/docusaurus/plantuml/grucloud-cli-install.svg)
+![gc-cli-install](https://raw.githubusercontent.com/grucloud/grucloud/main/bausaurus/plantuml/grucloud-cli-install.svg)
 
 #### Getting the source code
 
-![project-setup](https://raw.githubusercontent.com/grucloud/grucloud/main/docusaurus/plantuml/grucloud-project-setup.svg)
+![project-setup](https://raw.githubusercontent.com/grucloud/grucloud/main/bausaurus/plantuml/grucloud-project-setup.svg)
 
 > This example is located at `examples/starhackit/eks-lean`
 
@@ -99,7 +99,7 @@ This chart depicts the workflow with the main **gc** commands:
 - gc list
 - gc destroy
 
-![grucloud commands](https://raw.githubusercontent.com/grucloud/grucloud/main/docusaurus/plantuml/grucloud-cli-commands.svg)
+![grucloud commands](https://raw.githubusercontent.com/grucloud/grucloud/main/bausaurus/plantuml/grucloud-cli-commands.svg)
 
 #### Listing
 

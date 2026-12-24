@@ -7,11 +7,11 @@ This document describes how to get started with GruCloud on the Google Cloud Pla
 
 ## Use Cases
 
-![grucloud-usecase](https://raw.githubusercontent.com/grucloud/grucloud/main/docusaurus/plantuml/gc-usecase.svg)
+![grucloud-usecase](https://raw.githubusercontent.com/grucloud/grucloud/main/bausaurus/plantuml/gc-usecase.svg)
 
 ## Workflow
 
-![gc-workflow](https://raw.githubusercontent.com/grucloud/grucloud/main/docusaurus/plantuml/gc-workflow.svg)
+![gc-workflow](https://raw.githubusercontent.com/grucloud/grucloud/main/bausaurus/plantuml/gc-workflow.svg)
 
 ## Requirements
 
@@ -45,7 +45,7 @@ Install it globally with:
 npm i -g @grucloud/core
 ```
 
-![gc-cli-install.svg](https://raw.githubusercontent.com/grucloud/grucloud/main/docusaurus/plantuml/grucloud-cli-install.svg)
+![gc-cli-install.svg](https://raw.githubusercontent.com/grucloud/grucloud/main/bausaurus/plantuml/grucloud-cli-install.svg)
 
 ## GruCloud CLI commands
 
@@ -53,7 +53,7 @@ npm i -g @grucloud/core
 
 The [new](../cli/New.md) command guides you on how to create and configure a new project.
 
-![gc-new-aws](https://raw.githubusercontent.com/grucloud/grucloud/main/docusaurus/plantuml/gc-new-google.svg)
+![gc-new-aws](https://raw.githubusercontent.com/grucloud/grucloud/main/bausaurus/plantuml/gc-new-google.svg)
 
 Below is the screencast of **gc new**:
 
@@ -117,7 +117,7 @@ gc gencode
 
 The following flowchart explains in more detail the process of generating the code from the live infrastructure.
 
-![gc-workflow](https://raw.githubusercontent.com/grucloud/grucloud/main/docusaurus/plantuml/gc-gencode.svg)
+![gc-workflow](https://raw.githubusercontent.com/grucloud/grucloud/main/bausaurus/plantuml/gc-gencode.svg)
 
 <div>
     <iframe

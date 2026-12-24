@@ -13,7 +13,7 @@ Benefit from infrastructure as code without the hassle of manually authoring the
 
 # Workflow
 
-![gc-workflow.svg](https://raw.githubusercontent.com/grucloud/grucloud/main/docusaurus/plantuml/gc-workflow.svg)
+![gc-workflow.svg](https://raw.githubusercontent.com/grucloud/grucloud/main/bausaurus/plantuml/gc-workflow.svg)
 
 # Providers
 

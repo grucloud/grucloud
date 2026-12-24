@@ -27,7 +27,7 @@ Options:
 
 Flowchart for creating a new AWS project:
 
-![gc-new-aws](https://raw.githubusercontent.com/grucloud/grucloud/main/docusaurus/plantuml/gc-new-aws.svg)
+![gc-new-aws](https://raw.githubusercontent.com/grucloud/grucloud/main/bausaurus/plantuml/gc-new-aws.svg)
 
 Example of the CLI output:
 
@@ -46,7 +46,7 @@ Example of the CLI output:
 
 Flowchart for creating a new Azure project:
 
-![gc-new-azure](https://raw.githubusercontent.com/grucloud/grucloud/main/docusaurus/plantuml/gc-new-azure.svg)
+![gc-new-azure](https://raw.githubusercontent.com/grucloud/grucloud/main/bausaurus/plantuml/gc-new-azure.svg)
 
 Example of the CLI output:
 
@@ -66,7 +66,7 @@ Example of the CLI output:
 
 Flowchart for creating a new GCP project:
 
-![gc-new-google](https://raw.githubusercontent.com/grucloud/grucloud/main/docusaurus/plantuml/gc-new-google.svg)
+![gc-new-google](https://raw.githubusercontent.com/grucloud/grucloud/main/bausaurus/plantuml/gc-new-google.svg)
 
 Example of the CLI output:
 

@@ -22,4 +22,4 @@ gc graph
 
 ## Workflow
 
-![gc-examples-workflow](https://raw.githubusercontent.com/grucloud/grucloud/main/docusaurus/plantuml/gc-example-workflow.svg)
+![gc-examples-workflow](https://raw.githubusercontent.com/grucloud/grucloud/main/bausaurus/plantuml/gc-example-workflow.svg)

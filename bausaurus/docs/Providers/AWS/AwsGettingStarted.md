@@ -9,13 +9,13 @@ This document describes how to get started with GruCloud on AWS.
 
 The following use case diagram depicts an overview of what a Solution Architect/DevOps can perform with GruCloud.
 
-![grucloud-usecase](https://raw.githubusercontent.com/grucloud/grucloud/main/docusaurus/plantuml/gc-usecase.svg)
+![grucloud-usecase](https://raw.githubusercontent.com/grucloud/grucloud/main/bausaurus/plantuml/gc-usecase.svg)
 
 ## Workflow
 
 While the previous use case diagram shows a high-level description, the next flowchart diagram details the commands to perform to migrate an existing infrastructure to GruCloud, regardless of how the infrastructure was deployed: via the web interface, or via an IaC tool such as _Terraform_, _pulumi_ or the _AWS CDK_.
 
-![gc-new-workflow](https://raw.githubusercontent.com/grucloud/grucloud/main/docusaurus/plantuml/gc-new-workflow.svg)
+![gc-new-workflow](https://raw.githubusercontent.com/grucloud/grucloud/main/bausaurus/plantuml/gc-new-workflow.svg)
 
 ## Requirements
 
@@ -52,7 +52,7 @@ Write down the **AWSAccessKeyId** and **AWSSecretKey**
 
 This chart describes the way to install **gc**, the GruCloud CLI:
 
-![gc-cli-install](https://raw.githubusercontent.com/grucloud/grucloud/main/docusaurus/plantuml/grucloud-cli-install.svg)
+![gc-cli-install](https://raw.githubusercontent.com/grucloud/grucloud/main/bausaurus/plantuml/grucloud-cli-install.svg)
 
 GruCloud is written in Javascript running on [Node.js](https://nodejs.org/). Check if `node` is present on your system
 
@@ -80,7 +80,7 @@ gc --version
 
 The [new](../cli/New.md) command guides you on how to create and configure a new project.
 
-![gc-new-aws](https://raw.githubusercontent.com/grucloud/grucloud/main/docusaurus/plantuml/gc-new-aws.svg)
+![gc-new-aws](https://raw.githubusercontent.com/grucloud/grucloud/main/bausaurus/plantuml/gc-new-aws.svg)
 
 Below is the screencast of **gc new**:
 
@@ -119,7 +119,7 @@ gc gencode
 
 The following flowchart explains in more detail the process of generating the code from the live infrastructure.
 
-![gc-gencode.svg](https://raw.githubusercontent.com/grucloud/grucloud/main/docusaurus/plantuml/gc-gencode.svg)
+![gc-gencode.svg](https://raw.githubusercontent.com/grucloud/grucloud/main/bausaurus/plantuml/gc-gencode.svg)
 
 At this point, the target infrastructure matches the live infrastructure.
 

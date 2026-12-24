@@ -139,4 +139,4 @@ Click on the vpn gateway and check the vpn tunnel status which should be in the 
 
 Here are the steps to deploy, destroy and document this infrastructure:
 
-![gc-example-workflow](https://raw.githubusercontent.com/grucloud/grucloud/main/docusaurus/plantuml/gc-example-workflow.svg)
+![gc-example-workflow](https://raw.githubusercontent.com/grucloud/grucloud/main/bausaurus/plantuml/gc-example-workflow.svg)

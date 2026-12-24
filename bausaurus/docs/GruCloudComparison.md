@@ -54,7 +54,7 @@ GruCloud generates 3 types of diagrams:
 
 Being written in Javascript, infrastructure can be debugged with for instance VS Code. There is not yet a Terraform debugger.
 
-![grucloud-debug](https://raw.githubusercontent.com/grucloud/grucloud/main/docusaurus/docs/grucloud-debug.png)
+![grucloud-debug](https://raw.githubusercontent.com/grucloud/grucloud/main/bausaurus/docs/grucloud-debug.png)
 
 # Easy Testing
 
