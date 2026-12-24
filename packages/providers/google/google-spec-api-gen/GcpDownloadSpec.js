@@ -28,7 +28,7 @@ import {
   values,
 } from "riocuru";
 import { pascalCase } from "@grucloud/change-case";
-import pluralize from "pluralize";
+import { singular } from "@grucloud/pluralize";
 import fs from "node:fs/promises";
 import path from "node:path";
 
@@ -127,7 +127,7 @@ const processRest = (inventory) =>
           get("typeFull"),
           callProp("split", "."),
           last,
-          pluralize.singular,
+          singular,
           pascalCase
         ),
         groupType: ({ typeFull }) => `${inventory.name}::${typeFull}`,
@@ -183,7 +183,7 @@ const dependenciesFromName = ({ specs, list }) =>
     callProp("replace", "{", ""),
     callProp("replace", "}", ""),
     callProp("replace", /Id$/, ""),
-    pluralize.singular,
+    singular,
     (resourceName) =>
       pipe(
         () => specs,

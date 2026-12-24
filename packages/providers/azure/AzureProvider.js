@@ -25,7 +25,7 @@ import {
   when,
   applyTo,
 } from "riocuru";
-import pluralize from "pluralize";
+import { plural } from "@grucloud/pluralize";
 
 import path from "node:path";
 import CoreProvider from "@grucloud/core/CoreProvider.js";
@@ -135,7 +135,7 @@ const init = ({ programOptions }) =>
 
 const isGroupTypeIncluded = ({ group, type }) =>
   pipe(
-    () => pluralize.plural(type),
+    () => plural(type),
     (types) => new RegExp(`^Microsoft.${group}/${types}$`, "ig"),
     (groupTypeRegExp) =>
       pipe(

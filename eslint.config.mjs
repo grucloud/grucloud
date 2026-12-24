@@ -4,6 +4,7 @@ import riocuru from "eslint-plugin-riocuru";
 const riocuruPackages = [
   "packages/core",
   "packages/libs/change-case",
+  "packages/libs/pluralize",
   "packages/providers/aws",
   "packages/providers/azure",
   "packages/providers/google",

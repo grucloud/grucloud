@@ -16,9 +16,9 @@
     "@azure/storage-blob": "12.14.0",
     "@grucloud/change-case": "^13.2.5",
     "@grucloud/core": "^13.2.5",
+    "@grucloud/pluralize": "^13.2.5",
     "deep-object-diff": "1.1.9",
     "mime-types": "2.1.35",
-    "pluralize": "8.0.0",
     "riocuru": "0.10.1"
   },
   "devDependencies": {

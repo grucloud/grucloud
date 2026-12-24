@@ -1,5 +1,5 @@
 import assert from "assert";
-import plu from "pluralize";
+import { countOf } from "@grucloud/pluralize";
 import prompts from "prompts";
 import { promises as fs } from "fs";
 import path from "path";
@@ -333,10 +333,8 @@ const displayError = ({ name, error }) =>
   )();
 
 const displayCommandHeader = ({ providers, verb }) =>
-  `${verb} resources on ${plu(
-    "provider",
-    providers.length,
-    true
+  `${verb} resources on ${countOf("provider")(
+    providers.length
   )}: ${displayProviderList(providers)}`;
 
 // Plan Query
@@ -423,14 +421,14 @@ const displayQueryNoPlan = () =>
 
 const displayQueryPlanSummary = ({ providers, create, destroy }) =>
   console.log(
-    `${plu("resource", create, true)} to deploy${pipe(
+    `${countOf("resource")(create)} to deploy${pipe(
       destroy,
       switchCase(
         lt(0),
-        (count) => ` and ${plu("resource", count, true)} to destroy`,
+        (count) => ` and ${countOf("resource")(count)} to destroy`,
         ""
       )
-    )} on ${plu("provider", providers, true)}`
+    )} on ${countOf("provider")(providers)}`
   );
 
 const planQuery = ({
@@ -637,15 +635,13 @@ const promptConfirmDeploy = (result) =>
     ({ providers, types, create, destroy }) => ({
       type: "confirm",
       name: "confirmDeploy",
-      message: `Are you sure to deploy ${plu("resource", create, true)}, ${plu(
-        "type",
-        types,
-        true
-      )} on ${plu("provider", providers, true)}${pipe(
+      message: `Are you sure to deploy ${countOf("resource")(
+        create
+      )}, ${countOf("type")(types)} on ${countOf("provider")(providers)}${pipe(
         destroy,
         switchCase(
           lt(0),
-          (count) => ` and destroy ${plu("resource", count, true)}`,
+          (count) => ` and destroy ${countOf("resource")(count)}`,
           ""
         )
       )}?`,
@@ -666,14 +662,14 @@ const displayDeploySuccess = pipe(
   countDeployResources,
   tap(({ providers, types, create, destroy }) =>
     console.log(
-      `${plu("resource", create, true)} deployed${pipe(
+      `${countOf("resource")(create)} deployed${pipe(
         destroy,
         switchCase(
           lt(0),
-          (count) => ` and ${plu("resource", count, true)} destroyed`,
+          (count) => ` and ${countOf("resource")(count)} destroyed`,
           ""
         )
-      )} of ${plu("type", types, true)} and ${plu("provider", providers, true)}`
+      )} of ${countOf("type")(types)} and ${countOf("provider")(providers)}`
     )
   )
 );
@@ -914,11 +910,9 @@ const displayDestroySuccess = pipe(
   countDestroyed,
   tap(({ providers, types, resources }) =>
     console.log(
-      `${plu("resource", resources, true)} destroyed, ${plu(
-        "type",
-        types,
-        true
-      )} on ${plu("provider", providers, true)}`
+      `${countOf("resource")(resources)} destroyed, ${countOf("type")(
+        types
+      )} on ${countOf("provider")(providers)}`
     )
   )
 );
@@ -936,11 +930,9 @@ const promptConfirmDestroy = (result) =>
       name: "confirmDestroy",
       message: util.styleText(
         "red",
-        `Are you sure to destroy ${plu("resource", resources, true)}, ${plu(
-          "type",
-          types,
-          true
-        )} on ${plu("provider", providers, true)}?`
+        `Are you sure to destroy ${countOf("resource")(resources)}, ${countOf(
+          "type"
+        )(types)} on ${countOf("provider")(providers)}?`
       ),
       initial: false,
     }),
@@ -1194,11 +1186,9 @@ const displayNoList = () => {
 
 const displayListSummaryResults = ({ providers, types, resources }) => {
   console.log(
-    `${plu("resource", resources, true)}, ${plu("type", types, true)}, ${plu(
-      "provider",
-      providers,
-      true
-    )}`
+    `${countOf("resource")(resources)}, ${countOf("type")(types)}, ${countOf(
+      "provider"
+    )(providers)}`
   );
 };
 const doGraphLive =

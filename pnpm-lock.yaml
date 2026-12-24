@@ -9897,6 +9897,9 @@ importers:
       '@grucloud/mindmap':
         specifier: 0.4.0
         version: 0.4.0
+      '@grucloud/pluralize':
+        specifier: ^13.2.5
+        version: link:../libs/pluralize
       '@knowvah/dot-engine':
         specifier: 2.13.1
         version: 2.13.1
@@ -9930,9 +9933,6 @@ importers:
       netmask:
         specifier: 2.0.2
         version: 2.0.2
-      pluralize:
-        specifier: 8.0.0
-        version: 8.0.0
       prettier:
         specifier: 3.1.0
         version: 3.1.0
@@ -10010,6 +10010,12 @@ importers:
       mocha:
         specifier: 12.0.3
         version: 12.0.3
+
+  packages/libs/pluralize:
+    dependencies:
+      riocuru:
+        specifier: 0.10.1
+        version: 0.10.1
 
   packages/modules/k8s/aws-load-balancer:
     dependencies:
@@ -10768,15 +10774,15 @@ importers:
       '@grucloud/core':
         specifier: ^13.2.5
         version: link:../../core
+      '@grucloud/pluralize':
+        specifier: ^13.2.5
+        version: link:../../libs/pluralize
       deep-object-diff:
         specifier: 1.1.9
         version: 1.1.9
       mime-types:
         specifier: 2.1.35
         version: 2.1.35
-      pluralize:
-        specifier: 8.0.0
-        version: 8.0.0
       riocuru:
         specifier: 0.10.1
         version: 0.10.1
@@ -10815,9 +10821,9 @@ importers:
       '@grucloud/change-case':
         specifier: ^13.2.5
         version: link:../../../libs/change-case
-      pluralize:
-        specifier: 8.0.0
-        version: 8.0.0
+      '@grucloud/pluralize':
+        specifier: ^13.2.5
+        version: link:../../../libs/pluralize
       riocuru:
         specifier: 0.10.1
         version: 0.10.1
@@ -16306,10 +16312,6 @@ packages:
   pkg-dir@4.2.0:
     resolution: {integrity: sha512-HRDzbaKjC+AOWVXxAU/x54COGeIv9eb+6CkDSQoNTt4XyWoIJvuPsXizxu/Fr23EiekbtZwmh1IcIG/l/a10GQ==}
     engines: {node: '>=8'}
-
-  pluralize@8.0.0:
-    resolution: {integrity: sha512-Nc3IT5yHzflTfbjgqWcCPpo7DaKy4FnpB0l/zCAW0Tc7jxAiuqSxHasntB3D7887LSrA93kDJ9IXovxJYxyLCA==}
-    engines: {node: '>=4'}
 
   postcss-selector-parser@7.2.1:
     resolution: {integrity: sha512-GwxlMgTTXwIom+ebC7an3k6RaJDwklRQQnfiXsLPGicu8FYV/k/+1/9YY2OU2+r938H2t4X0TDxoif+HP2rjzQ==}
@@ -29629,8 +29631,6 @@ snapshots:
   pkg-dir@4.2.0:
     dependencies:
       find-up: 4.1.0
-
-  pluralize@8.0.0: {}
 
   postcss-selector-parser@7.2.1:
     dependencies:

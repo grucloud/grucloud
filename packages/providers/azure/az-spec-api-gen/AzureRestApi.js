@@ -40,7 +40,7 @@ import {
 import path from "node:path";
 import fs from "node:fs/promises";
 import { camelCase, snakeCase, pascalCase } from "@grucloud/change-case";
-import pluralize from "pluralize";
+import { plural, singular } from "@grucloud/pluralize";
 import SwaggerParser from "@apidevtools/swagger-parser";
 
 import { omitIfEmpty } from "@grucloud/core/Common.js";
@@ -104,7 +104,7 @@ const resourceNameFromOperationId = ({ operationId }) =>
     when(isEmpty, () => operationId),
     callProp("split", "_"),
     all({
-      parentName: pipe(first, pluralize.singular),
+      parentName: pipe(first, singular),
       subName: pipe(last, callProp("replace", "Get", "")),
     }),
     tap(({ parentName, subName }) => {
@@ -114,7 +114,7 @@ const resourceNameFromOperationId = ({ operationId }) =>
       shortName: switchCase(get("subName"), get("subName"), get("parentName")),
       type: switchCase(
         and(get("subName"), ({ parentName, subName }) =>
-          pipe(subName, includes(pluralize.singular(parentName)))
+          pipe(subName, includes(singular(parentName)))
         ),
         get("subName"),
         ({ parentName, subName }) => `${parentName}${subName}`
@@ -508,7 +508,7 @@ const findResourcesByParameterType = ({ path, group, resources, index }) =>
 
     unless(
       isEmpty,
-      pipe(pluralize.singular, (paramType) =>
+      pipe(singular, (paramType) =>
         pipe(
           () => resources,
           find(
@@ -677,7 +677,7 @@ const microsoftTypeToGruCloud = pipe(
   callProp("split", "/"),
   all({
     group: pipe(first, callProp("split", "."), last),
-    type: pipe(last, pluralize.singular, pascalCase),
+    type: pipe(last, singular, pascalCase),
   })
 );
 
@@ -714,7 +714,7 @@ const findDependenciesFromResources = ({
         callProp("replace", /Id$/gi, ""),
         callProp("replace", /Resource$/i, ""),
         callProp("replace", "[]", ""),
-        pluralize.singular,
+        singular,
 
         unless(isEmpty, (depName) =>
           pipe(
@@ -806,7 +806,7 @@ const addDependencyFromBody = ({ resources, type, group, method, swagger }) =>
             pipe(
               () => type,
               camelCase,
-              when(() => list, pluralize.plural),
+              when(() => list, plural),
               (varName) => ({
                 ...acc,
                 [varName]: pipe(() => ({
