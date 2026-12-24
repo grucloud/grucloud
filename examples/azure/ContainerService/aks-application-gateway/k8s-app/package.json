@@ -7,7 +7,8 @@
   "scripts": {
     "test": "node test/iac.test.js",
     "tree": "gc tree",
-    "list": "gc list -g",
+    "list": "gc list",
+    "list-graph": "gc list -g",
     "gencode": "gc gencode",
     "download-manifest": "curl -L -o aspnetapp.yaml https://raw.githubusercontent.com/Azure/application-gateway-kubernetes-ingress/master/docs/examples/aspnetapp.yaml",
     "gen-code": "k8s-manifest2code --input aspnetapp.yaml"

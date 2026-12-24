@@ -9,7 +9,8 @@
     "graph-target": "gc graph",
     "graph-live": "gc list --graph",
     "gencode": "gc gencode",
-    "list": "gc list -g",
+    "list": "gc list",
+    "list-graph": "gc list -g",
     "plan": "gc plan",
     "apply": "gc apply -f",
     "destroy": "gc destroy -f"

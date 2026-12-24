@@ -8,7 +8,7 @@
     "tree": "gc tree",
     "graph": "gc graph",
     "gencode": "gc gencode",
-    "list": "gc list -g",
+    "list": "gc list",
     "list-graph": "gc list -g",
     "plan": "gc plan",
     "apply": "gc apply -f",
