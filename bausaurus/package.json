@@ -7,7 +7,7 @@
     "dev": "bausaurus dev",
     "build": "bausaurus build",
     "preview": "bausaurus preview",
-    "deploy": "gh-pages -d dist"
+    "deploy": "gh-pages -d dist --nojekyll --cname www.grucloud.com"
   },
   "dependencies": {
     "@grucloud/bau": "^0.406.0",
