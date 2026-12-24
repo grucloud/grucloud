@@ -37,6 +37,7 @@ jobs:
             BASE=$(git merge-base HEAD "origin/$DEFAULT_BRANCH" || git hash-object -t tree /dev/null)
           fi
 
+          # Linux refuses the command of pnpm above 128 KB: check in batches
           git diff --name-only --diff-filter=ACMRT -z "$BASE" HEAD -- \
             '*.js' '*.jsx' '*.mjs' '*.cjs' '*.ts' '*.tsx' '*.mts' '*.cts' |
-            xargs -0 -r pnpm -w run format:check --
+            xargs -0 -r -s 60000 pnpm -w run format:check --
