@@ -6,13 +6,11 @@ import breadcrumbsDoc from "@grucloud/bausaurus-theme-classic/BreadcrumbsDoc.js"
 import createPaginationNav from "@grucloud/bau-ui/paginationNavigation/paginationNavigation.js";
 import pageNotFound from "@grucloud/bausaurus-theme-classic/NotFound.js";
 
-import { createArticleStyle } from "./articleStyle.js";
 import header from "../views/Header.js";
 import footer from "../views/Footer.js";
 
-export const App = (context) => {
-  createArticleStyle(context);
-  return docApp(context, {
+export const App = (context) =>
+  docApp(context, {
     header,
     navBar,
     breadcrumbsDoc,
@@ -22,4 +20,3 @@ export const App = (context) => {
     footer,
     pageNotFound,
   });
-};

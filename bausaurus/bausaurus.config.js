@@ -5,6 +5,7 @@ export default ({ rootDir }) => {
     docApp: App,
     site: {
       rootDir,
+      hostname: "https://www.grucloud.com",
       favicon: "/grucloud.svg",
       baseDoc: "docs/",
       //base: "/docs/",

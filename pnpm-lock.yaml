@@ -33,20 +33,20 @@ importers:
   bausaurus:
     dependencies:
       '@grucloud/bau':
-        specifier: ^0.406.0
-        version: 0.406.0
+        specifier: ^0.407.0
+        version: 0.407.0
       '@grucloud/bau-css':
-        specifier: ^0.406.0
-        version: 0.406.0
+        specifier: ^0.407.0
+        version: 0.407.0
       '@grucloud/bau-ui':
-        specifier: ^0.406.0
-        version: 0.406.0
+        specifier: ^0.407.0
+        version: 0.407.0
       '@grucloud/bausaurus-core':
-        specifier: ^0.406.0
-        version: 0.406.0
+        specifier: ^0.407.0
+        version: 0.407.0
       '@grucloud/bausaurus-theme-classic':
-        specifier: ^0.406.0
-        version: 0.406.0
+        specifier: ^0.407.0
+        version: 0.407.0
       gh-pages:
         specifier: 6.1.1
         version: 6.1.1
@@ -55,8 +55,8 @@ importers:
         version: 11.10.0
     devDependencies:
       '@grucloud/bausaurus':
-        specifier: ^0.406.0
-        version: 0.406.0(@types/node@26.6.11)(supports-color@7.2.0)(yaml@2.9.0)
+        specifier: ^0.407.0
+        version: 0.407.0(@types/node@26.6.11)(supports-color@7.2.0)(yaml@2.9.0)
 
   examples/aws/ACM/certificate:
     dependencies:
@@ -12582,23 +12582,23 @@ packages:
     resolution: {integrity: sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
 
-  '@grucloud/bau-css@0.406.0':
-    resolution: {integrity: sha512-gEieUsxzbSHmqeOvNpqid0hcIn57aO0cphfNcDUzwjRBDwliHdwEtIhbppr3sZ/hsFe7ZReSgspgtQKYS4xhKw==}
+  '@grucloud/bau-css@0.407.0':
+    resolution: {integrity: sha512-pYPqZw2kkU031GSBytkf1AHzeWfFMqajEPbidSKJDFwaljY+chB+zNQ09CWVDKbvVB1pwlAgvkMITfOj8mmRFg==}
 
-  '@grucloud/bau-ui@0.406.0':
-    resolution: {integrity: sha512-Lgrcf4RQmgfiubY1DFQcTYIvEHyYKep64lwAr2hNbk+qLViprUglNfJVFbboXaAgpeJIxPTbXvjks69eX0geIw==}
+  '@grucloud/bau-ui@0.407.0':
+    resolution: {integrity: sha512-8OeMZUaS3PwDAJfI0CMD46ULEMxaBbIN1u99QptDKxWVP+y0QCA1Kgj1aesA8CLcOjjaQtSAYHyTuaO8amlyaw==}
 
-  '@grucloud/bau@0.406.0':
-    resolution: {integrity: sha512-gG7tjDlznA03SYoolhOCZIUCiaWA2qz2fQrVmQaHLRrBPd97DP+CftnGfavWgdSwwAYtlCRQEv6Cstgkk027xA==}
+  '@grucloud/bau@0.407.0':
+    resolution: {integrity: sha512-RzQag1x4qph6ToQM/FHqq3KCNJOwhfQc+tFosA04qAEeSHDq+BxQqfIi51w/aRMiL++HSZaLNBBsoblsdSOqQw==}
 
-  '@grucloud/bausaurus-core@0.406.0':
-    resolution: {integrity: sha512-iq5W8I3wfruIoB2UTw07UVZboCL6q449eu5x5FafZHrkqy7JI/tcTtSzqXfPeExumd7ASsDbm8iWlYUcWZ/fUg==}
+  '@grucloud/bausaurus-core@0.407.0':
+    resolution: {integrity: sha512-MjSruhqVZ5ESTi8hKvCCqtqT2kvkwM5r9YXVY0dR/zc8nJIBMHJZLxWgutgEEkINFeZv+1Lh1HKensA5IjIDnQ==}
 
-  '@grucloud/bausaurus-theme-classic@0.406.0':
-    resolution: {integrity: sha512-1q5fsA1d+3hpNcuD9KmmtQSlfpmxpIR96xiYqEsM6/zacXmP0DK/Evc6EB3Q96qo8lQQQR5ysuPDgpZfYI5Ang==}
+  '@grucloud/bausaurus-theme-classic@0.407.0':
+    resolution: {integrity: sha512-jIf+gvGAAfV+inwLiT3Q8HAjIDH3gKIUhef1Cv+VOYqRGekTPupLBn/cTPlTkEExFpq9lQRno68wDtfHgJg03w==}
 
-  '@grucloud/bausaurus@0.406.0':
-    resolution: {integrity: sha512-six6bee1JwYCJMZ9tmZQS3x453VRGOH7n1/ymxfDUGcrW2ohKmLhJVnjnda1hoLcNll9CeJXSS8+BD5wxU5HLQ==}
+  '@grucloud/bausaurus@0.407.0':
+    resolution: {integrity: sha512-L+IeRREqGJkVd9b5SmWRL/MCigNsoL74IUGA1k6yNMZHKkNCuUtAvn/0gi+OpFcBZyFCDsLrcHUQGq1JcXKuvg==}
     hasBin: true
 
   '@grucloud/commander@13.2.5':
@@ -22660,33 +22660,33 @@ snapshots:
       '@eslint/core': 1.2.1
       levn: 0.4.1
 
-  '@grucloud/bau-css@0.406.0': {}
+  '@grucloud/bau-css@0.407.0': {}
 
-  '@grucloud/bau-ui@0.406.0':
+  '@grucloud/bau-ui@0.407.0':
     dependencies:
-      '@grucloud/bau': 0.406.0
-      '@grucloud/bau-css': 0.406.0
+      '@grucloud/bau': 0.407.0
+      '@grucloud/bau-css': 0.407.0
 
-  '@grucloud/bau@0.406.0': {}
+  '@grucloud/bau@0.407.0': {}
 
-  '@grucloud/bausaurus-core@0.406.0':
+  '@grucloud/bausaurus-core@0.407.0':
     dependencies:
-      '@grucloud/bau': 0.406.0
-      '@grucloud/bau-css': 0.406.0
-      '@grucloud/bau-ui': 0.406.0
+      '@grucloud/bau': 0.407.0
+      '@grucloud/bau-css': 0.407.0
+      '@grucloud/bau-ui': 0.407.0
       riocuru: 0.10.2
 
-  '@grucloud/bausaurus-theme-classic@0.406.0':
+  '@grucloud/bausaurus-theme-classic@0.407.0':
     dependencies:
-      '@grucloud/bau': 0.406.0
-      '@grucloud/bau-css': 0.406.0
-      '@grucloud/bau-ui': 0.406.0
-      '@grucloud/bausaurus-core': 0.406.0
+      '@grucloud/bau': 0.407.0
+      '@grucloud/bau-css': 0.407.0
+      '@grucloud/bau-ui': 0.407.0
+      '@grucloud/bausaurus-core': 0.407.0
       riocuru: 0.10.2
 
-  '@grucloud/bausaurus@0.406.0(@types/node@26.6.11)(supports-color@7.2.0)(yaml@2.9.0)':
+  '@grucloud/bausaurus@0.407.0(@types/node@26.6.11)(supports-color@7.2.0)(yaml@2.9.0)':
     dependencies:
-      '@grucloud/bausaurus-core': 0.406.0
+      '@grucloud/bausaurus-core': 0.407.0
       '@grucloud/commander': 13.2.5
       '@grucloud/yaml': 13.2.5
       '@rollup/plugin-virtual': 3.0.1
