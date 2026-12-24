@@ -19,7 +19,6 @@ import {
   identity,
   isEmpty,
   isFunction,
-  isString,
   map,
   memoize,
   noop,
@@ -76,6 +75,7 @@ import { ResourceMaker } from "./CoreResource.js";
 import { createClient } from "./Client.js";
 import { createLives } from "./Lives.js";
 import { createHooks } from "./ProviderHooks.js";
+import { createRegistry } from "./ProviderRegistry.js";
 import { createSpinners } from "./ProviderSpinners.js";
 const logger = createLogger({ prefix: "CoreProvider" });
 
@@ -252,81 +252,13 @@ const makeGetProviderConfig =
   () =>
     buildProviderConfig({ config: makeConfig(), providerName, programOptions });
 
-const makeTargetResourcesAdd =
-  ({ resourcesSet }) =>
-  (resource) =>
-    pipe(
-      tap(() => {
-        resourcesSet.add(resource);
-      })
-    )();
-
-const makeTargetResourceAddToMap = ({
-  state,
-  mapNameToResource,
-  mapGloblalNameToResource,
-  mapTypeToResources,
-  getResourcesByType,
-}) =>
-  pipe(
-    tap((resource) => {
-      assert(resource.name);
-      assert(isString(resource.name));
-      assert(resource.type);
-      assert(resource.spec.groupType);
-      assert(resource.spec.providerName);
-      logger.debug(`targetResourceAddToMap ${resource.toString()}`);
-    }),
-    tap.if(
-      not(
-        and(
-          (resource) => mapNameToResource.has(resource.toString()),
-          get("spec.listOnly")
-        )
-      ),
-      (resource) =>
-        pipe(
-          tap(() => {
-            state.resourcesObj = pipe(
-              state,
-              get("resourcesObj"),
-              set(
-                pipe(
-                  () => [resource.group, resource.type, resource.name],
-                  filterOut(isEmpty)
-                )(),
-                () => resource
-              )
-            );
-            mapNameToResource.set(resource.toString(), resource);
-            mapGloblalNameToResource.set(
-              `${resource.spec.providerName}::${resource.group}::${resource.type}::${resource.name}`,
-              resource
-            );
-          }),
-          () => getResourcesByType(resource),
-          tap((resourcesByType) => {
-            assert(resourcesByType);
-            mapTypeToResources.set(resource.groupType, [
-              ...pipe(
-                resourcesByType,
-                filterOut(eq(get("name"), resource.name))
-              ),
-              resource,
-            ]);
-          })
-        )()
-    )
-  );
-
 const makeTargetResourcesBuildMap =
   ({
     getSpecs,
     provider,
     getProgramOptions,
     targetResourcesAdd,
-    resourcesSet,
-    targetResourceAdd,
+    registerDeclared,
   }) =>
   (resourcesSpec = []) =>
     pipe(
@@ -352,11 +284,7 @@ const makeTargetResourcesBuildMap =
           targetResourcesAdd
         )()
       ),
-      //TODO remove below
-      () => resourcesSet,
-      forEach(tryCatch(targetResourceAdd, () => undefined)),
-      () => resourcesSet,
-      forEach(targetResourceAdd)
+      registerDeclared
     )();
 
 const makeGetSpecs = ({ getProviderConfig, fnSpecs }) =>
@@ -367,17 +295,6 @@ const makeGetSpecs = ({ getProviderConfig, fnSpecs }) =>
       map(createSpec({ config: getProviderConfig() }))
     )
   );
-
-const makeGetResourcesByType =
-  ({ mapTypeToResources }) =>
-  ({ type, group }) =>
-    pipe(
-      tap(() => {
-        assert(type);
-        //assert(group);
-      }),
-      () => mapTypeToResources.get(`${group}::${type}`) ?? []
-    )();
 
 const makeCreateClientFromSpec =
   ({
@@ -457,10 +374,9 @@ const makeListConfig =
       })
     )();
 
-const makeValidate = ({ mapTypeToResources }) =>
+const makeValidate = ({ getTargetResources }) =>
   pipe(
-    () => [...mapTypeToResources.values()],
-    flatten,
+    () => getTargetResources(),
     map(
       tryCatch(
         ({ name, getClient }) =>
@@ -958,7 +874,7 @@ const makeDestroyById =
     )();
 
 const makePlanDestroy =
-  ({ providerName, getSpecs, getMapNameToResource, destroyById }) =>
+  ({ providerName, getSpecs, getTargetResources, destroyById }) =>
   ({
     plans,
     planAll,
@@ -995,7 +911,7 @@ const makePlanDestroy =
         plans,
         planDestroyAll,
         dependsOnType: getSpecs(),
-        dependsOnInstance: mapToGraph(getMapNameToResource()),
+        dependsOnInstance: mapToGraph(getTargetResources()),
         executor: ({ item }) =>
           pipe(
             () => ({
@@ -1070,7 +986,7 @@ const buildProviderBase = ({
   getContext,
   setLives,
   getLives,
-  state,
+  getResourcesTree,
   providerName,
   displayName,
   dependencies,
@@ -1111,7 +1027,7 @@ const buildProviderBase = ({
   get lives() {
     return getLives();
   },
-  resources: () => state.resourcesObj,
+  resources: getResourcesTree,
   name: providerName,
   displayName,
   dependencies,
@@ -1236,17 +1152,15 @@ const CoreProvider = ({
       filterClient: () => filterClient,
       createResources: () => createResources,
       mapGloblalNameToResource,
-      // The provider's mutable state: its context, its lives and its target resources.
-      state: { context: {}, lives: undefined, resourcesObj: {} },
-      mapTypeToResources: new Map(),
-      resourcesSet: new Set(),
-      mapNameToResource: new Map(),
+      // The provider's mutable state: its context and its lives.
+      state: { context: {}, lives: undefined },
       provider: {},
       getResource: pipe(
         () => ({ mapGloblalNameToResource }),
         createGetResource
       ),
     }),
+    (ctx) => ({ ...ctx, ...createRegistry(ctx) }),
     assign({
       getContext:
         ({ state }) =>
@@ -1259,18 +1173,6 @@ const CoreProvider = ({
         },
       getProgramOptions: makeGetProgramOptions,
       getProviderConfig: makeGetProviderConfig,
-      getMapNameToResource:
-        ({ mapNameToResource }) =>
-        () =>
-          mapNameToResource,
-      getTargetGroupTypes: ({ mapTypeToResources }) =>
-        pipe(() => [...mapTypeToResources.keys()]),
-      targetResourcesAdd: makeTargetResourcesAdd,
-      getTargetResources:
-        ({ mapNameToResource }) =>
-        () =>
-          [...mapNameToResource.values()],
-      getResourcesByType: makeGetResourcesByType,
       toType:
         ({ type, providerName }) =>
         () =>
@@ -1289,7 +1191,6 @@ const CoreProvider = ({
         ({ hooks: { getHooks }, ...ctx }) => ({ ...ctx, getHooks }),
         createSpinners
       ),
-      targetResourceAddToMap: makeTargetResourceAddToMap,
       createClientFromSpec: makeCreateClientFromSpec,
       validate: makeValidate,
       servicesList:
@@ -1299,10 +1200,6 @@ const CoreProvider = ({
       resourcesList: makeResourcesList,
     }),
     assign({
-      targetResourceAdd:
-        ({ targetResourceAddToMap }) =>
-        (resource) =>
-          pipe(() => targetResourceAddToMap(resource))(),
       getClients: makeGetClients,
       getClient: makeGetClient,
       listTargets: makeListTargets,

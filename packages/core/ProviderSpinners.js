@@ -2,11 +2,8 @@ import assert from "assert";
 import {
   all,
   assign,
-  callProp,
   eq,
-  filterOut,
   get,
-  isEmpty,
   map,
   pick,
   pipe,
@@ -20,8 +17,6 @@ import {
   TitleListing,
   TitleDeploying,
   TitleDestroying,
-  typeFromResources,
-  groupFromResources,
   planToResourcesPerType,
 } from "./Common.js";
 import {
@@ -37,7 +32,6 @@ import {
   contextFromHook,
   contextFromHookAction,
 } from "./ProviderCommon.js";
-import { buildGroupType } from "./Client.js";
 const logger = createLogger({ prefix: "ProviderSpinners" });
 
 const makeSetHookWaitingState =
@@ -241,45 +235,7 @@ const makeSpinnersStartHooks =
       )
     );
 
-const makeSpinnersStartQuery =
-  ({
-    mapTypeToResources,
-    providerName,
-    spinnersStartProvider,
-    spinnersStartClient,
-    getSpecs,
-    getTargetGroupTypes,
-  }) =>
-  ({ onStateChange, options }) =>
-    pipe(
-      () => [...mapTypeToResources.values()],
-      map(filterOut(get("spec.listOnly"))),
-      filterOut(isEmpty),
-      map(
-        all({
-          provider: providerName,
-          type: typeFromResources,
-          group: groupFromResources,
-          resources: map(callProp("toJSON")),
-        })
-      ),
-      map(assign({ groupType: buildGroupType })),
-      callProp("sort", (a, b) => a.groupType.localeCompare(b.groupType)),
-      spinnersStartProvider({ onStateChange }),
-      spinnersStartClient({
-        onStateChange,
-        title: TitleListing,
-        specs: pipe(
-          getSpecs,
-          filterReadClient({
-            options,
-            targetTypes: getTargetGroupTypes(),
-          })
-        )(),
-      })
-    )();
-
-const makeSpinnersStartListLives =
+const makeSpinnersStartListing =
   ({
     spinnersStartProvider,
     spinnersStartClient,
@@ -289,9 +245,6 @@ const makeSpinnersStartListLives =
   ({ onStateChange, options }) =>
     tap(
       pipe(
-        // tap(() => {
-        //   logger.debug(`spinnersStartListLives ${options.types}`);
-        // }),
         spinnersStartProvider({ onStateChange }),
         spinnersStartClient({
           onStateChange,
@@ -466,8 +419,8 @@ export const createSpinners = pipe(
   }),
   assign({
     spinnersStartHooks: makeSpinnersStartHooks,
-    spinnersStartQuery: makeSpinnersStartQuery,
-    spinnersStartListLives: makeSpinnersStartListLives,
+    spinnersStartQuery: makeSpinnersStartListing,
+    spinnersStartListLives: makeSpinnersStartListing,
     spinnersStopListLives: makeSpinnersStopListLives,
     spinnersStartDestroyQuery: makeSpinnersStartDestroyQuery,
   }),
