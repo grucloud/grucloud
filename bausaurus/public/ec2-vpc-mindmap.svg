@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="547" height="715" viewBox="0 0 547 715">
+  <rect width="100%" height="100%" fill="#FFFFFF"/>
+  <g class="title"><text x="273.22" y="20.8" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="18" font-weight="bold" fill="#000000">Resources for project ec2-vpc</text></g>
+  <g class="diagram" transform="translate(0,32)">
+    <g class="edges">
+      <path d="M70,341.5 C90,341.5 90,341.5 110,341.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M158,341.5 C178,341.5 178,341.5 198,341.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M244,341.5 C264,341.5 264,26.5 284,26.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M244,341.5 C264,341.5 264,71.5 284,71.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M244,341.5 C264,341.5 264,116.5 284,116.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M244,341.5 C264,341.5 264,161.5 284,161.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M244,341.5 C264,341.5 264,206.5 284,206.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M244,341.5 C264,341.5 264,251.5 284,251.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M244,341.5 C264,341.5 264,296.5 284,296.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M244,341.5 C264,341.5 264,341.5 284,341.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M244,341.5 C264,341.5 264,386.5 284,386.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M244,341.5 C264,341.5 264,431.5 284,431.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M244,341.5 C264,341.5 264,476.5 284,476.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M244,341.5 C264,341.5 264,521.5 284,521.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M244,341.5 C264,341.5 264,566.5 284,566.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M244,341.5 C264,341.5 264,611.5 284,611.5" fill="none" stroke="#181818" stroke-width="1"/>
+      <path d="M244,341.5 C264,341.5 264,656.5 284,656.5" fill="none" stroke="#181818" stroke-width="1"/>
+    </g>
+    <g class="nodes">
+      <g class="node depth-1"><rect x="10" y="325" width="60" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="40" y="341.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Infra</text></g>
+      <g class="node depth-2"><rect x="110" y="325" width="48" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="134" y="341.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">aws</text></g>
+      <g class="node depth-3"><rect x="198" y="325" width="46" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="221" y="341.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">EC2</text></g>
+      <g class="node depth-4"><rect x="284" y="10" width="168" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="368" y="26.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">ElasticIpAddress (1)</text></g>
+      <g class="node depth-4"><rect x="284" y="55" width="247" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="407.5" y="71.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">ElasticIpAddressAssociation (1)</text></g>
+      <g class="node depth-4"><rect x="284" y="100" width="111" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="339.5" y="116.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Instance (1)</text></g>
+      <g class="node depth-4"><rect x="284" y="145" width="170" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="369" y="161.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">InternetGateway (1)</text></g>
+      <g class="node depth-4"><rect x="284" y="190" width="253" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="410.5" y="206.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">InternetGatewayAttachment (1)</text></g>
+      <g class="node depth-4"><rect x="284" y="235" width="101" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="334.5" y="251.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">KeyPair (1)</text></g>
+      <g class="node depth-4"><rect x="284" y="280" width="88" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="328" y="296.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Route (1)</text></g>
+      <g class="node depth-4"><rect x="284" y="325" width="124" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="346" y="341.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">RouteTable (1)</text></g>
+      <g class="node depth-4"><rect x="284" y="370" width="203" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="385.5" y="386.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">RouteTableAssociation (1)</text></g>
+      <g class="node depth-4"><rect x="284" y="415" width="147" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="357.5" y="431.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">SecurityGroup (1)</text></g>
+      <g class="node depth-4"><rect x="284" y="460" width="231" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="399.5" y="476.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">SecurityGroupRuleIngress (2)</text></g>
+      <g class="node depth-4"><rect x="284" y="505" width="95" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="331.5" y="521.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Subnet (1)</text></g>
+      <g class="node depth-4"><rect x="284" y="550" width="96" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="332" y="566.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Volume (1)</text></g>
+      <g class="node depth-4"><rect x="284" y="595" width="179" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="373.5" y="611.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">VolumeAttachment (1)</text></g>
+      <g class="node depth-4"><rect x="284" y="640" width="72" height="33" rx="4" ry="4" fill="#F1F1F1" stroke="#181818" stroke-width="1.5"/><text x="320" y="656.5" text-anchor="middle" dominant-baseline="central" xml:space="preserve" font-family="sans-serif" font-size="14" fill="#000000">Vpc (1)</text></g>
+    </g>
+  </g>
+</svg>

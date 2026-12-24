@@ -6,35 +6,28 @@ export default function (context) {
   const { bau, css } = context;
   const { div } = bau.tags;
 
-  const className = css`
-    display: grid;
-    justify-content: space-between;
-    grid-template-columns: minmax(15%, 310px) minmax(50%, 70%) minmax(
-        20%,
-        350px
-      );
-    grid-template-rows: auto 1fr auto;
-    grid-template-areas:
-      "header header header"
-      "main main main"
-      "footer footer footer";
-    min-height: 100vh;
-  `;
-
   const { Header } = header(context);
   const { Footer } = footer(context);
-
   const { Main: LandingPage } = landingPage(context);
 
-  function Layout({}) {
-    return div(
-      {
-        class: className,
-      },
-      Header(),
-      LandingPage({}),
-      Footer()
-    );
+  const className = css`
+    --gutter: max(1rem, 5vw, (100% - 1240px) / 2);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    > footer {
+      border-top: 1px solid var(--color-border-subtle, #dfe4ea);
+    }
+    > header {
+      padding: 0 calc(var(--gutter) - 0.5rem);
+    }
+    & main {
+      flex: 1;
+    }
+  `;
+
+  function Layout() {
+    return div({ class: className }, Header(), LandingPage(), Footer());
   }
 
   return { Layout };
