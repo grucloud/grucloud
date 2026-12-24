@@ -18,7 +18,7 @@ import {
   unless,
   when,
 } from "riocuru";
-import { camelCase } from "change-case";
+import { camelCase } from "@grucloud/change-case";
 
 import { getByNameCore, omitIfEmpty } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";

@@ -3,6 +3,7 @@ import riocuru from "eslint-plugin-riocuru";
 // The riocuru rules apply to the packages that depend on riocuru.
 const riocuruPackages = [
   "packages/core",
+  "packages/libs/change-case",
   "packages/providers/aws",
   "packages/providers/azure",
   "packages/providers/google",

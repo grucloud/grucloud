@@ -21,7 +21,7 @@ import {
 } from "riocuru";
 import yaml from "js-yaml";
 import prettier from "prettier";
-import { camelCase } from "change-case";
+import { camelCase } from "@grucloud/change-case";
 import fs from "node:fs/promises";
 import { getFiles } from "./dumpster.js";
 import { URL } from "node:url";

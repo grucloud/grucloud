@@ -1,5 +1,5 @@
 import { gte, isEmpty, pipe, size, switchCase, when } from "riocuru";
-import * as changeCase from "change-case";
+import { pascalCase } from "@grucloud/change-case";
 const NodeNameMaxLength = 32;
 
 export const optionsDefault = ({ kind }) => ({
@@ -66,9 +66,7 @@ const rootTitle = ({ titleLabel, title, titleKind, kind }) =>
 </tr>
 <tr><td align="text"><FONT color='${titleKind.fontColor}' POINT-SIZE="${
         titleKind.pointSize
-      }"><B>${changeCase.pascalCase(
-        kind
-      )} Diagram</B></FONT><br align="left" /></td></tr>
+      }"><B>${pascalCase(kind)} Diagram</B></FONT><br align="left" /></td></tr>
   </table>>
   `
     )

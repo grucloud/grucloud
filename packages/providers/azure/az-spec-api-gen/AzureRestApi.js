@@ -39,7 +39,7 @@ import {
 
 import path from "node:path";
 import fs from "node:fs/promises";
-import { camelCase, snakeCase, pascalCase } from "change-case";
+import { camelCase, snakeCase, pascalCase } from "@grucloud/change-case";
 import pluralize from "pluralize";
 import SwaggerParser from "@apidevtools/swagger-parser";
 

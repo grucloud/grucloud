@@ -27,7 +27,7 @@ import {
   unless,
   values,
 } from "riocuru";
-import { pascalCase } from "change-case";
+import { pascalCase } from "@grucloud/change-case";
 import pluralize from "pluralize";
 import fs from "node:fs/promises";
 import path from "node:path";

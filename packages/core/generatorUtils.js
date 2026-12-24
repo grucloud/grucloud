@@ -1,7 +1,7 @@
 import assert from "assert";
 import path from "path";
 import { promises as fs } from "fs";
-import { snakeCase } from "change-case";
+import { snakeCase } from "@grucloud/change-case";
 import prettier from "prettier";
 import prompts from "prompts";
 import { ESLint } from "eslint";
@@ -181,7 +181,7 @@ const envVarName = ({ name, suffix }) =>
       assert(name);
     }),
     () => [name, suffix],
-    map(pipe((value) => snakeCase(value), callProp("toUpperCase"))),
+    map(pipe(snakeCase, callProp("toUpperCase"))),
     callProp("join", "_")
   )();
 

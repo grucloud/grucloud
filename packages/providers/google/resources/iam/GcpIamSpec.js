@@ -19,7 +19,7 @@ import {
   switchCase,
   tap,
 } from "riocuru";
-import { camelCase } from "change-case";
+import { camelCase } from "@grucloud/change-case";
 import { compareGoogle } from "../../GoogleCommon.js";
 import { hasDependency } from "@grucloud/core/generatorUtils.js";
 
