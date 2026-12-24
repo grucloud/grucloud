@@ -3,7 +3,6 @@ allowBuilds:
   cpu-features: false
   es5-ext: false
   esbuild: false
-  nx: false
   ssh2: false
 blockExoticSubdeps: false
 saveExact: true

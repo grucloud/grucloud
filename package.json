@@ -8,7 +8,10 @@
     "format": "prettier --write",
     "format:check": "prettier --check",
     "lint": "eslint packages",
-    "test": "pnpm --filter './packages/libs/*' --filter @grucloud/core --filter @grucloud/provider-mock --filter './packages/tools/{mockServer,test-runner,k8sManifest2Code}' -r --no-bail --workspace-concurrency=1 run test",
+    "release:version": "node scripts/version.mjs",
+    "release:publish": "pnpm --filter '@grucloud/*' -r publish --access public",
+    "test:scripts": "node --test 'scripts/*.test.mjs'",
+    "test": "pnpm run test:scripts && pnpm --filter './packages/libs/*' --filter @grucloud/core --filter @grucloud/provider-mock --filter './packages/tools/{mockServer,test-runner,k8sManifest2Code}' -r --no-bail --workspace-concurrency=1 run test",
     "ci:install": "pnpm --filter . --filter './packages/libs/*...' --filter @grucloud/core... --filter @grucloud/provider-mock... --filter './packages/tools/{mockServer,test-runner,k8sManifest2Code}...' install --frozen-lockfile --ignore-scripts",
     "graph": "pnpm --filter './examples/**' -r --if-present --no-bail --workspace-concurrency=8 run graph --noOpen",
     "tree": "pnpm --filter './examples/**' -r --if-present --no-bail --workspace-concurrency=8 run tree --noOpen",
@@ -34,7 +37,6 @@
     "eslint-scope": "7.2.2",
     "espree": "9.6.1",
     "jscpd": "3.5.4",
-    "lerna": "10.1.3",
     "prettier": "2.8.8"
   },
   "repository": {
