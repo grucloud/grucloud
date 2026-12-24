@@ -133,7 +133,7 @@ gc graph
 
 ![diagram-live.svg](https://raw.githubusercontent.com/grucloud/grucloud/main/examples/aws/EC2/Instance/ec2-vpc/artifacts/diagram-target.svg)
 
-> The `graph` command requires [graphviz](https://graphviz.org/) to convert the generated `artifacts/diagram-target.dot` into an image such as `artifacts/diagram-target.svg`
+The diagram is written to `artifacts/diagram-target.svg`. No other tool is needed.
 
 ### `gc tree` Resource mind map
 

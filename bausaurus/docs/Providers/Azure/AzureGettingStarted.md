@@ -118,7 +118,7 @@ gc graph
 
 ![diagram-live.svg](https://raw.githubusercontent.com/grucloud/grucloud/main/examples/azure/Compute/vm/artifacts/diagram-target.svg)
 
-> The `graph` command requires [graphviz](https://graphviz.org/) to convert the generated `artifacts/diagram-target.dot` into an image such as `artifacts/diagram-target.svg`
+The diagram is written to `artifacts/diagram-target.svg`. No other tool is needed.
 
 ### `gc apply` Update the resources
 
