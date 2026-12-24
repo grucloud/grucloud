@@ -19,8 +19,8 @@ import { buildTags } from "../AwsCommon.js";
 
 import { Tagger, shieldDependencies } from "./ShieldCommon.js";
 
-const buildShieldDependencies = pipe(
-  () => shieldDependencies,
+const dependencies = pipe(
+  shieldDependencies,
   map(({ type, group }) => ({
     type,
     group,
@@ -100,9 +100,7 @@ export const ShieldProtection = pipe(() => ({
         assert(id);
       })
     ),
-  dependencies: {
-    ...buildShieldDependencies(),
-  },
+  dependencies,
   ignoreErrorCodes: ["ResourceNotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Shield.html#describeProtection-property
   getById: {
