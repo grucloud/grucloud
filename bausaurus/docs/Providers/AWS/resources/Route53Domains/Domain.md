@@ -32,7 +32,7 @@ exports.createResources = () => [
 
 ## Source Code Examples
 
-- [https static website ](https://github.com/grucloud/grucloud/blob/main/examples/aws/website-https)
+- [https static website ](https://github.com/grucloud/grucloud/tree/main/examples/aws/CloudFront/website-https)
 
 ## Used By
 

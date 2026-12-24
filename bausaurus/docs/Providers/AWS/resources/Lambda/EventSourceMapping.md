@@ -30,7 +30,7 @@ exports.createResources = () => [
 
 - [sqs feeding lambda](https://github.com/grucloud/grucloud/blob/main/examples/aws/Lambda/nodejs/sqs-lambda/)
 - [kinesis stream feeding lambda](https://github.com/grucloud/grucloud/blob/main/examples/aws/Kinesis/kinesis-stream)
-- [serverless-patterns sqs-lambda-terraform-python](https://github.com/grucloud/grucloud/blob/main/examples/aws/serverless-patterns/sqs-lambda-terraform-python)
+- [serverless-patterns sqs-lambda-terraform-python](https://github.com/grucloud/grucloud/tree/main/examples/aws/SQS/sqs-lambda-terraform-python)
 
 ## Properties
 

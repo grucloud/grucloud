@@ -55,8 +55,8 @@ const deployment = provider.makeDeployment({
 
 ## Source Code Examples
 
-- [web server](https://github.com/grucloud/grucloud/blob/main/examples/k8s/starhackit/base/charts/web-server.js#L56)
-- [rest server](https://github.com/grucloud/grucloud/blob/main/examples/k8s/starhackit/base/charts/rest-server.js#L111)
+- [web server](https://github.com/grucloud/grucloud/blob/main/examples/starhackit/base/charts/web-server.js#L56)
+- [rest server](https://github.com/grucloud/grucloud/blob/main/examples/starhackit/base/charts/rest-server.js#L111)
 
 ## Dependencies
 

@@ -154,9 +154,9 @@ exports.createResources = () => [
 
 - [ACM Certificate](https://github.com/grucloud/grucloud/blob/main/examples/aws/ACM/certificate)
 - [ApiGatewayV2 http-lambda](https://github.com/grucloud/grucloud/blob/main/examples/aws/ApiGatewayV2/http-lambda)
-- [CloudFront Distribution](https://github.com/grucloud/grucloud/blob/main/examples/aws/website-https)
+- [CloudFront Distribution](https://github.com/grucloud/grucloud/tree/main/examples/aws/CloudFront/website-https)
 - [ElasticLoadBalancingV2 Alias record for a load balancer](https://github.com/grucloud/grucloud/blob/main/examples/aws/ElasticLoadBalancingV2/load-balancer)
-- [Alias record for a Cloudfront distribution](https://github.com/grucloud/grucloud/blob/main/examples/aws/website-https)
+- [Alias record for a Cloudfront distribution](https://github.com/grucloud/grucloud/tree/main/examples/aws/CloudFront/website-https)
 - [TXT record and hosted zone ](https://github.com/grucloud/grucloud/blob/main/examples/aws/Route53/txt-record)
 - [health-check simple example](https://github.com/grucloud/grucloud/blob/main/examples/aws/Route53/health-check)
 - [A Record to an elastic IP address](https://github.com/grucloud/grucloud/blob/main/examples/aws/Route53/dns-record-ip-address)

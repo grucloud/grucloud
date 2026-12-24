@@ -32,7 +32,7 @@ exports.createResources = () => [
 ## Examples
 
 - [Managed Prefix List simple](https://github.com/grucloud/grucloud/blob/main/examples/aws/EC2/prefix-list)
-- [route with prefix list](https://github.com/grucloud/grucloud/blob/main/examples/aws/EC2/route-prefix-list)
+- [route with prefix list](https://github.com/grucloud/grucloud/tree/main/examples/aws/EC2/RouteTable/route-prefix-list)
 - [security group with prefix list](https://github.com/grucloud/grucloud/blob/main/examples/aws/EC2/SecurityGroup/security-group-prefix-list)
 
 ## Properties

@@ -74,8 +74,8 @@ exports.createIngress = async ({
 
 ## Source Code Examples
 
-- [ingress on minikube](https://github.com/grucloud/grucloud/blob/main/examples/k8s/starhackit/minikube/ingress.js#L14)
-- [ingress on EKS](https://github.com/grucloud/grucloud/blob/main/examples/k8s/starhackit/eks-lbc/eksIngress.js#L15)
+- [ingress on minikube](https://github.com/grucloud/grucloud/blob/main/examples/starhackit/minikube/ingress.js#L14)
+- [ingress on EKS](https://github.com/grucloud/grucloud/blob/main/examples/starhackit/eks-lbc/eksIngress.js#L15)
 
 ## Listing
 

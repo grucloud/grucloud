@@ -63,7 +63,7 @@ exports.createResources = () => [
 
 - [simple example](https://github.com/grucloud/grucloud/blob/main/examples/aws/IAM/iam)
 - [AutoScaling autoscaling](https://github.com/grucloud/grucloud/blob/main/examples/aws/AutoScaling/autoScalingGroup)
-- [EC2 launchTemplate](https://github.com/grucloud/grucloud/blob/main/examples/aws/EC2/launchTemplate)
+- [EC2 launchTemplate](https://github.com/grucloud/grucloud/tree/main/examples/aws/EC2/LaunchTemplate/launchTemplate-simple)
 - [ECS ecs-simple](https://github.com/grucloud/grucloud/blob/main/examples/aws/ECS/ecs-simple)
 
 ### Properties

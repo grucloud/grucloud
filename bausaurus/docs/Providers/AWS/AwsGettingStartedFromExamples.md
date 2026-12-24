@@ -88,8 +88,6 @@ In this section, we'll create the files needed to describe an infrastructure wit
 
 - [package.json](https://github.com/grucloud/grucloud/blob/main/examples/aws/EC2/Instance/ec2-simple/package.json): specifies the npm dependencies and other information.
 
-- [hooks.js](https://github.com/grucloud/grucloud/blob/main/examples/aws/EC2/Instance/ec2-simple/hook.js): optionally provides hook functions called after deployment or destruction.
-
 > The [source code](https://github.com/grucloud/grucloud/tree/main/examples/aws/EC2/Instance/ec2-simple) for this example in on GitHub.
 
 ### Create a new project

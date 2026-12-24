@@ -15,10 +15,6 @@ exports.createResources = () => [{}];
 
 - [PutReportDefinitionCommandInput](https://docs.aws.amazon.com/AWSJavaScriptSDK/v3/latest/clients/client-cost-and-usage-report-service/interfaces/putreportdefinitioncommandinput.html)
 
-## Full Examples
-
-- [cur simple](https://github.com/grucloud/grucloud/tree/main/examples/aws/CUR/cur-simple)
-
 ## List
 
 ```sh

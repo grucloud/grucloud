@@ -30,7 +30,7 @@ exports.createResources = () => [
 
 ## Examples
 
-- [eventbridge-api-destinations zendesk](https://github.com/grucloud/grucloud/tree/main/examples/aws/serverless-patterns/cloudfront-cff-s3-cdk-python)
+- [eventbridge-api-destinations zendesk](https://github.com/grucloud/grucloud/tree/main/examples/aws/CloudFront/cloudfront-cff-s3-cdk-python)
 
 ### Properties
 

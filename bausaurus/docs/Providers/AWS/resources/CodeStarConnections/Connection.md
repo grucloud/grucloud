@@ -32,7 +32,7 @@ exports.createResources = () => [
 
 ## Full Examples
 
-- [codepipeline-simple](https://github.com/grucloud/grucloud/tree/main/examples/aws/CodeConnection/codepipeline-simple)
+- [codepipeline-simple](https://github.com/grucloud/grucloud/tree/main/examples/aws/CodePipeline/code-pipeline-simple)
 
 ## List
 

@@ -28,7 +28,7 @@ const configMap = provider.makeConfigMap({
 
 ## Source Code Examples
 
-- [config map for postgres](https://github.com/grucloud/grucloud/blob/main/examples/k8s/starhackit/base/charts/postgres.js#L21)
+- [config map for postgres](https://github.com/grucloud/grucloud/blob/main/packages/modules/k8s/postgres/iac.js#L21)
 
 ## Dependencies
 

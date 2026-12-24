@@ -21,7 +21,7 @@ const namespace = provider.makeNamespace({
 
 ## Source Code Examples
 
-- [starhackit](https://github.com/grucloud/grucloud/blob/main/examples/k8s/starhackit/base/k8sStackBase.js#L14)
+- [starhackit](https://github.com/grucloud/grucloud/blob/main/examples/starhackit/base/k8sStackBase.js#L16)
 
 ## Listing
 

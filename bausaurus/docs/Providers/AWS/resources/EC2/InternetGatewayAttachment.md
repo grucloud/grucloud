@@ -34,7 +34,7 @@ exports.createResources = () => [
 ### Examples
 
 - [simple example](https://github.com/grucloud/grucloud/blob/main/examples/aws/EC2/Instance/ec2-vpc)
-- [vpc](https://github.com/grucloud/grucloud/blob/main/examples/aws/EC2/vpc)
+- [vpc](https://github.com/grucloud/grucloud/tree/main/examples/aws/EC2/Vpc/vpc-all)
 
 ### Dependencies
 

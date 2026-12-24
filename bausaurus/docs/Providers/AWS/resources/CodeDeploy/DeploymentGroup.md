@@ -112,7 +112,7 @@ exports.createResources = () => [
 
 ## Full Examples
 
-- [codedeploy-simple](https://github.com/grucloud/grucloud/tree/main/examples/aws/CodeDeploy/codedeploy-simple)
+- [codedeploy-ecs](https://github.com/grucloud/grucloud/tree/main/examples/aws/CodeDeploy/codedeploy-ecs)
 
 ## List
 

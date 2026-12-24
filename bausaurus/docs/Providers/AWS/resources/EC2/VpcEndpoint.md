@@ -51,14 +51,14 @@ exports.createResources = () => [
 
 ### Examples
 
-- [vpc endpoint simple](https://github.com/grucloud/grucloud/blob/main/examples/aws/EC2/vpc-endpoint)
-- [vpc peering](https://github.com/grucloud/grucloud/blob/main/examples/aws/EC2/vpc-peering)
+- [vpc endpoint simple](https://github.com/grucloud/grucloud/tree/main/examples/aws/EC2/Vpc/vpc-endpoint)
+- [vpc peering](https://github.com/grucloud/grucloud/tree/main/examples/aws/EC2/Vpc/vpc-peering)
 - [hub-and-spoke-with-inspection-vpc](https://github.com/grucloud/grucloud/blob/main/examples/aws/aws-samples/hub-and-spoke-with-inspection-vpc)
 - [aws-network-hub-for-terraform](https://github.com/grucloud/grucloud/blob/main/examples/aws/aws-samples/aws-network-hub-for-terraform)
 - [hub-and-spoke-with-shared-services-vpc-terraform](https://github.com/grucloud/grucloud/blob/main/examples/aws/aws-samples/hub-and-spoke-with-shared-services-vpc-terraform)
 - [record-vpc-endpoint](https://github.com/grucloud/grucloud/blob/main/examples/aws/Route53/record-vpc-endpoint)
-- [serverless-patterns/cdk-vpc-lambda-sfn](https://github.com/grucloud/grucloud/blob/main/examples/aws/serverless-patterns/cdk-vpc-lambda-sfn)
-- [serverless-patterns/fargate-eventbridge](https://github.com/grucloud/grucloud/blob/main/examples/aws/serverless-patterns/fargate-eventbridge)
+- [serverless-patterns/cdk-vpc-lambda-sfn](https://github.com/grucloud/grucloud/tree/main/examples/aws/Lambda/cdk-vpc-lambda-sfn)
+- [serverless-patterns/fargate-eventbridge](https://github.com/grucloud/grucloud/tree/main/examples/aws/ECS/fargate-eventbridge)
 - [vpn-aws-azure](https://github.com/grucloud/grucloud/blob/main/examples/cross-cloud/vpn-aws-azure)
 - [vpn-aws-gcp](https://github.com/grucloud/grucloud/blob/main/examples/cross-cloud/vpn-aws-gcp)
 

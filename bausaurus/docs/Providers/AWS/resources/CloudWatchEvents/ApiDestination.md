@@ -39,7 +39,7 @@ exports.createResources = () => [
 
 ## Full Examples
 
-- [eventbridge-api-destinations webhook-site](https://github.com/grucloud/grucloud/tree/main/examples/aws/serverless-patterns/eventbridge-api-destinations/1-webhook-site)
+- [eventbridge-api-destinations webhook-site](https://github.com/grucloud/grucloud/tree/main/examples/aws/CloudWatchEvent/eventbridge-api-destinations/1-webhook-site)
 
 ## List
 

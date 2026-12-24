@@ -21,7 +21,7 @@ exports.createResources = () => [
 
 ### Examples
 
-- [vpc-peering](https://github.com/grucloud/grucloud/blob/main/examples/aws/EC2/vpc-peering)
+- [vpc-peering](https://github.com/grucloud/grucloud/tree/main/examples/aws/EC2/Vpc/vpc-peering)
 
 ### Properties
 

@@ -21,8 +21,8 @@ exports.createResources = () => [
 
 ### Examples
 
-- [openid-connect-github](https://github.com/grucloud/grucloud/blob/main/packages/examples/aws/aws-cdk-examples/openid-connect-github)
-- [eks simple](https://github.com/grucloud/grucloud/blob/main/packages/examples/aws/EKS/eks-simple)
+- [openid-connect-github](https://github.com/grucloud/grucloud/tree/main/examples/aws/aws-cdk-examples/openid-connect-github)
+- [eks simple](https://github.com/grucloud/grucloud/tree/main/examples/aws/EKS/eks-simple)
 
 ### Properties
 

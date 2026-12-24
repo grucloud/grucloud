@@ -26,7 +26,7 @@ exports.createResources = () => [
 ## Source Code Examples
 
 - [hello world lambda](https://github.com/grucloud/grucloud/tree/main/examples/aws/Lambda/nodejs/helloworld)
-- [serverless-patterns lamdba-layer-terraform](https://github.com/grucloud/grucloud/tree/main/examples/aws/serverless-patterns/lambda-layer-terraform)
+- [serverless-patterns lamdba-layer-terraform](https://github.com/grucloud/grucloud/tree/main/examples/aws/Lambda/lambda-layer-terraform)
 
 ## Properties
 

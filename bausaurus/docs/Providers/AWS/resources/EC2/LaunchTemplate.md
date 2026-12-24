@@ -34,7 +34,7 @@ exports.createResources = () => [
 
 ## Full Examples
 
-- [Launch Template simple](https://github.com/grucloud/grucloud/blob/main/examples/aws/EC2/LaunchTemplate/launchTemplate)
+- [Launch Template simple](https://github.com/grucloud/grucloud/tree/main/examples/aws/EC2/LaunchTemplate/launchTemplate-simple)
 
 - [ElasticLoadBalancingV2 Load Balancer](https://github.com/grucloud/grucloud/blob/main/examples/aws/ElasticLoadBalancingV2/load-balancer)
 

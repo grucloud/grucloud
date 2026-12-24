@@ -65,8 +65,8 @@ exports.createResources = () => [
 
 ## Full Examples
 
-- [create S3 object](https://github.com/grucloud/grucloud/tree/main/examples/aws/serverless-patterns/sfn-s3)
-- [send item to dynamoDB](https://github.com/grucloud/grucloud/tree/main/examples/aws/serverless-patterns/sfn-dynamodb)
+- [create S3 object](https://github.com/grucloud/grucloud/tree/main/examples/aws/StepFunctions/sfn-s3)
+- [send item to dynamoDB](https://github.com/grucloud/grucloud/tree/main/examples/aws/StepFunctions/sfn-dynamodb)
 
 ## List
 

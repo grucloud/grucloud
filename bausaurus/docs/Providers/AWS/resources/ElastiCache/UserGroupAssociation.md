@@ -22,7 +22,7 @@ exports.createResources = () => [];
 
 ## Full Examples
 
-- [elasticache simple](https://github.com/grucloud/grucloud/tree/main/examples/aws/ElastiCache/elasticache-simple)
+- [elasticache user iam](https://github.com/grucloud/grucloud/tree/main/examples/aws/ElastiCache/elasticache-user-iam)
 
 ## List
 

@@ -39,9 +39,9 @@ exports.createResources = () => [
 ## Full Examples
 
 - [Simple example](https://github.com/grucloud/grucloud/tree/main/examples/aws/AppSync/graphql)
-- [serverless-patterns appsync-eventbridge](https://github.com/grucloud/grucloud/tree/main/examples/aws/serverless-patterns/appsync-eventbridge)
-- [serverless-patterns appsync-sqs](https://github.com/grucloud/grucloud/tree/main/examples/aws/serverless-patterns/appsync-sqs)
-- [serverless-patterns cdk-lambda-appsync](https://github.com/grucloud/grucloud/tree/main/examples/aws/serverless-patterns/cdk-lambda-appsync)
+- [serverless-patterns appsync-eventbridge](https://github.com/grucloud/grucloud/tree/main/examples/aws/AppSync/appsync-eventbridge)
+- [serverless-patterns appsync-sqs](https://github.com/grucloud/grucloud/tree/main/examples/aws/AppSync/appsync-sqs)
+- [serverless-patterns cdk-lambda-appsync](https://github.com/grucloud/grucloud/tree/main/examples/aws/Lambda/cdk-lambda-appsync)
 
 ## List
 

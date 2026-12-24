@@ -99,9 +99,9 @@ const statefulSetPostgres = provider.makeStatefulSet({
 
 ## Source Code Examples
 
-- [postgres statefulset](https://github.com/grucloud/grucloud/blob/main/examples/k8s/starhackit/base/charts/postgres.js#L134)
+- [postgres statefulset](https://github.com/grucloud/grucloud/blob/main/packages/modules/k8s/postgres/iac.js#L28)
 
-- [redis statefulset](https://github.com/grucloud/grucloud/blob/main/examples/k8s/starhackit/base/charts/redis.js#L53)
+- [redis statefulset](https://github.com/grucloud/grucloud/blob/main/examples/starhackit/base/charts/redis.js#L53)
 
 ## Listing
 
