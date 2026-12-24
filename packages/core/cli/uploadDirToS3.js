@@ -2,7 +2,6 @@ import assert from "assert";
 import {
   and,
   assign,
-  defaultsDeep,
   gt,
   identity,
   map,
@@ -18,26 +17,8 @@ import Path from "path";
 import { promises as fs } from "fs";
 import { lookup } from "@grucloud/mime-types";
 import { walkDir } from "./walkDir.js";
-import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { putObject } from "./s3Client.js";
 import createLogger from "../logger.js";
-const createS3Client = (env) =>
-  pipe(
-    tap((params) => {
-      assert(env);
-    }),
-    () => ({ region: env.S3_AWS_REGION }),
-    when(
-      () => env.S3_AWSAccessKeyId,
-      defaultsDeep({
-        credentials: {
-          accessKeyId: env.S3_AWSAccessKeyId,
-          secretAccessKey: env.S3_AWSSecretKey,
-        },
-      })
-    ),
-    (params) => new S3Client(params)
-  )();
-
 const logger = createLogger({ prefix: "uploadDirToS3" });
 
 const uploadFileToS3 =
@@ -52,20 +33,19 @@ const uploadFileToS3 =
         }),
         () => Path.resolve(s3LocalDir, filename),
         fs.readFile,
-        (Body) => ({
-          Body,
-          Bucket: s3Bucket,
-          Key: Path.join(s3Key, filename),
+        (body) => ({
+          body,
+          bucket: s3Bucket,
+          key: Path.join(s3Key, filename),
         }),
         assign({
-          ContentType: () =>
+          contentType: () =>
             pipe(filename, lookup, unless(identity, "text/plain")),
         }),
-        tap(({ Key, ContentType }) => {
-          logger.debug(`uploadFileToS3 ${s3Bucket} ${Key}, ${ContentType}`);
+        tap(({ key, contentType }) => {
+          logger.debug(`uploadFileToS3 ${s3Bucket} ${key}, ${contentType}`);
         }),
-        (input) => new PutObjectCommand(input),
-        (command) => createS3Client(process.env).send(command)
+        putObject
       ),
       pipe(
         tap((error) => {

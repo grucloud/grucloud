@@ -9843,9 +9843,6 @@ importers:
 
   packages/core:
     dependencies:
-      '@aws-sdk/client-s3':
-        specifier: 3.332.0
-        version: 3.332.0
       '@grucloud/change-case':
         specifier: ^13.2.5
         version: link:../libs/change-case
