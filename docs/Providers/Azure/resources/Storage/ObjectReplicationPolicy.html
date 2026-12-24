@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="generator" content="Bausaurus">
+    <title>ObjectReplicationPolicy | GruCloud</title>
+    <meta name="og:title" content="ObjectReplicationPolicy | GruCloud" />
+    <meta name="description" content="Infrastructure as Code">
+    <meta name="og:description" content="Infrastructure as Code">
+    <meta name="keywords" content="iac" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/grucloud.svg">
+    
+    <link rel="stylesheet" href="/docs/bau-css.ccff4906b7.css">
+    <script type="module" src="/assets/docAppEntry-4e1272ab.js"></script>
+  </head>
+  <body>
+    <div id="app"><div class="bau747545507"><header class="bau1327815804"><div class="bau1923883973"><img alt="GruCloud" src="/grucloud.svg" width="30" height="30"><a class="title" href="/">GruCloud</a><a href="/docs/Introduction">Docs</a></div><a target="_blank" href="https://github.com/grucloud/grucloud" title="GitHub"><img class="bau111154483" alt="GitHub" src="/github.svg" width="30" height="30"></a></header><div class="bau3208534318"><nav aria-label="Menu" pathnamestate="blank" class="bau3609841513 plain neutral md"><div class="animate"><div class="drillDownMenu plain neutral md"><ul class="list bau1658741546 neutral plain md plain neutral md"><li><a data-ischild="true" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/Introduction">Introduction</a></li><li class="has-children"><a data-ischild="false" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/Providers/Providers">Providers</a></li><li class="has-children"><a data-ischild="false" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/CLI/gc">CLI</a></li></ul></div></div></nav></div><nav aria-label="Breadcrumb"><ul data-breadcrumbs="[]" class="bau1714551976 bau576550886"><li><a aria-current="page" class="button plain md neutral bau1950728819 neutral plain md" href="/">⌂</a></li></ul></nav><nav aria-label="Table of contents" class="tableOfContent md plain neutral bau3357919381"><ul><li><a href="#examples" aria-current="false">Examples</a><ul><li><a href="#storage-account-create-object-replication-policy-on-destination" aria-current="false">StorageAccountCreateObjectReplicationPolicyOnDestination</a><span style="display: none;"></span></li><li><a href="#storage-account-create-object-replication-policy-on-source" aria-current="false">StorageAccountCreateObjectReplicationPolicyOnSource</a><span style="display: none;"></span></li><li><a href="#storage-account-update-object-replication-policy-on-destination" aria-current="false">StorageAccountUpdateObjectReplicationPolicyOnDestination</a><span style="display: none;"></span></li><li><a href="#storage-account-update-object-replication-policy-on-source" aria-current="false">StorageAccountUpdateObjectReplicationPolicyOnSource</a><span style="display: none;"></span></li></ul></li><li><a href="#dependencies" aria-current="false">Dependencies</a><span style="display: none;"></span></li><li><a href="#swagger-schema" aria-current="false">Swagger Schema</a><span style="display: none;"></span></li><li><a href="#misc" aria-current="false">Misc</a><span style="display: none;"></span></li></ul></nav><article id="main-content" class="bau929264313"><h1 id="object-replication-policy">ObjectReplicationPolicy</h1>
+<p>Provides a <strong>ObjectReplicationPolicy</strong> from the <strong>Storage</strong> group</p>
+<h2 id="examples">Examples</h2>
+<h3 id="storage-account-create-object-replication-policy-on-destination">StorageAccountCreateObjectReplicationPolicyOnDestination</h3>
+<pre><code class="language-js hljs" data-code="exports.createResources = () => [
+  {
+    type: &quot;ObjectReplicationPolicy&quot;,
+    group: &quot;Storage&quot;,
+    name: &quot;myObjectReplicationPolicy&quot;,
+    properties: () => ({
+      properties: {
+        sourceAccount: &quot;src1122&quot;,
+        destinationAccount: &quot;dst112&quot;,
+        rules: [
+          {
+            sourceContainer: &quot;scont139&quot;,
+            destinationContainer: &quot;dcont139&quot;,
+            filters: { prefixMatch: [&quot;blobA&quot;, &quot;blobB&quot;] },
+          },
+        ],
+      },
+    }),
+    dependencies: ({}) => ({
+      resourceGroup: &quot;myResourceGroup&quot;,
+      account: &quot;myStorageAccount&quot;,
+    }),
+  },
+];
+
+" style="position: relative;"><span class="hljs-built_in">exports</span>.<span class="hljs-property">createResources</span> = <span class="hljs-function">() =&gt;</span> [
+  {
+    <span class="hljs-attr">type</span>: <span class="hljs-string">"ObjectReplicationPolicy"</span>,
+    <span class="hljs-attr">group</span>: <span class="hljs-string">"Storage"</span>,
+    <span class="hljs-attr">name</span>: <span class="hljs-string">"myObjectReplicationPolicy"</span>,
+    <span class="hljs-attr">properties</span>: <span class="hljs-function">() =&gt;</span> ({
+      <span class="hljs-attr">properties</span>: {
+        <span class="hljs-attr">sourceAccount</span>: <span class="hljs-string">"src1122"</span>,
+        <span class="hljs-attr">destinationAccount</span>: <span class="hljs-string">"dst112"</span>,
+        <span class="hljs-attr">rules</span>: [
+          {
+            <span class="hljs-attr">sourceContainer</span>: <span class="hljs-string">"scont139"</span>,
+            <span class="hljs-attr">destinationContainer</span>: <span class="hljs-string">"dcont139"</span>,
+            <span class="hljs-attr">filters</span>: { <span class="hljs-attr">prefixMatch</span>: [<span class="hljs-string">"blobA"</span>, <span class="hljs-string">"blobB"</span>] },
+          },
+        ],
+      },
+    }),
+    <span class="hljs-attr">dependencies</span>: <span class="hljs-function">(<span class="hljs-params">{}</span>) =&gt;</span> ({
+      <span class="hljs-attr">resourceGroup</span>: <span class="hljs-string">"myResourceGroup"</span>,
+      <span class="hljs-attr">account</span>: <span class="hljs-string">"myStorageAccount"</span>,
+    }),
+  },
+];
+
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h3 id="storage-account-create-object-replication-policy-on-source">StorageAccountCreateObjectReplicationPolicyOnSource</h3>
+<pre><code class="language-js hljs" data-code="exports.createResources = () => [
+  {
+    type: &quot;ObjectReplicationPolicy&quot;,
+    group: &quot;Storage&quot;,
+    name: &quot;myObjectReplicationPolicy&quot;,
+    properties: () => ({
+      properties: {
+        sourceAccount: &quot;src1122&quot;,
+        destinationAccount: &quot;dst112&quot;,
+        rules: [
+          {
+            ruleId: &quot;d5d18a48-8801-4554-aeaa-74faf65f5ef9&quot;,
+            sourceContainer: &quot;scont139&quot;,
+            destinationContainer: &quot;dcont139&quot;,
+            filters: {
+              prefixMatch: [&quot;blobA&quot;, &quot;blobB&quot;],
+              minCreationTime: &quot;2020-02-19T16:05:00Z&quot;,
+            },
+          },
+        ],
+      },
+    }),
+    dependencies: ({}) => ({
+      resourceGroup: &quot;myResourceGroup&quot;,
+      account: &quot;myStorageAccount&quot;,
+    }),
+  },
+];
+
+" style="position: relative;"><span class="hljs-built_in">exports</span>.<span class="hljs-property">createResources</span> = <span class="hljs-function">() =&gt;</span> [
+  {
+    <span class="hljs-attr">type</span>: <span class="hljs-string">"ObjectReplicationPolicy"</span>,
+    <span class="hljs-attr">group</span>: <span class="hljs-string">"Storage"</span>,
+    <span class="hljs-attr">name</span>: <span class="hljs-string">"myObjectReplicationPolicy"</span>,
+    <span class="hljs-attr">properties</span>: <span class="hljs-function">() =&gt;</span> ({
+      <span class="hljs-attr">properties</span>: {
+        <span class="hljs-attr">sourceAccount</span>: <span class="hljs-string">"src1122"</span>,
+        <span class="hljs-attr">destinationAccount</span>: <span class="hljs-string">"dst112"</span>,
+        <span class="hljs-attr">rules</span>: [
+          {
+            <span class="hljs-attr">ruleId</span>: <span class="hljs-string">"d5d18a48-8801-4554-aeaa-74faf65f5ef9"</span>,
+            <span class="hljs-attr">sourceContainer</span>: <span class="hljs-string">"scont139"</span>,
+            <span class="hljs-attr">destinationContainer</span>: <span class="hljs-string">"dcont139"</span>,
+            <span class="hljs-attr">filters</span>: {
+              <span class="hljs-attr">prefixMatch</span>: [<span class="hljs-string">"blobA"</span>, <span class="hljs-string">"blobB"</span>],
+              <span class="hljs-attr">minCreationTime</span>: <span class="hljs-string">"2020-02-19T16:05:00Z"</span>,
+            },
+          },
+        ],
+      },
+    }),
+    <span class="hljs-attr">dependencies</span>: <span class="hljs-function">(<span class="hljs-params">{}</span>) =&gt;</span> ({
+      <span class="hljs-attr">resourceGroup</span>: <span class="hljs-string">"myResourceGroup"</span>,
+      <span class="hljs-attr">account</span>: <span class="hljs-string">"myStorageAccount"</span>,
+    }),
+  },
+];
+
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h3 id="storage-account-update-object-replication-policy-on-destination">StorageAccountUpdateObjectReplicationPolicyOnDestination</h3>
+<pre><code class="language-js hljs" data-code="exports.createResources = () => [
+  {
+    type: &quot;ObjectReplicationPolicy&quot;,
+    group: &quot;Storage&quot;,
+    name: &quot;myObjectReplicationPolicy&quot;,
+    properties: () => ({
+      properties: {
+        sourceAccount: &quot;src1122&quot;,
+        destinationAccount: &quot;dst112&quot;,
+        rules: [
+          {
+            ruleId: &quot;d5d18a48-8801-4554-aeaa-74faf65f5ef9&quot;,
+            sourceContainer: &quot;scont139&quot;,
+            destinationContainer: &quot;dcont139&quot;,
+            filters: { prefixMatch: [&quot;blobA&quot;, &quot;blobB&quot;] },
+          },
+          { sourceContainer: &quot;scont179&quot;, destinationContainer: &quot;dcont179&quot; },
+        ],
+      },
+    }),
+    dependencies: ({}) => ({
+      resourceGroup: &quot;myResourceGroup&quot;,
+      account: &quot;myStorageAccount&quot;,
+    }),
+  },
+];
+
+" style="position: relative;"><span class="hljs-built_in">exports</span>.<span class="hljs-property">createResources</span> = <span class="hljs-function">() =&gt;</span> [
+  {
+    <span class="hljs-attr">type</span>: <span class="hljs-string">"ObjectReplicationPolicy"</span>,
+    <span class="hljs-attr">group</span>: <span class="hljs-string">"Storage"</span>,
+    <span class="hljs-attr">name</span>: <span class="hljs-string">"myObjectReplicationPolicy"</span>,
+    <span class="hljs-attr">properties</span>: <span class="hljs-function">() =&gt;</span> ({
+      <span class="hljs-attr">properties</span>: {
+        <span class="hljs-attr">sourceAccount</span>: <span class="hljs-string">"src1122"</span>,
+        <span class="hljs-attr">destinationAccount</span>: <span class="hljs-string">"dst112"</span>,
+        <span class="hljs-attr">rules</span>: [
+          {
+            <span class="hljs-attr">ruleId</span>: <span class="hljs-string">"d5d18a48-8801-4554-aeaa-74faf65f5ef9"</span>,
+            <span class="hljs-attr">sourceContainer</span>: <span class="hljs-string">"scont139"</span>,
+            <span class="hljs-attr">destinationContainer</span>: <span class="hljs-string">"dcont139"</span>,
+            <span class="hljs-attr">filters</span>: { <span class="hljs-attr">prefixMatch</span>: [<span class="hljs-string">"blobA"</span>, <span class="hljs-string">"blobB"</span>] },
+          },
+          { <span class="hljs-attr">sourceContainer</span>: <span class="hljs-string">"scont179"</span>, <span class="hljs-attr">destinationContainer</span>: <span class="hljs-string">"dcont179"</span> },
+        ],
+      },
+    }),
+    <span class="hljs-attr">dependencies</span>: <span class="hljs-function">(<span class="hljs-params">{}</span>) =&gt;</span> ({
+      <span class="hljs-attr">resourceGroup</span>: <span class="hljs-string">"myResourceGroup"</span>,
+      <span class="hljs-attr">account</span>: <span class="hljs-string">"myStorageAccount"</span>,
+    }),
+  },
+];
+
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h3 id="storage-account-update-object-replication-policy-on-source">StorageAccountUpdateObjectReplicationPolicyOnSource</h3>
+<pre><code class="language-js hljs" data-code="exports.createResources = () => [
+  {
+    type: &quot;ObjectReplicationPolicy&quot;,
+    group: &quot;Storage&quot;,
+    name: &quot;myObjectReplicationPolicy&quot;,
+    properties: () => ({
+      properties: {
+        sourceAccount: &quot;src1122&quot;,
+        destinationAccount: &quot;dst112&quot;,
+        rules: [
+          {
+            ruleId: &quot;d5d18a48-8801-4554-aeaa-74faf65f5ef9&quot;,
+            sourceContainer: &quot;scont139&quot;,
+            destinationContainer: &quot;dcont139&quot;,
+            filters: { prefixMatch: [&quot;blobA&quot;, &quot;blobB&quot;] },
+          },
+          {
+            ruleId: &quot;cfbb4bc2-8b60-429f-b05a-d1e0942b33b2&quot;,
+            sourceContainer: &quot;scont179&quot;,
+            destinationContainer: &quot;dcont179&quot;,
+          },
+        ],
+      },
+    }),
+    dependencies: ({}) => ({
+      resourceGroup: &quot;myResourceGroup&quot;,
+      account: &quot;myStorageAccount&quot;,
+    }),
+  },
+];
+
+" style="position: relative;"><span class="hljs-built_in">exports</span>.<span class="hljs-property">createResources</span> = <span class="hljs-function">() =&gt;</span> [
+  {
+    <span class="hljs-attr">type</span>: <span class="hljs-string">"ObjectReplicationPolicy"</span>,
+    <span class="hljs-attr">group</span>: <span class="hljs-string">"Storage"</span>,
+    <span class="hljs-attr">name</span>: <span class="hljs-string">"myObjectReplicationPolicy"</span>,
+    <span class="hljs-attr">properties</span>: <span class="hljs-function">() =&gt;</span> ({
+      <span class="hljs-attr">properties</span>: {
+        <span class="hljs-attr">sourceAccount</span>: <span class="hljs-string">"src1122"</span>,
+        <span class="hljs-attr">destinationAccount</span>: <span class="hljs-string">"dst112"</span>,
+        <span class="hljs-attr">rules</span>: [
+          {
+            <span class="hljs-attr">ruleId</span>: <span class="hljs-string">"d5d18a48-8801-4554-aeaa-74faf65f5ef9"</span>,
+            <span class="hljs-attr">sourceContainer</span>: <span class="hljs-string">"scont139"</span>,
+            <span class="hljs-attr">destinationContainer</span>: <span class="hljs-string">"dcont139"</span>,
+            <span class="hljs-attr">filters</span>: { <span class="hljs-attr">prefixMatch</span>: [<span class="hljs-string">"blobA"</span>, <span class="hljs-string">"blobB"</span>] },
+          },
+          {
+            <span class="hljs-attr">ruleId</span>: <span class="hljs-string">"cfbb4bc2-8b60-429f-b05a-d1e0942b33b2"</span>,
+            <span class="hljs-attr">sourceContainer</span>: <span class="hljs-string">"scont179"</span>,
+            <span class="hljs-attr">destinationContainer</span>: <span class="hljs-string">"dcont179"</span>,
+          },
+        ],
+      },
+    }),
+    <span class="hljs-attr">dependencies</span>: <span class="hljs-function">(<span class="hljs-params">{}</span>) =&gt;</span> ({
+      <span class="hljs-attr">resourceGroup</span>: <span class="hljs-string">"myResourceGroup"</span>,
+      <span class="hljs-attr">account</span>: <span class="hljs-string">"myStorageAccount"</span>,
+    }),
+  },
+];
+
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h2 id="dependencies">Dependencies</h2>
+<ul>
+<li><a href="../Resources/ResourceGroup.md">ResourceGroup</a></li>
+<li><a href="../Storage/StorageAccount.md">StorageAccount</a></li>
+</ul>
+<h2 id="swagger-schema">Swagger Schema</h2>
+<pre><code class="language-json hljs" data-code="{
+  properties: {
+    properties: {
+      'x-ms-client-flatten': true,
+      description: 'Returns the Storage Account Object Replication Policy.',
+      properties: {
+        policyId: {
+          readOnly: true,
+          type: 'string',
+          description: 'A unique id for object replication policy.'
+        },
+        enabledTime: {
+          readOnly: true,
+          type: 'string',
+          format: 'date-time',
+          description: 'Indicates when the policy is enabled on the source account.'
+        },
+        sourceAccount: {
+          type: 'string',
+          description: 'Required. Source account name. It should be full resource id if allowCrossTenantReplication set to false.'
+        },
+        destinationAccount: {
+          type: 'string',
+          description: 'Required. Destination account name. It should be full resource id if allowCrossTenantReplication set to false.'
+        },
+        rules: {
+          type: 'array',
+          items: {
+            properties: {
+              ruleId: {
+                type: 'string',
+                description: 'Rule Id is auto-generated for each new rule on destination account. It is required for put policy on source account.'
+              },
+              sourceContainer: {
+                type: 'string',
+                description: 'Required. Source container name.'
+              },
+              destinationContainer: {
+                type: 'string',
+                description: 'Required. Destination container name.'
+              },
+              filters: {
+                description: 'Optional. An object that defines the filter set.',
+                properties: {
+                  prefixMatch: {
+                    type: 'array',
+                    items: { type: 'string' },
+                    description: 'Optional. Filters the results to replicate only blobs whose names begin with the specified prefix.'
+                  },
+                  minCreationTime: {
+                    type: 'string',
+                    description: &quot;Blobs created after the time will be replicated to the destination. It must be in datetime format 'yyyy-MM-ddTHH:mm:ssZ'. Example: 2020-02-19T16:05:00Z&quot;
+                  }
+                }
+              }
+            },
+            required: [ 'sourceContainer', 'destinationContainer' ],
+            description: 'The replication policy rule between two containers.'
+          },
+          description: 'The storage account object replication rules.'
+        }
+      },
+      required: [ 'sourceAccount', 'destinationAccount' ]
+    }
+  },
+  allOf: [
+    {
+      title: 'Resource',
+      description: 'Common fields that are returned in the response for all Azure Resource Manager resources',
+      type: 'object',
+      properties: {
+        id: {
+          readOnly: true,
+          type: 'string',
+          description: 'Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}'
+        },
+        name: {
+          readOnly: true,
+          type: 'string',
+          description: 'The name of the resource'
+        },
+        type: {
+          readOnly: true,
+          type: 'string',
+          description: 'The type of the resource. E.g. &quot;Microsoft.Compute/virtualMachines&quot; or &quot;Microsoft.Storage/storageAccounts&quot;'
+        }
+      },
+      'x-ms-azure-resource': true
+    }
+  ],
+  description: 'The replication policy between two storage accounts. Multiple rules can be defined in one policy.'
+}
+" style="position: relative;">{
+  properties: {
+    properties: {
+      'x-ms-client-flatten': true,
+      description: 'Returns the Storage Account Object Replication Policy.',
+      properties: {
+        policyId: {
+          readOnly: true,
+          type: 'string',
+          description: 'A unique id for object replication policy.'
+        },
+        enabledTime: {
+          readOnly: true,
+          type: 'string',
+          format: 'date-time',
+          description: 'Indicates when the policy is enabled on the source account.'
+        },
+        sourceAccount: {
+          type: 'string',
+          description: 'Required. Source account name. It should be full resource id if allowCrossTenantReplication set to false.'
+        },
+        destinationAccount: {
+          type: 'string',
+          description: 'Required. Destination account name. It should be full resource id if allowCrossTenantReplication set to false.'
+        },
+        rules: {
+          type: 'array',
+          items: {
+            properties: {
+              ruleId: {
+                type: 'string',
+                description: 'Rule Id is auto-generated for each new rule on destination account. It is required for put policy on source account.'
+              },
+              sourceContainer: {
+                type: 'string',
+                description: 'Required. Source container name.'
+              },
+              destinationContainer: {
+                type: 'string',
+                description: 'Required. Destination container name.'
+              },
+              filters: {
+                description: 'Optional. An object that defines the filter set.',
+                properties: {
+                  prefixMatch: {
+                    type: 'array',
+                    items: { type: 'string' },
+                    description: 'Optional. Filters the results to replicate only blobs whose names begin with the specified prefix.'
+                  },
+                  minCreationTime: {
+                    type: 'string',
+                    description: "Blobs created after the time will be replicated to the destination. It must be in datetime format 'yyyy-MM-ddTHH:mm:ssZ'. Example: 2020-02-19T16:05:00Z"
+                  }
+                }
+              }
+            },
+            required: [ 'sourceContainer', 'destinationContainer' ],
+            description: 'The replication policy rule between two containers.'
+          },
+          description: 'The storage account object replication rules.'
+        }
+      },
+      required: [ 'sourceAccount', 'destinationAccount' ]
+    }
+  },
+  allOf: [
+    {
+      title: 'Resource',
+      description: 'Common fields that are returned in the response for all Azure Resource Manager resources',
+      type: 'object',
+      properties: {
+        id: {
+          readOnly: true,
+          type: 'string',
+          description: 'Fully qualified resource ID for the resource. Ex - /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/{resourceProviderNamespace}/{resourceType}/{resourceName}'
+        },
+        name: {
+          readOnly: true,
+          type: 'string',
+          description: 'The name of the resource'
+        },
+        type: {
+          readOnly: true,
+          type: 'string',
+          description: 'The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts"'
+        }
+      },
+      'x-ms-azure-resource': true
+    }
+  ],
+  description: 'The replication policy between two storage accounts. Multiple rules can be defined in one policy.'
+}
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h2 id="misc">Misc</h2>
+<p>The resource version is <code>2022-05-01</code>.</p>
+<p>The Swagger schema used to generate this documentation can be found <a href="https://github.com/Azure/azure-rest-api-specs/tree/main/specification/storage/resource-manager/Microsoft.Storage/stable/2022-05-01/storage.json">here</a>.</p></article><nav data-paginationnav="{}" aria-label="pages navigation" class="paginationNavigation md bau778209241"></nav><footer class="bau3782451121"><div class="about"><img src="/grucloud.svg" alt="" width="40" height="40"><p>Copyright © 2026 GruCloud</p><p><a href="https://www.freeprivacypolicy.com/live/ada70892-c887-4a1d-8d0e-29801fe215b2" target="_blank" rel="noopener noreferrer">Privacy Policy</a></p></div><div class="links"><div><h2>Community</h2><ul><li><a href="https://github.com/grucloud/grucloud" target="_blank" rel="noopener noreferrer">GitHub</a></li><li><a href="https://twitter.com/grucloud_iac" target="_blank" rel="noopener noreferrer">Twitter</a></li><li><a href="https://www.youtube.com/channel/UC9gB2acQaqKFkZaZ5q4QfJQ" target="_blank" rel="noopener noreferrer">YouTube</a></li></ul></div><div><h2>Documentation</h2><ul><li><a href="/docs/Providers/AWS/AwsGettingStarted">AWS</a></li><li><a href="/docs/Providers/Google/GoogleGettingStarted">Google Cloud</a></li><li><a href="/docs/Providers/Azure/AzureGettingStarted">Microsoft Azure</a></li><li><a href="/docs/Providers/Kubernetes/K8sGettingStarted">Kubernetes</a></li></ul></div></div></footer></div></div>
+    <script>__BAUSAURUS_SITE_DATA__ = {prod:true}</script>
+  </body>
+</html>

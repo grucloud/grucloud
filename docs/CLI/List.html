@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="generator" content="Bausaurus">
+    <title>gc list | GruCloud</title>
+    <meta name="og:title" content="gc list | GruCloud" />
+    <meta name="description" content="Infrastructure as Code">
+    <meta name="og:description" content="Infrastructure as Code">
+    <meta name="keywords" content="iac" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/grucloud.svg">
+    
+    <link rel="stylesheet" href="/docs/bau-css.ccff4906b7.css">
+    <script type="module" src="/assets/docAppEntry-4e1272ab.js"></script>
+  </head>
+  <body>
+    <div id="app"><div class="bau747545507"><header class="bau1327815804"><div class="bau1923883973"><img alt="GruCloud" src="/grucloud.svg" width="30" height="30"><a class="title" href="/">GruCloud</a><a href="/docs/Introduction">Docs</a></div><a target="_blank" href="https://github.com/grucloud/grucloud" title="GitHub"><img class="bau111154483" alt="GitHub" src="/github.svg" width="30" height="30"></a></header><div class="bau3208534318"><nav aria-label="Menu" pathnamestate="blank" class="bau3609841513 plain neutral md"><div class="animate"><div class="drillDownMenu plain neutral md"><ul class="list bau1658741546 neutral plain md plain neutral md"><li><a data-ischild="true" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/Introduction">Introduction</a></li><li class="has-children"><a data-ischild="false" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/Providers/Providers">Providers</a></li><li class="has-children"><a data-ischild="false" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/CLI/gc">CLI</a></li></ul></div></div></nav></div><nav aria-label="Breadcrumb"><ul data-breadcrumbs="[{&quot;name&quot;:&quot;CLI&quot;,&quot;href&quot;:&quot;docs/CLI/gc&quot;},{&quot;name&quot;:&quot;gc list&quot;,&quot;href&quot;:&quot;docs/CLI/List&quot;}]" class="bau1714551976 bau576550886"><li><a class="button plain md neutral bau1950728819 neutral plain md" href="/">⌂</a></li><li><a class="button plain md neutral bau1950728819 neutral plain md" href="/docs/CLI/gc">CLI</a></li><li><a aria-current="page" class="button plain md neutral bau1950728819 neutral plain md" href="/docs/CLI/List">gc list</a></li></ul></nav><nav aria-label="Table of contents" class="tableOfContent md plain neutral bau3357919381"><ul><li><a href="#screencast" aria-current="false">Screencast</a><span style="display: none;"></span></li><li><a href="#command-options" aria-current="false">Command Options</a><ul><li><a href="#graph" aria-current="false">graph</a><span style="display: none;"></span></li><li><a href="#all" aria-current="false">all</a><span style="display: none;"></span></li><li><a href="#name" aria-current="false">name</a><span style="display: none;"></span></li><li><a href="#id" aria-current="false">id</a><span style="display: none;"></span></li><li><a href="#types" aria-current="false">types</a><span style="display: none;"></span></li><li><a href="#types-exclude" aria-current="false">types-exclude</a><span style="display: none;"></span></li><li><a href="#our" aria-current="false">our</a><span style="display: none;"></span></li><li><a href="#can-be-deleted" aria-current="false">canBeDeleted</a><span style="display: none;"></span></li><li><a href="#default-exclude" aria-current="false">--default-exclude</a><span style="display: none;"></span></li><li><a href="#provider" aria-current="false">provider</a><span style="display: none;"></span></li><li><a href="#resource-group" aria-current="false">resource-group</a><span style="display: none;"></span></li></ul></li></ul></nav><article id="main-content" class="bau929264313"><h1 id="gc-list">gc list</h1>
+<p>The <strong>list</strong> commands lists the live resources.</p>
+<h2 id="screencast">Screencast</h2>
+<div>
+    <iframe data-autoplay="" src="https://asciinema.org/a/JXYoBtVZKtiZ6BmIhgWCEpIho/iframe?autoplay=true&amp;speed=1&amp;loop=true" id="asciicast-iframe-13761" name="asciicast-iframe-13761" scrolling="no" style="width: 100%; height: 600px"></iframe></div>
+
+<h2 id="command-options">Command Options</h2>
+<pre><code class="language-sh hljs" data-code="gc help list
+" style="position: relative;">gc help list
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<pre><code class="language-txt hljs" data-code="Usage: gc list|l [options]
+
+List the live resources
+
+Options:
+  -j, --json <file>            write inventory to a file in json format
+                               (default: &quot;artifacts/inventory.json&quot;)
+  --no-inventory-fetch         do not fetch the inventory
+  -g, --graph                  create an SVG representation of the live
+                               infrastructure
+  --include-all                include default-excluded groups (e.g. IAM) in
+                               the live diagram
+  -a, --all                    List also read-only resources
+  -n, --name <value>           List by name
+  --id <value>                 List by id
+  -o, --our                    List only our managed resources
+  --default-exclude            Exclude the default resources, i.e VPC and
+                               Subnet
+  -e, --types-exclude <value>  Exclude by type, multiple values allowed
+  -d, --canBeDeleted           display resources which can be deleted, a.k.a
+                               non default resources
+  -p, --provider <value>       Filter by provider, multiple values allowed
+  --resource-group <value>     Azure only: Filter by resource groups, multiple
+                               values allowed
+  -t, --types <value>          Include by type, multiple values allowed
+  --svg-file <svgFile>         output filename for the live diagram (default:
+                               &quot;artifacts/diagram-live.svg&quot;)
+  --title <value>              diagram title (default: &quot;empty&quot;)
+  -h, --help                   display help for command
+" style="position: relative;">Usage: gc list|l [options]
+
+List the live resources
+
+Options:
+  -j, --json &lt;file&gt;            write inventory to a file in json format
+                               (default: "artifacts/inventory.json")
+  --no-inventory-fetch         do not fetch the inventory
+  -g, --graph                  create an SVG representation of the live
+                               infrastructure
+  --include-all                include default-excluded groups (e.g. IAM) in
+                               the live diagram
+  -a, --all                    List also read-only resources
+  -n, --name &lt;value&gt;           List by name
+  --id &lt;value&gt;                 List by id
+  -o, --our                    List only our managed resources
+  --default-exclude            Exclude the default resources, i.e VPC and
+                               Subnet
+  -e, --types-exclude &lt;value&gt;  Exclude by type, multiple values allowed
+  -d, --canBeDeleted           display resources which can be deleted, a.k.a
+                               non default resources
+  -p, --provider &lt;value&gt;       Filter by provider, multiple values allowed
+  --resource-group &lt;value&gt;     Azure only: Filter by resource groups, multiple
+                               values allowed
+  -t, --types &lt;value&gt;          Include by type, multiple values allowed
+  --svg-file &lt;svgFile&gt;         output filename for the live diagram (default:
+                               "artifacts/diagram-live.svg")
+  --title &lt;value&gt;              diagram title (default: "empty")
+  -h, --help                   display help for command
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h3 id="graph">graph</h3>
+<p>Produces a diagram depicting the lives resources and their associations.</p>
+<pre><code class="language-sh hljs" data-code="gc list --graph
+" style="position: relative;">gc list --graph
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<p><img src="https://raw.githubusercontent.com/grucloud/grucloud/main/examples/aws/EC2/Instance/ec2-vpc/artifacts/diagram-live.svg" alt="diagram-live.svg"></p>
+<p>The diagram is written to <code>artifacts/diagram-live.svg</code>. No other tool is needed. Use <code>--svg-file</code> to change the file.</p>
+<h3 id="all">all</h3>
+<p>The <strong>all</strong> option also display list-only resources which are resources not created/deleted by this application. For instance the AWS KeyPair resource is a considered as list-only.</p>
+<pre><code class="language-sh hljs" data-code="gc list --all
+" style="position: relative;">gc list --all
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h3 id="name">name</h3>
+<p>The <strong>name</strong> option lists the resource given its name:</p>
+<pre><code class="language-sh hljs" data-code="gc list --name web-server
+" style="position: relative;">gc list --name web-server
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h3 id="id">id</h3>
+<p>The <strong>id</strong> option lists the resource given its id:</p>
+<pre><code class="language-sh hljs" data-code="gc list --name ewBMe9BLC
+" style="position: relative;">gc list --name ewBMe9BLC
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h3 id="types">types</h3>
+<p>The <strong>types</strong> option lists the resources filtering by types</p>
+<pre><code class="language-sh hljs" data-code="gc list --types Server
+" style="position: relative;">gc list --types Server
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<p>The <strong>types</strong> option is repeatable:</p>
+<pre><code class="language-sh hljs" data-code="gc list --types Server --types SecurityGroup
+" style="position: relative;">gc list --types Server --types SecurityGroup
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h3 id="types-exclude">types-exclude</h3>
+<p>The <strong>--types-exclude</strong> option excludes one or more types:</p>
+<pre><code class="language-sh hljs" data-code="gc list --graph  --types-exclude Certificate --types-exclude Route53Domain --types-exclude NetworkInterface
+" style="position: relative;">gc list --graph  --types-exclude Certificate --types-exclude Route53Domain --types-exclude NetworkInterface
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h3 id="our">our</h3>
+<p>The <strong>our</strong> option only list resources deployed by this application</p>
+<pre><code class="language-sh hljs" data-code="gc list --our
+" style="position: relative;">gc list --our
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h3 id="can-be-deleted">canBeDeleted</h3>
+<p>The <strong>canBeDeleted</strong> option only lists resources that can be deleted by this application. For instance, the default AWS VPC for instance cannot be deleted and will not show up with this option.</p>
+<pre><code class="language-sh hljs" data-code="gc list --canBeDeleted
+" style="position: relative;">gc list --canBeDeleted
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h3 id="default-exclude">--default-exclude</h3>
+<p>The <strong>--default-exclude</strong> option excludes the default resources such as VPC, subnet and security group.</p>
+<pre><code class="language-sh hljs" data-code="gc list --default-exclude
+" style="position: relative;">gc list --default-exclude
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h3 id="provider">provider</h3>
+<p>The <strong>provider</strong> option only lists resources for a given provider</p>
+<pre><code class="language-sh hljs" data-code="gc list --provider=aws
+" style="position: relative;">gc list --provider=aws
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h3 id="resource-group">resource-group</h3>
+<p>The <strong>resource-group</strong> option filters based on the resource group. Azure only.</p>
+<pre><code class="language-sh hljs" data-code="gc list --resource-group=my-rg
+" style="position: relative;">gc list --resource-group=my-rg
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre></article><nav data-paginationnav="{&quot;previous&quot;:{&quot;name&quot;:&quot;gc init&quot;,&quot;href&quot;:&quot;docs/CLI/Init&quot;},&quot;next&quot;:{&quot;name&quot;:&quot;gc plan&quot;,&quot;href&quot;:&quot;docs/CLI/Plan&quot;}}" aria-label="pages navigation" class="paginationNavigation md bau778209241"><a href="/docs/CLI/Init"><span class="sublabel">Previous</span><div class="label Previous">gc init</div></a><a href="/docs/CLI/Plan"><span class="sublabel">Next</span><div class="label Next">gc plan</div></a></nav><footer class="bau3782451121"><div class="about"><img src="/grucloud.svg" alt="" width="40" height="40"><p>Copyright © 2026 GruCloud</p><p><a href="https://www.freeprivacypolicy.com/live/ada70892-c887-4a1d-8d0e-29801fe215b2" target="_blank" rel="noopener noreferrer">Privacy Policy</a></p></div><div class="links"><div><h2>Community</h2><ul><li><a href="https://github.com/grucloud/grucloud" target="_blank" rel="noopener noreferrer">GitHub</a></li><li><a href="https://twitter.com/grucloud_iac" target="_blank" rel="noopener noreferrer">Twitter</a></li><li><a href="https://www.youtube.com/channel/UC9gB2acQaqKFkZaZ5q4QfJQ" target="_blank" rel="noopener noreferrer">YouTube</a></li></ul></div><div><h2>Documentation</h2><ul><li><a href="/docs/Providers/AWS/AwsGettingStarted">AWS</a></li><li><a href="/docs/Providers/Google/GoogleGettingStarted">Google Cloud</a></li><li><a href="/docs/Providers/Azure/AzureGettingStarted">Microsoft Azure</a></li><li><a href="/docs/Providers/Kubernetes/K8sGettingStarted">Kubernetes</a></li></ul></div></div></footer></div></div>
+    <script>__BAUSAURUS_SITE_DATA__ = {prod:true}</script>
+  </body>
+</html>

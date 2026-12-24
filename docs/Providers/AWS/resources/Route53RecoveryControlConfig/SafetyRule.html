@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="generator" content="Bausaurus">
+    <title>Safety Rule | GruCloud</title>
+    <meta name="og:title" content="Safety Rule | GruCloud" />
+    <meta name="description" content="Infrastructure as Code">
+    <meta name="og:description" content="Infrastructure as Code">
+    <meta name="keywords" content="iac" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/grucloud.svg">
+    
+    <link rel="stylesheet" href="/docs/bau-css.ccff4906b7.css">
+    <script type="module" src="/assets/docAppEntry-4e1272ab.js"></script>
+  </head>
+  <body>
+    <div id="app"><div class="bau747545507"><header class="bau1327815804"><div class="bau1923883973"><img alt="GruCloud" src="/grucloud.svg" width="30" height="30"><a class="title" href="/">GruCloud</a><a href="/docs/Introduction">Docs</a></div><a target="_blank" href="https://github.com/grucloud/grucloud" title="GitHub"><img class="bau111154483" alt="GitHub" src="/github.svg" width="30" height="30"></a></header><div class="bau3208534318"><nav aria-label="Menu" pathnamestate="blank" class="bau3609841513 plain neutral md"><div class="animate"><div class="drillDownMenu plain neutral md"><ul class="list bau1658741546 neutral plain md plain neutral md"><li><a data-ischild="true" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/Introduction">Introduction</a></li><li class="has-children"><a data-ischild="false" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/Providers/Providers">Providers</a></li><li class="has-children"><a data-ischild="false" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/CLI/gc">CLI</a></li></ul></div></div></nav></div><nav aria-label="Breadcrumb"><ul data-breadcrumbs="[]" class="bau1714551976 bau576550886"><li><a aria-current="page" class="button plain md neutral bau1950728819 neutral plain md" href="/">⌂</a></li></ul></nav><nav aria-label="Table of contents" class="tableOfContent md plain neutral bau3357919381"><ul><li><a href="#examples" aria-current="false">Examples</a><span style="display: none;"></span></li><li><a href="#source-code-examples" aria-current="false">Source Code Examples</a><span style="display: none;"></span></li><li><a href="#properties" aria-current="false">Properties</a><span style="display: none;"></span></li><li><a href="#dependencies" aria-current="false">Dependencies</a><span style="display: none;"></span></li><li><a href="#used-by" aria-current="false">Used By</a><span style="display: none;"></span></li><li><a href="#list" aria-current="false">List</a><span style="display: none;"></span></li></ul></nav><article id="main-content" class="bau929264313"><h1 id="safety-rule">Safety Rule</h1>
+<p>Provides <a href="https://us-west-2.console.aws.amazon.com/route53recovery/home#/dashboard">Route53 Recovery Control Config Safety Rule</a></p>
+<h2 id="examples">Examples</h2>
+<pre><code class="language-js hljs" data-code="exports.createResources = () => [
+  {
+    type: &quot;SafetyRule&quot;,
+    group: &quot;Route53RecoveryControlConfig&quot;,
+    properties: ({ getId }) => ({
+      AssertionRule: {
+        AssertedControls: [
+          `${getId({
+            type: &quot;RoutingControl&quot;,
+            group: &quot;Route53RecoveryControlConfig&quot;,
+            name: &quot;RoutingControlCell1&quot;,
+          })}`,
+          `${getId({
+            type: &quot;RoutingControl&quot;,
+            group: &quot;Route53RecoveryControlConfig&quot;,
+            name: &quot;RoutingControlCell2&quot;,
+          })}`,
+        ],
+        ControlPanelArn: `${getId({
+          type: &quot;ControlPanel&quot;,
+          group: &quot;Route53RecoveryControlConfig&quot;,
+          name: &quot;control-panel&quot;,
+        })}`,
+        Name: &quot;SafetyRuleMinCellsActive&quot;,
+        RuleConfig: {
+          Inverted: true,
+          Threshold: 1,
+          Type: &quot;ATLEAST&quot;,
+        },
+        WaitPeriodMs: 5000,
+      },
+    }),
+    dependencies: ({}) => ({
+      controlPanel: &quot;control-panel&quot;,
+      routingControls: [&quot;RoutingControlCell1&quot;, &quot;RoutingControlCell2&quot;],
+    }),
+  },
+];
+" style="position: relative;"><span class="hljs-built_in">exports</span>.<span class="hljs-property">createResources</span> = <span class="hljs-function">() =&gt;</span> [
+  {
+    <span class="hljs-attr">type</span>: <span class="hljs-string">"SafetyRule"</span>,
+    <span class="hljs-attr">group</span>: <span class="hljs-string">"Route53RecoveryControlConfig"</span>,
+    <span class="hljs-attr">properties</span>: <span class="hljs-function">(<span class="hljs-params">{ getId }</span>) =&gt;</span> ({
+      <span class="hljs-title class_">AssertionRule</span>: {
+        <span class="hljs-title class_">AssertedControls</span>: [
+          <span class="hljs-string">`<span class="hljs-subst">${getId({
+            type: <span class="hljs-string">"RoutingControl"</span>,
+            group: <span class="hljs-string">"Route53RecoveryControlConfig"</span>,
+            name: <span class="hljs-string">"RoutingControlCell1"</span>,
+          })}</span>`</span>,
+          <span class="hljs-string">`<span class="hljs-subst">${getId({
+            type: <span class="hljs-string">"RoutingControl"</span>,
+            group: <span class="hljs-string">"Route53RecoveryControlConfig"</span>,
+            name: <span class="hljs-string">"RoutingControlCell2"</span>,
+          })}</span>`</span>,
+        ],
+        <span class="hljs-title class_">ControlPanelArn</span>: <span class="hljs-string">`<span class="hljs-subst">${getId({
+          type: <span class="hljs-string">"ControlPanel"</span>,
+          group: <span class="hljs-string">"Route53RecoveryControlConfig"</span>,
+          name: <span class="hljs-string">"control-panel"</span>,
+        })}</span>`</span>,
+        <span class="hljs-title class_">Name</span>: <span class="hljs-string">"SafetyRuleMinCellsActive"</span>,
+        <span class="hljs-title class_">RuleConfig</span>: {
+          <span class="hljs-title class_">Inverted</span>: <span class="hljs-literal">true</span>,
+          <span class="hljs-title class_">Threshold</span>: <span class="hljs-number">1</span>,
+          <span class="hljs-title class_">Type</span>: <span class="hljs-string">"ATLEAST"</span>,
+        },
+        <span class="hljs-title class_">WaitPeriodMs</span>: <span class="hljs-number">5000</span>,
+      },
+    }),
+    <span class="hljs-attr">dependencies</span>: <span class="hljs-function">(<span class="hljs-params">{}</span>) =&gt;</span> ({
+      <span class="hljs-attr">controlPanel</span>: <span class="hljs-string">"control-panel"</span>,
+      <span class="hljs-attr">routingControls</span>: [<span class="hljs-string">"RoutingControlCell1"</span>, <span class="hljs-string">"RoutingControlCell2"</span>],
+    }),
+  },
+];
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h2 id="source-code-examples">Source Code Examples</h2>
+<ul>
+<li><a href="https://github.com/grucloud/grucloud/blob/main/examples/aws/Route53RecoveryControlConfig/route53-recovery-control-config">simple example</a></li>
+</ul>
+<h2 id="properties">Properties</h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/AWSJavaScriptSDK/v3/latest/clients/client-route53-recovery-control-config/interfaces/createsafetyrulecommandinput.html">CreateSafetyRuleCommandInput</a></li>
+</ul>
+<h2 id="dependencies">Dependencies</h2>
+<ul>
+<li><a href="./ControlPanel.md">Control Panel</a></li>
+<li><a href="./RoutingControl.md">Routing Control</a></li>
+</ul>
+<h2 id="used-by">Used By</h2>
+<h2 id="list">List</h2>
+<p>List the endpoints with the <strong>Route53RecoveryControlConfig::SafetyRule</strong> filter:</p>
+<pre><code class="language-sh hljs" data-code="gc list -t Route53RecoveryControlConfig::SafetyRule
+" style="position: relative;">gc list -t Route53RecoveryControlConfig::SafetyRule
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<pre><code class="language-txt hljs" data-code="Listing resources on 1 provider: aws
+✓ aws us-east-1
+  ✓ Initialising
+  ✓ Listing 3/3
+┌───────────────────────────────────────────────────────────────────────────┐
+│ 1 Route53RecoveryControlConfig::SafetyRule from aws                       │
+├───────────────────────────────────────────────────────────────────────────┤
+│ name: SafetyRuleMinCellsActive                                            │
+│ managedByUs: Yes                                                          │
+│ live:                                                                     │
+│   AssertionRule:                                                          │
+│     AssertedControls:                                                     │
+│       - &quot;arn:aws:route53-recovery-control::840541460064:controlpanel/0ad… │
+│       - &quot;arn:aws:route53-recovery-control::840541460064:controlpanel/0ad… │
+│     ControlPanelArn: arn:aws:route53-recovery-control::840541460064:cont… │
+│     Name: SafetyRuleMinCellsActive                                        │
+│     RuleConfig:                                                           │
+│       Inverted: true                                                      │
+│       Threshold: 1                                                        │
+│       Type: ATLEAST                                                       │
+│     SafetyRuleArn: arn:aws:route53-recovery-control::840541460064:contro… │
+│     Status: DEPLOYED                                                      │
+│     WaitPeriodMs: 5000                                                    │
+│   Tags:                                                                   │
+│     gc-managed-by: grucloud                                               │
+│     gc-project-name: route53-recovery-control-config                      │
+│     gc-stage: dev                                                         │
+│     gc-created-by-provider: aws                                           │
+│     Name: SafetyRuleMinCellsActive                                        │
+│                                                                           │
+└───────────────────────────────────────────────────────────────────────────┘
+
+
+List Summary:
+Provider: aws
+┌──────────────────────────────────────────────────────────────────────────┐
+│ aws                                                                      │
+├──────────────────────────────────────────┬───────────────────────────────┤
+│ Route53RecoveryControlConfig::SafetyRule │ SafetyRuleMinCellsActive      │
+└──────────────────────────────────────────┴───────────────────────────────┘
+1 resource, 1 type, 1 provider
+Command &quot;gc list -t Route53RecoveryControlConfig::SafetyRule&quot; executed in 6s, 117 MB
+
+" style="position: relative;">Listing resources on 1 provider: aws
+✓ aws us-east-1
+  ✓ Initialising
+  ✓ Listing 3/3
+┌───────────────────────────────────────────────────────────────────────────┐
+│ 1 Route53RecoveryControlConfig::SafetyRule from aws                       │
+├───────────────────────────────────────────────────────────────────────────┤
+│ name: SafetyRuleMinCellsActive                                            │
+│ managedByUs: Yes                                                          │
+│ live:                                                                     │
+│   AssertionRule:                                                          │
+│     AssertedControls:                                                     │
+│       - "arn:aws:route53-recovery-control::840541460064:controlpanel/0ad… │
+│       - "arn:aws:route53-recovery-control::840541460064:controlpanel/0ad… │
+│     ControlPanelArn: arn:aws:route53-recovery-control::840541460064:cont… │
+│     Name: SafetyRuleMinCellsActive                                        │
+│     RuleConfig:                                                           │
+│       Inverted: true                                                      │
+│       Threshold: 1                                                        │
+│       Type: ATLEAST                                                       │
+│     SafetyRuleArn: arn:aws:route53-recovery-control::840541460064:contro… │
+│     Status: DEPLOYED                                                      │
+│     WaitPeriodMs: 5000                                                    │
+│   Tags:                                                                   │
+│     gc-managed-by: grucloud                                               │
+│     gc-project-name: route53-recovery-control-config                      │
+│     gc-stage: dev                                                         │
+│     gc-created-by-provider: aws                                           │
+│     Name: SafetyRuleMinCellsActive                                        │
+│                                                                           │
+└───────────────────────────────────────────────────────────────────────────┘
+
+
+List Summary:
+Provider: aws
+┌──────────────────────────────────────────────────────────────────────────┐
+│ aws                                                                      │
+├──────────────────────────────────────────┬───────────────────────────────┤
+│ Route53RecoveryControlConfig::SafetyRule │ SafetyRuleMinCellsActive      │
+└──────────────────────────────────────────┴───────────────────────────────┘
+1 resource, 1 type, 1 provider
+Command "gc list -t Route53RecoveryControlConfig::SafetyRule" executed in 6s, 117 MB
+
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre></article><nav data-paginationnav="{}" aria-label="pages navigation" class="paginationNavigation md bau778209241"></nav><footer class="bau3782451121"><div class="about"><img src="/grucloud.svg" alt="" width="40" height="40"><p>Copyright © 2026 GruCloud</p><p><a href="https://www.freeprivacypolicy.com/live/ada70892-c887-4a1d-8d0e-29801fe215b2" target="_blank" rel="noopener noreferrer">Privacy Policy</a></p></div><div class="links"><div><h2>Community</h2><ul><li><a href="https://github.com/grucloud/grucloud" target="_blank" rel="noopener noreferrer">GitHub</a></li><li><a href="https://twitter.com/grucloud_iac" target="_blank" rel="noopener noreferrer">Twitter</a></li><li><a href="https://www.youtube.com/channel/UC9gB2acQaqKFkZaZ5q4QfJQ" target="_blank" rel="noopener noreferrer">YouTube</a></li></ul></div><div><h2>Documentation</h2><ul><li><a href="/docs/Providers/AWS/AwsGettingStarted">AWS</a></li><li><a href="/docs/Providers/Google/GoogleGettingStarted">Google Cloud</a></li><li><a href="/docs/Providers/Azure/AzureGettingStarted">Microsoft Azure</a></li><li><a href="/docs/Providers/Kubernetes/K8sGettingStarted">Kubernetes</a></li></ul></div></div></footer></div></div>
+    <script>__BAUSAURUS_SITE_DATA__ = {prod:true}</script>
+  </body>
+</html>

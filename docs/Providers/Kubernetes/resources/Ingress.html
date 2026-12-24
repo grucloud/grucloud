@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="generator" content="Bausaurus">
+    <title>Ingress | GruCloud</title>
+    <meta name="og:title" content="Ingress | GruCloud" />
+    <meta name="description" content="Infrastructure as Code">
+    <meta name="og:description" content="Infrastructure as Code">
+    <meta name="keywords" content="iac" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/grucloud.svg">
+    
+    <link rel="stylesheet" href="/docs/bau-css.ccff4906b7.css">
+    <script type="module" src="/assets/docAppEntry-4e1272ab.js"></script>
+  </head>
+  <body>
+    <div id="app"><div class="bau747545507"><header class="bau1327815804"><div class="bau1923883973"><img alt="GruCloud" src="/grucloud.svg" width="30" height="30"><a class="title" href="/">GruCloud</a><a href="/docs/Introduction">Docs</a></div><a target="_blank" href="https://github.com/grucloud/grucloud" title="GitHub"><img class="bau111154483" alt="GitHub" src="/github.svg" width="30" height="30"></a></header><div class="bau3208534318"><nav aria-label="Menu" pathnamestate="blank" class="bau3609841513 plain neutral md"><div class="animate"><div class="drillDownMenu plain neutral md"><ul class="list bau1658741546 neutral plain md plain neutral md"><li><a data-ischild="true" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/Introduction">Introduction</a></li><li class="has-children"><a data-ischild="false" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/Providers/Providers">Providers</a></li><li class="has-children"><a data-ischild="false" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/CLI/gc">CLI</a></li></ul></div></div></nav></div><nav aria-label="Breadcrumb"><ul data-breadcrumbs="[]" class="bau1714551976 bau576550886"><li><a aria-current="page" class="button plain md neutral bau1950728819 neutral plain md" href="/">⌂</a></li></ul></nav><nav aria-label="Table of contents" class="tableOfContent md plain neutral bau3357919381"><ul><li><a href="#examples" aria-current="false">Examples</a><ul><li><a href="#create-a-ingress-for-minikube" aria-current="false">Create a Ingress for minikube</a><span style="display: none;"></span></li></ul></li><li><a href="#source-code-examples" aria-current="false">Source Code Examples</a><span style="display: none;"></span></li><li><a href="#listing" aria-current="false">Listing</a><span style="display: none;"></span></li><li><a href="#dependencies" aria-current="false">Dependencies</a><span style="display: none;"></span></li></ul></nav><article id="main-content" class="bau929264313"><h1 id="ingress">Ingress</h1>
+<p>Provides a <a href="https://kubernetes.io/docs/concepts/services-networking/ingress/">Kubernetes Ingress</a></p>
+<h2 id="examples">Examples</h2>
+<h3 id="create-a-ingress-for-minikube">Create a Ingress for minikube</h3>
+<pre><code class="language-js hljs" data-code="exports.createIngress = async ({
+  provider,
+  config: { restServer, ui },
+  resources: { namespace, serviceWebServer, serviceRestServer },
+}) => {
+  return provider.makeIngress({
+    dependencies: {
+      serviceWebServer,
+      serviceRestServer,
+    },
+    properties: () => ({
+      metadata: {
+        name: &quot;ingress&quot;,
+        namespace: &quot;myNamespace&quot;
+        annotations: {
+          &quot;nginx.ingress.kubernetes.io/use-regex&quot;: &quot;true&quot;,
+        },
+      },
+      spec: {
+        rules: [
+          {
+            http: {
+              paths: [
+                {
+                  path: &quot;/api/.*&quot;,
+                  pathType: &quot;Prefix&quot;,
+                  backend: {
+                    service: {
+                      name: restServer.serviceName,
+                      port: {
+                        number: restServer.port,
+                      },
+                    },
+                  },
+                },
+              ],
+            },
+          },
+          {
+            http: {
+              paths: [
+                {
+                  path: &quot;/.*&quot;,
+                  pathType: &quot;Prefix&quot;,
+                  backend: {
+                    service: {
+                      name: ui.serviceName,
+                      port: {
+                        number: ui.port,
+                      },
+                    },
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    }),
+  });
+" style="position: relative;"><span class="hljs-built_in">exports</span>.<span class="hljs-property">createIngress</span> = <span class="hljs-keyword">async</span> ({
+  provider,
+  <span class="hljs-attr">config</span>: { restServer, ui },
+  <span class="hljs-attr">resources</span>: { namespace, serviceWebServer, serviceRestServer },
+}) =&gt; {
+  <span class="hljs-keyword">return</span> provider.<span class="hljs-title function_">makeIngress</span>({
+    <span class="hljs-attr">dependencies</span>: {
+      serviceWebServer,
+      serviceRestServer,
+    },
+    <span class="hljs-attr">properties</span>: <span class="hljs-function">() =&gt;</span> ({
+      <span class="hljs-attr">metadata</span>: {
+        <span class="hljs-attr">name</span>: <span class="hljs-string">"ingress"</span>,
+        <span class="hljs-attr">namespace</span>: <span class="hljs-string">"myNamespace"</span>
+        <span class="hljs-attr">annotations</span>: {
+          <span class="hljs-string">"nginx.ingress.kubernetes.io/use-regex"</span>: <span class="hljs-string">"true"</span>,
+        },
+      },
+      <span class="hljs-attr">spec</span>: {
+        <span class="hljs-attr">rules</span>: [
+          {
+            <span class="hljs-attr">http</span>: {
+              <span class="hljs-attr">paths</span>: [
+                {
+                  <span class="hljs-attr">path</span>: <span class="hljs-string">"/api/.*"</span>,
+                  <span class="hljs-attr">pathType</span>: <span class="hljs-string">"Prefix"</span>,
+                  <span class="hljs-attr">backend</span>: {
+                    <span class="hljs-attr">service</span>: {
+                      <span class="hljs-attr">name</span>: restServer.<span class="hljs-property">serviceName</span>,
+                      <span class="hljs-attr">port</span>: {
+                        <span class="hljs-attr">number</span>: restServer.<span class="hljs-property">port</span>,
+                      },
+                    },
+                  },
+                },
+              ],
+            },
+          },
+          {
+            <span class="hljs-attr">http</span>: {
+              <span class="hljs-attr">paths</span>: [
+                {
+                  <span class="hljs-attr">path</span>: <span class="hljs-string">"/.*"</span>,
+                  <span class="hljs-attr">pathType</span>: <span class="hljs-string">"Prefix"</span>,
+                  <span class="hljs-attr">backend</span>: {
+                    <span class="hljs-attr">service</span>: {
+                      <span class="hljs-attr">name</span>: ui.<span class="hljs-property">serviceName</span>,
+                      <span class="hljs-attr">port</span>: {
+                        <span class="hljs-attr">number</span>: ui.<span class="hljs-property">port</span>,
+                      },
+                    },
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    }),
+  });
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h2 id="source-code-examples">Source Code Examples</h2>
+<ul>
+<li><a href="https://github.com/grucloud/grucloud/blob/main/examples/starhackit/minikube/ingress.js#L14">ingress on minikube</a></li>
+<li><a href="https://github.com/grucloud/grucloud/blob/main/examples/starhackit/eks-lbc/eksIngress.js#L15">ingress on EKS</a></li>
+</ul>
+<h2 id="listing">Listing</h2>
+<p>The following command list only the <strong>Ingress</strong> type:</p>
+<pre><code class="language-sh hljs" data-code="gc l -t Ingress
+" style="position: relative;">gc l -t Ingress
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<pre><code class="language-sh hljs" data-code="Listing resources on 2 providers: aws, k8s
+✓ aws
+  ✓ Initialising
+  ✓ Listing
+✓ k8s
+  ✓ Initialising
+  ✓ Listing 3/3
+┌───────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│ 1 Ingress from k8s                                                                                        │
+├──────────┬─────────────────────────────────────────────────────────────────────────────────────────┬──────┤
+│ Name     │ Data                                                                                    │ Our  │
+├──────────┼─────────────────────────────────────────────────────────────────────────────────────────┼──────┤
+│ ingress  │ metadata:                                                                               │ Yes  │
+│          │   name: ingress                                                                         │      │
+│          │   namespace: default                                                                    │      │
+│          │   selfLink: /apis/networking.k8s.io/v1beta1/namespaces/default/ingresses/ingress        │      │
+│          │   uid: 03fe436f-8ae8-4fbe-b592-917f18d296ad                                             │      │
+│          │   resourceVersion: 132466                                                               │      │
+│          │   generation: 1                                                                         │      │
+│          │   creationTimestamp: 2021-03-23T15:36:28Z                                               │      │
+│          │   annotations:                                                                          │      │
+│          │     CreatedByProvider: k8s                                                              │      │
+│          │     ManagedBy: GruCloud                                                                 │      │
+│          │     Name: ingress                                                                       │      │
+│          │     alb.ingress.kubernetes.io/certificate-arn: arn:aws:acm:eu-west-2:840541460064:cert… │      │
+│          │     alb.ingress.kubernetes.io/listen-ports: [{&quot;HTTPS&quot;:443}, {&quot;HTTP&quot;:80}]                │      │
+│          │     alb.ingress.kubernetes.io/scheme: internet-facing                                   │      │
+│          │     kubernetes.io/ingress.class: alb                                                    │      │
+│          │     stage: dev                                                                          │      │
+│          │   finalizers:                                                                           │      │
+│          │     - &quot;ingress.k8s.aws/resources&quot;                                                       │      │
+│          │ spec:                                                                                   │      │
+│          │   rules:                                                                                │      │
+│          │     - http:                                                                             │      │
+│          │         paths:                                                                          │      │
+│          │           - path: /api/*                                                                │      │
+│          │             pathType: Prefix                                                            │      │
+│          │             backend:                                                                    │      │
+│          │               serviceName: rest                                                         │      │
+│          │               servicePort: 9000                                                         │      │
+│          │     - http:                                                                             │      │
+│          │         paths:                                                                          │      │
+│          │           - path: /*                                                                    │      │
+│          │             pathType: Prefix                                                            │      │
+│          │             backend:                                                                    │      │
+│          │               serviceName: web                                                          │      │
+│          │               servicePort: 80                                                           │      │
+│          │ status:                                                                                 │      │
+│          │   loadBalancer:                                                                         │      │
+│          │     ingress:                                                                            │      │
+│          │       - hostname: k8s-default-ingress-e514cce9f1-51015254.eu-west-2.elb.amazonaws.com   │      │
+│          │                                                                                         │      │
+└──────────┴─────────────────────────────────────────────────────────────────────────────────────────┴──────┘
+
+
+List Summary:
+Provider: k8s
+┌──────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│ k8s                                                                                                      │
+├────────────────────┬─────────────────────────────────────────────────────────────────────────────────────┤
+│ Ingress            │ ingress                                                                             │
+└────────────────────┴─────────────────────────────────────────────────────────────────────────────────────┘
+1 resource, 1 type, 2 providers
+Command &quot;gc l -t Ingress&quot; executed in 4s
+" style="position: relative;">Listing resources on 2 providers: aws, k8s
+✓ aws
+  ✓ Initialising
+  ✓ Listing
+✓ k8s
+  ✓ Initialising
+  ✓ Listing 3/3
+┌───────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│ 1 Ingress from k8s                                                                                        │
+├──────────┬─────────────────────────────────────────────────────────────────────────────────────────┬──────┤
+│ Name     │ Data                                                                                    │ Our  │
+├──────────┼─────────────────────────────────────────────────────────────────────────────────────────┼──────┤
+│ ingress  │ metadata:                                                                               │ Yes  │
+│          │   name: ingress                                                                         │      │
+│          │   namespace: default                                                                    │      │
+│          │   selfLink: /apis/networking.k8s.io/v1beta1/namespaces/default/ingresses/ingress        │      │
+│          │   uid: 03fe436f-8ae8-4fbe-b592-917f18d296ad                                             │      │
+│          │   resourceVersion: 132466                                                               │      │
+│          │   generation: 1                                                                         │      │
+│          │   creationTimestamp: 2021-03-23T15:36:28Z                                               │      │
+│          │   annotations:                                                                          │      │
+│          │     CreatedByProvider: k8s                                                              │      │
+│          │     ManagedBy: GruCloud                                                                 │      │
+│          │     Name: ingress                                                                       │      │
+│          │     alb.ingress.kubernetes.io/certificate-arn: arn:aws:acm:eu-west-2:840541460064:cert… │      │
+│          │     alb.ingress.kubernetes.io/listen-ports: [{"HTTPS":443}, {"HTTP":80}]                │      │
+│          │     alb.ingress.kubernetes.io/scheme: internet-facing                                   │      │
+│          │     kubernetes.io/ingress.class: alb                                                    │      │
+│          │     stage: dev                                                                          │      │
+│          │   finalizers:                                                                           │      │
+│          │     - "ingress.k8s.aws/resources"                                                       │      │
+│          │ spec:                                                                                   │      │
+│          │   rules:                                                                                │      │
+│          │     - http:                                                                             │      │
+│          │         paths:                                                                          │      │
+│          │           - path: /api/*                                                                │      │
+│          │             pathType: Prefix                                                            │      │
+│          │             backend:                                                                    │      │
+│          │               serviceName: rest                                                         │      │
+│          │               servicePort: 9000                                                         │      │
+│          │     - http:                                                                             │      │
+│          │         paths:                                                                          │      │
+│          │           - path: /*                                                                    │      │
+│          │             pathType: Prefix                                                            │      │
+│          │             backend:                                                                    │      │
+│          │               serviceName: web                                                          │      │
+│          │               servicePort: 80                                                           │      │
+│          │ status:                                                                                 │      │
+│          │   loadBalancer:                                                                         │      │
+│          │     ingress:                                                                            │      │
+│          │       - hostname: k8s-default-ingress-e514cce9f1-51015254.eu-west-2.elb.amazonaws.com   │      │
+│          │                                                                                         │      │
+└──────────┴─────────────────────────────────────────────────────────────────────────────────────────┴──────┘
+
+
+List Summary:
+Provider: k8s
+┌──────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│ k8s                                                                                                      │
+├────────────────────┬─────────────────────────────────────────────────────────────────────────────────────┤
+│ Ingress            │ ingress                                                                             │
+└────────────────────┴─────────────────────────────────────────────────────────────────────────────────────┘
+1 resource, 1 type, 2 providers
+Command "gc l -t Ingress" executed in 4s
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h2 id="dependencies">Dependencies</h2>
+<ul>
+<li><a href="./Namespace">Namespace</a></li>
+</ul></article><nav data-paginationnav="{}" aria-label="pages navigation" class="paginationNavigation md bau778209241"></nav><footer class="bau3782451121"><div class="about"><img src="/grucloud.svg" alt="" width="40" height="40"><p>Copyright © 2026 GruCloud</p><p><a href="https://www.freeprivacypolicy.com/live/ada70892-c887-4a1d-8d0e-29801fe215b2" target="_blank" rel="noopener noreferrer">Privacy Policy</a></p></div><div class="links"><div><h2>Community</h2><ul><li><a href="https://github.com/grucloud/grucloud" target="_blank" rel="noopener noreferrer">GitHub</a></li><li><a href="https://twitter.com/grucloud_iac" target="_blank" rel="noopener noreferrer">Twitter</a></li><li><a href="https://www.youtube.com/channel/UC9gB2acQaqKFkZaZ5q4QfJQ" target="_blank" rel="noopener noreferrer">YouTube</a></li></ul></div><div><h2>Documentation</h2><ul><li><a href="/docs/Providers/AWS/AwsGettingStarted">AWS</a></li><li><a href="/docs/Providers/Google/GoogleGettingStarted">Google Cloud</a></li><li><a href="/docs/Providers/Azure/AzureGettingStarted">Microsoft Azure</a></li><li><a href="/docs/Providers/Kubernetes/K8sGettingStarted">Kubernetes</a></li></ul></div></div></footer></div></div>
+    <script>__BAUSAURUS_SITE_DATA__ = {prod:true}</script>
+  </body>
+</html>

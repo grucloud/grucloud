@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="generator" content="Bausaurus">
+    <title>Document | GruCloud</title>
+    <meta name="og:title" content="Document | GruCloud" />
+    <meta name="description" content="Infrastructure as Code">
+    <meta name="og:description" content="Infrastructure as Code">
+    <meta name="keywords" content="iac" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/grucloud.svg">
+    
+    <link rel="stylesheet" href="/docs/bau-css.ccff4906b7.css">
+    <script type="module" src="/assets/docAppEntry-4e1272ab.js"></script>
+  </head>
+  <body>
+    <div id="app"><div class="bau747545507"><header class="bau1327815804"><div class="bau1923883973"><img alt="GruCloud" src="/grucloud.svg" width="30" height="30"><a class="title" href="/">GruCloud</a><a href="/docs/Introduction">Docs</a></div><a target="_blank" href="https://github.com/grucloud/grucloud" title="GitHub"><img class="bau111154483" alt="GitHub" src="/github.svg" width="30" height="30"></a></header><div class="bau3208534318"><nav aria-label="Menu" pathnamestate="blank" class="bau3609841513 plain neutral md"><div class="animate"><div class="drillDownMenu plain neutral md"><ul class="list bau1658741546 neutral plain md plain neutral md"><li><a data-ischild="true" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/Introduction">Introduction</a></li><li class="has-children"><a data-ischild="false" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/Providers/Providers">Providers</a></li><li class="has-children"><a data-ischild="false" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/CLI/gc">CLI</a></li></ul></div></div></nav></div><nav aria-label="Breadcrumb"><ul data-breadcrumbs="[]" class="bau1714551976 bau576550886"><li><a aria-current="page" class="button plain md neutral bau1950728819 neutral plain md" href="/">⌂</a></li></ul></nav><nav aria-label="Table of contents" class="tableOfContent md plain neutral bau3357919381"><ul><li><a href="#example" aria-current="false">Example</a><span style="display: none;"></span></li><li><a href="#code-examples" aria-current="false">Code Examples</a><span style="display: none;"></span></li><li><a href="#properties" aria-current="false">Properties</a><span style="display: none;"></span></li><li><a href="#dependencies" aria-current="false">Dependencies</a><span style="display: none;"></span></li><li><a href="#list" aria-current="false">List</a><span style="display: none;"></span></li></ul></nav><article id="main-content" class="bau929264313"><h1 id="document">Document</h1>
+<p>Manage a <a href="https://console.aws.amazon.com/systems-manager/automation/execute">System Manager Document</a>.</p>
+<h2 id="example">Example</h2>
+<p>Create a document:</p>
+<pre><code class="language-js hljs" data-code="exports.createResources = () => [
+  {
+    type: &quot;Document&quot;,
+    group: &quot;SSM&quot;,
+    properties: ({}) => ({
+      Content: {
+        schemaVersion: &quot;0.3&quot;,
+        description: &quot;Automation document for the invoking a lambda function&quot;,
+        parameters: {
+          SortKeyInput: {
+            type: &quot;String&quot;,
+          },
+          PartitonKeyInput: {
+            type: &quot;String&quot;,
+          },
+          DocumentInputTableName: {
+            type: &quot;String&quot;,
+          },
+        },
+        mainSteps: [
+          {
+            inputs: {
+              FunctionName: &quot;sam-app-LambdaFunction-QDYroyPbEfQ2&quot;,
+              Payload:
+                '{\n &quot;ssm_automation_parameters&quot;:\n   {\n     &quot;table_name&quot;: &quot;{{DocumentInputTableName}}&quot;,\n     &quot;partition_key_input&quot;: &quot;{{PartitonKeyInput}}&quot;,\n     &quot;sort_key_input&quot;:&quot;{{SortKeyInput}}&quot;\n   }\n}\n',
+            },
+            name: &quot;lambda_invoke&quot;,
+            action: &quot;aws:invokeLambdaFunction&quot;,
+            onFailure: &quot;Abort&quot;,
+          },
+        ],
+      },
+      DocumentType: &quot;Automation&quot;,
+      Name: &quot;sam-app-SsmAutomationDocument-FSUirGoJvvgN&quot;,
+    }),
+    dependencies: ({}) => ({
+      role: &quot;sam-app-AutomationExecutionRole-1AG1YFJPV5DRK&quot;,
+    }),
+];
+" style="position: relative;"><span class="hljs-built_in">exports</span>.<span class="hljs-property">createResources</span> = <span class="hljs-function">() =&gt;</span> [
+  {
+    <span class="hljs-attr">type</span>: <span class="hljs-string">"Document"</span>,
+    <span class="hljs-attr">group</span>: <span class="hljs-string">"SSM"</span>,
+    <span class="hljs-attr">properties</span>: <span class="hljs-function">(<span class="hljs-params">{}</span>) =&gt;</span> ({
+      <span class="hljs-title class_">Content</span>: {
+        <span class="hljs-attr">schemaVersion</span>: <span class="hljs-string">"0.3"</span>,
+        <span class="hljs-attr">description</span>: <span class="hljs-string">"Automation document for the invoking a lambda function"</span>,
+        <span class="hljs-attr">parameters</span>: {
+          <span class="hljs-title class_">SortKeyInput</span>: {
+            <span class="hljs-attr">type</span>: <span class="hljs-string">"String"</span>,
+          },
+          <span class="hljs-title class_">PartitonKeyInput</span>: {
+            <span class="hljs-attr">type</span>: <span class="hljs-string">"String"</span>,
+          },
+          <span class="hljs-title class_">DocumentInputTableName</span>: {
+            <span class="hljs-attr">type</span>: <span class="hljs-string">"String"</span>,
+          },
+        },
+        <span class="hljs-attr">mainSteps</span>: [
+          {
+            <span class="hljs-attr">inputs</span>: {
+              <span class="hljs-title class_">FunctionName</span>: <span class="hljs-string">"sam-app-LambdaFunction-QDYroyPbEfQ2"</span>,
+              <span class="hljs-title class_">Payload</span>:
+                <span class="hljs-string">'{\n "ssm_automation_parameters":\n   {\n     "table_name": "{{DocumentInputTableName}}",\n     "partition_key_input": "{{PartitonKeyInput}}",\n     "sort_key_input":"{{SortKeyInput}}"\n   }\n}\n'</span>,
+            },
+            <span class="hljs-attr">name</span>: <span class="hljs-string">"lambda_invoke"</span>,
+            <span class="hljs-attr">action</span>: <span class="hljs-string">"aws:invokeLambdaFunction"</span>,
+            <span class="hljs-attr">onFailure</span>: <span class="hljs-string">"Abort"</span>,
+          },
+        ],
+      },
+      <span class="hljs-title class_">DocumentType</span>: <span class="hljs-string">"Automation"</span>,
+      <span class="hljs-title class_">Name</span>: <span class="hljs-string">"sam-app-SsmAutomationDocument-FSUirGoJvvgN"</span>,
+    }),
+    <span class="hljs-attr">dependencies</span>: <span class="hljs-function">(<span class="hljs-params">{}</span>) =&gt;</span> ({
+      <span class="hljs-attr">role</span>: <span class="hljs-string">"sam-app-AutomationExecutionRole-1AG1YFJPV5DRK"</span>,
+    }),
+];
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h2 id="code-examples">Code Examples</h2>
+<ul>
+<li><a href="https://github.com/grucloud/grucloud/tree/main/examples/aws/SSM/systems-manager-automation-to-lambda">systems-manager-automation-to-lambda</a></li>
+</ul>
+<h2 id="properties">Properties</h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/AWSJavaScriptSDK/v3/latest/clients/client-ssm/interfaces/createdocumentcommandinput.html">CreateDocumentCommandInput</a></li>
+</ul>
+<h2 id="dependencies">Dependencies</h2>
+<ul>
+<li><a href="../IAM/Role.md">IAM Role</a></li>
+<li><a href="../Lambda/Function.md">Lamda Function</a></li>
+</ul>
+<h2 id="list">List</h2>
+<pre><code class="language-sh hljs" data-code="gc l -t SSM::Document
+" style="position: relative;">gc l -t SSM::Document
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<pre><code class="language-txt hljs" data-code="Listing resources on 1 provider: aws
+✓ aws us-east-1
+  ✓ Initialising
+  ✓ Listing 1/1
+┌──────────────────────────────────────────────────────────────────────────────────────────────┐
+│ 1 SSM::Document from aws                                                                     │
+├──────────────────────────────────────────────────────────────────────────────────────────────┤
+│ name: sam-app-SsmAutomationDocument-FSUirGoJvvgN                                             │
+│ managedByUs: Yes                                                                             │
+│ live:                                                                                        │
+│   Content:                                                                                   │
+│     schemaVersion: 0.3                                                                       │
+│     description: Automation document for the invoking a lambda function                      │
+│     assumeRole: arn:aws:iam::840541460064:role/sam-app-AutomationExecutionRole-1AG1YFJPV5DRK │
+│     parameters:                                                                              │
+│       SortKeyInput:                                                                          │
+│         type: String                                                                         │
+│       PartitonKeyInput:                                                                      │
+│         type: String                                                                         │
+│       DocumentInputTableName:                                                                │
+│         type: String                                                                         │
+│     mainSteps:                                                                               │
+│       - inputs:                                                                              │
+│           FunctionName: sam-app-LambdaFunction-QDYroyPbEfQ2                                  │
+│           Payload: {                                                                         │
+│  &quot;ssm_automation_parameters&quot;:                                                                │
+│    {                                                                                         │
+│      &quot;table_name&quot;: &quot;{{DocumentInputTableName}}&quot;,                                             │
+│      &quot;partition_key_input&quot;: &quot;{{PartitonKeyInput}}&quot;,                                          │
+│      &quot;sort_key_input&quot;:&quot;{{SortKeyInput}}&quot;                                                     │
+│    }                                                                                         │
+│ }                                                                                            │
+│                                                                                              │
+│         name: lambda_invoke                                                                  │
+│         action: aws:invokeLambdaFunction                                                     │
+│         onFailure: Abort                                                                     │
+│   CreatedDate: 2022-08-08T20:00:54.102Z                                                      │
+│   DocumentFormat: JSON                                                                       │
+│   DocumentType: Automation                                                                   │
+│   DocumentVersion: 1                                                                         │
+│   Name: sam-app-SsmAutomationDocument-FSUirGoJvvgN                                           │
+│   Tags:                                                                                      │
+│     - Key: gc-created-by-provider                                                            │
+│       Value: aws                                                                             │
+│     - Key: gc-managed-by                                                                     │
+│       Value: grucloud                                                                        │
+│     - Key: gc-project-name                                                                   │
+│       Value: systems-manager-automation-to-lambda                                            │
+│     - Key: gc-stage                                                                          │
+│       Value: dev                                                                             │
+│     - Key: Name                                                                              │
+│       Value: sam-app-SsmAutomationDocument-FSUirGoJvvgN                                      │
+│                                                                                              │
+└──────────────────────────────────────────────────────────────────────────────────────────────┘
+
+
+List Summary:
+Provider: aws
+┌─────────────────────────────────────────────────────────────────────────────────────────────┐
+│ aws                                                                                         │
+├───────────────┬─────────────────────────────────────────────────────────────────────────────┤
+│ SSM::Document │ sam-app-SsmAutomationDocument-FSUirGoJvvgN                                  │
+└───────────────┴─────────────────────────────────────────────────────────────────────────────┘
+1 resource, 1 type, 1 provider
+Command &quot;gc l -t Document&quot; executed in 4s, 110 MB
+" style="position: relative;">Listing resources on 1 provider: aws
+✓ aws us-east-1
+  ✓ Initialising
+  ✓ Listing 1/1
+┌──────────────────────────────────────────────────────────────────────────────────────────────┐
+│ 1 SSM::Document from aws                                                                     │
+├──────────────────────────────────────────────────────────────────────────────────────────────┤
+│ name: sam-app-SsmAutomationDocument-FSUirGoJvvgN                                             │
+│ managedByUs: Yes                                                                             │
+│ live:                                                                                        │
+│   Content:                                                                                   │
+│     schemaVersion: 0.3                                                                       │
+│     description: Automation document for the invoking a lambda function                      │
+│     assumeRole: arn:aws:iam::840541460064:role/sam-app-AutomationExecutionRole-1AG1YFJPV5DRK │
+│     parameters:                                                                              │
+│       SortKeyInput:                                                                          │
+│         type: String                                                                         │
+│       PartitonKeyInput:                                                                      │
+│         type: String                                                                         │
+│       DocumentInputTableName:                                                                │
+│         type: String                                                                         │
+│     mainSteps:                                                                               │
+│       - inputs:                                                                              │
+│           FunctionName: sam-app-LambdaFunction-QDYroyPbEfQ2                                  │
+│           Payload: {                                                                         │
+│  "ssm_automation_parameters":                                                                │
+│    {                                                                                         │
+│      "table_name": "{{DocumentInputTableName}}",                                             │
+│      "partition_key_input": "{{PartitonKeyInput}}",                                          │
+│      "sort_key_input":"{{SortKeyInput}}"                                                     │
+│    }                                                                                         │
+│ }                                                                                            │
+│                                                                                              │
+│         name: lambda_invoke                                                                  │
+│         action: aws:invokeLambdaFunction                                                     │
+│         onFailure: Abort                                                                     │
+│   CreatedDate: 2022-08-08T20:00:54.102Z                                                      │
+│   DocumentFormat: JSON                                                                       │
+│   DocumentType: Automation                                                                   │
+│   DocumentVersion: 1                                                                         │
+│   Name: sam-app-SsmAutomationDocument-FSUirGoJvvgN                                           │
+│   Tags:                                                                                      │
+│     - Key: gc-created-by-provider                                                            │
+│       Value: aws                                                                             │
+│     - Key: gc-managed-by                                                                     │
+│       Value: grucloud                                                                        │
+│     - Key: gc-project-name                                                                   │
+│       Value: systems-manager-automation-to-lambda                                            │
+│     - Key: gc-stage                                                                          │
+│       Value: dev                                                                             │
+│     - Key: Name                                                                              │
+│       Value: sam-app-SsmAutomationDocument-FSUirGoJvvgN                                      │
+│                                                                                              │
+└──────────────────────────────────────────────────────────────────────────────────────────────┘
+
+
+List Summary:
+Provider: aws
+┌─────────────────────────────────────────────────────────────────────────────────────────────┐
+│ aws                                                                                         │
+├───────────────┬─────────────────────────────────────────────────────────────────────────────┤
+│ SSM::Document │ sam-app-SsmAutomationDocument-FSUirGoJvvgN                                  │
+└───────────────┴─────────────────────────────────────────────────────────────────────────────┘
+1 resource, 1 type, 1 provider
+Command "gc l -t Document" executed in 4s, 110 MB
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre></article><nav data-paginationnav="{}" aria-label="pages navigation" class="paginationNavigation md bau778209241"></nav><footer class="bau3782451121"><div class="about"><img src="/grucloud.svg" alt="" width="40" height="40"><p>Copyright © 2026 GruCloud</p><p><a href="https://www.freeprivacypolicy.com/live/ada70892-c887-4a1d-8d0e-29801fe215b2" target="_blank" rel="noopener noreferrer">Privacy Policy</a></p></div><div class="links"><div><h2>Community</h2><ul><li><a href="https://github.com/grucloud/grucloud" target="_blank" rel="noopener noreferrer">GitHub</a></li><li><a href="https://twitter.com/grucloud_iac" target="_blank" rel="noopener noreferrer">Twitter</a></li><li><a href="https://www.youtube.com/channel/UC9gB2acQaqKFkZaZ5q4QfJQ" target="_blank" rel="noopener noreferrer">YouTube</a></li></ul></div><div><h2>Documentation</h2><ul><li><a href="/docs/Providers/AWS/AwsGettingStarted">AWS</a></li><li><a href="/docs/Providers/Google/GoogleGettingStarted">Google Cloud</a></li><li><a href="/docs/Providers/Azure/AzureGettingStarted">Microsoft Azure</a></li><li><a href="/docs/Providers/Kubernetes/K8sGettingStarted">Kubernetes</a></li></ul></div></div></footer></div></div>
+    <script>__BAUSAURUS_SITE_DATA__ = {prod:true}</script>
+  </body>
+</html>

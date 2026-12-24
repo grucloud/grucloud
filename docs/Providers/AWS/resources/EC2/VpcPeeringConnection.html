@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="generator" content="Bausaurus">
+    <title>Vpc Peering Connection | GruCloud</title>
+    <meta name="og:title" content="Vpc Peering Connection | GruCloud" />
+    <meta name="description" content="Infrastructure as Code">
+    <meta name="og:description" content="Infrastructure as Code">
+    <meta name="keywords" content="iac" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/grucloud.svg">
+    
+    <link rel="stylesheet" href="/docs/bau-css.ccff4906b7.css">
+    <script type="module" src="/assets/docAppEntry-4e1272ab.js"></script>
+  </head>
+  <body>
+    <div id="app"><div class="bau747545507"><header class="bau1327815804"><div class="bau1923883973"><img alt="GruCloud" src="/grucloud.svg" width="30" height="30"><a class="title" href="/">GruCloud</a><a href="/docs/Introduction">Docs</a></div><a target="_blank" href="https://github.com/grucloud/grucloud" title="GitHub"><img class="bau111154483" alt="GitHub" src="/github.svg" width="30" height="30"></a></header><div class="bau3208534318"><nav aria-label="Menu" pathnamestate="blank" class="bau3609841513 plain neutral md"><div class="animate"><div class="drillDownMenu plain neutral md"><ul class="list bau1658741546 neutral plain md plain neutral md"><li><a data-ischild="true" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/Introduction">Introduction</a></li><li class="has-children"><a data-ischild="false" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/Providers/Providers">Providers</a></li><li class="has-children"><a data-ischild="false" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/CLI/gc">CLI</a></li></ul></div></div></nav></div><nav aria-label="Breadcrumb"><ul data-breadcrumbs="[]" class="bau1714551976 bau576550886"><li><a aria-current="page" class="button plain md neutral bau1950728819 neutral plain md" href="/">⌂</a></li></ul></nav><nav aria-label="Table of contents" class="tableOfContent md plain neutral bau3357919381"><ul><li><a href="#sample" aria-current="false">Sample</a><span style="display: none;"></span></li><li><a href="#examples" aria-current="false">Examples</a><span style="display: none;"></span></li><li><a href="#properties" aria-current="false">Properties</a><span style="display: none;"></span></li><li><a href="#dependencies" aria-current="false">Dependencies</a><span style="display: none;"></span></li><li><a href="#used-by" aria-current="false">Used By</a><span style="display: none;"></span></li><li><a href="#list" aria-current="false">List</a><span style="display: none;"></span></li></ul></nav><article id="main-content" class="bau929264313"><h1 id="vpc-peering-connection">Vpc Peering Connection</h1>
+<p>Provides a <a href="https://console.aws.amazon.com/vpc/home?#PeeringConnections:">Vpc Peering Connection</a></p>
+<h3 id="sample">Sample</h3>
+<pre><code class="language-js hljs" data-code="exports.createResources = () => [
+  {
+    type: &quot;VpcPeeringConnection&quot;,
+    group: &quot;EC2&quot;,
+    properties: ({ config }) => ({
+      AccepterVpcInfo: {
+        CidrBlock: &quot;10.1.0.0/16&quot;,
+        CidrBlockSet: [
+          {
+            CidrBlock: &quot;10.1.0.0/16&quot;,
+          },
+        ],
+        OwnerId: `${config.accountId()}`,
+        PeeringOptions: {
+          AllowDnsResolutionFromRemoteVpc: false,
+          AllowEgressFromLocalClassicLinkToRemoteVpc: false,
+          AllowEgressFromLocalVpcToRemoteClassicLink: false,
+        },
+        Region: config.regionSecondary,
+      },
+      RequesterVpcInfo: {
+        OwnerId: `${config.accountId()}`,
+        Region: config.region,
+      },
+    }),
+    dependencies: ({}) => ({
+      vpc: &quot;my-vpc&quot;,
+      vpcPeer: &quot;vpc-peer&quot;,
+    }),
+  },
+];
+" style="position: relative;"><span class="hljs-built_in">exports</span>.<span class="hljs-property">createResources</span> = <span class="hljs-function">() =&gt;</span> [
+  {
+    <span class="hljs-attr">type</span>: <span class="hljs-string">"VpcPeeringConnection"</span>,
+    <span class="hljs-attr">group</span>: <span class="hljs-string">"EC2"</span>,
+    <span class="hljs-attr">properties</span>: <span class="hljs-function">(<span class="hljs-params">{ config }</span>) =&gt;</span> ({
+      <span class="hljs-title class_">AccepterVpcInfo</span>: {
+        <span class="hljs-title class_">CidrBlock</span>: <span class="hljs-string">"10.1.0.0/16"</span>,
+        <span class="hljs-title class_">CidrBlockSet</span>: [
+          {
+            <span class="hljs-title class_">CidrBlock</span>: <span class="hljs-string">"10.1.0.0/16"</span>,
+          },
+        ],
+        <span class="hljs-title class_">OwnerId</span>: <span class="hljs-string">`<span class="hljs-subst">${config.accountId()}</span>`</span>,
+        <span class="hljs-title class_">PeeringOptions</span>: {
+          <span class="hljs-title class_">AllowDnsResolutionFromRemoteVpc</span>: <span class="hljs-literal">false</span>,
+          <span class="hljs-title class_">AllowEgressFromLocalClassicLinkToRemoteVpc</span>: <span class="hljs-literal">false</span>,
+          <span class="hljs-title class_">AllowEgressFromLocalVpcToRemoteClassicLink</span>: <span class="hljs-literal">false</span>,
+        },
+        <span class="hljs-title class_">Region</span>: config.<span class="hljs-property">regionSecondary</span>,
+      },
+      <span class="hljs-title class_">RequesterVpcInfo</span>: {
+        <span class="hljs-title class_">OwnerId</span>: <span class="hljs-string">`<span class="hljs-subst">${config.accountId()}</span>`</span>,
+        <span class="hljs-title class_">Region</span>: config.<span class="hljs-property">region</span>,
+      },
+    }),
+    <span class="hljs-attr">dependencies</span>: <span class="hljs-function">(<span class="hljs-params">{}</span>) =&gt;</span> ({
+      <span class="hljs-attr">vpc</span>: <span class="hljs-string">"my-vpc"</span>,
+      <span class="hljs-attr">vpcPeer</span>: <span class="hljs-string">"vpc-peer"</span>,
+    }),
+  },
+];
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h3 id="examples">Examples</h3>
+<ul>
+<li><a href="https://github.com/grucloud/grucloud/tree/main/examples/aws/EC2/Vpc/vpc-peering">vpc-peering</a></li>
+</ul>
+<h3 id="properties">Properties</h3>
+<ul>
+<li><a href="https://docs.aws.amazon.com/AWSJavaScriptSDK/v3/latest/clients/client-ec2/interfaces/createvpcpeeringconnectioncommandinput.html">CreateVpcPeeringConnectionCommandInput</a></li>
+</ul>
+<h3 id="dependencies">Dependencies</h3>
+<ul>
+<li><a href="./Vpc.md">Vpc</a></li>
+</ul>
+<h3 id="used-by">Used By</h3>
+<ul>
+<li><a href="./VpcPeeringConnectionAccepter.md">VpcPeeringConnectionAccepter</a></li>
+</ul>
+<h3 id="list">List</h3>
+<pre><code class="language-sh hljs" data-code="gc l -t EC2::VpcPeeringConnection
+" style="position: relative;">gc l -t EC2::VpcPeeringConnection
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<pre><code class="language-sh hljs" data-code="Listing resources on 2 providers: aws-primary, aws-secondary
+✓ aws-primary us-east-1 regionA
+  ✓ Initialising
+  ✓ Listing 2/2
+✓ aws-secondary us-west-2 regionB
+  ✓ Initialising
+  ✓ Listing 2/2
+┌────────────────────────────────────────────────────────────────────────────────────────┐
+│ 1 EC2::VpcPeeringConnection from aws-primary                                           │
+├────────────────────────────────────────────────────────────────────────────────────────┤
+│ name: vpc-peering::my-vpc::vpc-peer                                                    │
+│ managedByUs: Yes                                                                       │
+│ live:                                                                                  │
+│   AccepterVpcInfo:                                                                     │
+│     CidrBlock: 10.1.0.0/16                                                             │
+│     CidrBlockSet:                                                                      │
+│       - CidrBlock: 10.1.0.0/16                                                         │
+│     OwnerId: 840541460064                                                              │
+│     PeeringOptions:                                                                    │
+│       AllowDnsResolutionFromRemoteVpc: false                                           │
+│       AllowEgressFromLocalClassicLinkToRemoteVpc: false                                │
+│       AllowEgressFromLocalVpcToRemoteClassicLink: false                                │
+│     VpcId: vpc-0dbe3000cd501841f                                                       │
+│     Region: us-west-2                                                                  │
+│   RequesterVpcInfo:                                                                    │
+│     CidrBlock: 10.0.0.0/16                                                             │
+│     CidrBlockSet:                                                                      │
+│       - CidrBlock: 10.0.0.0/16                                                         │
+│     OwnerId: 840541460064                                                              │
+│     PeeringOptions:                                                                    │
+│       AllowDnsResolutionFromRemoteVpc: false                                           │
+│       AllowEgressFromLocalClassicLinkToRemoteVpc: false                                │
+│       AllowEgressFromLocalVpcToRemoteClassicLink: false                                │
+│     VpcId: vpc-07177689fb2b89baa                                                       │
+│     Region: us-east-1                                                                  │
+│   Status:                                                                              │
+│     Code: active                                                                       │
+│     Message: Active                                                                    │
+│   Tags:                                                                                │
+│     - Key: gc-created-by-provider                                                      │
+│       Value: aws-primary                                                               │
+│     - Key: gc-managed-by                                                               │
+│       Value: grucloud                                                                  │
+│     - Key: gc-project-name                                                             │
+│       Value: vpc-peering                                                               │
+│     - Key: gc-stage                                                                    │
+│       Value: dev                                                                       │
+│   VpcPeeringConnectionId: pcx-0e7232624e04c731f                                        │
+│                                                                                        │
+└────────────────────────────────────────────────────────────────────────────────────────┘
+
+
+List Summary:
+Provider: aws-primary
+┌───────────────────────────────────────────────────────────────────────────────────────┐
+│ aws-primary                                                                           │
+├───────────────────────────┬───────────────────────────────────────────────────────────┤
+│ EC2::VpcPeeringConnection │ vpc-peering::my-vpc::vpc-peer                             │
+└───────────────────────────┴───────────────────────────────────────────────────────────┘
+Provider: aws-secondary
+┌───────────────────────────────────────────────────────────────────────────────────────┐
+│ aws-secondary                                                                         │
+└───────────────────────────────────────────────────────────────────────────────────────┘
+1 resource, 1 type, 2 providers
+Command &quot;gc l -t EC2::VpcPeeringConnection&quot; executed in 8s, 102 MB
+
+" style="position: relative;">Listing resources on 2 providers: aws-primary, aws-secondary
+✓ aws-primary us-east-1 regionA
+  ✓ Initialising
+  ✓ Listing 2/2
+✓ aws-secondary us-west-2 regionB
+  ✓ Initialising
+  ✓ Listing 2/2
+┌────────────────────────────────────────────────────────────────────────────────────────┐
+│ 1 EC2::VpcPeeringConnection from aws-primary                                           │
+├────────────────────────────────────────────────────────────────────────────────────────┤
+│ name: vpc-peering::my-vpc::vpc-peer                                                    │
+│ managedByUs: Yes                                                                       │
+│ live:                                                                                  │
+│   AccepterVpcInfo:                                                                     │
+│     CidrBlock: 10.1.0.0/16                                                             │
+│     CidrBlockSet:                                                                      │
+│       - CidrBlock: 10.1.0.0/16                                                         │
+│     OwnerId: 840541460064                                                              │
+│     PeeringOptions:                                                                    │
+│       AllowDnsResolutionFromRemoteVpc: false                                           │
+│       AllowEgressFromLocalClassicLinkToRemoteVpc: false                                │
+│       AllowEgressFromLocalVpcToRemoteClassicLink: false                                │
+│     VpcId: vpc-0dbe3000cd501841f                                                       │
+│     Region: us-west-2                                                                  │
+│   RequesterVpcInfo:                                                                    │
+│     CidrBlock: 10.0.0.0/16                                                             │
+│     CidrBlockSet:                                                                      │
+│       - CidrBlock: 10.0.0.0/16                                                         │
+│     OwnerId: 840541460064                                                              │
+│     PeeringOptions:                                                                    │
+│       AllowDnsResolutionFromRemoteVpc: false                                           │
+│       AllowEgressFromLocalClassicLinkToRemoteVpc: false                                │
+│       AllowEgressFromLocalVpcToRemoteClassicLink: false                                │
+│     VpcId: vpc-07177689fb2b89baa                                                       │
+│     Region: us-east-1                                                                  │
+│   Status:                                                                              │
+│     Code: active                                                                       │
+│     Message: Active                                                                    │
+│   Tags:                                                                                │
+│     - Key: gc-created-by-provider                                                      │
+│       Value: aws-primary                                                               │
+│     - Key: gc-managed-by                                                               │
+│       Value: grucloud                                                                  │
+│     - Key: gc-project-name                                                             │
+│       Value: vpc-peering                                                               │
+│     - Key: gc-stage                                                                    │
+│       Value: dev                                                                       │
+│   VpcPeeringConnectionId: pcx-0e7232624e04c731f                                        │
+│                                                                                        │
+└────────────────────────────────────────────────────────────────────────────────────────┘
+
+
+List Summary:
+Provider: aws-primary
+┌───────────────────────────────────────────────────────────────────────────────────────┐
+│ aws-primary                                                                           │
+├───────────────────────────┬───────────────────────────────────────────────────────────┤
+│ EC2::VpcPeeringConnection │ vpc-peering::my-vpc::vpc-peer                             │
+└───────────────────────────┴───────────────────────────────────────────────────────────┘
+Provider: aws-secondary
+┌───────────────────────────────────────────────────────────────────────────────────────┐
+│ aws-secondary                                                                         │
+└───────────────────────────────────────────────────────────────────────────────────────┘
+1 resource, 1 type, 2 providers
+Command "gc l -t EC2::VpcPeeringConnection" executed in 8s, 102 MB
+
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre></article><nav data-paginationnav="{}" aria-label="pages navigation" class="paginationNavigation md bau778209241"></nav><footer class="bau3782451121"><div class="about"><img src="/grucloud.svg" alt="" width="40" height="40"><p>Copyright © 2026 GruCloud</p><p><a href="https://www.freeprivacypolicy.com/live/ada70892-c887-4a1d-8d0e-29801fe215b2" target="_blank" rel="noopener noreferrer">Privacy Policy</a></p></div><div class="links"><div><h2>Community</h2><ul><li><a href="https://github.com/grucloud/grucloud" target="_blank" rel="noopener noreferrer">GitHub</a></li><li><a href="https://twitter.com/grucloud_iac" target="_blank" rel="noopener noreferrer">Twitter</a></li><li><a href="https://www.youtube.com/channel/UC9gB2acQaqKFkZaZ5q4QfJQ" target="_blank" rel="noopener noreferrer">YouTube</a></li></ul></div><div><h2>Documentation</h2><ul><li><a href="/docs/Providers/AWS/AwsGettingStarted">AWS</a></li><li><a href="/docs/Providers/Google/GoogleGettingStarted">Google Cloud</a></li><li><a href="/docs/Providers/Azure/AzureGettingStarted">Microsoft Azure</a></li><li><a href="/docs/Providers/Kubernetes/K8sGettingStarted">Kubernetes</a></li></ul></div></div></footer></div></div>
+    <script>__BAUSAURUS_SITE_DATA__ = {prod:true}</script>
+  </body>
+</html>

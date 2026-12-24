@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="generator" content="Bausaurus">
+    <title>Record | GruCloud</title>
+    <meta name="og:title" content="Record | GruCloud" />
+    <meta name="description" content="Infrastructure as Code">
+    <meta name="og:description" content="Infrastructure as Code">
+    <meta name="keywords" content="iac" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/grucloud.svg">
+    
+    <link rel="stylesheet" href="/docs/bau-css.ccff4906b7.css">
+    <script type="module" src="/assets/docAppEntry-4e1272ab.js"></script>
+  </head>
+  <body>
+    <div id="app"><div class="bau747545507"><header class="bau1327815804"><div class="bau1923883973"><img alt="GruCloud" src="/grucloud.svg" width="30" height="30"><a class="title" href="/">GruCloud</a><a href="/docs/Introduction">Docs</a></div><a target="_blank" href="https://github.com/grucloud/grucloud" title="GitHub"><img class="bau111154483" alt="GitHub" src="/github.svg" width="30" height="30"></a></header><div class="bau3208534318"><nav aria-label="Menu" pathnamestate="blank" class="bau3609841513 plain neutral md"><div class="animate"><div class="drillDownMenu plain neutral md"><ul class="list bau1658741546 neutral plain md plain neutral md"><li><a data-ischild="true" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/Introduction">Introduction</a></li><li class="has-children"><a data-ischild="false" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/Providers/Providers">Providers</a></li><li class="has-children"><a data-ischild="false" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/CLI/gc">CLI</a></li></ul></div></div></nav></div><nav aria-label="Breadcrumb"><ul data-breadcrumbs="[]" class="bau1714551976 bau576550886"><li><a aria-current="page" class="button plain md neutral bau1950728819 neutral plain md" href="/">⌂</a></li></ul></nav><nav aria-label="Table of contents" class="tableOfContent md plain neutral bau3357919381"><ul><li><a href="#examples" aria-current="false">Examples</a><ul><li><a href="#cname-from-a-certificate" aria-current="false">CNAME from a certificate</a><span style="display: none;"></span></li><li><a href="#txt-record" aria-current="false">TXT record</a><span style="display: none;"></span></li><li><a href="#a-record-from-an-elastic-ip-address" aria-current="false">A record from an elastic IP address</a><span style="display: none;"></span></li><li><a href="#alias-for-a-cloud-front-distribution" aria-current="false">Alias for a CloudFront Distribution</a><span style="display: none;"></span></li></ul></li><li><a href="#source-code-examples" aria-current="false">Source Code Examples</a><span style="display: none;"></span></li><li><a href="#properties" aria-current="false">Properties</a><span style="display: none;"></span></li><li><a href="#dependencies" aria-current="false">Dependencies</a><span style="display: none;"></span></li><li><a href="#list" aria-current="false">List</a><span style="display: none;"></span></li></ul></nav><article id="main-content" class="bau929264313"><h1 id="record">Record</h1>
+<p>Provides a single <a href="https://console.aws.amazon.com/route53/v2/home#Dashboard">Route53 Record</a></p>
+<h2 id="examples">Examples</h2>
+<h3 id="cname-from-a-certificate">CNAME from a certificate</h3>
+<p>Verify a certificate with DNS validation by adding a CNAME record.</p>
+<pre><code class="language-js hljs" data-code="exports.createResources = () => [
+  { type: &quot;Certificate&quot;, group: &quot;ACM&quot;, name: &quot;grucloud.org&quot; },
+  {
+    type: &quot;HostedZone&quot;,
+    group: &quot;Route53&quot;,
+    name: &quot;grucloud.org.&quot;,
+    dependencies: () => ({
+      domain: &quot;grucloud.org&quot;,
+    }),
+  },
+  {
+    type: &quot;Record&quot;,
+    group: &quot;Route53&quot;,
+    dependencies: () => ({
+      hostedZone: &quot;grucloud.org.&quot;,
+      certificate: &quot;grucloud.org&quot;,
+    }),
+  },
+  {
+    type: &quot;Domain&quot;,
+    group: &quot;Route53Domains&quot;,
+    name: &quot;grucloud.org&quot;,
+    readOnly: true,
+  },
+];
+" style="position: relative;"><span class="hljs-built_in">exports</span>.<span class="hljs-property">createResources</span> = <span class="hljs-function">() =&gt;</span> [
+  { <span class="hljs-attr">type</span>: <span class="hljs-string">"Certificate"</span>, <span class="hljs-attr">group</span>: <span class="hljs-string">"ACM"</span>, <span class="hljs-attr">name</span>: <span class="hljs-string">"grucloud.org"</span> },
+  {
+    <span class="hljs-attr">type</span>: <span class="hljs-string">"HostedZone"</span>,
+    <span class="hljs-attr">group</span>: <span class="hljs-string">"Route53"</span>,
+    <span class="hljs-attr">name</span>: <span class="hljs-string">"grucloud.org."</span>,
+    <span class="hljs-attr">dependencies</span>: <span class="hljs-function">() =&gt;</span> ({
+      <span class="hljs-attr">domain</span>: <span class="hljs-string">"grucloud.org"</span>,
+    }),
+  },
+  {
+    <span class="hljs-attr">type</span>: <span class="hljs-string">"Record"</span>,
+    <span class="hljs-attr">group</span>: <span class="hljs-string">"Route53"</span>,
+    <span class="hljs-attr">dependencies</span>: <span class="hljs-function">() =&gt;</span> ({
+      <span class="hljs-attr">hostedZone</span>: <span class="hljs-string">"grucloud.org."</span>,
+      <span class="hljs-attr">certificate</span>: <span class="hljs-string">"grucloud.org"</span>,
+    }),
+  },
+  {
+    <span class="hljs-attr">type</span>: <span class="hljs-string">"Domain"</span>,
+    <span class="hljs-attr">group</span>: <span class="hljs-string">"Route53Domains"</span>,
+    <span class="hljs-attr">name</span>: <span class="hljs-string">"grucloud.org"</span>,
+    <span class="hljs-attr">readOnly</span>: <span class="hljs-literal">true</span>,
+  },
+];
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h3 id="txt-record">TXT record</h3>
+<p>Let's add TXT record to verify a domain ownership:</p>
+<pre><code class="language-js hljs" data-code="exports.createResources = () => [
+  {
+    type: &quot;HostedZone&quot;,
+    group: &quot;Route53&quot;,
+    name: &quot;grucloud.org.&quot;,
+    dependencies: () => ({
+      domain: &quot;grucloud.org&quot;,
+    }),
+  },
+  {
+    type: &quot;Record&quot;,
+    group: &quot;Route53&quot;,
+    properties: ({}) => ({
+      Name: &quot;gcrun.grucloud.org.&quot;,
+      Type: &quot;TXT&quot;,
+      TTL: 300,
+      ResourceRecords: [
+        {
+          Value:
+            '&quot;google-site-verification=ZXCVBNMF8sKTj__itc4iAXA4my_hB-bzUlCFGHJK&quot;',
+        },
+      ],
+    }),
+    dependencies: () => ({
+      hostedZone: &quot;grucloud.org.&quot;,
+    }),
+  },
+  {
+    type: &quot;Domain&quot;,
+    group: &quot;Route53Domains&quot;,
+    name: &quot;grucloud.org&quot;,
+    readOnly: true,
+  },
+];
+" style="position: relative;"><span class="hljs-built_in">exports</span>.<span class="hljs-property">createResources</span> = <span class="hljs-function">() =&gt;</span> [
+  {
+    <span class="hljs-attr">type</span>: <span class="hljs-string">"HostedZone"</span>,
+    <span class="hljs-attr">group</span>: <span class="hljs-string">"Route53"</span>,
+    <span class="hljs-attr">name</span>: <span class="hljs-string">"grucloud.org."</span>,
+    <span class="hljs-attr">dependencies</span>: <span class="hljs-function">() =&gt;</span> ({
+      <span class="hljs-attr">domain</span>: <span class="hljs-string">"grucloud.org"</span>,
+    }),
+  },
+  {
+    <span class="hljs-attr">type</span>: <span class="hljs-string">"Record"</span>,
+    <span class="hljs-attr">group</span>: <span class="hljs-string">"Route53"</span>,
+    <span class="hljs-attr">properties</span>: <span class="hljs-function">(<span class="hljs-params">{}</span>) =&gt;</span> ({
+      <span class="hljs-title class_">Name</span>: <span class="hljs-string">"gcrun.grucloud.org."</span>,
+      <span class="hljs-title class_">Type</span>: <span class="hljs-string">"TXT"</span>,
+      <span class="hljs-attr">TTL</span>: <span class="hljs-number">300</span>,
+      <span class="hljs-title class_">ResourceRecords</span>: [
+        {
+          <span class="hljs-title class_">Value</span>:
+            <span class="hljs-string">'"google-site-verification=ZXCVBNMF8sKTj__itc4iAXA4my_hB-bzUlCFGHJK"'</span>,
+        },
+      ],
+    }),
+    <span class="hljs-attr">dependencies</span>: <span class="hljs-function">() =&gt;</span> ({
+      <span class="hljs-attr">hostedZone</span>: <span class="hljs-string">"grucloud.org."</span>,
+    }),
+  },
+  {
+    <span class="hljs-attr">type</span>: <span class="hljs-string">"Domain"</span>,
+    <span class="hljs-attr">group</span>: <span class="hljs-string">"Route53Domains"</span>,
+    <span class="hljs-attr">name</span>: <span class="hljs-string">"grucloud.org"</span>,
+    <span class="hljs-attr">readOnly</span>: <span class="hljs-literal">true</span>,
+  },
+];
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h3 id="a-record-from-an-elastic-ip-address">A record from an elastic IP address</h3>
+<p>Ads a IPv4 A record from an elastic IP address</p>
+<pre><code class="language-js hljs" data-code="exports.createResources = () => [
+  {
+    type: &quot;ElasticIpAddress&quot;,
+    group: &quot;EC2&quot;,
+    name: &quot;myip&quot;,
+  },
+  {
+    type: &quot;HostedZone&quot;,
+    group: &quot;Route53&quot;,
+    name: &quot;grucloud.org.&quot;,
+    dependencies: () => ({
+      domain: &quot;grucloud.org&quot;,
+    }),
+  },
+  {
+    type: &quot;Record&quot;,
+    group: &quot;Route53&quot;,
+    properties: ({ getId }) => ({
+      Name: &quot;grucloud.org.&quot;,
+      Type: &quot;A&quot;,
+      TTL: 300,
+      ResourceRecords: [
+        {
+          Value: getId({
+            type: &quot;ElasticIpAddress&quot;,
+            group: &quot;EC2&quot;,
+            name: &quot;myip&quot;,
+            path: &quot;live.PublicIp&quot;,
+          }),
+        },
+      ],
+    }),
+    dependencies: () => ({
+      hostedZone: &quot;grucloud.org.&quot;,
+      elasticIpAddress: &quot;myip&quot;,
+    }),
+  },
+];
+" style="position: relative;"><span class="hljs-built_in">exports</span>.<span class="hljs-property">createResources</span> = <span class="hljs-function">() =&gt;</span> [
+  {
+    <span class="hljs-attr">type</span>: <span class="hljs-string">"ElasticIpAddress"</span>,
+    <span class="hljs-attr">group</span>: <span class="hljs-string">"EC2"</span>,
+    <span class="hljs-attr">name</span>: <span class="hljs-string">"myip"</span>,
+  },
+  {
+    <span class="hljs-attr">type</span>: <span class="hljs-string">"HostedZone"</span>,
+    <span class="hljs-attr">group</span>: <span class="hljs-string">"Route53"</span>,
+    <span class="hljs-attr">name</span>: <span class="hljs-string">"grucloud.org."</span>,
+    <span class="hljs-attr">dependencies</span>: <span class="hljs-function">() =&gt;</span> ({
+      <span class="hljs-attr">domain</span>: <span class="hljs-string">"grucloud.org"</span>,
+    }),
+  },
+  {
+    <span class="hljs-attr">type</span>: <span class="hljs-string">"Record"</span>,
+    <span class="hljs-attr">group</span>: <span class="hljs-string">"Route53"</span>,
+    <span class="hljs-attr">properties</span>: <span class="hljs-function">(<span class="hljs-params">{ getId }</span>) =&gt;</span> ({
+      <span class="hljs-title class_">Name</span>: <span class="hljs-string">"grucloud.org."</span>,
+      <span class="hljs-title class_">Type</span>: <span class="hljs-string">"A"</span>,
+      <span class="hljs-attr">TTL</span>: <span class="hljs-number">300</span>,
+      <span class="hljs-title class_">ResourceRecords</span>: [
+        {
+          <span class="hljs-title class_">Value</span>: <span class="hljs-title function_">getId</span>({
+            <span class="hljs-attr">type</span>: <span class="hljs-string">"ElasticIpAddress"</span>,
+            <span class="hljs-attr">group</span>: <span class="hljs-string">"EC2"</span>,
+            <span class="hljs-attr">name</span>: <span class="hljs-string">"myip"</span>,
+            <span class="hljs-attr">path</span>: <span class="hljs-string">"live.PublicIp"</span>,
+          }),
+        },
+      ],
+    }),
+    <span class="hljs-attr">dependencies</span>: <span class="hljs-function">() =&gt;</span> ({
+      <span class="hljs-attr">hostedZone</span>: <span class="hljs-string">"grucloud.org."</span>,
+      <span class="hljs-attr">elasticIpAddress</span>: <span class="hljs-string">"myip"</span>,
+    }),
+  },
+];
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h3 id="alias-for-a-cloud-front-distribution">Alias for a CloudFront Distribution</h3>
+<p>Add an alias entry to the the CloudFront distribution domain name</p>
+<pre><code class="language-js hljs" data-code="exports.createResources = () => [
+  {
+    type: &quot;HostedZone&quot;,
+    group: &quot;Route53&quot;,
+    name: &quot;dev.cloudfront.aws.test.grucloud.org.&quot;,
+    dependencies: () => ({
+      domain: &quot;grucloud.org&quot;,
+    }),
+  },
+  {
+    type: &quot;Record&quot;,
+    group: &quot;Route53&quot;,
+    dependencies: () => ({
+      hostedZone: &quot;dev.cloudfront.aws.test.grucloud.org.&quot;,
+      distribution: &quot;distribution-cloudfront.aws.test.grucloud.org-dev&quot;,
+    }),
+  },
+];
+" style="position: relative;"><span class="hljs-built_in">exports</span>.<span class="hljs-property">createResources</span> = <span class="hljs-function">() =&gt;</span> [
+  {
+    <span class="hljs-attr">type</span>: <span class="hljs-string">"HostedZone"</span>,
+    <span class="hljs-attr">group</span>: <span class="hljs-string">"Route53"</span>,
+    <span class="hljs-attr">name</span>: <span class="hljs-string">"dev.cloudfront.aws.test.grucloud.org."</span>,
+    <span class="hljs-attr">dependencies</span>: <span class="hljs-function">() =&gt;</span> ({
+      <span class="hljs-attr">domain</span>: <span class="hljs-string">"grucloud.org"</span>,
+    }),
+  },
+  {
+    <span class="hljs-attr">type</span>: <span class="hljs-string">"Record"</span>,
+    <span class="hljs-attr">group</span>: <span class="hljs-string">"Route53"</span>,
+    <span class="hljs-attr">dependencies</span>: <span class="hljs-function">() =&gt;</span> ({
+      <span class="hljs-attr">hostedZone</span>: <span class="hljs-string">"dev.cloudfront.aws.test.grucloud.org."</span>,
+      <span class="hljs-attr">distribution</span>: <span class="hljs-string">"distribution-cloudfront.aws.test.grucloud.org-dev"</span>,
+    }),
+  },
+];
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h2 id="source-code-examples">Source Code Examples</h2>
+<ul>
+<li><a href="https://github.com/grucloud/grucloud/blob/main/examples/aws/ACM/certificate">ACM Certificate</a></li>
+<li><a href="https://github.com/grucloud/grucloud/blob/main/examples/aws/ApiGatewayV2/http-lambda">ApiGatewayV2 http-lambda</a></li>
+<li><a href="https://github.com/grucloud/grucloud/tree/main/examples/aws/CloudFront/website-https">CloudFront Distribution</a></li>
+<li><a href="https://github.com/grucloud/grucloud/blob/main/examples/aws/ElasticLoadBalancingV2/load-balancer">ElasticLoadBalancingV2 Alias record for a load balancer</a></li>
+<li><a href="https://github.com/grucloud/grucloud/tree/main/examples/aws/CloudFront/website-https">Alias record for a Cloudfront distribution</a></li>
+<li><a href="https://github.com/grucloud/grucloud/blob/main/examples/aws/Route53/txt-record">TXT record and hosted zone </a></li>
+<li><a href="https://github.com/grucloud/grucloud/blob/main/examples/aws/Route53/health-check">health-check simple example</a></li>
+<li><a href="https://github.com/grucloud/grucloud/blob/main/examples/aws/Route53/dns-record-ip-address">A Record to an elastic IP address</a></li>
+<li><a href="https://github.com/grucloud/grucloud/tree/main/examples/aws/CognitoIdentityServiceProvider/identity-provider">CognitoIdentityServiceProvider identity-provider</a></li>
+</ul>
+<h2 id="properties">Properties</h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/AWSJavaScriptSDK/v3/latest/clients/client-route-53/interfaces/changeresourcerecordsetscommandinput.html">ChangeResourceRecordSetsCommandInput</a></li>
+</ul>
+<h2 id="dependencies">Dependencies</h2>
+<ul>
+<li><a href="../ACM/Certificate">ACM Certificate</a></li>
+<li><a href="../ApiGatewayV2/DomainName.md">ApiGatewayV2 DomainName</a></li>
+<li><a href="../CloudFront/Distribution.md">CloudFront Distribution</a></li>
+<li><a href="../EC2/ElasticIpAddress.md">EC2 Elastic IP Address</a></li>
+<li><a href="../EC2/VpcEndpoint.md">EC2 Vpc Endpoint</a></li>
+<li><a href="../ElasticLoadBalancingV2/LoadBalancer.md">ElasticLoadBalancingV2 LoadBalancer</a></li>
+<li><a href="./HostedZone.md">Route53 HostedZone</a></li>
+<li><a href="./HealthCheck.md">Route53 HealthCheck</a></li>
+</ul>
+<h2 id="list">List</h2>
+<pre><code class="language-sh hljs" data-code="gc l -t Route53::Record
+" style="position: relative;">gc l -t Route53::Record
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<pre><code class="language-txt hljs" data-code="Listing resources on 1 provider: aws
+✓ aws us-east-1
+  ✓ Initialising
+  ✓ Listing 3/3
+┌───────────────────────────────────────────────────────────────────────────┐
+│ 3 Route53::Record from aws                                                │
+├───────────────────────────────────────────────────────────────────────────┤
+│ name: record::NS::grucloud.org.                                           │
+│ managedByUs: Yes                                                          │
+│ live:                                                                     │
+│   Name: grucloud.org.                                                     │
+│   Type: NS                                                                │
+│   TTL: 172800                                                             │
+│   ResourceRecords:                                                        │
+│     - Value: ns-39.awsdns-04.com.                                         │
+│     - Value: ns-1621.awsdns-10.co.uk.                                     │
+│     - Value: ns-1344.awsdns-40.org.                                       │
+│     - Value: ns-793.awsdns-35.net.                                        │
+│   HostedZoneId: Z0150486BN9SN0JQWCYZ                                      │
+│                                                                           │
+├───────────────────────────────────────────────────────────────────────────┤
+│ name: record::SOA::grucloud.org.                                          │
+│ managedByUs: Yes                                                          │
+│ live:                                                                     │
+│   Name: grucloud.org.                                                     │
+│   Type: SOA                                                               │
+│   TTL: 900                                                                │
+│   ResourceRecords:                                                        │
+│     - Value: ns-39.awsdns-04.com. awsdns-hostmaster.amazon.com. 1 7200 9… │
+│   HostedZoneId: Z0150486BN9SN0JQWCYZ                                      │
+│                                                                           │
+├───────────────────────────────────────────────────────────────────────────┤
+│ name: record::TXT::gcrun.grucloud.org.                                    │
+│ managedByUs: Yes                                                          │
+│ live:                                                                     │
+│   Name: gcrun.grucloud.org.                                               │
+│   Type: TXT                                                               │
+│   TTL: 300                                                                │
+│   ResourceRecords:                                                        │
+│     - Value: &quot;google-site-verification=DPVEQ54F8sKTj__itc4iAXA4my_hB-bzU… │
+│   HostedZoneId: Z0150486BN9SN0JQWCYZ                                      │
+│                                                                           │
+└───────────────────────────────────────────────────────────────────────────┘
+
+
+List Summary:
+Provider: aws
+┌──────────────────────────────────────────────────────────────────────────┐
+│ aws                                                                      │
+├─────────────────┬────────────────────────────────────────────────────────┤
+│ Route53::Record │ record::NS::grucloud.org.                              │
+│                 │ record::SOA::grucloud.org.                             │
+│                 │ record::TXT::gcrun.grucloud.org.                       │
+└─────────────────┴────────────────────────────────────────────────────────┘
+3 resources, 1 type, 1 provider
+Command &quot;gc l -t Route53::Record&quot; executed in 6s, 105 MB
+" style="position: relative;">Listing resources on 1 provider: aws
+✓ aws us-east-1
+  ✓ Initialising
+  ✓ Listing 3/3
+┌───────────────────────────────────────────────────────────────────────────┐
+│ 3 Route53::Record from aws                                                │
+├───────────────────────────────────────────────────────────────────────────┤
+│ name: record::NS::grucloud.org.                                           │
+│ managedByUs: Yes                                                          │
+│ live:                                                                     │
+│   Name: grucloud.org.                                                     │
+│   Type: NS                                                                │
+│   TTL: 172800                                                             │
+│   ResourceRecords:                                                        │
+│     - Value: ns-39.awsdns-04.com.                                         │
+│     - Value: ns-1621.awsdns-10.co.uk.                                     │
+│     - Value: ns-1344.awsdns-40.org.                                       │
+│     - Value: ns-793.awsdns-35.net.                                        │
+│   HostedZoneId: Z0150486BN9SN0JQWCYZ                                      │
+│                                                                           │
+├───────────────────────────────────────────────────────────────────────────┤
+│ name: record::SOA::grucloud.org.                                          │
+│ managedByUs: Yes                                                          │
+│ live:                                                                     │
+│   Name: grucloud.org.                                                     │
+│   Type: SOA                                                               │
+│   TTL: 900                                                                │
+│   ResourceRecords:                                                        │
+│     - Value: ns-39.awsdns-04.com. awsdns-hostmaster.amazon.com. 1 7200 9… │
+│   HostedZoneId: Z0150486BN9SN0JQWCYZ                                      │
+│                                                                           │
+├───────────────────────────────────────────────────────────────────────────┤
+│ name: record::TXT::gcrun.grucloud.org.                                    │
+│ managedByUs: Yes                                                          │
+│ live:                                                                     │
+│   Name: gcrun.grucloud.org.                                               │
+│   Type: TXT                                                               │
+│   TTL: 300                                                                │
+│   ResourceRecords:                                                        │
+│     - Value: "google-site-verification=DPVEQ54F8sKTj__itc4iAXA4my_hB-bzU… │
+│   HostedZoneId: Z0150486BN9SN0JQWCYZ                                      │
+│                                                                           │
+└───────────────────────────────────────────────────────────────────────────┘
+
+
+List Summary:
+Provider: aws
+┌──────────────────────────────────────────────────────────────────────────┐
+│ aws                                                                      │
+├─────────────────┬────────────────────────────────────────────────────────┤
+│ Route53::Record │ record::NS::grucloud.org.                              │
+│                 │ record::SOA::grucloud.org.                             │
+│                 │ record::TXT::gcrun.grucloud.org.                       │
+└─────────────────┴────────────────────────────────────────────────────────┘
+3 resources, 1 type, 1 provider
+Command "gc l -t Route53::Record" executed in 6s, 105 MB
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre></article><nav data-paginationnav="{}" aria-label="pages navigation" class="paginationNavigation md bau778209241"></nav><footer class="bau3782451121"><div class="about"><img src="/grucloud.svg" alt="" width="40" height="40"><p>Copyright © 2026 GruCloud</p><p><a href="https://www.freeprivacypolicy.com/live/ada70892-c887-4a1d-8d0e-29801fe215b2" target="_blank" rel="noopener noreferrer">Privacy Policy</a></p></div><div class="links"><div><h2>Community</h2><ul><li><a href="https://github.com/grucloud/grucloud" target="_blank" rel="noopener noreferrer">GitHub</a></li><li><a href="https://twitter.com/grucloud_iac" target="_blank" rel="noopener noreferrer">Twitter</a></li><li><a href="https://www.youtube.com/channel/UC9gB2acQaqKFkZaZ5q4QfJQ" target="_blank" rel="noopener noreferrer">YouTube</a></li></ul></div><div><h2>Documentation</h2><ul><li><a href="/docs/Providers/AWS/AwsGettingStarted">AWS</a></li><li><a href="/docs/Providers/Google/GoogleGettingStarted">Google Cloud</a></li><li><a href="/docs/Providers/Azure/AzureGettingStarted">Microsoft Azure</a></li><li><a href="/docs/Providers/Kubernetes/K8sGettingStarted">Kubernetes</a></li></ul></div></div></footer></div></div>
+    <script>__BAUSAURUS_SITE_DATA__ = {prod:true}</script>
+  </body>
+</html>

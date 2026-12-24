@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="generator" content="Bausaurus">
+    <title>Rule | GruCloud</title>
+    <meta name="og:title" content="Rule | GruCloud" />
+    <meta name="description" content="Infrastructure as Code">
+    <meta name="og:description" content="Infrastructure as Code">
+    <meta name="keywords" content="iac" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/grucloud.svg">
+    
+    <link rel="stylesheet" href="/docs/bau-css.ccff4906b7.css">
+    <script type="module" src="/assets/docAppEntry-4e1272ab.js"></script>
+  </head>
+  <body>
+    <div id="app"><div class="bau747545507"><header class="bau1327815804"><div class="bau1923883973"><img alt="GruCloud" src="/grucloud.svg" width="30" height="30"><a class="title" href="/">GruCloud</a><a href="/docs/Introduction">Docs</a></div><a target="_blank" href="https://github.com/grucloud/grucloud" title="GitHub"><img class="bau111154483" alt="GitHub" src="/github.svg" width="30" height="30"></a></header><div class="bau3208534318"><nav aria-label="Menu" pathnamestate="blank" class="bau3609841513 plain neutral md"><div class="animate"><div class="drillDownMenu plain neutral md"><ul class="list bau1658741546 neutral plain md plain neutral md"><li><a data-ischild="true" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/Introduction">Introduction</a></li><li class="has-children"><a data-ischild="false" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/Providers/Providers">Providers</a></li><li class="has-children"><a data-ischild="false" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/CLI/gc">CLI</a></li></ul></div></div></nav></div><nav aria-label="Breadcrumb"><ul data-breadcrumbs="[]" class="bau1714551976 bau576550886"><li><a aria-current="page" class="button plain md neutral bau1950728819 neutral plain md" href="/">⌂</a></li></ul></nav><nav aria-label="Table of contents" class="tableOfContent md plain neutral bau3357919381"><ul><li><a href="#example" aria-current="false">Example</a><ul><li><a href="#http-to-https-rule" aria-current="false">HTTP to HTTPS rule</a><span style="display: none;"></span></li><li><a href="#forward-to-target-group-based-on-a-path-pattern" aria-current="false">Forward to target group based on a path pattern</a><span style="display: none;"></span></li></ul></li><li><a href="#properties" aria-current="false">Properties</a><span style="display: none;"></span></li><li><a href="#source-code" aria-current="false">Source Code</a><span style="display: none;"></span></li><li><a href="#dependencies" aria-current="false">Dependencies</a><span style="display: none;"></span></li><li><a href="#list" aria-current="false">List</a><span style="display: none;"></span></li></ul></nav><article id="main-content" class="bau929264313"><h1 id="rule">Rule</h1>
+<p>Manage an <a href="https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-listeners.html">ELB Listener Rule</a>.</p>
+<h2 id="example">Example</h2>
+<h3 id="http-to-https-rule">HTTP to HTTPS rule</h3>
+<p>Provide a rule to redirect HTTP traffic to HTTPS.</p>
+<pre><code class="language-js hljs" data-code="exports.createResources = () => [
+  {
+    type: &quot;Rule&quot;,
+    group: &quot;ElasticLoadBalancingV2&quot;,
+    properties: ({}) => ({
+      Priority: &quot;1&quot;,
+      Conditions: [
+        {
+          Field: &quot;path-pattern&quot;,
+          Values: [&quot;/*&quot;],
+        },
+      ],
+      Actions: [
+        {
+          Type: &quot;redirect&quot;,
+          Order: 1,
+          RedirectConfig: {
+            Protocol: &quot;HTTPS&quot;,
+            Port: &quot;443&quot;,
+            Host: &quot;#{host}&quot;,
+            Path: &quot;/#{path}&quot;,
+            Query: &quot;#{query}&quot;,
+            StatusCode: &quot;HTTP_301&quot;,
+          },
+        },
+      ],
+    }),
+    dependencies: () => ({
+      listener: &quot;listener::load-balancer::HTTP::80&quot;,
+    }),
+  },
+];
+" style="position: relative;"><span class="hljs-built_in">exports</span>.<span class="hljs-property">createResources</span> = <span class="hljs-function">() =&gt;</span> [
+  {
+    <span class="hljs-attr">type</span>: <span class="hljs-string">"Rule"</span>,
+    <span class="hljs-attr">group</span>: <span class="hljs-string">"ElasticLoadBalancingV2"</span>,
+    <span class="hljs-attr">properties</span>: <span class="hljs-function">(<span class="hljs-params">{}</span>) =&gt;</span> ({
+      <span class="hljs-title class_">Priority</span>: <span class="hljs-string">"1"</span>,
+      <span class="hljs-title class_">Conditions</span>: [
+        {
+          <span class="hljs-title class_">Field</span>: <span class="hljs-string">"path-pattern"</span>,
+          <span class="hljs-title class_">Values</span>: [<span class="hljs-string">"/*"</span>],
+        },
+      ],
+      <span class="hljs-title class_">Actions</span>: [
+        {
+          <span class="hljs-title class_">Type</span>: <span class="hljs-string">"redirect"</span>,
+          <span class="hljs-title class_">Order</span>: <span class="hljs-number">1</span>,
+          <span class="hljs-title class_">RedirectConfig</span>: {
+            <span class="hljs-title class_">Protocol</span>: <span class="hljs-string">"HTTPS"</span>,
+            <span class="hljs-title class_">Port</span>: <span class="hljs-string">"443"</span>,
+            <span class="hljs-title class_">Host</span>: <span class="hljs-string">"#{host}"</span>,
+            <span class="hljs-title class_">Path</span>: <span class="hljs-string">"/#{path}"</span>,
+            <span class="hljs-title class_">Query</span>: <span class="hljs-string">"#{query}"</span>,
+            <span class="hljs-title class_">StatusCode</span>: <span class="hljs-string">"HTTP_301"</span>,
+          },
+        },
+      ],
+    }),
+    <span class="hljs-attr">dependencies</span>: <span class="hljs-function">() =&gt;</span> ({
+      <span class="hljs-attr">listener</span>: <span class="hljs-string">"listener::load-balancer::HTTP::80"</span>,
+    }),
+  },
+];
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h3 id="forward-to-target-group-based-on-a-path-pattern">Forward to target group based on a path pattern</h3>
+<p>Forward traffic matching <em>/api/</em> to the target group running the REST server.</p>
+<pre><code class="language-js hljs" data-code="exports.createResources = () => [
+  {
+    type: &quot;Rule&quot;,
+    group: &quot;ElasticLoadBalancingV2&quot;,
+    properties: ({}) => ({
+      Priority: &quot;1&quot;,
+      Conditions: [
+        {
+          Field: &quot;path-pattern&quot;,
+          Values: [&quot;/api/*&quot;],
+        },
+      ],
+    }),
+    dependencies: () => ({
+      listener: &quot;listener::load-balancer::HTTPS::443&quot;,
+      targetGroup: &quot;target-group-rest&quot;,
+    }),
+  },
+];
+" style="position: relative;"><span class="hljs-built_in">exports</span>.<span class="hljs-property">createResources</span> = <span class="hljs-function">() =&gt;</span> [
+  {
+    <span class="hljs-attr">type</span>: <span class="hljs-string">"Rule"</span>,
+    <span class="hljs-attr">group</span>: <span class="hljs-string">"ElasticLoadBalancingV2"</span>,
+    <span class="hljs-attr">properties</span>: <span class="hljs-function">(<span class="hljs-params">{}</span>) =&gt;</span> ({
+      <span class="hljs-title class_">Priority</span>: <span class="hljs-string">"1"</span>,
+      <span class="hljs-title class_">Conditions</span>: [
+        {
+          <span class="hljs-title class_">Field</span>: <span class="hljs-string">"path-pattern"</span>,
+          <span class="hljs-title class_">Values</span>: [<span class="hljs-string">"/api/*"</span>],
+        },
+      ],
+    }),
+    <span class="hljs-attr">dependencies</span>: <span class="hljs-function">() =&gt;</span> ({
+      <span class="hljs-attr">listener</span>: <span class="hljs-string">"listener::load-balancer::HTTPS::443"</span>,
+      <span class="hljs-attr">targetGroup</span>: <span class="hljs-string">"target-group-rest"</span>,
+    }),
+  },
+];
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h2 id="properties">Properties</h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/AWSJavaScriptSDK/v3/latest/clients/client-elastic-load-balancing-v2/interfaces/createrulecommandinput.html">CreateRuleCommandInput</a></li>
+</ul>
+<h2 id="source-code">Source Code</h2>
+<ul>
+<li><a href="https://github.com/grucloud/grucloud/blob/main/examples/aws/ElasticLoadBalancingV2/load-balancer/resources.js">Load Balancer</a></li>
+</ul>
+<h2 id="dependencies">Dependencies</h2>
+<ul>
+<li><a href="./Listener.md">Listener</a></li>
+<li><a href="./TargetGroup.md">TargetGroup</a></li>
+</ul>
+<h2 id="list">List</h2>
+<pre><code class="language-sh hljs" data-code="gc l -t ElasticLoadBalancingV2::Rule
+" style="position: relative;">gc l -t ElasticLoadBalancingV2::Rule
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<pre><code class="language-txt hljs" data-code="Listing resources on 1 provider: aws
+✓ aws
+  ✓ Initialising
+  ✓ Listing 9/9
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ 5 ElasticLoadBalancingV2::Rule from aws                                                      │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ name: rule-default-listener::load-balancer::HTTP::80::default               │
+│ managedByUs: NO                                                             │
+│ live:                                                                       │
+│   RuleArn: arn:aws:elasticloadbalancing:us-east-1:840541460064:listener-ru… │
+│   Priority: default                                                         │
+│   Conditions: []                                                            │
+│   Actions:                                                                  │
+│     - Type: forward                                                         │
+│       TargetGroupArn: arn:aws:elasticloadbalancing:us-east-1:840541460064:… │
+│       ForwardConfig:                                                        │
+│         TargetGroups:                                                       │
+│           - TargetGroupArn: arn:aws:elasticloadbalancing:us-east-1:8405414… │
+│             Weight: 1                                                       │
+│         TargetGroupStickinessConfig:                                        │
+│           Enabled: false                                                    │
+│   IsDefault: true                                                           │
+│   ListenerArn: arn:aws:elasticloadbalancing:us-east-1:840541460064:listene… │
+│   Tags: []                                                                  │
+│                                                                             │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ name: rule-default-listener::load-balancer::HTTPS::443::default             │
+│ managedByUs: NO                                                             │
+│ live:                                                                       │
+│   RuleArn: arn:aws:elasticloadbalancing:us-east-1:840541460064:listener-ru… │
+│   Priority: default                                                         │
+│   Conditions: []                                                            │
+│   Actions:                                                                  │
+│     - Type: forward                                                         │
+│       TargetGroupArn: arn:aws:elasticloadbalancing:us-east-1:840541460064:… │
+│       ForwardConfig:                                                        │
+│         TargetGroups:                                                       │
+│           - TargetGroupArn: arn:aws:elasticloadbalancing:us-east-1:8405414… │
+│             Weight: 1                                                       │
+│         TargetGroupStickinessConfig:                                        │
+│           Enabled: false                                                    │
+│   IsDefault: true                                                           │
+│   ListenerArn: arn:aws:elasticloadbalancing:us-east-1:840541460064:listene… │
+│   Tags: []                                                                  │
+│                                                                             │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ name: rule::listener::load-balancer::HTTP::80::1                            │
+│ managedByUs: Yes                                                            │
+│ live:                                                                       │
+│   RuleArn: arn:aws:elasticloadbalancing:us-east-1:840541460064:listener-ru… │
+│   Priority: 1                                                               │
+│   Conditions:                                                               │
+│     - Field: path-pattern                                                   │
+│       Values:                                                               │
+│         - &quot;/*&quot;                                                              │
+│       PathPatternConfig:                                                    │
+│         Values:                                                             │
+│           - &quot;/*&quot;                                                            │
+│   Actions:                                                                  │
+│     - Type: redirect                                                        │
+│       Order: 1                                                              │
+│       RedirectConfig:                                                       │
+│         Protocol: HTTPS                                                     │
+│         Port: 443                                                           │
+│         Host: #{host}                                                       │
+│         Path: /#{path}                                                      │
+│         Query: #{query}                                                     │
+│         StatusCode: HTTP_301                                                │
+│   IsDefault: false                                                          │
+│   ListenerArn: arn:aws:elasticloadbalancing:us-east-1:840541460064:listene… │
+│   Tags:                                                                     │
+│     - Key: gc-created-by-provider                                           │
+│       Value: aws                                                            │
+│     - Key: gc-managed-by                                                    │
+│       Value: grucloud                                                       │
+│     - Key: gc-project-name                                                  │
+│       Value: @grucloud/example-aws-elbv2-loadbalancer                       │
+│     - Key: gc-stage                                                         │
+│       Value: dev                                                            │
+│     - Key: Name                                                             │
+│       Value: rule::listener::load-balancer::HTTP::80::1                     │
+│                                                                             │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ name: rule::listener::load-balancer::HTTPS::443::1                          │
+│ managedByUs: Yes                                                            │
+│ live:                                                                       │
+│   RuleArn: arn:aws:elasticloadbalancing:us-east-1:840541460064:listener-ru… │
+│   Priority: 1                                                               │
+│   Conditions:                                                               │
+│     - Field: path-pattern                                                   │
+│       Values:                                                               │
+│         - &quot;/api/*&quot;                                                          │
+│       PathPatternConfig:                                                    │
+│         Values:                                                             │
+│           - &quot;/api/*&quot;                                                        │
+│   Actions:                                                                  │
+│     - Type: forward                                                         │
+│       TargetGroupArn: arn:aws:elasticloadbalancing:us-east-1:840541460064:… │
+│       Order: 1                                                              │
+│       ForwardConfig:                                                        │
+│         TargetGroups:                                                       │
+│           - TargetGroupArn: arn:aws:elasticloadbalancing:us-east-1:8405414… │
+│             Weight: 1                                                       │
+│         TargetGroupStickinessConfig:                                        │
+│           Enabled: false                                                    │
+│   IsDefault: false                                                          │
+│   ListenerArn: arn:aws:elasticloadbalancing:us-east-1:840541460064:listene… │
+│   Tags:                                                                     │
+│     - Key: gc-created-by-provider                                           │
+│       Value: aws                                                            │
+│     - Key: gc-managed-by                                                    │
+│       Value: grucloud                                                       │
+│     - Key: gc-project-name                                                  │
+│       Value: @grucloud/example-aws-elbv2-loadbalancer                       │
+│     - Key: gc-stage                                                         │
+│       Value: dev                                                            │
+│     - Key: Name                                                             │
+│       Value: rule::listener::load-balancer::HTTPS::443::1                   │
+│                                                                             │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ name: rule::listener::load-balancer::HTTPS::443::2                          │
+│ managedByUs: Yes                                                            │
+│ live:                                                                       │
+│   RuleArn: arn:aws:elasticloadbalancing:us-east-1:840541460064:listener-ru… │
+│   Priority: 2                                                               │
+│   Conditions:                                                               │
+│     - Field: path-pattern                                                   │
+│       Values:                                                               │
+│         - &quot;/*&quot;                                                              │
+│       PathPatternConfig:                                                    │
+│         Values:                                                             │
+│           - &quot;/*&quot;                                                            │
+│   Actions:                                                                  │
+│     - Type: forward                                                         │
+│       TargetGroupArn: arn:aws:elasticloadbalancing:us-east-1:840541460064:… │
+│       Order: 1                                                              │
+│       ForwardConfig:                                                        │
+│         TargetGroups:                                                       │
+│           - TargetGroupArn: arn:aws:elasticloadbalancing:us-east-1:8405414… │
+│             Weight: 1                                                       │
+│         TargetGroupStickinessConfig:                                        │
+│           Enabled: false                                                    │
+│   IsDefault: false                                                          │
+│   ListenerArn: arn:aws:elasticloadbalancing:us-east-1:840541460064:listene… │
+│   Tags:                                                                     │
+│     - Key: gc-created-by-provider                                           │
+│       Value: aws                                                            │
+│     - Key: gc-managed-by                                                    │
+│       Value: grucloud                                                       │
+│     - Key: gc-project-name                                                  │
+│       Value: @grucloud/example-aws-elbv2-loadbalancer                       │
+│     - Key: gc-stage                                                         │
+│       Value: dev                                                            │
+│     - Key: Name                                                             │
+│       Value: rule::listener::load-balancer::HTTPS::443::2                   │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+
+List Summary:
+Provider: aws
+┌────────────────────────────────────────────────────────────────────────────┐
+│ aws                                                                        │
+├─────────────┬──────────────────────────────────────────────────────────────┤
+│ ElasticLoadBalancingV2::Rule │ rule-default-listener::load-balancer::HTTP::80::default      │
+│             │ rule-default-listener::load-balancer::HTTPS::443::default    │
+│             │ rule::listener::load-balancer::HTTP::80::1                   │
+│             │ rule::listener::load-balancer::HTTPS::443::1                 │
+│             │ rule::listener::load-balancer::HTTPS::443::2                 │
+└─────────────┴──────────────────────────────────────────────────────────────┘
+5 resources, 1 type, 1 provider
+Command &quot;gc l -t ElasticLoadBalancingV2::Rule&quot; executed in 10s
+" style="position: relative;">Listing resources on 1 provider: aws
+✓ aws
+  ✓ Initialising
+  ✓ Listing 9/9
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ 5 ElasticLoadBalancingV2::Rule from aws                                                      │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ name: rule-default-listener::load-balancer::HTTP::80::default               │
+│ managedByUs: NO                                                             │
+│ live:                                                                       │
+│   RuleArn: arn:aws:elasticloadbalancing:us-east-1:840541460064:listener-ru… │
+│   Priority: default                                                         │
+│   Conditions: []                                                            │
+│   Actions:                                                                  │
+│     - Type: forward                                                         │
+│       TargetGroupArn: arn:aws:elasticloadbalancing:us-east-1:840541460064:… │
+│       ForwardConfig:                                                        │
+│         TargetGroups:                                                       │
+│           - TargetGroupArn: arn:aws:elasticloadbalancing:us-east-1:8405414… │
+│             Weight: 1                                                       │
+│         TargetGroupStickinessConfig:                                        │
+│           Enabled: false                                                    │
+│   IsDefault: true                                                           │
+│   ListenerArn: arn:aws:elasticloadbalancing:us-east-1:840541460064:listene… │
+│   Tags: []                                                                  │
+│                                                                             │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ name: rule-default-listener::load-balancer::HTTPS::443::default             │
+│ managedByUs: NO                                                             │
+│ live:                                                                       │
+│   RuleArn: arn:aws:elasticloadbalancing:us-east-1:840541460064:listener-ru… │
+│   Priority: default                                                         │
+│   Conditions: []                                                            │
+│   Actions:                                                                  │
+│     - Type: forward                                                         │
+│       TargetGroupArn: arn:aws:elasticloadbalancing:us-east-1:840541460064:… │
+│       ForwardConfig:                                                        │
+│         TargetGroups:                                                       │
+│           - TargetGroupArn: arn:aws:elasticloadbalancing:us-east-1:8405414… │
+│             Weight: 1                                                       │
+│         TargetGroupStickinessConfig:                                        │
+│           Enabled: false                                                    │
+│   IsDefault: true                                                           │
+│   ListenerArn: arn:aws:elasticloadbalancing:us-east-1:840541460064:listene… │
+│   Tags: []                                                                  │
+│                                                                             │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ name: rule::listener::load-balancer::HTTP::80::1                            │
+│ managedByUs: Yes                                                            │
+│ live:                                                                       │
+│   RuleArn: arn:aws:elasticloadbalancing:us-east-1:840541460064:listener-ru… │
+│   Priority: 1                                                               │
+│   Conditions:                                                               │
+│     - Field: path-pattern                                                   │
+│       Values:                                                               │
+│         - "/*"                                                              │
+│       PathPatternConfig:                                                    │
+│         Values:                                                             │
+│           - "/*"                                                            │
+│   Actions:                                                                  │
+│     - Type: redirect                                                        │
+│       Order: 1                                                              │
+│       RedirectConfig:                                                       │
+│         Protocol: HTTPS                                                     │
+│         Port: 443                                                           │
+│         Host: #{host}                                                       │
+│         Path: /#{path}                                                      │
+│         Query: #{query}                                                     │
+│         StatusCode: HTTP_301                                                │
+│   IsDefault: false                                                          │
+│   ListenerArn: arn:aws:elasticloadbalancing:us-east-1:840541460064:listene… │
+│   Tags:                                                                     │
+│     - Key: gc-created-by-provider                                           │
+│       Value: aws                                                            │
+│     - Key: gc-managed-by                                                    │
+│       Value: grucloud                                                       │
+│     - Key: gc-project-name                                                  │
+│       Value: @grucloud/example-aws-elbv2-loadbalancer                       │
+│     - Key: gc-stage                                                         │
+│       Value: dev                                                            │
+│     - Key: Name                                                             │
+│       Value: rule::listener::load-balancer::HTTP::80::1                     │
+│                                                                             │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ name: rule::listener::load-balancer::HTTPS::443::1                          │
+│ managedByUs: Yes                                                            │
+│ live:                                                                       │
+│   RuleArn: arn:aws:elasticloadbalancing:us-east-1:840541460064:listener-ru… │
+│   Priority: 1                                                               │
+│   Conditions:                                                               │
+│     - Field: path-pattern                                                   │
+│       Values:                                                               │
+│         - "/api/*"                                                          │
+│       PathPatternConfig:                                                    │
+│         Values:                                                             │
+│           - "/api/*"                                                        │
+│   Actions:                                                                  │
+│     - Type: forward                                                         │
+│       TargetGroupArn: arn:aws:elasticloadbalancing:us-east-1:840541460064:… │
+│       Order: 1                                                              │
+│       ForwardConfig:                                                        │
+│         TargetGroups:                                                       │
+│           - TargetGroupArn: arn:aws:elasticloadbalancing:us-east-1:8405414… │
+│             Weight: 1                                                       │
+│         TargetGroupStickinessConfig:                                        │
+│           Enabled: false                                                    │
+│   IsDefault: false                                                          │
+│   ListenerArn: arn:aws:elasticloadbalancing:us-east-1:840541460064:listene… │
+│   Tags:                                                                     │
+│     - Key: gc-created-by-provider                                           │
+│       Value: aws                                                            │
+│     - Key: gc-managed-by                                                    │
+│       Value: grucloud                                                       │
+│     - Key: gc-project-name                                                  │
+│       Value: @grucloud/example-aws-elbv2-loadbalancer                       │
+│     - Key: gc-stage                                                         │
+│       Value: dev                                                            │
+│     - Key: Name                                                             │
+│       Value: rule::listener::load-balancer::HTTPS::443::1                   │
+│                                                                             │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ name: rule::listener::load-balancer::HTTPS::443::2                          │
+│ managedByUs: Yes                                                            │
+│ live:                                                                       │
+│   RuleArn: arn:aws:elasticloadbalancing:us-east-1:840541460064:listener-ru… │
+│   Priority: 2                                                               │
+│   Conditions:                                                               │
+│     - Field: path-pattern                                                   │
+│       Values:                                                               │
+│         - "/*"                                                              │
+│       PathPatternConfig:                                                    │
+│         Values:                                                             │
+│           - "/*"                                                            │
+│   Actions:                                                                  │
+│     - Type: forward                                                         │
+│       TargetGroupArn: arn:aws:elasticloadbalancing:us-east-1:840541460064:… │
+│       Order: 1                                                              │
+│       ForwardConfig:                                                        │
+│         TargetGroups:                                                       │
+│           - TargetGroupArn: arn:aws:elasticloadbalancing:us-east-1:8405414… │
+│             Weight: 1                                                       │
+│         TargetGroupStickinessConfig:                                        │
+│           Enabled: false                                                    │
+│   IsDefault: false                                                          │
+│   ListenerArn: arn:aws:elasticloadbalancing:us-east-1:840541460064:listene… │
+│   Tags:                                                                     │
+│     - Key: gc-created-by-provider                                           │
+│       Value: aws                                                            │
+│     - Key: gc-managed-by                                                    │
+│       Value: grucloud                                                       │
+│     - Key: gc-project-name                                                  │
+│       Value: @grucloud/example-aws-elbv2-loadbalancer                       │
+│     - Key: gc-stage                                                         │
+│       Value: dev                                                            │
+│     - Key: Name                                                             │
+│       Value: rule::listener::load-balancer::HTTPS::443::2                   │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+
+List Summary:
+Provider: aws
+┌────────────────────────────────────────────────────────────────────────────┐
+│ aws                                                                        │
+├─────────────┬──────────────────────────────────────────────────────────────┤
+│ ElasticLoadBalancingV2::Rule │ rule-default-listener::load-balancer::HTTP::80::default      │
+│             │ rule-default-listener::load-balancer::HTTPS::443::default    │
+│             │ rule::listener::load-balancer::HTTP::80::1                   │
+│             │ rule::listener::load-balancer::HTTPS::443::1                 │
+│             │ rule::listener::load-balancer::HTTPS::443::2                 │
+└─────────────┴──────────────────────────────────────────────────────────────┘
+5 resources, 1 type, 1 provider
+Command "gc l -t ElasticLoadBalancingV2::Rule" executed in 10s
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre></article><nav data-paginationnav="{}" aria-label="pages navigation" class="paginationNavigation md bau778209241"></nav><footer class="bau3782451121"><div class="about"><img src="/grucloud.svg" alt="" width="40" height="40"><p>Copyright © 2026 GruCloud</p><p><a href="https://www.freeprivacypolicy.com/live/ada70892-c887-4a1d-8d0e-29801fe215b2" target="_blank" rel="noopener noreferrer">Privacy Policy</a></p></div><div class="links"><div><h2>Community</h2><ul><li><a href="https://github.com/grucloud/grucloud" target="_blank" rel="noopener noreferrer">GitHub</a></li><li><a href="https://twitter.com/grucloud_iac" target="_blank" rel="noopener noreferrer">Twitter</a></li><li><a href="https://www.youtube.com/channel/UC9gB2acQaqKFkZaZ5q4QfJQ" target="_blank" rel="noopener noreferrer">YouTube</a></li></ul></div><div><h2>Documentation</h2><ul><li><a href="/docs/Providers/AWS/AwsGettingStarted">AWS</a></li><li><a href="/docs/Providers/Google/GoogleGettingStarted">Google Cloud</a></li><li><a href="/docs/Providers/Azure/AzureGettingStarted">Microsoft Azure</a></li><li><a href="/docs/Providers/Kubernetes/K8sGettingStarted">Kubernetes</a></li></ul></div></div></footer></div></div>
+    <script>__BAUSAURUS_SITE_DATA__ = {prod:true}</script>
+  </body>
+</html>

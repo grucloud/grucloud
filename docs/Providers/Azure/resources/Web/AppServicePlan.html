@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="generator" content="Bausaurus">
+    <title>AppServicePlan | GruCloud</title>
+    <meta name="og:title" content="AppServicePlan | GruCloud" />
+    <meta name="description" content="Infrastructure as Code">
+    <meta name="og:description" content="Infrastructure as Code">
+    <meta name="keywords" content="iac" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/grucloud.svg">
+    
+    <link rel="stylesheet" href="/docs/bau-css.ccff4906b7.css">
+    <script type="module" src="/assets/docAppEntry-4e1272ab.js"></script>
+  </head>
+  <body>
+    <div id="app"><div class="bau747545507"><header class="bau1327815804"><div class="bau1923883973"><img alt="GruCloud" src="/grucloud.svg" width="30" height="30"><a class="title" href="/">GruCloud</a><a href="/docs/Introduction">Docs</a></div><a target="_blank" href="https://github.com/grucloud/grucloud" title="GitHub"><img class="bau111154483" alt="GitHub" src="/github.svg" width="30" height="30"></a></header><div class="bau3208534318"><nav aria-label="Menu" pathnamestate="blank" class="bau3609841513 plain neutral md"><div class="animate"><div class="drillDownMenu plain neutral md"><ul class="list bau1658741546 neutral plain md plain neutral md"><li><a data-ischild="true" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/Introduction">Introduction</a></li><li class="has-children"><a data-ischild="false" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/Providers/Providers">Providers</a></li><li class="has-children"><a data-ischild="false" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/CLI/gc">CLI</a></li></ul></div></div></nav></div><nav aria-label="Breadcrumb"><ul data-breadcrumbs="[]" class="bau1714551976 bau576550886"><li><a aria-current="page" class="button plain md neutral bau1950728819 neutral plain md" href="/">⌂</a></li></ul></nav><nav aria-label="Table of contents" class="tableOfContent md plain neutral bau3357919381"><ul><li><a href="#examples" aria-current="false">Examples</a><ul><li><a href="#create-or-update-app-service-plan" aria-current="false">Create Or Update App Service plan</a><span style="display: none;"></span></li></ul></li><li><a href="#dependencies" aria-current="false">Dependencies</a><span style="display: none;"></span></li><li><a href="#swagger-schema" aria-current="false">Swagger Schema</a><span style="display: none;"></span></li><li><a href="#misc" aria-current="false">Misc</a><span style="display: none;"></span></li></ul></nav><article id="main-content" class="bau929264313"><h1 id="app-service-plan">AppServicePlan</h1>
+<p>Provides a <strong>AppServicePlan</strong> from the <strong>Web</strong> group</p>
+<h2 id="examples">Examples</h2>
+<h3 id="create-or-update-app-service-plan">Create Or Update App Service plan</h3>
+<pre><code class="language-js hljs" data-code="exports.createResources = () => [
+  {
+    type: &quot;AppServicePlan&quot;,
+    group: &quot;Web&quot;,
+    name: &quot;myAppServicePlan&quot;,
+    properties: () => ({
+      kind: &quot;app&quot;,
+      location: &quot;East US&quot;,
+      properties: {},
+      sku: {
+        name: &quot;P1&quot;,
+        tier: &quot;Premium&quot;,
+        size: &quot;P1&quot;,
+        family: &quot;P&quot;,
+        capacity: 1,
+      },
+    }),
+    dependencies: ({}) => ({
+      resourceGroup: &quot;myResourceGroup&quot;,
+      hostingEnvironment: &quot;myHostingEnvironment&quot;,
+    }),
+  },
+];
+
+" style="position: relative;"><span class="hljs-built_in">exports</span>.<span class="hljs-property">createResources</span> = <span class="hljs-function">() =&gt;</span> [
+  {
+    <span class="hljs-attr">type</span>: <span class="hljs-string">"AppServicePlan"</span>,
+    <span class="hljs-attr">group</span>: <span class="hljs-string">"Web"</span>,
+    <span class="hljs-attr">name</span>: <span class="hljs-string">"myAppServicePlan"</span>,
+    <span class="hljs-attr">properties</span>: <span class="hljs-function">() =&gt;</span> ({
+      <span class="hljs-attr">kind</span>: <span class="hljs-string">"app"</span>,
+      <span class="hljs-attr">location</span>: <span class="hljs-string">"East US"</span>,
+      <span class="hljs-attr">properties</span>: {},
+      <span class="hljs-attr">sku</span>: {
+        <span class="hljs-attr">name</span>: <span class="hljs-string">"P1"</span>,
+        <span class="hljs-attr">tier</span>: <span class="hljs-string">"Premium"</span>,
+        <span class="hljs-attr">size</span>: <span class="hljs-string">"P1"</span>,
+        <span class="hljs-attr">family</span>: <span class="hljs-string">"P"</span>,
+        <span class="hljs-attr">capacity</span>: <span class="hljs-number">1</span>,
+      },
+    }),
+    <span class="hljs-attr">dependencies</span>: <span class="hljs-function">(<span class="hljs-params">{}</span>) =&gt;</span> ({
+      <span class="hljs-attr">resourceGroup</span>: <span class="hljs-string">"myResourceGroup"</span>,
+      <span class="hljs-attr">hostingEnvironment</span>: <span class="hljs-string">"myHostingEnvironment"</span>,
+    }),
+  },
+];
+
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h2 id="dependencies">Dependencies</h2>
+<ul>
+<li><a href="../Resources/ResourceGroup.md">ResourceGroup</a></li>
+<li><a href="../Web/HostingEnvironment.md">HostingEnvironment</a></li>
+</ul>
+<h2 id="swagger-schema">Swagger Schema</h2>
+<pre><code class="language-json hljs" data-code="{
+  description: 'App Service plan.',
+  type: 'object',
+  allOf: [
+    {
+      description: 'Azure resource. This resource is tracked in Azure Resource Manager',
+      required: [ 'location' ],
+      type: 'object',
+      properties: {
+        id: { description: 'Resource Id.', type: 'string', readOnly: true },
+        name: {
+          description: 'Resource Name.',
+          type: 'string',
+          readOnly: true
+        },
+        kind: { description: 'Kind of resource.', type: 'string' },
+        location: { description: 'Resource Location.', type: 'string' },
+        type: {
+          description: 'Resource type.',
+          type: 'string',
+          readOnly: true
+        },
+        tags: {
+          description: 'Resource tags.',
+          type: 'object',
+          additionalProperties: { type: 'string' }
+        }
+      },
+      'x-ms-azure-resource': true
+    }
+  ],
+  properties: {
+    properties: {
+      description: 'AppServicePlan resource specific properties',
+      type: 'object',
+      properties: {
+        workerTierName: {
+          description: 'Target worker tier assigned to the App Service plan.',
+          type: 'string'
+        },
+        status: {
+          description: 'App Service plan status.',
+          enum: [ 'Ready', 'Pending', 'Creating' ],
+          type: 'string',
+          readOnly: true,
+          'x-ms-enum': { name: 'StatusOptions', modelAsString: false }
+        },
+        subscription: {
+          description: 'App Service plan subscription.',
+          type: 'string',
+          readOnly: true
+        },
+        hostingEnvironmentProfile: {
+          description: 'Specification for the App Service Environment to use for the App Service plan.',
+          'x-ms-mutability': [ 'create', 'read' ],
+          type: 'object',
+          properties: {
+            id: {
+              description: 'Resource ID of the App Service Environment.',
+              type: 'string'
+            },
+            name: {
+              description: 'Name of the App Service Environment.',
+              type: 'string',
+              readOnly: true
+            },
+            type: {
+              description: 'Resource type of the App Service Environment.',
+              type: 'string',
+              readOnly: true
+            }
+          }
+        },
+        maximumNumberOfWorkers: {
+          format: 'int32',
+          description: 'Maximum number of instances that can be assigned to this App Service plan.',
+          type: 'integer',
+          readOnly: true
+        },
+        numberOfWorkers: {
+          format: 'int32',
+          description: 'The number of instances that are assigned to this App Service plan.',
+          type: 'integer',
+          readOnly: true
+        },
+        geoRegion: {
+          description: 'Geographical location for the App Service plan.',
+          type: 'string',
+          readOnly: true
+        },
+        perSiteScaling: {
+          description: 'If <code>true</code>, apps assigned to this App Service plan can be scaled independently.\n' +
+            'If <code>false</code>, apps assigned to this App Service plan will scale to all instances of the plan.',
+          default: false,
+          type: 'boolean'
+        },
+        elasticScaleEnabled: {
+          description: 'ServerFarm supports ElasticScale. Apps in this plan will scale as if the ServerFarm was ElasticPremium sku',
+          type: 'boolean'
+        },
+        maximumElasticWorkerCount: {
+          format: 'int32',
+          description: 'Maximum number of total workers allowed for this ElasticScaleEnabled App Service Plan',
+          type: 'integer'
+        },
+        numberOfSites: {
+          format: 'int32',
+          description: 'Number of apps assigned to this App Service plan.',
+          type: 'integer',
+          readOnly: true
+        },
+        isSpot: {
+          description: 'If <code>true</code>, this App Service Plan owns spot instances.',
+          type: 'boolean'
+        },
+        spotExpirationTime: {
+          format: 'date-time',
+          description: 'The time when the server farm expires. Valid only if it is a spot server farm.',
+          type: 'string'
+        },
+        freeOfferExpirationTime: {
+          format: 'date-time',
+          description: 'The time when the server farm free offer expires.',
+          type: 'string'
+        },
+        resourceGroup: {
+          description: 'Resource group of the App Service plan.',
+          type: 'string',
+          readOnly: true
+        },
+        reserved: {
+          description: 'If Linux app service plan <code>true</code>, <code>false</code> otherwise.',
+          default: false,
+          type: 'boolean',
+          'x-ms-mutability': [ 'create', 'read' ]
+        },
+        isXenon: {
+          description: 'Obsolete: If Hyper-V container app service plan <code>true</code>, <code>false</code> otherwise.',
+          default: false,
+          type: 'boolean',
+          'x-ms-mutability': [ 'create', 'read' ]
+        },
+        hyperV: {
+          description: 'If Hyper-V container app service plan <code>true</code>, <code>false</code> otherwise.',
+          default: false,
+          type: 'boolean',
+          'x-ms-mutability': [ 'create', 'read' ]
+        },
+        targetWorkerCount: {
+          format: 'int32',
+          description: 'Scaling worker count.',
+          type: 'integer'
+        },
+        targetWorkerSizeId: {
+          format: 'int32',
+          description: 'Scaling worker size ID.',
+          type: 'integer'
+        },
+        provisioningState: {
+          description: 'Provisioning state of the App Service Plan.',
+          enum: [
+            'Succeeded',
+            'Failed',
+            'Canceled',
+            'InProgress',
+            'Deleting'
+          ],
+          type: 'string',
+          readOnly: true,
+          'x-ms-enum': { name: 'ProvisioningState', modelAsString: false }
+        },
+        kubeEnvironmentProfile: {
+          description: 'Specification for the Kubernetes Environment to use for the App Service plan.',
+          type: 'object',
+          properties: {
+            id: {
+              description: 'Resource ID of the Kubernetes Environment.',
+              type: 'string'
+            },
+            name: {
+              description: 'Name of the Kubernetes Environment.',
+              type: 'string',
+              readOnly: true
+            },
+            type: {
+              description: 'Resource type of the Kubernetes Environment.',
+              type: 'string',
+              readOnly: true
+            }
+          }
+        },
+        zoneRedundant: {
+          description: 'If <code>true</code>, this App Service Plan will perform availability zone balancing.\n' +
+            'If <code>false</code>, this App Service Plan will not perform availability zone balancing.',
+          default: false,
+          type: 'boolean'
+        }
+      },
+      'x-ms-client-flatten': true
+    },
+    sku: {
+      description: 'Description of a SKU for a scalable resource.',
+      type: 'object',
+      properties: {
+        name: { description: 'Name of the resource SKU.', type: 'string' },
+        tier: {
+          description: 'Service tier of the resource SKU.',
+          type: 'string'
+        },
+        size: {
+          description: 'Size specifier of the resource SKU.',
+          type: 'string'
+        },
+        family: {
+          description: 'Family code of the resource SKU.',
+          type: 'string'
+        },
+        capacity: {
+          format: 'int32',
+          description: 'Current number of instances assigned to the resource.',
+          type: 'integer'
+        },
+        skuCapacity: {
+          description: 'Min, max, and default scale values of the SKU.',
+          type: 'object',
+          properties: {
+            minimum: {
+              format: 'int32',
+              description: 'Minimum number of workers for this App Service plan SKU.',
+              type: 'integer'
+            },
+            maximum: {
+              format: 'int32',
+              description: 'Maximum number of workers for this App Service plan SKU.',
+              type: 'integer'
+            },
+            elasticMaximum: {
+              format: 'int32',
+              description: 'Maximum number of Elastic workers for this App Service plan SKU.',
+              type: 'integer'
+            },
+            default: {
+              format: 'int32',
+              description: 'Default number of workers for this App Service plan SKU.',
+              type: 'integer'
+            },
+            scaleType: {
+              description: 'Available scale configurations for an App Service plan.',
+              type: 'string'
+            }
+          }
+        },
+        locations: {
+          description: 'Locations of the SKU.',
+          type: 'array',
+          items: { type: 'string' }
+        },
+        capabilities: {
+          description: 'Capabilities of the SKU, e.g., is traffic manager enabled?',
+          type: 'array',
+          items: {
+            description: 'Describes the capabilities/features allowed for a specific SKU.',
+            type: 'object',
+            properties: {
+              name: {
+                description: 'Name of the SKU capability.',
+                type: 'string'
+              },
+              value: {
+                description: 'Value of the SKU capability.',
+                type: 'string'
+              },
+              reason: {
+                description: 'Reason of the SKU capability.',
+                type: 'string'
+              }
+            }
+          },
+          'x-ms-identifiers': [ 'name' ]
+        }
+      }
+    },
+    extendedLocation: {
+      description: 'Extended Location.',
+      type: 'object',
+      properties: {
+        name: { description: 'Name of extended location.', type: 'string' },
+        type: {
+          description: 'Type of extended location.',
+          type: 'string',
+          readOnly: true
+        }
+      }
+    }
+  }
+}
+" style="position: relative;">{
+  description: 'App Service plan.',
+  type: 'object',
+  allOf: [
+    {
+      description: 'Azure resource. This resource is tracked in Azure Resource Manager',
+      required: [ 'location' ],
+      type: 'object',
+      properties: {
+        id: { description: 'Resource Id.', type: 'string', readOnly: true },
+        name: {
+          description: 'Resource Name.',
+          type: 'string',
+          readOnly: true
+        },
+        kind: { description: 'Kind of resource.', type: 'string' },
+        location: { description: 'Resource Location.', type: 'string' },
+        type: {
+          description: 'Resource type.',
+          type: 'string',
+          readOnly: true
+        },
+        tags: {
+          description: 'Resource tags.',
+          type: 'object',
+          additionalProperties: { type: 'string' }
+        }
+      },
+      'x-ms-azure-resource': true
+    }
+  ],
+  properties: {
+    properties: {
+      description: 'AppServicePlan resource specific properties',
+      type: 'object',
+      properties: {
+        workerTierName: {
+          description: 'Target worker tier assigned to the App Service plan.',
+          type: 'string'
+        },
+        status: {
+          description: 'App Service plan status.',
+          enum: [ 'Ready', 'Pending', 'Creating' ],
+          type: 'string',
+          readOnly: true,
+          'x-ms-enum': { name: 'StatusOptions', modelAsString: false }
+        },
+        subscription: {
+          description: 'App Service plan subscription.',
+          type: 'string',
+          readOnly: true
+        },
+        hostingEnvironmentProfile: {
+          description: 'Specification for the App Service Environment to use for the App Service plan.',
+          'x-ms-mutability': [ 'create', 'read' ],
+          type: 'object',
+          properties: {
+            id: {
+              description: 'Resource ID of the App Service Environment.',
+              type: 'string'
+            },
+            name: {
+              description: 'Name of the App Service Environment.',
+              type: 'string',
+              readOnly: true
+            },
+            type: {
+              description: 'Resource type of the App Service Environment.',
+              type: 'string',
+              readOnly: true
+            }
+          }
+        },
+        maximumNumberOfWorkers: {
+          format: 'int32',
+          description: 'Maximum number of instances that can be assigned to this App Service plan.',
+          type: 'integer',
+          readOnly: true
+        },
+        numberOfWorkers: {
+          format: 'int32',
+          description: 'The number of instances that are assigned to this App Service plan.',
+          type: 'integer',
+          readOnly: true
+        },
+        geoRegion: {
+          description: 'Geographical location for the App Service plan.',
+          type: 'string',
+          readOnly: true
+        },
+        perSiteScaling: {
+          description: 'If &lt;code&gt;true&lt;/code&gt;, apps assigned to this App Service plan can be scaled independently.\n' +
+            'If &lt;code&gt;false&lt;/code&gt;, apps assigned to this App Service plan will scale to all instances of the plan.',
+          default: false,
+          type: 'boolean'
+        },
+        elasticScaleEnabled: {
+          description: 'ServerFarm supports ElasticScale. Apps in this plan will scale as if the ServerFarm was ElasticPremium sku',
+          type: 'boolean'
+        },
+        maximumElasticWorkerCount: {
+          format: 'int32',
+          description: 'Maximum number of total workers allowed for this ElasticScaleEnabled App Service Plan',
+          type: 'integer'
+        },
+        numberOfSites: {
+          format: 'int32',
+          description: 'Number of apps assigned to this App Service plan.',
+          type: 'integer',
+          readOnly: true
+        },
+        isSpot: {
+          description: 'If &lt;code&gt;true&lt;/code&gt;, this App Service Plan owns spot instances.',
+          type: 'boolean'
+        },
+        spotExpirationTime: {
+          format: 'date-time',
+          description: 'The time when the server farm expires. Valid only if it is a spot server farm.',
+          type: 'string'
+        },
+        freeOfferExpirationTime: {
+          format: 'date-time',
+          description: 'The time when the server farm free offer expires.',
+          type: 'string'
+        },
+        resourceGroup: {
+          description: 'Resource group of the App Service plan.',
+          type: 'string',
+          readOnly: true
+        },
+        reserved: {
+          description: 'If Linux app service plan &lt;code&gt;true&lt;/code&gt;, &lt;code&gt;false&lt;/code&gt; otherwise.',
+          default: false,
+          type: 'boolean',
+          'x-ms-mutability': [ 'create', 'read' ]
+        },
+        isXenon: {
+          description: 'Obsolete: If Hyper-V container app service plan &lt;code&gt;true&lt;/code&gt;, &lt;code&gt;false&lt;/code&gt; otherwise.',
+          default: false,
+          type: 'boolean',
+          'x-ms-mutability': [ 'create', 'read' ]
+        },
+        hyperV: {
+          description: 'If Hyper-V container app service plan &lt;code&gt;true&lt;/code&gt;, &lt;code&gt;false&lt;/code&gt; otherwise.',
+          default: false,
+          type: 'boolean',
+          'x-ms-mutability': [ 'create', 'read' ]
+        },
+        targetWorkerCount: {
+          format: 'int32',
+          description: 'Scaling worker count.',
+          type: 'integer'
+        },
+        targetWorkerSizeId: {
+          format: 'int32',
+          description: 'Scaling worker size ID.',
+          type: 'integer'
+        },
+        provisioningState: {
+          description: 'Provisioning state of the App Service Plan.',
+          enum: [
+            'Succeeded',
+            'Failed',
+            'Canceled',
+            'InProgress',
+            'Deleting'
+          ],
+          type: 'string',
+          readOnly: true,
+          'x-ms-enum': { name: 'ProvisioningState', modelAsString: false }
+        },
+        kubeEnvironmentProfile: {
+          description: 'Specification for the Kubernetes Environment to use for the App Service plan.',
+          type: 'object',
+          properties: {
+            id: {
+              description: 'Resource ID of the Kubernetes Environment.',
+              type: 'string'
+            },
+            name: {
+              description: 'Name of the Kubernetes Environment.',
+              type: 'string',
+              readOnly: true
+            },
+            type: {
+              description: 'Resource type of the Kubernetes Environment.',
+              type: 'string',
+              readOnly: true
+            }
+          }
+        },
+        zoneRedundant: {
+          description: 'If &lt;code&gt;true&lt;/code&gt;, this App Service Plan will perform availability zone balancing.\n' +
+            'If &lt;code&gt;false&lt;/code&gt;, this App Service Plan will not perform availability zone balancing.',
+          default: false,
+          type: 'boolean'
+        }
+      },
+      'x-ms-client-flatten': true
+    },
+    sku: {
+      description: 'Description of a SKU for a scalable resource.',
+      type: 'object',
+      properties: {
+        name: { description: 'Name of the resource SKU.', type: 'string' },
+        tier: {
+          description: 'Service tier of the resource SKU.',
+          type: 'string'
+        },
+        size: {
+          description: 'Size specifier of the resource SKU.',
+          type: 'string'
+        },
+        family: {
+          description: 'Family code of the resource SKU.',
+          type: 'string'
+        },
+        capacity: {
+          format: 'int32',
+          description: 'Current number of instances assigned to the resource.',
+          type: 'integer'
+        },
+        skuCapacity: {
+          description: 'Min, max, and default scale values of the SKU.',
+          type: 'object',
+          properties: {
+            minimum: {
+              format: 'int32',
+              description: 'Minimum number of workers for this App Service plan SKU.',
+              type: 'integer'
+            },
+            maximum: {
+              format: 'int32',
+              description: 'Maximum number of workers for this App Service plan SKU.',
+              type: 'integer'
+            },
+            elasticMaximum: {
+              format: 'int32',
+              description: 'Maximum number of Elastic workers for this App Service plan SKU.',
+              type: 'integer'
+            },
+            default: {
+              format: 'int32',
+              description: 'Default number of workers for this App Service plan SKU.',
+              type: 'integer'
+            },
+            scaleType: {
+              description: 'Available scale configurations for an App Service plan.',
+              type: 'string'
+            }
+          }
+        },
+        locations: {
+          description: 'Locations of the SKU.',
+          type: 'array',
+          items: { type: 'string' }
+        },
+        capabilities: {
+          description: 'Capabilities of the SKU, e.g., is traffic manager enabled?',
+          type: 'array',
+          items: {
+            description: 'Describes the capabilities/features allowed for a specific SKU.',
+            type: 'object',
+            properties: {
+              name: {
+                description: 'Name of the SKU capability.',
+                type: 'string'
+              },
+              value: {
+                description: 'Value of the SKU capability.',
+                type: 'string'
+              },
+              reason: {
+                description: 'Reason of the SKU capability.',
+                type: 'string'
+              }
+            }
+          },
+          'x-ms-identifiers': [ 'name' ]
+        }
+      }
+    },
+    extendedLocation: {
+      description: 'Extended Location.',
+      type: 'object',
+      properties: {
+        name: { description: 'Name of extended location.', type: 'string' },
+        type: {
+          description: 'Type of extended location.',
+          type: 'string',
+          readOnly: true
+        }
+      }
+    }
+  }
+}
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h2 id="misc">Misc</h2>
+<p>The resource version is <code>2022-03-01</code>.</p>
+<p>The Swagger schema used to generate this documentation can be found <a href="https://github.com/Azure/azure-rest-api-specs/tree/main/specification/web/resource-manager/Microsoft.Web/stable/2022-03-01/AppServicePlans.json">here</a>.</p></article><nav data-paginationnav="{}" aria-label="pages navigation" class="paginationNavigation md bau778209241"></nav><footer class="bau3782451121"><div class="about"><img src="/grucloud.svg" alt="" width="40" height="40"><p>Copyright © 2026 GruCloud</p><p><a href="https://www.freeprivacypolicy.com/live/ada70892-c887-4a1d-8d0e-29801fe215b2" target="_blank" rel="noopener noreferrer">Privacy Policy</a></p></div><div class="links"><div><h2>Community</h2><ul><li><a href="https://github.com/grucloud/grucloud" target="_blank" rel="noopener noreferrer">GitHub</a></li><li><a href="https://twitter.com/grucloud_iac" target="_blank" rel="noopener noreferrer">Twitter</a></li><li><a href="https://www.youtube.com/channel/UC9gB2acQaqKFkZaZ5q4QfJQ" target="_blank" rel="noopener noreferrer">YouTube</a></li></ul></div><div><h2>Documentation</h2><ul><li><a href="/docs/Providers/AWS/AwsGettingStarted">AWS</a></li><li><a href="/docs/Providers/Google/GoogleGettingStarted">Google Cloud</a></li><li><a href="/docs/Providers/Azure/AzureGettingStarted">Microsoft Azure</a></li><li><a href="/docs/Providers/Kubernetes/K8sGettingStarted">Kubernetes</a></li></ul></div></div></footer></div></div>
+    <script>__BAUSAURUS_SITE_DATA__ = {prod:true}</script>
+  </body>
+</html>

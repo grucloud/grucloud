@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="generator" content="Bausaurus">
+    <title>Replication | GruCloud</title>
+    <meta name="og:title" content="Replication | GruCloud" />
+    <meta name="description" content="Infrastructure as Code">
+    <meta name="og:description" content="Infrastructure as Code">
+    <meta name="keywords" content="iac" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/grucloud.svg">
+    
+    <link rel="stylesheet" href="/docs/bau-css.ccff4906b7.css">
+    <script type="module" src="/assets/docAppEntry-4e1272ab.js"></script>
+  </head>
+  <body>
+    <div id="app"><div class="bau747545507"><header class="bau1327815804"><div class="bau1923883973"><img alt="GruCloud" src="/grucloud.svg" width="30" height="30"><a class="title" href="/">GruCloud</a><a href="/docs/Introduction">Docs</a></div><a target="_blank" href="https://github.com/grucloud/grucloud" title="GitHub"><img class="bau111154483" alt="GitHub" src="/github.svg" width="30" height="30"></a></header><div class="bau3208534318"><nav aria-label="Menu" pathnamestate="blank" class="bau3609841513 plain neutral md"><div class="animate"><div class="drillDownMenu plain neutral md"><ul class="list bau1658741546 neutral plain md plain neutral md"><li><a data-ischild="true" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/Introduction">Introduction</a></li><li class="has-children"><a data-ischild="false" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/Providers/Providers">Providers</a></li><li class="has-children"><a data-ischild="false" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/CLI/gc">CLI</a></li></ul></div></div></nav></div><nav aria-label="Breadcrumb"><ul data-breadcrumbs="[]" class="bau1714551976 bau576550886"><li><a aria-current="page" class="button plain md neutral bau1950728819 neutral plain md" href="/">⌂</a></li></ul></nav><nav aria-label="Table of contents" class="tableOfContent md plain neutral bau3357919381"><ul><li><a href="#examples" aria-current="false">Examples</a><ul><li><a href="#replication-create" aria-current="false">ReplicationCreate</a><span style="display: none;"></span></li><li><a href="#replication-create-zone-redundant" aria-current="false">ReplicationCreateZoneRedundant</a><span style="display: none;"></span></li></ul></li><li><a href="#dependencies" aria-current="false">Dependencies</a><span style="display: none;"></span></li><li><a href="#swagger-schema" aria-current="false">Swagger Schema</a><span style="display: none;"></span></li><li><a href="#misc" aria-current="false">Misc</a><span style="display: none;"></span></li></ul></nav><article id="main-content" class="bau929264313"><h1 id="replication">Replication</h1>
+<p>Provides a <strong>Replication</strong> from the <strong>ContainerRegistry</strong> group</p>
+<h2 id="examples">Examples</h2>
+<h3 id="replication-create">ReplicationCreate</h3>
+<pre><code class="language-js hljs" data-code="exports.createResources = () => [
+  {
+    type: &quot;Replication&quot;,
+    group: &quot;ContainerRegistry&quot;,
+    name: &quot;myReplication&quot;,
+    properties: () => ({ location: &quot;eastus&quot;, tags: { key: &quot;value&quot; } }),
+    dependencies: ({}) => ({
+      resourceGroup: &quot;myResourceGroup&quot;,
+      registry: &quot;myRegistry&quot;,
+    }),
+  },
+];
+
+" style="position: relative;"><span class="hljs-built_in">exports</span>.<span class="hljs-property">createResources</span> = <span class="hljs-function">() =&gt;</span> [
+  {
+    <span class="hljs-attr">type</span>: <span class="hljs-string">"Replication"</span>,
+    <span class="hljs-attr">group</span>: <span class="hljs-string">"ContainerRegistry"</span>,
+    <span class="hljs-attr">name</span>: <span class="hljs-string">"myReplication"</span>,
+    <span class="hljs-attr">properties</span>: <span class="hljs-function">() =&gt;</span> ({ <span class="hljs-attr">location</span>: <span class="hljs-string">"eastus"</span>, <span class="hljs-attr">tags</span>: { <span class="hljs-attr">key</span>: <span class="hljs-string">"value"</span> } }),
+    <span class="hljs-attr">dependencies</span>: <span class="hljs-function">(<span class="hljs-params">{}</span>) =&gt;</span> ({
+      <span class="hljs-attr">resourceGroup</span>: <span class="hljs-string">"myResourceGroup"</span>,
+      <span class="hljs-attr">registry</span>: <span class="hljs-string">"myRegistry"</span>,
+    }),
+  },
+];
+
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h3 id="replication-create-zone-redundant">ReplicationCreateZoneRedundant</h3>
+<pre><code class="language-js hljs" data-code="exports.createResources = () => [
+  {
+    type: &quot;Replication&quot;,
+    group: &quot;ContainerRegistry&quot;,
+    name: &quot;myReplication&quot;,
+    properties: () => ({
+      location: &quot;eastus&quot;,
+      tags: { key: &quot;value&quot; },
+      properties: { regionEndpointEnabled: true, zoneRedundancy: &quot;Enabled&quot; },
+    }),
+    dependencies: ({}) => ({
+      resourceGroup: &quot;myResourceGroup&quot;,
+      registry: &quot;myRegistry&quot;,
+    }),
+  },
+];
+
+" style="position: relative;"><span class="hljs-built_in">exports</span>.<span class="hljs-property">createResources</span> = <span class="hljs-function">() =&gt;</span> [
+  {
+    <span class="hljs-attr">type</span>: <span class="hljs-string">"Replication"</span>,
+    <span class="hljs-attr">group</span>: <span class="hljs-string">"ContainerRegistry"</span>,
+    <span class="hljs-attr">name</span>: <span class="hljs-string">"myReplication"</span>,
+    <span class="hljs-attr">properties</span>: <span class="hljs-function">() =&gt;</span> ({
+      <span class="hljs-attr">location</span>: <span class="hljs-string">"eastus"</span>,
+      <span class="hljs-attr">tags</span>: { <span class="hljs-attr">key</span>: <span class="hljs-string">"value"</span> },
+      <span class="hljs-attr">properties</span>: { <span class="hljs-attr">regionEndpointEnabled</span>: <span class="hljs-literal">true</span>, <span class="hljs-attr">zoneRedundancy</span>: <span class="hljs-string">"Enabled"</span> },
+    }),
+    <span class="hljs-attr">dependencies</span>: <span class="hljs-function">(<span class="hljs-params">{}</span>) =&gt;</span> ({
+      <span class="hljs-attr">resourceGroup</span>: <span class="hljs-string">"myResourceGroup"</span>,
+      <span class="hljs-attr">registry</span>: <span class="hljs-string">"myRegistry"</span>,
+    }),
+  },
+];
+
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h2 id="dependencies">Dependencies</h2>
+<ul>
+<li><a href="../Resources/ResourceGroup.md">ResourceGroup</a></li>
+<li><a href="../ContainerRegistry/Registry.md">Registry</a></li>
+</ul>
+<h2 id="swagger-schema">Swagger Schema</h2>
+<pre><code class="language-json hljs" data-code="{
+  description: 'An object that represents a replication for a container registry.',
+  type: 'object',
+  allOf: [
+    {
+      description: 'An Azure resource.',
+      required: [ 'location' ],
+      properties: {
+        id: {
+          description: 'The resource ID.',
+          type: 'string',
+          readOnly: true
+        },
+        name: {
+          description: 'The name of the resource.',
+          type: 'string',
+          readOnly: true
+        },
+        type: {
+          description: 'The type of the resource.',
+          type: 'string',
+          readOnly: true
+        },
+        location: {
+          description: 'The location of the resource. This cannot be changed after the resource is created.',
+          type: 'string',
+          'x-ms-mutability': [ 'read', 'create' ]
+        },
+        tags: {
+          description: 'The tags of the resource.',
+          type: 'object',
+          additionalProperties: { type: 'string' }
+        },
+        systemData: {
+          description: 'Metadata pertaining to creation and last modification of the resource.',
+          type: 'object',
+          readOnly: true,
+          properties: {
+            createdBy: {
+              description: 'The identity that created the resource.',
+              type: 'string'
+            },
+            createdByType: {
+              description: 'The type of identity that created the resource.',
+              enum: [ 'User', 'Application', 'ManagedIdentity', 'Key' ],
+              type: 'string',
+              'x-ms-enum': { name: 'createdByType', modelAsString: true }
+            },
+            createdAt: {
+              format: 'date-time',
+              description: 'The timestamp of resource creation (UTC).',
+              type: 'string'
+            },
+            lastModifiedBy: {
+              description: 'The identity that last modified the resource.',
+              type: 'string'
+            },
+            lastModifiedByType: {
+              description: 'The type of identity that last modified the resource.',
+              enum: [ 'User', 'Application', 'ManagedIdentity', 'Key' ],
+              type: 'string',
+              'x-ms-enum': { name: 'lastModifiedByType', modelAsString: true }
+            },
+            lastModifiedAt: {
+              format: 'date-time',
+              description: 'The timestamp of resource modification (UTC).',
+              type: 'string'
+            }
+          }
+        }
+      },
+      'x-ms-azure-resource': true
+    }
+  ],
+  properties: {
+    properties: {
+      description: 'The properties of the replication.',
+      'x-ms-client-flatten': true,
+      type: 'object',
+      properties: {
+        provisioningState: {
+          description: 'The provisioning state of the replication at the time the operation was called.',
+          enum: [
+            'Creating',
+            'Updating',
+            'Deleting',
+            'Succeeded',
+            'Failed',
+            'Canceled'
+          ],
+          type: 'string',
+          readOnly: true,
+          'x-ms-enum': { name: 'ProvisioningState', modelAsString: true }
+        },
+        status: {
+          description: 'The status of the replication at the time the operation was called.',
+          readOnly: true,
+          type: 'object',
+          properties: {
+            displayStatus: {
+              description: 'The short label for the status.',
+              type: 'string',
+              readOnly: true
+            },
+            message: {
+              description: 'The detailed message for the status, including alerts and error messages.',
+              type: 'string',
+              readOnly: true
+            },
+            timestamp: {
+              format: 'date-time',
+              description: 'The timestamp when the status was changed to the current value.',
+              type: 'string',
+              readOnly: true
+            }
+          }
+        },
+        regionEndpointEnabled: {
+          description: &quot;Specifies whether the replication's regional endpoint is enabled. Requests will not be routed to a replication whose regional endpoint is disabled, however its data will continue to be synced with other replications.&quot;,
+          default: true,
+          type: 'boolean'
+        },
+        zoneRedundancy: {
+          description: 'Whether or not zone redundancy is enabled for this container registry replication',
+          default: 'Disabled',
+          enum: [ 'Enabled', 'Disabled' ],
+          type: 'string',
+          'x-ms-enum': { name: 'ZoneRedundancy', modelAsString: true }
+        }
+      }
+    }
+  }
+}
+" style="position: relative;">{
+  description: 'An object that represents a replication for a container registry.',
+  type: 'object',
+  allOf: [
+    {
+      description: 'An Azure resource.',
+      required: [ 'location' ],
+      properties: {
+        id: {
+          description: 'The resource ID.',
+          type: 'string',
+          readOnly: true
+        },
+        name: {
+          description: 'The name of the resource.',
+          type: 'string',
+          readOnly: true
+        },
+        type: {
+          description: 'The type of the resource.',
+          type: 'string',
+          readOnly: true
+        },
+        location: {
+          description: 'The location of the resource. This cannot be changed after the resource is created.',
+          type: 'string',
+          'x-ms-mutability': [ 'read', 'create' ]
+        },
+        tags: {
+          description: 'The tags of the resource.',
+          type: 'object',
+          additionalProperties: { type: 'string' }
+        },
+        systemData: {
+          description: 'Metadata pertaining to creation and last modification of the resource.',
+          type: 'object',
+          readOnly: true,
+          properties: {
+            createdBy: {
+              description: 'The identity that created the resource.',
+              type: 'string'
+            },
+            createdByType: {
+              description: 'The type of identity that created the resource.',
+              enum: [ 'User', 'Application', 'ManagedIdentity', 'Key' ],
+              type: 'string',
+              'x-ms-enum': { name: 'createdByType', modelAsString: true }
+            },
+            createdAt: {
+              format: 'date-time',
+              description: 'The timestamp of resource creation (UTC).',
+              type: 'string'
+            },
+            lastModifiedBy: {
+              description: 'The identity that last modified the resource.',
+              type: 'string'
+            },
+            lastModifiedByType: {
+              description: 'The type of identity that last modified the resource.',
+              enum: [ 'User', 'Application', 'ManagedIdentity', 'Key' ],
+              type: 'string',
+              'x-ms-enum': { name: 'lastModifiedByType', modelAsString: true }
+            },
+            lastModifiedAt: {
+              format: 'date-time',
+              description: 'The timestamp of resource modification (UTC).',
+              type: 'string'
+            }
+          }
+        }
+      },
+      'x-ms-azure-resource': true
+    }
+  ],
+  properties: {
+    properties: {
+      description: 'The properties of the replication.',
+      'x-ms-client-flatten': true,
+      type: 'object',
+      properties: {
+        provisioningState: {
+          description: 'The provisioning state of the replication at the time the operation was called.',
+          enum: [
+            'Creating',
+            'Updating',
+            'Deleting',
+            'Succeeded',
+            'Failed',
+            'Canceled'
+          ],
+          type: 'string',
+          readOnly: true,
+          'x-ms-enum': { name: 'ProvisioningState', modelAsString: true }
+        },
+        status: {
+          description: 'The status of the replication at the time the operation was called.',
+          readOnly: true,
+          type: 'object',
+          properties: {
+            displayStatus: {
+              description: 'The short label for the status.',
+              type: 'string',
+              readOnly: true
+            },
+            message: {
+              description: 'The detailed message for the status, including alerts and error messages.',
+              type: 'string',
+              readOnly: true
+            },
+            timestamp: {
+              format: 'date-time',
+              description: 'The timestamp when the status was changed to the current value.',
+              type: 'string',
+              readOnly: true
+            }
+          }
+        },
+        regionEndpointEnabled: {
+          description: "Specifies whether the replication's regional endpoint is enabled. Requests will not be routed to a replication whose regional endpoint is disabled, however its data will continue to be synced with other replications.",
+          default: true,
+          type: 'boolean'
+        },
+        zoneRedundancy: {
+          description: 'Whether or not zone redundancy is enabled for this container registry replication',
+          default: 'Disabled',
+          enum: [ 'Enabled', 'Disabled' ],
+          type: 'string',
+          'x-ms-enum': { name: 'ZoneRedundancy', modelAsString: true }
+        }
+      }
+    }
+  }
+}
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h2 id="misc">Misc</h2>
+<p>The resource version is <code>2021-09-01</code>.</p>
+<p>The Swagger schema used to generate this documentation can be found <a href="https://github.com/Azure/azure-rest-api-specs/tree/main/specification/containerregistry/resource-manager/Microsoft.ContainerRegistry/stable/2021-09-01/containerregistry.json">here</a>.</p></article><nav data-paginationnav="{}" aria-label="pages navigation" class="paginationNavigation md bau778209241"></nav><footer class="bau3782451121"><div class="about"><img src="/grucloud.svg" alt="" width="40" height="40"><p>Copyright © 2026 GruCloud</p><p><a href="https://www.freeprivacypolicy.com/live/ada70892-c887-4a1d-8d0e-29801fe215b2" target="_blank" rel="noopener noreferrer">Privacy Policy</a></p></div><div class="links"><div><h2>Community</h2><ul><li><a href="https://github.com/grucloud/grucloud" target="_blank" rel="noopener noreferrer">GitHub</a></li><li><a href="https://twitter.com/grucloud_iac" target="_blank" rel="noopener noreferrer">Twitter</a></li><li><a href="https://www.youtube.com/channel/UC9gB2acQaqKFkZaZ5q4QfJQ" target="_blank" rel="noopener noreferrer">YouTube</a></li></ul></div><div><h2>Documentation</h2><ul><li><a href="/docs/Providers/AWS/AwsGettingStarted">AWS</a></li><li><a href="/docs/Providers/Google/GoogleGettingStarted">Google Cloud</a></li><li><a href="/docs/Providers/Azure/AzureGettingStarted">Microsoft Azure</a></li><li><a href="/docs/Providers/Kubernetes/K8sGettingStarted">Kubernetes</a></li></ul></div></div></footer></div></div>
+    <script>__BAUSAURUS_SITE_DATA__ = {prod:true}</script>
+  </body>
+</html>

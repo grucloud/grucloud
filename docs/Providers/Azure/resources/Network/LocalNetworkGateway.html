@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="generator" content="Bausaurus">
+    <title>LocalNetworkGateway | GruCloud</title>
+    <meta name="og:title" content="LocalNetworkGateway | GruCloud" />
+    <meta name="description" content="Infrastructure as Code">
+    <meta name="og:description" content="Infrastructure as Code">
+    <meta name="keywords" content="iac" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/grucloud.svg">
+    
+    <link rel="stylesheet" href="/docs/bau-css.ccff4906b7.css">
+    <script type="module" src="/assets/docAppEntry-4e1272ab.js"></script>
+  </head>
+  <body>
+    <div id="app"><div class="bau747545507"><header class="bau1327815804"><div class="bau1923883973"><img alt="GruCloud" src="/grucloud.svg" width="30" height="30"><a class="title" href="/">GruCloud</a><a href="/docs/Introduction">Docs</a></div><a target="_blank" href="https://github.com/grucloud/grucloud" title="GitHub"><img class="bau111154483" alt="GitHub" src="/github.svg" width="30" height="30"></a></header><div class="bau3208534318"><nav aria-label="Menu" pathnamestate="blank" class="bau3609841513 plain neutral md"><div class="animate"><div class="drillDownMenu plain neutral md"><ul class="list bau1658741546 neutral plain md plain neutral md"><li><a data-ischild="true" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/Introduction">Introduction</a></li><li class="has-children"><a data-ischild="false" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/Providers/Providers">Providers</a></li><li class="has-children"><a data-ischild="false" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/CLI/gc">CLI</a></li></ul></div></div></nav></div><nav aria-label="Breadcrumb"><ul data-breadcrumbs="[]" class="bau1714551976 bau576550886"><li><a aria-current="page" class="button plain md neutral bau1950728819 neutral plain md" href="/">⌂</a></li></ul></nav><nav aria-label="Table of contents" class="tableOfContent md plain neutral bau3357919381"><ul><li><a href="#examples" aria-current="false">Examples</a><ul><li><a href="#create-local-network-gateway" aria-current="false">CreateLocalNetworkGateway</a><span style="display: none;"></span></li></ul></li><li><a href="#dependencies" aria-current="false">Dependencies</a><span style="display: none;"></span></li><li><a href="#swagger-schema" aria-current="false">Swagger Schema</a><span style="display: none;"></span></li><li><a href="#misc" aria-current="false">Misc</a><span style="display: none;"></span></li></ul></nav><article id="main-content" class="bau929264313"><h1 id="local-network-gateway">LocalNetworkGateway</h1>
+<p>Provides a <strong>LocalNetworkGateway</strong> from the <strong>Network</strong> group</p>
+<h2 id="examples">Examples</h2>
+<h3 id="create-local-network-gateway">CreateLocalNetworkGateway</h3>
+<pre><code class="language-js hljs" data-code="exports.createResources = () => [
+  {
+    type: &quot;LocalNetworkGateway&quot;,
+    group: &quot;Network&quot;,
+    name: &quot;myLocalNetworkGateway&quot;,
+    properties: () => ({
+      properties: {
+        localNetworkAddressSpace: { addressPrefixes: [&quot;10.1.0.0/16&quot;] },
+        gatewayIpAddress: &quot;11.12.13.14&quot;,
+        fqdn: &quot;site1.contoso.com&quot;,
+      },
+      location: &quot;Central US&quot;,
+    }),
+    dependencies: ({}) => ({
+      resourceGroup: &quot;myResourceGroup&quot;,
+      virtualHubIpConfigurations: [&quot;myVirtualHubIpConfiguration&quot;],
+    }),
+  },
+];
+
+" style="position: relative;"><span class="hljs-built_in">exports</span>.<span class="hljs-property">createResources</span> = <span class="hljs-function">() =&gt;</span> [
+  {
+    <span class="hljs-attr">type</span>: <span class="hljs-string">"LocalNetworkGateway"</span>,
+    <span class="hljs-attr">group</span>: <span class="hljs-string">"Network"</span>,
+    <span class="hljs-attr">name</span>: <span class="hljs-string">"myLocalNetworkGateway"</span>,
+    <span class="hljs-attr">properties</span>: <span class="hljs-function">() =&gt;</span> ({
+      <span class="hljs-attr">properties</span>: {
+        <span class="hljs-attr">localNetworkAddressSpace</span>: { <span class="hljs-attr">addressPrefixes</span>: [<span class="hljs-string">"10.1.0.0/16"</span>] },
+        <span class="hljs-attr">gatewayIpAddress</span>: <span class="hljs-string">"11.12.13.14"</span>,
+        <span class="hljs-attr">fqdn</span>: <span class="hljs-string">"site1.contoso.com"</span>,
+      },
+      <span class="hljs-attr">location</span>: <span class="hljs-string">"Central US"</span>,
+    }),
+    <span class="hljs-attr">dependencies</span>: <span class="hljs-function">(<span class="hljs-params">{}</span>) =&gt;</span> ({
+      <span class="hljs-attr">resourceGroup</span>: <span class="hljs-string">"myResourceGroup"</span>,
+      <span class="hljs-attr">virtualHubIpConfigurations</span>: [<span class="hljs-string">"myVirtualHubIpConfiguration"</span>],
+    }),
+  },
+];
+
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h2 id="dependencies">Dependencies</h2>
+<ul>
+<li><a href="../Resources/ResourceGroup.md">ResourceGroup</a></li>
+<li><a href="../Network/VirtualHubIpConfiguration.md">VirtualHubIpConfiguration</a></li>
+</ul>
+<h2 id="swagger-schema">Swagger Schema</h2>
+<pre><code class="language-json hljs" data-code="{
+  properties: {
+    properties: {
+      'x-ms-client-flatten': true,
+      description: 'Properties of the local network gateway.',
+      properties: {
+        localNetworkAddressSpace: {
+          description: 'Local network site address space.',
+          properties: {
+            addressPrefixes: {
+              type: 'array',
+              items: { type: 'string' },
+              description: 'A list of address blocks reserved for this virtual network in CIDR notation.'
+            }
+          }
+        },
+        gatewayIpAddress: {
+          type: 'string',
+          description: 'IP address of local network gateway.'
+        },
+        fqdn: {
+          type: 'string',
+          description: 'FQDN of local network gateway.'
+        },
+        bgpSettings: {
+          description: &quot;Local network gateway's BGP speaker settings.&quot;,
+          properties: {
+            asn: {
+              type: 'integer',
+              format: 'int64',
+              minimum: 0,
+              maximum: 4294967295,
+              description: &quot;The BGP speaker's ASN.&quot;
+            },
+            bgpPeeringAddress: {
+              type: 'string',
+              description: 'The BGP peering address and BGP identifier of this BGP speaker.'
+            },
+            peerWeight: {
+              type: 'integer',
+              format: 'int32',
+              description: 'The weight added to routes learned from this BGP speaker.'
+            },
+            bgpPeeringAddresses: {
+              type: 'array',
+              items: {
+                properties: {
+                  ipconfigurationId: {
+                    type: 'string',
+                    description: 'The ID of IP configuration which belongs to gateway.'
+                  },
+                  defaultBgpIpAddresses: {
+                    readOnly: true,
+                    type: 'array',
+                    items: { type: 'string' },
+                    description: 'The list of default BGP peering addresses which belong to IP configuration.'
+                  },
+                  customBgpIpAddresses: {
+                    type: 'array',
+                    items: { type: 'string' },
+                    description: 'The list of custom BGP peering addresses which belong to IP configuration.'
+                  },
+                  tunnelIpAddresses: {
+                    readOnly: true,
+                    type: 'array',
+                    items: { type: 'string' },
+                    description: 'The list of tunnel public IP addresses which belong to IP configuration.'
+                  }
+                },
+                description: 'Properties of IPConfigurationBgpPeeringAddress.'
+              },
+              description: 'BGP peering address with IP configuration ID for virtual network gateway.'
+            }
+          }
+        },
+        resourceGuid: {
+          readOnly: true,
+          type: 'string',
+          description: 'The resource GUID property of the local network gateway resource.'
+        },
+        provisioningState: {
+          readOnly: true,
+          description: 'The provisioning state of the local network gateway resource.',
+          type: 'string',
+          enum: [ 'Succeeded', 'Updating', 'Deleting', 'Failed' ],
+          'x-ms-enum': { name: 'ProvisioningState', modelAsString: true }
+        }
+      }
+    },
+    etag: {
+      readOnly: true,
+      type: 'string',
+      description: 'A unique read-only string that changes whenever the resource is updated.'
+    }
+  },
+  allOf: [
+    {
+      properties: {
+        id: { type: 'string', description: 'Resource ID.' },
+        name: {
+          readOnly: true,
+          type: 'string',
+          description: 'Resource name.'
+        },
+        type: {
+          readOnly: true,
+          type: 'string',
+          description: 'Resource type.'
+        },
+        location: { type: 'string', description: 'Resource location.' },
+        tags: {
+          type: 'object',
+          additionalProperties: { type: 'string' },
+          description: 'Resource tags.'
+        }
+      },
+      description: 'Common resource representation.',
+      'x-ms-azure-resource': true
+    }
+  ],
+  required: [ 'properties' ],
+  description: 'A common class for general resource information.'
+}
+" style="position: relative;">{
+  properties: {
+    properties: {
+      'x-ms-client-flatten': true,
+      description: 'Properties of the local network gateway.',
+      properties: {
+        localNetworkAddressSpace: {
+          description: 'Local network site address space.',
+          properties: {
+            addressPrefixes: {
+              type: 'array',
+              items: { type: 'string' },
+              description: 'A list of address blocks reserved for this virtual network in CIDR notation.'
+            }
+          }
+        },
+        gatewayIpAddress: {
+          type: 'string',
+          description: 'IP address of local network gateway.'
+        },
+        fqdn: {
+          type: 'string',
+          description: 'FQDN of local network gateway.'
+        },
+        bgpSettings: {
+          description: "Local network gateway's BGP speaker settings.",
+          properties: {
+            asn: {
+              type: 'integer',
+              format: 'int64',
+              minimum: 0,
+              maximum: 4294967295,
+              description: "The BGP speaker's ASN."
+            },
+            bgpPeeringAddress: {
+              type: 'string',
+              description: 'The BGP peering address and BGP identifier of this BGP speaker.'
+            },
+            peerWeight: {
+              type: 'integer',
+              format: 'int32',
+              description: 'The weight added to routes learned from this BGP speaker.'
+            },
+            bgpPeeringAddresses: {
+              type: 'array',
+              items: {
+                properties: {
+                  ipconfigurationId: {
+                    type: 'string',
+                    description: 'The ID of IP configuration which belongs to gateway.'
+                  },
+                  defaultBgpIpAddresses: {
+                    readOnly: true,
+                    type: 'array',
+                    items: { type: 'string' },
+                    description: 'The list of default BGP peering addresses which belong to IP configuration.'
+                  },
+                  customBgpIpAddresses: {
+                    type: 'array',
+                    items: { type: 'string' },
+                    description: 'The list of custom BGP peering addresses which belong to IP configuration.'
+                  },
+                  tunnelIpAddresses: {
+                    readOnly: true,
+                    type: 'array',
+                    items: { type: 'string' },
+                    description: 'The list of tunnel public IP addresses which belong to IP configuration.'
+                  }
+                },
+                description: 'Properties of IPConfigurationBgpPeeringAddress.'
+              },
+              description: 'BGP peering address with IP configuration ID for virtual network gateway.'
+            }
+          }
+        },
+        resourceGuid: {
+          readOnly: true,
+          type: 'string',
+          description: 'The resource GUID property of the local network gateway resource.'
+        },
+        provisioningState: {
+          readOnly: true,
+          description: 'The provisioning state of the local network gateway resource.',
+          type: 'string',
+          enum: [ 'Succeeded', 'Updating', 'Deleting', 'Failed' ],
+          'x-ms-enum': { name: 'ProvisioningState', modelAsString: true }
+        }
+      }
+    },
+    etag: {
+      readOnly: true,
+      type: 'string',
+      description: 'A unique read-only string that changes whenever the resource is updated.'
+    }
+  },
+  allOf: [
+    {
+      properties: {
+        id: { type: 'string', description: 'Resource ID.' },
+        name: {
+          readOnly: true,
+          type: 'string',
+          description: 'Resource name.'
+        },
+        type: {
+          readOnly: true,
+          type: 'string',
+          description: 'Resource type.'
+        },
+        location: { type: 'string', description: 'Resource location.' },
+        tags: {
+          type: 'object',
+          additionalProperties: { type: 'string' },
+          description: 'Resource tags.'
+        }
+      },
+      description: 'Common resource representation.',
+      'x-ms-azure-resource': true
+    }
+  ],
+  required: [ 'properties' ],
+  description: 'A common class for general resource information.'
+}
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h2 id="misc">Misc</h2>
+<p>The resource version is <code>2022-01-01</code>.</p>
+<p>The Swagger schema used to generate this documentation can be found <a href="https://github.com/Azure/azure-rest-api-specs/tree/main/specification/network/resource-manager/Microsoft.Network/stable/2022-01-01/virtualNetworkGateway.json">here</a>.</p></article><nav data-paginationnav="{}" aria-label="pages navigation" class="paginationNavigation md bau778209241"></nav><footer class="bau3782451121"><div class="about"><img src="/grucloud.svg" alt="" width="40" height="40"><p>Copyright © 2026 GruCloud</p><p><a href="https://www.freeprivacypolicy.com/live/ada70892-c887-4a1d-8d0e-29801fe215b2" target="_blank" rel="noopener noreferrer">Privacy Policy</a></p></div><div class="links"><div><h2>Community</h2><ul><li><a href="https://github.com/grucloud/grucloud" target="_blank" rel="noopener noreferrer">GitHub</a></li><li><a href="https://twitter.com/grucloud_iac" target="_blank" rel="noopener noreferrer">Twitter</a></li><li><a href="https://www.youtube.com/channel/UC9gB2acQaqKFkZaZ5q4QfJQ" target="_blank" rel="noopener noreferrer">YouTube</a></li></ul></div><div><h2>Documentation</h2><ul><li><a href="/docs/Providers/AWS/AwsGettingStarted">AWS</a></li><li><a href="/docs/Providers/Google/GoogleGettingStarted">Google Cloud</a></li><li><a href="/docs/Providers/Azure/AzureGettingStarted">Microsoft Azure</a></li><li><a href="/docs/Providers/Kubernetes/K8sGettingStarted">Kubernetes</a></li></ul></div></div></footer></div></div>
+    <script>__BAUSAURUS_SITE_DATA__ = {prod:true}</script>
+  </body>
+</html>

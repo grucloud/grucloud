@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="generator" content="Bausaurus">
+    <title>PersistentVolume | GruCloud</title>
+    <meta name="og:title" content="PersistentVolume | GruCloud" />
+    <meta name="description" content="Infrastructure as Code">
+    <meta name="og:description" content="Infrastructure as Code">
+    <meta name="keywords" content="iac" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/grucloud.svg">
+    
+    <link rel="stylesheet" href="/docs/bau-css.ccff4906b7.css">
+    <script type="module" src="/assets/docAppEntry-4e1272ab.js"></script>
+  </head>
+  <body>
+    <div id="app"><div class="bau747545507"><header class="bau1327815804"><div class="bau1923883973"><img alt="GruCloud" src="/grucloud.svg" width="30" height="30"><a class="title" href="/">GruCloud</a><a href="/docs/Introduction">Docs</a></div><a target="_blank" href="https://github.com/grucloud/grucloud" title="GitHub"><img class="bau111154483" alt="GitHub" src="/github.svg" width="30" height="30"></a></header><div class="bau3208534318"><nav aria-label="Menu" pathnamestate="blank" class="bau3609841513 plain neutral md"><div class="animate"><div class="drillDownMenu plain neutral md"><ul class="list bau1658741546 neutral plain md plain neutral md"><li><a data-ischild="true" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/Introduction">Introduction</a></li><li class="has-children"><a data-ischild="false" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/Providers/Providers">Providers</a></li><li class="has-children"><a data-ischild="false" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/CLI/gc">CLI</a></li></ul></div></div></nav></div><nav aria-label="Breadcrumb"><ul data-breadcrumbs="[]" class="bau1714551976 bau576550886"><li><a aria-current="page" class="button plain md neutral bau1950728819 neutral plain md" href="/">⌂</a></li></ul></nav><nav aria-label="Table of contents" class="tableOfContent md plain neutral bau3357919381"><ul><li><a href="#examples" aria-current="false">Examples</a><ul><li><a href="#create-a-persistent-volume" aria-current="false">Create a Persistent Volume</a><span style="display: none;"></span></li></ul></li><li><a href="#source-code-examples" aria-current="false">Source Code Examples</a><span style="display: none;"></span></li><li><a href="#list" aria-current="false">List</a><span style="display: none;"></span></li><li><a href="#dependencies" aria-current="false">Dependencies</a><span style="display: none;"></span></li></ul></nav><article id="main-content" class="bau929264313"><h1 id="persistent-volume">PersistentVolume</h1>
+<p>Provides a <a href="https://kubernetes.io/docs/concepts/storage/persistent-volumes/">Kubernetes PersistentVolume</a></p>
+<h2 id="examples">Examples</h2>
+<h3 id="create-a-persistent-volume">Create a Persistent Volume</h3>
+<pre><code class="language-js hljs" data-code="const persistentVolume = provider.makePersistentVolume({
+  properties: () => ({
+    metadata: {
+      name: &quot;myPvName&quot;,
+      namespace: &quot;myNamespace&quot;,
+    },
+    spec: {
+      accessModes: [&quot;ReadWriteOnce&quot;],
+      capacity: {
+        storage: &quot;2Gi&quot;,
+      },
+      hostPath: {
+        path: &quot;/data/pv0001/&quot;,
+      },
+    },
+  }),
+});
+" style="position: relative;"><span class="hljs-keyword">const</span> persistentVolume = provider.<span class="hljs-title function_">makePersistentVolume</span>({
+  <span class="hljs-attr">properties</span>: <span class="hljs-function">() =&gt;</span> ({
+    <span class="hljs-attr">metadata</span>: {
+      <span class="hljs-attr">name</span>: <span class="hljs-string">"myPvName"</span>,
+      <span class="hljs-attr">namespace</span>: <span class="hljs-string">"myNamespace"</span>,
+    },
+    <span class="hljs-attr">spec</span>: {
+      <span class="hljs-attr">accessModes</span>: [<span class="hljs-string">"ReadWriteOnce"</span>],
+      <span class="hljs-attr">capacity</span>: {
+        <span class="hljs-attr">storage</span>: <span class="hljs-string">"2Gi"</span>,
+      },
+      <span class="hljs-attr">hostPath</span>: {
+        <span class="hljs-attr">path</span>: <span class="hljs-string">"/data/pv0001/"</span>,
+      },
+    },
+  }),
+});
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h2 id="source-code-examples">Source Code Examples</h2>
+<ul>
+<li><a href="https://github.com/grucloud/grucloud/blob/main/packages/modules/k8s/postgres/example/iac.js#L15">starhackit</a></li>
+</ul>
+<h2 id="list">List</h2>
+<p>The following command lists the <strong>PersistentVolume</strong>.</p>
+<pre><code class="language-sh hljs" data-code="gc list -t PersistentVolume
+" style="position: relative;">gc list -t PersistentVolume
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<pre><code class="language-sh hljs" data-code="Listing resources on 1 provider: k8s
+✓ k8s
+  ✓ Initialising
+  ✓ Listing 4/4
+┌───────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│ 2 PersistentVolume from k8s                                                                               │
+├──────────────────────────────────────────┬─────────────────────────────────────────────────────────┬──────┤
+│ Name                                     │ Data                                                    │ Our  │
+├──────────────────────────────────────────┼─────────────────────────────────────────────────────────┼──────┤
+│ pv-db                                    │ metadata:                                               │ Yes  │
+│                                          │   name: pv-db                                           │      │
+│                                          │   selfLink: /api/v1/persistentvolumes/pv-db             │      │
+│                                          │   uid: 3772985b-72cb-4ab3-b539-7ec2fcbafad4             │      │
+│                                          │   resourceVersion: 117979                               │      │
+│                                          │   creationTimestamp: 2021-03-23T15:36:17Z               │      │
+│                                          │   annotations:                                          │      │
+│                                          │     CreatedByProvider: k8s                              │      │
+│                                          │     ManagedBy: GruCloud                                 │      │
+│                                          │     Name: pv-db                                         │      │
+│                                          │     stage: dev                                          │      │
+│                                          │   finalizers:                                           │      │
+│                                          │     - &quot;kubernetes.io/pv-protection&quot;                     │      │
+│                                          │ spec:                                                   │      │
+│                                          │   capacity:                                             │      │
+│                                          │     storage: 2Gi                                        │      │
+│                                          │   hostPath:                                             │      │
+│                                          │     path: /data/pv0001/                                 │      │
+│                                          │     type:                                               │      │
+│                                          │   accessModes:                                          │      │
+│                                          │     - &quot;ReadWriteOnce&quot;                                   │      │
+│                                          │   persistentVolumeReclaimPolicy: Retain                 │      │
+│                                          │   volumeMode: Filesystem                                │      │
+│                                          │ status:                                                 │      │
+│                                          │   phase: Available                                      │      │
+│                                          │                                                         │      │
+├──────────────────────────────────────────┼─────────────────────────────────────────────────────────┼──────┤
+
+[...Truncated]
+List Summary:
+Provider: k8s
+┌──────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│ k8s                                                                                                      │
+├────────────────────┬─────────────────────────────────────────────────────────────────────────────────────┤
+│ PersistentVolume   │ pv-db                                                                               │
+│                    │ pvc-414be8cc-d38b-43ba-a1b6-6e1a96f4ac55                                            │
+├────────────────────┼─────────────────────────────────────────────────────────────────────────────────────┤
+│ PersistentVolumeC… │ pv-db-postgres-0                                                                    │
+└────────────────────┴─────────────────────────────────────────────────────────────────────────────────────┘
+3 resources, 2 types, 1 provider
+
+" style="position: relative;">Listing resources on 1 provider: k8s
+✓ k8s
+  ✓ Initialising
+  ✓ Listing 4/4
+┌───────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│ 2 PersistentVolume from k8s                                                                               │
+├──────────────────────────────────────────┬─────────────────────────────────────────────────────────┬──────┤
+│ Name                                     │ Data                                                    │ Our  │
+├──────────────────────────────────────────┼─────────────────────────────────────────────────────────┼──────┤
+│ pv-db                                    │ metadata:                                               │ Yes  │
+│                                          │   name: pv-db                                           │      │
+│                                          │   selfLink: /api/v1/persistentvolumes/pv-db             │      │
+│                                          │   uid: 3772985b-72cb-4ab3-b539-7ec2fcbafad4             │      │
+│                                          │   resourceVersion: 117979                               │      │
+│                                          │   creationTimestamp: 2021-03-23T15:36:17Z               │      │
+│                                          │   annotations:                                          │      │
+│                                          │     CreatedByProvider: k8s                              │      │
+│                                          │     ManagedBy: GruCloud                                 │      │
+│                                          │     Name: pv-db                                         │      │
+│                                          │     stage: dev                                          │      │
+│                                          │   finalizers:                                           │      │
+│                                          │     - "kubernetes.io/pv-protection"                     │      │
+│                                          │ spec:                                                   │      │
+│                                          │   capacity:                                             │      │
+│                                          │     storage: 2Gi                                        │      │
+│                                          │   hostPath:                                             │      │
+│                                          │     path: /data/pv0001/                                 │      │
+│                                          │     type:                                               │      │
+│                                          │   accessModes:                                          │      │
+│                                          │     - "ReadWriteOnce"                                   │      │
+│                                          │   persistentVolumeReclaimPolicy: Retain                 │      │
+│                                          │   volumeMode: Filesystem                                │      │
+│                                          │ status:                                                 │      │
+│                                          │   phase: Available                                      │      │
+│                                          │                                                         │      │
+├──────────────────────────────────────────┼─────────────────────────────────────────────────────────┼──────┤
+
+[...Truncated]
+List Summary:
+Provider: k8s
+┌──────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│ k8s                                                                                                      │
+├────────────────────┬─────────────────────────────────────────────────────────────────────────────────────┤
+│ PersistentVolume   │ pv-db                                                                               │
+│                    │ pvc-414be8cc-d38b-43ba-a1b6-6e1a96f4ac55                                            │
+├────────────────────┼─────────────────────────────────────────────────────────────────────────────────────┤
+│ PersistentVolumeC… │ pv-db-postgres-0                                                                    │
+└────────────────────┴─────────────────────────────────────────────────────────────────────────────────────┘
+3 resources, 2 types, 1 provider
+
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h2 id="dependencies">Dependencies</h2>
+<ul>
+<li><a href="./Namespace">Namespace</a></li>
+</ul></article><nav data-paginationnav="{}" aria-label="pages navigation" class="paginationNavigation md bau778209241"></nav><footer class="bau3782451121"><div class="about"><img src="/grucloud.svg" alt="" width="40" height="40"><p>Copyright © 2026 GruCloud</p><p><a href="https://www.freeprivacypolicy.com/live/ada70892-c887-4a1d-8d0e-29801fe215b2" target="_blank" rel="noopener noreferrer">Privacy Policy</a></p></div><div class="links"><div><h2>Community</h2><ul><li><a href="https://github.com/grucloud/grucloud" target="_blank" rel="noopener noreferrer">GitHub</a></li><li><a href="https://twitter.com/grucloud_iac" target="_blank" rel="noopener noreferrer">Twitter</a></li><li><a href="https://www.youtube.com/channel/UC9gB2acQaqKFkZaZ5q4QfJQ" target="_blank" rel="noopener noreferrer">YouTube</a></li></ul></div><div><h2>Documentation</h2><ul><li><a href="/docs/Providers/AWS/AwsGettingStarted">AWS</a></li><li><a href="/docs/Providers/Google/GoogleGettingStarted">Google Cloud</a></li><li><a href="/docs/Providers/Azure/AzureGettingStarted">Microsoft Azure</a></li><li><a href="/docs/Providers/Kubernetes/K8sGettingStarted">Kubernetes</a></li></ul></div></div></footer></div></div>
+    <script>__BAUSAURUS_SITE_DATA__ = {prod:true}</script>
+  </body>
+</html>

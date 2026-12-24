@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="generator" content="Bausaurus">
+    <title>Table | GruCloud</title>
+    <meta name="og:title" content="Table | GruCloud" />
+    <meta name="description" content="Infrastructure as Code">
+    <meta name="og:description" content="Infrastructure as Code">
+    <meta name="keywords" content="iac" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/grucloud.svg">
+    
+    <link rel="stylesheet" href="/docs/bau-css.ccff4906b7.css">
+    <script type="module" src="/assets/docAppEntry-4e1272ab.js"></script>
+  </head>
+  <body>
+    <div id="app"><div class="bau747545507"><header class="bau1327815804"><div class="bau1923883973"><img alt="GruCloud" src="/grucloud.svg" width="30" height="30"><a class="title" href="/">GruCloud</a><a href="/docs/Introduction">Docs</a></div><a target="_blank" href="https://github.com/grucloud/grucloud" title="GitHub"><img class="bau111154483" alt="GitHub" src="/github.svg" width="30" height="30"></a></header><div class="bau3208534318"><nav aria-label="Menu" pathnamestate="blank" class="bau3609841513 plain neutral md"><div class="animate"><div class="drillDownMenu plain neutral md"><ul class="list bau1658741546 neutral plain md plain neutral md"><li><a data-ischild="true" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/Introduction">Introduction</a></li><li class="has-children"><a data-ischild="false" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/Providers/Providers">Providers</a></li><li class="has-children"><a data-ischild="false" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/CLI/gc">CLI</a></li></ul></div></div></nav></div><nav aria-label="Breadcrumb"><ul data-breadcrumbs="[]" class="bau1714551976 bau576550886"><li><a aria-current="page" class="button plain md neutral bau1950728819 neutral plain md" href="/">⌂</a></li></ul></nav><nav aria-label="Table of contents" class="tableOfContent md plain neutral bau3357919381"><ul><li><a href="#sample-code" aria-current="false">Sample code</a><span style="display: none;"></span></li><li><a href="#properties" aria-current="false">Properties</a><span style="display: none;"></span></li><li><a href="#dependencies" aria-current="false">Dependencies</a><span style="display: none;"></span></li><li><a href="#used-by" aria-current="false">Used By</a><span style="display: none;"></span></li><li><a href="#full-examples" aria-current="false">Full Examples</a><span style="display: none;"></span></li><li><a href="#list" aria-current="false">List</a><span style="display: none;"></span></li></ul></nav><article id="main-content" class="bau929264313"><h1 id="table">Table</h1>
+<p>Manages an <a href="https://console.aws.amazon.com/dynamodbv2/home?#tables">DynamoDB Table</a>.</p>
+<h2 id="sample-code">Sample code</h2>
+<pre><code class="language-js hljs" data-code="exports.createResources = () => [
+  {
+    type: &quot;Table&quot;,
+    group: &quot;DynamoDB&quot;,
+    properties: ({}) => ({
+      TableName: &quot;myTable&quot;
+      AttributeDefinitions: [
+        {
+          AttributeName: &quot;Id&quot;,
+          AttributeType: &quot;S&quot;,
+        },
+      ],
+      KeySchema: [
+        {
+          AttributeName: &quot;Id&quot;,
+          KeyType: &quot;HASH&quot;,
+        },
+      ],
+      ProvisionedThroughput: {
+        ReadCapacityUnits: 5,
+        WriteCapacityUnits: 5,
+      },
+      Tags: [
+        {
+          Key: &quot;TOTOKEY&quot;,
+          Value: &quot;TOTO&quot;,
+        },
+      ],
+    }),
+  },
+];
+" style="position: relative;"><span class="hljs-built_in">exports</span>.<span class="hljs-property">createResources</span> = <span class="hljs-function">() =&gt;</span> [
+  {
+    <span class="hljs-attr">type</span>: <span class="hljs-string">"Table"</span>,
+    <span class="hljs-attr">group</span>: <span class="hljs-string">"DynamoDB"</span>,
+    <span class="hljs-attr">properties</span>: <span class="hljs-function">(<span class="hljs-params">{}</span>) =&gt;</span> ({
+      <span class="hljs-title class_">TableName</span>: <span class="hljs-string">"myTable"</span>
+      <span class="hljs-title class_">AttributeDefinitions</span>: [
+        {
+          <span class="hljs-title class_">AttributeName</span>: <span class="hljs-string">"Id"</span>,
+          <span class="hljs-title class_">AttributeType</span>: <span class="hljs-string">"S"</span>,
+        },
+      ],
+      <span class="hljs-title class_">KeySchema</span>: [
+        {
+          <span class="hljs-title class_">AttributeName</span>: <span class="hljs-string">"Id"</span>,
+          <span class="hljs-title class_">KeyType</span>: <span class="hljs-string">"HASH"</span>,
+        },
+      ],
+      <span class="hljs-title class_">ProvisionedThroughput</span>: {
+        <span class="hljs-title class_">ReadCapacityUnits</span>: <span class="hljs-number">5</span>,
+        <span class="hljs-title class_">WriteCapacityUnits</span>: <span class="hljs-number">5</span>,
+      },
+      <span class="hljs-title class_">Tags</span>: [
+        {
+          <span class="hljs-title class_">Key</span>: <span class="hljs-string">"TOTOKEY"</span>,
+          <span class="hljs-title class_">Value</span>: <span class="hljs-string">"TOTO"</span>,
+        },
+      ],
+    }),
+  },
+];
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h2 id="properties">Properties</h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/AWSJavaScriptSDK/v3/latest/clients/client-dynamodb/interfaces/createtablecommandinput.html">CreateTableCommandInput</a></li>
+</ul>
+<h2 id="dependencies">Dependencies</h2>
+<ul>
+<li><a href="../KMS/Key.md">KMS Key</a></li>
+</ul>
+<h2 id="used-by">Used By</h2>
+<ul>
+<li><a href="../ApplicationAutoScaling/Target.md">ApplicationAutoScaling Target</a></li>
+</ul>
+<h2 id="full-examples">Full Examples</h2>
+<ul>
+<li><a href="https://github.com/grucloud/grucloud/tree/main/examples/aws/DynamoDb/table">Simple table</a></li>
+<li><a href="https://github.com/grucloud/grucloud/tree/main/examples/aws/AppSync/graphql">appsync graphql</a></li>
+<li><a href="https://github.com/grucloud/grucloud/tree/main/examples/aws/Lambda/lambda-dynamodb">serverless-patterns/lambda-dynamodb</a></li>
+<li><a href="https://github.com/grucloud/grucloud/tree/main/examples/aws/StepFunctions/sfn-dynamodb">serverless-patterns/sfn-dynamodb</a></li>
+<li><a href="https://github.com/grucloud/grucloud/tree/main/examples/aws/DynamoDb/dynamodb-kinesis">serverless-patterns/dynamodb-kinesis</a></li>
+</ul>
+<h2 id="list">List</h2>
+<p>The tables can be filtered with the <em>Table</em> type:</p>
+<pre><code class="language-sh hljs" data-code="gc l -t Table
+" style="position: relative;">gc l -t Table
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<pre><code class="language-txt hljs" data-code="Listing resources on 1 provider: aws
+✓ aws
+  ✓ Initialising
+  ✓ Listing 1/1
+┌─────────────────────────────────────────────────────────────────────────┐
+│ 1 DynamoDB::Table from aws                                              │
+├─────────────────────────────────────────────────────────────────────────┤
+│ name: myTable                                                           │
+│ managedByUs: Yes                                                        │
+│ live:                                                                   │
+│   AttributeDefinitions:                                                 │
+│     - AttributeName: Id                                                 │
+│       AttributeType: S                                                  │
+│   TableName: myTable                                                    │
+│   KeySchema:                                                            │
+│     - AttributeName: Id                                                 │
+│       KeyType: HASH                                                     │
+│   TableStatus: ACTIVE                                                   │
+│   CreationDateTime: 2022-03-03T20:19:23.219Z                            │
+│   ProvisionedThroughput:                                                │
+│     NumberOfDecreasesToday: 0                                           │
+│     ReadCapacityUnits: 5                                                │
+│     WriteCapacityUnits: 5                                               │
+│   TableSizeBytes: 0                                                     │
+│   ItemCount: 0                                                          │
+│   TableArn: arn:aws:dynamodb:us-east-1:840541460064:table/myTable       │
+│   TableId: b02d1674-b8de-4a0c-bc93-65b49348a6ff                         │
+│   Tags:                                                                 │
+│     - Key: gc-created-by-provider                                       │
+│       Value: aws                                                        │
+│     - Key: gc-managed-by                                                │
+│       Value: grucloud                                                   │
+│     - Key: gc-project-name                                              │
+│       Value: example-grucloud-dynamodb-table                            │
+│     - Key: gc-stage                                                     │
+│       Value: dev                                                        │
+│     - Key: Name                                                         │
+│       Value: myTable                                                    │
+│     - Key: TOTOKEY                                                      │
+│       Value: TOTO                                                       │
+│                                                                         │
+└─────────────────────────────────────────────────────────────────────────┘
+
+
+List Summary:
+Provider: aws
+┌────────────────────────────────────────────────────────────────────────┐
+│ aws                                                                    │
+├─────────────────┬──────────────────────────────────────────────────────┤
+│ DynamoDB::Table │ myTable                                              │
+└─────────────────┴──────────────────────────────────────────────────────┘
+1 resource, 1 type, 1 provider
+Command &quot;gc list -t Table&quot; executed in 3s, 95 MB
+" style="position: relative;">Listing resources on 1 provider: aws
+✓ aws
+  ✓ Initialising
+  ✓ Listing 1/1
+┌─────────────────────────────────────────────────────────────────────────┐
+│ 1 DynamoDB::Table from aws                                              │
+├─────────────────────────────────────────────────────────────────────────┤
+│ name: myTable                                                           │
+│ managedByUs: Yes                                                        │
+│ live:                                                                   │
+│   AttributeDefinitions:                                                 │
+│     - AttributeName: Id                                                 │
+│       AttributeType: S                                                  │
+│   TableName: myTable                                                    │
+│   KeySchema:                                                            │
+│     - AttributeName: Id                                                 │
+│       KeyType: HASH                                                     │
+│   TableStatus: ACTIVE                                                   │
+│   CreationDateTime: 2022-03-03T20:19:23.219Z                            │
+│   ProvisionedThroughput:                                                │
+│     NumberOfDecreasesToday: 0                                           │
+│     ReadCapacityUnits: 5                                                │
+│     WriteCapacityUnits: 5                                               │
+│   TableSizeBytes: 0                                                     │
+│   ItemCount: 0                                                          │
+│   TableArn: arn:aws:dynamodb:us-east-1:840541460064:table/myTable       │
+│   TableId: b02d1674-b8de-4a0c-bc93-65b49348a6ff                         │
+│   Tags:                                                                 │
+│     - Key: gc-created-by-provider                                       │
+│       Value: aws                                                        │
+│     - Key: gc-managed-by                                                │
+│       Value: grucloud                                                   │
+│     - Key: gc-project-name                                              │
+│       Value: example-grucloud-dynamodb-table                            │
+│     - Key: gc-stage                                                     │
+│       Value: dev                                                        │
+│     - Key: Name                                                         │
+│       Value: myTable                                                    │
+│     - Key: TOTOKEY                                                      │
+│       Value: TOTO                                                       │
+│                                                                         │
+└─────────────────────────────────────────────────────────────────────────┘
+
+
+List Summary:
+Provider: aws
+┌────────────────────────────────────────────────────────────────────────┐
+│ aws                                                                    │
+├─────────────────┬──────────────────────────────────────────────────────┤
+│ DynamoDB::Table │ myTable                                              │
+└─────────────────┴──────────────────────────────────────────────────────┘
+1 resource, 1 type, 1 provider
+Command "gc list -t Table" executed in 3s, 95 MB
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre></article><nav data-paginationnav="{}" aria-label="pages navigation" class="paginationNavigation md bau778209241"></nav><footer class="bau3782451121"><div class="about"><img src="/grucloud.svg" alt="" width="40" height="40"><p>Copyright © 2026 GruCloud</p><p><a href="https://www.freeprivacypolicy.com/live/ada70892-c887-4a1d-8d0e-29801fe215b2" target="_blank" rel="noopener noreferrer">Privacy Policy</a></p></div><div class="links"><div><h2>Community</h2><ul><li><a href="https://github.com/grucloud/grucloud" target="_blank" rel="noopener noreferrer">GitHub</a></li><li><a href="https://twitter.com/grucloud_iac" target="_blank" rel="noopener noreferrer">Twitter</a></li><li><a href="https://www.youtube.com/channel/UC9gB2acQaqKFkZaZ5q4QfJQ" target="_blank" rel="noopener noreferrer">YouTube</a></li></ul></div><div><h2>Documentation</h2><ul><li><a href="/docs/Providers/AWS/AwsGettingStarted">AWS</a></li><li><a href="/docs/Providers/Google/GoogleGettingStarted">Google Cloud</a></li><li><a href="/docs/Providers/Azure/AzureGettingStarted">Microsoft Azure</a></li><li><a href="/docs/Providers/Kubernetes/K8sGettingStarted">Kubernetes</a></li></ul></div></div></footer></div></div>
+    <script>__BAUSAURUS_SITE_DATA__ = {prod:true}</script>
+  </body>
+</html>

@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="generator" content="Bausaurus">
+    <title>State Machine | GruCloud</title>
+    <meta name="og:title" content="State Machine | GruCloud" />
+    <meta name="description" content="Infrastructure as Code">
+    <meta name="og:description" content="Infrastructure as Code">
+    <meta name="keywords" content="iac" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/grucloud.svg">
+    
+    <link rel="stylesheet" href="/docs/bau-css.ccff4906b7.css">
+    <script type="module" src="/assets/docAppEntry-4e1272ab.js"></script>
+  </head>
+  <body>
+    <div id="app"><div class="bau747545507"><header class="bau1327815804"><div class="bau1923883973"><img alt="GruCloud" src="/grucloud.svg" width="30" height="30"><a class="title" href="/">GruCloud</a><a href="/docs/Introduction">Docs</a></div><a target="_blank" href="https://github.com/grucloud/grucloud" title="GitHub"><img class="bau111154483" alt="GitHub" src="/github.svg" width="30" height="30"></a></header><div class="bau3208534318"><nav aria-label="Menu" pathnamestate="blank" class="bau3609841513 plain neutral md"><div class="animate"><div class="drillDownMenu plain neutral md"><ul class="list bau1658741546 neutral plain md plain neutral md"><li><a data-ischild="true" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/Introduction">Introduction</a></li><li class="has-children"><a data-ischild="false" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/Providers/Providers">Providers</a></li><li class="has-children"><a data-ischild="false" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/CLI/gc">CLI</a></li></ul></div></div></nav></div><nav aria-label="Breadcrumb"><ul data-breadcrumbs="[]" class="bau1714551976 bau576550886"><li><a aria-current="page" class="button plain md neutral bau1950728819 neutral plain md" href="/">⌂</a></li></ul></nav><nav aria-label="Table of contents" class="tableOfContent md plain neutral bau3357919381"><ul><li><a href="#sample-code" aria-current="false">Sample code</a><span style="display: none;"></span></li><li><a href="#properties" aria-current="false">Properties</a><span style="display: none;"></span></li><li><a href="#dependecies" aria-current="false">Dependecies</a><span style="display: none;"></span></li><li><a href="#used-by" aria-current="false">Used By</a><span style="display: none;"></span></li><li><a href="#full-examples" aria-current="false">Full Examples</a><span style="display: none;"></span></li><li><a href="#list" aria-current="false">List</a><span style="display: none;"></span></li></ul></nav><article id="main-content" class="bau929264313"><h1 id="state-machine">State Machine</h1>
+<p>Manages an <a href="https://console.aws.amazon.com/states/home?#/">Step Function State Machine</a>.</p>
+<h2 id="sample-code">Sample code</h2>
+<pre><code class="language-js hljs" data-code="exports.createResources = () => [
+  {
+    type: &quot;StateMachine&quot;,
+    group: &quot;StepFunctions&quot;,
+    properties: ({}) => ({
+      definition: {
+        StartAt: &quot;SendCustomEvent&quot;,
+        States: {
+          SendCustomEvent: {
+            End: true,
+            Parameters: {
+              Body: &quot;Hello World&quot;,
+              Bucket: &quot;gc-my-sfn-bucket-destination&quot;,
+              Key: &quot;filename.txt&quot;,
+            },
+            Resource: &quot;arn:aws:states:::aws-sdk:s3:putObject&quot;,
+            Type: &quot;Task&quot;,
+          },
+        },
+      },
+      loggingConfiguration: {
+        includeExecutionData: false,
+        level: &quot;OFF&quot;,
+      },
+      name: &quot;MyStateMachine-SwVayjQIlTdv&quot;,
+      tags: [
+        {
+          key: &quot;stateMachine:createdBy&quot;,
+          value: &quot;SAM&quot;,
+        },
+      ],
+    }),
+    dependencies: () => ({
+      role: &quot;sam-app-WorkflowExecutionRole-7I137IX4DEEI&quot;,
+    }),
+  },
+];
+" style="position: relative;"><span class="hljs-built_in">exports</span>.<span class="hljs-property">createResources</span> = <span class="hljs-function">() =&gt;</span> [
+  {
+    <span class="hljs-attr">type</span>: <span class="hljs-string">"StateMachine"</span>,
+    <span class="hljs-attr">group</span>: <span class="hljs-string">"StepFunctions"</span>,
+    <span class="hljs-attr">properties</span>: <span class="hljs-function">(<span class="hljs-params">{}</span>) =&gt;</span> ({
+      <span class="hljs-attr">definition</span>: {
+        <span class="hljs-title class_">StartAt</span>: <span class="hljs-string">"SendCustomEvent"</span>,
+        <span class="hljs-title class_">States</span>: {
+          <span class="hljs-title class_">SendCustomEvent</span>: {
+            <span class="hljs-title class_">End</span>: <span class="hljs-literal">true</span>,
+            <span class="hljs-title class_">Parameters</span>: {
+              <span class="hljs-title class_">Body</span>: <span class="hljs-string">"Hello World"</span>,
+              <span class="hljs-title class_">Bucket</span>: <span class="hljs-string">"gc-my-sfn-bucket-destination"</span>,
+              <span class="hljs-title class_">Key</span>: <span class="hljs-string">"filename.txt"</span>,
+            },
+            <span class="hljs-title class_">Resource</span>: <span class="hljs-string">"arn:aws:states:::aws-sdk:s3:putObject"</span>,
+            <span class="hljs-title class_">Type</span>: <span class="hljs-string">"Task"</span>,
+          },
+        },
+      },
+      <span class="hljs-attr">loggingConfiguration</span>: {
+        <span class="hljs-attr">includeExecutionData</span>: <span class="hljs-literal">false</span>,
+        <span class="hljs-attr">level</span>: <span class="hljs-string">"OFF"</span>,
+      },
+      <span class="hljs-attr">name</span>: <span class="hljs-string">"MyStateMachine-SwVayjQIlTdv"</span>,
+      <span class="hljs-attr">tags</span>: [
+        {
+          <span class="hljs-attr">key</span>: <span class="hljs-string">"stateMachine:createdBy"</span>,
+          <span class="hljs-attr">value</span>: <span class="hljs-string">"SAM"</span>,
+        },
+      ],
+    }),
+    <span class="hljs-attr">dependencies</span>: <span class="hljs-function">() =&gt;</span> ({
+      <span class="hljs-attr">role</span>: <span class="hljs-string">"sam-app-WorkflowExecutionRole-7I137IX4DEEI"</span>,
+    }),
+  },
+];
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h2 id="properties">Properties</h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/AWSJavaScriptSDK/v3/latest/clients/client-sfn/interfaces/createstatemachinecommandinput.html">CreateStateMachineCommandInput</a></li>
+</ul>
+<h2 id="dependecies">Dependecies</h2>
+<ul>
+<li><a href="../Lambda/Function.md">Lamda Function</a></li>
+<li><a href="../Glue/Job.md">Glue Job</a></li>
+<li><a href="../SQS/Queue.md">SQS Queues</a></li>
+<li><a href="../SNS/Topic.md">SNS Topic</a></li>
+</ul>
+<h2 id="used-by">Used By</h2>
+<ul>
+<li><a href="../IAM/Role.md">IAM Role</a></li>
+<li><a href="../CloudWatchLogs/LogGroup.md">CloudWatchLogs LogGroup</a></li>
+</ul>
+<h2 id="full-examples">Full Examples</h2>
+<ul>
+<li><a href="https://github.com/grucloud/grucloud/tree/main/examples/aws/StepFunctions/sfn-s3">create S3 object</a></li>
+<li><a href="https://github.com/grucloud/grucloud/tree/main/examples/aws/StepFunctions/sfn-dynamodb">send item to dynamoDB</a></li>
+</ul>
+<h2 id="list">List</h2>
+<p>The topics can be filtered with the <em>StateMachine</em> type:</p>
+<pre><code class="language-sh hljs" data-code="gc l -t StateMachine
+" style="position: relative;">gc l -t StateMachine
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<pre><code class="language-txt hljs" data-code="Listing resources on 1 provider: aws
+✓ aws
+  ✓ Initialising
+  ✓ Listing 1/1
+┌───────────────────────────────────────────────────────────────┐
+│ 1 StepFunctions::StateMachine from aws                        │
+├───────────────────────────────────────────────────────────────┤
+│ name: StateMachinetoDDB-OZxx41bNDei3                          │
+│ managedByUs: Yes                                              │
+│ live:                                                         │
+│   creationDate: 2022-03-31T19:00:26.840Z                      │
+│   definition:                                                 │
+│     StartAt: SendToDDB                                        │
+│     States:                                                   │
+│       ReadFromDDB:                                            │
+│         End: true                                             │
+│         OutputPath: $.output_from_ddb_get.Item                │
+│         Parameters:                                           │
+│           Key:                                                │
+│             id.$: $.id                                        │
+│           TableName: my-table                                 │
+│         Resource: arn:aws:states:::dynamodb:getItem           │
+│         ResultPath: $.output_from_ddb_get                     │
+│         Type: Task                                            │
+│       SendToDDB:                                              │
+│         Next: ReadFromDDB                                     │
+│         Parameters:                                           │
+│           Item:                                               │
+│             description.$: States.Format('Hello, my id is {}… │
+│             id.$: $.id                                        │
+│           TableName: my-table                                 │
+│         Resource: arn:aws:states:::dynamodb:putItem           │
+│         ResultPath: $.output_from_ddb_put                     │
+│         Type: Task                                            │
+│   loggingConfiguration:                                       │
+│     includeExecutionData: false                               │
+│     level: OFF                                                │
+│   name: StateMachinetoDDB-OZxx41bNDei3                        │
+│   roleArn: arn:aws:iam::840541460064:role/sam-app-MyStateMac… │
+│   stateMachineArn: arn:aws:states:us-east-1:840541460064:sta… │
+│   status: ACTIVE                                              │
+│   tracingConfiguration:                                       │
+│     enabled: false                                            │
+│   type: STANDARD                                              │
+│   tags:                                                       │
+│     - key: aws:cloudformation:logical-id                      │
+│       value: StateMachinetoDDB                                │
+│     - key: aws:cloudformation:stack-id                        │
+│       value: arn:aws:cloudformation:us-east-1:840541460064:s… │
+│     - key: aws:cloudformation:stack-name                      │
+│       value: sam-app                                          │
+│     - key: stateMachine:createdBy                             │
+│       value: SAM                                              │
+│                                                               │
+└───────────────────────────────────────────────────────────────┘
+
+
+List Summary:
+Provider: aws
+┌──────────────────────────────────────────────────────────────┐
+│ aws                                                          │
+├─────────────────────────────┬────────────────────────────────┤
+│ StepFunctions::StateMachine │ StateMachinetoDDB-OZxx41bNDei3 │
+└─────────────────────────────┴────────────────────────────────┘
+1 resource, 1 type, 1 provider
+Command &quot;gc l -t StateMachine&quot; executed in 4s, 162 MB
+" style="position: relative;">Listing resources on 1 provider: aws
+✓ aws
+  ✓ Initialising
+  ✓ Listing 1/1
+┌───────────────────────────────────────────────────────────────┐
+│ 1 StepFunctions::StateMachine from aws                        │
+├───────────────────────────────────────────────────────────────┤
+│ name: StateMachinetoDDB-OZxx41bNDei3                          │
+│ managedByUs: Yes                                              │
+│ live:                                                         │
+│   creationDate: 2022-03-31T19:00:26.840Z                      │
+│   definition:                                                 │
+│     StartAt: SendToDDB                                        │
+│     States:                                                   │
+│       ReadFromDDB:                                            │
+│         End: true                                             │
+│         OutputPath: $.output_from_ddb_get.Item                │
+│         Parameters:                                           │
+│           Key:                                                │
+│             id.$: $.id                                        │
+│           TableName: my-table                                 │
+│         Resource: arn:aws:states:::dynamodb:getItem           │
+│         ResultPath: $.output_from_ddb_get                     │
+│         Type: Task                                            │
+│       SendToDDB:                                              │
+│         Next: ReadFromDDB                                     │
+│         Parameters:                                           │
+│           Item:                                               │
+│             description.$: States.Format('Hello, my id is {}… │
+│             id.$: $.id                                        │
+│           TableName: my-table                                 │
+│         Resource: arn:aws:states:::dynamodb:putItem           │
+│         ResultPath: $.output_from_ddb_put                     │
+│         Type: Task                                            │
+│   loggingConfiguration:                                       │
+│     includeExecutionData: false                               │
+│     level: OFF                                                │
+│   name: StateMachinetoDDB-OZxx41bNDei3                        │
+│   roleArn: arn:aws:iam::840541460064:role/sam-app-MyStateMac… │
+│   stateMachineArn: arn:aws:states:us-east-1:840541460064:sta… │
+│   status: ACTIVE                                              │
+│   tracingConfiguration:                                       │
+│     enabled: false                                            │
+│   type: STANDARD                                              │
+│   tags:                                                       │
+│     - key: aws:cloudformation:logical-id                      │
+│       value: StateMachinetoDDB                                │
+│     - key: aws:cloudformation:stack-id                        │
+│       value: arn:aws:cloudformation:us-east-1:840541460064:s… │
+│     - key: aws:cloudformation:stack-name                      │
+│       value: sam-app                                          │
+│     - key: stateMachine:createdBy                             │
+│       value: SAM                                              │
+│                                                               │
+└───────────────────────────────────────────────────────────────┘
+
+
+List Summary:
+Provider: aws
+┌──────────────────────────────────────────────────────────────┐
+│ aws                                                          │
+├─────────────────────────────┬────────────────────────────────┤
+│ StepFunctions::StateMachine │ StateMachinetoDDB-OZxx41bNDei3 │
+└─────────────────────────────┴────────────────────────────────┘
+1 resource, 1 type, 1 provider
+Command "gc l -t StateMachine" executed in 4s, 162 MB
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre></article><nav data-paginationnav="{}" aria-label="pages navigation" class="paginationNavigation md bau778209241"></nav><footer class="bau3782451121"><div class="about"><img src="/grucloud.svg" alt="" width="40" height="40"><p>Copyright © 2026 GruCloud</p><p><a href="https://www.freeprivacypolicy.com/live/ada70892-c887-4a1d-8d0e-29801fe215b2" target="_blank" rel="noopener noreferrer">Privacy Policy</a></p></div><div class="links"><div><h2>Community</h2><ul><li><a href="https://github.com/grucloud/grucloud" target="_blank" rel="noopener noreferrer">GitHub</a></li><li><a href="https://twitter.com/grucloud_iac" target="_blank" rel="noopener noreferrer">Twitter</a></li><li><a href="https://www.youtube.com/channel/UC9gB2acQaqKFkZaZ5q4QfJQ" target="_blank" rel="noopener noreferrer">YouTube</a></li></ul></div><div><h2>Documentation</h2><ul><li><a href="/docs/Providers/AWS/AwsGettingStarted">AWS</a></li><li><a href="/docs/Providers/Google/GoogleGettingStarted">Google Cloud</a></li><li><a href="/docs/Providers/Azure/AzureGettingStarted">Microsoft Azure</a></li><li><a href="/docs/Providers/Kubernetes/K8sGettingStarted">Kubernetes</a></li></ul></div></div></footer></div></div>
+    <script>__BAUSAURUS_SITE_DATA__ = {prod:true}</script>
+  </body>
+</html>

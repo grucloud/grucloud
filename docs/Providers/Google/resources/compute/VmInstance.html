@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="generator" content="Bausaurus">
+    <title>VM Instance | GruCloud</title>
+    <meta name="og:title" content="VM Instance | GruCloud" />
+    <meta name="description" content="Infrastructure as Code">
+    <meta name="og:description" content="Infrastructure as Code">
+    <meta name="keywords" content="iac" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/grucloud.svg">
+    
+    <link rel="stylesheet" href="/docs/bau-css.ccff4906b7.css">
+    <script type="module" src="/assets/docAppEntry-4e1272ab.js"></script>
+  </head>
+  <body>
+    <div id="app"><div class="bau747545507"><header class="bau1327815804"><div class="bau1923883973"><img alt="GruCloud" src="/grucloud.svg" width="30" height="30"><a class="title" href="/">GruCloud</a><a href="/docs/Introduction">Docs</a></div><a target="_blank" href="https://github.com/grucloud/grucloud" title="GitHub"><img class="bau111154483" alt="GitHub" src="/github.svg" width="30" height="30"></a></header><div class="bau3208534318"><nav aria-label="Menu" pathnamestate="blank" class="bau3609841513 plain neutral md"><div class="animate"><div class="drillDownMenu plain neutral md"><ul class="list bau1658741546 neutral plain md plain neutral md"><li><a data-ischild="true" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/Introduction">Introduction</a></li><li class="has-children"><a data-ischild="false" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/Providers/Providers">Providers</a></li><li class="has-children"><a data-ischild="false" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/CLI/gc">CLI</a></li></ul></div></div></nav></div><nav aria-label="Breadcrumb"><ul data-breadcrumbs="[]" class="bau1714551976 bau576550886"><li><a aria-current="page" class="button plain md neutral bau1950728819 neutral plain md" href="/">⌂</a></li></ul></nav><nav aria-label="Table of contents" class="tableOfContent md plain neutral bau3357919381"><ul><li><a href="#examples" aria-current="false">Examples</a><ul><li><a href="#simple-vm" aria-current="false">Simple VM</a><span style="display: none;"></span></li><li><a href="#attach-a-public-ip-address" aria-current="false">Attach a public IP address</a><span style="display: none;"></span></li><li><a href="#attach-a-service-account" aria-current="false">Attach a service account</a><span style="display: none;"></span></li><li><a href="#authenticate-with-a-local-ssh-key-pair" aria-current="false">Authenticate with a local SSH key pair</a><span style="display: none;"></span></li><li><a href="#authenticate-with-oslogin" aria-current="false">Authenticate with oslogin</a><span style="display: none;"></span></li><li><a href="#vm-intance-into-a-specific-network" aria-current="false">VM Intance into a specific network</a><span style="display: none;"></span></li></ul></li><li><a href="#examples-code" aria-current="false">Examples Code</a><span style="display: none;"></span></li><li><a href="#properties" aria-current="false">Properties</a><span style="display: none;"></span></li><li><a href="#dependencies" aria-current="false">Dependencies</a><span style="display: none;"></span></li></ul></nav><article id="main-content" class="bau929264313"><h1 id="vm-instance">VM Instance</h1>
+<p>Provides a Virtual Machine instance.</p>
+<h2 id="examples">Examples</h2>
+<h3 id="simple-vm">Simple VM</h3>
+<pre><code class="language-js hljs" data-code="provider.compute.makeVmInstance({
+  name: &quot;web-server&quot;,
+  properties: () => ({
+    diskSizeGb: &quot;20&quot;,
+    machineType: &quot;e2-micro&quot;,
+    sourceImage:
+      &quot;projects/ubuntu-os-cloud/global/images/family/ubuntu-2004-lts&quot;,
+    metadata: {
+      items: [
+        {
+          key: &quot;enable-oslogin&quot;,
+          value: &quot;True&quot;,
+        },
+      ],
+    },
+  }),
+});
+" style="position: relative;">provider.<span class="hljs-property">compute</span>.<span class="hljs-title function_">makeVmInstance</span>({
+  <span class="hljs-attr">name</span>: <span class="hljs-string">"web-server"</span>,
+  <span class="hljs-attr">properties</span>: <span class="hljs-function">() =&gt;</span> ({
+    <span class="hljs-attr">diskSizeGb</span>: <span class="hljs-string">"20"</span>,
+    <span class="hljs-attr">machineType</span>: <span class="hljs-string">"e2-micro"</span>,
+    <span class="hljs-attr">sourceImage</span>:
+      <span class="hljs-string">"projects/ubuntu-os-cloud/global/images/family/ubuntu-2004-lts"</span>,
+    <span class="hljs-attr">metadata</span>: {
+      <span class="hljs-attr">items</span>: [
+        {
+          <span class="hljs-attr">key</span>: <span class="hljs-string">"enable-oslogin"</span>,
+          <span class="hljs-attr">value</span>: <span class="hljs-string">"True"</span>,
+        },
+      ],
+    },
+  }),
+});
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<p>To list the available source image:</p>
+<pre><code class="language-sh hljs" data-code="gcloud compute images list
+" style="position: relative;">gcloud compute images list
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h3 id="attach-a-public-ip-address">Attach a public IP address</h3>
+<pre><code class="language-js hljs" data-code="provider.compute.makeAddress({
+  name: `ip-webserver`,
+});
+
+const server = provider.compute.makeVmInstance({
+  name: `webserver`,
+  dependencies: { ip: `ip-webserver` },
+  properties: () => ({
+    diskSizeGb: &quot;20&quot;,
+    machineType: &quot;e2-micro&quot;,
+    sourceImage:
+      &quot;projects/ubuntu-os-cloud/global/images/family/ubuntu-2004-lts&quot;,
+    metadata: {
+      items: [
+        {
+          key: &quot;enable-oslogin&quot;,
+          value: &quot;True&quot;,
+        },
+      ],
+    },
+  }),
+});
+" style="position: relative;">provider.<span class="hljs-property">compute</span>.<span class="hljs-title function_">makeAddress</span>({
+  <span class="hljs-attr">name</span>: <span class="hljs-string">`ip-webserver`</span>,
+});
+
+<span class="hljs-keyword">const</span> server = provider.<span class="hljs-property">compute</span>.<span class="hljs-title function_">makeVmInstance</span>({
+  <span class="hljs-attr">name</span>: <span class="hljs-string">`webserver`</span>,
+  <span class="hljs-attr">dependencies</span>: { <span class="hljs-attr">ip</span>: <span class="hljs-string">`ip-webserver`</span> },
+  <span class="hljs-attr">properties</span>: <span class="hljs-function">() =&gt;</span> ({
+    <span class="hljs-attr">diskSizeGb</span>: <span class="hljs-string">"20"</span>,
+    <span class="hljs-attr">machineType</span>: <span class="hljs-string">"e2-micro"</span>,
+    <span class="hljs-attr">sourceImage</span>:
+      <span class="hljs-string">"projects/ubuntu-os-cloud/global/images/family/ubuntu-2004-lts"</span>,
+    <span class="hljs-attr">metadata</span>: {
+      <span class="hljs-attr">items</span>: [
+        {
+          <span class="hljs-attr">key</span>: <span class="hljs-string">"enable-oslogin"</span>,
+          <span class="hljs-attr">value</span>: <span class="hljs-string">"True"</span>,
+        },
+      ],
+    },
+  }),
+});
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h3 id="attach-a-service-account">Attach a service account</h3>
+<pre><code class="language-js hljs" data-code="provider.iam.makeServiceAccount({
+  name: `sa-dev`,
+  properties: () => ({
+    serviceAccount: {
+      displayName: &quot;SA dev&quot;,
+    },
+  }),
+});
+
+// Allocate a server
+const server = provider.compute.makeVmInstance({
+  name: `webserver`,
+  dependencies: () => ({ serviceAccount: `sa-dev` }),
+  properties: () => ({
+    diskSizeGb: &quot;20&quot;,
+    machineType: &quot;e2-micro&quot;,
+    sourceImage:
+      &quot;projects/ubuntu-os-cloud/global/images/family/ubuntu-2004-lts&quot;,
+    metadata: {
+      items: [
+        {
+          key: &quot;enable-oslogin&quot;,
+          value: &quot;True&quot;,
+        },
+      ],
+    },
+  }),
+});
+" style="position: relative;">provider.<span class="hljs-property">iam</span>.<span class="hljs-title function_">makeServiceAccount</span>({
+  <span class="hljs-attr">name</span>: <span class="hljs-string">`sa-dev`</span>,
+  <span class="hljs-attr">properties</span>: <span class="hljs-function">() =&gt;</span> ({
+    <span class="hljs-attr">serviceAccount</span>: {
+      <span class="hljs-attr">displayName</span>: <span class="hljs-string">"SA dev"</span>,
+    },
+  }),
+});
+
+<span class="hljs-comment">// Allocate a server</span>
+<span class="hljs-keyword">const</span> server = provider.<span class="hljs-property">compute</span>.<span class="hljs-title function_">makeVmInstance</span>({
+  <span class="hljs-attr">name</span>: <span class="hljs-string">`webserver`</span>,
+  <span class="hljs-attr">dependencies</span>: <span class="hljs-function">() =&gt;</span> ({ <span class="hljs-attr">serviceAccount</span>: <span class="hljs-string">`sa-dev`</span> }),
+  <span class="hljs-attr">properties</span>: <span class="hljs-function">() =&gt;</span> ({
+    <span class="hljs-attr">diskSizeGb</span>: <span class="hljs-string">"20"</span>,
+    <span class="hljs-attr">machineType</span>: <span class="hljs-string">"e2-micro"</span>,
+    <span class="hljs-attr">sourceImage</span>:
+      <span class="hljs-string">"projects/ubuntu-os-cloud/global/images/family/ubuntu-2004-lts"</span>,
+    <span class="hljs-attr">metadata</span>: {
+      <span class="hljs-attr">items</span>: [
+        {
+          <span class="hljs-attr">key</span>: <span class="hljs-string">"enable-oslogin"</span>,
+          <span class="hljs-attr">value</span>: <span class="hljs-string">"True"</span>,
+        },
+      ],
+    },
+  }),
+});
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h3 id="authenticate-with-a-local-ssh-key-pair">Authenticate with a local SSH key pair</h3>
+<pre><code class="language-js hljs" data-code="const publicKey = fs.readFileSync(
+  path.resolve(process.env.HOME, &quot;.ssh/id_rsa.pub&quot;)
+);
+
+const ip = provider.compute.makeAddress({
+  name: `ip-webserver-ssh-keys`,
+});
+
+const firewall22 = provider.compute.makeFirewall({
+  name: `firewall-22`,
+  properties: () => ({
+    allowed: [
+      {
+        IPProtocol: &quot;tcp&quot;,
+        ports: [&quot;22&quot;],
+      },
+    ],
+  }),
+});
+
+const server = provider.compute.makeVmInstance({
+  name: `webserver-ssh-keys`,
+  dependencies: { ip },
+  properties: () => ({
+    diskSizeGb: &quot;20&quot;,
+    machineType: &quot;e2-micro&quot;,
+    sourceImage:
+      &quot;projects/ubuntu-os-cloud/global/images/family/ubuntu-2004-lts&quot;,
+    metadata: {
+      items: [
+        {
+          key: &quot;ssh-keys&quot;,
+          value: `ubuntu:${publicKey}`,
+        },
+      ],
+    },
+  }),
+});
+" style="position: relative;"><span class="hljs-keyword">const</span> publicKey = fs.<span class="hljs-title function_">readFileSync</span>(
+  path.<span class="hljs-title function_">resolve</span>(process.<span class="hljs-property">env</span>.<span class="hljs-property">HOME</span>, <span class="hljs-string">".ssh/id_rsa.pub"</span>)
+);
+
+<span class="hljs-keyword">const</span> ip = provider.<span class="hljs-property">compute</span>.<span class="hljs-title function_">makeAddress</span>({
+  <span class="hljs-attr">name</span>: <span class="hljs-string">`ip-webserver-ssh-keys`</span>,
+});
+
+<span class="hljs-keyword">const</span> firewall22 = provider.<span class="hljs-property">compute</span>.<span class="hljs-title function_">makeFirewall</span>({
+  <span class="hljs-attr">name</span>: <span class="hljs-string">`firewall-22`</span>,
+  <span class="hljs-attr">properties</span>: <span class="hljs-function">() =&gt;</span> ({
+    <span class="hljs-attr">allowed</span>: [
+      {
+        <span class="hljs-title class_">IPProtocol</span>: <span class="hljs-string">"tcp"</span>,
+        <span class="hljs-attr">ports</span>: [<span class="hljs-string">"22"</span>],
+      },
+    ],
+  }),
+});
+
+<span class="hljs-keyword">const</span> server = provider.<span class="hljs-property">compute</span>.<span class="hljs-title function_">makeVmInstance</span>({
+  <span class="hljs-attr">name</span>: <span class="hljs-string">`webserver-ssh-keys`</span>,
+  <span class="hljs-attr">dependencies</span>: { ip },
+  <span class="hljs-attr">properties</span>: <span class="hljs-function">() =&gt;</span> ({
+    <span class="hljs-attr">diskSizeGb</span>: <span class="hljs-string">"20"</span>,
+    <span class="hljs-attr">machineType</span>: <span class="hljs-string">"e2-micro"</span>,
+    <span class="hljs-attr">sourceImage</span>:
+      <span class="hljs-string">"projects/ubuntu-os-cloud/global/images/family/ubuntu-2004-lts"</span>,
+    <span class="hljs-attr">metadata</span>: {
+      <span class="hljs-attr">items</span>: [
+        {
+          <span class="hljs-attr">key</span>: <span class="hljs-string">"ssh-keys"</span>,
+          <span class="hljs-attr">value</span>: <span class="hljs-string">`ubuntu:<span class="hljs-subst">${publicKey}</span>`</span>,
+        },
+      ],
+    },
+  }),
+});
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h3 id="authenticate-with-oslogin">Authenticate with oslogin</h3>
+<pre><code class="language-js hljs" data-code="const server = provider.compute.makeVmInstance({
+  name: `webserver`,
+  properties: () => ({
+    diskSizeGb: &quot;20&quot;,
+    machineType: &quot;e2-micro&quot;,
+    sourceImage:
+      &quot;projects/ubuntu-os-cloud/global/images/family/ubuntu-2004-lts&quot;,
+    metadata: {
+      items: [
+        {
+          key: &quot;enable-oslogin&quot;,
+          value: &quot;True&quot;,
+        },
+      ],
+    },
+  }),
+});
+" style="position: relative;"><span class="hljs-keyword">const</span> server = provider.<span class="hljs-property">compute</span>.<span class="hljs-title function_">makeVmInstance</span>({
+  <span class="hljs-attr">name</span>: <span class="hljs-string">`webserver`</span>,
+  <span class="hljs-attr">properties</span>: <span class="hljs-function">() =&gt;</span> ({
+    <span class="hljs-attr">diskSizeGb</span>: <span class="hljs-string">"20"</span>,
+    <span class="hljs-attr">machineType</span>: <span class="hljs-string">"e2-micro"</span>,
+    <span class="hljs-attr">sourceImage</span>:
+      <span class="hljs-string">"projects/ubuntu-os-cloud/global/images/family/ubuntu-2004-lts"</span>,
+    <span class="hljs-attr">metadata</span>: {
+      <span class="hljs-attr">items</span>: [
+        {
+          <span class="hljs-attr">key</span>: <span class="hljs-string">"enable-oslogin"</span>,
+          <span class="hljs-attr">value</span>: <span class="hljs-string">"True"</span>,
+        },
+      ],
+    },
+  }),
+});
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h3 id="vm-intance-into-a-specific-network">VM Intance into a specific network</h3>
+<pre><code class="language-js hljs" data-code="// Vpc network
+const network = provider.compute.makeNetwork({
+  name: `vpc`,
+  properties: () => ({ autoCreateSubnetworks: false }),
+});
+
+// Subnetwork
+const subNetwork = provider.ec2.makeSubnetwork({
+  name: `subnetwork`,
+  dependencies: { network },
+  properties: () => ({
+    ipCidrRange: &quot;10.164.0.0/20&quot;,
+  }),
+});
+
+// Allocate a server
+const server = provider.compute.makeVmInstance({
+  name: `my-server`,
+  dependencies: { subNetwork },
+  properties: () => ({
+    sourceImage:
+      &quot;projects/ubuntu-os-cloud/global/images/family/ubuntu-2004-lts&quot;,
+  }),
+});
+" style="position: relative;"><span class="hljs-comment">// Vpc network</span>
+<span class="hljs-keyword">const</span> network = provider.<span class="hljs-property">compute</span>.<span class="hljs-title function_">makeNetwork</span>({
+  <span class="hljs-attr">name</span>: <span class="hljs-string">`vpc`</span>,
+  <span class="hljs-attr">properties</span>: <span class="hljs-function">() =&gt;</span> ({ <span class="hljs-attr">autoCreateSubnetworks</span>: <span class="hljs-literal">false</span> }),
+});
+
+<span class="hljs-comment">// Subnetwork</span>
+<span class="hljs-keyword">const</span> subNetwork = provider.<span class="hljs-property">ec2</span>.<span class="hljs-title function_">makeSubnetwork</span>({
+  <span class="hljs-attr">name</span>: <span class="hljs-string">`subnetwork`</span>,
+  <span class="hljs-attr">dependencies</span>: { network },
+  <span class="hljs-attr">properties</span>: <span class="hljs-function">() =&gt;</span> ({
+    <span class="hljs-attr">ipCidrRange</span>: <span class="hljs-string">"10.164.0.0/20"</span>,
+  }),
+});
+
+<span class="hljs-comment">// Allocate a server</span>
+<span class="hljs-keyword">const</span> server = provider.<span class="hljs-property">compute</span>.<span class="hljs-title function_">makeVmInstance</span>({
+  <span class="hljs-attr">name</span>: <span class="hljs-string">`my-server`</span>,
+  <span class="hljs-attr">dependencies</span>: { subNetwork },
+  <span class="hljs-attr">properties</span>: <span class="hljs-function">() =&gt;</span> ({
+    <span class="hljs-attr">sourceImage</span>:
+      <span class="hljs-string">"projects/ubuntu-os-cloud/global/images/family/ubuntu-2004-lts"</span>,
+  }),
+});
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h2 id="examples-code">Examples Code</h2>
+<ul>
+<li><a href="https://github.com/grucloud/grucloud/blob/main/examples/google/vm">basic example</a></li>
+<li><a href="https://github.com/grucloud/grucloud/blob/main/examples/google/vm-ssh-keys">VM with SSH keys in metadata</a></li>
+<li><a href="https://github.com/grucloud/grucloud/blob/main/examples/google/vm-network">full example</a></li>
+</ul>
+<h2 id="properties">Properties</h2>
+<ul>
+<li><a href="https://cloud.google.com/compute/docs/reference/rest/v1/instances/insert#request-body">all properties</a></li>
+</ul>
+<h2 id="dependencies">Dependencies</h2>
+<ul>
+<li><a href="./Address.md">Address</a></li>
+<li><a href="../iam/ServiceAccount.md">Service Account</a></li>
+<li><a href="./SubNetwork.md">SubNetwork</a></li>
+<li><a href="./Disk.md">Disk</a></li>
+</ul></article><nav data-paginationnav="{}" aria-label="pages navigation" class="paginationNavigation md bau778209241"></nav><footer class="bau3782451121"><div class="about"><img src="/grucloud.svg" alt="" width="40" height="40"><p>Copyright © 2026 GruCloud</p><p><a href="https://www.freeprivacypolicy.com/live/ada70892-c887-4a1d-8d0e-29801fe215b2" target="_blank" rel="noopener noreferrer">Privacy Policy</a></p></div><div class="links"><div><h2>Community</h2><ul><li><a href="https://github.com/grucloud/grucloud" target="_blank" rel="noopener noreferrer">GitHub</a></li><li><a href="https://twitter.com/grucloud_iac" target="_blank" rel="noopener noreferrer">Twitter</a></li><li><a href="https://www.youtube.com/channel/UC9gB2acQaqKFkZaZ5q4QfJQ" target="_blank" rel="noopener noreferrer">YouTube</a></li></ul></div><div><h2>Documentation</h2><ul><li><a href="/docs/Providers/AWS/AwsGettingStarted">AWS</a></li><li><a href="/docs/Providers/Google/GoogleGettingStarted">Google Cloud</a></li><li><a href="/docs/Providers/Azure/AzureGettingStarted">Microsoft Azure</a></li><li><a href="/docs/Providers/Kubernetes/K8sGettingStarted">Kubernetes</a></li></ul></div></div></footer></div></div>
+    <script>__BAUSAURUS_SITE_DATA__ = {prod:true}</script>
+  </body>
+</html>

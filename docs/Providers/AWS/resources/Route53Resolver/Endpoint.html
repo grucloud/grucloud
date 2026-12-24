@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="generator" content="Bausaurus">
+    <title>Endpoint | GruCloud</title>
+    <meta name="og:title" content="Endpoint | GruCloud" />
+    <meta name="description" content="Infrastructure as Code">
+    <meta name="og:description" content="Infrastructure as Code">
+    <meta name="keywords" content="iac" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/grucloud.svg">
+    
+    <link rel="stylesheet" href="/docs/bau-css.ccff4906b7.css">
+    <script type="module" src="/assets/docAppEntry-4e1272ab.js"></script>
+  </head>
+  <body>
+    <div id="app"><div class="bau747545507"><header class="bau1327815804"><div class="bau1923883973"><img alt="GruCloud" src="/grucloud.svg" width="30" height="30"><a class="title" href="/">GruCloud</a><a href="/docs/Introduction">Docs</a></div><a target="_blank" href="https://github.com/grucloud/grucloud" title="GitHub"><img class="bau111154483" alt="GitHub" src="/github.svg" width="30" height="30"></a></header><div class="bau3208534318"><nav aria-label="Menu" pathnamestate="blank" class="bau3609841513 plain neutral md"><div class="animate"><div class="drillDownMenu plain neutral md"><ul class="list bau1658741546 neutral plain md plain neutral md"><li><a data-ischild="true" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/Introduction">Introduction</a></li><li class="has-children"><a data-ischild="false" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/Providers/Providers">Providers</a></li><li class="has-children"><a data-ischild="false" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/CLI/gc">CLI</a></li></ul></div></div></nav></div><nav aria-label="Breadcrumb"><ul data-breadcrumbs="[]" class="bau1714551976 bau576550886"><li><a aria-current="page" class="button plain md neutral bau1950728819 neutral plain md" href="/">⌂</a></li></ul></nav><nav aria-label="Table of contents" class="tableOfContent md plain neutral bau3357919381"><ul><li><a href="#examples" aria-current="false">Examples</a><span style="display: none;"></span></li><li><a href="#source-code-examples" aria-current="false">Source Code Examples</a><span style="display: none;"></span></li><li><a href="#properties" aria-current="false">Properties</a><span style="display: none;"></span></li><li><a href="#dependencies" aria-current="false">Dependencies</a><span style="display: none;"></span></li><li><a href="#used-by" aria-current="false">Used By</a><span style="display: none;"></span></li><li><a href="#list" aria-current="false">List</a><span style="display: none;"></span></li></ul></nav><article id="main-content" class="bau929264313"><h1 id="endpoint">Endpoint</h1>
+<p>Provides Route53 Resolver <a href="https://console.aws.amazon.com/route53resolver/home/inbound-endpoints">Inbound Endpoint</a> and <a href="https://console.aws.amazon.com/route53resolver/home/outbound-endpoints">Outbound Endpoint</a></p>
+<h2 id="examples">Examples</h2>
+<p>Create a Route53 Resolver Endpoint:</p>
+<pre><code class="language-js hljs" data-code="exports.createResources = () => [
+  {
+    type: &quot;Endpoint&quot;,
+    group: &quot;Route53Resolver&quot;,
+    properties: ({ getId }) => ({
+      Direction: &quot;OUTBOUND&quot;,
+      Name: &quot;endpoint&quot;,
+      IpAddresses: [
+        {
+          SubnetId: `${getId({
+            type: &quot;Subnet&quot;,
+            group: &quot;EC2&quot;,
+            name: &quot;vpc-resolver-endpoint::subnet-1&quot;,
+          })}`,
+        },
+        {
+          SubnetId: `${getId({
+            type: &quot;Subnet&quot;,
+            group: &quot;EC2&quot;,
+            name: &quot;vpc-resolver-endpoint::subnet-2&quot;,
+          })}`,
+        },
+      ],
+    }),
+    dependencies: ({}) => ({
+      securityGroups: [&quot;sg::vpc-resolver-endpoint::dns&quot;],
+      subnets: [
+        &quot;vpc-resolver-endpoint::subnet-1&quot;,
+        &quot;vpc-resolver-endpoint::subnet-2&quot;,
+      ],
+    }),
+  },
+];
+" style="position: relative;"><span class="hljs-built_in">exports</span>.<span class="hljs-property">createResources</span> = <span class="hljs-function">() =&gt;</span> [
+  {
+    <span class="hljs-attr">type</span>: <span class="hljs-string">"Endpoint"</span>,
+    <span class="hljs-attr">group</span>: <span class="hljs-string">"Route53Resolver"</span>,
+    <span class="hljs-attr">properties</span>: <span class="hljs-function">(<span class="hljs-params">{ getId }</span>) =&gt;</span> ({
+      <span class="hljs-title class_">Direction</span>: <span class="hljs-string">"OUTBOUND"</span>,
+      <span class="hljs-title class_">Name</span>: <span class="hljs-string">"endpoint"</span>,
+      <span class="hljs-title class_">IpAddresses</span>: [
+        {
+          <span class="hljs-title class_">SubnetId</span>: <span class="hljs-string">`<span class="hljs-subst">${getId({
+            type: <span class="hljs-string">"Subnet"</span>,
+            group: <span class="hljs-string">"EC2"</span>,
+            name: <span class="hljs-string">"vpc-resolver-endpoint::subnet-1"</span>,
+          })}</span>`</span>,
+        },
+        {
+          <span class="hljs-title class_">SubnetId</span>: <span class="hljs-string">`<span class="hljs-subst">${getId({
+            type: <span class="hljs-string">"Subnet"</span>,
+            group: <span class="hljs-string">"EC2"</span>,
+            name: <span class="hljs-string">"vpc-resolver-endpoint::subnet-2"</span>,
+          })}</span>`</span>,
+        },
+      ],
+    }),
+    <span class="hljs-attr">dependencies</span>: <span class="hljs-function">(<span class="hljs-params">{}</span>) =&gt;</span> ({
+      <span class="hljs-attr">securityGroups</span>: [<span class="hljs-string">"sg::vpc-resolver-endpoint::dns"</span>],
+      <span class="hljs-attr">subnets</span>: [
+        <span class="hljs-string">"vpc-resolver-endpoint::subnet-1"</span>,
+        <span class="hljs-string">"vpc-resolver-endpoint::subnet-2"</span>,
+      ],
+    }),
+  },
+];
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h2 id="source-code-examples">Source Code Examples</h2>
+<ul>
+<li><a href="https://github.com/grucloud/grucloud/blob/main/examples/aws/Route53Resolver/route53-resolver">simple example</a></li>
+<li><a href="https://github.com/grucloud/grucloud/blob/main/examples/aws/aws-samples/aws-network-hub-for-terraform">network hub</a></li>
+<li><a href="https://github.com/grucloud/grucloud/blob/main/examples/aws/aws-samples/hub-and-spoke-with-shared-services-vpc-terraform">hub and skope with shared service vpc</a></li>
+</ul>
+<h2 id="properties">Properties</h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/AWSJavaScriptSDK/v3/latest/clients/client-route53resolver/interfaces/createresolverendpointcommandinput.html">CreateResolverEndpointCommandInput</a></li>
+</ul>
+<h2 id="dependencies">Dependencies</h2>
+<ul>
+<li><a href="../EC2/Subnet.md">Subnet</a></li>
+<li><a href="../EC2/SecurityGroup.md">SecurityGroup</a></li>
+</ul>
+<h2 id="used-by">Used By</h2>
+<ul>
+<li><a href="./Rule.md">Route53 Resolver Rule</a></li>
+</ul>
+<h2 id="list">List</h2>
+<p>List the endpoints with the <strong>Route53Resolver::Endpoint</strong> filter:</p>
+<pre><code class="language-sh hljs" data-code="gc list -t Route53Resolver::Endpoint
+" style="position: relative;">gc list -t Route53Resolver::Endpoint
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<pre><code class="language-txt hljs" data-code="Listing resources on 1 provider: aws
+✓ aws us-east-1
+  ✓ Initialising
+  ✓ Listing 1/1
+┌──────────────────────────────────────────────────────────────────────────┐
+│ 1 Route53Resolver::Endpoint from aws                                     │
+├──────────────────────────────────────────────────────────────────────────┤
+│ name: endpoint                                                           │
+│ managedByUs: Yes                                                         │
+│ live:                                                                    │
+│   Arn: arn:aws:route53resolver:us-east-1:840541460064:resolver-endpoint… │
+│   CreationTime: 2022-06-24T10:03:59.084517Z                              │
+│   CreatorRequestId: grucloud-Fri Jun 24 2022 12:03:56 GMT+0200 (Central… │
+│   Direction: OUTBOUND                                                    │
+│   HostVPCId: vpc-088337cb2237bd252                                       │
+│   Id: rslvr-out-345b5ada2e544ff18                                        │
+│   IpAddressCount: 2                                                      │
+│   ModificationTime: 2022-06-24T10:05:39.684Z                             │
+│   Name: endpoint                                                         │
+│   SecurityGroupIds:                                                      │
+│     - &quot;sg-0213123caec9f72c7&quot;                                             │
+│   Status: OPERATIONAL                                                    │
+│   StatusMessage: This Resolver Endpoint is operational.                  │
+│   IpAddresses:                                                           │
+│     - CreationTime: 2022-06-24T10:03:59.085972Z                          │
+│       Ip: 10.0.0.150                                                     │
+│       IpId: rni-14a4b8deb01f4d70b                                        │
+│       ModificationTime: 2022-06-24T10:05:39.684Z                         │
+│       Status: ATTACHED                                                   │
+│       StatusMessage: This IP address is operational.                     │
+│       SubnetId: subnet-010a99494359f8947                                 │
+│     - CreationTime: 2022-06-24T10:03:59.090503Z                          │
+│       Ip: 10.0.1.121                                                     │
+│       IpId: rni-661732aedf2c45e29                                        │
+│       ModificationTime: 2022-06-24T10:05:39.660Z                         │
+│       Status: ATTACHED                                                   │
+│       StatusMessage: This IP address is operational.                     │
+│       SubnetId: subnet-0eb0283d9477cd399                                 │
+│   Tags:                                                                  │
+│     - Key: gc-created-by-provider                                        │
+│       Value: aws                                                         │
+│     - Key: gc-managed-by                                                 │
+│       Value: grucloud                                                    │
+│     - Key: gc-project-name                                               │
+│       Value: route53-resolver                                            │
+│     - Key: gc-stage                                                      │
+│       Value: dev                                                         │
+│     - Key: Name                                                          │
+│       Value: endpoint                                                    │
+│                                                                          │
+└──────────────────────────────────────────────────────────────────────────┘
+
+
+List Summary:
+Provider: aws
+┌─────────────────────────────────────────────────────────────────────────┐
+│ aws                                                                     │
+├───────────────────────────┬─────────────────────────────────────────────┤
+│ Route53Resolver::Endpoint │ endpoint                                    │
+└───────────────────────────┴─────────────────────────────────────────────┘
+1 resource, 1 type, 1 provider
+Command &quot;gc list -t Route53Resolver::Endpoint&quot; executed in 5s, 99 MB
+" style="position: relative;">Listing resources on 1 provider: aws
+✓ aws us-east-1
+  ✓ Initialising
+  ✓ Listing 1/1
+┌──────────────────────────────────────────────────────────────────────────┐
+│ 1 Route53Resolver::Endpoint from aws                                     │
+├──────────────────────────────────────────────────────────────────────────┤
+│ name: endpoint                                                           │
+│ managedByUs: Yes                                                         │
+│ live:                                                                    │
+│   Arn: arn:aws:route53resolver:us-east-1:840541460064:resolver-endpoint… │
+│   CreationTime: 2022-06-24T10:03:59.084517Z                              │
+│   CreatorRequestId: grucloud-Fri Jun 24 2022 12:03:56 GMT+0200 (Central… │
+│   Direction: OUTBOUND                                                    │
+│   HostVPCId: vpc-088337cb2237bd252                                       │
+│   Id: rslvr-out-345b5ada2e544ff18                                        │
+│   IpAddressCount: 2                                                      │
+│   ModificationTime: 2022-06-24T10:05:39.684Z                             │
+│   Name: endpoint                                                         │
+│   SecurityGroupIds:                                                      │
+│     - "sg-0213123caec9f72c7"                                             │
+│   Status: OPERATIONAL                                                    │
+│   StatusMessage: This Resolver Endpoint is operational.                  │
+│   IpAddresses:                                                           │
+│     - CreationTime: 2022-06-24T10:03:59.085972Z                          │
+│       Ip: 10.0.0.150                                                     │
+│       IpId: rni-14a4b8deb01f4d70b                                        │
+│       ModificationTime: 2022-06-24T10:05:39.684Z                         │
+│       Status: ATTACHED                                                   │
+│       StatusMessage: This IP address is operational.                     │
+│       SubnetId: subnet-010a99494359f8947                                 │
+│     - CreationTime: 2022-06-24T10:03:59.090503Z                          │
+│       Ip: 10.0.1.121                                                     │
+│       IpId: rni-661732aedf2c45e29                                        │
+│       ModificationTime: 2022-06-24T10:05:39.660Z                         │
+│       Status: ATTACHED                                                   │
+│       StatusMessage: This IP address is operational.                     │
+│       SubnetId: subnet-0eb0283d9477cd399                                 │
+│   Tags:                                                                  │
+│     - Key: gc-created-by-provider                                        │
+│       Value: aws                                                         │
+│     - Key: gc-managed-by                                                 │
+│       Value: grucloud                                                    │
+│     - Key: gc-project-name                                               │
+│       Value: route53-resolver                                            │
+│     - Key: gc-stage                                                      │
+│       Value: dev                                                         │
+│     - Key: Name                                                          │
+│       Value: endpoint                                                    │
+│                                                                          │
+└──────────────────────────────────────────────────────────────────────────┘
+
+
+List Summary:
+Provider: aws
+┌─────────────────────────────────────────────────────────────────────────┐
+│ aws                                                                     │
+├───────────────────────────┬─────────────────────────────────────────────┤
+│ Route53Resolver::Endpoint │ endpoint                                    │
+└───────────────────────────┴─────────────────────────────────────────────┘
+1 resource, 1 type, 1 provider
+Command "gc list -t Route53Resolver::Endpoint" executed in 5s, 99 MB
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre></article><nav data-paginationnav="{}" aria-label="pages navigation" class="paginationNavigation md bau778209241"></nav><footer class="bau3782451121"><div class="about"><img src="/grucloud.svg" alt="" width="40" height="40"><p>Copyright © 2026 GruCloud</p><p><a href="https://www.freeprivacypolicy.com/live/ada70892-c887-4a1d-8d0e-29801fe215b2" target="_blank" rel="noopener noreferrer">Privacy Policy</a></p></div><div class="links"><div><h2>Community</h2><ul><li><a href="https://github.com/grucloud/grucloud" target="_blank" rel="noopener noreferrer">GitHub</a></li><li><a href="https://twitter.com/grucloud_iac" target="_blank" rel="noopener noreferrer">Twitter</a></li><li><a href="https://www.youtube.com/channel/UC9gB2acQaqKFkZaZ5q4QfJQ" target="_blank" rel="noopener noreferrer">YouTube</a></li></ul></div><div><h2>Documentation</h2><ul><li><a href="/docs/Providers/AWS/AwsGettingStarted">AWS</a></li><li><a href="/docs/Providers/Google/GoogleGettingStarted">Google Cloud</a></li><li><a href="/docs/Providers/Azure/AzureGettingStarted">Microsoft Azure</a></li><li><a href="/docs/Providers/Kubernetes/K8sGettingStarted">Kubernetes</a></li></ul></div></div></footer></div></div>
+    <script>__BAUSAURUS_SITE_DATA__ = {prod:true}</script>
+  </body>
+</html>

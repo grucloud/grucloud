@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="generator" content="Bausaurus">
+    <title>Link | GruCloud</title>
+    <meta name="og:title" content="Link | GruCloud" />
+    <meta name="description" content="Infrastructure as Code">
+    <meta name="og:description" content="Infrastructure as Code">
+    <meta name="keywords" content="iac" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/grucloud.svg">
+    
+    <link rel="stylesheet" href="/docs/bau-css.ccff4906b7.css">
+    <script type="module" src="/assets/docAppEntry-4e1272ab.js"></script>
+  </head>
+  <body>
+    <div id="app"><div class="bau747545507"><header class="bau1327815804"><div class="bau1923883973"><img alt="GruCloud" src="/grucloud.svg" width="30" height="30"><a class="title" href="/">GruCloud</a><a href="/docs/Introduction">Docs</a></div><a target="_blank" href="https://github.com/grucloud/grucloud" title="GitHub"><img class="bau111154483" alt="GitHub" src="/github.svg" width="30" height="30"></a></header><div class="bau3208534318"><nav aria-label="Menu" pathnamestate="blank" class="bau3609841513 plain neutral md"><div class="animate"><div class="drillDownMenu plain neutral md"><ul class="list bau1658741546 neutral plain md plain neutral md"><li><a data-ischild="true" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/Introduction">Introduction</a></li><li class="has-children"><a data-ischild="false" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/Providers/Providers">Providers</a></li><li class="has-children"><a data-ischild="false" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/CLI/gc">CLI</a></li></ul></div></div></nav></div><nav aria-label="Breadcrumb"><ul data-breadcrumbs="[]" class="bau1714551976 bau576550886"><li><a aria-current="page" class="button plain md neutral bau1950728819 neutral plain md" href="/">⌂</a></li></ul></nav><nav aria-label="Table of contents" class="tableOfContent md plain neutral bau3357919381"><ul><li><a href="#examples" aria-current="false">Examples</a><span style="display: none;"></span></li><li><a href="#properties" aria-current="false">Properties</a><span style="display: none;"></span></li><li><a href="#dependencies" aria-current="false">Dependencies</a><span style="display: none;"></span></li><li><a href="#used-by" aria-current="false">Used By</a><span style="display: none;"></span></li><li><a href="#list" aria-current="false">List</a><span style="display: none;"></span></li></ul></nav><article id="main-content" class="bau929264313"><h1 id="link">Link</h1>
+<p>Provides a <a href="https://us-west-2.console.aws.amazon.com/networkmanager/home#/networks">Link</a></p>
+<pre><code class="language-js hljs" data-code="exports.createResources = () => [];
+" style="position: relative;"><span class="hljs-built_in">exports</span>.<span class="hljs-property">createResources</span> = <span class="hljs-function">() =&gt;</span> [];
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h3 id="examples">Examples</h3>
+<ul>
+<li><a href="https://github.com/grucloud/grucloud/blob/main/examples/aws/NetworkManager/cloud-wan">cloud-wan</a></li>
+</ul>
+<h3 id="properties">Properties</h3>
+<ul>
+<li><a href="https://docs.aws.amazon.com/AWSJavaScriptSDK/v3/latest/clients/client-networkmanager/interfaces/createlinkcommandinput.html">CreateLinkCommandInput</a></li>
+</ul>
+<h3 id="dependencies">Dependencies</h3>
+<ul>
+<li><a href="./GlobalNetwork.md">Global Network</a></li>
+<li><a href="./Site.md">Site</a></li>
+</ul>
+<h3 id="used-by">Used By</h3>
+<ul>
+<li><a href="./Connection.md">Connection</a></li>
+<li><a href="./CustomerGatewayAssociation.md">CustomerGatewayAssociation</a></li>
+</ul>
+<h3 id="list">List</h3>
+<pre><code class="language-sh hljs" data-code="gc l -t NetworkManager::Link
+" style="position: relative;">gc l -t NetworkManager::Link
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<pre><code class="language-txt hljs" data-code="Listing resources on 1 provider: aws
+✓ aws us-east-1
+  ✓ Initialising
+  ✓ Listing 3/3
+┌────────────────────────────────────────────────────────────────────────────┐
+│ 1 NetworkManager::Link from aws                                            │
+├────────────────────────────────────────────────────────────────────────────┤
+│ name: my-link                                                              │
+│ managedByUs: Yes                                                           │
+│ live:                                                                      │
+│   Bandwidth:                                                               │
+│     DownloadSpeed: 1                                                       │
+│     UploadSpeed: 1                                                         │
+│   CreatedAt: 2022-07-02T20:50:41.000Z                                      │
+│   GlobalNetworkId: global-network-0a9d457d5fcc23069                        │
+│   LinkArn: arn:aws:networkmanager::840541460064:link/global-network-0a9d4… │
+│   LinkId: link-0a9a01c05c66adcc0                                           │
+│   SiteId: site-06cbb6420d008d332                                           │
+│   State: AVAILABLE                                                         │
+│   Tags:                                                                    │
+│     - Key: Name                                                            │
+│       Value: my-link                                                       │
+│                                                                            │
+└────────────────────────────────────────────────────────────────────────────┘
+
+
+List Summary:
+Provider: aws
+┌───────────────────────────────────────────────────────────────────────────┐
+│ aws                                                                       │
+├──────────────────────┬────────────────────────────────────────────────────┤
+│ NetworkManager::Link │ my-link                                            │
+└──────────────────────┴────────────────────────────────────────────────────┘
+1 resource, 1 type, 1 provider
+Command &quot;gc l -t NetworkManager::Link&quot; executed in 11s, 108 MB
+" style="position: relative;">Listing resources on 1 provider: aws
+✓ aws us-east-1
+  ✓ Initialising
+  ✓ Listing 3/3
+┌────────────────────────────────────────────────────────────────────────────┐
+│ 1 NetworkManager::Link from aws                                            │
+├────────────────────────────────────────────────────────────────────────────┤
+│ name: my-link                                                              │
+│ managedByUs: Yes                                                           │
+│ live:                                                                      │
+│   Bandwidth:                                                               │
+│     DownloadSpeed: 1                                                       │
+│     UploadSpeed: 1                                                         │
+│   CreatedAt: 2022-07-02T20:50:41.000Z                                      │
+│   GlobalNetworkId: global-network-0a9d457d5fcc23069                        │
+│   LinkArn: arn:aws:networkmanager::840541460064:link/global-network-0a9d4… │
+│   LinkId: link-0a9a01c05c66adcc0                                           │
+│   SiteId: site-06cbb6420d008d332                                           │
+│   State: AVAILABLE                                                         │
+│   Tags:                                                                    │
+│     - Key: Name                                                            │
+│       Value: my-link                                                       │
+│                                                                            │
+└────────────────────────────────────────────────────────────────────────────┘
+
+
+List Summary:
+Provider: aws
+┌───────────────────────────────────────────────────────────────────────────┐
+│ aws                                                                       │
+├──────────────────────┬────────────────────────────────────────────────────┤
+│ NetworkManager::Link │ my-link                                            │
+└──────────────────────┴────────────────────────────────────────────────────┘
+1 resource, 1 type, 1 provider
+Command "gc l -t NetworkManager::Link" executed in 11s, 108 MB
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre></article><nav data-paginationnav="{}" aria-label="pages navigation" class="paginationNavigation md bau778209241"></nav><footer class="bau3782451121"><div class="about"><img src="/grucloud.svg" alt="" width="40" height="40"><p>Copyright © 2026 GruCloud</p><p><a href="https://www.freeprivacypolicy.com/live/ada70892-c887-4a1d-8d0e-29801fe215b2" target="_blank" rel="noopener noreferrer">Privacy Policy</a></p></div><div class="links"><div><h2>Community</h2><ul><li><a href="https://github.com/grucloud/grucloud" target="_blank" rel="noopener noreferrer">GitHub</a></li><li><a href="https://twitter.com/grucloud_iac" target="_blank" rel="noopener noreferrer">Twitter</a></li><li><a href="https://www.youtube.com/channel/UC9gB2acQaqKFkZaZ5q4QfJQ" target="_blank" rel="noopener noreferrer">YouTube</a></li></ul></div><div><h2>Documentation</h2><ul><li><a href="/docs/Providers/AWS/AwsGettingStarted">AWS</a></li><li><a href="/docs/Providers/Google/GoogleGettingStarted">Google Cloud</a></li><li><a href="/docs/Providers/Azure/AzureGettingStarted">Microsoft Azure</a></li><li><a href="/docs/Providers/Kubernetes/K8sGettingStarted">Kubernetes</a></li></ul></div></div></footer></div></div>
+    <script>__BAUSAURUS_SITE_DATA__ = {prod:true}</script>
+  </body>
+</html>

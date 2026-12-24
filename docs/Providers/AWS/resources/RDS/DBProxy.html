@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="generator" content="Bausaurus">
+    <title>DB Proxy | GruCloud</title>
+    <meta name="og:title" content="DB Proxy | GruCloud" />
+    <meta name="description" content="Infrastructure as Code">
+    <meta name="og:description" content="Infrastructure as Code">
+    <meta name="keywords" content="iac" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/grucloud.svg">
+    
+    <link rel="stylesheet" href="/docs/bau-css.ccff4906b7.css">
+    <script type="module" src="/assets/docAppEntry-4e1272ab.js"></script>
+  </head>
+  <body>
+    <div id="app"><div class="bau747545507"><header class="bau1327815804"><div class="bau1923883973"><img alt="GruCloud" src="/grucloud.svg" width="30" height="30"><a class="title" href="/">GruCloud</a><a href="/docs/Introduction">Docs</a></div><a target="_blank" href="https://github.com/grucloud/grucloud" title="GitHub"><img class="bau111154483" alt="GitHub" src="/github.svg" width="30" height="30"></a></header><div class="bau3208534318"><nav aria-label="Menu" pathnamestate="blank" class="bau3609841513 plain neutral md"><div class="animate"><div class="drillDownMenu plain neutral md"><ul class="list bau1658741546 neutral plain md plain neutral md"><li><a data-ischild="true" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/Introduction">Introduction</a></li><li class="has-children"><a data-ischild="false" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/Providers/Providers">Providers</a></li><li class="has-children"><a data-ischild="false" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/CLI/gc">CLI</a></li></ul></div></div></nav></div><nav aria-label="Breadcrumb"><ul data-breadcrumbs="[]" class="bau1714551976 bau576550886"><li><a aria-current="page" class="button plain md neutral bau1950728819 neutral plain md" href="/">⌂</a></li></ul></nav><nav aria-label="Table of contents" class="tableOfContent md plain neutral bau3357919381"><ul><li><a href="#example" aria-current="false">Example</a><span style="display: none;"></span></li><li><a href="#code-examples" aria-current="false">Code Examples</a><span style="display: none;"></span></li><li><a href="#properties" aria-current="false">Properties</a><span style="display: none;"></span></li><li><a href="#dependencies" aria-current="false">Dependencies</a><span style="display: none;"></span></li><li><a href="#list" aria-current="false">List</a><span style="display: none;"></span></li></ul></nav><article id="main-content" class="bau929264313"><h1 id="db-proxy">DB Proxy</h1>
+<p>Manages a <a href="https://console.aws.amazon.com/rds/home?#databases:">DB Proxy</a>.</p>
+<h2 id="example">Example</h2>
+<p>Deploy a DB Proxy:</p>
+<pre><code class="language-js hljs" data-code="exports.createResources = () => [
+  {
+    type: &quot;DBProxy&quot;,
+    group: &quot;RDS&quot;,
+    properties: ({ getId }) => ({
+      DBProxyName: &quot;rds-proxy&quot;,
+      EngineFamily: &quot;MYSQL&quot;,
+      Auth: [
+        {
+          AuthScheme: &quot;SECRETS&quot;,
+          SecretArn: `${getId({
+            type: &quot;Secret&quot;,
+            group: &quot;SecretsManager&quot;,
+            name: &quot;sam-app-cluster-secret&quot;,
+          })}`,
+          IAMAuth: &quot;REQUIRED&quot;,
+        },
+      ],
+      RequireTLS: true,
+      IdleClientTimeout: 120,
+      DebugLogging: false,
+    }),
+    dependencies: ({}) => ({
+      subnets: [
+        &quot;sam-app-vpc::sam-app-prv-sub-1&quot;,
+        &quot;sam-app-vpc::sam-app-prv-sub-2&quot;,
+        &quot;sam-app-vpc::sam-app-prv-sub-3&quot;,
+      ],
+      securityGroups: [&quot;sg::sam-app-vpc::sam-app-database-sg&quot;],
+      secrets: [&quot;sam-app-cluster-secret&quot;],
+      role: &quot;sam-app-dbProxyRole-1BMIN3H39UUK3&quot;,
+    }),
+  },
+];
+" style="position: relative;"><span class="hljs-built_in">exports</span>.<span class="hljs-property">createResources</span> = <span class="hljs-function">() =&gt;</span> [
+  {
+    <span class="hljs-attr">type</span>: <span class="hljs-string">"DBProxy"</span>,
+    <span class="hljs-attr">group</span>: <span class="hljs-string">"RDS"</span>,
+    <span class="hljs-attr">properties</span>: <span class="hljs-function">(<span class="hljs-params">{ getId }</span>) =&gt;</span> ({
+      <span class="hljs-title class_">DBProxyName</span>: <span class="hljs-string">"rds-proxy"</span>,
+      <span class="hljs-title class_">EngineFamily</span>: <span class="hljs-string">"MYSQL"</span>,
+      <span class="hljs-title class_">Auth</span>: [
+        {
+          <span class="hljs-title class_">AuthScheme</span>: <span class="hljs-string">"SECRETS"</span>,
+          <span class="hljs-title class_">SecretArn</span>: <span class="hljs-string">`<span class="hljs-subst">${getId({
+            type: <span class="hljs-string">"Secret"</span>,
+            group: <span class="hljs-string">"SecretsManager"</span>,
+            name: <span class="hljs-string">"sam-app-cluster-secret"</span>,
+          })}</span>`</span>,
+          <span class="hljs-title class_">IAMAuth</span>: <span class="hljs-string">"REQUIRED"</span>,
+        },
+      ],
+      <span class="hljs-title class_">RequireTLS</span>: <span class="hljs-literal">true</span>,
+      <span class="hljs-title class_">IdleClientTimeout</span>: <span class="hljs-number">120</span>,
+      <span class="hljs-title class_">DebugLogging</span>: <span class="hljs-literal">false</span>,
+    }),
+    <span class="hljs-attr">dependencies</span>: <span class="hljs-function">(<span class="hljs-params">{}</span>) =&gt;</span> ({
+      <span class="hljs-attr">subnets</span>: [
+        <span class="hljs-string">"sam-app-vpc::sam-app-prv-sub-1"</span>,
+        <span class="hljs-string">"sam-app-vpc::sam-app-prv-sub-2"</span>,
+        <span class="hljs-string">"sam-app-vpc::sam-app-prv-sub-3"</span>,
+      ],
+      <span class="hljs-attr">securityGroups</span>: [<span class="hljs-string">"sg::sam-app-vpc::sam-app-database-sg"</span>],
+      <span class="hljs-attr">secrets</span>: [<span class="hljs-string">"sam-app-cluster-secret"</span>],
+      <span class="hljs-attr">role</span>: <span class="hljs-string">"sam-app-dbProxyRole-1BMIN3H39UUK3"</span>,
+    }),
+  },
+];
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h2 id="code-examples">Code Examples</h2>
+<ul>
+<li><a href="https://github.com/grucloud/grucloud/tree/main/examples/aws/RDS/apigw-http-api-lambda-rds-proxy">apigw-http-api-lambda-rds-proxy</a></li>
+</ul>
+<h2 id="properties">Properties</h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/AWSJavaScriptSDK/v3/latest/clients/client-rds/interfaces/createdbproxycommandinput.html">CreateDBProxyCommandInput</a></li>
+</ul>
+<h2 id="dependencies">Dependencies</h2>
+<ul>
+<li><a href="./DBSubnetGroup.md">RDS DB Subnet Group</a></li>
+<li><a href="../EC2/SecurityGroup.md">EC2 Security Group</a></li>
+<li><a href="../SecretsManager/Secret.md">SecretsManager Secret</a></li>
+<li><a href="../IAM/Role.md">IAM Role</a></li>
+</ul>
+<h2 id="list">List</h2>
+<pre><code class="language-sh hljs" data-code="gc l -t RDS::DBProxy
+" style="position: relative;">gc l -t RDS::DBProxy
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<pre><code class="language-txt hljs" data-code="Listing resources on 1 provider: aws
+✓ aws us-east-1
+  ✓ Initialising
+  ✓ Listing 1/1
+┌─────────────────────────────────────────────────────────────────────────────────────────┐
+│ 1 RDS::DBProxy from aws                                                                 │
+├─────────────────────────────────────────────────────────────────────────────────────────┤
+│ name: rds-proxy                                                                         │
+│ managedByUs: Yes                                                                        │
+│ live:                                                                                   │
+│   DBProxyName: rds-proxy                                                                │
+│   DBProxyArn: arn:aws:rds:us-east-1:840541460064:db-proxy:prx-01e07ebe609058600         │
+│   Status: available                                                                     │
+│   EngineFamily: MYSQL                                                                   │
+│   VpcId: vpc-0713c5a59061b6616                                                          │
+│   VpcSecurityGroupIds:                                                                  │
+│     - &quot;sg-0aff4515ca0c4cb9f&quot;                                                            │
+│   VpcSubnetIds:                                                                         │
+│     - &quot;subnet-0ccf1b240ac0d4a19&quot;                                                        │
+│     - &quot;subnet-0fb3a61f1d586614e&quot;                                                        │
+│     - &quot;subnet-01a0cba4a453af7d8&quot;                                                        │
+│   Auth:                                                                                 │
+│     -                                                                                   │
+│       AuthScheme: SECRETS                                                               │
+│       SecretArn: arn:aws:secretsmanager:us-east-1:840541460064:secret:sam-app-cluster-… │
+│       IAMAuth: REQUIRED                                                                 │
+│   RoleArn: arn:aws:iam::840541460064:role/sam-app-dbProxyRole-1BMIN3H39UUK3             │
+│   Endpoint: rds-proxy.proxy-c8mtxauy5ngp.us-east-1.rds.amazonaws.com                    │
+│   RequireTLS: true                                                                      │
+│   IdleClientTimeout: 120                                                                │
+│   DebugLogging: false                                                                   │
+│   CreatedDate: 2022-07-31T10:43:24.093Z                                                 │
+│   UpdatedDate: 2022-07-31T10:47:21.893Z                                                 │
+│   Tags:                                                                                 │
+│     - Key: gc-created-by-provider                                                       │
+│       Value: aws                                                                        │
+│     - Key: gc-managed-by                                                                │
+│       Value: grucloud                                                                   │
+│     - Key: gc-project-name                                                              │
+│       Value: apigw-http-api-lambda-rds-proxy                                            │
+│     - Key: gc-stage                                                                     │
+│       Value: dev                                                                        │
+│     - Key: Name                                                                         │
+│       Value: rds-proxy                                                                  │
+│                                                                                         │
+└─────────────────────────────────────────────────────────────────────────────────────────┘
+
+
+List Summary:
+Provider: aws
+┌────────────────────────────────────────────────────────────────────────────────────────┐
+│ aws                                                                                    │
+├──────────────┬─────────────────────────────────────────────────────────────────────────┤
+│ RDS::DBProxy │ rds-proxy                                                               │
+└──────────────┴─────────────────────────────────────────────────────────────────────────┘
+1 resource, 1 type, 1 provider
+Command &quot;gc l -t RDS::DBProxy&quot; executed in 5s, 112 MB
+" style="position: relative;">Listing resources on 1 provider: aws
+✓ aws us-east-1
+  ✓ Initialising
+  ✓ Listing 1/1
+┌─────────────────────────────────────────────────────────────────────────────────────────┐
+│ 1 RDS::DBProxy from aws                                                                 │
+├─────────────────────────────────────────────────────────────────────────────────────────┤
+│ name: rds-proxy                                                                         │
+│ managedByUs: Yes                                                                        │
+│ live:                                                                                   │
+│   DBProxyName: rds-proxy                                                                │
+│   DBProxyArn: arn:aws:rds:us-east-1:840541460064:db-proxy:prx-01e07ebe609058600         │
+│   Status: available                                                                     │
+│   EngineFamily: MYSQL                                                                   │
+│   VpcId: vpc-0713c5a59061b6616                                                          │
+│   VpcSecurityGroupIds:                                                                  │
+│     - "sg-0aff4515ca0c4cb9f"                                                            │
+│   VpcSubnetIds:                                                                         │
+│     - "subnet-0ccf1b240ac0d4a19"                                                        │
+│     - "subnet-0fb3a61f1d586614e"                                                        │
+│     - "subnet-01a0cba4a453af7d8"                                                        │
+│   Auth:                                                                                 │
+│     -                                                                                   │
+│       AuthScheme: SECRETS                                                               │
+│       SecretArn: arn:aws:secretsmanager:us-east-1:840541460064:secret:sam-app-cluster-… │
+│       IAMAuth: REQUIRED                                                                 │
+│   RoleArn: arn:aws:iam::840541460064:role/sam-app-dbProxyRole-1BMIN3H39UUK3             │
+│   Endpoint: rds-proxy.proxy-c8mtxauy5ngp.us-east-1.rds.amazonaws.com                    │
+│   RequireTLS: true                                                                      │
+│   IdleClientTimeout: 120                                                                │
+│   DebugLogging: false                                                                   │
+│   CreatedDate: 2022-07-31T10:43:24.093Z                                                 │
+│   UpdatedDate: 2022-07-31T10:47:21.893Z                                                 │
+│   Tags:                                                                                 │
+│     - Key: gc-created-by-provider                                                       │
+│       Value: aws                                                                        │
+│     - Key: gc-managed-by                                                                │
+│       Value: grucloud                                                                   │
+│     - Key: gc-project-name                                                              │
+│       Value: apigw-http-api-lambda-rds-proxy                                            │
+│     - Key: gc-stage                                                                     │
+│       Value: dev                                                                        │
+│     - Key: Name                                                                         │
+│       Value: rds-proxy                                                                  │
+│                                                                                         │
+└─────────────────────────────────────────────────────────────────────────────────────────┘
+
+
+List Summary:
+Provider: aws
+┌────────────────────────────────────────────────────────────────────────────────────────┐
+│ aws                                                                                    │
+├──────────────┬─────────────────────────────────────────────────────────────────────────┤
+│ RDS::DBProxy │ rds-proxy                                                               │
+└──────────────┴─────────────────────────────────────────────────────────────────────────┘
+1 resource, 1 type, 1 provider
+Command "gc l -t RDS::DBProxy" executed in 5s, 112 MB
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre></article><nav data-paginationnav="{}" aria-label="pages navigation" class="paginationNavigation md bau778209241"></nav><footer class="bau3782451121"><div class="about"><img src="/grucloud.svg" alt="" width="40" height="40"><p>Copyright © 2026 GruCloud</p><p><a href="https://www.freeprivacypolicy.com/live/ada70892-c887-4a1d-8d0e-29801fe215b2" target="_blank" rel="noopener noreferrer">Privacy Policy</a></p></div><div class="links"><div><h2>Community</h2><ul><li><a href="https://github.com/grucloud/grucloud" target="_blank" rel="noopener noreferrer">GitHub</a></li><li><a href="https://twitter.com/grucloud_iac" target="_blank" rel="noopener noreferrer">Twitter</a></li><li><a href="https://www.youtube.com/channel/UC9gB2acQaqKFkZaZ5q4QfJQ" target="_blank" rel="noopener noreferrer">YouTube</a></li></ul></div><div><h2>Documentation</h2><ul><li><a href="/docs/Providers/AWS/AwsGettingStarted">AWS</a></li><li><a href="/docs/Providers/Google/GoogleGettingStarted">Google Cloud</a></li><li><a href="/docs/Providers/Azure/AzureGettingStarted">Microsoft Azure</a></li><li><a href="/docs/Providers/Kubernetes/K8sGettingStarted">Kubernetes</a></li></ul></div></div></footer></div></div>
+    <script>__BAUSAURUS_SITE_DATA__ = {prod:true}</script>
+  </body>
+</html>

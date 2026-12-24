@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="generator" content="Bausaurus">
+    <title>Node Group | GruCloud</title>
+    <meta name="og:title" content="Node Group | GruCloud" />
+    <meta name="description" content="Infrastructure as Code">
+    <meta name="og:description" content="Infrastructure as Code">
+    <meta name="keywords" content="iac" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/grucloud.svg">
+    
+    <link rel="stylesheet" href="/docs/bau-css.ccff4906b7.css">
+    <script type="module" src="/assets/docAppEntry-4e1272ab.js"></script>
+  </head>
+  <body>
+    <div id="app"><div class="bau747545507"><header class="bau1327815804"><div class="bau1923883973"><img alt="GruCloud" src="/grucloud.svg" width="30" height="30"><a class="title" href="/">GruCloud</a><a href="/docs/Introduction">Docs</a></div><a target="_blank" href="https://github.com/grucloud/grucloud" title="GitHub"><img class="bau111154483" alt="GitHub" src="/github.svg" width="30" height="30"></a></header><div class="bau3208534318"><nav aria-label="Menu" pathnamestate="blank" class="bau3609841513 plain neutral md"><div class="animate"><div class="drillDownMenu plain neutral md"><ul class="list bau1658741546 neutral plain md plain neutral md"><li><a data-ischild="true" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/Introduction">Introduction</a></li><li class="has-children"><a data-ischild="false" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/Providers/Providers">Providers</a></li><li class="has-children"><a data-ischild="false" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/CLI/gc">CLI</a></li></ul></div></div></nav></div><nav aria-label="Breadcrumb"><ul data-breadcrumbs="[]" class="bau1714551976 bau576550886"><li><a aria-current="page" class="button plain md neutral bau1950728819 neutral plain md" href="/">⌂</a></li></ul></nav><nav aria-label="Table of contents" class="tableOfContent md plain neutral bau3357919381"><ul><li><a href="#examples" aria-current="false">Examples</a><ul><li><a href="#create-a-node-group" aria-current="false">Create a Node Group</a><span style="display: none;"></span></li></ul></li><li><a href="#source-code-examples" aria-current="false">Source Code Examples</a><span style="display: none;"></span></li><li><a href="#properties" aria-current="false">Properties</a><span style="display: none;"></span></li><li><a href="#dependencies" aria-current="false">Dependencies</a><span style="display: none;"></span></li><li><a href="#listing" aria-current="false">Listing</a><span style="display: none;"></span></li></ul></nav><article id="main-content" class="bau929264313"><h1 id="node-group">Node Group</h1>
+<p>Provides an <a href="https://docs.aws.amazon.com/eks/latest/userguide/managed-node-groups.html">EKS Node Group</a>.</p>
+<h2 id="examples">Examples</h2>
+<h3 id="create-a-node-group">Create a Node Group</h3>
+<pre><code class="language-js hljs" data-code="exports.createResources = () => [
+  {
+    type: &quot;NodeGroup&quot;,
+    group: &quot;EKS&quot;,
+    properties: ({}) => ({
+      nodegroupName: &quot;ng-1&quot;,
+      capacityType: &quot;ON_DEMAND&quot;,
+      scalingConfig: {
+        minSize: 1,
+        maxSize: 1,
+        desiredSize: 1,
+      },
+      labels: {
+        &quot;alpha.eksctl.io/cluster-name&quot;: &quot;my-cluster&quot;,
+        &quot;alpha.eksctl.io/nodegroup-name&quot;: &quot;ng-1&quot;,
+      },
+    }),
+    dependencies: () => ({
+      cluster: &quot;my-cluster&quot;,
+      subnets: [&quot;SubnetPublicUSEAST1D&quot;, &quot;SubnetPublicUSEAST1F&quot;],
+      role: &quot;eksctl-my-cluster-nodegroup-ng-1-NodeInstanceRole-1LT5OVYUG2SEI&quot;,
+      launchTemplate: &quot;eksctl-my-cluster-nodegroup-ng-1&quot;,
+    }),
+  },
+];
+" style="position: relative;"><span class="hljs-built_in">exports</span>.<span class="hljs-property">createResources</span> = <span class="hljs-function">() =&gt;</span> [
+  {
+    <span class="hljs-attr">type</span>: <span class="hljs-string">"NodeGroup"</span>,
+    <span class="hljs-attr">group</span>: <span class="hljs-string">"EKS"</span>,
+    <span class="hljs-attr">properties</span>: <span class="hljs-function">(<span class="hljs-params">{}</span>) =&gt;</span> ({
+      <span class="hljs-attr">nodegroupName</span>: <span class="hljs-string">"ng-1"</span>,
+      <span class="hljs-attr">capacityType</span>: <span class="hljs-string">"ON_DEMAND"</span>,
+      <span class="hljs-attr">scalingConfig</span>: {
+        <span class="hljs-attr">minSize</span>: <span class="hljs-number">1</span>,
+        <span class="hljs-attr">maxSize</span>: <span class="hljs-number">1</span>,
+        <span class="hljs-attr">desiredSize</span>: <span class="hljs-number">1</span>,
+      },
+      <span class="hljs-attr">labels</span>: {
+        <span class="hljs-string">"alpha.eksctl.io/cluster-name"</span>: <span class="hljs-string">"my-cluster"</span>,
+        <span class="hljs-string">"alpha.eksctl.io/nodegroup-name"</span>: <span class="hljs-string">"ng-1"</span>,
+      },
+    }),
+    <span class="hljs-attr">dependencies</span>: <span class="hljs-function">() =&gt;</span> ({
+      <span class="hljs-attr">cluster</span>: <span class="hljs-string">"my-cluster"</span>,
+      <span class="hljs-attr">subnets</span>: [<span class="hljs-string">"SubnetPublicUSEAST1D"</span>, <span class="hljs-string">"SubnetPublicUSEAST1F"</span>],
+      <span class="hljs-attr">role</span>: <span class="hljs-string">"eksctl-my-cluster-nodegroup-ng-1-NodeInstanceRole-1LT5OVYUG2SEI"</span>,
+      <span class="hljs-attr">launchTemplate</span>: <span class="hljs-string">"eksctl-my-cluster-nodegroup-ng-1"</span>,
+    }),
+  },
+];
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h2 id="source-code-examples">Source Code Examples</h2>
+<ul>
+<li><a href="https://github.com/grucloud/grucloud/tree/main/examples/aws/EKS/eks-simple">eks simple</a></li>
+<li><a href="https://github.com/grucloud/grucloud/tree/main/examples/aws/EKS/eks-load-balancer">eks with load balancer</a></li>
+</ul>
+<h2 id="properties">Properties</h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/AWSJavaScriptSDK/v3/latest/clients/client-eks/interfaces/createnodegroupcommandinput.html">CreateNodegroupCommandInput</a></li>
+</ul>
+<h2 id="dependencies">Dependencies</h2>
+<ul>
+<li><a href="./Cluster.md">Cluster</a></li>
+<li><a href="../EC2/Subnet.md">Subnet</a></li>
+<li><a href="../EC2/LaunchTemplate.md">LaunchTemplate</a></li>
+<li><a href="../IAM/Role.md">Role</a></li>
+<li><a href="../AutoScaling/AutoScalingGroup.md">Autoscaling Group</a></li>
+</ul>
+<h2 id="listing">Listing</h2>
+<pre><code class="language-sh hljs" data-code="gc l -t EKS::NodeGroup
+" style="position: relative;">gc l -t EKS::NodeGroup
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<pre><code class="language-sh hljs" data-code="Listing resources on 1 provider: aws
+✓ aws
+  ✓ Initialising
+  ✓ Listing 19/19
+┌───────────────────────────────────────────────────────────────────────────────────────────┐
+│ 1 EKS::NodeGroup from aws                                                                 │
+├───────────────────────────────────────────────────────────────────────────────────────────┤
+│ name: ng-1                                                                                │
+│ managedByUs: Yes                                                                          │
+│ live:                                                                                     │
+│   nodegroupName: ng-1                                                                     │
+│   nodegroupArn: arn:aws:eks:us-east-1:1234567890:nodegroup/my-cluster/ng-1/eabe56e1-9a… │
+│   clusterName: my-cluster                                                                 │
+│   version: 1.20                                                                           │
+│   releaseVersion: 1.20.10-20211013                                                        │
+│   createdAt: 2021-10-23T15:27:06.791Z                                                     │
+│   modifiedAt: 2021-10-23T15:38:20.659Z                                                    │
+│   status: ACTIVE                                                                          │
+│   capacityType: ON_DEMAND                                                                 │
+│   scalingConfig:                                                                          │
+│     minSize: 1                                                                            │
+│     maxSize: 1                                                                            │
+│     desiredSize: 1                                                                        │
+│   instanceTypes:                                                                          │
+│     - &quot;t3.medium&quot;                                                                         │
+│   subnets:                                                                                │
+│     - &quot;subnet-054f90a7bcd3875b8&quot;                                                          │
+│     - &quot;subnet-0666abe5c8cb6dc15&quot;                                                          │
+│   amiType: AL2_x86_64                                                                     │
+│   nodeRole: arn:aws:iam::1234567890:role/eksctl-my-cluster-nodegroup-ng-1-NodeInstance… │
+│   labels:                                                                                 │
+│     alpha.eksctl.io/cluster-name: my-cluster                                              │
+│     alpha.eksctl.io/nodegroup-name: ng-1                                                  │
+│   resources:                                                                              │
+│     autoScalingGroups:                                                                    │
+│       - name: eks-eabe56e1-9ac4-c7f0-26bf-90bf1bcc66bc                                    │
+│     remoteAccessSecurityGroup: null                                                       │
+│   diskSize: null                                                                          │
+│   health:                                                                                 │
+│     issues: []                                                                            │
+│   updateConfig:                                                                           │
+│     maxUnavailable: 1                                                                     │
+│     maxUnavailablePercentage: null                                                        │
+│   launchTemplate:                                                                         │
+│     name: eksctl-my-cluster-nodegroup-ng-1                                                │
+│     version: 1                                                                            │
+│     id: lt-0045f65b3d11014b2                                                              │
+│   tags:                                                                                   │
+│     gc-managed-by: grucloud                                                               │
+│     gc-project-name: ex-eks-mod                                                           │
+│     gc-stage: dev                                                                         │
+│     gc-created-by-provider: aws                                                           │
+│     Name: ng-1                                                                            │
+│                                                                                           │
+└───────────────────────────────────────────────────────────────────────────────────────────┘
+
+
+List Summary:
+Provider: aws
+┌──────────────────────────────────────────────────────────────────────────────────────────┐
+│ aws                                                                                      │
+├────────────────┬─────────────────────────────────────────────────────────────────────────┤
+│ EKS::NodeGroup │ ng-1                                                                    │
+└────────────────┴─────────────────────────────────────────────────────────────────────────┘
+1 resource, 1 type, 1 provider
+Command &quot;gc l -t NodeGroup&quot; executed in 11s
+" style="position: relative;">Listing resources on 1 provider: aws
+✓ aws
+  ✓ Initialising
+  ✓ Listing 19/19
+┌───────────────────────────────────────────────────────────────────────────────────────────┐
+│ 1 EKS::NodeGroup from aws                                                                 │
+├───────────────────────────────────────────────────────────────────────────────────────────┤
+│ name: ng-1                                                                                │
+│ managedByUs: Yes                                                                          │
+│ live:                                                                                     │
+│   nodegroupName: ng-1                                                                     │
+│   nodegroupArn: arn:aws:eks:us-east-1:1234567890:nodegroup/my-cluster/ng-1/eabe56e1-9a… │
+│   clusterName: my-cluster                                                                 │
+│   version: 1.20                                                                           │
+│   releaseVersion: 1.20.10-20211013                                                        │
+│   createdAt: 2021-10-23T15:27:06.791Z                                                     │
+│   modifiedAt: 2021-10-23T15:38:20.659Z                                                    │
+│   status: ACTIVE                                                                          │
+│   capacityType: ON_DEMAND                                                                 │
+│   scalingConfig:                                                                          │
+│     minSize: 1                                                                            │
+│     maxSize: 1                                                                            │
+│     desiredSize: 1                                                                        │
+│   instanceTypes:                                                                          │
+│     - "t3.medium"                                                                         │
+│   subnets:                                                                                │
+│     - "subnet-054f90a7bcd3875b8"                                                          │
+│     - "subnet-0666abe5c8cb6dc15"                                                          │
+│   amiType: AL2_x86_64                                                                     │
+│   nodeRole: arn:aws:iam::1234567890:role/eksctl-my-cluster-nodegroup-ng-1-NodeInstance… │
+│   labels:                                                                                 │
+│     alpha.eksctl.io/cluster-name: my-cluster                                              │
+│     alpha.eksctl.io/nodegroup-name: ng-1                                                  │
+│   resources:                                                                              │
+│     autoScalingGroups:                                                                    │
+│       - name: eks-eabe56e1-9ac4-c7f0-26bf-90bf1bcc66bc                                    │
+│     remoteAccessSecurityGroup: null                                                       │
+│   diskSize: null                                                                          │
+│   health:                                                                                 │
+│     issues: []                                                                            │
+│   updateConfig:                                                                           │
+│     maxUnavailable: 1                                                                     │
+│     maxUnavailablePercentage: null                                                        │
+│   launchTemplate:                                                                         │
+│     name: eksctl-my-cluster-nodegroup-ng-1                                                │
+│     version: 1                                                                            │
+│     id: lt-0045f65b3d11014b2                                                              │
+│   tags:                                                                                   │
+│     gc-managed-by: grucloud                                                               │
+│     gc-project-name: ex-eks-mod                                                           │
+│     gc-stage: dev                                                                         │
+│     gc-created-by-provider: aws                                                           │
+│     Name: ng-1                                                                            │
+│                                                                                           │
+└───────────────────────────────────────────────────────────────────────────────────────────┘
+
+
+List Summary:
+Provider: aws
+┌──────────────────────────────────────────────────────────────────────────────────────────┐
+│ aws                                                                                      │
+├────────────────┬─────────────────────────────────────────────────────────────────────────┤
+│ EKS::NodeGroup │ ng-1                                                                    │
+└────────────────┴─────────────────────────────────────────────────────────────────────────┘
+1 resource, 1 type, 1 provider
+Command "gc l -t NodeGroup" executed in 11s
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre></article><nav data-paginationnav="{}" aria-label="pages navigation" class="paginationNavigation md bau778209241"></nav><footer class="bau3782451121"><div class="about"><img src="/grucloud.svg" alt="" width="40" height="40"><p>Copyright © 2026 GruCloud</p><p><a href="https://www.freeprivacypolicy.com/live/ada70892-c887-4a1d-8d0e-29801fe215b2" target="_blank" rel="noopener noreferrer">Privacy Policy</a></p></div><div class="links"><div><h2>Community</h2><ul><li><a href="https://github.com/grucloud/grucloud" target="_blank" rel="noopener noreferrer">GitHub</a></li><li><a href="https://twitter.com/grucloud_iac" target="_blank" rel="noopener noreferrer">Twitter</a></li><li><a href="https://www.youtube.com/channel/UC9gB2acQaqKFkZaZ5q4QfJQ" target="_blank" rel="noopener noreferrer">YouTube</a></li></ul></div><div><h2>Documentation</h2><ul><li><a href="/docs/Providers/AWS/AwsGettingStarted">AWS</a></li><li><a href="/docs/Providers/Google/GoogleGettingStarted">Google Cloud</a></li><li><a href="/docs/Providers/Azure/AzureGettingStarted">Microsoft Azure</a></li><li><a href="/docs/Providers/Kubernetes/K8sGettingStarted">Kubernetes</a></li></ul></div></div></footer></div></div>
+    <script>__BAUSAURUS_SITE_DATA__ = {prod:true}</script>
+  </body>
+</html>

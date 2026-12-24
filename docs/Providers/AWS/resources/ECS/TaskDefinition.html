@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="generator" content="Bausaurus">
+    <title>Task Definition | GruCloud</title>
+    <meta name="og:title" content="Task Definition | GruCloud" />
+    <meta name="description" content="Infrastructure as Code">
+    <meta name="og:description" content="Infrastructure as Code">
+    <meta name="keywords" content="iac" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/grucloud.svg">
+    
+    <link rel="stylesheet" href="/docs/bau-css.ccff4906b7.css">
+    <script type="module" src="/assets/docAppEntry-4e1272ab.js"></script>
+  </head>
+  <body>
+    <div id="app"><div class="bau747545507"><header class="bau1327815804"><div class="bau1923883973"><img alt="GruCloud" src="/grucloud.svg" width="30" height="30"><a class="title" href="/">GruCloud</a><a href="/docs/Introduction">Docs</a></div><a target="_blank" href="https://github.com/grucloud/grucloud" title="GitHub"><img class="bau111154483" alt="GitHub" src="/github.svg" width="30" height="30"></a></header><div class="bau3208534318"><nav aria-label="Menu" pathnamestate="blank" class="bau3609841513 plain neutral md"><div class="animate"><div class="drillDownMenu plain neutral md"><ul class="list bau1658741546 neutral plain md plain neutral md"><li><a data-ischild="true" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/Introduction">Introduction</a></li><li class="has-children"><a data-ischild="false" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/Providers/Providers">Providers</a></li><li class="has-children"><a data-ischild="false" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/CLI/gc">CLI</a></li></ul></div></div></nav></div><nav aria-label="Breadcrumb"><ul data-breadcrumbs="[]" class="bau1714551976 bau576550886"><li><a aria-current="page" class="button plain md neutral bau1950728819 neutral plain md" href="/">⌂</a></li></ul></nav><nav aria-label="Table of contents" class="tableOfContent md plain neutral bau3357919381"><ul><li><a href="#sample-code" aria-current="false">Sample code</a><span style="display: none;"></span></li><li><a href="#properties" aria-current="false">Properties</a><span style="display: none;"></span></li><li><a href="#dependencies" aria-current="false">Dependencies</a><span style="display: none;"></span></li><li><a href="#used-by" aria-current="false">Used By</a><span style="display: none;"></span></li><li><a href="#full-examples" aria-current="false">Full Examples</a><span style="display: none;"></span></li><li><a href="#list" aria-current="false">List</a><span style="display: none;"></span></li></ul></nav><article id="main-content" class="bau929264313"><h1 id="task-definition">Task Definition</h1>
+<p>Manages an <a href="https://console.aws.amazon.com/ecs/home?#/taskDefinitions">ECS Task Definition</a>.</p>
+<h2 id="sample-code">Sample code</h2>
+<pre><code class="language-js hljs" data-code="exports.createResources = () => [
+  {
+    type: &quot;TaskDefinition&quot;,
+    group: &quot;ECS&quot;,
+    properties: ({ config }) => ({
+      containerDefinitions: [
+        {
+          command: [],
+          cpu: 0,
+          dnsSearchDomains: [],
+          dnsServers: [],
+          dockerLabels: {},
+          dockerSecurityOptions: [],
+          entryPoint: [],
+          environment: [],
+          environmentFiles: [],
+          essential: true,
+          extraHosts: [],
+          image: &quot;amazon/amazon-ecs-sample&quot;,
+          links: [],
+          logConfiguration: {
+            logDriver: &quot;awslogs&quot;,
+            options: {
+              &quot;awslogs-group&quot;:
+                &quot;ECSServiceStack-amazonecssampleTaskDefwebLogGroup910AB31A-Aka75VsMnKfI&quot;,
+              &quot;awslogs-region&quot;: `${config.region}`,
+              &quot;awslogs-stream-prefix&quot;: &quot;ECSServiceStack&quot;,
+            },
+            secretOptions: [],
+          },
+          mountPoints: [],
+          name: &quot;web&quot;,
+          portMappings: [
+            {
+              containerPort: 80,
+              hostPort: 80,
+              protocol: &quot;tcp&quot;,
+            },
+          ],
+          secrets: [],
+          systemControls: [],
+          ulimits: [],
+          volumesFrom: [],
+        },
+      ],
+      cpu: &quot;512&quot;,
+      family: &quot;ECSServiceStackamazonecssampleTaskDef499685C5&quot;,
+      memory: &quot;1024&quot;,
+      networkMode: &quot;awsvpc&quot;,
+      requiresCompatibilities: [&quot;FARGATE&quot;],
+    }),
+    dependencies: ({}) => ({
+      taskRole:
+        &quot;ECSServiceStack-amazonecssampleTaskDefTaskRole527D-1JLMLL2357T0V&quot;,
+      executionRole:
+        &quot;ECSServiceStack-amazonecssampleTaskDefExecutionRol-1391KZSJLULK2&quot;,
+    }),
+  },
+];
+" style="position: relative;"><span class="hljs-built_in">exports</span>.<span class="hljs-property">createResources</span> = <span class="hljs-function">() =&gt;</span> [
+  {
+    <span class="hljs-attr">type</span>: <span class="hljs-string">"TaskDefinition"</span>,
+    <span class="hljs-attr">group</span>: <span class="hljs-string">"ECS"</span>,
+    <span class="hljs-attr">properties</span>: <span class="hljs-function">(<span class="hljs-params">{ config }</span>) =&gt;</span> ({
+      <span class="hljs-attr">containerDefinitions</span>: [
+        {
+          <span class="hljs-attr">command</span>: [],
+          <span class="hljs-attr">cpu</span>: <span class="hljs-number">0</span>,
+          <span class="hljs-attr">dnsSearchDomains</span>: [],
+          <span class="hljs-attr">dnsServers</span>: [],
+          <span class="hljs-attr">dockerLabels</span>: {},
+          <span class="hljs-attr">dockerSecurityOptions</span>: [],
+          <span class="hljs-attr">entryPoint</span>: [],
+          <span class="hljs-attr">environment</span>: [],
+          <span class="hljs-attr">environmentFiles</span>: [],
+          <span class="hljs-attr">essential</span>: <span class="hljs-literal">true</span>,
+          <span class="hljs-attr">extraHosts</span>: [],
+          <span class="hljs-attr">image</span>: <span class="hljs-string">"amazon/amazon-ecs-sample"</span>,
+          <span class="hljs-attr">links</span>: [],
+          <span class="hljs-attr">logConfiguration</span>: {
+            <span class="hljs-attr">logDriver</span>: <span class="hljs-string">"awslogs"</span>,
+            <span class="hljs-attr">options</span>: {
+              <span class="hljs-string">"awslogs-group"</span>:
+                <span class="hljs-string">"ECSServiceStack-amazonecssampleTaskDefwebLogGroup910AB31A-Aka75VsMnKfI"</span>,
+              <span class="hljs-string">"awslogs-region"</span>: <span class="hljs-string">`<span class="hljs-subst">${config.region}</span>`</span>,
+              <span class="hljs-string">"awslogs-stream-prefix"</span>: <span class="hljs-string">"ECSServiceStack"</span>,
+            },
+            <span class="hljs-attr">secretOptions</span>: [],
+          },
+          <span class="hljs-attr">mountPoints</span>: [],
+          <span class="hljs-attr">name</span>: <span class="hljs-string">"web"</span>,
+          <span class="hljs-attr">portMappings</span>: [
+            {
+              <span class="hljs-attr">containerPort</span>: <span class="hljs-number">80</span>,
+              <span class="hljs-attr">hostPort</span>: <span class="hljs-number">80</span>,
+              <span class="hljs-attr">protocol</span>: <span class="hljs-string">"tcp"</span>,
+            },
+          ],
+          <span class="hljs-attr">secrets</span>: [],
+          <span class="hljs-attr">systemControls</span>: [],
+          <span class="hljs-attr">ulimits</span>: [],
+          <span class="hljs-attr">volumesFrom</span>: [],
+        },
+      ],
+      <span class="hljs-attr">cpu</span>: <span class="hljs-string">"512"</span>,
+      <span class="hljs-attr">family</span>: <span class="hljs-string">"ECSServiceStackamazonecssampleTaskDef499685C5"</span>,
+      <span class="hljs-attr">memory</span>: <span class="hljs-string">"1024"</span>,
+      <span class="hljs-attr">networkMode</span>: <span class="hljs-string">"awsvpc"</span>,
+      <span class="hljs-attr">requiresCompatibilities</span>: [<span class="hljs-string">"FARGATE"</span>],
+    }),
+    <span class="hljs-attr">dependencies</span>: <span class="hljs-function">(<span class="hljs-params">{}</span>) =&gt;</span> ({
+      <span class="hljs-attr">taskRole</span>:
+        <span class="hljs-string">"ECSServiceStack-amazonecssampleTaskDefTaskRole527D-1JLMLL2357T0V"</span>,
+      <span class="hljs-attr">executionRole</span>:
+        <span class="hljs-string">"ECSServiceStack-amazonecssampleTaskDefExecutionRol-1391KZSJLULK2"</span>,
+    }),
+  },
+];
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h2 id="properties">Properties</h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/AWSJavaScriptSDK/v3/latest/clients/client-ecs/interfaces/registertaskdefinitioncommandinput.html">RegisterTaskDefinitionCommandInput</a></li>
+</ul>
+<h2 id="dependencies">Dependencies</h2>
+<ul>
+<li><a href="../IAM/Role.md">IAM Role</a></li>
+<li><a href="../RDS/DBCluster.md">RDS DBCluster</a></li>
+<li><a href="../SecretsManager/Secret.md">SecretsManager Secret</a></li>
+</ul>
+<h2 id="used-by">Used By</h2>
+<ul>
+<li><a href="./Service.md">ECS Service</a></li>
+<li><a href="./TaskSet.md">ECS TaskSet</a></li>
+</ul>
+<h2 id="full-examples">Full Examples</h2>
+<ul>
+<li>
+<p><a href="https://github.com/grucloud/grucloud/tree/main/examples/aws/ECS/ecs-simple">Simple example</a></p>
+</li>
+<li>
+<p>[aws-cdk-examples/application-load-balancer-fargate-service]((<a href="https://github.com/grucloud/grucloud/tree/main/examples/aws/aws-cdk-examples/application-load-balancer-fargate-service">https://github.com/grucloud/grucloud/tree/main/examples/aws/aws-cdk-examples/application-load-balancer-fargate-service</a>)</p>
+</li>
+<li>
+<p>[serverless-patterns/apigw-fargate-cdk]((<a href="https://github.com/grucloud/grucloud/tree/main/examples/aws/ApiGatewayV2/apigw-fargate-cdk">https://github.com/grucloud/grucloud/tree/main/examples/aws/ApiGatewayV2/apigw-fargate-cdk</a>)</p>
+</li>
+<li>
+<p>[serverless-patterns/apigw-vpclink-pvt-alb]((<a href="https://github.com/grucloud/grucloud/tree/main/examples/aws/ApiGatewayV2/apigw-vpclink-pvt-alb">https://github.com/grucloud/grucloud/tree/main/examples/aws/ApiGatewayV2/apigw-vpclink-pvt-alb</a>)</p>
+</li>
+<li>
+<p>[serverless-patterns/fargate-aurora-serverless-cdk]((<a href="https://github.com/grucloud/grucloud/tree/main/examples/aws/RDS/fargate-aurora-serverless-cdk">https://github.com/grucloud/grucloud/tree/main/examples/aws/RDS/fargate-aurora-serverless-cdk</a>)</p>
+</li>
+<li>
+<p>[serverless-patterns/fargate-eventbridge]((<a href="https://github.com/grucloud/grucloud/tree/main/examples/aws/ECS/fargate-eventbridge">https://github.com/grucloud/grucloud/tree/main/examples/aws/ECS/fargate-eventbridge</a>)</p>
+</li>
+</ul>
+<h2 id="list">List</h2>
+<p>The ECS services can be filtered with the <em>TaskDefinition</em> type:</p>
+<pre><code class="language-sh hljs" data-code="gc l -t TaskDefinition
+" style="position: relative;">gc l -t TaskDefinition
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<pre><code class="language-txt hljs" data-code="Listing resources on 1 provider: aws
+✓ aws
+  ✓ Initialising
+  ✓ Listing 3/3
+┌───────────────────────────────────────────────────────────────────────────────┐
+│ 1 ECS::TaskDefinition from aws                                                │
+├───────────────────────────────────────────────────────────────────────────────┤
+│ name: nginx                                                                   │
+│ managedByUs: Yes                                                              │
+│ live:                                                                         │
+│   taskDefinitionArn: arn:aws:ecs:eu-west-2:840541460064:task-definition/ngin… │
+│   containerDefinitions:                                                       │
+│     - name: nginx                                                             │
+│       image: nginx                                                            │
+│       cpu: 0                                                                  │
+│       memory: 512                                                             │
+│       portMappings:                                                           │
+│         - containerPort: 80                                                   │
+│           hostPort: 80                                                        │
+│           protocol: tcp                                                       │
+│       essential: true                                                         │
+│       environment: []                                                         │
+│       mountPoints: []                                                         │
+│       volumesFrom: []                                                         │
+│   family: nginx                                                               │
+│   revision: 47                                                                │
+│   volumes: []                                                                 │
+│   status: ACTIVE                                                              │
+│   placementConstraints: []                                                    │
+│   compatibilities:                                                            │
+│     - &quot;EXTERNAL&quot;                                                              │
+│     - &quot;EC2&quot;                                                                   │
+│   requiresCompatibilities:                                                    │
+│     - &quot;EC2&quot;                                                                   │
+│   registeredAt: 2021-09-03T13:40:50.297Z                                      │
+│   registeredBy: arn:aws:iam::840541460064:root                                │
+│   tags:                                                                       │
+│     - key: gc-created-by-provider                                             │
+│       value: aws                                                              │
+│     - key: gc-managed-by                                                      │
+│       value: grucloud                                                         │
+│     - key: gc-project-name                                                    │
+│       value: example-grucloud-ecs-simple                                      │
+│     - key: gc-stage                                                           │
+│       value: dev                                                              │
+│     - key: Name                                                               │
+│       value: nginx                                                            │
+│                                                                               │
+└───────────────────────────────────────────────────────────────────────────────┘
+
+
+List Summary:
+Provider: aws
+┌──────────────────────────────────────────────────────────────────────────┐
+│ aws                                                                      │
+├────────────────────────────────┬─────────────────────────────────────────┤
+│ ECS::TaskDefinition            │ nginx                                   │
+└────────────────────────────────┴─────────────────────────────────────────┘
+1 resource, 1 type, 1 provider
+Command &quot;gc l -t TaskDefinition&quot; executed in 6s
+" style="position: relative;">Listing resources on 1 provider: aws
+✓ aws
+  ✓ Initialising
+  ✓ Listing 3/3
+┌───────────────────────────────────────────────────────────────────────────────┐
+│ 1 ECS::TaskDefinition from aws                                                │
+├───────────────────────────────────────────────────────────────────────────────┤
+│ name: nginx                                                                   │
+│ managedByUs: Yes                                                              │
+│ live:                                                                         │
+│   taskDefinitionArn: arn:aws:ecs:eu-west-2:840541460064:task-definition/ngin… │
+│   containerDefinitions:                                                       │
+│     - name: nginx                                                             │
+│       image: nginx                                                            │
+│       cpu: 0                                                                  │
+│       memory: 512                                                             │
+│       portMappings:                                                           │
+│         - containerPort: 80                                                   │
+│           hostPort: 80                                                        │
+│           protocol: tcp                                                       │
+│       essential: true                                                         │
+│       environment: []                                                         │
+│       mountPoints: []                                                         │
+│       volumesFrom: []                                                         │
+│   family: nginx                                                               │
+│   revision: 47                                                                │
+│   volumes: []                                                                 │
+│   status: ACTIVE                                                              │
+│   placementConstraints: []                                                    │
+│   compatibilities:                                                            │
+│     - "EXTERNAL"                                                              │
+│     - "EC2"                                                                   │
+│   requiresCompatibilities:                                                    │
+│     - "EC2"                                                                   │
+│   registeredAt: 2021-09-03T13:40:50.297Z                                      │
+│   registeredBy: arn:aws:iam::840541460064:root                                │
+│   tags:                                                                       │
+│     - key: gc-created-by-provider                                             │
+│       value: aws                                                              │
+│     - key: gc-managed-by                                                      │
+│       value: grucloud                                                         │
+│     - key: gc-project-name                                                    │
+│       value: example-grucloud-ecs-simple                                      │
+│     - key: gc-stage                                                           │
+│       value: dev                                                              │
+│     - key: Name                                                               │
+│       value: nginx                                                            │
+│                                                                               │
+└───────────────────────────────────────────────────────────────────────────────┘
+
+
+List Summary:
+Provider: aws
+┌──────────────────────────────────────────────────────────────────────────┐
+│ aws                                                                      │
+├────────────────────────────────┬─────────────────────────────────────────┤
+│ ECS::TaskDefinition            │ nginx                                   │
+└────────────────────────────────┴─────────────────────────────────────────┘
+1 resource, 1 type, 1 provider
+Command "gc l -t TaskDefinition" executed in 6s
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre></article><nav data-paginationnav="{}" aria-label="pages navigation" class="paginationNavigation md bau778209241"></nav><footer class="bau3782451121"><div class="about"><img src="/grucloud.svg" alt="" width="40" height="40"><p>Copyright © 2026 GruCloud</p><p><a href="https://www.freeprivacypolicy.com/live/ada70892-c887-4a1d-8d0e-29801fe215b2" target="_blank" rel="noopener noreferrer">Privacy Policy</a></p></div><div class="links"><div><h2>Community</h2><ul><li><a href="https://github.com/grucloud/grucloud" target="_blank" rel="noopener noreferrer">GitHub</a></li><li><a href="https://twitter.com/grucloud_iac" target="_blank" rel="noopener noreferrer">Twitter</a></li><li><a href="https://www.youtube.com/channel/UC9gB2acQaqKFkZaZ5q4QfJQ" target="_blank" rel="noopener noreferrer">YouTube</a></li></ul></div><div><h2>Documentation</h2><ul><li><a href="/docs/Providers/AWS/AwsGettingStarted">AWS</a></li><li><a href="/docs/Providers/Google/GoogleGettingStarted">Google Cloud</a></li><li><a href="/docs/Providers/Azure/AzureGettingStarted">Microsoft Azure</a></li><li><a href="/docs/Providers/Kubernetes/K8sGettingStarted">Kubernetes</a></li></ul></div></div></footer></div></div>
+    <script>__BAUSAURUS_SITE_DATA__ = {prod:true}</script>
+  </body>
+</html>

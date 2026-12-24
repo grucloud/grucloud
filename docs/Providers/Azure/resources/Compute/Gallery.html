@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="generator" content="Bausaurus">
+    <title>Gallery | GruCloud</title>
+    <meta name="og:title" content="Gallery | GruCloud" />
+    <meta name="description" content="Infrastructure as Code">
+    <meta name="og:description" content="Infrastructure as Code">
+    <meta name="keywords" content="iac" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/grucloud.svg">
+    
+    <link rel="stylesheet" href="/docs/bau-css.ccff4906b7.css">
+    <script type="module" src="/assets/docAppEntry-4e1272ab.js"></script>
+  </head>
+  <body>
+    <div id="app"><div class="bau747545507"><header class="bau1327815804"><div class="bau1923883973"><img alt="GruCloud" src="/grucloud.svg" width="30" height="30"><a class="title" href="/">GruCloud</a><a href="/docs/Introduction">Docs</a></div><a target="_blank" href="https://github.com/grucloud/grucloud" title="GitHub"><img class="bau111154483" alt="GitHub" src="/github.svg" width="30" height="30"></a></header><div class="bau3208534318"><nav aria-label="Menu" pathnamestate="blank" class="bau3609841513 plain neutral md"><div class="animate"><div class="drillDownMenu plain neutral md"><ul class="list bau1658741546 neutral plain md plain neutral md"><li><a data-ischild="true" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/Introduction">Introduction</a></li><li class="has-children"><a data-ischild="false" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/Providers/Providers">Providers</a></li><li class="has-children"><a data-ischild="false" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/CLI/gc">CLI</a></li></ul></div></div></nav></div><nav aria-label="Breadcrumb"><ul data-breadcrumbs="[]" class="bau1714551976 bau576550886"><li><a aria-current="page" class="button plain md neutral bau1950728819 neutral plain md" href="/">⌂</a></li></ul></nav><nav aria-label="Table of contents" class="tableOfContent md plain neutral bau3357919381"><ul><li><a href="#examples" aria-current="false">Examples</a><ul><li><a href="#create-or-update-a-simple-gallery" aria-current="false">Create or update a simple gallery.</a><span style="display: none;"></span></li><li><a href="#create-or-update-a-simple-gallery-with-sharing-profile" aria-current="false">Create or update a simple gallery with sharing profile.</a><span style="display: none;"></span></li><li><a href="#create-or-update-a-simple-gallery-with-soft-deletion-enabled" aria-current="false">Create or update a simple gallery with soft deletion enabled.</a><span style="display: none;"></span></li><li><a href="#create-a-community-gallery" aria-current="false">Create a community gallery.</a><span style="display: none;"></span></li></ul></li><li><a href="#dependencies" aria-current="false">Dependencies</a><span style="display: none;"></span></li><li><a href="#swagger-schema" aria-current="false">Swagger Schema</a><span style="display: none;"></span></li><li><a href="#misc" aria-current="false">Misc</a><span style="display: none;"></span></li></ul></nav><article id="main-content" class="bau929264313"><h1 id="gallery">Gallery</h1>
+<p>Provides a <strong>Gallery</strong> from the <strong>Compute</strong> group</p>
+<h2 id="examples">Examples</h2>
+<h3 id="create-or-update-a-simple-gallery">Create or update a simple gallery.</h3>
+<pre><code class="language-js hljs" data-code="exports.createResources = () => [
+  {
+    type: &quot;Gallery&quot;,
+    group: &quot;Compute&quot;,
+    name: &quot;myGallery&quot;,
+    properties: () => ({
+      location: &quot;West US&quot;,
+      properties: { description: &quot;This is the gallery description.&quot; },
+    }),
+    dependencies: ({}) => ({ resourceGroup: &quot;myResourceGroup&quot; }),
+  },
+];
+
+" style="position: relative;"><span class="hljs-built_in">exports</span>.<span class="hljs-property">createResources</span> = <span class="hljs-function">() =&gt;</span> [
+  {
+    <span class="hljs-attr">type</span>: <span class="hljs-string">"Gallery"</span>,
+    <span class="hljs-attr">group</span>: <span class="hljs-string">"Compute"</span>,
+    <span class="hljs-attr">name</span>: <span class="hljs-string">"myGallery"</span>,
+    <span class="hljs-attr">properties</span>: <span class="hljs-function">() =&gt;</span> ({
+      <span class="hljs-attr">location</span>: <span class="hljs-string">"West US"</span>,
+      <span class="hljs-attr">properties</span>: { <span class="hljs-attr">description</span>: <span class="hljs-string">"This is the gallery description."</span> },
+    }),
+    <span class="hljs-attr">dependencies</span>: <span class="hljs-function">(<span class="hljs-params">{}</span>) =&gt;</span> ({ <span class="hljs-attr">resourceGroup</span>: <span class="hljs-string">"myResourceGroup"</span> }),
+  },
+];
+
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h3 id="create-or-update-a-simple-gallery-with-sharing-profile">Create or update a simple gallery with sharing profile.</h3>
+<pre><code class="language-js hljs" data-code="exports.createResources = () => [
+  {
+    type: &quot;Gallery&quot;,
+    group: &quot;Compute&quot;,
+    name: &quot;myGallery&quot;,
+    properties: () => ({
+      location: &quot;West US&quot;,
+      properties: {
+        description: &quot;This is the gallery description.&quot;,
+        sharingProfile: { permissions: &quot;Groups&quot; },
+      },
+    }),
+    dependencies: ({}) => ({ resourceGroup: &quot;myResourceGroup&quot; }),
+  },
+];
+
+" style="position: relative;"><span class="hljs-built_in">exports</span>.<span class="hljs-property">createResources</span> = <span class="hljs-function">() =&gt;</span> [
+  {
+    <span class="hljs-attr">type</span>: <span class="hljs-string">"Gallery"</span>,
+    <span class="hljs-attr">group</span>: <span class="hljs-string">"Compute"</span>,
+    <span class="hljs-attr">name</span>: <span class="hljs-string">"myGallery"</span>,
+    <span class="hljs-attr">properties</span>: <span class="hljs-function">() =&gt;</span> ({
+      <span class="hljs-attr">location</span>: <span class="hljs-string">"West US"</span>,
+      <span class="hljs-attr">properties</span>: {
+        <span class="hljs-attr">description</span>: <span class="hljs-string">"This is the gallery description."</span>,
+        <span class="hljs-attr">sharingProfile</span>: { <span class="hljs-attr">permissions</span>: <span class="hljs-string">"Groups"</span> },
+      },
+    }),
+    <span class="hljs-attr">dependencies</span>: <span class="hljs-function">(<span class="hljs-params">{}</span>) =&gt;</span> ({ <span class="hljs-attr">resourceGroup</span>: <span class="hljs-string">"myResourceGroup"</span> }),
+  },
+];
+
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h3 id="create-or-update-a-simple-gallery-with-soft-deletion-enabled">Create or update a simple gallery with soft deletion enabled.</h3>
+<pre><code class="language-js hljs" data-code="exports.createResources = () => [
+  {
+    type: &quot;Gallery&quot;,
+    group: &quot;Compute&quot;,
+    name: &quot;myGallery&quot;,
+    properties: () => ({
+      location: &quot;West US&quot;,
+      properties: {
+        description: &quot;This is the gallery description.&quot;,
+        softDeletePolicy: { isSoftDeleteEnabled: true },
+      },
+    }),
+    dependencies: ({}) => ({ resourceGroup: &quot;myResourceGroup&quot; }),
+  },
+];
+
+" style="position: relative;"><span class="hljs-built_in">exports</span>.<span class="hljs-property">createResources</span> = <span class="hljs-function">() =&gt;</span> [
+  {
+    <span class="hljs-attr">type</span>: <span class="hljs-string">"Gallery"</span>,
+    <span class="hljs-attr">group</span>: <span class="hljs-string">"Compute"</span>,
+    <span class="hljs-attr">name</span>: <span class="hljs-string">"myGallery"</span>,
+    <span class="hljs-attr">properties</span>: <span class="hljs-function">() =&gt;</span> ({
+      <span class="hljs-attr">location</span>: <span class="hljs-string">"West US"</span>,
+      <span class="hljs-attr">properties</span>: {
+        <span class="hljs-attr">description</span>: <span class="hljs-string">"This is the gallery description."</span>,
+        <span class="hljs-attr">softDeletePolicy</span>: { <span class="hljs-attr">isSoftDeleteEnabled</span>: <span class="hljs-literal">true</span> },
+      },
+    }),
+    <span class="hljs-attr">dependencies</span>: <span class="hljs-function">(<span class="hljs-params">{}</span>) =&gt;</span> ({ <span class="hljs-attr">resourceGroup</span>: <span class="hljs-string">"myResourceGroup"</span> }),
+  },
+];
+
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h3 id="create-a-community-gallery">Create a community gallery.</h3>
+<pre><code class="language-js hljs" data-code="exports.createResources = () => [
+  {
+    type: &quot;Gallery&quot;,
+    group: &quot;Compute&quot;,
+    name: &quot;myGallery&quot;,
+    properties: () => ({
+      location: &quot;West US&quot;,
+      properties: {
+        description: &quot;This is the gallery description.&quot;,
+        sharingProfile: {
+          permissions: &quot;Community&quot;,
+          communityGalleryInfo: {
+            publisherUri: &quot;uri&quot;,
+            publisherContact: &quot;pir@microsoft.com&quot;,
+            eula: &quot;eula&quot;,
+            publicNamePrefix: &quot;PirPublic&quot;,
+          },
+        },
+      },
+    }),
+    dependencies: ({}) => ({ resourceGroup: &quot;myResourceGroup&quot; }),
+  },
+];
+
+" style="position: relative;"><span class="hljs-built_in">exports</span>.<span class="hljs-property">createResources</span> = <span class="hljs-function">() =&gt;</span> [
+  {
+    <span class="hljs-attr">type</span>: <span class="hljs-string">"Gallery"</span>,
+    <span class="hljs-attr">group</span>: <span class="hljs-string">"Compute"</span>,
+    <span class="hljs-attr">name</span>: <span class="hljs-string">"myGallery"</span>,
+    <span class="hljs-attr">properties</span>: <span class="hljs-function">() =&gt;</span> ({
+      <span class="hljs-attr">location</span>: <span class="hljs-string">"West US"</span>,
+      <span class="hljs-attr">properties</span>: {
+        <span class="hljs-attr">description</span>: <span class="hljs-string">"This is the gallery description."</span>,
+        <span class="hljs-attr">sharingProfile</span>: {
+          <span class="hljs-attr">permissions</span>: <span class="hljs-string">"Community"</span>,
+          <span class="hljs-attr">communityGalleryInfo</span>: {
+            <span class="hljs-attr">publisherUri</span>: <span class="hljs-string">"uri"</span>,
+            <span class="hljs-attr">publisherContact</span>: <span class="hljs-string">"pir@microsoft.com"</span>,
+            <span class="hljs-attr">eula</span>: <span class="hljs-string">"eula"</span>,
+            <span class="hljs-attr">publicNamePrefix</span>: <span class="hljs-string">"PirPublic"</span>,
+          },
+        },
+      },
+    }),
+    <span class="hljs-attr">dependencies</span>: <span class="hljs-function">(<span class="hljs-params">{}</span>) =&gt;</span> ({ <span class="hljs-attr">resourceGroup</span>: <span class="hljs-string">"myResourceGroup"</span> }),
+  },
+];
+
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h2 id="dependencies">Dependencies</h2>
+<ul>
+<li><a href="../Resources/ResourceGroup.md">ResourceGroup</a></li>
+</ul>
+<h2 id="swagger-schema">Swagger Schema</h2>
+<pre><code class="language-json hljs" data-code="{
+  properties: {
+    properties: {
+      'x-ms-client-flatten': true,
+      properties: {
+        description: {
+          type: 'string',
+          description: 'The description of this Shared Image Gallery resource. This property is updatable.'
+        },
+        identifier: {
+          properties: {
+            uniqueName: {
+              readOnly: true,
+              type: 'string',
+              description: 'The unique name of the Shared Image Gallery. This name is generated automatically by Azure.'
+            }
+          },
+          description: 'Describes the gallery unique name.'
+        },
+        provisioningState: {
+          readOnly: true,
+          type: 'string',
+          title: 'The current state of the gallery or gallery artifact.',
+          description: 'The provisioning state, which only appears in the response.',
+          enum: [
+            'Creating',
+            'Updating',
+            'Failed',
+            'Succeeded',
+            'Deleting',
+            'Migrating'
+          ],
+          'x-ms-enum': { name: 'GalleryProvisioningState', modelAsString: true }
+        },
+        sharingProfile: {
+          description: 'Profile for gallery sharing to subscription or tenant',
+          properties: {
+            permissions: {
+              type: 'string',
+              description: 'This property allows you to specify the permission of sharing gallery. <br><br> Possible values are: <br><br> **Private** <br><br> **Groups** <br><br> **Community**',
+              enum: [ 'Private', 'Groups', 'Community' ],
+              'x-ms-enum': {
+                name: 'GallerySharingPermissionTypes',
+                modelAsString: true
+              }
+            },
+            groups: {
+              readOnly: true,
+              type: 'array',
+              items: {
+                description: 'Group of the gallery sharing profile',
+                properties: {
+                  type: {
+                    type: 'string',
+                    description: 'This property allows you to specify the type of sharing group. <br><br> Possible values are: <br><br> **Subscriptions** <br><br> **AADTenants**',
+                    enum: [ 'Subscriptions', 'AADTenants' ],
+                    'x-ms-enum': {
+                      name: 'SharingProfileGroupTypes',
+                      modelAsString: true
+                    }
+                  },
+                  ids: {
+                    type: 'array',
+                    items: { type: 'string' },
+                    description: 'A list of subscription/tenant ids the gallery is aimed to be shared to.'
+                  }
+                }
+              },
+              'x-ms-identifiers': [],
+              description: 'A list of sharing profile groups.'
+            },
+            communityGalleryInfo: {
+              description: 'Information of community gallery if current gallery is shared to community.',
+              type: 'object',
+              properties: {
+                publisherUri: {
+                  type: 'string',
+                  description: 'The link to the publisher website. Visible to all users.'
+                },
+                publisherContact: {
+                  type: 'string',
+                  description: 'Community gallery publisher support email. The email address of the publisher. Visible to all users.'
+                },
+                eula: {
+                  type: 'string',
+                  description: 'End-user license agreement for community gallery image.'
+                },
+                publicNamePrefix: {
+                  type: 'string',
+                  description: 'The prefix of the gallery name that will be displayed publicly. Visible to all users.'
+                },
+                communityGalleryEnabled: {
+                  readOnly: true,
+                  type: 'boolean',
+                  description: 'Contains info about whether community gallery sharing is enabled.'
+                },
+                publicNames: {
+                  readOnly: true,
+                  type: 'array',
+                  items: { type: 'string' },
+                  description: 'Community gallery public name list.'
+                }
+              }
+            }
+          }
+        },
+        softDeletePolicy: {
+          type: 'object',
+          properties: {
+            isSoftDeleteEnabled: {
+              type: 'boolean',
+              description: 'Enables soft-deletion for resources in this gallery, allowing them to be recovered within retention time.'
+            }
+          },
+          description: 'Contains information about the soft deletion policy of the gallery.'
+        },
+        sharingStatus: {
+          readOnly: true,
+          type: 'object',
+          properties: {
+            aggregatedState: {
+              type: 'string',
+              description: 'Aggregated sharing state of current gallery.',
+              readOnly: true,
+              title: 'The sharing state of the gallery.',
+              enum: [ 'Succeeded', 'InProgress', 'Failed', 'Unknown' ],
+              'x-ms-enum': { name: 'SharingState', modelAsString: true }
+            },
+            summary: {
+              type: 'array',
+              items: {
+                type: 'object',
+                description: 'Gallery regional sharing status',
+                properties: {
+                  region: { type: 'string', description: 'Region name' },
+                  state: {
+                    type: 'string',
+                    description: 'Gallery sharing state in current region',
+                    readOnly: true,
+                    title: 'The sharing state of the gallery.',
+                    enum: [ 'Succeeded', 'InProgress', 'Failed', 'Unknown' ],
+                    'x-ms-enum': { name: 'SharingState', modelAsString: true }
+                  },
+                  details: {
+                    type: 'string',
+                    description: 'Details of gallery regional sharing failure.'
+                  }
+                }
+              },
+              'x-ms-identifiers': [ 'region' ],
+              description: 'Summary of all regional sharing status.'
+            }
+          },
+          description: 'Sharing status of current gallery.'
+        }
+      },
+      description: 'Describes the properties of a Shared Image Gallery.'
+    }
+  },
+  allOf: [
+    {
+      description: 'The Resource model definition.',
+      properties: {
+        id: { readOnly: true, type: 'string', description: 'Resource Id' },
+        name: {
+          readOnly: true,
+          type: 'string',
+          description: 'Resource name'
+        },
+        type: {
+          readOnly: true,
+          type: 'string',
+          description: 'Resource type'
+        },
+        location: { type: 'string', description: 'Resource location' },
+        tags: {
+          type: 'object',
+          additionalProperties: { type: 'string' },
+          description: 'Resource tags'
+        }
+      },
+      required: [ 'location' ],
+      'x-ms-azure-resource': true
+    }
+  ],
+  description: 'Specifies information about the Shared Image Gallery that you want to create or update.'
+}
+" style="position: relative;">{
+  properties: {
+    properties: {
+      'x-ms-client-flatten': true,
+      properties: {
+        description: {
+          type: 'string',
+          description: 'The description of this Shared Image Gallery resource. This property is updatable.'
+        },
+        identifier: {
+          properties: {
+            uniqueName: {
+              readOnly: true,
+              type: 'string',
+              description: 'The unique name of the Shared Image Gallery. This name is generated automatically by Azure.'
+            }
+          },
+          description: 'Describes the gallery unique name.'
+        },
+        provisioningState: {
+          readOnly: true,
+          type: 'string',
+          title: 'The current state of the gallery or gallery artifact.',
+          description: 'The provisioning state, which only appears in the response.',
+          enum: [
+            'Creating',
+            'Updating',
+            'Failed',
+            'Succeeded',
+            'Deleting',
+            'Migrating'
+          ],
+          'x-ms-enum': { name: 'GalleryProvisioningState', modelAsString: true }
+        },
+        sharingProfile: {
+          description: 'Profile for gallery sharing to subscription or tenant',
+          properties: {
+            permissions: {
+              type: 'string',
+              description: 'This property allows you to specify the permission of sharing gallery. &lt;br&gt;&lt;br&gt; Possible values are: &lt;br&gt;&lt;br&gt; **Private** &lt;br&gt;&lt;br&gt; **Groups** &lt;br&gt;&lt;br&gt; **Community**',
+              enum: [ 'Private', 'Groups', 'Community' ],
+              'x-ms-enum': {
+                name: 'GallerySharingPermissionTypes',
+                modelAsString: true
+              }
+            },
+            groups: {
+              readOnly: true,
+              type: 'array',
+              items: {
+                description: 'Group of the gallery sharing profile',
+                properties: {
+                  type: {
+                    type: 'string',
+                    description: 'This property allows you to specify the type of sharing group. &lt;br&gt;&lt;br&gt; Possible values are: &lt;br&gt;&lt;br&gt; **Subscriptions** &lt;br&gt;&lt;br&gt; **AADTenants**',
+                    enum: [ 'Subscriptions', 'AADTenants' ],
+                    'x-ms-enum': {
+                      name: 'SharingProfileGroupTypes',
+                      modelAsString: true
+                    }
+                  },
+                  ids: {
+                    type: 'array',
+                    items: { type: 'string' },
+                    description: 'A list of subscription/tenant ids the gallery is aimed to be shared to.'
+                  }
+                }
+              },
+              'x-ms-identifiers': [],
+              description: 'A list of sharing profile groups.'
+            },
+            communityGalleryInfo: {
+              description: 'Information of community gallery if current gallery is shared to community.',
+              type: 'object',
+              properties: {
+                publisherUri: {
+                  type: 'string',
+                  description: 'The link to the publisher website. Visible to all users.'
+                },
+                publisherContact: {
+                  type: 'string',
+                  description: 'Community gallery publisher support email. The email address of the publisher. Visible to all users.'
+                },
+                eula: {
+                  type: 'string',
+                  description: 'End-user license agreement for community gallery image.'
+                },
+                publicNamePrefix: {
+                  type: 'string',
+                  description: 'The prefix of the gallery name that will be displayed publicly. Visible to all users.'
+                },
+                communityGalleryEnabled: {
+                  readOnly: true,
+                  type: 'boolean',
+                  description: 'Contains info about whether community gallery sharing is enabled.'
+                },
+                publicNames: {
+                  readOnly: true,
+                  type: 'array',
+                  items: { type: 'string' },
+                  description: 'Community gallery public name list.'
+                }
+              }
+            }
+          }
+        },
+        softDeletePolicy: {
+          type: 'object',
+          properties: {
+            isSoftDeleteEnabled: {
+              type: 'boolean',
+              description: 'Enables soft-deletion for resources in this gallery, allowing them to be recovered within retention time.'
+            }
+          },
+          description: 'Contains information about the soft deletion policy of the gallery.'
+        },
+        sharingStatus: {
+          readOnly: true,
+          type: 'object',
+          properties: {
+            aggregatedState: {
+              type: 'string',
+              description: 'Aggregated sharing state of current gallery.',
+              readOnly: true,
+              title: 'The sharing state of the gallery.',
+              enum: [ 'Succeeded', 'InProgress', 'Failed', 'Unknown' ],
+              'x-ms-enum': { name: 'SharingState', modelAsString: true }
+            },
+            summary: {
+              type: 'array',
+              items: {
+                type: 'object',
+                description: 'Gallery regional sharing status',
+                properties: {
+                  region: { type: 'string', description: 'Region name' },
+                  state: {
+                    type: 'string',
+                    description: 'Gallery sharing state in current region',
+                    readOnly: true,
+                    title: 'The sharing state of the gallery.',
+                    enum: [ 'Succeeded', 'InProgress', 'Failed', 'Unknown' ],
+                    'x-ms-enum': { name: 'SharingState', modelAsString: true }
+                  },
+                  details: {
+                    type: 'string',
+                    description: 'Details of gallery regional sharing failure.'
+                  }
+                }
+              },
+              'x-ms-identifiers': [ 'region' ],
+              description: 'Summary of all regional sharing status.'
+            }
+          },
+          description: 'Sharing status of current gallery.'
+        }
+      },
+      description: 'Describes the properties of a Shared Image Gallery.'
+    }
+  },
+  allOf: [
+    {
+      description: 'The Resource model definition.',
+      properties: {
+        id: { readOnly: true, type: 'string', description: 'Resource Id' },
+        name: {
+          readOnly: true,
+          type: 'string',
+          description: 'Resource name'
+        },
+        type: {
+          readOnly: true,
+          type: 'string',
+          description: 'Resource type'
+        },
+        location: { type: 'string', description: 'Resource location' },
+        tags: {
+          type: 'object',
+          additionalProperties: { type: 'string' },
+          description: 'Resource tags'
+        }
+      },
+      required: [ 'location' ],
+      'x-ms-azure-resource': true
+    }
+  ],
+  description: 'Specifies information about the Shared Image Gallery that you want to create or update.'
+}
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h2 id="misc">Misc</h2>
+<p>The resource version is <code>2022-01-03</code>.</p>
+<p>The Swagger schema used to generate this documentation can be found <a href="https://github.com/Azure/azure-rest-api-specs/tree/main/specification/compute/resource-manager/Microsoft.Compute/GalleryRP/stable/2022-01-03/gallery.json">here</a>.</p></article><nav data-paginationnav="{}" aria-label="pages navigation" class="paginationNavigation md bau778209241"></nav><footer class="bau3782451121"><div class="about"><img src="/grucloud.svg" alt="" width="40" height="40"><p>Copyright © 2026 GruCloud</p><p><a href="https://www.freeprivacypolicy.com/live/ada70892-c887-4a1d-8d0e-29801fe215b2" target="_blank" rel="noopener noreferrer">Privacy Policy</a></p></div><div class="links"><div><h2>Community</h2><ul><li><a href="https://github.com/grucloud/grucloud" target="_blank" rel="noopener noreferrer">GitHub</a></li><li><a href="https://twitter.com/grucloud_iac" target="_blank" rel="noopener noreferrer">Twitter</a></li><li><a href="https://www.youtube.com/channel/UC9gB2acQaqKFkZaZ5q4QfJQ" target="_blank" rel="noopener noreferrer">YouTube</a></li></ul></div><div><h2>Documentation</h2><ul><li><a href="/docs/Providers/AWS/AwsGettingStarted">AWS</a></li><li><a href="/docs/Providers/Google/GoogleGettingStarted">Google Cloud</a></li><li><a href="/docs/Providers/Azure/AzureGettingStarted">Microsoft Azure</a></li><li><a href="/docs/Providers/Kubernetes/K8sGettingStarted">Kubernetes</a></li></ul></div></div></footer></div></div>
+    <script>__BAUSAURUS_SITE_DATA__ = {prod:true}</script>
+  </body>
+</html>

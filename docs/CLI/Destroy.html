@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="generator" content="Bausaurus">
+    <title>gc destroy | GruCloud</title>
+    <meta name="og:title" content="gc destroy | GruCloud" />
+    <meta name="description" content="Infrastructure as Code">
+    <meta name="og:description" content="Infrastructure as Code">
+    <meta name="keywords" content="iac" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/grucloud.svg">
+    
+    <link rel="stylesheet" href="/docs/bau-css.ccff4906b7.css">
+    <script type="module" src="/assets/docAppEntry-4e1272ab.js"></script>
+  </head>
+  <body>
+    <div id="app"><div class="bau747545507"><header class="bau1327815804"><div class="bau1923883973"><img alt="GruCloud" src="/grucloud.svg" width="30" height="30"><a class="title" href="/">GruCloud</a><a href="/docs/Introduction">Docs</a></div><a target="_blank" href="https://github.com/grucloud/grucloud" title="GitHub"><img class="bau111154483" alt="GitHub" src="/github.svg" width="30" height="30"></a></header><div class="bau3208534318"><nav aria-label="Menu" pathnamestate="blank" class="bau3609841513 plain neutral md"><div class="animate"><div class="drillDownMenu plain neutral md"><ul class="list bau1658741546 neutral plain md plain neutral md"><li><a data-ischild="true" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/Introduction">Introduction</a></li><li class="has-children"><a data-ischild="false" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/Providers/Providers">Providers</a></li><li class="has-children"><a data-ischild="false" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/CLI/gc">CLI</a></li></ul></div></div></nav></div><nav aria-label="Breadcrumb"><ul data-breadcrumbs="[{&quot;name&quot;:&quot;CLI&quot;,&quot;href&quot;:&quot;docs/CLI/gc&quot;},{&quot;name&quot;:&quot;gc destroy&quot;,&quot;href&quot;:&quot;docs/CLI/Destroy&quot;}]" class="bau1714551976 bau576550886"><li><a class="button plain md neutral bau1950728819 neutral plain md" href="/">⌂</a></li><li><a class="button plain md neutral bau1950728819 neutral plain md" href="/docs/CLI/gc">CLI</a></li><li><a aria-current="page" class="button plain md neutral bau1950728819 neutral plain md" href="/docs/CLI/Destroy">gc destroy</a></li></ul></nav><nav aria-label="Table of contents" class="tableOfContent md plain neutral bau3357919381"><ul><li><a href="#command-options" aria-current="false">Command Options</a><ul><li><a href="#alias" aria-current="false">alias</a><span style="display: none;"></span></li><li><a href="#force" aria-current="false">force</a><span style="display: none;"></span></li><li><a href="#all" aria-current="false">all</a><span style="display: none;"></span></li><li><a href="#types" aria-current="false">types</a><span style="display: none;"></span></li><li><a href="#name" aria-current="false">name</a><span style="display: none;"></span></li><li><a href="#id" aria-current="false">id</a><span style="display: none;"></span></li><li><a href="#provider" aria-current="false">provider</a><span style="display: none;"></span></li></ul></li></ul></nav><article id="main-content" class="bau929264313"><h1 id="gc-destroy">gc destroy</h1>
+<p>The <strong>destroy</strong> command destroys the resources which has been previously deployed.</p>
+<pre><code class="language-sh hljs" data-code="gc destroy
+" style="position: relative;">gc destroy
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<div>
+    <iframe data-autoplay="" src="https://asciinema.org/a/0lD2ub5ltJCEifqifCWGNYAg6/iframe?autoplay=true&amp;speed=2&amp;loop=true" id="asciicast-iframe-13761" name="asciicast-iframe-13761" scrolling="no" style="width: 100%; height: 600px"></iframe></div>
+
+<h2 id="command-options">Command Options</h2>
+<pre><code class="language-sh hljs" data-code="gc help destroy
+" style="position: relative;">gc help destroy
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<pre><code class="language-txt hljs" data-code="Usage: gc destroy|d [options]
+
+Destroy the resources
+
+Options:
+  -f, --force                  force destroy, will not prompt user
+  -p, --provider <value>       Filter by provider, multiple values allowed
+  -t, --types <value>          Include by type, multiple values allowed
+  --group <value>              Include by group, multiple values allowed
+  -e, --types-exclude <value>  Exclude by type, multiple values allowed
+  -a, --all                    destroy all resources including those not managed by us
+  -n, --name <value>           destroy by name
+  --id <value>                 destroy by id
+  -h, --help                   display help for command
+" style="position: relative;">Usage: gc destroy|d [options]
+
+Destroy the resources
+
+Options:
+  -f, --force                  force destroy, will not prompt user
+  -p, --provider &lt;value&gt;       Filter by provider, multiple values allowed
+  -t, --types &lt;value&gt;          Include by type, multiple values allowed
+  --group &lt;value&gt;              Include by group, multiple values allowed
+  -e, --types-exclude &lt;value&gt;  Exclude by type, multiple values allowed
+  -a, --all                    destroy all resources including those not managed by us
+  -n, --name &lt;value&gt;           destroy by name
+  --id &lt;value&gt;                 destroy by id
+  -h, --help                   display help for command
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h3 id="alias">alias</h3>
+<p>The command alias is <em>d</em></p>
+<pre><code class="language-sh hljs" data-code="gc d
+" style="position: relative;">gc d
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h3 id="force">force</h3>
+<p>The <strong>force</strong> option to not prompt the user to destroy the resources:</p>
+<pre><code class="language-sh hljs" data-code="gc destroy --force
+" style="position: relative;">gc destroy --force
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h3 id="all">all</h3>
+<p>By default, the destroy command only destroys the resources that has been created by this application.
+The <strong>all</strong> options destroys resources that has deployed ouside this application.</p>
+<pre><code class="language-sh hljs" data-code="gc destroy --all
+" style="position: relative;">gc destroy --all
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h3 id="types">types</h3>
+<p>The <strong>types</strong> option allows to destroy resources of a given type:</p>
+<pre><code class="language-sh hljs" data-code="gc destroy --types Server
+" style="position: relative;">gc destroy --types Server
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<p>Example with multiple types:</p>
+<pre><code class="language-sh hljs" data-code="gc destroy --types Server --types Volume
+" style="position: relative;">gc destroy --types Server --types Volume
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h3 id="name">name</h3>
+<p>The <strong>name</strong> option allows to destroy a specific resource given its name:</p>
+<pre><code class="language-sh hljs" data-code="gc destroy --name web-server
+" style="position: relative;">gc destroy --name web-server
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h3 id="id">id</h3>
+<p>The <strong>id</strong> option allows to destroy a specific resource given its id:</p>
+<pre><code class="language-sh hljs" data-code="gc destroy --name ewBMe9BLC
+" style="position: relative;">gc destroy --name ewBMe9BLC
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h3 id="provider">provider</h3>
+<p>The <strong>provider</strong> option allows to destroy resources of a given provider.</p>
+<pre><code class="language-sh hljs" data-code="gc destroy --provider mock
+" style="position: relative;">gc destroy --provider mock
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre></article><nav data-paginationnav="{&quot;previous&quot;:{&quot;name&quot;:&quot;gc apply&quot;,&quot;href&quot;:&quot;docs/CLI/Apply&quot;},&quot;next&quot;:{&quot;name&quot;:&quot;gc tree&quot;,&quot;href&quot;:&quot;docs/CLI/Tree&quot;}}" aria-label="pages navigation" class="paginationNavigation md bau778209241"><a href="/docs/CLI/Apply"><span class="sublabel">Previous</span><div class="label Previous">gc apply</div></a><a href="/docs/CLI/Tree"><span class="sublabel">Next</span><div class="label Next">gc tree</div></a></nav><footer class="bau3782451121"><div class="about"><img src="/grucloud.svg" alt="" width="40" height="40"><p>Copyright © 2026 GruCloud</p><p><a href="https://www.freeprivacypolicy.com/live/ada70892-c887-4a1d-8d0e-29801fe215b2" target="_blank" rel="noopener noreferrer">Privacy Policy</a></p></div><div class="links"><div><h2>Community</h2><ul><li><a href="https://github.com/grucloud/grucloud" target="_blank" rel="noopener noreferrer">GitHub</a></li><li><a href="https://twitter.com/grucloud_iac" target="_blank" rel="noopener noreferrer">Twitter</a></li><li><a href="https://www.youtube.com/channel/UC9gB2acQaqKFkZaZ5q4QfJQ" target="_blank" rel="noopener noreferrer">YouTube</a></li></ul></div><div><h2>Documentation</h2><ul><li><a href="/docs/Providers/AWS/AwsGettingStarted">AWS</a></li><li><a href="/docs/Providers/Google/GoogleGettingStarted">Google Cloud</a></li><li><a href="/docs/Providers/Azure/AzureGettingStarted">Microsoft Azure</a></li><li><a href="/docs/Providers/Kubernetes/K8sGettingStarted">Kubernetes</a></li></ul></div></div></footer></div></div>
+    <script>__BAUSAURUS_SITE_DATA__ = {prod:true}</script>
+  </body>
+</html>

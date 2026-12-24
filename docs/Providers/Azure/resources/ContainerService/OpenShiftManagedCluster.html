@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="generator" content="Bausaurus">
+    <title>OpenShiftManagedCluster | GruCloud</title>
+    <meta name="og:title" content="OpenShiftManagedCluster | GruCloud" />
+    <meta name="description" content="Infrastructure as Code">
+    <meta name="og:description" content="Infrastructure as Code">
+    <meta name="keywords" content="iac" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/grucloud.svg">
+    
+    <link rel="stylesheet" href="/docs/bau-css.ccff4906b7.css">
+    <script type="module" src="/assets/docAppEntry-4e1272ab.js"></script>
+  </head>
+  <body>
+    <div id="app"><div class="bau747545507"><header class="bau1327815804"><div class="bau1923883973"><img alt="GruCloud" src="/grucloud.svg" width="30" height="30"><a class="title" href="/">GruCloud</a><a href="/docs/Introduction">Docs</a></div><a target="_blank" href="https://github.com/grucloud/grucloud" title="GitHub"><img class="bau111154483" alt="GitHub" src="/github.svg" width="30" height="30"></a></header><div class="bau3208534318"><nav aria-label="Menu" pathnamestate="blank" class="bau3609841513 plain neutral md"><div class="animate"><div class="drillDownMenu plain neutral md"><ul class="list bau1658741546 neutral plain md plain neutral md"><li><a data-ischild="true" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/Introduction">Introduction</a></li><li class="has-children"><a data-ischild="false" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/Providers/Providers">Providers</a></li><li class="has-children"><a data-ischild="false" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/CLI/gc">CLI</a></li></ul></div></div></nav></div><nav aria-label="Breadcrumb"><ul data-breadcrumbs="[]" class="bau1714551976 bau576550886"><li><a aria-current="page" class="button plain md neutral bau1950728819 neutral plain md" href="/">⌂</a></li></ul></nav><nav aria-label="Table of contents" class="tableOfContent md plain neutral bau3357919381"><ul><li><a href="#examples" aria-current="false">Examples</a><ul><li><a href="#create-update-open-shift-managed-cluster" aria-current="false">Create/Update OpenShift Managed Cluster</a><span style="display: none;"></span></li></ul></li><li><a href="#dependencies" aria-current="false">Dependencies</a><span style="display: none;"></span></li><li><a href="#misc" aria-current="false">Misc</a><span style="display: none;"></span></li></ul></nav><article id="main-content" class="bau929264313"><h1 id="open-shift-managed-cluster">OpenShiftManagedCluster</h1>
+<p>Provides a <strong>OpenShiftManagedCluster</strong> from the <strong>ContainerService</strong> group</p>
+<h2 id="examples">Examples</h2>
+<h3 id="create-update-open-shift-managed-cluster">Create/Update OpenShift Managed Cluster</h3>
+<pre><code class="language-js hljs" data-code="provider.ContainerService.makeOpenShiftManagedCluster({
+  name: &quot;myOpenShiftManagedCluster&quot;,
+  properties: () => ({
+    location: &quot;location1&quot;,
+    tags: { tier: &quot;production&quot;, archv2: &quot;&quot; },
+    properties: {
+      openShiftVersion: &quot;v3.11&quot;,
+      networkProfile: { vnetCidr: &quot;10.0.0.0/8&quot; },
+      masterPoolProfile: {
+        name: &quot;master&quot;,
+        count: 3,
+        vmSize: &quot;Standard_D4s_v3&quot;,
+        osType: &quot;Linux&quot;,
+        subnetCidr: &quot;10.0.0.0/24&quot;,
+      },
+      agentPoolProfiles: [
+        {
+          name: &quot;infra&quot;,
+          role: &quot;infra&quot;,
+          count: 2,
+          vmSize: &quot;Standard_D4s_v3&quot;,
+          osType: &quot;Linux&quot;,
+          subnetCidr: &quot;10.0.0.0/24&quot;,
+        },
+        {
+          name: &quot;compute&quot;,
+          role: &quot;compute&quot;,
+          count: 4,
+          vmSize: &quot;Standard_D4s_v3&quot;,
+          osType: &quot;Linux&quot;,
+          subnetCidr: &quot;10.0.0.0/24&quot;,
+        },
+      ],
+      routerProfiles: [{ name: &quot;default&quot; }],
+      authProfile: {
+        identityProviders: [
+          {
+            name: &quot;Azure AD&quot;,
+            provider: {
+              kind: &quot;AADIdentityProvider&quot;,
+              clientId: &quot;clientId&quot;,
+              secret: &quot;secret&quot;,
+              tenantId: &quot;tenantId&quot;,
+              customerAdminGroupId: &quot;customerAdminGroupId&quot;,
+            },
+          },
+        ],
+      },
+    },
+  }),
+  dependencies: ({ resources }) => ({
+    resourceGroup: resources.Resources.ResourceGroup[&quot;myResourceGroup&quot;],
+  }),
+});
+
+" style="position: relative;">provider.<span class="hljs-property">ContainerService</span>.<span class="hljs-title function_">makeOpenShiftManagedCluster</span>({
+  <span class="hljs-attr">name</span>: <span class="hljs-string">"myOpenShiftManagedCluster"</span>,
+  <span class="hljs-attr">properties</span>: <span class="hljs-function">() =&gt;</span> ({
+    <span class="hljs-attr">location</span>: <span class="hljs-string">"location1"</span>,
+    <span class="hljs-attr">tags</span>: { <span class="hljs-attr">tier</span>: <span class="hljs-string">"production"</span>, <span class="hljs-attr">archv2</span>: <span class="hljs-string">""</span> },
+    <span class="hljs-attr">properties</span>: {
+      <span class="hljs-attr">openShiftVersion</span>: <span class="hljs-string">"v3.11"</span>,
+      <span class="hljs-attr">networkProfile</span>: { <span class="hljs-attr">vnetCidr</span>: <span class="hljs-string">"10.0.0.0/8"</span> },
+      <span class="hljs-attr">masterPoolProfile</span>: {
+        <span class="hljs-attr">name</span>: <span class="hljs-string">"master"</span>,
+        <span class="hljs-attr">count</span>: <span class="hljs-number">3</span>,
+        <span class="hljs-attr">vmSize</span>: <span class="hljs-string">"Standard_D4s_v3"</span>,
+        <span class="hljs-attr">osType</span>: <span class="hljs-string">"Linux"</span>,
+        <span class="hljs-attr">subnetCidr</span>: <span class="hljs-string">"10.0.0.0/24"</span>,
+      },
+      <span class="hljs-attr">agentPoolProfiles</span>: [
+        {
+          <span class="hljs-attr">name</span>: <span class="hljs-string">"infra"</span>,
+          <span class="hljs-attr">role</span>: <span class="hljs-string">"infra"</span>,
+          <span class="hljs-attr">count</span>: <span class="hljs-number">2</span>,
+          <span class="hljs-attr">vmSize</span>: <span class="hljs-string">"Standard_D4s_v3"</span>,
+          <span class="hljs-attr">osType</span>: <span class="hljs-string">"Linux"</span>,
+          <span class="hljs-attr">subnetCidr</span>: <span class="hljs-string">"10.0.0.0/24"</span>,
+        },
+        {
+          <span class="hljs-attr">name</span>: <span class="hljs-string">"compute"</span>,
+          <span class="hljs-attr">role</span>: <span class="hljs-string">"compute"</span>,
+          <span class="hljs-attr">count</span>: <span class="hljs-number">4</span>,
+          <span class="hljs-attr">vmSize</span>: <span class="hljs-string">"Standard_D4s_v3"</span>,
+          <span class="hljs-attr">osType</span>: <span class="hljs-string">"Linux"</span>,
+          <span class="hljs-attr">subnetCidr</span>: <span class="hljs-string">"10.0.0.0/24"</span>,
+        },
+      ],
+      <span class="hljs-attr">routerProfiles</span>: [{ <span class="hljs-attr">name</span>: <span class="hljs-string">"default"</span> }],
+      <span class="hljs-attr">authProfile</span>: {
+        <span class="hljs-attr">identityProviders</span>: [
+          {
+            <span class="hljs-attr">name</span>: <span class="hljs-string">"Azure AD"</span>,
+            <span class="hljs-attr">provider</span>: {
+              <span class="hljs-attr">kind</span>: <span class="hljs-string">"AADIdentityProvider"</span>,
+              <span class="hljs-attr">clientId</span>: <span class="hljs-string">"clientId"</span>,
+              <span class="hljs-attr">secret</span>: <span class="hljs-string">"secret"</span>,
+              <span class="hljs-attr">tenantId</span>: <span class="hljs-string">"tenantId"</span>,
+              <span class="hljs-attr">customerAdminGroupId</span>: <span class="hljs-string">"customerAdminGroupId"</span>,
+            },
+          },
+        ],
+      },
+    },
+  }),
+  <span class="hljs-attr">dependencies</span>: <span class="hljs-function">(<span class="hljs-params">{ resources }</span>) =&gt;</span> ({
+    <span class="hljs-attr">resourceGroup</span>: resources.<span class="hljs-property">Resources</span>.<span class="hljs-property">ResourceGroup</span>[<span class="hljs-string">"myResourceGroup"</span>],
+  }),
+});
+
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h2 id="dependencies">Dependencies</h2>
+<ul>
+<li><a href="../Resources/ResourceGroup.md">ResourceGroup</a></li>
+</ul>
+<h2 id="misc">Misc</h2>
+<p>The resource version is <code>2019-04-30</code>.</p>
+<p>The Swagger schema used to generate this documentation can be found <a href="https://github.com/Azure/azure-rest-api-specs/tree/main/specification/containerservice/resource-manager/Microsoft.ContainerService/stable/2019-04-30/openShiftManagedClusters.json">here</a>.</p></article><nav data-paginationnav="{}" aria-label="pages navigation" class="paginationNavigation md bau778209241"></nav><footer class="bau3782451121"><div class="about"><img src="/grucloud.svg" alt="" width="40" height="40"><p>Copyright © 2026 GruCloud</p><p><a href="https://www.freeprivacypolicy.com/live/ada70892-c887-4a1d-8d0e-29801fe215b2" target="_blank" rel="noopener noreferrer">Privacy Policy</a></p></div><div class="links"><div><h2>Community</h2><ul><li><a href="https://github.com/grucloud/grucloud" target="_blank" rel="noopener noreferrer">GitHub</a></li><li><a href="https://twitter.com/grucloud_iac" target="_blank" rel="noopener noreferrer">Twitter</a></li><li><a href="https://www.youtube.com/channel/UC9gB2acQaqKFkZaZ5q4QfJQ" target="_blank" rel="noopener noreferrer">YouTube</a></li></ul></div><div><h2>Documentation</h2><ul><li><a href="/docs/Providers/AWS/AwsGettingStarted">AWS</a></li><li><a href="/docs/Providers/Google/GoogleGettingStarted">Google Cloud</a></li><li><a href="/docs/Providers/Azure/AzureGettingStarted">Microsoft Azure</a></li><li><a href="/docs/Providers/Kubernetes/K8sGettingStarted">Kubernetes</a></li></ul></div></div></footer></div></div>
+    <script>__BAUSAURUS_SITE_DATA__ = {prod:true}</script>
+  </body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="generator" content="Bausaurus">
+    <title>gc new | GruCloud</title>
+    <meta name="og:title" content="gc new | GruCloud" />
+    <meta name="description" content="Infrastructure as Code">
+    <meta name="og:description" content="Infrastructure as Code">
+    <meta name="keywords" content="iac" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/grucloud.svg">
+    
+    <link rel="stylesheet" href="/docs/bau-css.ccff4906b7.css">
+    <script type="module" src="/assets/docAppEntry-4e1272ab.js"></script>
+  </head>
+  <body>
+    <div id="app"><div class="bau747545507"><header class="bau1327815804"><div class="bau1923883973"><img alt="GruCloud" src="/grucloud.svg" width="30" height="30"><a class="title" href="/">GruCloud</a><a href="/docs/Introduction">Docs</a></div><a target="_blank" href="https://github.com/grucloud/grucloud" title="GitHub"><img class="bau111154483" alt="GitHub" src="/github.svg" width="30" height="30"></a></header><div class="bau3208534318"><nav aria-label="Menu" pathnamestate="blank" class="bau3609841513 plain neutral md"><div class="animate"><div class="drillDownMenu plain neutral md"><ul class="list bau1658741546 neutral plain md plain neutral md"><li><a data-ischild="true" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/Introduction">Introduction</a></li><li class="has-children"><a data-ischild="false" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/Providers/Providers">Providers</a></li><li class="has-children"><a data-ischild="false" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/CLI/gc">CLI</a></li></ul></div></div></nav></div><nav aria-label="Breadcrumb"><ul data-breadcrumbs="[{&quot;name&quot;:&quot;CLI&quot;,&quot;href&quot;:&quot;docs/CLI/gc&quot;},{&quot;name&quot;:&quot;gc new&quot;,&quot;href&quot;:&quot;docs/CLI/New&quot;}]" class="bau1714551976 bau576550886"><li><a class="button plain md neutral bau1950728819 neutral plain md" href="/">⌂</a></li><li><a class="button plain md neutral bau1950728819 neutral plain md" href="/docs/CLI/gc">CLI</a></li><li><a aria-current="page" class="button plain md neutral bau1950728819 neutral plain md" href="/docs/CLI/New">gc new</a></li></ul></nav><nav aria-label="Table of contents" class="tableOfContent md plain neutral bau3357919381"><ul><li><a href="#command-options" aria-current="false">Command Options</a><span style="display: none;"></span></li><li><a href="#providers" aria-current="false">Providers</a><ul><li><a href="#aws" aria-current="false">AWS</a><span style="display: none;"></span></li><li><a href="#azure" aria-current="false">Azure</a><span style="display: none;"></span></li><li><a href="#google" aria-current="false">Google</a><span style="display: none;"></span></li></ul></li></ul></nav><article id="main-content" class="bau929264313"><h1 id="gc-new">gc new</h1>
+<p>The <strong>new</strong> commands create an empty project for AWS, Azure and GCP.</p>
+<h2 id="command-options">Command Options</h2>
+<pre><code class="language-sh hljs" data-code="gc help new
+" style="position: relative;">gc help new
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<pre><code class="language-txt hljs" data-code="Usage: gc new [options]
+
+Create a new project
+
+Options:
+  -p, --profile <string>  AWS only: The AWS profile (default: &quot;default&quot;)
+  -h, --help              display help for command
+" style="position: relative;">Usage: gc new [options]
+
+Create a new project
+
+Options:
+  -p, --profile &lt;string&gt;  AWS only: The AWS profile (default: "default")
+  -h, --help              display help for command
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h2 id="providers">Providers</h2>
+<h3 id="aws">AWS</h3>
+<p>Flowchart for creating a new AWS project:</p>
+<p><img src="https://raw.githubusercontent.com/grucloud/grucloud/main/bausaurus/plantuml/gc-new-aws.svg" alt="gc-new-aws"></p>
+<p>Example of the CLI output:</p>
+<div>
+    <iframe data-autoplay="" src="https://asciinema.org/a/daLrxnF4qNuuUksSugIBjmi2F/iframe?autoplay=true&amp;speed=2&amp;loop=true" id="asciicast-iframe-13761" name="asciicast-iframe-13761" scrolling="no" style="width: 100%; height: 500px"></iframe>
+</div>
+<h3 id="azure">Azure</h3>
+<p>Flowchart for creating a new Azure project:</p>
+<p><img src="https://raw.githubusercontent.com/grucloud/grucloud/main/bausaurus/plantuml/gc-new-azure.svg" alt="gc-new-azure"></p>
+<p>Example of the CLI output:</p>
+<div>
+    <iframe data-autoplay="" src="https://asciinema.org/a/MFw0YToJlA6BpFgUU3LY2LA1D/iframe?autoplay=true&amp;speed=2&amp;loop=true" id="asciicast-iframe-13761" name="asciicast-iframe-13761" scrolling="no" style="width: 100%; height: 500px"></iframe></div>
+
+<h3 id="google">Google</h3>
+<p>Flowchart for creating a new GCP project:</p>
+<p><img src="https://raw.githubusercontent.com/grucloud/grucloud/main/bausaurus/plantuml/gc-new-google.svg" alt="gc-new-google"></p>
+<p>Example of the CLI output:</p>
+<div>
+    <iframe data-autoplay="" src="https://asciinema.org/a/lskiblzLpXqnPsZ5Z1W7Bf2Kd/iframe?autoplay=true&amp;speed=1&amp;loop=true" id="asciicast-iframe-13761" name="asciicast-iframe-13761" scrolling="no" style="width: 100%; height: 530px"></iframe></div>
+</article><nav data-paginationnav="{&quot;next&quot;:{&quot;name&quot;:&quot;gc init&quot;,&quot;href&quot;:&quot;docs/CLI/Init&quot;}}" aria-label="pages navigation" class="paginationNavigation md bau778209241"><a href="/docs/CLI/Init"><span class="sublabel">Next</span><div class="label Next">gc init</div></a></nav><footer class="bau3782451121"><div class="about"><img src="/grucloud.svg" alt="" width="40" height="40"><p>Copyright © 2026 GruCloud</p><p><a href="https://www.freeprivacypolicy.com/live/ada70892-c887-4a1d-8d0e-29801fe215b2" target="_blank" rel="noopener noreferrer">Privacy Policy</a></p></div><div class="links"><div><h2>Community</h2><ul><li><a href="https://github.com/grucloud/grucloud" target="_blank" rel="noopener noreferrer">GitHub</a></li><li><a href="https://twitter.com/grucloud_iac" target="_blank" rel="noopener noreferrer">Twitter</a></li><li><a href="https://www.youtube.com/channel/UC9gB2acQaqKFkZaZ5q4QfJQ" target="_blank" rel="noopener noreferrer">YouTube</a></li></ul></div><div><h2>Documentation</h2><ul><li><a href="/docs/Providers/AWS/AwsGettingStarted">AWS</a></li><li><a href="/docs/Providers/Google/GoogleGettingStarted">Google Cloud</a></li><li><a href="/docs/Providers/Azure/AzureGettingStarted">Microsoft Azure</a></li><li><a href="/docs/Providers/Kubernetes/K8sGettingStarted">Kubernetes</a></li></ul></div></div></footer></div></div>
+    <script>__BAUSAURUS_SITE_DATA__ = {prod:true}</script>
+  </body>
+</html>

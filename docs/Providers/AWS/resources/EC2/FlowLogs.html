@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="generator" content="Bausaurus">
+    <title>FLow Logs | GruCloud</title>
+    <meta name="og:title" content="FLow Logs | GruCloud" />
+    <meta name="description" content="Infrastructure as Code">
+    <meta name="og:description" content="Infrastructure as Code">
+    <meta name="keywords" content="iac" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/grucloud.svg">
+    
+    <link rel="stylesheet" href="/docs/bau-css.ccff4906b7.css">
+    <script type="module" src="/assets/docAppEntry-4e1272ab.js"></script>
+  </head>
+  <body>
+    <div id="app"><div class="bau747545507"><header class="bau1327815804"><div class="bau1923883973"><img alt="GruCloud" src="/grucloud.svg" width="30" height="30"><a class="title" href="/">GruCloud</a><a href="/docs/Introduction">Docs</a></div><a target="_blank" href="https://github.com/grucloud/grucloud" title="GitHub"><img class="bau111154483" alt="GitHub" src="/github.svg" width="30" height="30"></a></header><div class="bau3208534318"><nav aria-label="Menu" pathnamestate="blank" class="bau3609841513 plain neutral md"><div class="animate"><div class="drillDownMenu plain neutral md"><ul class="list bau1658741546 neutral plain md plain neutral md"><li><a data-ischild="true" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/Introduction">Introduction</a></li><li class="has-children"><a data-ischild="false" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/Providers/Providers">Providers</a></li><li class="has-children"><a data-ischild="false" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/CLI/gc">CLI</a></li></ul></div></div></nav></div><nav aria-label="Breadcrumb"><ul data-breadcrumbs="[]" class="bau1714551976 bau576550886"><li><a aria-current="page" class="button plain md neutral bau1950728819 neutral plain md" href="/">⌂</a></li></ul></nav><nav aria-label="Table of contents" class="tableOfContent md plain neutral bau3357919381"><ul><li><a href="#flow-logs-attached-to-a-vpc" aria-current="false">FlowLogs attached to a VPC</a><span style="display: none;"></span></li><li><a href="#flow-logs-attached-to-a-subnet" aria-current="false">FlowLogs attached to a subnet</a><span style="display: none;"></span></li><li><a href="#flow-logs-attached-to-a-network-interface" aria-current="false">FlowLogs attached to a network interface</a><span style="display: none;"></span></li><li><a href="#examples" aria-current="false">Examples</a><span style="display: none;"></span></li><li><a href="#properties" aria-current="false">Properties</a><span style="display: none;"></span></li><li><a href="#dependencies" aria-current="false">Dependencies</a><span style="display: none;"></span></li><li><a href="#listing" aria-current="false">Listing</a><span style="display: none;"></span></li></ul></nav><article id="main-content" class="bau929264313"><h1 id="f-low-logs">FLow Logs</h1>
+<p>Provides a <a href="https://console.aws.amazon.com/vpc/home?#vpcs:">Flow Logs</a></p>
+<h3 id="flow-logs-attached-to-a-vpc">FlowLogs attached to a VPC</h3>
+<pre><code class="language-js hljs" data-code="exports.createResources = () => [
+  {
+    type: &quot;FlowLogs&quot;,
+    group: &quot;EC2&quot;,
+    name: &quot;flowlog::dns_vpc&quot;,
+    properties: ({}) => ({
+      TrafficType: &quot;ALL&quot;,
+      MaxAggregationInterval: 600,
+    }),
+    dependencies: ({}) => ({
+      vpc: &quot;dns_vpc&quot;,
+      iamRole: &quot;dev_endpoint_vpc_flow_logs&quot;,
+      cloudWatchLogGroup: &quot;dns_vpc&quot;,
+    }),
+  },
+];
+" style="position: relative;"><span class="hljs-built_in">exports</span>.<span class="hljs-property">createResources</span> = <span class="hljs-function">() =&gt;</span> [
+  {
+    <span class="hljs-attr">type</span>: <span class="hljs-string">"FlowLogs"</span>,
+    <span class="hljs-attr">group</span>: <span class="hljs-string">"EC2"</span>,
+    <span class="hljs-attr">name</span>: <span class="hljs-string">"flowlog::dns_vpc"</span>,
+    <span class="hljs-attr">properties</span>: <span class="hljs-function">(<span class="hljs-params">{}</span>) =&gt;</span> ({
+      <span class="hljs-title class_">TrafficType</span>: <span class="hljs-string">"ALL"</span>,
+      <span class="hljs-title class_">MaxAggregationInterval</span>: <span class="hljs-number">600</span>,
+    }),
+    <span class="hljs-attr">dependencies</span>: <span class="hljs-function">(<span class="hljs-params">{}</span>) =&gt;</span> ({
+      <span class="hljs-attr">vpc</span>: <span class="hljs-string">"dns_vpc"</span>,
+      <span class="hljs-attr">iamRole</span>: <span class="hljs-string">"dev_endpoint_vpc_flow_logs"</span>,
+      <span class="hljs-attr">cloudWatchLogGroup</span>: <span class="hljs-string">"dns_vpc"</span>,
+    }),
+  },
+];
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h3 id="flow-logs-attached-to-a-subnet">FlowLogs attached to a subnet</h3>
+<pre><code class="language-js hljs" data-code="exports.createResources = () => [
+  {
+    type: &quot;FlowLogs&quot;,
+    group: &quot;EC2&quot;,
+    name: &quot;fl4vpc&quot;,
+    properties: ({}) => ({
+      TrafficType: &quot;ALL&quot;,
+      MaxAggregationInterval: 60,
+    }),
+    dependencies: ({ config }) => ({
+      subnet: `project-vpc::project-subnet-public1-${config.region}a`,
+      iamRole: &quot;flow-role&quot;,
+      cloudWatchLogGroup: &quot;flowlog&quot;,
+    }),
+  },
+];
+" style="position: relative;"><span class="hljs-built_in">exports</span>.<span class="hljs-property">createResources</span> = <span class="hljs-function">() =&gt;</span> [
+  {
+    <span class="hljs-attr">type</span>: <span class="hljs-string">"FlowLogs"</span>,
+    <span class="hljs-attr">group</span>: <span class="hljs-string">"EC2"</span>,
+    <span class="hljs-attr">name</span>: <span class="hljs-string">"fl4vpc"</span>,
+    <span class="hljs-attr">properties</span>: <span class="hljs-function">(<span class="hljs-params">{}</span>) =&gt;</span> ({
+      <span class="hljs-title class_">TrafficType</span>: <span class="hljs-string">"ALL"</span>,
+      <span class="hljs-title class_">MaxAggregationInterval</span>: <span class="hljs-number">60</span>,
+    }),
+    <span class="hljs-attr">dependencies</span>: <span class="hljs-function">(<span class="hljs-params">{ config }</span>) =&gt;</span> ({
+      <span class="hljs-attr">subnet</span>: <span class="hljs-string">`project-vpc::project-subnet-public1-<span class="hljs-subst">${config.region}</span>a`</span>,
+      <span class="hljs-attr">iamRole</span>: <span class="hljs-string">"flow-role"</span>,
+      <span class="hljs-attr">cloudWatchLogGroup</span>: <span class="hljs-string">"flowlog"</span>,
+    }),
+  },
+];
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h3 id="flow-logs-attached-to-a-network-interface">FlowLogs attached to a network interface</h3>
+<pre><code class="language-js hljs" data-code="exports.createResources = () => [
+  {
+    type: &quot;FlowLogs&quot;,
+    group: &quot;EC2&quot;,
+    name: &quot;flowlog-interface&quot;,
+    properties: ({}) => ({
+      TrafficType: &quot;ALL&quot;,
+      MaxAggregationInterval: 60,
+    }),
+    dependencies: ({}) => ({
+      networkInterface: &quot;eni::machine&quot;,
+      iamRole: &quot;flow-role&quot;,
+      cloudWatchLogGroup: &quot;flowlog&quot;,
+    }),
+  },
+];
+" style="position: relative;"><span class="hljs-built_in">exports</span>.<span class="hljs-property">createResources</span> = <span class="hljs-function">() =&gt;</span> [
+  {
+    <span class="hljs-attr">type</span>: <span class="hljs-string">"FlowLogs"</span>,
+    <span class="hljs-attr">group</span>: <span class="hljs-string">"EC2"</span>,
+    <span class="hljs-attr">name</span>: <span class="hljs-string">"flowlog-interface"</span>,
+    <span class="hljs-attr">properties</span>: <span class="hljs-function">(<span class="hljs-params">{}</span>) =&gt;</span> ({
+      <span class="hljs-title class_">TrafficType</span>: <span class="hljs-string">"ALL"</span>,
+      <span class="hljs-title class_">MaxAggregationInterval</span>: <span class="hljs-number">60</span>,
+    }),
+    <span class="hljs-attr">dependencies</span>: <span class="hljs-function">(<span class="hljs-params">{}</span>) =&gt;</span> ({
+      <span class="hljs-attr">networkInterface</span>: <span class="hljs-string">"eni::machine"</span>,
+      <span class="hljs-attr">iamRole</span>: <span class="hljs-string">"flow-role"</span>,
+      <span class="hljs-attr">cloudWatchLogGroup</span>: <span class="hljs-string">"flowlog"</span>,
+    }),
+  },
+];
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h3 id="examples">Examples</h3>
+<ul>
+<li><a href="https://github.com/grucloud/grucloud/blob/main/examples/aws/EC2/flow-logs/flow-logs-vpc">flow log on vpc</a></li>
+<li><a href="https://github.com/grucloud/grucloud/blob/main/examples/aws/EC2/flow-logs/flow-logs-subnet">flow log on subnet</a></li>
+<li><a href="https://github.com/grucloud/grucloud/blob/main/examples/aws/EC2/flow-logs/flow-logs-interface">flow log on interface</a></li>
+<li><a href="https://github.com/grucloud/grucloud/blob/main/examples/aws/EC2/flow-logs/flow-logs-tgw">flow log on transit gateway</a></li>
+<li><a href="https://github.com/grucloud/grucloud/blob/main/examples/aws/EC2/flow-logs/flow-logs-vpc-s3">flow log on vpc, s3 destination</a></li>
+<li><a href="https://github.com/grucloud/grucloud/blob/main/examples/aws/aws-samples/aws-network-hub-for-terraform">aws-samples/aws-network-hub-for-terraform</a></li>
+<li><a href="https://github.com/grucloud/grucloud/blob/main/examples/aws/aws-samples/hub-and-spoke-with-shared-services-vpc-terraform">hub-and-spoke-with-shared-services-vpc-terraform</a></li>
+</ul>
+<h3 id="properties">Properties</h3>
+<ul>
+<li><a href="https://docs.aws.amazon.com/AWSJavaScriptSDK/v3/latest/clients/client-ec2/interfaces/createflowlogscommandinput.html">CreateFlowLogsCommandInput</a></li>
+</ul>
+<h3 id="dependencies">Dependencies</h3>
+<ul>
+<li><a href="../CloudWatchLogs/LogGroup.md">CloudWatchLogs LogGroup</a></li>
+<li><a href="./Vpc.md">EC2 Vpc</a></li>
+<li><a href="./Subnet.md">EC2 Subnet</a></li>
+<li><a href="./NetworkInterface.md">EC2 Network Interface</a></li>
+<li><a href="./TransitGateway.md">EC2 TransitGateway</a></li>
+<li><a href="../Firehose/DeliveryStream.md">Firehose DeliveryStream</a></li>
+<li><a href="../IAM/Role.md">IAM Role</a></li>
+<li><a href="../S3/Bucket.md">S3 Bucket</a></li>
+</ul>
+<h2 id="listing">Listing</h2>
+<p>List the flow logs with the <em>FlowLogs</em> filter:</p>
+<pre><code class="language-sh hljs" data-code="gc l -t FlowLogs
+" style="position: relative;">gc l -t FlowLogs
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<pre><code class="language-txt hljs" data-code="Listing resources on 1 provider: aws
+✓ aws us-east-1
+  ✓ Initialising
+  ✓ Listing 1/1
+┌──────────────────────────────────────────────────────────────────────────────────────────┐
+│ 1 EC2::FlowLogs from aws                                                                 │
+├──────────────────────────────────────────────────────────────────────────────────────────┤
+│ name: fl4vpc                                                                             │
+│ managedByUs: Yes                                                                         │
+│ live:                                                                                    │
+│   CreationTime: 2022-07-13T13:36:47.622Z                                                 │
+│   DeliverLogsPermissionArn: arn:aws:iam::840541460064:role/flow-role                     │
+│   DeliverLogsStatus: SUCCESS                                                             │
+│   FlowLogId: fl-041f441c486dde383                                                        │
+│   FlowLogStatus: ACTIVE                                                                  │
+│   LogGroupName: flowlog                                                                  │
+│   ResourceId: vpc-0e407ff55068ed00e                                                      │
+│   TrafficType: ALL                                                                       │
+│   LogDestinationType: cloud-watch-logs                                                   │
+│   LogFormat: ${version} ${account-id} ${interface-id} ${srcaddr} ${dstaddr} ${srcport} … │
+│   Tags:                                                                                  │
+│     - Key: gc-created-by-provider                                                        │
+│       Value: aws                                                                         │
+│     - Key: gc-managed-by                                                                 │
+│       Value: grucloud                                                                    │
+│     - Key: gc-project-name                                                               │
+│       Value: flow-logs-vpc                                                               │
+│     - Key: gc-stage                                                                      │
+│       Value: dev                                                                         │
+│     - Key: Name                                                                          │
+│       Value: fl4vpc                                                                      │
+│   MaxAggregationInterval: 60                                                             │
+│                                                                                          │
+└──────────────────────────────────────────────────────────────────────────────────────────┘
+
+
+List Summary:
+Provider: aws
+┌─────────────────────────────────────────────────────────────────────────────────────────┐
+│ aws                                                                                     │
+├───────────────┬─────────────────────────────────────────────────────────────────────────┤
+│ EC2::FlowLogs │ fl4vpc                                                                  │
+└───────────────┴─────────────────────────────────────────────────────────────────────────┘
+1 resource, 1 type, 1 provider
+Command &quot;gc l -t FlowLogs&quot; executed in 4s, 111 MB
+" style="position: relative;">Listing resources on 1 provider: aws
+✓ aws us-east-1
+  ✓ Initialising
+  ✓ Listing 1/1
+┌──────────────────────────────────────────────────────────────────────────────────────────┐
+│ 1 EC2::FlowLogs from aws                                                                 │
+├──────────────────────────────────────────────────────────────────────────────────────────┤
+│ name: fl4vpc                                                                             │
+│ managedByUs: Yes                                                                         │
+│ live:                                                                                    │
+│   CreationTime: 2022-07-13T13:36:47.622Z                                                 │
+│   DeliverLogsPermissionArn: arn:aws:iam::840541460064:role/flow-role                     │
+│   DeliverLogsStatus: SUCCESS                                                             │
+│   FlowLogId: fl-041f441c486dde383                                                        │
+│   FlowLogStatus: ACTIVE                                                                  │
+│   LogGroupName: flowlog                                                                  │
+│   ResourceId: vpc-0e407ff55068ed00e                                                      │
+│   TrafficType: ALL                                                                       │
+│   LogDestinationType: cloud-watch-logs                                                   │
+│   LogFormat: ${version} ${account-id} ${interface-id} ${srcaddr} ${dstaddr} ${srcport} … │
+│   Tags:                                                                                  │
+│     - Key: gc-created-by-provider                                                        │
+│       Value: aws                                                                         │
+│     - Key: gc-managed-by                                                                 │
+│       Value: grucloud                                                                    │
+│     - Key: gc-project-name                                                               │
+│       Value: flow-logs-vpc                                                               │
+│     - Key: gc-stage                                                                      │
+│       Value: dev                                                                         │
+│     - Key: Name                                                                          │
+│       Value: fl4vpc                                                                      │
+│   MaxAggregationInterval: 60                                                             │
+│                                                                                          │
+└──────────────────────────────────────────────────────────────────────────────────────────┘
+
+
+List Summary:
+Provider: aws
+┌─────────────────────────────────────────────────────────────────────────────────────────┐
+│ aws                                                                                     │
+├───────────────┬─────────────────────────────────────────────────────────────────────────┤
+│ EC2::FlowLogs │ fl4vpc                                                                  │
+└───────────────┴─────────────────────────────────────────────────────────────────────────┘
+1 resource, 1 type, 1 provider
+Command "gc l -t FlowLogs" executed in 4s, 111 MB
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre></article><nav data-paginationnav="{}" aria-label="pages navigation" class="paginationNavigation md bau778209241"></nav><footer class="bau3782451121"><div class="about"><img src="/grucloud.svg" alt="" width="40" height="40"><p>Copyright © 2026 GruCloud</p><p><a href="https://www.freeprivacypolicy.com/live/ada70892-c887-4a1d-8d0e-29801fe215b2" target="_blank" rel="noopener noreferrer">Privacy Policy</a></p></div><div class="links"><div><h2>Community</h2><ul><li><a href="https://github.com/grucloud/grucloud" target="_blank" rel="noopener noreferrer">GitHub</a></li><li><a href="https://twitter.com/grucloud_iac" target="_blank" rel="noopener noreferrer">Twitter</a></li><li><a href="https://www.youtube.com/channel/UC9gB2acQaqKFkZaZ5q4QfJQ" target="_blank" rel="noopener noreferrer">YouTube</a></li></ul></div><div><h2>Documentation</h2><ul><li><a href="/docs/Providers/AWS/AwsGettingStarted">AWS</a></li><li><a href="/docs/Providers/Google/GoogleGettingStarted">Google Cloud</a></li><li><a href="/docs/Providers/Azure/AzureGettingStarted">Microsoft Azure</a></li><li><a href="/docs/Providers/Kubernetes/K8sGettingStarted">Kubernetes</a></li></ul></div></div></footer></div></div>
+    <script>__BAUSAURUS_SITE_DATA__ = {prod:true}</script>
+  </body>
+</html>

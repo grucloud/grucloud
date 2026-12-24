@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="generator" content="Bausaurus">
+    <title>StatefulSet | GruCloud</title>
+    <meta name="og:title" content="StatefulSet | GruCloud" />
+    <meta name="description" content="Infrastructure as Code">
+    <meta name="og:description" content="Infrastructure as Code">
+    <meta name="keywords" content="iac" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/grucloud.svg">
+    
+    <link rel="stylesheet" href="/docs/bau-css.ccff4906b7.css">
+    <script type="module" src="/assets/docAppEntry-4e1272ab.js"></script>
+  </head>
+  <body>
+    <div id="app"><div class="bau747545507"><header class="bau1327815804"><div class="bau1923883973"><img alt="GruCloud" src="/grucloud.svg" width="30" height="30"><a class="title" href="/">GruCloud</a><a href="/docs/Introduction">Docs</a></div><a target="_blank" href="https://github.com/grucloud/grucloud" title="GitHub"><img class="bau111154483" alt="GitHub" src="/github.svg" width="30" height="30"></a></header><div class="bau3208534318"><nav aria-label="Menu" pathnamestate="blank" class="bau3609841513 plain neutral md"><div class="animate"><div class="drillDownMenu plain neutral md"><ul class="list bau1658741546 neutral plain md plain neutral md"><li><a data-ischild="true" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/Introduction">Introduction</a></li><li class="has-children"><a data-ischild="false" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/Providers/Providers">Providers</a></li><li class="has-children"><a data-ischild="false" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/CLI/gc">CLI</a></li></ul></div></div></nav></div><nav aria-label="Breadcrumb"><ul data-breadcrumbs="[]" class="bau1714551976 bau576550886"><li><a aria-current="page" class="button plain md neutral bau1950728819 neutral plain md" href="/">⌂</a></li></ul></nav><nav aria-label="Table of contents" class="tableOfContent md plain neutral bau3357919381"><ul><li><a href="#examples" aria-current="false">Examples</a><ul><li><a href="#create-a-stateful-set-for-postgres" aria-current="false">Create a StatefulSet for postgres</a><span style="display: none;"></span></li></ul></li><li><a href="#source-code-examples" aria-current="false">Source Code Examples</a><span style="display: none;"></span></li><li><a href="#listing" aria-current="false">Listing</a><span style="display: none;"></span></li></ul></nav><article id="main-content" class="bau929264313"><h1 id="stateful-set">StatefulSet</h1>
+<p>Provides a <a href="https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/">Kubernetes StatefulSet</a></p>
+<h2 id="examples">Examples</h2>
+<h3 id="create-a-stateful-set-for-postgres">Create a StatefulSet for postgres</h3>
+<pre><code class="language-js hljs" data-code="const label = &quot;myLabel&quot;;
+const pvName = &quot;pv-db&quot;;
+
+const persistentVolume = provider.makePersistentVolume({
+  properties: () => ({
+    metadata: {
+      name: pvName,
+      namespace: &quot;pg&quot;,
+    },
+    spec: {
+      accessModes: [&quot;ReadWriteOnce&quot;],
+      capacity: {
+        storage: &quot;2Gi&quot;,
+      },
+      hostPath: {
+        path: &quot;/data/pv0001/&quot;,
+      },
+    },
+  }),
+});
+
+const statefulSetPostgres = provider.makeStatefulSet({
+  name: &quot;myStatefulSet&quot;,
+  dependencies: { persistentVolume },
+  properties: () => ({
+    metadata: {
+      name: pvName,
+      namespace: &quot;pg&quot;,
+      labels: {
+        app: label,
+      },
+    },
+    spec: {
+      serviceName: &quot;postgres&quot;,
+      replicas: 1,
+      selector: {
+        matchLabels: {
+          app: label,
+        },
+      },
+      template: {
+        metadata: {
+          labels: {
+            app: label,
+          },
+        },
+        spec: {
+          containers: [
+            {
+              name: &quot;postgres&quot;,
+              image: &quot;postgres:10-alpine&quot;,
+              ports: [
+                {
+                  containerPort: 5432,
+                  name: &quot;postgres&quot;,
+                },
+              ],
+              volumeMounts: [
+                {
+                  name: pvName,
+                  mountPath: &quot;/var/lib/postgresql&quot;,
+                },
+              ],
+            },
+          ],
+        },
+      },
+      volumeClaimTemplates: [
+        {
+          metadata: {
+            name: pvName,
+          },
+          spec: {
+            accessModes: [&quot;ReadWriteOnce&quot;],
+            resources: {
+              requests: {
+                storage: &quot;2Gi&quot;,
+              },
+            },
+          },
+        },
+      ],
+    },
+  }),
+});
+" style="position: relative;"><span class="hljs-keyword">const</span> label = <span class="hljs-string">"myLabel"</span>;
+<span class="hljs-keyword">const</span> pvName = <span class="hljs-string">"pv-db"</span>;
+
+<span class="hljs-keyword">const</span> persistentVolume = provider.<span class="hljs-title function_">makePersistentVolume</span>({
+  <span class="hljs-attr">properties</span>: <span class="hljs-function">() =&gt;</span> ({
+    <span class="hljs-attr">metadata</span>: {
+      <span class="hljs-attr">name</span>: pvName,
+      <span class="hljs-attr">namespace</span>: <span class="hljs-string">"pg"</span>,
+    },
+    <span class="hljs-attr">spec</span>: {
+      <span class="hljs-attr">accessModes</span>: [<span class="hljs-string">"ReadWriteOnce"</span>],
+      <span class="hljs-attr">capacity</span>: {
+        <span class="hljs-attr">storage</span>: <span class="hljs-string">"2Gi"</span>,
+      },
+      <span class="hljs-attr">hostPath</span>: {
+        <span class="hljs-attr">path</span>: <span class="hljs-string">"/data/pv0001/"</span>,
+      },
+    },
+  }),
+});
+
+<span class="hljs-keyword">const</span> statefulSetPostgres = provider.<span class="hljs-title function_">makeStatefulSet</span>({
+  <span class="hljs-attr">name</span>: <span class="hljs-string">"myStatefulSet"</span>,
+  <span class="hljs-attr">dependencies</span>: { persistentVolume },
+  <span class="hljs-attr">properties</span>: <span class="hljs-function">() =&gt;</span> ({
+    <span class="hljs-attr">metadata</span>: {
+      <span class="hljs-attr">name</span>: pvName,
+      <span class="hljs-attr">namespace</span>: <span class="hljs-string">"pg"</span>,
+      <span class="hljs-attr">labels</span>: {
+        <span class="hljs-attr">app</span>: label,
+      },
+    },
+    <span class="hljs-attr">spec</span>: {
+      <span class="hljs-attr">serviceName</span>: <span class="hljs-string">"postgres"</span>,
+      <span class="hljs-attr">replicas</span>: <span class="hljs-number">1</span>,
+      <span class="hljs-attr">selector</span>: {
+        <span class="hljs-attr">matchLabels</span>: {
+          <span class="hljs-attr">app</span>: label,
+        },
+      },
+      <span class="hljs-attr">template</span>: {
+        <span class="hljs-attr">metadata</span>: {
+          <span class="hljs-attr">labels</span>: {
+            <span class="hljs-attr">app</span>: label,
+          },
+        },
+        <span class="hljs-attr">spec</span>: {
+          <span class="hljs-attr">containers</span>: [
+            {
+              <span class="hljs-attr">name</span>: <span class="hljs-string">"postgres"</span>,
+              <span class="hljs-attr">image</span>: <span class="hljs-string">"postgres:10-alpine"</span>,
+              <span class="hljs-attr">ports</span>: [
+                {
+                  <span class="hljs-attr">containerPort</span>: <span class="hljs-number">5432</span>,
+                  <span class="hljs-attr">name</span>: <span class="hljs-string">"postgres"</span>,
+                },
+              ],
+              <span class="hljs-attr">volumeMounts</span>: [
+                {
+                  <span class="hljs-attr">name</span>: pvName,
+                  <span class="hljs-attr">mountPath</span>: <span class="hljs-string">"/var/lib/postgresql"</span>,
+                },
+              ],
+            },
+          ],
+        },
+      },
+      <span class="hljs-attr">volumeClaimTemplates</span>: [
+        {
+          <span class="hljs-attr">metadata</span>: {
+            <span class="hljs-attr">name</span>: pvName,
+          },
+          <span class="hljs-attr">spec</span>: {
+            <span class="hljs-attr">accessModes</span>: [<span class="hljs-string">"ReadWriteOnce"</span>],
+            <span class="hljs-attr">resources</span>: {
+              <span class="hljs-attr">requests</span>: {
+                <span class="hljs-attr">storage</span>: <span class="hljs-string">"2Gi"</span>,
+              },
+            },
+          },
+        },
+      ],
+    },
+  }),
+});
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h2 id="source-code-examples">Source Code Examples</h2>
+<ul>
+<li>
+<p><a href="https://github.com/grucloud/grucloud/blob/main/packages/modules/k8s/postgres/iac.js#L28">postgres statefulset</a></p>
+</li>
+<li>
+<p><a href="https://github.com/grucloud/grucloud/blob/main/examples/starhackit/base/charts/redis.js#L53">redis statefulset</a></p>
+</li>
+</ul>
+<h2 id="listing">Listing</h2>
+<p>The following commands list the <strong>StatefulSet</strong> type:</p>
+<pre><code class="language-sh hljs" data-code="gc list --types StatefulSet
+" style="position: relative;">gc list --types StatefulSet
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<p>Short version:</p>
+<pre><code class="language-sh hljs" data-code="gc l -t Stat
+" style="position: relative;">gc l -t Stat
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<pre><code class="language-sh hljs" data-code="List Summary:
+Provider: aws
+┌──────────────────────────────────────────────────────────────────────────────────┐
+│ aws                                                                              │
+└──────────────────────────────────────────────────────────────────────────────────┘
+Provider: k8s
+┌──────────────────────────────────────────────────────────────────────────────────┐
+│ k8s                                                                              │
+├────────────────────┬─────────────────────────────────────────────────────────────┤
+│ StatefulSet        │ postgres                                                    │
+│                    │ redis                                                       │
+└────────────────────┴─────────────────────────────────────────────────────────────┘
+2 resources, 1 type, 2 providers
+Command &quot;gc list --types StatefulSet&quot; executed in 5s
+" style="position: relative;">List Summary:
+Provider: aws
+┌──────────────────────────────────────────────────────────────────────────────────┐
+│ aws                                                                              │
+└──────────────────────────────────────────────────────────────────────────────────┘
+Provider: k8s
+┌──────────────────────────────────────────────────────────────────────────────────┐
+│ k8s                                                                              │
+├────────────────────┬─────────────────────────────────────────────────────────────┤
+│ StatefulSet        │ postgres                                                    │
+│                    │ redis                                                       │
+└────────────────────┴─────────────────────────────────────────────────────────────┘
+2 resources, 1 type, 2 providers
+Command "gc list --types StatefulSet" executed in 5s
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<p>To list a StatefulSet by name:</p>
+<pre><code data-code="gc l -t StatefulSet -n postgres
+" class="hljs" style="position: relative;">gc l -t StatefulSet -n postgres
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<pre><code data-code="Listing resources on 2 providers: aws, k8s
+✓ aws
+  ✓ Initialising
+  ✓ Listing
+✓ k8s
+  ✓ Initialising
+  ✓ Listing 6/6
+┌───────────────────────────────────────────────────────────────────────────────────┐
+│ 1 StatefulSet from k8s                                                            │
+├──────────┬─────────────────────────────────────────────────────────────────┬──────┤
+│ Name     │ Data                                                            │ Our  │
+├──────────┼─────────────────────────────────────────────────────────────────┼──────┤
+│ postgres │ metadata:                                                       │ Yes  │
+│          │   name: postgres                                                │      │
+│          │   namespace: default                                            │      │
+│          │   selfLink: /apis/apps/v1/namespaces/default/statefulsets/post… │      │
+│          │   uid: b8f36ec5-7788-40bc-ad90-fb50fb8b2c62                     │      │
+│          │   resourceVersion: 118835                                       │      │
+│          │   generation: 1                                                 │      │
+│          │   creationTimestamp: 2021-03-23T15:36:24Z                       │      │
+│          │   labels:                                                       │      │
+│          │     app: db                                                     │      │
+│          │   annotations:                                                  │      │
+│          │     CreatedByProvider: k8s                                      │      │
+│          │     ManagedBy: GruCloud                                         │      │
+│          │     Name: postgres                                              │      │
+│          │     stage: dev                                                  │      │
+│          │ spec:                                                           │      │
+│          │   replicas: 1                                                   │      │
+│          │   selector:                                                     │      │
+│          │     matchLabels:                                                │      │
+│          │       app: db                                                   │      │
+│          │   template:                                                     │      │
+│          │     metadata:                                                   │      │
+│          │       creationTimestamp: null                                   │      │
+│          │       labels:                                                   │      │
+│          │         app: db                                                 │      │
+│          │     spec:                                                       │      │
+│          │       containers:                                               │      │
+│          │         - name: postgres                                        │      │
+│          │           image: postgres:10-alpine                             │      │
+│          │           ports:                                                │      │
+│          │             - name: postgres                                    │      │
+│          │               containerPort: 5432                               │      │
+│          │               protocol: TCP                                     │      │
+│          │           env:                                                  │      │
+│          │             - name: POSTGRES_USER                               │      │
+│          │               valueFrom:                                        │      │
+│          │                 configMapKeyRef:                                │      │
+│          │                   name: postgres                                │      │
+│          │                   key: POSTGRES_USER                            │      │
+│          │             - name: POSTGRES_PASSWORD                           │      │
+│          │               valueFrom:                                        │      │
+│          │                 configMapKeyRef:                                │      │
+│          │                   name: postgres                                │      │
+│          │                   key: POSTGRES_PASSWORD                        │      │
+│          │             - name: POSTGRES_DB                                 │      │
+│          │               valueFrom:                                        │      │
+│          │                 configMapKeyRef:                                │      │
+│          │                   name: postgres                                │      │
+│          │                   key: POSTGRES_DB                              │      │
+│          │           resources:                                            │      │
+│          │           volumeMounts:                                         │      │
+│          │             - name: pv-db                                       │      │
+│          │               mountPath: /var/lib/postgresql                    │      │
+│          │           terminationMessagePath: /dev/termination-log          │      │
+│          │           terminationMessagePolicy: File                        │      │
+│          │           imagePullPolicy: IfNotPresent                         │      │
+│          │       restartPolicy: Always                                     │      │
+│          │       terminationGracePeriodSeconds: 30                         │      │
+│          │       dnsPolicy: ClusterFirst                                   │      │
+│          │       securityContext:                                          │      │
+│          │       schedulerName: default-scheduler                          │      │
+│          │   volumeClaimTemplates:                                         │      │
+│          │     - kind: PersistentVolumeClaim                               │      │
+│          │       apiVersion: v1                                            │      │
+│          │       metadata:                                                 │      │
+│          │         name: pv-db                                             │      │
+│          │         creationTimestamp: null                                 │      │
+│          │       spec:                                                     │      │
+│          │         accessModes:                                            │      │
+│          │           - &quot;ReadWriteOnce&quot;                                     │      │
+│          │         resources:                                              │      │
+│          │           requests:                                             │      │
+│          │             storage: 1Gi                                        │      │
+│          │         volumeMode: Filesystem                                  │      │
+│          │       status:                                                   │      │
+│          │         phase: Pending                                          │      │
+│          │   serviceName: postgres                                         │      │
+│          │   podManagementPolicy: OrderedReady                             │      │
+│          │   updateStrategy:                                               │      │
+│          │     type: RollingUpdate                                         │      │
+│          │     rollingUpdate:                                              │      │
+│          │       partition: 0                                              │      │
+│          │   revisionHistoryLimit: 10                                      │      │
+│          │ status:                                                         │      │
+│          │   observedGeneration: 1                                         │      │
+│          │   replicas: 1                                                   │      │
+│          │   readyReplicas: 1                                              │      │
+│          │   currentReplicas: 1                                            │      │
+│          │   updatedReplicas: 1                                            │      │
+│          │   currentRevision: postgres-765dc6b644                          │      │
+│          │   updateRevision: postgres-765dc6b644                           │      │
+│          │   collisionCount: 0                                             │      │
+│          │                                                                 │      │
+└──────────┴─────────────────────────────────────────────────────────────────┴──────┘
+
+
+List Summary:
+Provider: aws
+┌──────────────────────────────────────────────────────────────────────────────────┐
+│ aws                                                                              │
+└──────────────────────────────────────────────────────────────────────────────────┘
+Provider: k8s
+┌──────────────────────────────────────────────────────────────────────────────────┐
+│ k8s                                                                              │
+├────────────────────┬─────────────────────────────────────────────────────────────┤
+│ StatefulSet        │ postgres                                                    │
+└────────────────────┴─────────────────────────────────────────────────────────────┘
+1 resource, 1 type, 2 providers
+Command &quot;gc l -t StatefulSet -n postgres&quot; executed in 4s
+" class="hljs" style="position: relative;">Listing resources on 2 providers: aws, k8s
+✓ aws
+  ✓ Initialising
+  ✓ Listing
+✓ k8s
+  ✓ Initialising
+  ✓ Listing 6/6
+┌───────────────────────────────────────────────────────────────────────────────────┐
+│ 1 StatefulSet from k8s                                                            │
+├──────────┬─────────────────────────────────────────────────────────────────┬──────┤
+│ Name     │ Data                                                            │ Our  │
+├──────────┼─────────────────────────────────────────────────────────────────┼──────┤
+│ postgres │ metadata:                                                       │ Yes  │
+│          │   name: postgres                                                │      │
+│          │   namespace: default                                            │      │
+│          │   selfLink: /apis/apps/v1/namespaces/default/statefulsets/post… │      │
+│          │   uid: b8f36ec5-7788-40bc-ad90-fb50fb8b2c62                     │      │
+│          │   resourceVersion: 118835                                       │      │
+│          │   generation: 1                                                 │      │
+│          │   creationTimestamp: 2021-03-23T15:36:24Z                       │      │
+│          │   labels:                                                       │      │
+│          │     app: db                                                     │      │
+│          │   annotations:                                                  │      │
+│          │     CreatedByProvider: k8s                                      │      │
+│          │     ManagedBy: GruCloud                                         │      │
+│          │     Name: postgres                                              │      │
+│          │     stage: dev                                                  │      │
+│          │ spec:                                                           │      │
+│          │   replicas: 1                                                   │      │
+│          │   selector:                                                     │      │
+│          │     matchLabels:                                                │      │
+│          │       app: db                                                   │      │
+│          │   template:                                                     │      │
+│          │     metadata:                                                   │      │
+│          │       creationTimestamp: null                                   │      │
+│          │       labels:                                                   │      │
+│          │         app: db                                                 │      │
+│          │     spec:                                                       │      │
+│          │       containers:                                               │      │
+│          │         - name: postgres                                        │      │
+│          │           image: postgres:10-alpine                             │      │
+│          │           ports:                                                │      │
+│          │             - name: postgres                                    │      │
+│          │               containerPort: 5432                               │      │
+│          │               protocol: TCP                                     │      │
+│          │           env:                                                  │      │
+│          │             - name: POSTGRES_USER                               │      │
+│          │               valueFrom:                                        │      │
+│          │                 configMapKeyRef:                                │      │
+│          │                   name: postgres                                │      │
+│          │                   key: POSTGRES_USER                            │      │
+│          │             - name: POSTGRES_PASSWORD                           │      │
+│          │               valueFrom:                                        │      │
+│          │                 configMapKeyRef:                                │      │
+│          │                   name: postgres                                │      │
+│          │                   key: POSTGRES_PASSWORD                        │      │
+│          │             - name: POSTGRES_DB                                 │      │
+│          │               valueFrom:                                        │      │
+│          │                 configMapKeyRef:                                │      │
+│          │                   name: postgres                                │      │
+│          │                   key: POSTGRES_DB                              │      │
+│          │           resources:                                            │      │
+│          │           volumeMounts:                                         │      │
+│          │             - name: pv-db                                       │      │
+│          │               mountPath: /var/lib/postgresql                    │      │
+│          │           terminationMessagePath: /dev/termination-log          │      │
+│          │           terminationMessagePolicy: File                        │      │
+│          │           imagePullPolicy: IfNotPresent                         │      │
+│          │       restartPolicy: Always                                     │      │
+│          │       terminationGracePeriodSeconds: 30                         │      │
+│          │       dnsPolicy: ClusterFirst                                   │      │
+│          │       securityContext:                                          │      │
+│          │       schedulerName: default-scheduler                          │      │
+│          │   volumeClaimTemplates:                                         │      │
+│          │     - kind: PersistentVolumeClaim                               │      │
+│          │       apiVersion: v1                                            │      │
+│          │       metadata:                                                 │      │
+│          │         name: pv-db                                             │      │
+│          │         creationTimestamp: null                                 │      │
+│          │       spec:                                                     │      │
+│          │         accessModes:                                            │      │
+│          │           - "ReadWriteOnce"                                     │      │
+│          │         resources:                                              │      │
+│          │           requests:                                             │      │
+│          │             storage: 1Gi                                        │      │
+│          │         volumeMode: Filesystem                                  │      │
+│          │       status:                                                   │      │
+│          │         phase: Pending                                          │      │
+│          │   serviceName: postgres                                         │      │
+│          │   podManagementPolicy: OrderedReady                             │      │
+│          │   updateStrategy:                                               │      │
+│          │     type: RollingUpdate                                         │      │
+│          │     rollingUpdate:                                              │      │
+│          │       partition: 0                                              │      │
+│          │   revisionHistoryLimit: 10                                      │      │
+│          │ status:                                                         │      │
+│          │   observedGeneration: 1                                         │      │
+│          │   replicas: 1                                                   │      │
+│          │   readyReplicas: 1                                              │      │
+│          │   currentReplicas: 1                                            │      │
+│          │   updatedReplicas: 1                                            │      │
+│          │   currentRevision: postgres-765dc6b644                          │      │
+│          │   updateRevision: postgres-765dc6b644                           │      │
+│          │   collisionCount: 0                                             │      │
+│          │                                                                 │      │
+└──────────┴─────────────────────────────────────────────────────────────────┴──────┘
+
+
+List Summary:
+Provider: aws
+┌──────────────────────────────────────────────────────────────────────────────────┐
+│ aws                                                                              │
+└──────────────────────────────────────────────────────────────────────────────────┘
+Provider: k8s
+┌──────────────────────────────────────────────────────────────────────────────────┐
+│ k8s                                                                              │
+├────────────────────┬─────────────────────────────────────────────────────────────┤
+│ StatefulSet        │ postgres                                                    │
+└────────────────────┴─────────────────────────────────────────────────────────────┘
+1 resource, 1 type, 2 providers
+Command "gc l -t StatefulSet -n postgres" executed in 4s
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre></article><nav data-paginationnav="{}" aria-label="pages navigation" class="paginationNavigation md bau778209241"></nav><footer class="bau3782451121"><div class="about"><img src="/grucloud.svg" alt="" width="40" height="40"><p>Copyright © 2026 GruCloud</p><p><a href="https://www.freeprivacypolicy.com/live/ada70892-c887-4a1d-8d0e-29801fe215b2" target="_blank" rel="noopener noreferrer">Privacy Policy</a></p></div><div class="links"><div><h2>Community</h2><ul><li><a href="https://github.com/grucloud/grucloud" target="_blank" rel="noopener noreferrer">GitHub</a></li><li><a href="https://twitter.com/grucloud_iac" target="_blank" rel="noopener noreferrer">Twitter</a></li><li><a href="https://www.youtube.com/channel/UC9gB2acQaqKFkZaZ5q4QfJQ" target="_blank" rel="noopener noreferrer">YouTube</a></li></ul></div><div><h2>Documentation</h2><ul><li><a href="/docs/Providers/AWS/AwsGettingStarted">AWS</a></li><li><a href="/docs/Providers/Google/GoogleGettingStarted">Google Cloud</a></li><li><a href="/docs/Providers/Azure/AzureGettingStarted">Microsoft Azure</a></li><li><a href="/docs/Providers/Kubernetes/K8sGettingStarted">Kubernetes</a></li></ul></div></div></footer></div></div>
+    <script>__BAUSAURUS_SITE_DATA__ = {prod:true}</script>
+  </body>
+</html>

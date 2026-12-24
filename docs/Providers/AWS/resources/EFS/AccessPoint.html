@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="generator" content="Bausaurus">
+    <title>Access Point | GruCloud</title>
+    <meta name="og:title" content="Access Point | GruCloud" />
+    <meta name="description" content="Infrastructure as Code">
+    <meta name="og:description" content="Infrastructure as Code">
+    <meta name="keywords" content="iac" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/grucloud.svg">
+    
+    <link rel="stylesheet" href="/docs/bau-css.ccff4906b7.css">
+    <script type="module" src="/assets/docAppEntry-4e1272ab.js"></script>
+  </head>
+  <body>
+    <div id="app"><div class="bau747545507"><header class="bau1327815804"><div class="bau1923883973"><img alt="GruCloud" src="/grucloud.svg" width="30" height="30"><a class="title" href="/">GruCloud</a><a href="/docs/Introduction">Docs</a></div><a target="_blank" href="https://github.com/grucloud/grucloud" title="GitHub"><img class="bau111154483" alt="GitHub" src="/github.svg" width="30" height="30"></a></header><div class="bau3208534318"><nav aria-label="Menu" pathnamestate="blank" class="bau3609841513 plain neutral md"><div class="animate"><div class="drillDownMenu plain neutral md"><ul class="list bau1658741546 neutral plain md plain neutral md"><li><a data-ischild="true" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/Introduction">Introduction</a></li><li class="has-children"><a data-ischild="false" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/Providers/Providers">Providers</a></li><li class="has-children"><a data-ischild="false" aria-current="false" class="button none md none bau1950728819 bau1492613636" href="/docs/CLI/gc">CLI</a></li></ul></div></div></nav></div><nav aria-label="Breadcrumb"><ul data-breadcrumbs="[]" class="bau1714551976 bau576550886"><li><a aria-current="page" class="button plain md neutral bau1950728819 neutral plain md" href="/">⌂</a></li></ul></nav><nav aria-label="Table of contents" class="tableOfContent md plain neutral bau3357919381"><ul><li><a href="#examples" aria-current="false">Examples</a><span style="display: none;"></span></li><li><a href="#source-code-examples" aria-current="false">Source Code Examples</a><span style="display: none;"></span></li><li><a href="#properties" aria-current="false">Properties</a><span style="display: none;"></span></li><li><a href="#dependencies" aria-current="false">Dependencies</a><span style="display: none;"></span></li><li><a href="#list" aria-current="false">List</a><span style="display: none;"></span></li></ul></nav><article id="main-content" class="bau929264313"><h1 id="access-point">Access Point</h1>
+<p>Provides an <a href="https://console.aws.amazon.com/efs/home">EFS Access Point</a>.</p>
+<h2 id="examples">Examples</h2>
+<pre><code class="language-js hljs" data-code="exports.createResources = () => [
+  {
+    type: &quot;AccessPoint&quot;,
+    group: &quot;EFS&quot;,
+    name: &quot;fsap-0b3ae155f60ccbb8c&quot;,
+    properties: ({}) => ({
+      PosixUser: {
+        Gid: 1000,
+        SecondaryGids: [],
+        Uid: 1000,
+      },
+      RootDirectory: {
+        CreationInfo: {
+          OwnerGid: 1000,
+          OwnerUid: 1000,
+          Permissions: &quot;755&quot;,
+        },
+        Path: &quot;/lambda&quot;,
+      },
+    }),
+    dependencies: () => ({
+      fileSystem: &quot;fs-0aaaf7b0715648e5b&quot;,
+    }),
+  },
+];
+" style="position: relative;"><span class="hljs-built_in">exports</span>.<span class="hljs-property">createResources</span> = <span class="hljs-function">() =&gt;</span> [
+  {
+    <span class="hljs-attr">type</span>: <span class="hljs-string">"AccessPoint"</span>,
+    <span class="hljs-attr">group</span>: <span class="hljs-string">"EFS"</span>,
+    <span class="hljs-attr">name</span>: <span class="hljs-string">"fsap-0b3ae155f60ccbb8c"</span>,
+    <span class="hljs-attr">properties</span>: <span class="hljs-function">(<span class="hljs-params">{}</span>) =&gt;</span> ({
+      <span class="hljs-title class_">PosixUser</span>: {
+        <span class="hljs-title class_">Gid</span>: <span class="hljs-number">1000</span>,
+        <span class="hljs-title class_">SecondaryGids</span>: [],
+        <span class="hljs-title class_">Uid</span>: <span class="hljs-number">1000</span>,
+      },
+      <span class="hljs-title class_">RootDirectory</span>: {
+        <span class="hljs-title class_">CreationInfo</span>: {
+          <span class="hljs-title class_">OwnerGid</span>: <span class="hljs-number">1000</span>,
+          <span class="hljs-title class_">OwnerUid</span>: <span class="hljs-number">1000</span>,
+          <span class="hljs-title class_">Permissions</span>: <span class="hljs-string">"755"</span>,
+        },
+        <span class="hljs-title class_">Path</span>: <span class="hljs-string">"/lambda"</span>,
+      },
+    }),
+    <span class="hljs-attr">dependencies</span>: <span class="hljs-function">() =&gt;</span> ({
+      <span class="hljs-attr">fileSystem</span>: <span class="hljs-string">"fs-0aaaf7b0715648e5b"</span>,
+    }),
+  },
+];
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<h2 id="source-code-examples">Source Code Examples</h2>
+<ul>
+<li><a href="https://github.com/grucloud/grucloud/tree/main/examples/aws/EFS/efs-simple">efs simple</a></li>
+</ul>
+<h2 id="properties">Properties</h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/AWSJavaScriptSDK/v3/latest/clients/client-efs/interfaces/createaccesspointcommandinput.html">CreateAccessPointCommandInput</a></li>
+</ul>
+<h2 id="dependencies">Dependencies</h2>
+<ul>
+<li><a href="./FileSystem.md">EFS FileSystem</a></li>
+</ul>
+<h2 id="list">List</h2>
+<pre><code class="language-sh hljs" data-code="gc l -t EFS::AccessPoint
+" style="position: relative;">gc l -t EFS::AccessPoint
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre>
+<pre><code class="language-txt hljs" data-code="Listing resources on 1 provider: aws
+✓ aws us-east-1
+  ✓ Initialising
+  ✓ Listing 1/1
+┌───────────────────────────────────────────────────────────────────────────┐
+│ 1 EFS::AccessPoint from aws                                               │
+├───────────────────────────────────────────────────────────────────────────┤
+│ name: fsap-0ef29121aa02af8f7                                              │
+│ managedByUs: Yes                                                          │
+│ live:                                                                     │
+│   AccessPointArn: arn:aws:elasticfilesystem:us-east-1:840541460064:acces… │
+│   AccessPointId: fsap-0d23a703748154860                                   │
+│   ClientToken: 6a822b54-0d29-4d1f-95a4-a33a3f5ef623                       │
+│   FileSystemId: fs-0045b8249835e7dd5                                      │
+│   LifeCycleState: available                                               │
+│   Name: fsap-0ef29121aa02af8f7                                            │
+│   OwnerId: 840541460064                                                   │
+│   PosixUser:                                                              │
+│     Gid: 1000                                                             │
+│     SecondaryGids: []                                                     │
+│     Uid: 1000                                                             │
+│   RootDirectory:                                                          │
+│     CreationInfo:                                                         │
+│       OwnerGid: 1000                                                      │
+│       OwnerUid: 1000                                                      │
+│       Permissions: 755                                                    │
+│     Path: /lambda                                                         │
+│   Tags:                                                                   │
+│     - Key: gc-created-by-provider                                         │
+│       Value: aws                                                          │
+│     - Key: gc-managed-by                                                  │
+│       Value: grucloud                                                     │
+│     - Key: gc-project-name                                                │
+│       Value: efs-simple                                                   │
+│     - Key: gc-stage                                                       │
+│       Value: dev                                                          │
+│     - Key: Name                                                           │
+│       Value: fsap-0ef29121aa02af8f7                                       │
+│                                                                           │
+└───────────────────────────────────────────────────────────────────────────┘
+
+
+List Summary:
+Provider: aws
+┌──────────────────────────────────────────────────────────────────────────┐
+│ aws                                                                      │
+├──────────────────┬───────────────────────────────────────────────────────┤
+│ EFS::AccessPoint │ fsap-0ef29121aa02af8f7                                │
+└──────────────────┴───────────────────────────────────────────────────────┘
+1 resource, 1 type, 1 provider
+Command &quot;gc l -t EFS::AccessPoint&quot; executed in 6s, 104 MB
+
+" style="position: relative;">Listing resources on 1 provider: aws
+✓ aws us-east-1
+  ✓ Initialising
+  ✓ Listing 1/1
+┌───────────────────────────────────────────────────────────────────────────┐
+│ 1 EFS::AccessPoint from aws                                               │
+├───────────────────────────────────────────────────────────────────────────┤
+│ name: fsap-0ef29121aa02af8f7                                              │
+│ managedByUs: Yes                                                          │
+│ live:                                                                     │
+│   AccessPointArn: arn:aws:elasticfilesystem:us-east-1:840541460064:acces… │
+│   AccessPointId: fsap-0d23a703748154860                                   │
+│   ClientToken: 6a822b54-0d29-4d1f-95a4-a33a3f5ef623                       │
+│   FileSystemId: fs-0045b8249835e7dd5                                      │
+│   LifeCycleState: available                                               │
+│   Name: fsap-0ef29121aa02af8f7                                            │
+│   OwnerId: 840541460064                                                   │
+│   PosixUser:                                                              │
+│     Gid: 1000                                                             │
+│     SecondaryGids: []                                                     │
+│     Uid: 1000                                                             │
+│   RootDirectory:                                                          │
+│     CreationInfo:                                                         │
+│       OwnerGid: 1000                                                      │
+│       OwnerUid: 1000                                                      │
+│       Permissions: 755                                                    │
+│     Path: /lambda                                                         │
+│   Tags:                                                                   │
+│     - Key: gc-created-by-provider                                         │
+│       Value: aws                                                          │
+│     - Key: gc-managed-by                                                  │
+│       Value: grucloud                                                     │
+│     - Key: gc-project-name                                                │
+│       Value: efs-simple                                                   │
+│     - Key: gc-stage                                                       │
+│       Value: dev                                                          │
+│     - Key: Name                                                           │
+│       Value: fsap-0ef29121aa02af8f7                                       │
+│                                                                           │
+└───────────────────────────────────────────────────────────────────────────┘
+
+
+List Summary:
+Provider: aws
+┌──────────────────────────────────────────────────────────────────────────┐
+│ aws                                                                      │
+├──────────────────┬───────────────────────────────────────────────────────┤
+│ EFS::AccessPoint │ fsap-0ef29121aa02af8f7                                │
+└──────────────────┴───────────────────────────────────────────────────────┘
+1 resource, 1 type, 1 provider
+Command "gc l -t EFS::AccessPoint" executed in 6s, 104 MB
+
+<button type="button" class="button none sm none bau1950728819 bau554326680">COPY</button></code></pre></article><nav data-paginationnav="{}" aria-label="pages navigation" class="paginationNavigation md bau778209241"></nav><footer class="bau3782451121"><div class="about"><img src="/grucloud.svg" alt="" width="40" height="40"><p>Copyright © 2026 GruCloud</p><p><a href="https://www.freeprivacypolicy.com/live/ada70892-c887-4a1d-8d0e-29801fe215b2" target="_blank" rel="noopener noreferrer">Privacy Policy</a></p></div><div class="links"><div><h2>Community</h2><ul><li><a href="https://github.com/grucloud/grucloud" target="_blank" rel="noopener noreferrer">GitHub</a></li><li><a href="https://twitter.com/grucloud_iac" target="_blank" rel="noopener noreferrer">Twitter</a></li><li><a href="https://www.youtube.com/channel/UC9gB2acQaqKFkZaZ5q4QfJQ" target="_blank" rel="noopener noreferrer">YouTube</a></li></ul></div><div><h2>Documentation</h2><ul><li><a href="/docs/Providers/AWS/AwsGettingStarted">AWS</a></li><li><a href="/docs/Providers/Google/GoogleGettingStarted">Google Cloud</a></li><li><a href="/docs/Providers/Azure/AzureGettingStarted">Microsoft Azure</a></li><li><a href="/docs/Providers/Kubernetes/K8sGettingStarted">Kubernetes</a></li></ul></div></div></footer></div></div>
+    <script>__BAUSAURUS_SITE_DATA__ = {prod:true}</script>
+  </body>
+</html>
