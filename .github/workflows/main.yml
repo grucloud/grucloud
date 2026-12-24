@@ -42,3 +42,22 @@ jobs:
           cache: pnpm
       - run: pnpm run ci:install
       - run: pnpm test
+
+  # The kubernetes provider against a real cluster: kind is installed on the runner
+  kind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.23.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm run ci:install
+      - run: kind create cluster --wait 120s
+      - run: pnpm --filter @grucloud/provider-k8s run test:kind

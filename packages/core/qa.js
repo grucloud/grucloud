@@ -23,7 +23,7 @@ process.on("uncaughtException", function (err) {
   console.error(err.stack);
 });
 
-const isEmptyPlan = pipe(
+export const isEmptyPlan = pipe(
   get("resultQuery.results[0]"),
   and(pipe(get("resultCreate"), isEmpty), pipe(get("resultDestroy"), isEmpty))
 );
