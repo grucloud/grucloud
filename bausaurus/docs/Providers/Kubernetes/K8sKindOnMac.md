@@ -22,9 +22,10 @@ kind create cluster --name grucloud --wait 90s
 
 2 GB of memory is enough for the small examples: the cluster itself uses less than 1 GB. For larger ones, raise it with `colima stop`, then `colima start --memory 4`.
 
-In a clone of the [grucloud repository](https://github.com/grucloud/grucloud), one command does both, and restarts the cluster if it is stopped:
+In a clone of the [grucloud repository](https://github.com/grucloud/grucloud), the _k8s_ provider has a command which does both, and restarts the cluster if it is stopped:
 
 ```sh
+cd packages/providers/k8s
 npm run kind:start
 ```
 
@@ -42,7 +43,7 @@ kind-grucloud
 
 ## Deploy an example
 
-From the clone of the repository:
+From the root of the repository:
 
 ```sh
 cd examples/k8s/tuto1
@@ -61,7 +62,7 @@ Stopping colima frees its memory. The cluster is kept:
 colima stop
 ```
 
-Start both again, with the same settings:
+Start both again, with the same settings, from `packages/providers/k8s`:
 
 ```sh
 npm run kind:start

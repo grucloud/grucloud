@@ -1,5 +1,5 @@
 #!/bin/sh
-# Starts or stops the local Kubernetes cluster of the examples: scripts/kind.sh start|stop
+# Starts or stops the local Kubernetes cluster of the examples: npm run kind:start | kind:stop
 # See bausaurus/docs/Providers/Kubernetes/K8sKindOnMac.md
 set -eu
 
