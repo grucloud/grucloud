@@ -76,8 +76,8 @@ export const fnSpecs = ({ config }) =>
         filterLive: pipe(get("pickPropertiesCreate"), pick),
         Client: ({ spec, config }) => ({
           spec,
-          findId: () => pipe(() => "id", get),
-          findName: () => pipe(() => "storageAccountName", get),
+          findId: () => get("id"),
+          findName: () => get("storageAccountName"),
           cannotBeDeleted: () => () => true,
           findDependencies: ({ live, lives }) => [
             findDependenciesResourceGroup({ live, lives, config }),

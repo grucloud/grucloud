@@ -178,24 +178,21 @@ export default pipe(
             omit(["network"]),
             pipe(() => ({ disabled: false }), defaultsDeep)
           ),
-        filterLive: () => pipe(() => ["network", "creationTimestamp"], omit),
+        filterLive: () => omit(["network", "creationTimestamp"]),
       }),
       propertiesDefault: {
         sourceRanges: ["0.0.0.0/0"],
       },
       filterLive: () =>
-        pipe(
-          () => [
-            "name",
-            "description",
-            "priority",
-            "sourceRanges",
-            "allowed",
-            "direction",
-            "logConfig",
-          ],
-          pick
-        ),
+        pick([
+          "name",
+          "description",
+          "priority",
+          "sourceRanges",
+          "allowed",
+          "direction",
+          "logConfig",
+        ]),
     },
     {
       type: "Instance",
@@ -301,19 +298,11 @@ export default pipe(
       type: "Network",
       Client: GcpNetwork,
       filterLive: () =>
-        pipe(
-          () => [
-            "description",
-            "autoCreateSubnetworks",
-            "name",
-            "routingConfig",
-          ],
-          pick
-        ),
+        pick(["description", "autoCreateSubnetworks", "name", "routingConfig"]),
     },
     {
       type: "Subnetwork",
-      filterLive: () => pipe(() => ["name", "ipCidrRange"], pick),
+      filterLive: () => pick(["name", "ipCidrRange"]),
       Client: GcpSubNetwork,
       dependencies: {
         network: { type: "Network", group: "compute" },

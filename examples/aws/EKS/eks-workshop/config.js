@@ -8,7 +8,6 @@ const config = () => ({
     "Aps",
     "ACM",
     "AutoScaling",
-    "Cloud9",
     "CloudWatchEvents",
     "DynamoDB",
     "EC2",

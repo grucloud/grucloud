@@ -4,8 +4,8 @@ export const createResources = () => [
   {
     type: "Role",
     group: "IAM",
-    name: "terraform-20220413101619115900000001",
     properties: ({}) => ({
+      RoleName: "terraform-20220413101619115900000001",
       AssumeRolePolicyDocument: {
         Version: "2012-10-17",
         Statement: [
@@ -31,8 +31,8 @@ export const createResources = () => [
   {
     type: "Role",
     group: "IAM",
-    name: "terraform-20220413213345705300000001",
     properties: ({}) => ({
+      RoleName: "terraform-20220413213345705300000001",
       AssumeRolePolicyDocument: {
         Version: "2012-10-17",
         Statement: [
@@ -58,8 +58,8 @@ export const createResources = () => [
   {
     type: "Role",
     group: "IAM",
-    name: "terraform-20220413230455356200000001",
     properties: ({}) => ({
+      RoleName: "terraform-20220413230455356200000001",
       AssumeRolePolicyDocument: {
         Version: "2012-10-17",
         Statement: [

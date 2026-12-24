@@ -19,9 +19,12 @@ import {
   tap,
   when,
 } from "riocuru";
+import fs from "node:fs";
 import fsAsync from "node:fs/promises";
 
-const readUtf8 = (file) => fsAsync.readFile(file, "utf-8");
+// The name of a resource is needed at once: inferName cannot return a promise.
+// eslint-disable-next-line riocuru/no-sync
+const readUtf8 = (file) => fs.readFileSync(file, "utf-8");
 
 import crypto from "node:crypto";
 

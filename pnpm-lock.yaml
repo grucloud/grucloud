@@ -5145,7 +5145,7 @@ importers:
 
   examples/aws/KinesisAnalyticsV2/kineticsanalyticsv2-simple:
     dependencies:
-      '@aws-sdk/client-kinesis-analytics':
+      '@aws-sdk/client-kinesis-analytics-v2':
         specifier: 3.332.0
         version: 3.332.0
       '@grucloud/core':
@@ -7082,7 +7082,7 @@ importers:
 
   examples/aws/SESV2/sesv2-simple:
     dependencies:
-      '@aws-sdk/client-ses':
+      '@aws-sdk/client-sesv2':
         specifier: 3.332.0
         version: 3.332.0
       '@grucloud/core':
@@ -11750,10 +11750,6 @@ packages:
     resolution: {integrity: sha512-JvCagkBvQp9EIecm1+A+k3D5CIwD4q7e61ATXp1ZqEud7Q6ZpksZS8vT+b/I/kYoBtbsY/5COabxcLsR4mP8KA==}
     engines: {node: '>=14.0.0'}
 
-  '@aws-sdk/client-kinesis-analytics@3.332.0':
-    resolution: {integrity: sha512-1iOat1NV04Ujm6nypv0t5vEHSe7+XHsLYHapnIW5/Yw0Qw16Fg4gAxF+W+aIZXRqJ8wvA6Pgc0SveIxKnSiZaQ==}
-    engines: {node: '>=14.0.0'}
-
   '@aws-sdk/client-kinesis-video@3.332.0':
     resolution: {integrity: sha512-g+KXPIbWrUNWcQF7xPyAl3SeMLRxLjba9VXCNPDZn8h1FKhL4gbZ2R4u2VQ+IBNM4lFbu/gTU8ve5Oyo0TxD6g==}
     engines: {node: '>=14.0.0'}
@@ -11976,10 +11972,6 @@ packages:
 
   '@aws-sdk/client-servicediscovery@3.332.0':
     resolution: {integrity: sha512-0xSRZPTpXpG57L+/mV1VlbHw6A6bHUx8jTans2NN6Ymdf7Q2kkahauoyWQXGeCnBol5hDzUqYYBr/xEI5R4zaw==}
-    engines: {node: '>=14.0.0'}
-
-  '@aws-sdk/client-ses@3.332.0':
-    resolution: {integrity: sha512-LoA3cjZlelVDbZABuX/73srkUhAcGE/ay1XdUxtMWljJ4tv+Gmr6+69PZ2xgs7E5yRiX7CfRulqoQtemz0HQIA==}
     engines: {node: '>=14.0.0'}
 
   '@aws-sdk/client-sesv2@3.332.0':
@@ -18474,46 +18466,6 @@ snapshots:
     transitivePeerDependencies:
       - aws-crt
 
-  '@aws-sdk/client-kinesis-analytics@3.332.0':
-    dependencies:
-      '@aws-crypto/sha256-browser': 3.0.0
-      '@aws-crypto/sha256-js': 3.0.0
-      '@aws-sdk/client-sts': 3.332.0
-      '@aws-sdk/config-resolver': 3.329.0
-      '@aws-sdk/credential-provider-node': 3.332.0
-      '@aws-sdk/fetch-http-handler': 3.329.0
-      '@aws-sdk/hash-node': 3.329.0
-      '@aws-sdk/invalid-dependency': 3.329.0
-      '@aws-sdk/middleware-content-length': 3.329.0
-      '@aws-sdk/middleware-endpoint': 3.329.0
-      '@aws-sdk/middleware-host-header': 3.329.0
-      '@aws-sdk/middleware-logger': 3.329.0
-      '@aws-sdk/middleware-recursion-detection': 3.329.0
-      '@aws-sdk/middleware-retry': 3.329.0
-      '@aws-sdk/middleware-serde': 3.329.0
-      '@aws-sdk/middleware-signing': 3.329.0
-      '@aws-sdk/middleware-stack': 3.329.0
-      '@aws-sdk/middleware-user-agent': 3.332.0
-      '@aws-sdk/node-config-provider': 3.329.0
-      '@aws-sdk/node-http-handler': 3.329.0
-      '@aws-sdk/protocol-http': 3.329.0
-      '@aws-sdk/smithy-client': 3.329.0
-      '@aws-sdk/types': 3.329.0
-      '@aws-sdk/url-parser': 3.329.0
-      '@aws-sdk/util-base64': 3.310.0
-      '@aws-sdk/util-body-length-browser': 3.310.0
-      '@aws-sdk/util-body-length-node': 3.310.0
-      '@aws-sdk/util-defaults-mode-browser': 3.329.0
-      '@aws-sdk/util-defaults-mode-node': 3.329.0
-      '@aws-sdk/util-endpoints': 3.332.0
-      '@aws-sdk/util-retry': 3.329.0
-      '@aws-sdk/util-user-agent-browser': 3.329.0
-      '@aws-sdk/util-user-agent-node': 3.329.0
-      '@aws-sdk/util-utf8': 3.310.0
-      tslib: 2.9.1
-    transitivePeerDependencies:
-      - aws-crt
-
   '@aws-sdk/client-kinesis-video@3.332.0':
     dependencies:
       '@aws-crypto/sha256-browser': 3.0.0
@@ -20827,48 +20779,6 @@ snapshots:
       '@aws-sdk/util-utf8': 3.310.0
       tslib: 2.9.1
       uuid: 8.3.2
-    transitivePeerDependencies:
-      - aws-crt
-
-  '@aws-sdk/client-ses@3.332.0':
-    dependencies:
-      '@aws-crypto/sha256-browser': 3.0.0
-      '@aws-crypto/sha256-js': 3.0.0
-      '@aws-sdk/client-sts': 3.332.0
-      '@aws-sdk/config-resolver': 3.329.0
-      '@aws-sdk/credential-provider-node': 3.332.0
-      '@aws-sdk/fetch-http-handler': 3.329.0
-      '@aws-sdk/hash-node': 3.329.0
-      '@aws-sdk/invalid-dependency': 3.329.0
-      '@aws-sdk/middleware-content-length': 3.329.0
-      '@aws-sdk/middleware-endpoint': 3.329.0
-      '@aws-sdk/middleware-host-header': 3.329.0
-      '@aws-sdk/middleware-logger': 3.329.0
-      '@aws-sdk/middleware-recursion-detection': 3.329.0
-      '@aws-sdk/middleware-retry': 3.329.0
-      '@aws-sdk/middleware-serde': 3.329.0
-      '@aws-sdk/middleware-signing': 3.329.0
-      '@aws-sdk/middleware-stack': 3.329.0
-      '@aws-sdk/middleware-user-agent': 3.332.0
-      '@aws-sdk/node-config-provider': 3.329.0
-      '@aws-sdk/node-http-handler': 3.329.0
-      '@aws-sdk/protocol-http': 3.329.0
-      '@aws-sdk/smithy-client': 3.329.0
-      '@aws-sdk/types': 3.329.0
-      '@aws-sdk/url-parser': 3.329.0
-      '@aws-sdk/util-base64': 3.310.0
-      '@aws-sdk/util-body-length-browser': 3.310.0
-      '@aws-sdk/util-body-length-node': 3.310.0
-      '@aws-sdk/util-defaults-mode-browser': 3.329.0
-      '@aws-sdk/util-defaults-mode-node': 3.329.0
-      '@aws-sdk/util-endpoints': 3.332.0
-      '@aws-sdk/util-retry': 3.329.0
-      '@aws-sdk/util-user-agent-browser': 3.329.0
-      '@aws-sdk/util-user-agent-node': 3.329.0
-      '@aws-sdk/util-utf8': 3.310.0
-      '@aws-sdk/util-waiter': 3.329.0
-      fast-xml-parser: 4.1.2
-      tslib: 2.9.1
     transitivePeerDependencies:
       - aws-crt
 

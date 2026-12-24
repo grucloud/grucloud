@@ -959,7 +959,7 @@ export const createResources = ({ riocuru: { pipe, get, eq, and, find } }) => [
     dependencies: ({ config }) => ({
       cluster: "retail-store",
       subnets: [`retail-store::retail-store-private-${config.region}a`],
-      instanceProfile: "retail-store-managed-nodegroup-1",
+      role: "retail-store-managed-nodegroup-1",
     }),
   },
   {
@@ -986,7 +986,7 @@ export const createResources = ({ riocuru: { pipe, get, eq, and, find } }) => [
     dependencies: ({ config }) => ({
       cluster: "retail-store",
       subnets: [`retail-store::retail-store-private-${config.region}b`],
-      instanceProfile: "retail-store-managed-nodegroup-2",
+      role: "retail-store-managed-nodegroup-2",
     }),
   },
   {
@@ -1013,7 +1013,7 @@ export const createResources = ({ riocuru: { pipe, get, eq, and, find } }) => [
     dependencies: ({ config }) => ({
       cluster: "retail-store",
       subnets: [`retail-store::retail-store-private-${config.region}c`],
-      instanceProfile: "retail-store-managed-nodegroup-3",
+      role: "retail-store-managed-nodegroup-3",
     }),
   },
   {

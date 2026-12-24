@@ -35,16 +35,13 @@ export const fnSpecs = ({ config }) =>
       //TODO the generated environmentVariables should be empty
       environmentVariables: [],
       decorate: ({ httpClient }) =>
-        pipe(
-          () => ({
-            sharedKeys: pipe(
-              get("id"),
-              append("/sharedKeys?api-version=2020-08-01"),
-              httpClient.post,
-              get("data")
-            ),
-          }),
-          assign
-        )(),
+        assign({
+          sharedKeys: pipe(
+            get("id"),
+            append("/sharedKeys?api-version=2020-08-01"),
+            httpClient.post,
+            get("data")
+          ),
+        })(),
     },
   ])();

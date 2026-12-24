@@ -38,7 +38,7 @@ export default pipe(
     {
       type: "ServiceAccount",
       Client: GcpServiceAccount,
-      inferName: () => pipe(() => "accountId", get),
+      inferName: () => get("accountId"),
       //TODO remove
       methods: {
         get: {
@@ -60,9 +60,8 @@ export default pipe(
           serviceAccount: { displayName, description },
         })),
       compare: compareGoogle({
-        filterTarget: () => pipe(() => "serviceAccount", get),
-        filterLive: () =>
-          pipe(() => ["displayName", "description", "name"], pick),
+        filterTarget: () => get("serviceAccount"),
+        filterLive: () => pick(["displayName", "description", "name"]),
       }),
     },
     {
@@ -74,12 +73,12 @@ export default pipe(
       Client: GcpIamPolicy,
       isOurMinion: () => true,
       compare: compareIamPolicy,
-      filterLive: () => pipe(() => ["bindings"], pick),
+      filterLive: () => pick(["bindings"]),
       ignoreResource: () => () => true,
     },
     {
       type: "Binding",
-      inferName: () => pipe(() => "role", get),
+      inferName: () => get("role"),
       Client: GcpIamBinding,
       isOurMinion: isOurMinionIamBinding,
       compare: compareGoogle({
@@ -92,7 +91,7 @@ export default pipe(
             assert(true);
           }),
       }),
-      filterLive: () => pipe(() => ["role"], pick),
+      filterLive: () => pick(["role"]),
       dependencies: {
         serviceAccounts: { type: "ServiceAccount", group: "iam", list: true },
       },

@@ -9,16 +9,6 @@ export const createResources = ({ riocuru: { pipe, get, eq, and, find } }) => [
     }),
   },
   {
-    type: "Environment",
-    group: "Cloud9",
-    properties: ({}) => ({
-      connectionType: "CONNECT_SSH",
-      description: "",
-      name: "eks-workshop",
-      instanceType: "t3.medium",
-    }),
-  },
-  {
     type: "Rule",
     group: "CloudWatchEvents",
     properties: ({}) => ({

@@ -503,19 +503,16 @@ const fnSpecs = pipe(
       }),
       //TODO use compareK8s
       compare: compare({
-        filterTarget: () => pipe(() => ["apiVersion", "kind"], omit),
+        filterTarget: () => omit(["apiVersion", "kind"]),
         filterLive: () =>
-          pipe(
-            () => [
-              "spec",
-              "metadata.uid",
-              "metadata.resourceVersion",
-              "metadata.creationTimestamp",
-              "metadata.labels",
-              "status",
-            ],
-            omit
-          ),
+          omit([
+            "spec",
+            "metadata.uid",
+            "metadata.resourceVersion",
+            "metadata.creationTimestamp",
+            "metadata.labels",
+            "status",
+          ]),
       }),
     },
     // https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.25/#networkpolicy-v1-networking-k8s-io
@@ -823,7 +820,7 @@ const fnSpecs = pipe(
         },
       },
       compare: compareK8s({
-        filterAll: () => pipe(() => ["spec.clusterIP", "spec.type"], omit),
+        filterAll: () => omit(["spec.clusterIP", "spec.type"]),
       }),
       omitProperties: ["spec.clusterIPs", "spec.externalTrafficPolicy"],
       propertiesDefault: {

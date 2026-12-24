@@ -926,7 +926,7 @@ export const fnSpecs = ({ config }) =>
       {
         type: "VirtualNetworkGateway",
         filterLiveExtra: () =>
-          pipe(() => ["properties.bgpSettings.bgpPeeringAddresses"], omit),
+          omit(["properties.bgpSettings.bgpPeeringAddresses"]),
         // Refresh the ip addresses which should now contain the ip address property
         create: {
           postCreate: ({ dependencies: { publicIpAddresses = [] } }) =>
@@ -1035,63 +1035,60 @@ export const fnSpecs = ({ config }) =>
           },
         },
         filterLiveExtra: ({ lives, providerConfig }) =>
-          pipe(
-            () => ({
-              properties: pipe(
-                get("properties"),
-                pipe(
-                  tap(({ gatewayIpAddress }) => {
-                    assert(gatewayIpAddress);
-                  }),
-                  assign({
-                    gatewayIpAddress: ({ gatewayIpAddress }) =>
-                      pipe(
-                        () => lives,
-                        all({
-                          ec2VpnConnection: findEC2VpnConnectionByIp({
-                            gatewayIpAddress,
-                          }),
-                          googleVpnTunnel: findGcpVpnTunnelByIp({
-                            gatewayIpAddress,
-                          }),
+          assign({
+            properties: pipe(
+              get("properties"),
+              pipe(
+                tap(({ gatewayIpAddress }) => {
+                  assert(gatewayIpAddress);
+                }),
+                assign({
+                  gatewayIpAddress: ({ gatewayIpAddress }) =>
+                    pipe(
+                      () => lives,
+                      all({
+                        ec2VpnConnection: findEC2VpnConnectionByIp({
+                          gatewayIpAddress,
                         }),
-                        switchCase(
-                          get("ec2VpnConnection"),
-                          ({ ec2VpnConnection: { id, live } }) =>
-                            pipe(
-                              () => live,
-                              findVpnConnectionIndex({ gatewayIpAddress }),
-                              (index) =>
-                                pipe(
-                                  () => id,
-                                  replaceWithName({
-                                    groupType: "EC2::VpnConnection",
-                                    path: `live.Options.TunnelOptions[${index}].OutsideIpAddress`,
-                                    providerConfig,
-                                    lives,
-                                  })
-                                )()
-                            )(),
-                          get("googleVpnTunnel"),
-                          ({ googleVpnTunnel: { id, live } }) =>
-                            pipe(
-                              () => id,
-                              replaceWithName({
-                                groupType: "compute::Address",
-                                path: `live.address`,
-                                providerConfig,
-                                lives,
-                              })
-                            )(),
-                          () => gatewayIpAddress
-                        )
-                      )(),
-                  })
-                )
-              ),
-            }),
-            assign
-          ),
+                        googleVpnTunnel: findGcpVpnTunnelByIp({
+                          gatewayIpAddress,
+                        }),
+                      }),
+                      switchCase(
+                        get("ec2VpnConnection"),
+                        ({ ec2VpnConnection: { id, live } }) =>
+                          pipe(
+                            () => live,
+                            findVpnConnectionIndex({ gatewayIpAddress }),
+                            (index) =>
+                              pipe(
+                                () => id,
+                                replaceWithName({
+                                  groupType: "EC2::VpnConnection",
+                                  path: `live.Options.TunnelOptions[${index}].OutsideIpAddress`,
+                                  providerConfig,
+                                  lives,
+                                })
+                              )()
+                          )(),
+                        get("googleVpnTunnel"),
+                        ({ googleVpnTunnel: { id, live } }) =>
+                          pipe(
+                            () => id,
+                            replaceWithName({
+                              groupType: "compute::Address",
+                              path: `live.address`,
+                              providerConfig,
+                              lives,
+                            })
+                          )(),
+                        () => gatewayIpAddress
+                      )
+                    )(),
+                })
+              )
+            ),
+          }),
       },
       {
         type: "VirtualNetworkGatewayConnectionSharedKey",
@@ -1120,39 +1117,36 @@ export const fnSpecs = ({ config }) =>
           },
         ],
         filterLiveExtra: ({ lives, providerConfig }) =>
-          pipe(
-            () => ({
-              value: ({ value }) =>
-                pipe(
-                  () => lives,
-                  findEC2VpcConnection({ value }),
-                  switchCase(
-                    isEmpty,
-                    () => value,
-                    ({ id, live }) =>
-                      pipe(
-                        () => live,
-                        get("Options.TunnelOptions"),
-                        findIndex(eq(get("PreSharedKey"), value)),
-                        tap((index) => {
-                          assert(index >= 0);
-                        }),
-                        (index) =>
-                          pipe(
-                            () => id,
-                            replaceWithName({
-                              groupType: "EC2::VpnConnection",
-                              path: `live.Options.TunnelOptions[${index}].PreSharedKey`,
-                              providerConfig,
-                              lives,
-                            })
-                          )()
-                      )()
-                  )
-                )(),
-            }),
-            assign
-          ),
+          assign({
+            value: ({ value }) =>
+              pipe(
+                () => lives,
+                findEC2VpcConnection({ value }),
+                switchCase(
+                  isEmpty,
+                  () => value,
+                  ({ id, live }) =>
+                    pipe(
+                      () => live,
+                      get("Options.TunnelOptions"),
+                      findIndex(eq(get("PreSharedKey"), value)),
+                      tap((index) => {
+                        assert(index >= 0);
+                      }),
+                      (index) =>
+                        pipe(
+                          () => id,
+                          replaceWithName({
+                            groupType: "EC2::VpnConnection",
+                            path: `live.Options.TunnelOptions[${index}].PreSharedKey`,
+                            providerConfig,
+                            lives,
+                          })
+                        )()
+                    )()
+                )
+              )(),
+          }),
         dependencies: {
           resourceGroup: {
             type: "ResourceGroup",

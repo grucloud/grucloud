@@ -72,7 +72,7 @@ export const fnSpecs = ({ config }) =>
         type: "RoleDefinition",
         hideResource: () => eq(get("properties.type"), "BuiltInRole"),
         managedByOther: () => eq(get("properties.type"), "BuiltInRole"),
-        findName: () => pipe(() => "properties.roleName", get),
+        findName: () => get("properties.roleName"),
       },
       {
         type: "RoleAssignment",
