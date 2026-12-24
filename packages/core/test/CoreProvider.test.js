@@ -7,6 +7,7 @@ import {
   get,
   map,
   noop,
+  pick,
   pipe,
   tap,
   tryCatch,
@@ -171,6 +172,21 @@ describe("CoreProvider start", function () {
         message: "no credentials",
         events: ["test::start RUNNING", "test::start ERROR", "Test ERROR"],
       })
+    ));
+});
+
+describe("CoreProvider methods", function () {
+  it("does not expose its internals", () =>
+    pipe(
+      {},
+      createProvider,
+      pick([
+        "getMapNameToResource",
+        "getResourceFromLive",
+        "hookAdd",
+        "targetResourcesBuildMap",
+      ]),
+      isEqualTo({})
     ));
 });
 

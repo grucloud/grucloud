@@ -291,16 +291,6 @@ const makeHookAdd =
       setHook(name)
     )();
 
-const makeGetResourceFromLive =
-  ({ mapNameToResource }) =>
-  ({ uri }) =>
-    pipe(
-      tap(() => {
-        assert(uri);
-      }),
-      () => mapNameToResource.get(uri)
-    )();
-
 const makeTargetResourcesAdd =
   ({ resourcesSet }) =>
   (resource) =>
@@ -441,7 +431,6 @@ const makeCreateClientFromSpec =
   ({
     getTargetResources,
     getResourcesByType,
-    getResourceFromLive,
     getResource,
     getProviderConfig,
     providerName,
@@ -453,7 +442,6 @@ const makeCreateClientFromSpec =
     createClient({
       getTargetResources,
       getResourcesByType,
-      getResourceFromLive,
       getResource,
       spec,
       config: getProviderConfig(),
@@ -1771,7 +1759,6 @@ const buildProviderBase = ({
   toType,
   servicesList,
   resourcesList,
-  getResourceFromLive,
   spinnersStopProvider,
   spinnersStartHook,
   spinnersStartQuery,
@@ -1796,15 +1783,12 @@ const buildProviderBase = ({
   register,
   runOnDeployed,
   runOnDestroyed,
-  hookAdd,
   info,
   init,
   unInit,
   startBase,
   getSpecs,
-  getMapNameToResource,
   generateCode,
-  targetResourcesBuildMap,
   getListHof,
 }) => ({
   toString,
@@ -1825,7 +1809,6 @@ const buildProviderBase = ({
   type: toType,
   servicesList,
   resourcesList,
-  getResourceFromLive,
   spinnersStopProvider,
   spinnersStartHook,
   spinnersStartQuery,
@@ -1850,7 +1833,6 @@ const buildProviderBase = ({
   register,
   runOnDeployed,
   runOnDestroyed,
-  hookAdd,
   info: pipe(
     () => ({
       provider: toString(),
@@ -1865,9 +1847,7 @@ const buildProviderBase = ({
   unInit,
   start: startBase,
   getSpecs,
-  getMapNameToResource,
   generateCode,
-  targetResourcesBuildMap,
   getListHof,
 });
 
@@ -1987,7 +1967,6 @@ const CoreProvider = ({
         ({ mapNameToResource }) =>
         () =>
           mapNameToResource,
-      getResourceFromLive: makeGetResourceFromLive,
       getTargetGroupTypes: ({ mapTypeToResources }) =>
         pipe(() => [...mapTypeToResources.keys()]),
       targetResourcesAdd: makeTargetResourcesAdd,
