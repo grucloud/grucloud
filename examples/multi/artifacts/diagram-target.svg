@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1540.64" height="1501.16" viewBox="-40 -72 1540.64 1501.16" font-family="Helvetica, Arial, sans-serif"><rect x="-40" y="-72" width="1540.64" height="1501.16" fill="#fafafa" stroke="#fafafa"></rect>
+<text x="663.69" y="-40" font-size="22" font-weight="bold" fill="#383838">Project multi</text>
+<text x="671.64" y="-14" font-size="16" font-weight="bold" fill="#707070">Target Diagram</text>
+<g class="frame"><rect x="-24" y="0" width="1194.82" height="654" fill="#f5f5f5" stroke="#f5f5f5"></rect>
+<text x="-12" y="642" font-size="20" font-weight="bold" fill="#707070">Provider aws</text></g>
+<g class="frame"><rect x="-16" y="8" width="1178.82" height="606" fill="#eeeeee" stroke="#eeeeee"></rect>
+<text x="-4" y="602" font-size="20" font-weight="bold" fill="#707070"></text></g>
+<g class="frame"><rect x="10.25" y="662" width="1474.39" height="348.16" fill="#f5f5f5" stroke="#f5f5f5"></rect>
+<text x="22.25" y="998.16" font-size="20" font-weight="bold" fill="#707070">Provider azure</text></g>
+<g class="frame"><rect x="18.25" y="670" width="1458.39" height="300.16" fill="#eeeeee" stroke="#eeeeee"></rect>
+<text x="30.25" y="958.16" font-size="20" font-weight="bold" fill="#707070"></text></g>
+<g class="frame"><rect x="27.57" y="1018.16" width="548.52" height="395" fill="#f5f5f5" stroke="#f5f5f5"></rect>
+<text x="39.57" y="1401.16" font-size="20" font-weight="bold" fill="#707070">Provider google</text></g>
+<g class="frame"><rect x="35.57" y="1026.16" width="532.52" height="347" fill="#eeeeee" stroke="#eeeeee"></rect>
+<text x="47.57" y="1361.16" font-size="20" font-weight="bold" fill="#707070"></text></g>
+<g class="arrow"><title>ElasticIpAddressAssociation::eip-attach::myip::web-server-ec2-vpc -&gt; ElasticIpAddress::myip</title>
+<path d="M286.29,89L286.29,89C303.29,89 303.29,52 320.29,52L361.62,52" fill="none" stroke="#707070"></path>
+<polygon points="371.62,52 361.62,48.5 361.62,55.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>ElasticIpAddressAssociation::eip-attach::myip::web-server-ec2-vpc -&gt; Instance::web-server-ec2-vpc</title>
+<path d="M286.29,89L286.29,89C303.29,89 303.29,126 320.29,126L377.18,126" fill="none" stroke="#707070"></path>
+<polygon points="387.18,126 377.18,122.5 377.18,129.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>Instance::web-server-ec2-vpc -&gt; Subnet::vpc-ec2-example::subnet</title>
+<path d="M551.65,126L608.54,126C625.54,126 625.54,347.82 642.54,347.82L677.19,347.82" fill="none" stroke="#707070"></path>
+<polygon points="687.19,347.82 677.19,344.32 677.19,351.32" fill="#707070"></polygon></g>
+<g class="arrow"><title>Instance::web-server-ec2-vpc -&gt; KeyPair::kp-ec2-vpc</title>
+<path d="M551.65,126L608.54,126L642.54,126L715.88,126" fill="none" stroke="#707070"></path>
+<polygon points="725.88,126 715.88,122.5 715.88,129.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>Instance::web-server-ec2-vpc -&gt; SecurityGroup::sg::vpc-ec2-example::security-group</title>
+<path d="M551.65,126L608.54,126C625.54,126 625.54,273.82 642.54,273.82L644.3,273.82" fill="none" stroke="#707070"></path>
+<polygon points="654.3,273.82 644.3,270.32 644.3,277.32" fill="#707070"></polygon></g>
+<g class="arrow"><title>InternetGatewayAttachment::ig-attach::ig::vpc-ec2-example -&gt; Vpc::vpc-ec2-example</title>
+<path d="M608.54,570L608.54,570C630.54,570 630.54,533.82 652.54,533.82L924.58,533.82C941.58,533.82 941.58,422.22 958.58,422.22L991.02,422.22" fill="none" stroke="#707070"></path>
+<polygon points="1001.02,422.22 991.02,418.72 991.02,425.72" fill="#707070"></polygon></g>
+<g class="arrow"><title>InternetGatewayAttachment::ig-attach::ig::vpc-ec2-example -&gt; InternetGateway::ig</title>
+<path d="M608.54,570L608.54,570C625.54,570 625.54,495.82 642.54,495.82L683.43,495.82" fill="none" stroke="#707070"></path>
+<polygon points="693.43,495.82 683.43,492.32 683.43,499.32" fill="#707070"></polygon></g>
+<g class="arrow"><title>Route::vpc-ec2-example::route-table::igw::0.0.0.0/0 -&gt; InternetGateway::ig</title>
+<path d="M602.35,496L608.54,496C625.54,496 625.54,495.82 642.54,495.82L683.43,495.82" fill="none" stroke="#707070"></path>
+<polygon points="693.43,495.82 683.43,492.32 683.43,499.32" fill="#707070"></polygon></g>
+<g class="arrow"><title>Route::vpc-ec2-example::route-table::igw::0.0.0.0/0 -&gt; RouteTable::vpc-ec2-example::route-table</title>
+<path d="M602.35,496L608.54,496C625.54,496 625.54,421.82 642.54,421.82L662.97,421.82" fill="none" stroke="#707070"></path>
+<polygon points="672.97,421.82 662.97,418.32 662.97,425.32" fill="#707070"></polygon></g>
+<g class="arrow"><title>RouteTable::vpc-ec2-example::route-table -&gt; Vpc::vpc-ec2-example</title>
+<path d="M904.15,421.82L924.58,421.82C941.58,421.82 941.58,422.22 958.58,422.22L991.02,422.22" fill="none" stroke="#707070"></path>
+<polygon points="1001.02,422.22 991.02,418.72 991.02,425.72" fill="#707070"></polygon></g>
+<g class="arrow"><title>RouteTableAssociation::rt-assoc::vpc-ec2-example::route-table::vpc-ec2-example::subnet -&gt; RouteTable::vpc-ec2-example::route-table</title>
+<path d="M604.57,422L608.54,422C625.54,422 625.54,421.82 642.54,421.82L662.97,421.82" fill="none" stroke="#707070"></path>
+<polygon points="672.97,421.82 662.97,418.32 662.97,425.32" fill="#707070"></polygon></g>
+<g class="arrow"><title>RouteTableAssociation::rt-assoc::vpc-ec2-example::route-table::vpc-ec2-example::subnet -&gt; Subnet::vpc-ec2-example::subnet</title>
+<path d="M604.57,422L608.54,422C625.54,422 625.54,347.82 642.54,347.82L677.19,347.82" fill="none" stroke="#707070"></path>
+<polygon points="687.19,347.82 677.19,344.32 677.19,351.32" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroup::sg::vpc-ec2-example::security-group -&gt; Vpc::vpc-ec2-example</title>
+<path d="M922.82,273.82L924.58,273.82C941.58,273.82 941.58,422.22 958.58,422.22L991.02,422.22" fill="none" stroke="#707070"></path>
+<polygon points="1001.02,422.22 991.02,418.72 991.02,425.72" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroupRuleIngress::sg::vpc-ec2-example::security-group-rule-ingress-icmp -&gt; SecurityGroup::sg::vpc-ec2-example::security-group</title>
+<path d="M603.67,274L608.54,274C625.54,274 625.54,273.82 642.54,273.82L644.3,273.82" fill="none" stroke="#707070"></path>
+<polygon points="654.3,273.82 644.3,270.32 644.3,277.32" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroupRuleIngress::sg::vpc-ec2-example::security-group-rule-ingress-tcp-22 -&gt; SecurityGroup::sg::vpc-ec2-example::security-group</title>
+<path d="M603.67,348L608.54,348C625.54,348 625.54,273.82 642.54,273.82L644.3,273.82" fill="none" stroke="#707070"></path>
+<polygon points="654.3,273.82 644.3,270.32 644.3,277.32" fill="#707070"></polygon></g>
+<g class="arrow"><title>Subnet::vpc-ec2-example::subnet -&gt; Vpc::vpc-ec2-example</title>
+<path d="M889.93,347.82L924.58,347.82C941.58,347.82 941.58,422.22 958.58,422.22L991.02,422.22" fill="none" stroke="#707070"></path>
+<polygon points="1001.02,422.22 991.02,418.72 991.02,425.72" fill="#707070"></polygon></g>
+<g class="arrow"><title>VolumeAttachment::vol-attachment::volume::web-server-ec2-vpc -&gt; Volume::volume</title>
+<path d="M281.41,163L286.29,163C303.29,163 303.29,200 320.29,200L397.63,200" fill="none" stroke="#707070"></path>
+<polygon points="407.63,200 397.63,196.5 397.63,203.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>VolumeAttachment::vol-attachment::volume::web-server-ec2-vpc -&gt; Instance::web-server-ec2-vpc</title>
+<path d="M281.41,163L286.29,163C303.29,163 303.29,126 320.29,126L377.18,126" fill="none" stroke="#707070"></path>
+<polygon points="387.18,126 377.18,122.5 377.18,129.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>SshPublicKey::rg-vm::mykeypair -&gt; ResourceGroup::rg-vm</title>
+<path d="M574.76,714L608.54,714C630.54,714 630.54,728.16 652.54,728.16L924.58,728.16C946.58,728.16 946.58,746.67 968.58,746.67L1179.26,746.67C1196.26,746.67 1196.26,825.74 1213.26,825.74L1213.26,825.74" fill="none" stroke="#707070"></path>
+<polygon points="1223.26,825.74 1213.26,822.24 1213.26,829.24" fill="#707070"></polygon></g>
+<g class="arrow"><title>VirtualMachine::rg-vm::vm -&gt; ResourceGroup::rg-vm</title>
+<path d="M252.04,766.82L286.29,766.82C308.29,766.82 308.29,752 330.29,752L608.54,752C630.54,752 630.54,738.16 652.54,738.16L924.58,738.16C946.58,738.16 946.58,756.67 968.58,756.67L1179.26,756.67C1196.26,756.67 1196.26,825.74 1213.26,825.74L1213.26,825.74" fill="none" stroke="#707070"></path>
+<polygon points="1223.26,825.74 1213.26,822.24 1213.26,829.24" fill="#707070"></polygon></g>
+<g class="arrow"><title>VirtualMachine::rg-vm::vm -&gt; SshPublicKey::rg-vm::mykeypair</title>
+<path d="M252.04,766.82L286.29,766.82C303.29,766.82 303.29,714 320.29,714L354.07,714" fill="none" stroke="#707070"></path>
+<polygon points="364.07,714 354.07,710.5 354.07,717.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>VirtualMachine::rg-vm::vm -&gt; NetworkInterface::rg-vm::network-interface</title>
+<path d="M252.04,766.82L286.29,766.82C303.29,766.82 303.29,849.27 320.29,849.27L345.62,849.27" fill="none" stroke="#707070"></path>
+<polygon points="355.62,849.27 345.62,845.77 345.62,852.77" fill="#707070"></polygon></g>
+<g class="arrow"><title>NetworkInterface::rg-vm::network-interface -&gt; ResourceGroup::rg-vm</title>
+<path d="M583.21,849.27L608.54,849.27C630.54,849.27 630.54,888.16 652.54,888.16L924.58,888.16C946.58,888.16 946.58,852.02 968.58,852.02L1179.26,852.02C1196.26,852.02 1196.26,825.74 1213.26,825.74L1213.26,825.74" fill="none" stroke="#707070"></path>
+<polygon points="1223.26,825.74 1213.26,822.24 1213.26,829.24" fill="#707070"></polygon></g>
+<g class="arrow"><title>NetworkInterface::rg-vm::network-interface -&gt; NetworkSecurityGroup::rg-vm::security-group</title>
+<path d="M583.21,849.27L608.54,849.27C625.54,849.27 625.54,776.16 642.54,776.16L642.54,776.16" fill="none" stroke="#707070"></path>
+<polygon points="652.54,776.16 642.54,772.66 642.54,779.66" fill="#707070"></polygon></g>
+<g class="arrow"><title>NetworkInterface::rg-vm::network-interface -&gt; PublicIPAddress::rg-vm::ip-address</title>
+<path d="M583.21,849.27L608.54,849.27C625.54,849.27 625.54,850.16 642.54,850.16L666.1,850.16" fill="none" stroke="#707070"></path>
+<polygon points="676.1,850.16 666.1,846.66 666.1,853.66" fill="#707070"></polygon></g>
+<g class="arrow"><title>NetworkInterface::rg-vm::network-interface -&gt; Subnet::rg-vm::virtual-network::subnet</title>
+<path d="M583.21,849.27L608.54,849.27C625.54,849.27 625.54,926.16 642.54,926.16L661.2,926.16" fill="none" stroke="#707070"></path>
+<polygon points="671.2,926.16 661.2,922.66 661.2,929.66" fill="#707070"></polygon></g>
+<g class="arrow"><title>NetworkSecurityGroup::rg-vm::security-group -&gt; ResourceGroup::rg-vm</title>
+<path d="M924.58,776.16L924.58,776.16C946.58,776.16 946.58,800.95 968.58,800.95L1179.26,800.95C1196.26,800.95 1196.26,825.74 1213.26,825.74L1213.26,825.74" fill="none" stroke="#707070"></path>
+<polygon points="1223.26,825.74 1213.26,822.24 1213.26,829.24" fill="#707070"></polygon></g>
+<g class="arrow"><title>PublicIPAddress::rg-vm::ip-address -&gt; ResourceGroup::rg-vm</title>
+<path d="M901.02,850.16L924.58,850.16C946.58,850.16 946.58,837.95 968.58,837.95L1179.26,837.95C1196.26,837.95 1196.26,825.74 1213.26,825.74L1213.26,825.74" fill="none" stroke="#707070"></path>
+<polygon points="1223.26,825.74 1213.26,822.24 1213.26,829.24" fill="#707070"></polygon></g>
+<g class="arrow"><title>Subnet::rg-vm::virtual-network::subnet -&gt; ResourceGroup::rg-vm</title>
+<path d="M905.92,926.16L924.58,926.16C946.58,926.16 946.58,928.02 968.58,928.02L1179.26,928.02C1196.26,928.02 1196.26,825.74 1213.26,825.74L1213.26,825.74" fill="none" stroke="#707070"></path>
+<polygon points="1223.26,825.74 1213.26,822.24 1213.26,829.24" fill="#707070"></polygon></g>
+<g class="arrow"><title>Subnet::rg-vm::virtual-network::subnet -&gt; VirtualNetwork::rg-vm::virtual-network</title>
+<path d="M905.92,926.16L924.58,926.16C941.58,926.16 941.58,890.02 958.58,890.02L958.58,890.02" fill="none" stroke="#707070"></path>
+<polygon points="968.58,890.02 958.58,886.52 958.58,893.52" fill="#707070"></polygon></g>
+<g class="arrow"><title>VirtualNetwork::rg-vm::virtual-network -&gt; ResourceGroup::rg-vm</title>
+<path d="M1179.26,890.02L1179.26,890.02C1196.26,890.02 1196.26,825.74 1213.26,825.74L1213.26,825.74" fill="none" stroke="#707070"></path>
+<polygon points="1223.26,825.74 1213.26,822.24 1213.26,829.24" fill="#707070"></polygon></g>
+<g class="arrow"><title>Instance::webserver -&gt; Address::ip-webserver</title>
+<path d="M226.26,1107.16L286.29,1107.16C303.29,1107.16 303.29,1070.16 320.29,1070.16L376.74,1070.16" fill="none" stroke="#707070"></path>
+<polygon points="386.74,1070.16 376.74,1066.66 376.74,1073.66" fill="#707070"></polygon></g>
+<g class="arrow"><title>Instance::webserver -&gt; Disk::disk</title>
+<path d="M226.26,1107.16L286.29,1107.16C303.29,1107.16 303.29,1144.16 320.29,1144.16L391.86,1144.16" fill="none" stroke="#707070"></path>
+<polygon points="401.86,1144.16 391.86,1140.66 391.86,1147.66" fill="#707070"></polygon></g>
+<g class="box"><title>ElasticIpAddress::myip</title>
+<rect x="371.62" y="24" width="195.6" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="383.62" y="46" font-size="16" font-weight="bold" fill="#707070">EC2::ElasticIpAddress</text>
+<text x="383.62" y="68" font-size="16" font-weight="normal" fill="#383838">myip</text></g>
+<g class="box"><title>ElasticIpAddressAssociation::eip-attach::myip::web-server-ec2-vpc</title>
+<rect x="0" y="61" width="286.29" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="12" y="83" font-size="16" font-weight="bold" fill="#707070">EC2::ElasticIpAddressAssociation</text>
+<text x="12" y="105" font-size="16" font-weight="normal" fill="#383838">eip-attach::myip::web-server-ec2...</text></g>
+<g class="box"><title>Instance::web-server-ec2-vpc</title>
+<rect x="387.18" y="98" width="164.46" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="399.18" y="120" font-size="16" font-weight="bold" fill="#707070">EC2::Instance</text>
+<text x="399.18" y="142" font-size="16" font-weight="normal" fill="#383838">web-server-ec2-vpc</text></g>
+<g class="box"><title>InternetGateway::ig</title>
+<rect x="693.43" y="467.82" width="190.26" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="705.43" y="489.82" font-size="16" font-weight="bold" fill="#707070">EC2::InternetGateway</text>
+<text x="705.43" y="511.82" font-size="16" font-weight="normal" fill="#383838">ig</text></g>
+<g class="box"><title>InternetGatewayAttachment::ig-attach::ig::vpc-ec2-example</title>
+<rect x="330.29" y="542" width="278.26" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="342.29" y="564" font-size="16" font-weight="bold" fill="#707070">EC2::InternetGatewayAttachment</text>
+<text x="342.29" y="586" font-size="16" font-weight="normal" fill="#383838">ig-attach::ig::vpc-ec2-example</text></g>
+<g class="box"><title>KeyPair::kp-ec2-vpc</title>
+<rect x="725.88" y="98" width="125.36" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="737.88" y="120" font-size="16" font-weight="bold" fill="#707070">EC2::KeyPair</text>
+<text x="737.88" y="142" font-size="16" font-weight="normal" fill="#383838">kp-ec2-vpc</text></g>
+<g class="box"><title>Route::vpc-ec2-example::route-table::igw::0.0.0.0/0</title>
+<rect x="336.48" y="468" width="265.87" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="348.48" y="490" font-size="16" font-weight="bold" fill="#707070">EC2::Route</text>
+<text x="348.48" y="512" font-size="16" font-weight="normal" fill="#383838">vpc-ec2-example::route-table::ig...</text></g>
+<g class="box"><title>RouteTable::vpc-ec2-example::route-table</title>
+<rect x="672.97" y="393.82" width="231.18" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="684.97" y="415.82" font-size="16" font-weight="bold" fill="#707070">EC2::RouteTable</text>
+<text x="684.97" y="437.82" font-size="16" font-weight="normal" fill="#383838">vpc-ec2-example::route-table</text></g>
+<g class="box"><title>RouteTableAssociation::rt-assoc::vpc-ec2-example::route-table::vpc-ec2-example::subnet</title>
+<rect x="334.26" y="394" width="270.3" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="346.26" y="416" font-size="16" font-weight="bold" fill="#707070">EC2::RouteTableAssociation</text>
+<text x="346.26" y="438" font-size="16" font-weight="normal" fill="#383838">rt-assoc::vpc-ec2-example::route...</text></g>
+<g class="box"><title>SecurityGroup::sg::vpc-ec2-example::security-group</title>
+<rect x="654.3" y="245.82" width="268.51" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="666.3" y="267.82" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroup</text>
+<text x="666.3" y="289.82" font-size="16" font-weight="normal" fill="#383838">sg::vpc-ec2-example::security-gr...</text></g>
+<g class="box"><title>SecurityGroupRuleIngress::sg::vpc-ec2-example::security-group-rule-ingress-icmp</title>
+<rect x="335.16" y="246" width="268.51" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="347.16" y="268" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
+<text x="347.16" y="290" font-size="16" font-weight="normal" fill="#383838">sg::vpc-ec2-example::security-gr...</text></g>
+<g class="box"><title>SecurityGroupRuleIngress::sg::vpc-ec2-example::security-group-rule-ingress-tcp-22</title>
+<rect x="335.16" y="320" width="268.51" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="347.16" y="342" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
+<text x="347.16" y="364" font-size="16" font-weight="normal" fill="#383838">sg::vpc-ec2-example::security-gr...</text></g>
+<g class="box"><title>Subnet::vpc-ec2-example::subnet</title>
+<rect x="687.19" y="319.82" width="202.74" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="699.19" y="341.82" font-size="16" font-weight="bold" fill="#707070">EC2::Subnet</text>
+<text x="699.19" y="363.82" font-size="16" font-weight="normal" fill="#383838">vpc-ec2-example::subnet</text></g>
+<g class="box"><title>Volume::volume</title>
+<rect x="407.63" y="172" width="123.57" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="419.63" y="194" font-size="16" font-weight="bold" fill="#707070">EC2::Volume</text>
+<text x="419.63" y="216" font-size="16" font-weight="normal" fill="#383838">volume</text></g>
+<g class="box"><title>VolumeAttachment::vol-attachment::volume::web-server-ec2-vpc</title>
+<rect x="4.88" y="135" width="276.53" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="16.88" y="157" font-size="16" font-weight="bold" fill="#707070">EC2::VolumeAttachment</text>
+<text x="16.88" y="179" font-size="16" font-weight="normal" fill="#383838">vol-attachment::volume::web-serv...</text></g>
+<g class="box"><title>Vpc::vpc-ec2-example</title>
+<rect x="1001.02" y="394.22" width="145.81" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1013.02" y="416.22" font-size="16" font-weight="bold" fill="#707070">EC2::Vpc</text>
+<text x="1013.02" y="438.22" font-size="16" font-weight="normal" fill="#383838">vpc-ec2-example</text></g>
+<g class="box"><title>SshPublicKey::rg-vm::mykeypair</title>
+<rect x="364.07" y="686" width="210.69" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="376.07" y="708" font-size="16" font-weight="bold" fill="#707070">Compute::SshPublicKey</text>
+<text x="376.07" y="730" font-size="16" font-weight="normal" fill="#383838">rg-vm::mykeypair</text></g>
+<g class="box"><title>VirtualMachine::rg-vm::vm</title>
+<rect x="34.25" y="738.82" width="217.79" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="46.25" y="760.82" font-size="16" font-weight="bold" fill="#707070">Compute::VirtualMachine</text>
+<text x="46.25" y="782.82" font-size="16" font-weight="normal" fill="#383838">rg-vm::vm</text></g>
+<g class="box"><title>NetworkInterface::rg-vm::network-interface</title>
+<rect x="355.62" y="821.27" width="227.58" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="367.62" y="843.27" font-size="16" font-weight="bold" fill="#707070">Network::NetworkInterface</text>
+<text x="367.62" y="865.27" font-size="16" font-weight="normal" fill="#383838">rg-vm::network-interface</text></g>
+<g class="box"><title>NetworkSecurityGroup::rg-vm::security-group</title>
+<rect x="652.54" y="748.16" width="272.03" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="664.54" y="770.16" font-size="16" font-weight="bold" fill="#707070">Network::NetworkSecurityGroup</text>
+<text x="664.54" y="792.16" font-size="16" font-weight="normal" fill="#383838">rg-vm::security-group</text></g>
+<g class="box"><title>PublicIPAddress::rg-vm::ip-address</title>
+<rect x="676.1" y="822.16" width="224.93" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="688.1" y="844.16" font-size="16" font-weight="bold" fill="#707070">Network::PublicIPAddress</text>
+<text x="688.1" y="866.16" font-size="16" font-weight="normal" fill="#383838">rg-vm::ip-address</text></g>
+<g class="box"><title>Subnet::rg-vm::virtual-network::subnet</title>
+<rect x="671.2" y="898.16" width="234.72" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="683.2" y="920.16" font-size="16" font-weight="bold" fill="#707070">Network::Subnet</text>
+<text x="683.2" y="942.16" font-size="16" font-weight="normal" fill="#383838">rg-vm::virtual-network::subnet</text></g>
+<g class="box"><title>VirtualNetwork::rg-vm::virtual-network</title>
+<rect x="968.58" y="862.02" width="210.69" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="980.58" y="884.02" font-size="16" font-weight="bold" fill="#707070">Network::VirtualNetwork</text>
+<text x="980.58" y="906.02" font-size="16" font-weight="normal" fill="#383838">rg-vm::virtual-network</text></g>
+<g class="box"><title>ResourceGroup::rg-vm</title>
+<rect x="1223.26" y="797.74" width="237.38" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1235.26" y="819.74" font-size="16" font-weight="bold" fill="#707070">Resources::ResourceGroup</text>
+<text x="1235.26" y="841.74" font-size="16" font-weight="normal" fill="#383838">rg-vm</text></g>
+<g class="box"><title>Address::ip-webserver</title>
+<rect x="386.74" y="1042.16" width="165.34" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="398.74" y="1064.16" font-size="16" font-weight="bold" fill="#707070">compute::Address</text>
+<text x="398.74" y="1086.16" font-size="16" font-weight="normal" fill="#383838">ip-webserver</text></g>
+<g class="box"><title>Disk::disk</title>
+<rect x="401.86" y="1116.16" width="135.12" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="413.86" y="1138.16" font-size="16" font-weight="bold" fill="#707070">compute::Disk</text>
+<text x="413.86" y="1160.16" font-size="16" font-weight="normal" fill="#383838">disk</text></g>
+<g class="box"><title>Firewall::firewall-22-80-433</title>
+<rect x="62.69" y="1153.16" width="160.91" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="74.69" y="1175.16" font-size="16" font-weight="bold" fill="#707070">compute::Firewall</text>
+<text x="74.69" y="1197.16" font-size="16" font-weight="normal" fill="#383838">firewall-22-80-433</text></g>
+<g class="box"><title>Firewall::firewall-icmp</title>
+<rect x="62.69" y="1227.16" width="160.91" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="74.69" y="1249.16" font-size="16" font-weight="bold" fill="#707070">compute::Firewall</text>
+<text x="74.69" y="1271.16" font-size="16" font-weight="normal" fill="#383838">firewall-icmp</text></g>
+<g class="box"><title>Instance::webserver</title>
+<rect x="60.02" y="1079.16" width="166.24" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="72.02" y="1101.16" font-size="16" font-weight="bold" fill="#707070">compute::Instance</text>
+<text x="72.02" y="1123.16" font-size="16" font-weight="normal" fill="#383838">webserver</text></g>
+<g class="box"><title>ServiceAccount::sa-test-vm</title>
+<rect x="51.57" y="1301.16" width="183.15" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="63.57" y="1323.16" font-size="16" font-weight="bold" fill="#707070">iam::ServiceAccount</text>
+<text x="63.57" y="1345.16" font-size="16" font-weight="normal" fill="#383838">sa-test-vm</text></g></svg>

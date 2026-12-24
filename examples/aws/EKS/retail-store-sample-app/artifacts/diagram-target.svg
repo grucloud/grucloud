@@ -1,0 +1,769 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1735.69" height="3156" viewBox="-40 -72 1735.69 3156" font-family="Helvetica, Arial, sans-serif"><rect x="-40" y="-72" width="1735.69" height="3156" fill="#fafafa" stroke="#fafafa"></rect>
+<text x="665.86" y="-40" font-size="22" font-weight="bold" fill="#383838">Project retail-store-sample-app</text>
+<text x="769.17" y="-14" font-size="16" font-weight="bold" fill="#707070">Target Diagram</text>
+<g class="frame"><rect x="-24" y="0" width="1703.69" height="3068" fill="#f5f5f5" stroke="#f5f5f5"></rect>
+<text x="-12" y="3056" font-size="20" font-weight="bold" fill="#707070">Provider aws</text></g>
+<g class="frame"><rect x="-16" y="8" width="1687.69" height="3020" fill="#eeeeee" stroke="#eeeeee"></rect>
+<text x="-4" y="3016" font-size="20" font-weight="bold" fill="#707070"></text></g>
+<g class="arrow"><title>InternetGatewayAttachment::ig-attach::retail-store::retail-store -&gt; Vpc::retail-store</title>
+<path d="M988.04,510L998.73,510C1078.73,510 1078.73,705.48 1158.73,705.48L1396.12,705.48C1471.12,705.48 1471.12,1088.29 1546.12,1088.29L1546.12,1088.29" fill="none" stroke="#707070"></path>
+<polygon points="1556.12,1088.29 1546.12,1084.79 1546.12,1091.79" fill="#707070"></polygon></g>
+<g class="arrow"><title>InternetGatewayAttachment::ig-attach::retail-store::retail-store -&gt; InternetGateway::retail-store</title>
+<path d="M988.04,510L998.73,510C1073.73,510 1073.73,583.48 1148.73,583.48L1172.3,583.48" fill="none" stroke="#707070"></path>
+<polygon points="1182.3,583.48 1172.3,579.98 1172.3,586.98" fill="#707070"></polygon></g>
+<g class="arrow"><title>NatGateway::retail-store-us-east-1a -&gt; Subnet::retail-store::retail-store-public-us-east-1a</title>
+<path d="M939.16,52L998.73,52C1073.73,52 1073.73,287.48 1148.73,287.48L1149.18,287.48" fill="none" stroke="#707070"></path>
+<polygon points="1159.18,287.48 1149.18,283.98 1149.18,290.98" fill="#707070"></polygon></g>
+<g class="arrow"><title>NatGateway::retail-store-us-east-1a -&gt; ElasticIpAddress::retail-store-us-east-1a</title>
+<path d="M939.16,52L998.73,52L1148.73,52L1169.63,52" fill="none" stroke="#707070"></path>
+<polygon points="1179.63,52 1169.63,48.5 1169.63,55.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>Subnet::retail-store::retail-store-private-us-east-1a -&gt; Vpc::retail-store</title>
+<path d="M1396.12,1132.38L1396.12,1132.38C1471.12,1132.38 1471.12,1088.29 1546.12,1088.29L1546.12,1088.29" fill="none" stroke="#707070"></path>
+<polygon points="1556.12,1088.29 1546.12,1084.79 1546.12,1091.79" fill="#707070"></polygon></g>
+<g class="arrow"><title>Subnet::retail-store::retail-store-private-us-east-1b -&gt; Vpc::retail-store</title>
+<path d="M1396.12,922.61L1396.12,922.61C1471.12,922.61 1471.12,1088.29 1546.12,1088.29L1546.12,1088.29" fill="none" stroke="#707070"></path>
+<polygon points="1556.12,1088.29 1546.12,1084.79 1546.12,1091.79" fill="#707070"></polygon></g>
+<g class="arrow"><title>Subnet::retail-store::retail-store-private-us-east-1c -&gt; Vpc::retail-store</title>
+<path d="M1396.12,996.61L1396.12,996.61C1471.12,996.61 1471.12,1088.29 1546.12,1088.29L1546.12,1088.29" fill="none" stroke="#707070"></path>
+<polygon points="1556.12,1088.29 1546.12,1084.79 1546.12,1091.79" fill="#707070"></polygon></g>
+<g class="arrow"><title>Subnet::retail-store::retail-store-public-us-east-1a -&gt; Vpc::retail-store</title>
+<path d="M1395.68,287.48L1396.12,287.48C1471.12,287.48 1471.12,1088.29 1546.12,1088.29L1546.12,1088.29" fill="none" stroke="#707070"></path>
+<polygon points="1556.12,1088.29 1546.12,1084.79 1546.12,1091.79" fill="#707070"></polygon></g>
+<g class="arrow"><title>Subnet::retail-store::retail-store-public-us-east-1b -&gt; Vpc::retail-store</title>
+<path d="M1395.68,361.48L1396.12,361.48C1471.12,361.48 1471.12,1088.29 1546.12,1088.29L1546.12,1088.29" fill="none" stroke="#707070"></path>
+<polygon points="1556.12,1088.29 1546.12,1084.79 1546.12,1091.79" fill="#707070"></polygon></g>
+<g class="arrow"><title>Subnet::retail-store::retail-store-public-us-east-1c -&gt; Vpc::retail-store</title>
+<path d="M1395.68,509.48L1396.12,509.48C1471.12,509.48 1471.12,1088.29 1546.12,1088.29L1546.12,1088.29" fill="none" stroke="#707070"></path>
+<polygon points="1556.12,1088.29 1546.12,1084.79 1546.12,1091.79" fill="#707070"></polygon></g>
+<g class="arrow"><title>RouteTable::retail-store::retail-store-private -&gt; Vpc::retail-store</title>
+<path d="M1396.12,848.61L1396.12,848.61C1471.12,848.61 1471.12,1088.29 1546.12,1088.29L1546.12,1088.29" fill="none" stroke="#707070"></path>
+<polygon points="1556.12,1088.29 1546.12,1084.79 1546.12,1091.79" fill="#707070"></polygon></g>
+<g class="arrow"><title>RouteTable::retail-store::retail-store-public -&gt; Vpc::retail-store</title>
+<path d="M1395.68,435.48L1396.12,435.48C1471.12,435.48 1471.12,1088.29 1546.12,1088.29L1546.12,1088.29" fill="none" stroke="#707070"></path>
+<polygon points="1556.12,1088.29 1546.12,1084.79 1546.12,1091.79" fill="#707070"></polygon></g>
+<g class="arrow"><title>RouteTableAssociation::rt-assoc::retail-store::retail-store-private::retail-store::retail-store-private-us-east-1a -&gt; RouteTable::retail-store::retail-store-private</title>
+<path d="M970.71,1130L998.73,1130C1073.73,1130 1073.73,848.61 1148.73,848.61L1148.74,848.61" fill="none" stroke="#707070"></path>
+<polygon points="1158.74,848.61 1148.74,845.11 1148.74,852.11" fill="#707070"></polygon></g>
+<g class="arrow"><title>RouteTableAssociation::rt-assoc::retail-store::retail-store-private::retail-store::retail-store-private-us-east-1a -&gt; Subnet::retail-store::retail-store-private-us-east-1a</title>
+<path d="M970.71,1130L998.73,1130C1073.73,1130 1073.73,1132.38 1148.73,1132.38L1148.74,1132.38" fill="none" stroke="#707070"></path>
+<polygon points="1158.74,1132.38 1148.74,1128.88 1148.74,1135.88" fill="#707070"></polygon></g>
+<g class="arrow"><title>RouteTableAssociation::rt-assoc::retail-store::retail-store-private::retail-store::retail-store-private-us-east-1b -&gt; RouteTable::retail-store::retail-store-private</title>
+<path d="M970.71,606L998.73,606C1073.73,606 1073.73,848.61 1148.73,848.61L1148.74,848.61" fill="none" stroke="#707070"></path>
+<polygon points="1158.74,848.61 1148.74,845.11 1148.74,852.11" fill="#707070"></polygon></g>
+<g class="arrow"><title>RouteTableAssociation::rt-assoc::retail-store::retail-store-private::retail-store::retail-store-private-us-east-1b -&gt; Subnet::retail-store::retail-store-private-us-east-1b</title>
+<path d="M970.71,606L998.73,606C1073.73,606 1073.73,922.61 1148.73,922.61L1148.74,922.61" fill="none" stroke="#707070"></path>
+<polygon points="1158.74,922.61 1148.74,919.11 1148.74,926.11" fill="#707070"></polygon></g>
+<g class="arrow"><title>RouteTableAssociation::rt-assoc::retail-store::retail-store-private::retail-store::retail-store-private-us-east-1c -&gt; RouteTable::retail-store::retail-store-private</title>
+<path d="M970.71,1056L998.73,1056C1073.73,1056 1073.73,848.61 1148.73,848.61L1148.74,848.61" fill="none" stroke="#707070"></path>
+<polygon points="1158.74,848.61 1148.74,845.11 1148.74,852.11" fill="#707070"></polygon></g>
+<g class="arrow"><title>RouteTableAssociation::rt-assoc::retail-store::retail-store-private::retail-store::retail-store-private-us-east-1c -&gt; Subnet::retail-store::retail-store-private-us-east-1c</title>
+<path d="M970.71,1056L998.73,1056C1073.73,1056 1073.73,996.61 1148.73,996.61L1148.74,996.61" fill="none" stroke="#707070"></path>
+<polygon points="1158.74,996.61 1148.74,993.11 1148.74,1000.11" fill="#707070"></polygon></g>
+<g class="arrow"><title>RouteTableAssociation::rt-assoc::retail-store::retail-store-public::retail-store::retail-store-public-us-east-1a -&gt; RouteTable::retail-store::retail-store-public</title>
+<path d="M970.71,126L998.73,126C1073.73,126 1073.73,435.48 1148.73,435.48L1149.18,435.48" fill="none" stroke="#707070"></path>
+<polygon points="1159.18,435.48 1149.18,431.98 1149.18,438.98" fill="#707070"></polygon></g>
+<g class="arrow"><title>RouteTableAssociation::rt-assoc::retail-store::retail-store-public::retail-store::retail-store-public-us-east-1a -&gt; Subnet::retail-store::retail-store-public-us-east-1a</title>
+<path d="M970.71,126L998.73,126C1073.73,126 1073.73,287.48 1148.73,287.48L1149.18,287.48" fill="none" stroke="#707070"></path>
+<polygon points="1159.18,287.48 1149.18,283.98 1149.18,290.98" fill="#707070"></polygon></g>
+<g class="arrow"><title>RouteTableAssociation::rt-assoc::retail-store::retail-store-public::retail-store::retail-store-public-us-east-1b -&gt; RouteTable::retail-store::retail-store-public</title>
+<path d="M970.71,200L998.73,200C1073.73,200 1073.73,435.48 1148.73,435.48L1149.18,435.48" fill="none" stroke="#707070"></path>
+<polygon points="1159.18,435.48 1149.18,431.98 1149.18,438.98" fill="#707070"></polygon></g>
+<g class="arrow"><title>RouteTableAssociation::rt-assoc::retail-store::retail-store-public::retail-store::retail-store-public-us-east-1b -&gt; Subnet::retail-store::retail-store-public-us-east-1b</title>
+<path d="M970.71,200L998.73,200C1073.73,200 1073.73,361.48 1148.73,361.48L1149.18,361.48" fill="none" stroke="#707070"></path>
+<polygon points="1159.18,361.48 1149.18,357.98 1149.18,364.98" fill="#707070"></polygon></g>
+<g class="arrow"><title>RouteTableAssociation::rt-assoc::retail-store::retail-store-public::retail-store::retail-store-public-us-east-1c -&gt; RouteTable::retail-store::retail-store-public</title>
+<path d="M970.71,274L998.73,274C1073.73,274 1073.73,435.48 1148.73,435.48L1149.18,435.48" fill="none" stroke="#707070"></path>
+<polygon points="1159.18,435.48 1149.18,431.98 1149.18,438.98" fill="#707070"></polygon></g>
+<g class="arrow"><title>RouteTableAssociation::rt-assoc::retail-store::retail-store-public::retail-store::retail-store-public-us-east-1c -&gt; Subnet::retail-store::retail-store-public-us-east-1c</title>
+<path d="M970.71,274L998.73,274C1073.73,274 1073.73,509.48 1148.73,509.48L1149.18,509.48" fill="none" stroke="#707070"></path>
+<polygon points="1159.18,509.48 1149.18,505.98 1149.18,512.98" fill="#707070"></polygon></g>
+<g class="arrow"><title>Route::retail-store::retail-store-private::nat-gateway::0.0.0.0/0 -&gt; NatGateway::retail-store-us-east-1a</title>
+<path d="M587.27,374.78L624.67,374.78C656.89,374.78 656.89,52 689.1,52L748.68,52" fill="none" stroke="#707070"></path>
+<polygon points="758.68,52 748.68,48.5 748.68,55.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>Route::retail-store::retail-store-private::nat-gateway::0.0.0.0/0 -&gt; RouteTable::retail-store::retail-store-private</title>
+<path d="M587.27,374.78L624.67,374.78C661.89,374.78 661.89,644 699.1,644L998.73,644C1073.73,644 1073.73,848.61 1148.73,848.61L1148.74,848.61" fill="none" stroke="#707070"></path>
+<polygon points="1158.74,848.61 1148.74,845.11 1148.74,852.11" fill="#707070"></polygon></g>
+<g class="arrow"><title>Route::retail-store::retail-store-public::igw::0.0.0.0/0 -&gt; InternetGateway::retail-store</title>
+<path d="M967.16,348L998.73,348C1073.73,348 1073.73,583.48 1148.73,583.48L1172.3,583.48" fill="none" stroke="#707070"></path>
+<polygon points="1182.3,583.48 1172.3,579.98 1172.3,586.98" fill="#707070"></polygon></g>
+<g class="arrow"><title>Route::retail-store::retail-store-public::igw::0.0.0.0/0 -&gt; RouteTable::retail-store::retail-store-public</title>
+<path d="M967.16,348L998.73,348C1073.73,348 1073.73,435.48 1148.73,435.48L1149.18,435.48" fill="none" stroke="#707070"></path>
+<polygon points="1159.18,435.48 1149.18,431.98 1149.18,438.98" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroup::sg::retail-store::eks-cluster-sg-retail-store-1247604631 -&gt; Vpc::retail-store</title>
+<path d="M592.17,759.43L624.67,759.43C661.89,759.43 661.89,548 699.1,548L998.73,548C1078.73,548 1078.73,715.48 1158.73,715.48L1396.12,715.48C1471.12,715.48 1471.12,1088.29 1546.12,1088.29L1546.12,1088.29" fill="none" stroke="#707070"></path>
+<polygon points="1556.12,1088.29 1546.12,1084.79 1546.12,1091.79" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroup::sg::retail-store::eks-cluster-sg-retail-store-1247604631 -&gt; Cluster::retail-store</title>
+<path d="M592.17,759.43L624.67,759.43C656.89,759.43 656.89,1206 689.1,1206L777.58,1206" fill="none" stroke="#707070"></path>
+<polygon points="787.58,1206 777.58,1202.5 777.58,1209.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroup::sg::retail-store::k8s-elb-a7ac4842404cb4b3291897082281d9e0 -&gt; Vpc::retail-store</title>
+<path d="M597.07,546.86L624.67,546.86C661.89,546.86 661.89,472 699.1,472L998.73,472C1078.73,472 1078.73,695.48 1158.73,695.48L1396.12,695.48C1471.12,695.48 1471.12,1088.29 1546.12,1088.29L1546.12,1088.29" fill="none" stroke="#707070"></path>
+<polygon points="1556.12,1088.29 1546.12,1084.79 1546.12,1091.79" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroup::sg::retail-store::retail-store-catalog -&gt; Vpc::retail-store</title>
+<path d="M1395.68,1428.38L1396.12,1428.38C1471.12,1428.38 1471.12,1088.29 1546.12,1088.29L1546.12,1088.29" fill="none" stroke="#707070"></path>
+<polygon points="1556.12,1088.29 1546.12,1084.79 1546.12,1091.79" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroup::sg::retail-store::retail-store-catalog-2023022220301607090000000a -&gt; Vpc::retail-store</title>
+<path d="M1395.68,774.61L1396.12,774.61C1471.12,774.61 1471.12,1088.29 1546.12,1088.29L1546.12,1088.29" fill="none" stroke="#707070"></path>
+<polygon points="1556.12,1088.29 1546.12,1084.79 1546.12,1091.79" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroup::sg::retail-store::retail-store-checkout -&gt; Vpc::retail-store</title>
+<path d="M1395.68,2291.77L1396.12,2291.77C1471.12,2291.77 1471.12,1088.29 1546.12,1088.29L1546.12,1088.29" fill="none" stroke="#707070"></path>
+<polygon points="1556.12,1088.29 1546.12,1084.79 1546.12,1091.79" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroup::sg::retail-store::retail-store-checkout-20230222204109491300000021 -&gt; Vpc::retail-store</title>
+<path d="M1395.68,1354.38L1396.12,1354.38C1471.12,1354.38 1471.12,1088.29 1546.12,1088.29L1546.12,1088.29" fill="none" stroke="#707070"></path>
+<polygon points="1556.12,1088.29 1546.12,1084.79 1546.12,1091.79" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroup::sg::retail-store::retail-store-cluster-2023022220301607130000000b -&gt; Vpc::retail-store</title>
+<path d="M1395.68,2217.77L1396.12,2217.77C1471.12,2217.77 1471.12,1088.29 1546.12,1088.29L1546.12,1088.29" fill="none" stroke="#707070"></path>
+<polygon points="1556.12,1088.29 1546.12,1084.79 1546.12,1091.79" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroup::sg::retail-store::retail-store-node-20230222203016070500000008 -&gt; Vpc::retail-store</title>
+<path d="M1396.12,2069.77L1396.12,2069.77C1471.12,2069.77 1471.12,1088.29 1546.12,1088.29L1546.12,1088.29" fill="none" stroke="#707070"></path>
+<polygon points="1556.12,1088.29 1546.12,1084.79 1546.12,1091.79" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroup::sg::retail-store::retail-store-orders -&gt; Vpc::retail-store</title>
+<path d="M1396.12,2143.77L1396.12,2143.77C1471.12,2143.77 1471.12,1088.29 1546.12,1088.29L1546.12,1088.29" fill="none" stroke="#707070"></path>
+<polygon points="1556.12,1088.29 1546.12,1084.79 1546.12,1091.79" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroup::sg::retail-store::retail-store-orders-20230222203016070700000009 -&gt; Vpc::retail-store</title>
+<path d="M1396.12,657.48L1396.12,657.48C1471.12,657.48 1471.12,1088.29 1546.12,1088.29L1546.12,1088.29" fill="none" stroke="#707070"></path>
+<polygon points="1556.12,1088.29 1546.12,1084.79 1546.12,1091.79" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroup::sg::retail-store::retail-storeordersmq-broker-20230222204109491300000020 -&gt; Vpc::retail-store</title>
+<path d="M1396.12,2365.77L1396.12,2365.77C1471.12,2365.77 1471.12,1088.29 1546.12,1088.29L1546.12,1088.29" fill="none" stroke="#707070"></path>
+<polygon points="1556.12,1088.29 1546.12,1084.79 1546.12,1091.79" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroupRuleIngress::sg::retail-store::eks-cluster-sg-retail-store-1247604631-rule-ingress-all -&gt; SecurityGroup::sg::retail-store::eks-cluster-sg-retail-store-1247604631</title>
+<path d="M268.5,708.06L268.5,708.06C285.5,708.06 285.5,759.43 302.5,759.43L335,759.43" fill="none" stroke="#707070"></path>
+<polygon points="345,759.43 335,755.93 335,762.93" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroupRuleIngress::sg::retail-store::eks-cluster-sg-retail-store-1247604631-rule-ingress-all -&gt; SecurityGroup::sg::retail-store::k8s-elb-a7ac4842404cb4b3291897082281d9e0</title>
+<path d="M268.5,708.06L268.5,708.06C285.5,708.06 285.5,546.86 302.5,546.86L330.1,546.86" fill="none" stroke="#707070"></path>
+<polygon points="340.1,546.86 330.1,543.36 330.1,550.36" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroupRuleIngress::sg::retail-store::eks-cluster-sg-retail-store-1247604631-rule-ingress-tcp-53 -&gt; SecurityGroup::sg::retail-store::eks-cluster-sg-retail-store-1247604631</title>
+<path d="M268.5,782.06L268.5,782.06C285.5,782.06 285.5,759.43 302.5,759.43L335,759.43" fill="none" stroke="#707070"></path>
+<polygon points="345,759.43 335,755.93 335,762.93" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroupRuleIngress::sg::retail-store::eks-cluster-sg-retail-store-1247604631-rule-ingress-udp-53 -&gt; SecurityGroup::sg::retail-store::eks-cluster-sg-retail-store-1247604631</title>
+<path d="M268.5,856.06L268.5,856.06C285.5,856.06 285.5,759.43 302.5,759.43L335,759.43" fill="none" stroke="#707070"></path>
+<polygon points="345,759.43 335,755.93 335,762.93" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroupRuleIngress::sg::retail-store::k8s-elb-a7ac4842404cb4b3291897082281d9e0-rule-ingress-icmp -&gt; SecurityGroup::sg::retail-store::k8s-elb-a7ac4842404cb4b3291897082281d9e0</title>
+<path d="M268.5,486.06L268.5,486.06C285.5,486.06 285.5,546.86 302.5,546.86L330.1,546.86" fill="none" stroke="#707070"></path>
+<polygon points="340.1,546.86 330.1,543.36 330.1,550.36" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroupRuleIngress::sg::retail-store::k8s-elb-a7ac4842404cb4b3291897082281d9e0-rule-ingress-tcp-80 -&gt; SecurityGroup::sg::retail-store::k8s-elb-a7ac4842404cb4b3291897082281d9e0</title>
+<path d="M268.5,560.06L268.5,560.06C285.5,560.06 285.5,546.86 302.5,546.86L330.1,546.86" fill="none" stroke="#707070"></path>
+<polygon points="340.1,546.86 330.1,543.36 330.1,550.36" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroupRuleIngress::sg::retail-store::retail-store-catalog-2023022220301607090000000a-rule-ingress-tcp-3306 -&gt; SecurityGroup::sg::retail-store::retail-store-catalog-2023022220301607090000000a</title>
+<path d="M983.16,1578L998.73,1578C1073.73,1578 1073.73,774.61 1148.73,774.61L1149.18,774.61" fill="none" stroke="#707070"></path>
+<polygon points="1159.18,774.61 1149.18,771.11 1149.18,778.11" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroupRuleIngress::sg::retail-store::retail-store-catalog-2023022220301607090000000a-rule-ingress-tcp-3306 -&gt; SecurityGroup::sg::retail-store::retail-store-catalog</title>
+<path d="M983.16,1578L998.73,1578C1073.73,1578 1073.73,1428.38 1148.73,1428.38L1149.18,1428.38" fill="none" stroke="#707070"></path>
+<polygon points="1159.18,1428.38 1149.18,1424.88 1149.18,1431.88" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroupRuleIngress::sg::retail-store::retail-store-catalog-2023022220301607090000000a-rule-ingress-tcp-3306 -&gt; SecurityGroup::sg::retail-store::retail-store-node-20230222203016070500000008</title>
+<path d="M983.16,1578L998.73,1578C1073.73,1578 1073.73,2069.77 1148.73,2069.77L1148.73,2069.77" fill="none" stroke="#707070"></path>
+<polygon points="1158.73,2069.77 1148.73,2066.27 1148.73,2073.27" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroupRuleIngress::sg::retail-store::retail-store-catalog-rule-ingress-tcp-8080 -&gt; SecurityGroup::sg::retail-store::retail-store-catalog</title>
+<path d="M983.16,1504L998.73,1504C1073.73,1504 1073.73,1428.38 1148.73,1428.38L1149.18,1428.38" fill="none" stroke="#707070"></path>
+<polygon points="1159.18,1428.38 1149.18,1424.88 1149.18,1431.88" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroupRuleIngress::sg::retail-store::retail-store-checkout-20230222204109491300000021-rule-ingress-tcp-6379 -&gt; SecurityGroup::sg::retail-store::retail-store-checkout-20230222204109491300000021</title>
+<path d="M983.16,1726L998.73,1726C1073.73,1726 1073.73,1354.38 1148.73,1354.38L1149.18,1354.38" fill="none" stroke="#707070"></path>
+<polygon points="1159.18,1354.38 1149.18,1350.88 1149.18,1357.88" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroupRuleIngress::sg::retail-store::retail-store-checkout-20230222204109491300000021-rule-ingress-tcp-6379 -&gt; SecurityGroup::sg::retail-store::retail-store-checkout</title>
+<path d="M983.16,1726L998.73,1726C1073.73,1726 1073.73,2291.77 1148.73,2291.77L1149.18,2291.77" fill="none" stroke="#707070"></path>
+<polygon points="1159.18,2291.77 1149.18,2288.27 1149.18,2295.27" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroupRuleIngress::sg::retail-store::retail-store-checkout-20230222204109491300000021-rule-ingress-tcp-6379 -&gt; SecurityGroup::sg::retail-store::retail-store-node-20230222203016070500000008</title>
+<path d="M983.16,1726L998.73,1726C1073.73,1726 1073.73,2069.77 1148.73,2069.77L1148.73,2069.77" fill="none" stroke="#707070"></path>
+<polygon points="1158.73,2069.77 1148.73,2066.27 1148.73,2073.27" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroupRuleIngress::sg::retail-store::retail-store-checkout-rule-ingress-tcp-8080 -&gt; SecurityGroup::sg::retail-store::retail-store-checkout</title>
+<path d="M983.16,2984L998.73,2984C1073.73,2984 1073.73,2291.77 1148.73,2291.77L1149.18,2291.77" fill="none" stroke="#707070"></path>
+<polygon points="1159.18,2291.77 1149.18,2288.27 1149.18,2295.27" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroupRuleIngress::sg::retail-store::retail-store-cluster-2023022220301607130000000b-rule-ingress-tcp-443 -&gt; SecurityGroup::sg::retail-store::retail-store-cluster-2023022220301607130000000b</title>
+<path d="M983.16,2836L998.73,2836C1073.73,2836 1073.73,2217.77 1148.73,2217.77L1149.18,2217.77" fill="none" stroke="#707070"></path>
+<polygon points="1159.18,2217.77 1149.18,2214.27 1149.18,2221.27" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroupRuleIngress::sg::retail-store::retail-store-cluster-2023022220301607130000000b-rule-ingress-tcp-443 -&gt; SecurityGroup::sg::retail-store::retail-store-node-20230222203016070500000008</title>
+<path d="M983.16,2836L998.73,2836C1073.73,2836 1073.73,2069.77 1148.73,2069.77L1148.73,2069.77" fill="none" stroke="#707070"></path>
+<polygon points="1158.73,2069.77 1148.73,2066.27 1148.73,2073.27" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroupRuleIngress::sg::retail-store::retail-store-node-20230222203016070500000008-rule-ingress-all -&gt; SecurityGroup::sg::retail-store::retail-store-node-20230222203016070500000008</title>
+<path d="M983.16,2762L998.73,2762C1073.73,2762 1073.73,2069.77 1148.73,2069.77L1148.73,2069.77" fill="none" stroke="#707070"></path>
+<polygon points="1158.73,2069.77 1148.73,2066.27 1148.73,2073.27" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroupRuleIngress::sg::retail-store::retail-store-node-20230222203016070500000008-rule-ingress-all -&gt; SecurityGroup::sg::retail-store::retail-store-cluster-2023022220301607130000000b</title>
+<path d="M983.16,2762L998.73,2762C1073.73,2762 1073.73,2217.77 1148.73,2217.77L1149.18,2217.77" fill="none" stroke="#707070"></path>
+<polygon points="1159.18,2217.77 1149.18,2214.27 1149.18,2221.27" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroupRuleIngress::sg::retail-store::retail-store-node-20230222203016070500000008-rule-ingress-tcp-10250 -&gt; SecurityGroup::sg::retail-store::retail-store-node-20230222203016070500000008</title>
+<path d="M983.16,2688L998.73,2688C1073.73,2688 1073.73,2069.77 1148.73,2069.77L1148.73,2069.77" fill="none" stroke="#707070"></path>
+<polygon points="1158.73,2069.77 1148.73,2066.27 1148.73,2073.27" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroupRuleIngress::sg::retail-store::retail-store-node-20230222203016070500000008-rule-ingress-tcp-10250 -&gt; SecurityGroup::sg::retail-store::retail-store-cluster-2023022220301607130000000b</title>
+<path d="M983.16,2688L998.73,2688C1073.73,2688 1073.73,2217.77 1148.73,2217.77L1149.18,2217.77" fill="none" stroke="#707070"></path>
+<polygon points="1159.18,2217.77 1149.18,2214.27 1149.18,2221.27" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroupRuleIngress::sg::retail-store::retail-store-node-20230222203016070500000008-rule-ingress-tcp-443 -&gt; SecurityGroup::sg::retail-store::retail-store-node-20230222203016070500000008</title>
+<path d="M983.16,2614L998.73,2614C1073.73,2614 1073.73,2069.77 1148.73,2069.77L1148.73,2069.77" fill="none" stroke="#707070"></path>
+<polygon points="1158.73,2069.77 1148.73,2066.27 1148.73,2073.27" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroupRuleIngress::sg::retail-store::retail-store-node-20230222203016070500000008-rule-ingress-tcp-443 -&gt; SecurityGroup::sg::retail-store::retail-store-cluster-2023022220301607130000000b</title>
+<path d="M983.16,2614L998.73,2614C1073.73,2614 1073.73,2217.77 1148.73,2217.77L1149.18,2217.77" fill="none" stroke="#707070"></path>
+<polygon points="1159.18,2217.77 1149.18,2214.27 1149.18,2221.27" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroupRuleIngress::sg::retail-store::retail-store-node-20230222203016070500000008-rule-ingress-tcp-53 -&gt; SecurityGroup::sg::retail-store::retail-store-node-20230222203016070500000008</title>
+<path d="M983.16,2170L998.73,2170C1073.73,2170 1073.73,2069.77 1148.73,2069.77L1148.73,2069.77" fill="none" stroke="#707070"></path>
+<polygon points="1158.73,2069.77 1148.73,2066.27 1148.73,2073.27" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroupRuleIngress::sg::retail-store::retail-store-node-20230222203016070500000008-rule-ingress-udp-53 -&gt; SecurityGroup::sg::retail-store::retail-store-node-20230222203016070500000008</title>
+<path d="M983.16,2096L998.73,2096C1073.73,2096 1073.73,2069.77 1148.73,2069.77L1148.73,2069.77" fill="none" stroke="#707070"></path>
+<polygon points="1158.73,2069.77 1148.73,2066.27 1148.73,2073.27" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroupRuleIngress::sg::retail-store::retail-store-orders-20230222203016070700000009-rule-ingress-tcp-3306 -&gt; SecurityGroup::sg::retail-store::retail-store-orders-20230222203016070700000009</title>
+<path d="M983.16,1652L998.73,1652C1073.73,1652 1073.73,657.48 1148.73,657.48L1148.73,657.48" fill="none" stroke="#707070"></path>
+<polygon points="1158.73,657.48 1148.73,653.98 1148.73,660.98" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroupRuleIngress::sg::retail-store::retail-store-orders-20230222203016070700000009-rule-ingress-tcp-3306 -&gt; SecurityGroup::sg::retail-store::retail-store-node-20230222203016070500000008</title>
+<path d="M983.16,1652L998.73,1652C1073.73,1652 1073.73,2069.77 1148.73,2069.77L1148.73,2069.77" fill="none" stroke="#707070"></path>
+<polygon points="1158.73,2069.77 1148.73,2066.27 1148.73,2073.27" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroupRuleIngress::sg::retail-store::retail-store-orders-20230222203016070700000009-rule-ingress-tcp-3306 -&gt; SecurityGroup::sg::retail-store::retail-store-orders</title>
+<path d="M983.16,1652L998.73,1652C1073.73,1652 1073.73,2143.77 1148.73,2143.77L1148.73,2143.77" fill="none" stroke="#707070"></path>
+<polygon points="1158.73,2143.77 1148.73,2140.27 1148.73,2147.27" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroupRuleIngress::sg::retail-store::retail-store-orders-rule-ingress-tcp-8080 -&gt; SecurityGroup::sg::retail-store::retail-store-orders</title>
+<path d="M983.16,2244L998.73,2244C1073.73,2244 1073.73,2143.77 1148.73,2143.77L1148.73,2143.77" fill="none" stroke="#707070"></path>
+<polygon points="1158.73,2143.77 1148.73,2140.27 1148.73,2147.27" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroupRuleIngress::sg::retail-store::retail-storeordersmq-broker-20230222204109491300000020-rule-ingress-tcp-0-65535 -&gt; SecurityGroup::sg::retail-store::retail-storeordersmq-broker-20230222204109491300000020</title>
+<path d="M983.16,2910L998.73,2910C1073.73,2910 1073.73,2365.77 1148.73,2365.77L1148.73,2365.77" fill="none" stroke="#707070"></path>
+<polygon points="1158.73,2365.77 1148.73,2362.27 1148.73,2369.27" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroupRuleIngress::sg::retail-store::retail-storeordersmq-broker-20230222204109491300000020-rule-ingress-tcp-0-65535 -&gt; SecurityGroup::sg::retail-store::retail-store-node-20230222203016070500000008</title>
+<path d="M983.16,2910L998.73,2910C1073.73,2910 1073.73,2069.77 1148.73,2069.77L1148.73,2069.77" fill="none" stroke="#707070"></path>
+<polygon points="1158.73,2069.77 1148.73,2066.27 1148.73,2073.27" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroupRuleIngress::sg::retail-store::retail-storeordersmq-broker-20230222204109491300000020-rule-ingress-tcp-0-65535 -&gt; SecurityGroup::sg::retail-store::retail-store-orders</title>
+<path d="M983.16,2910L998.73,2910C1073.73,2910 1073.73,2143.77 1148.73,2143.77L1148.73,2143.77" fill="none" stroke="#707070"></path>
+<polygon points="1158.73,2143.77 1148.73,2140.27 1148.73,2147.27" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroupRuleEgress::sg::retail-store::retail-store-cluster-2023022220301607130000000b-rule-egress-tcp-10250 -&gt; SecurityGroup::sg::retail-store::retail-store-cluster-2023022220301607130000000b</title>
+<path d="M981.39,2540L998.73,2540C1073.73,2540 1073.73,2217.77 1148.73,2217.77L1149.18,2217.77" fill="none" stroke="#707070"></path>
+<polygon points="1159.18,2217.77 1149.18,2214.27 1149.18,2221.27" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroupRuleEgress::sg::retail-store::retail-store-cluster-2023022220301607130000000b-rule-egress-tcp-10250 -&gt; SecurityGroup::sg::retail-store::retail-store-node-20230222203016070500000008</title>
+<path d="M981.39,2540L998.73,2540C1073.73,2540 1073.73,2069.77 1148.73,2069.77L1148.73,2069.77" fill="none" stroke="#707070"></path>
+<polygon points="1158.73,2069.77 1148.73,2066.27 1148.73,2073.27" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroupRuleEgress::sg::retail-store::retail-store-cluster-2023022220301607130000000b-rule-egress-tcp-443 -&gt; SecurityGroup::sg::retail-store::retail-store-cluster-2023022220301607130000000b</title>
+<path d="M981.39,2466L998.73,2466C1073.73,2466 1073.73,2217.77 1148.73,2217.77L1149.18,2217.77" fill="none" stroke="#707070"></path>
+<polygon points="1159.18,2217.77 1149.18,2214.27 1149.18,2221.27" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroupRuleEgress::sg::retail-store::retail-store-cluster-2023022220301607130000000b-rule-egress-tcp-443 -&gt; SecurityGroup::sg::retail-store::retail-store-node-20230222203016070500000008</title>
+<path d="M981.39,2466L998.73,2466C1073.73,2466 1073.73,2069.77 1148.73,2069.77L1148.73,2069.77" fill="none" stroke="#707070"></path>
+<polygon points="1158.73,2069.77 1148.73,2066.27 1148.73,2073.27" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroupRuleEgress::sg::retail-store::retail-store-node-20230222203016070500000008-rule-egress-tcp-123 -&gt; SecurityGroup::sg::retail-store::retail-store-node-20230222203016070500000008</title>
+<path d="M981.39,2022L998.73,2022C1073.73,2022 1073.73,2069.77 1148.73,2069.77L1148.73,2069.77" fill="none" stroke="#707070"></path>
+<polygon points="1158.73,2069.77 1148.73,2066.27 1148.73,2073.27" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroupRuleEgress::sg::retail-store::retail-store-node-20230222203016070500000008-rule-egress-tcp-443 -&gt; SecurityGroup::sg::retail-store::retail-store-node-20230222203016070500000008</title>
+<path d="M981.39,2392L998.73,2392C1073.73,2392 1073.73,2069.77 1148.73,2069.77L1148.73,2069.77" fill="none" stroke="#707070"></path>
+<polygon points="1158.73,2069.77 1148.73,2066.27 1148.73,2073.27" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroupRuleEgress::sg::retail-store::retail-store-node-20230222203016070500000008-rule-egress-tcp-443 -&gt; SecurityGroup::sg::retail-store::retail-store-cluster-2023022220301607130000000b</title>
+<path d="M981.39,2392L998.73,2392C1073.73,2392 1073.73,2217.77 1148.73,2217.77L1149.18,2217.77" fill="none" stroke="#707070"></path>
+<polygon points="1159.18,2217.77 1149.18,2214.27 1149.18,2221.27" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroupRuleEgress::sg::retail-store::retail-store-node-20230222203016070500000008-rule-egress-tcp-53 -&gt; SecurityGroup::sg::retail-store::retail-store-node-20230222203016070500000008</title>
+<path d="M981.39,1948L998.73,1948C1073.73,1948 1073.73,2069.77 1148.73,2069.77L1148.73,2069.77" fill="none" stroke="#707070"></path>
+<polygon points="1158.73,2069.77 1148.73,2066.27 1148.73,2073.27" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroupRuleEgress::sg::retail-store::retail-store-node-20230222203016070500000008-rule-egress-udp-123 -&gt; SecurityGroup::sg::retail-store::retail-store-node-20230222203016070500000008</title>
+<path d="M981.39,1874L998.73,1874C1073.73,1874 1073.73,2069.77 1148.73,2069.77L1148.73,2069.77" fill="none" stroke="#707070"></path>
+<polygon points="1158.73,2069.77 1148.73,2066.27 1148.73,2073.27" fill="#707070"></polygon></g>
+<g class="arrow"><title>SecurityGroupRuleEgress::sg::retail-store::retail-store-node-20230222203016070500000008-rule-egress-udp-53 -&gt; SecurityGroup::sg::retail-store::retail-store-node-20230222203016070500000008</title>
+<path d="M981.39,1800L998.73,1800C1073.73,1800 1073.73,2069.77 1148.73,2069.77L1148.73,2069.77" fill="none" stroke="#707070"></path>
+<polygon points="1158.73,2069.77 1148.73,2066.27 1148.73,2073.27" fill="#707070"></polygon></g>
+<g class="arrow"><title>Addon::retail-store::vpc-cni -&gt; Cluster::retail-store</title>
+<path d="M548.15,1203.43L624.67,1203.43C656.89,1203.43 656.89,1206 689.1,1206L777.58,1206" fill="none" stroke="#707070"></path>
+<polygon points="787.58,1206 777.58,1202.5 777.58,1209.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>Cluster::retail-store -&gt; Subnet::retail-store::retail-store-private-us-east-1a</title>
+<path d="M910.25,1206L998.73,1206C1073.73,1206 1073.73,1132.38 1148.73,1132.38L1148.74,1132.38" fill="none" stroke="#707070"></path>
+<polygon points="1158.74,1132.38 1148.74,1128.88 1148.74,1135.88" fill="#707070"></polygon></g>
+<g class="arrow"><title>Cluster::retail-store -&gt; Subnet::retail-store::retail-store-private-us-east-1b</title>
+<path d="M910.25,1206L998.73,1206C1073.73,1206 1073.73,922.61 1148.73,922.61L1148.74,922.61" fill="none" stroke="#707070"></path>
+<polygon points="1158.74,922.61 1148.74,919.11 1148.74,926.11" fill="#707070"></polygon></g>
+<g class="arrow"><title>Cluster::retail-store -&gt; Subnet::retail-store::retail-store-private-us-east-1c</title>
+<path d="M910.25,1206L998.73,1206C1073.73,1206 1073.73,996.61 1148.73,996.61L1148.74,996.61" fill="none" stroke="#707070"></path>
+<polygon points="1158.74,996.61 1148.74,993.11 1148.74,1000.11" fill="#707070"></polygon></g>
+<g class="arrow"><title>Cluster::retail-store -&gt; SecurityGroup::sg::retail-store::retail-store-cluster-2023022220301607130000000b</title>
+<path d="M910.25,1206L998.73,1206C1073.73,1206 1073.73,2217.77 1148.73,2217.77L1149.18,2217.77" fill="none" stroke="#707070"></path>
+<polygon points="1159.18,2217.77 1149.18,2214.27 1149.18,2221.27" fill="#707070"></polygon></g>
+<g class="arrow"><title>Cluster::retail-store -&gt; Role::retail-store-cluster-role</title>
+<path d="M910.25,1206L998.73,1206C1073.73,1206 1073.73,1280.38 1148.73,1280.38L1175.42,1280.38" fill="none" stroke="#707070"></path>
+<polygon points="1185.42,1280.38 1175.42,1276.88 1175.42,1283.88" fill="#707070"></polygon></g>
+<g class="arrow"><title>Cluster::retail-store -&gt; Key::alias/retail-store</title>
+<path d="M910.25,1206L998.73,1206C1073.73,1206 1073.73,1206.38 1148.73,1206.38L1198.97,1206.38" fill="none" stroke="#707070"></path>
+<polygon points="1208.97,1206.38 1198.97,1202.88 1198.97,1209.88" fill="#707070"></polygon></g>
+<g class="arrow"><title>NodeGroup::managed-nodegroup-1-20230222203900677800000015 -&gt; Cluster::retail-store</title>
+<path d="M624.67,1277.43L624.67,1277.43C656.89,1277.43 656.89,1206 689.1,1206L777.58,1206" fill="none" stroke="#707070"></path>
+<polygon points="787.58,1206 777.58,1202.5 777.58,1209.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>NodeGroup::managed-nodegroup-1-20230222203900677800000015 -&gt; Subnet::retail-store::retail-store-private-us-east-1a</title>
+<path d="M624.67,1277.43L624.67,1277.43C661.89,1277.43 661.89,1244 699.1,1244L998.73,1244C1073.73,1244 1073.73,1132.38 1148.73,1132.38L1148.74,1132.38" fill="none" stroke="#707070"></path>
+<polygon points="1158.74,1132.38 1148.74,1128.88 1148.74,1135.88" fill="#707070"></polygon></g>
+<g class="arrow"><title>NodeGroup::managed-nodegroup-1-20230222203900677800000015 -&gt; Role::retail-store-managed-nodegroup-1</title>
+<path d="M624.67,1277.43L624.67,1277.43C656.89,1277.43 656.89,1356 689.1,1356L698.42,1356" fill="none" stroke="#707070"></path>
+<polygon points="708.42,1356 698.42,1352.5 698.42,1359.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>NodeGroup::managed-nodegroup-2-2023022220390089440000001a -&gt; Cluster::retail-store</title>
+<path d="M624.67,1055.43L624.67,1055.43C656.89,1055.43 656.89,1206 689.1,1206L777.58,1206" fill="none" stroke="#707070"></path>
+<polygon points="787.58,1206 777.58,1202.5 777.58,1209.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>NodeGroup::managed-nodegroup-2-2023022220390089440000001a -&gt; Subnet::retail-store::retail-store-private-us-east-1b</title>
+<path d="M624.67,1055.43L624.67,1055.43C661.89,1055.43 661.89,942 699.1,942L998.73,942C1073.73,942 1073.73,922.61 1148.73,922.61L1148.74,922.61" fill="none" stroke="#707070"></path>
+<polygon points="1158.74,922.61 1148.74,919.11 1148.74,926.11" fill="#707070"></polygon></g>
+<g class="arrow"><title>NodeGroup::managed-nodegroup-2-2023022220390089440000001a -&gt; Role::retail-store-managed-nodegroup-2</title>
+<path d="M624.67,1055.43L624.67,1055.43C656.89,1055.43 656.89,1282 689.1,1282L698.42,1282" fill="none" stroke="#707070"></path>
+<polygon points="708.42,1282 698.42,1278.5 698.42,1285.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>NodeGroup::managed-nodegroup-3-2023022220390106410000001c -&gt; Cluster::retail-store</title>
+<path d="M624.67,1351.43L624.67,1351.43C656.89,1351.43 656.89,1206 689.1,1206L777.58,1206" fill="none" stroke="#707070"></path>
+<polygon points="787.58,1206 777.58,1202.5 777.58,1209.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>NodeGroup::managed-nodegroup-3-2023022220390106410000001c -&gt; Subnet::retail-store::retail-store-private-us-east-1c</title>
+<path d="M624.67,1351.43L624.67,1351.43C661.89,1351.43 661.89,1018 699.1,1018L998.73,1018C1073.73,1018 1073.73,996.61 1148.73,996.61L1148.74,996.61" fill="none" stroke="#707070"></path>
+<polygon points="1158.74,996.61 1148.74,993.11 1148.74,1000.11" fill="#707070"></polygon></g>
+<g class="arrow"><title>NodeGroup::managed-nodegroup-3-2023022220390106410000001c -&gt; Role::retail-store-managed-nodegroup-3</title>
+<path d="M624.67,1351.43L624.67,1351.43C656.89,1351.43 656.89,1430 689.1,1430L698.42,1430" fill="none" stroke="#707070"></path>
+<polygon points="708.42,1430 698.42,1426.5 698.42,1433.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>CacheSubnetGroup::retail-store-checkout -&gt; Subnet::retail-store::retail-store-private-us-east-1a</title>
+<path d="M986.72,980L998.73,980C1073.73,980 1073.73,1132.38 1148.73,1132.38L1148.74,1132.38" fill="none" stroke="#707070"></path>
+<polygon points="1158.74,1132.38 1148.74,1128.88 1148.74,1135.88" fill="#707070"></polygon></g>
+<g class="arrow"><title>CacheSubnetGroup::retail-store-checkout -&gt; Subnet::retail-store::retail-store-private-us-east-1b</title>
+<path d="M986.72,980L998.73,980C1073.73,980 1073.73,922.61 1148.73,922.61L1148.74,922.61" fill="none" stroke="#707070"></path>
+<polygon points="1158.74,922.61 1148.74,919.11 1148.74,926.11" fill="#707070"></polygon></g>
+<g class="arrow"><title>CacheSubnetGroup::retail-store-checkout -&gt; Subnet::retail-store::retail-store-private-us-east-1c</title>
+<path d="M986.72,980L998.73,980C1073.73,980 1073.73,996.61 1148.73,996.61L1148.74,996.61" fill="none" stroke="#707070"></path>
+<polygon points="1158.74,996.61 1148.74,993.11 1148.74,1000.11" fill="#707070"></polygon></g>
+<g class="arrow"><title>ReplicationGroup::retail-store-checkout -&gt; CacheParameterGroup::retail-store-checkout</title>
+<path d="M598.38,907.43L624.67,907.43C656.89,907.43 656.89,904 689.1,904L689.1,904" fill="none" stroke="#707070"></path>
+<polygon points="699.1,904 689.1,900.5 689.1,907.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>ReplicationGroup::retail-store-checkout -&gt; SecurityGroup::sg::retail-store::retail-store-checkout-20230222204109491300000021</title>
+<path d="M598.38,907.43L624.67,907.43C661.89,907.43 661.89,1168 699.1,1168L998.73,1168C1073.73,1168 1073.73,1354.38 1148.73,1354.38L1149.18,1354.38" fill="none" stroke="#707070"></path>
+<polygon points="1159.18,1354.38 1149.18,1350.88 1149.18,1357.88" fill="#707070"></polygon></g>
+<g class="arrow"><title>ReplicationGroup::retail-store-checkout -&gt; CacheSubnetGroup::retail-store-checkout</title>
+<path d="M598.38,907.43L624.67,907.43C656.89,907.43 656.89,980 689.1,980L701.12,980" fill="none" stroke="#707070"></path>
+<polygon points="711.12,980 701.12,976.5 701.12,983.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>OpenIDConnectProvider::oidp::eks-cluster::retail-store -&gt; Cluster::retail-store</title>
+<path d="M593.48,981.43L624.67,981.43C656.89,981.43 656.89,1206 689.1,1206L777.58,1206" fill="none" stroke="#707070"></path>
+<polygon points="787.58,1206 777.58,1202.5 777.58,1209.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>Role::retail-store-aws-for-fluent-bit-sa-irsa -&gt; Policy::retail-store-fluentbit</title>
+<path d="M255.6,930.06L268.5,930.06C285.5,930.06 285.5,833.43 302.5,833.43L378.12,833.43" fill="none" stroke="#707070"></path>
+<polygon points="388.12,833.43 378.12,829.93 378.12,836.93" fill="#707070"></polygon></g>
+<g class="arrow"><title>Role::retail-store-aws-for-fluent-bit-sa-irsa -&gt; OpenIDConnectProvider::oidp::eks-cluster::retail-store</title>
+<path d="M255.6,930.06L268.5,930.06C285.5,930.06 285.5,981.43 302.5,981.43L333.69,981.43" fill="none" stroke="#707070"></path>
+<polygon points="343.69,981.43 333.69,977.93 333.69,984.93" fill="#707070"></polygon></g>
+<g class="arrow"><title>Role::retail-store-carts-dynamo -&gt; Policy::retail-store-carts-dynamo</title>
+<path d="M235.15,1055.43L268.5,1055.43C285.5,1055.43 285.5,1129.43 302.5,1129.43L357.68,1129.43" fill="none" stroke="#707070"></path>
+<polygon points="367.68,1129.43 357.68,1125.93 357.68,1132.93" fill="#707070"></polygon></g>
+<g class="arrow"><title>Role::retail-store-carts-dynamo -&gt; OpenIDConnectProvider::oidp::eks-cluster::retail-store</title>
+<path d="M235.15,1055.43L268.5,1055.43C285.5,1055.43 285.5,981.43 302.5,981.43L333.69,981.43" fill="none" stroke="#707070"></path>
+<polygon points="343.69,981.43 333.69,977.93 333.69,984.93" fill="#707070"></polygon></g>
+<g class="arrow"><title>InstanceProfile::retail-store-managed-nodegroup-1 -&gt; Role::retail-store-managed-nodegroup-1</title>
+<path d="M609.08,1499.43L624.67,1499.43C656.89,1499.43 656.89,1356 689.1,1356L698.42,1356" fill="none" stroke="#707070"></path>
+<polygon points="708.42,1356 698.42,1352.5 698.42,1359.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>InstanceProfile::retail-store-managed-nodegroup-2 -&gt; Role::retail-store-managed-nodegroup-2</title>
+<path d="M609.08,1425.43L624.67,1425.43C656.89,1425.43 656.89,1282 689.1,1282L698.42,1282" fill="none" stroke="#707070"></path>
+<polygon points="708.42,1282 698.42,1278.5 698.42,1285.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>InstanceProfile::retail-store-managed-nodegroup-3 -&gt; Role::retail-store-managed-nodegroup-3</title>
+<path d="M609.08,1573.43L624.67,1573.43C656.89,1573.43 656.89,1430 689.1,1430L698.42,1430" fill="none" stroke="#707070"></path>
+<polygon points="708.42,1430 698.42,1426.5 698.42,1433.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>Broker::retail-storeordersmq-broker -&gt; SecurityGroup::sg::retail-store::retail-storeordersmq-broker-20230222204109491300000020</title>
+<path d="M957.82,2318L998.73,2318C1073.73,2318 1073.73,2365.77 1148.73,2365.77L1148.73,2365.77" fill="none" stroke="#707070"></path>
+<polygon points="1158.73,2365.77 1148.73,2362.27 1148.73,2369.27" fill="#707070"></polygon></g>
+<g class="arrow"><title>Broker::retail-storeordersmq-broker -&gt; Subnet::retail-store::retail-store-private-us-east-1a</title>
+<path d="M957.82,2318L998.73,2318C1073.73,2318 1073.73,1132.38 1148.73,1132.38L1148.74,1132.38" fill="none" stroke="#707070"></path>
+<polygon points="1158.74,1132.38 1148.74,1128.88 1148.74,1135.88" fill="#707070"></polygon></g>
+<g class="arrow"><title>DBCluster::retail-store-catalog -&gt; DBClusterParameterGroup::retail-store-catalog-20230222202804503500000004</title>
+<path d="M546.82,685.43L624.67,685.43C656.89,685.43 656.89,830 689.1,830L702.41,830" fill="none" stroke="#707070"></path>
+<polygon points="712.41,830 702.41,826.5 702.41,833.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>DBCluster::retail-store-catalog -&gt; DBSubnetGroup::retail-store-catalog</title>
+<path d="M546.82,685.43L624.67,685.43C656.89,685.43 656.89,756 689.1,756L742.04,756" fill="none" stroke="#707070"></path>
+<polygon points="752.04,756 742.04,752.5 742.04,759.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>DBCluster::retail-store-catalog -&gt; SecurityGroup::sg::retail-store::retail-store-catalog-2023022220301607090000000a</title>
+<path d="M546.82,685.43L624.67,685.43C661.89,685.43 661.89,568 699.1,568L998.73,568C1073.73,568 1073.73,774.61 1148.73,774.61L1149.18,774.61" fill="none" stroke="#707070"></path>
+<polygon points="1159.18,774.61 1149.18,771.11 1149.18,778.11" fill="#707070"></polygon></g>
+<g class="arrow"><title>DBCluster::retail-store-orders -&gt; DBClusterParameterGroup::retail-store-orders-20230222202804497300000001</title>
+<path d="M543.7,464.01L624.67,464.01C656.89,464.01 656.89,434 689.1,434L701.08,434" fill="none" stroke="#707070"></path>
+<polygon points="711.08,434 701.08,430.5 701.08,437.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>DBCluster::retail-store-orders -&gt; DBSubnetGroup::retail-store-orders</title>
+<path d="M543.7,464.01L624.67,464.01C656.89,464.01 656.89,682 689.1,682L742.04,682" fill="none" stroke="#707070"></path>
+<polygon points="752.04,682 742.04,678.5 742.04,685.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>DBCluster::retail-store-orders -&gt; SecurityGroup::sg::retail-store::retail-store-orders-20230222203016070700000009</title>
+<path d="M543.7,464.01L624.67,464.01C661.89,464.01 661.89,396 699.1,396L998.73,396C1073.73,396 1073.73,657.48 1148.73,657.48L1148.73,657.48" fill="none" stroke="#707070"></path>
+<polygon points="1158.73,657.48 1148.73,653.98 1148.73,660.98" fill="#707070"></polygon></g>
+<g class="arrow"><title>DBInstance::retail-store-catalog-one -&gt; DBSubnetGroup::retail-store-catalog</title>
+<path d="M228.5,634.06L268.5,634.06C290.5,634.06 290.5,647.43 312.5,647.43L624.67,647.43C656.89,647.43 656.89,756 689.1,756L742.04,756" fill="none" stroke="#707070"></path>
+<polygon points="752.04,756 742.04,752.5 742.04,759.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>DBInstance::retail-store-catalog-one -&gt; SecurityGroup::sg::retail-store::retail-store-catalog-2023022220301607090000000a</title>
+<path d="M228.5,634.06L268.5,634.06C290.5,634.06 290.5,584.86 312.5,584.86L624.67,584.86C661.89,584.86 661.89,558 699.1,558L998.73,558C1073.73,558 1073.73,774.61 1148.73,774.61L1149.18,774.61" fill="none" stroke="#707070"></path>
+<polygon points="1159.18,774.61 1149.18,771.11 1149.18,778.11" fill="#707070"></polygon></g>
+<g class="arrow"><title>DBInstance::retail-store-catalog-one -&gt; DBCluster::retail-store-catalog</title>
+<path d="M228.5,634.06L268.5,634.06C285.5,634.06 285.5,685.43 302.5,685.43L380.34,685.43" fill="none" stroke="#707070"></path>
+<polygon points="390.34,685.43 380.34,681.93 380.34,688.93" fill="#707070"></polygon></g>
+<g class="arrow"><title>DBInstance::retail-store-orders-one -&gt; DBSubnetGroup::retail-store-orders</title>
+<path d="M225.38,412.06L268.5,412.06C290.5,412.06 290.5,508.86 312.5,508.86L624.67,508.86C656.89,508.86 656.89,682 689.1,682L742.04,682" fill="none" stroke="#707070"></path>
+<polygon points="752.04,682 742.04,678.5 742.04,685.5" fill="#707070"></polygon></g>
+<g class="arrow"><title>DBInstance::retail-store-orders-one -&gt; SecurityGroup::sg::retail-store::retail-store-orders-20230222203016070700000009</title>
+<path d="M225.38,412.06L268.5,412.06C290.5,412.06 290.5,412.78 312.5,412.78L624.67,412.78C661.89,412.78 661.89,386 699.1,386L998.73,386C1073.73,386 1073.73,657.48 1148.73,657.48L1148.73,657.48" fill="none" stroke="#707070"></path>
+<polygon points="1158.73,657.48 1148.73,653.98 1148.73,660.98" fill="#707070"></polygon></g>
+<g class="arrow"><title>DBInstance::retail-store-orders-one -&gt; DBCluster::retail-store-orders</title>
+<path d="M225.38,412.06L268.5,412.06C285.5,412.06 285.5,464.01 302.5,464.01L383.46,464.01" fill="none" stroke="#707070"></path>
+<polygon points="393.46,464.01 383.46,460.51 383.46,467.51" fill="#707070"></polygon></g>
+<g class="arrow"><title>DBSubnetGroup::retail-store-catalog -&gt; Subnet::retail-store::retail-store-private-us-east-1a</title>
+<path d="M945.8,756L998.73,756C1073.73,756 1073.73,1132.38 1148.73,1132.38L1148.74,1132.38" fill="none" stroke="#707070"></path>
+<polygon points="1158.74,1132.38 1148.74,1128.88 1148.74,1135.88" fill="#707070"></polygon></g>
+<g class="arrow"><title>DBSubnetGroup::retail-store-catalog -&gt; Subnet::retail-store::retail-store-private-us-east-1b</title>
+<path d="M945.8,756L998.73,756C1073.73,756 1073.73,922.61 1148.73,922.61L1148.74,922.61" fill="none" stroke="#707070"></path>
+<polygon points="1158.74,922.61 1148.74,919.11 1148.74,926.11" fill="#707070"></polygon></g>
+<g class="arrow"><title>DBSubnetGroup::retail-store-catalog -&gt; Subnet::retail-store::retail-store-private-us-east-1c</title>
+<path d="M945.8,756L998.73,756C1073.73,756 1073.73,996.61 1148.73,996.61L1148.74,996.61" fill="none" stroke="#707070"></path>
+<polygon points="1158.74,996.61 1148.74,993.11 1148.74,1000.11" fill="#707070"></polygon></g>
+<g class="arrow"><title>DBSubnetGroup::retail-store-orders -&gt; Subnet::retail-store::retail-store-private-us-east-1a</title>
+<path d="M945.8,682L998.73,682C1073.73,682 1073.73,1132.38 1148.73,1132.38L1148.74,1132.38" fill="none" stroke="#707070"></path>
+<polygon points="1158.74,1132.38 1148.74,1128.88 1148.74,1135.88" fill="#707070"></polygon></g>
+<g class="arrow"><title>DBSubnetGroup::retail-store-orders -&gt; Subnet::retail-store::retail-store-private-us-east-1b</title>
+<path d="M945.8,682L998.73,682C1073.73,682 1073.73,922.61 1148.73,922.61L1148.74,922.61" fill="none" stroke="#707070"></path>
+<polygon points="1158.74,922.61 1148.74,919.11 1148.74,926.11" fill="#707070"></polygon></g>
+<g class="arrow"><title>DBSubnetGroup::retail-store-orders -&gt; Subnet::retail-store::retail-store-private-us-east-1c</title>
+<path d="M945.8,682L998.73,682C1073.73,682 1073.73,996.61 1148.73,996.61L1148.74,996.61" fill="none" stroke="#707070"></path>
+<polygon points="1158.74,996.61 1148.74,993.11 1148.74,1000.11" fill="#707070"></polygon></g>
+<g class="box"><title>LogGroup::/aws/eks/retail-store/cluster</title>
+<rect x="12.48" y="162.06" width="243.54" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="24.48" y="184.06" font-size="16" font-weight="bold" fill="#707070">CloudWatchLogs::LogGroup</text>
+<text x="24.48" y="206.06" font-size="16" font-weight="normal" fill="#383838">/aws/eks/retail-store/cluster</text></g>
+<g class="box"><title>LogGroup::/retail-store/worker-fluentbit-logs</title>
+<rect x="12.48" y="236.06" width="243.54" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="24.48" y="258.06" font-size="16" font-weight="bold" fill="#707070">CloudWatchLogs::LogGroup</text>
+<text x="24.48" y="280.06" font-size="16" font-weight="normal" fill="#383838">/retail-store/worker-fluentbit-l...</text></g>
+<g class="box"><title>Table::retail-store-carts</title>
+<rect x="52.91" y="310.06" width="162.67" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="64.91" y="332.06" font-size="16" font-weight="bold" fill="#707070">DynamoDB::Table</text>
+<text x="64.91" y="354.06" font-size="16" font-weight="normal" fill="#383838">retail-store-carts</text></g>
+<g class="box"><title>Vpc::retail-store</title>
+<rect x="1556.12" y="1060.29" width="99.57" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1568.12" y="1082.29" font-size="16" font-weight="bold" fill="#707070">EC2::Vpc</text>
+<text x="1568.12" y="1104.29" font-size="16" font-weight="normal" fill="#383838">retail-store</text></g>
+<g class="box"><title>InternetGateway::retail-store</title>
+<rect x="1182.3" y="555.48" width="190.26" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1194.3" y="577.48" font-size="16" font-weight="bold" fill="#707070">EC2::InternetGateway</text>
+<text x="1194.3" y="599.48" font-size="16" font-weight="normal" fill="#383838">retail-store</text></g>
+<g class="box"><title>InternetGatewayAttachment::ig-attach::retail-store::retail-store</title>
+<rect x="709.79" y="482" width="278.26" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="721.79" y="504" font-size="16" font-weight="bold" fill="#707070">EC2::InternetGatewayAttachment</text>
+<text x="721.79" y="526" font-size="16" font-weight="normal" fill="#383838">ig-attach::retail-store::retail-...</text></g>
+<g class="box"><title>NatGateway::retail-store-us-east-1a</title>
+<rect x="758.68" y="24" width="180.48" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="770.68" y="46" font-size="16" font-weight="bold" fill="#707070">EC2::NatGateway</text>
+<text x="770.68" y="68" font-size="16" font-weight="normal" fill="#383838">retail-store-us-east-1a</text></g>
+<g class="box"><title>Subnet::retail-store::retail-store-private-us-east-1a</title>
+<rect x="1158.74" y="1104.38" width="237.38" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1170.74" y="1126.38" font-size="16" font-weight="bold" fill="#707070">EC2::Subnet</text>
+<text x="1170.74" y="1148.38" font-size="16" font-weight="normal" fill="#383838">retail-store::retail-store-priva...</text></g>
+<g class="box"><title>Subnet::retail-store::retail-store-private-us-east-1b</title>
+<rect x="1158.74" y="894.61" width="237.38" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1170.74" y="916.61" font-size="16" font-weight="bold" fill="#707070">EC2::Subnet</text>
+<text x="1170.74" y="938.61" font-size="16" font-weight="normal" fill="#383838">retail-store::retail-store-priva...</text></g>
+<g class="box"><title>Subnet::retail-store::retail-store-private-us-east-1c</title>
+<rect x="1158.74" y="968.61" width="237.38" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1170.74" y="990.61" font-size="16" font-weight="bold" fill="#707070">EC2::Subnet</text>
+<text x="1170.74" y="1012.61" font-size="16" font-weight="normal" fill="#383838">retail-store::retail-store-priva...</text></g>
+<g class="box"><title>Subnet::retail-store::retail-store-public-us-east-1a</title>
+<rect x="1159.18" y="259.48" width="236.5" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1171.18" y="281.48" font-size="16" font-weight="bold" fill="#707070">EC2::Subnet</text>
+<text x="1171.18" y="303.48" font-size="16" font-weight="normal" fill="#383838">retail-store::retail-store-publi...</text></g>
+<g class="box"><title>Subnet::retail-store::retail-store-public-us-east-1b</title>
+<rect x="1159.18" y="333.48" width="236.5" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1171.18" y="355.48" font-size="16" font-weight="bold" fill="#707070">EC2::Subnet</text>
+<text x="1171.18" y="377.48" font-size="16" font-weight="normal" fill="#383838">retail-store::retail-store-publi...</text></g>
+<g class="box"><title>Subnet::retail-store::retail-store-public-us-east-1c</title>
+<rect x="1159.18" y="481.48" width="236.5" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1171.18" y="503.48" font-size="16" font-weight="bold" fill="#707070">EC2::Subnet</text>
+<text x="1171.18" y="525.48" font-size="16" font-weight="normal" fill="#383838">retail-store::retail-store-publi...</text></g>
+<g class="box"><title>RouteTable::retail-store::retail-store-private</title>
+<rect x="1158.74" y="820.61" width="237.38" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1170.74" y="842.61" font-size="16" font-weight="bold" fill="#707070">EC2::RouteTable</text>
+<text x="1170.74" y="864.61" font-size="16" font-weight="normal" fill="#383838">retail-store::retail-store-priva...</text></g>
+<g class="box"><title>RouteTable::retail-store::retail-store-public</title>
+<rect x="1159.18" y="407.48" width="236.5" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1171.18" y="429.48" font-size="16" font-weight="bold" fill="#707070">EC2::RouteTable</text>
+<text x="1171.18" y="451.48" font-size="16" font-weight="normal" fill="#383838">retail-store::retail-store-publi...</text></g>
+<g class="box"><title>RouteTableAssociation::rt-assoc::retail-store::retail-store-private::retail-store::retail-store-private-us-east-1a</title>
+<rect x="727.12" y="1102" width="243.58" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="739.12" y="1124" font-size="16" font-weight="bold" fill="#707070">EC2::RouteTableAssociation</text>
+<text x="739.12" y="1146" font-size="16" font-weight="normal" fill="#383838">rt-assoc::retail-store::retail-s...</text></g>
+<g class="box"><title>RouteTableAssociation::rt-assoc::retail-store::retail-store-private::retail-store::retail-store-private-us-east-1b</title>
+<rect x="727.12" y="578" width="243.58" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="739.12" y="600" font-size="16" font-weight="bold" fill="#707070">EC2::RouteTableAssociation</text>
+<text x="739.12" y="622" font-size="16" font-weight="normal" fill="#383838">rt-assoc::retail-store::retail-s...</text></g>
+<g class="box"><title>RouteTableAssociation::rt-assoc::retail-store::retail-store-private::retail-store::retail-store-private-us-east-1c</title>
+<rect x="727.12" y="1028" width="243.58" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="739.12" y="1050" font-size="16" font-weight="bold" fill="#707070">EC2::RouteTableAssociation</text>
+<text x="739.12" y="1072" font-size="16" font-weight="normal" fill="#383838">rt-assoc::retail-store::retail-s...</text></g>
+<g class="box"><title>RouteTableAssociation::rt-assoc::retail-store::retail-store-public::retail-store::retail-store-public-us-east-1a</title>
+<rect x="727.12" y="98" width="243.58" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="739.12" y="120" font-size="16" font-weight="bold" fill="#707070">EC2::RouteTableAssociation</text>
+<text x="739.12" y="142" font-size="16" font-weight="normal" fill="#383838">rt-assoc::retail-store::retail-s...</text></g>
+<g class="box"><title>RouteTableAssociation::rt-assoc::retail-store::retail-store-public::retail-store::retail-store-public-us-east-1b</title>
+<rect x="727.12" y="172" width="243.58" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="739.12" y="194" font-size="16" font-weight="bold" fill="#707070">EC2::RouteTableAssociation</text>
+<text x="739.12" y="216" font-size="16" font-weight="normal" fill="#383838">rt-assoc::retail-store::retail-s...</text></g>
+<g class="box"><title>RouteTableAssociation::rt-assoc::retail-store::retail-store-public::retail-store::retail-store-public-us-east-1c</title>
+<rect x="727.12" y="246" width="243.58" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="739.12" y="268" font-size="16" font-weight="bold" fill="#707070">EC2::RouteTableAssociation</text>
+<text x="739.12" y="290" font-size="16" font-weight="normal" fill="#383838">rt-assoc::retail-store::retail-s...</text></g>
+<g class="box"><title>Route::retail-store::retail-store-private::nat-gateway::0.0.0.0/0</title>
+<rect x="349.9" y="346.78" width="237.38" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="361.9" y="368.78" font-size="16" font-weight="bold" fill="#707070">EC2::Route</text>
+<text x="361.9" y="390.78" font-size="16" font-weight="normal" fill="#383838">retail-store::retail-store-priva...</text></g>
+<g class="box"><title>Route::retail-store::retail-store-public::igw::0.0.0.0/0</title>
+<rect x="730.67" y="320" width="236.5" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="742.67" y="342" font-size="16" font-weight="bold" fill="#707070">EC2::Route</text>
+<text x="742.67" y="364" font-size="16" font-weight="normal" fill="#383838">retail-store::retail-store-publi...</text></g>
+<g class="box"><title>SecurityGroup::sg::retail-store::eks-cluster-sg-retail-store-1247604631</title>
+<rect x="345" y="731.43" width="247.17" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="357" y="753.43" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroup</text>
+<text x="357" y="775.43" font-size="16" font-weight="normal" fill="#383838">sg::retail-store::eks-cluster-sg...</text></g>
+<g class="box"><title>SecurityGroup::sg::retail-store::k8s-elb-a7ac4842404cb4b3291897082281d9e0</title>
+<rect x="340.1" y="518.86" width="256.98" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="352.1" y="540.86" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroup</text>
+<text x="352.1" y="562.86" font-size="16" font-weight="normal" fill="#383838">sg::retail-store::k8s-elb-a7ac48...</text></g>
+<g class="box"><title>SecurityGroup::sg::retail-store::retail-store-catalog</title>
+<rect x="1159.18" y="1400.38" width="236.5" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1171.18" y="1422.38" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroup</text>
+<text x="1171.18" y="1444.38" font-size="16" font-weight="normal" fill="#383838">sg::retail-store::retail-store-c...</text></g>
+<g class="box"><title>SecurityGroup::sg::retail-store::retail-store-catalog-2023022220301607090000000a</title>
+<rect x="1159.18" y="746.61" width="236.5" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1171.18" y="768.61" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroup</text>
+<text x="1171.18" y="790.61" font-size="16" font-weight="normal" fill="#383838">sg::retail-store::retail-store-c...</text></g>
+<g class="box"><title>SecurityGroup::sg::retail-store::retail-store-checkout</title>
+<rect x="1159.18" y="2263.77" width="236.5" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1171.18" y="2285.77" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroup</text>
+<text x="1171.18" y="2307.77" font-size="16" font-weight="normal" fill="#383838">sg::retail-store::retail-store-c...</text></g>
+<g class="box"><title>SecurityGroup::sg::retail-store::retail-store-checkout-20230222204109491300000021</title>
+<rect x="1159.18" y="1326.38" width="236.5" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1171.18" y="1348.38" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroup</text>
+<text x="1171.18" y="1370.38" font-size="16" font-weight="normal" fill="#383838">sg::retail-store::retail-store-c...</text></g>
+<g class="box"><title>SecurityGroup::sg::retail-store::retail-store-cluster-2023022220301607130000000b</title>
+<rect x="1159.18" y="2189.77" width="236.5" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1171.18" y="2211.77" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroup</text>
+<text x="1171.18" y="2233.77" font-size="16" font-weight="normal" fill="#383838">sg::retail-store::retail-store-c...</text></g>
+<g class="box"><title>SecurityGroup::sg::retail-store::retail-store-node-20230222203016070500000008</title>
+<rect x="1158.73" y="2041.77" width="237.39" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1170.73" y="2063.77" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroup</text>
+<text x="1170.73" y="2085.77" font-size="16" font-weight="normal" fill="#383838">sg::retail-store::retail-store-n...</text></g>
+<g class="box"><title>SecurityGroup::sg::retail-store::retail-store-orders</title>
+<rect x="1158.73" y="2115.77" width="237.39" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1170.73" y="2137.77" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroup</text>
+<text x="1170.73" y="2159.77" font-size="16" font-weight="normal" fill="#383838">sg::retail-store::retail-store-o...</text></g>
+<g class="box"><title>SecurityGroup::sg::retail-store::retail-store-orders-20230222203016070700000009</title>
+<rect x="1158.73" y="629.48" width="237.39" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1170.73" y="651.48" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroup</text>
+<text x="1170.73" y="673.48" font-size="16" font-weight="normal" fill="#383838">sg::retail-store::retail-store-o...</text></g>
+<g class="box"><title>SecurityGroup::sg::retail-store::retail-storeordersmq-broker-20230222204109491300000020</title>
+<rect x="1158.73" y="2337.77" width="237.39" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1170.73" y="2359.77" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroup</text>
+<text x="1170.73" y="2381.77" font-size="16" font-weight="normal" fill="#383838">sg::retail-store::retail-storeor...</text></g>
+<g class="box"><title>SecurityGroupRuleIngress::sg::retail-store::eks-cluster-sg-retail-store-1247604631-rule-ingress-all</title>
+<rect x="0" y="680.06" width="268.5" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="12" y="702.06" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
+<text x="12" y="724.06" font-size="16" font-weight="normal" fill="#383838">sg::retail-store::eks-cluster-sg...</text></g>
+<g class="box"><title>SecurityGroupRuleIngress::sg::retail-store::eks-cluster-sg-retail-store-1247604631-rule-ingress-tcp-53</title>
+<rect x="0" y="754.06" width="268.5" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="12" y="776.06" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
+<text x="12" y="798.06" font-size="16" font-weight="normal" fill="#383838">sg::retail-store::eks-cluster-sg...</text></g>
+<g class="box"><title>SecurityGroupRuleIngress::sg::retail-store::eks-cluster-sg-retail-store-1247604631-rule-ingress-udp-53</title>
+<rect x="0" y="828.06" width="268.5" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="12" y="850.06" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
+<text x="12" y="872.06" font-size="16" font-weight="normal" fill="#383838">sg::retail-store::eks-cluster-sg...</text></g>
+<g class="box"><title>SecurityGroupRuleIngress::sg::retail-store::k8s-elb-a7ac4842404cb4b3291897082281d9e0-rule-ingress-icmp</title>
+<rect x="0" y="458.06" width="268.5" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="12" y="480.06" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
+<text x="12" y="502.06" font-size="16" font-weight="normal" fill="#383838">sg::retail-store::k8s-elb-a7ac48...</text></g>
+<g class="box"><title>SecurityGroupRuleIngress::sg::retail-store::k8s-elb-a7ac4842404cb4b3291897082281d9e0-rule-ingress-tcp-80</title>
+<rect x="0" y="532.06" width="268.5" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="12" y="554.06" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
+<text x="12" y="576.06" font-size="16" font-weight="normal" fill="#383838">sg::retail-store::k8s-elb-a7ac48...</text></g>
+<g class="box"><title>SecurityGroupRuleIngress::sg::retail-store::retail-store-catalog-2023022220301607090000000a-rule-ingress-tcp-3306</title>
+<rect x="714.67" y="1550" width="268.5" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="726.67" y="1572" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
+<text x="726.67" y="1594" font-size="16" font-weight="normal" fill="#383838">sg::retail-store::retail-store-c...</text></g>
+<g class="box"><title>SecurityGroupRuleIngress::sg::retail-store::retail-store-catalog-rule-ingress-tcp-8080</title>
+<rect x="714.67" y="1476" width="268.5" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="726.67" y="1498" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
+<text x="726.67" y="1520" font-size="16" font-weight="normal" fill="#383838">sg::retail-store::retail-store-c...</text></g>
+<g class="box"><title>SecurityGroupRuleIngress::sg::retail-store::retail-store-checkout-20230222204109491300000021-rule-ingress-tcp-6379</title>
+<rect x="714.67" y="1698" width="268.5" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="726.67" y="1720" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
+<text x="726.67" y="1742" font-size="16" font-weight="normal" fill="#383838">sg::retail-store::retail-store-c...</text></g>
+<g class="box"><title>SecurityGroupRuleIngress::sg::retail-store::retail-store-checkout-rule-ingress-tcp-8080</title>
+<rect x="714.67" y="2956" width="268.5" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="726.67" y="2978" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
+<text x="726.67" y="3000" font-size="16" font-weight="normal" fill="#383838">sg::retail-store::retail-store-c...</text></g>
+<g class="box"><title>SecurityGroupRuleIngress::sg::retail-store::retail-store-cluster-2023022220301607130000000b-rule-ingress-tcp-443</title>
+<rect x="714.67" y="2808" width="268.5" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="726.67" y="2830" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
+<text x="726.67" y="2852" font-size="16" font-weight="normal" fill="#383838">sg::retail-store::retail-store-c...</text></g>
+<g class="box"><title>SecurityGroupRuleIngress::sg::retail-store::retail-store-node-20230222203016070500000008-rule-ingress-all</title>
+<rect x="714.67" y="2734" width="268.5" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="726.67" y="2756" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
+<text x="726.67" y="2778" font-size="16" font-weight="normal" fill="#383838">sg::retail-store::retail-store-n...</text></g>
+<g class="box"><title>SecurityGroupRuleIngress::sg::retail-store::retail-store-node-20230222203016070500000008-rule-ingress-tcp-10250</title>
+<rect x="714.67" y="2660" width="268.5" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="726.67" y="2682" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
+<text x="726.67" y="2704" font-size="16" font-weight="normal" fill="#383838">sg::retail-store::retail-store-n...</text></g>
+<g class="box"><title>SecurityGroupRuleIngress::sg::retail-store::retail-store-node-20230222203016070500000008-rule-ingress-tcp-443</title>
+<rect x="714.67" y="2586" width="268.5" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="726.67" y="2608" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
+<text x="726.67" y="2630" font-size="16" font-weight="normal" fill="#383838">sg::retail-store::retail-store-n...</text></g>
+<g class="box"><title>SecurityGroupRuleIngress::sg::retail-store::retail-store-node-20230222203016070500000008-rule-ingress-tcp-53</title>
+<rect x="714.67" y="2142" width="268.5" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="726.67" y="2164" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
+<text x="726.67" y="2186" font-size="16" font-weight="normal" fill="#383838">sg::retail-store::retail-store-n...</text></g>
+<g class="box"><title>SecurityGroupRuleIngress::sg::retail-store::retail-store-node-20230222203016070500000008-rule-ingress-udp-53</title>
+<rect x="714.67" y="2068" width="268.5" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="726.67" y="2090" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
+<text x="726.67" y="2112" font-size="16" font-weight="normal" fill="#383838">sg::retail-store::retail-store-n...</text></g>
+<g class="box"><title>SecurityGroupRuleIngress::sg::retail-store::retail-store-orders-20230222203016070700000009-rule-ingress-tcp-3306</title>
+<rect x="714.67" y="1624" width="268.5" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="726.67" y="1646" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
+<text x="726.67" y="1668" font-size="16" font-weight="normal" fill="#383838">sg::retail-store::retail-store-o...</text></g>
+<g class="box"><title>SecurityGroupRuleIngress::sg::retail-store::retail-store-orders-rule-ingress-tcp-8080</title>
+<rect x="714.67" y="2216" width="268.5" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="726.67" y="2238" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
+<text x="726.67" y="2260" font-size="16" font-weight="normal" fill="#383838">sg::retail-store::retail-store-o...</text></g>
+<g class="box"><title>SecurityGroupRuleIngress::sg::retail-store::retail-storeordersmq-broker-20230222204109491300000020-rule-ingress-tcp-0-65535</title>
+<rect x="714.67" y="2882" width="268.5" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="726.67" y="2904" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
+<text x="726.67" y="2926" font-size="16" font-weight="normal" fill="#383838">sg::retail-store::retail-storeor...</text></g>
+<g class="box"><title>SecurityGroupRuleEgress::sg::retail-store::retail-store-cluster-2023022220301607130000000b-rule-egress-tcp-10250</title>
+<rect x="716.44" y="2512" width="264.94" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="728.44" y="2534" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleEgress</text>
+<text x="728.44" y="2556" font-size="16" font-weight="normal" fill="#383838">sg::retail-store::retail-store-c...</text></g>
+<g class="box"><title>SecurityGroupRuleEgress::sg::retail-store::retail-store-cluster-2023022220301607130000000b-rule-egress-tcp-443</title>
+<rect x="716.44" y="2438" width="264.94" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="728.44" y="2460" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleEgress</text>
+<text x="728.44" y="2482" font-size="16" font-weight="normal" fill="#383838">sg::retail-store::retail-store-c...</text></g>
+<g class="box"><title>SecurityGroupRuleEgress::sg::retail-store::retail-store-node-20230222203016070500000008-rule-egress-tcp-123</title>
+<rect x="716.44" y="1994" width="264.94" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="728.44" y="2016" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleEgress</text>
+<text x="728.44" y="2038" font-size="16" font-weight="normal" fill="#383838">sg::retail-store::retail-store-n...</text></g>
+<g class="box"><title>SecurityGroupRuleEgress::sg::retail-store::retail-store-node-20230222203016070500000008-rule-egress-tcp-443</title>
+<rect x="716.44" y="2364" width="264.94" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="728.44" y="2386" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleEgress</text>
+<text x="728.44" y="2408" font-size="16" font-weight="normal" fill="#383838">sg::retail-store::retail-store-n...</text></g>
+<g class="box"><title>SecurityGroupRuleEgress::sg::retail-store::retail-store-node-20230222203016070500000008-rule-egress-tcp-53</title>
+<rect x="716.44" y="1920" width="264.94" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="728.44" y="1942" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleEgress</text>
+<text x="728.44" y="1964" font-size="16" font-weight="normal" fill="#383838">sg::retail-store::retail-store-n...</text></g>
+<g class="box"><title>SecurityGroupRuleEgress::sg::retail-store::retail-store-node-20230222203016070500000008-rule-egress-udp-123</title>
+<rect x="716.44" y="1846" width="264.94" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="728.44" y="1868" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleEgress</text>
+<text x="728.44" y="1890" font-size="16" font-weight="normal" fill="#383838">sg::retail-store::retail-store-n...</text></g>
+<g class="box"><title>SecurityGroupRuleEgress::sg::retail-store::retail-store-node-20230222203016070500000008-rule-egress-udp-53</title>
+<rect x="716.44" y="1772" width="264.94" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="728.44" y="1794" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleEgress</text>
+<text x="728.44" y="1816" font-size="16" font-weight="normal" fill="#383838">sg::retail-store::retail-store-n...</text></g>
+<g class="box"><title>ElasticIpAddress::retail-store-us-east-1a</title>
+<rect x="1179.63" y="24" width="195.6" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1191.63" y="46" font-size="16" font-weight="bold" fill="#707070">EC2::ElasticIpAddress</text>
+<text x="1191.63" y="68" font-size="16" font-weight="normal" fill="#383838">retail-store-us-east-1a</text></g>
+<g class="box"><title>Addon::retail-store::vpc-cni</title>
+<rect x="389.02" y="1175.43" width="159.14" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="401.02" y="1197.43" font-size="16" font-weight="bold" fill="#707070">EKS::Addon</text>
+<text x="401.02" y="1219.43" font-size="16" font-weight="normal" fill="#383838">retail-store::vpc-cni</text></g>
+<g class="box"><title>Cluster::retail-store</title>
+<rect x="787.58" y="1178" width="122.67" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="799.58" y="1200" font-size="16" font-weight="bold" fill="#707070">EKS::Cluster</text>
+<text x="799.58" y="1222" font-size="16" font-weight="normal" fill="#383838">retail-store</text></g>
+<g class="box"><title>NodeGroup::managed-nodegroup-1-20230222203900677800000015</title>
+<rect x="312.5" y="1249.43" width="312.18" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="324.5" y="1271.43" font-size="16" font-weight="bold" fill="#707070">EKS::NodeGroup</text>
+<text x="324.5" y="1293.43" font-size="16" font-weight="normal" fill="#383838">managed-nodegroup-1-202302222039...</text></g>
+<g class="box"><title>NodeGroup::managed-nodegroup-2-2023022220390089440000001a</title>
+<rect x="312.5" y="1027.43" width="312.18" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="324.5" y="1049.43" font-size="16" font-weight="bold" fill="#707070">EKS::NodeGroup</text>
+<text x="324.5" y="1071.43" font-size="16" font-weight="normal" fill="#383838">managed-nodegroup-2-202302222039...</text></g>
+<g class="box"><title>NodeGroup::managed-nodegroup-3-2023022220390106410000001c</title>
+<rect x="312.5" y="1323.43" width="312.18" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="324.5" y="1345.43" font-size="16" font-weight="bold" fill="#707070">EKS::NodeGroup</text>
+<text x="324.5" y="1367.43" font-size="16" font-weight="normal" fill="#383838">managed-nodegroup-3-202302222039...</text></g>
+<g class="box"><title>CacheParameterGroup::retail-store-checkout</title>
+<rect x="699.1" y="876" width="299.63" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="711.1" y="898" font-size="16" font-weight="bold" fill="#707070">ElastiCache::CacheParameterGroup</text>
+<text x="711.1" y="920" font-size="16" font-weight="normal" fill="#383838">retail-store-checkout</text></g>
+<g class="box"><title>CacheSubnetGroup::retail-store-checkout</title>
+<rect x="711.12" y="952" width="275.6" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="723.12" y="974" font-size="16" font-weight="bold" fill="#707070">ElastiCache::CacheSubnetGroup</text>
+<text x="723.12" y="996" font-size="16" font-weight="normal" fill="#383838">retail-store-checkout</text></g>
+<g class="box"><title>ReplicationGroup::retail-store-checkout</title>
+<rect x="338.78" y="879.43" width="259.6" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="350.78" y="901.43" font-size="16" font-weight="bold" fill="#707070">ElastiCache::ReplicationGroup</text>
+<text x="350.78" y="923.43" font-size="16" font-weight="normal" fill="#383838">retail-store-checkout</text></g>
+<g class="box"><title>OpenIDConnectProvider::oidp::eks-cluster::retail-store</title>
+<rect x="343.69" y="953.43" width="249.79" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="355.69" y="975.43" font-size="16" font-weight="bold" fill="#707070">IAM::OpenIDConnectProvider</text>
+<text x="355.69" y="997.43" font-size="16" font-weight="normal" fill="#383838">oidp::eks-cluster::retail-store</text></g>
+<g class="box"><title>Role::retail-store-aws-for-fluent-bit-sa-irsa</title>
+<rect x="12.9" y="902.06" width="242.7" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="24.9" y="924.06" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
+<text x="24.9" y="946.06" font-size="16" font-weight="normal" fill="#383838">retail-store-aws-for-fluent-bit-...</text></g>
+<g class="box"><title>Role::retail-store-carts-dynamo</title>
+<rect x="33.34" y="1027.43" width="201.81" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="45.34" y="1049.43" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
+<text x="45.34" y="1071.43" font-size="16" font-weight="normal" fill="#383838">retail-store-carts-dynamo</text></g>
+<g class="box"><title>Role::retail-store-cluster-role</title>
+<rect x="1185.42" y="1252.38" width="184.02" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1197.42" y="1274.38" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
+<text x="1197.42" y="1296.38" font-size="16" font-weight="normal" fill="#383838">retail-store-cluster-role</text></g>
+<g class="box"><title>Role::retail-store-managed-nodegroup-1</title>
+<rect x="708.42" y="1328" width="280.99" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="720.42" y="1350" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
+<text x="720.42" y="1372" font-size="16" font-weight="normal" fill="#383838">retail-store-managed-nodegroup-1...</text></g>
+<g class="box"><title>Role::retail-store-managed-nodegroup-2</title>
+<rect x="708.42" y="1254" width="280.99" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="720.42" y="1276" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
+<text x="720.42" y="1298" font-size="16" font-weight="normal" fill="#383838">retail-store-managed-nodegroup-2...</text></g>
+<g class="box"><title>Role::retail-store-managed-nodegroup-3</title>
+<rect x="708.42" y="1402" width="280.99" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="720.42" y="1424" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
+<text x="720.42" y="1446" font-size="16" font-weight="normal" fill="#383838">retail-store-managed-nodegroup-3...</text></g>
+<g class="box"><title>Policy::retail-store-carts-dynamo</title>
+<rect x="367.68" y="1101.43" width="201.81" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="379.68" y="1123.43" font-size="16" font-weight="bold" fill="#707070">IAM::Policy</text>
+<text x="379.68" y="1145.43" font-size="16" font-weight="normal" fill="#383838">retail-store-carts-dynamo</text></g>
+<g class="box"><title>Policy::retail-store-fluentbit</title>
+<rect x="388.12" y="805.43" width="160.93" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="400.12" y="827.43" font-size="16" font-weight="bold" fill="#707070">IAM::Policy</text>
+<text x="400.12" y="849.43" font-size="16" font-weight="normal" fill="#383838">retail-store-fluentbit</text></g>
+<g class="box"><title>InstanceProfile::retail-store-managed-nodegroup-1</title>
+<rect x="328.09" y="1471.43" width="280.99" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="340.09" y="1493.43" font-size="16" font-weight="bold" fill="#707070">IAM::InstanceProfile</text>
+<text x="340.09" y="1515.43" font-size="16" font-weight="normal" fill="#383838">retail-store-managed-nodegroup-1...</text></g>
+<g class="box"><title>InstanceProfile::retail-store-managed-nodegroup-2</title>
+<rect x="328.09" y="1397.43" width="280.99" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="340.09" y="1419.43" font-size="16" font-weight="bold" fill="#707070">IAM::InstanceProfile</text>
+<text x="340.09" y="1441.43" font-size="16" font-weight="normal" fill="#383838">retail-store-managed-nodegroup-2...</text></g>
+<g class="box"><title>InstanceProfile::retail-store-managed-nodegroup-3</title>
+<rect x="328.09" y="1545.43" width="280.99" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="340.09" y="1567.43" font-size="16" font-weight="bold" fill="#707070">IAM::InstanceProfile</text>
+<text x="340.09" y="1589.43" font-size="16" font-weight="normal" fill="#383838">retail-store-managed-nodegroup-3...</text></g>
+<g class="box"><title>Key::alias/retail-store</title>
+<rect x="1208.97" y="1178.38" width="136.91" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1220.97" y="1200.38" font-size="16" font-weight="bold" fill="#707070">KMS::Key</text>
+<text x="1220.97" y="1222.38" font-size="16" font-weight="normal" fill="#383838">alias/retail-store</text></g>
+<g class="box"><title>Broker::retail-storeordersmq-broker</title>
+<rect x="740.01" y="2290" width="217.81" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="752.01" y="2312" font-size="16" font-weight="bold" fill="#707070">MQ::Broker</text>
+<text x="752.01" y="2334" font-size="16" font-weight="normal" fill="#383838">retail-storeordersmq-broker</text></g>
+<g class="box"><title>DBCluster::retail-store-catalog</title>
+<rect x="390.34" y="657.43" width="156.48" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="402.34" y="679.43" font-size="16" font-weight="bold" fill="#707070">RDS::DBCluster</text>
+<text x="402.34" y="701.43" font-size="16" font-weight="normal" fill="#383838">retail-store-catalog</text></g>
+<g class="box"><title>DBCluster::retail-store-orders</title>
+<rect x="393.46" y="436.01" width="150.24" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="405.46" y="458.01" font-size="16" font-weight="bold" fill="#707070">RDS::DBCluster</text>
+<text x="405.46" y="480.01" font-size="16" font-weight="normal" fill="#383838">retail-store-orders</text></g>
+<g class="box"><title>DBClusterParameterGroup::retail-store-catalog-20230222202804503500000004</title>
+<rect x="712.41" y="802" width="273.01" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="724.41" y="824" font-size="16" font-weight="bold" fill="#707070">RDS::DBClusterParameterGroup</text>
+<text x="724.41" y="846" font-size="16" font-weight="normal" fill="#383838">retail-store-catalog-20230222202...</text></g>
+<g class="box"><title>DBClusterParameterGroup::retail-store-orders-20230222202804497300000001</title>
+<rect x="711.08" y="406" width="275.66" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="723.08" y="428" font-size="16" font-weight="bold" fill="#707070">RDS::DBClusterParameterGroup</text>
+<text x="723.08" y="450" font-size="16" font-weight="normal" fill="#383838">retail-store-orders-202302222028...</text></g>
+<g class="box"><title>DBInstance::retail-store-catalog-one</title>
+<rect x="40" y="606.06" width="188.5" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="52" y="628.06" font-size="16" font-weight="bold" fill="#707070">RDS::DBInstance</text>
+<text x="52" y="650.06" font-size="16" font-weight="normal" fill="#383838">retail-store-catalog-one</text></g>
+<g class="box"><title>DBInstance::retail-store-orders-one</title>
+<rect x="43.12" y="384.06" width="182.26" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="55.12" y="406.06" font-size="16" font-weight="bold" fill="#707070">RDS::DBInstance</text>
+<text x="55.12" y="428.06" font-size="16" font-weight="normal" fill="#383838">retail-store-orders-one</text></g>
+<g class="box"><title>DBSubnetGroup::retail-store-catalog</title>
+<rect x="752.04" y="728" width="193.76" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="764.04" y="750" font-size="16" font-weight="bold" fill="#707070">RDS::DBSubnetGroup</text>
+<text x="764.04" y="772" font-size="16" font-weight="normal" fill="#383838">retail-store-catalog</text></g>
+<g class="box"><title>DBSubnetGroup::retail-store-orders</title>
+<rect x="752.04" y="654" width="193.76" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="764.04" y="676" font-size="16" font-weight="bold" fill="#707070">RDS::DBSubnetGroup</text>
+<text x="764.04" y="698" font-size="16" font-weight="normal" fill="#383838">retail-store-orders</text></g>
+<g class="box"><title>Parameter::/mq/mq_application_password</title>
+<rect x="14.21" y="1631.58" width="240.08" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="26.21" y="1653.58" font-size="16" font-weight="bold" fill="#707070">SSM::Parameter</text>
+<text x="26.21" y="1675.58" font-size="16" font-weight="normal" fill="#383838">/mq/mq_application_password</text></g>
+<g class="box"><title>Parameter::/mq/mq_application_username</title>
+<rect x="12.87" y="1705.58" width="242.75" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="24.87" y="1727.58" font-size="16" font-weight="bold" fill="#707070">SSM::Parameter</text>
+<text x="24.87" y="1749.58" font-size="16" font-weight="normal" fill="#383838">/mq/mq_application_username</text></g></svg>
