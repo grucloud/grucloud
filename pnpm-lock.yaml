@@ -9894,6 +9894,9 @@ importers:
       '@grucloud/change-case':
         specifier: ^13.2.5
         version: link:../libs/change-case
+      '@grucloud/cli-table':
+        specifier: ^13.2.5
+        version: link:../libs/cli-table
       '@grucloud/deep-object-diff':
         specifier: ^13.2.5
         version: link:../libs/deep-object-diff
@@ -9909,9 +9912,6 @@ importers:
       '@knowvah/dot-engine':
         specifier: 2.13.1
         version: 2.13.1
-      cli-table3:
-        specifier: 0.6.0
-        version: 0.6.0
       commander:
         specifier: 10.0.1
         version: 10.0.1
@@ -9993,6 +9993,12 @@ importers:
         version: link:../../../tools/k8sManifest2Code
 
   packages/libs/change-case:
+    dependencies:
+      riocuru:
+        specifier: 0.10.2
+        version: 0.10.2
+
+  packages/libs/cli-table:
     dependencies:
       riocuru:
         specifier: 0.10.2
@@ -14237,10 +14243,6 @@ packages:
   cli-spinners@2.6.1:
     resolution: {integrity: sha512-x/5fWmGMnbKQAaNwN+UZlV79qBLM9JFnJuJ03gIi5whrob0xV0ofNVHy9DhwGdsMJQc2OKv0oGmLzvaqvAVv+g==}
     engines: {node: '>=6'}
-
-  cli-table3@0.6.0:
-    resolution: {integrity: sha512-gnB85c3MGC7Nm9I/FkiasNBOKjOiO1RNuXXarQms37q4QMpWdlbBgD/VnOStA2faG1dpXMv31RFApjX1/QdgWQ==}
-    engines: {node: 10.* || >= 12.*}
 
   cli-table3@0.6.5:
     resolution: {integrity: sha512-+W/5efTR7y5HRD7gACw9yQjqMVvEMLBHmboM/kPWam+H+Hmyrgjh6YncVKK122YZkXrLudzTuAukUw9FnMf7IQ==}
@@ -26971,13 +26973,6 @@ snapshots:
       restore-cursor: 3.1.0
 
   cli-spinners@2.6.1: {}
-
-  cli-table3@0.6.0:
-    dependencies:
-      object-assign: 4.1.1
-      string-width: 4.2.3
-    optionalDependencies:
-      colors: 1.4.0
 
   cli-table3@0.6.5:
     dependencies:
