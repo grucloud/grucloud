@@ -3,9 +3,9 @@
   "version": "13.2.5",
   "description": "Differences between two arrays, JSON values or texts",
   "type": "module",
-  "main": "index.js",
+  "main": "diff.js",
   "files": [
-    "index.js",
+    "diff.js",
     "shortestEdit.js"
   ],
   "scripts": {

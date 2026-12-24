@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { forEach, get, identity, pipe } from "riocuru";
-import { deepDiff } from "../index.js";
+import { deepDiff } from "../deepObjectDiff.js";
 
 const deepEqualTo = (expected) => (actual) =>
   assert.deepEqual(actual, expected);

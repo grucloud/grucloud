@@ -3,13 +3,13 @@
   "version": "13.2.5",
   "description": "Singular and plural forms of resource names",
   "type": "module",
-  "main": "index.js",
+  "main": "pluralize.js",
   "files": [
-    "index.js"
+    "pluralize.js"
   ],
   "scripts": {
     "test": "node --test",
-    "test:coverage": "node --test --experimental-test-coverage --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 --test-coverage-include=index.js"
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 --test-coverage-include=pluralize.js"
   },
   "author": "Frederic Heem",
   "license": "ISC",

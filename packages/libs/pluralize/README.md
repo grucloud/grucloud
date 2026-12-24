@@ -19,4 +19,4 @@ This is not a general English pluralizer. It knows these endings, in any case:
 | `datum`                              | `data`   |
 | anything else                        | add `s`  |
 
-Irregular words such as `children`, `indices`, `matrices`, `series` or `people` are not supported. When a new cloud API needs one, add its ending to `index.js` with a test.
+Irregular words such as `children`, `indices`, `matrices`, `series` or `people` are not supported. When a new cloud API needs one, add its ending to `pluralize.js` with a test.

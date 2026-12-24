@@ -3,13 +3,13 @@
   "version": "13.2.5",
   "description": "Added, deleted and updated keys between two objects",
   "type": "module",
-  "main": "index.js",
+  "main": "deepObjectDiff.js",
   "files": [
-    "index.js"
+    "deepObjectDiff.js"
   ],
   "scripts": {
     "test": "node --test",
-    "test:coverage": "node --test --experimental-test-coverage --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 --test-coverage-include=index.js"
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 --test-coverage-include=deepObjectDiff.js"
   },
   "author": "Frederic Heem",
   "license": "ISC",

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { forEach, map, pipe } from "riocuru";
-import { countOf, plural, singular } from "../index.js";
+import { countOf, plural, singular } from "../pluralize.js";
 
 const deepEqualTo = (expected) => (actual) =>
   assert.deepEqual(actual, expected);

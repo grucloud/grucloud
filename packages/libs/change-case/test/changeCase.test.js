@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { applyTo, forEach, map, pipe } from "riocuru";
-import { camelCase, pascalCase, snakeCase } from "../index.js";
+import { camelCase, pascalCase, snakeCase } from "../changeCase.js";
 
 const deepEqualTo = (expected) => (actual) =>
   assert.deepEqual(actual, expected);

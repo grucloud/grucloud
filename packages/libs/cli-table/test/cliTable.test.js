@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { callProp, forEach, pipe } from "riocuru";
-import { drawTable } from "../index.js";
+import { drawTable } from "../cliTable.js";
 
 const equalTo = (expected) => (actual) => assert.equal(actual, expected);
 

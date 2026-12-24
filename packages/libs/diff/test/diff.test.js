@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { forEach, get, identity, pipe } from "riocuru";
-import { diffArrays, diffHunks, diffJson } from "../index.js";
+import { diffArrays, diffHunks, diffJson } from "../diff.js";
 
 const sides = { from: get("from"), to: get("to") };
 

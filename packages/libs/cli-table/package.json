@@ -3,9 +3,9 @@
   "version": "13.2.5",
   "description": "Draw a table with box characters for the terminal",
   "type": "module",
-  "main": "index.js",
+  "main": "cliTable.js",
   "files": [
-    "index.js",
+    "cliTable.js",
     "text.js"
   ],
   "scripts": {
