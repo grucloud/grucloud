@@ -33,20 +33,20 @@ importers:
   bausaurus:
     dependencies:
       '@grucloud/bau':
-        specifier: ^0.404.0
-        version: 0.404.0
+        specifier: ^0.405.0
+        version: 0.405.0
       '@grucloud/bau-css':
-        specifier: ^0.404.0
-        version: 0.404.0
+        specifier: ^0.405.0
+        version: 0.405.0
       '@grucloud/bau-ui':
-        specifier: ^0.404.0
-        version: 0.404.0
+        specifier: ^0.405.0
+        version: 0.405.0
       '@grucloud/bausaurus-core':
-        specifier: ^0.404.0
-        version: 0.404.0
+        specifier: ^0.405.0
+        version: 0.405.0
       '@grucloud/bausaurus-theme-classic':
-        specifier: ^0.404.0
-        version: 0.404.0
+        specifier: ^0.405.0
+        version: 0.405.0
       gh-pages:
         specifier: 6.1.1
         version: 6.1.1
@@ -55,8 +55,8 @@ importers:
         version: 11.10.0
     devDependencies:
       '@grucloud/bausaurus':
-        specifier: ^0.404.0
-        version: 0.404.0(@types/node@26.6.11)(supports-color@7.2.0)(yaml@2.9.0)
+        specifier: ^0.405.0
+        version: 0.405.0(@types/node@26.6.11)(supports-color@7.2.0)(yaml@2.9.0)
 
   examples/aws/ACM/certificate:
     dependencies:
@@ -12623,23 +12623,23 @@ packages:
     resolution: {integrity: sha512-GmzA9ckNokPypTg10pgpeHNQe7ph+iIKKmhKu3Ob9ANkswreCx7R3cKmY781K8QK3AqVL3xVh9A42JvIAbkkSA==}
     engines: {node: ^20.17.0 || >=22.9.0}
 
-  '@grucloud/bau-css@0.404.0':
-    resolution: {integrity: sha512-LAaRSeLd9or1RR8C1IJzsdSyhPAEwYqBv51GRTr+M9clUQpvy02qGlZvPT2tWDM3BLWPU9Y6iA+rSmMqT4a9DA==}
+  '@grucloud/bau-css@0.405.0':
+    resolution: {integrity: sha512-8ntFN/Dp1yu8VHn3XoIcZyjY5MEbsEfzDZgd4BBVjeyrXc6SxUgDZR4DpMiLwKcdb2tUaJJb0zxXmzfGot6Oaw==}
 
-  '@grucloud/bau-ui@0.404.0':
-    resolution: {integrity: sha512-ehrhjb5P+k5YRDA1ijiokU7y2Q/in0q5dZCRGRKcLLwyDvwj31wtA/IF6hDGcSxfHBU9ADfN40SRvgwnEd2ygA==}
+  '@grucloud/bau-ui@0.405.0':
+    resolution: {integrity: sha512-AaXv8rv6GQ5FIt7rdadKlije48FGCcNDQSgBews/gWYeRs8njxKbZcodPrnB49Z58ntzGTM13sbRCCUT7UjjHA==}
 
-  '@grucloud/bau@0.404.0':
-    resolution: {integrity: sha512-qPnErapB3jm7DmSLycVvd+R7J+kaJRvdbi8bmZbJrmhz/FlLcNfAA9nHH3Alzvqf5Aaj/jPZjJzsTXkKfSDRJg==}
+  '@grucloud/bau@0.405.0':
+    resolution: {integrity: sha512-S50WOwQMqLf8eK0rCoRbtS/6TGZtgLU1WbCcM9jTa3BBIuJOiFmQgOCqab3KI2qWBfkc5kB4dI0xlGjdpcAaxg==}
 
-  '@grucloud/bausaurus-core@0.404.0':
-    resolution: {integrity: sha512-aWIRguqEhrcKhXKrqkS7ycxLxjMpejrG4nIDvIVhyX6OXs6YKS6/jMnrPIyrawSV8ORMC2HDkBpdEq5RzrIMrQ==}
+  '@grucloud/bausaurus-core@0.405.0':
+    resolution: {integrity: sha512-HsbchVDMGVZ57dEdbgB9qvfbHa5r1fAKLGcRTWwvy6DTdkFLCdXNksKyXES3I/Kl/I3uzHj+20u4pctTevl2vA==}
 
-  '@grucloud/bausaurus-theme-classic@0.404.0':
-    resolution: {integrity: sha512-uiqNiBH1pwDRwQcCLcFCB4Ggo8LyJZ0sn5P4fRHyOYi6hRNaTktQ2YHWGhQeWErD0QBH4dficf+mjr8//0e6OQ==}
+  '@grucloud/bausaurus-theme-classic@0.405.0':
+    resolution: {integrity: sha512-0BTSxmuGXbtUmgS3UEWzIww1tDpnL6c1xatTFvOA9gIa/PTwjDJttO8/XOKrrQzlug+hsx9/qP47FF3L6LL8lw==}
 
-  '@grucloud/bausaurus@0.404.0':
-    resolution: {integrity: sha512-PqsX8yGjiLOko6GBsq+XuujVvsZkvB8zOVvwU8aZxWTW/VUuTJ597aXCXcUhuoNnEhYy7YT2RcKzTqGpQOXWAA==}
+  '@grucloud/bausaurus@0.405.0':
+    resolution: {integrity: sha512-n5yI6r70I2KjKgPOlWHO8enJdmy7Nce3l/lnczc3YqOdnHuZ/KxPc14uR63WTbJ4R8W300j4ma+1m8jDROufsw==}
     hasBin: true
 
   '@grucloud/mindmap@0.4.0':
@@ -14189,10 +14189,6 @@ packages:
   fs-constants@1.0.0:
     resolution: {integrity: sha512-y6OAwoSIf7FyjMIv94u+b5rdheZEjzR63GTyZJm5qh4Bi+2YgwLCcI/fPFZkL5PSixOt6ZNKm+w+Hfp/Bciwow==}
 
-  fs-extra@11.1.1:
-    resolution: {integrity: sha512-MGIE4HOvQCeUCzmlHs0vXpih4ysz4wg9qiSAu6cd42lVwPbTM1TjV7RusoyQqMmk/95gdQZX72u+YW+c3eEpFQ==}
-    engines: {node: '>=14.14'}
-
   fs-extra@11.4.1:
     resolution: {integrity: sha512-KYAb4c9BJQI6QqGKthV68OHe0badztdXJWKo0WtBA9IuCFPTKvE5ZdUBglP833aMjhaSPNO4A5j/EkzZtGlKjA==}
     engines: {node: '>=14.14'}
@@ -15656,9 +15652,6 @@ packages:
 
   rrweb-cssom@0.6.0:
     resolution: {integrity: sha512-APM0Gt1KoXBz0iIkkdB/kfvGOwC4UuJFeG/c+yV7wSc7q96cG/kJ0HiYCnzivD9SB53cLV1MlHFNfOuPaadYSw==}
-
-  rubico@2.0.1:
-    resolution: {integrity: sha512-wxu2C4BgKPqa8X3R3BD8LozevkAry//+jh2l1oyakjN9i01KkaeJaKJAN11BTPLTc6GkPEBSHPGIPEApMd4xxA==}
 
   run-async@4.0.6:
     resolution: {integrity: sha512-IoDlSLTs3Yq593mb3ZoKWKXMNu3UpObxhgA/Xuid5p4bbfi2jdY1Hj0m1K+0/tEuQTxIGMhQDqGjKb7RuxGpAQ==}
@@ -24381,35 +24374,36 @@ snapshots:
 
   '@gar/promise-retry@1.0.3': {}
 
-  '@grucloud/bau-css@0.404.0': {}
+  '@grucloud/bau-css@0.405.0': {}
 
-  '@grucloud/bau-ui@0.404.0':
+  '@grucloud/bau-ui@0.405.0':
     dependencies:
-      '@grucloud/bau': 0.404.0
-      '@grucloud/bau-css': 0.404.0
+      '@grucloud/bau': 0.405.0
+      '@grucloud/bau-css': 0.405.0
 
-  '@grucloud/bau@0.404.0': {}
+  '@grucloud/bau@0.405.0': {}
 
-  '@grucloud/bausaurus-core@0.404.0':
+  '@grucloud/bausaurus-core@0.405.0':
     dependencies:
-      '@grucloud/bau': 0.404.0
-      '@grucloud/bau-css': 0.404.0
-      '@grucloud/bau-ui': 0.404.0
+      '@grucloud/bau': 0.405.0
+      '@grucloud/bau-css': 0.405.0
+      '@grucloud/bau-ui': 0.405.0
+      riocuru: 0.10.2
 
-  '@grucloud/bausaurus-theme-classic@0.404.0':
+  '@grucloud/bausaurus-theme-classic@0.405.0':
     dependencies:
-      '@grucloud/bau': 0.404.0
-      '@grucloud/bau-css': 0.404.0
-      '@grucloud/bau-ui': 0.404.0
-      '@grucloud/bausaurus-core': 0.404.0
+      '@grucloud/bau': 0.405.0
+      '@grucloud/bau-css': 0.405.0
+      '@grucloud/bau-ui': 0.405.0
+      '@grucloud/bausaurus-core': 0.405.0
+      riocuru: 0.10.2
 
-  '@grucloud/bausaurus@0.404.0(@types/node@26.6.11)(supports-color@7.2.0)(yaml@2.9.0)':
+  '@grucloud/bausaurus@0.405.0(@types/node@26.6.11)(supports-color@7.2.0)(yaml@2.9.0)':
     dependencies:
-      '@grucloud/bausaurus-core': 0.404.0
+      '@grucloud/bausaurus-core': 0.405.0
       '@rollup/plugin-virtual': 3.0.1
       '@sindresorhus/slugify': 2.2.1
       commander: 11.0.0
-      fs-extra: 11.1.1
       gray-matter: 4.0.3
       hast-util-from-html: 1.0.2
       highlight.js: 11.8.0
@@ -24421,7 +24415,7 @@ snapshots:
       remark-gfm: 3.0.1(supports-color@7.2.0)
       remark-parse: 10.0.2(supports-color@7.2.0)
       remark-stringify: 10.0.3
-      rubico: 2.0.1
+      riocuru: 0.10.2
       unified: 10.1.2
       unist-util-visit: 4.1.2
       vite: 8.4.5(@types/node@26.6.11)(yaml@2.9.0)
@@ -26037,12 +26031,6 @@ snapshots:
   fresh@0.5.2: {}
 
   fs-constants@1.0.0: {}
-
-  fs-extra@11.1.1:
-    dependencies:
-      graceful-fs: 4.2.12
-      jsonfile: 6.2.1
-      universalify: 2.0.1
 
   fs-extra@11.4.1:
     dependencies:
@@ -27951,8 +27939,6 @@ snapshots:
       '@rolldown/binding-win32-x64-msvc': 1.5.1
 
   rrweb-cssom@0.6.0: {}
-
-  rubico@2.0.1: {}
 
   run-async@4.0.6: {}
 
