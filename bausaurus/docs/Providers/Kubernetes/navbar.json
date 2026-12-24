@@ -18,6 +18,9 @@
     },
     {
       "data": { "name": "K8sRequirements.md" }
+    },
+    {
+      "data": { "name": "K8sKindOnMac.md" }
     }
   ]
 }

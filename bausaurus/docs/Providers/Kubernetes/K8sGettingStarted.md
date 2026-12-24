@@ -17,7 +17,7 @@ For this tutorial, we will define a [Namespace](https://www.grucloud.com/docs/k8
 
 ## Requirements
 
-Ensure **kubectl** is installed, and **minikube** is started: [K8s Requirements](./K8sRequirements.md)
+Ensure **kubectl** is installed, and a cluster is started, with **kind** or **minikube**: [K8s Requirements](./K8sRequirements.md)
 
 It is always a good idea to verify the current _kubectl_ context, especially when switching k8s clusters:
 

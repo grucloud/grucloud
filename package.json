@@ -11,6 +11,8 @@
     "release:version": "node scripts/version.mjs",
     "release:publish": "pnpm --filter '@grucloud/*' -r publish --access public",
     "release:libs": "pnpm --filter './packages/libs/*' -r publish --access public",
+    "kind:start": "scripts/kind.sh start",
+    "kind:stop": "scripts/kind.sh stop",
     "test:scripts": "node --test 'scripts/*.test.mjs'",
     "test": "pnpm run test:scripts && pnpm --filter './packages/libs/*' --filter @grucloud/core --filter @grucloud/provider-mock --filter './packages/tools/{mockServer,test-runner,k8sManifest2Code}' -r --no-bail --workspace-concurrency=1 run test",
     "ci:install": "pnpm --filter . --filter './packages/libs/*...' --filter @grucloud/core... --filter @grucloud/provider-mock... --filter @grucloud/provider-k8s... --filter './packages/tools/{mockServer,test-runner,k8sManifest2Code}...' install --frozen-lockfile --ignore-scripts",
