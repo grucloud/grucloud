@@ -22,11 +22,14 @@ export const ANY = /.*/;
 export const reply = (status, data) => () =>
   Response.json(data ?? {}, { status });
 
-const failWith = (message, code) => () =>
-  Promise.reject(Object.assign(new Error(message), { code }));
+// The same errors as fetch
+export const networkError = () =>
+  Promise.reject(
+    new TypeError("fetch failed", { cause: new Error("Network Error") })
+  );
 
-export const networkError = failWith("Network Error");
-export const timeout = failWith("timeout of 0ms exceeded", "ECONNABORTED");
+export const timeout = () =>
+  Promise.reject(new DOMException("The operation timed out", "TimeoutError"));
 
 const isMatching = ({ method, id }) =>
   and(eq(get("method"), method), pipe(get("id"), callProp("test", id)));

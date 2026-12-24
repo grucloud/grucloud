@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import http from "node:http";
 import { callProp, eq, get, pipe, switchCase, tap, tryCatch } from "riocuru";
 import HttpClient, { httpRequest } from "../HttpClient.js";
+import { retryCallOnError } from "../Retry.js";
 import { httpErrorToJSON } from "../Common.js";
 
 const readBody = (req) =>
@@ -19,6 +20,9 @@ const sendJson = ({ res, status = 200, headers = {}, body }) => {
   res.writeHead(status, { "content-type": "application/json", ...headers });
   res.end(JSON.stringify(body));
 };
+
+// The tests whose first request was cut
+const resets = new Set();
 
 const handleRequest = ({ req, res }) =>
   pipe(req, readBody, (body) =>
@@ -50,6 +54,22 @@ const handleRequest = ({ req, res }) =>
           res.writeHead(200, { "content-type": "text/plain" });
           res.end("plain-ok");
         },
+        eq("/reset"),
+        () => res.destroy(),
+        eq("/cut"),
+        () => {
+          res.writeHead(200, { "content-length": 100 });
+          res.write("the start", () => res.destroy());
+        },
+        eq("/reset-once"),
+        switchCase(
+          () => resets.has(req.headers["x-test"]),
+          pipe(() => ({ res, body: { method: req.method } }), sendJson),
+          () => {
+            resets.add(req.headers["x-test"]);
+            res.destroy();
+          }
+        ),
         eq("/slow"),
         () => setTimeout(() => sendJson({ res, body: { slow: true } }), 200),
         pipe(
@@ -259,6 +279,43 @@ describe("HttpClient", function () {
       ),
       (error) => {
         assert.equal(error.name, "TimeoutError");
+        assert.equal(error.code, "ECONNABORTED");
+        assert.equal(error.config.url, `${state.origin}/slow`);
+        assert.equal(httpErrorToJSON(error).code, "ECONNABORTED");
       }
     )());
+
+  it("gives the code of a connection cut by the server", () =>
+    assert.rejects(() => state.client.request(`${state.origin}/reset`), {
+      code: "ECONNRESET",
+    }));
+
+  it("gives the code of an answer cut by the server", () =>
+    assert.rejects(() => state.client.request(`${state.origin}/cut`), {
+      code: "ECONNRESET",
+    }));
+
+  it("gives the reason of a refused connection", () =>
+    assert.rejects(() => httpRequest({ url: "http://127.0.0.1:59999" }), {
+      code: "ECONNREFUSED",
+      message: /ECONNREFUSED/,
+    }));
+
+  it(
+    "is retried after a network error",
+    pipe(
+      () => ({
+        name: "reset-once",
+        fn: () =>
+          state.client.request(`${state.origin}/reset-once`, {
+            headers: { "x-test": "retry" },
+          }),
+        config: { retryCount: 2, retryDelay: 1 },
+      }),
+      retryCallOnError,
+      tap(({ status }) => {
+        assert.equal(status, 200);
+      })
+    )
+  );
 });

@@ -95,6 +95,34 @@ const buildHttpError = ({ status, statusText, headers, data, config }) =>
     response: { status, statusText, headers, data },
   });
 
+// The codes that Retry.js knows, for the ones of undici, which is behind fetch
+const NETWORK_CODES = {
+  UND_ERR_SOCKET: "ECONNRESET",
+  UND_ERR_CONNECT_TIMEOUT: "ERR_SOCKET_CONNECTION_TIMEOUT",
+  UND_ERR_HEADERS_TIMEOUT: "ECONNABORTED",
+  UND_ERR_BODY_TIMEOUT: "ECONNABORTED",
+};
+
+const networkCodeOf = switchCase(
+  eq(get("name"), "TimeoutError"),
+  "ECONNABORTED",
+  pipe(get("cause.code"), (code) => NETWORK_CODES[code] ?? code)
+);
+
+// fetch fails with "fetch failed", and the reason is in the cause.
+const messageOf = switchCase(
+  pipe(get("cause.message"), isEmpty),
+  get("message"),
+  get("cause.message")
+);
+
+const buildNetworkError = ({ error, config }) =>
+  Object.assign(new Error(messageOf(error), { cause: error }), {
+    name: error.name,
+    code: networkCodeOf(error),
+    config,
+  });
+
 const normalizeArgs = ([urlOrConfig, maybeConfig = {}]) =>
   pipe(
     urlOrConfig,
@@ -176,22 +204,36 @@ const executeRequest =
           tap(() => {
             logger.debug(`fetch request ${method} ${fullUrl}`);
           }),
-          () => fetch(fullUrl, fetchInit),
-          all({
-            ok: get("ok"),
-            status: get("status"),
-            statusText: get("statusText"),
-            headers: pipe(
-              get("headers"),
-              callProp("entries"),
-              Object.fromEntries
+          tryCatch(
+            pipe(
+              () => fetch(fullUrl, fetchInit),
+              all({
+                ok: get("ok"),
+                status: get("status"),
+                statusText: get("statusText"),
+                headers: pipe(
+                  get("headers"),
+                  callProp("entries"),
+                  Object.fromEntries
+                ),
+                data: switchCase(
+                  eq(responseType, "arraybuffer"),
+                  pipe(callProp("arrayBuffer"), Buffer.from),
+                  pipe(callProp("text"), parseResponseData)
+                ),
+              })
             ),
-            data: switchCase(
-              eq(responseType, "arraybuffer"),
-              pipe(callProp("arrayBuffer"), Buffer.from),
-              pipe(callProp("text"), parseResponseData)
-            ),
-          }),
+            pipe(
+              (error) => ({ error, config: requestConfig }),
+              buildNetworkError,
+              tap(({ code, message }) => {
+                logger.info(
+                  `fetch error ${code} ${message}, ${method} ${fullUrl}`
+                );
+              }),
+              (error) => Promise.reject(error)
+            )
+          ),
           switchCase(
             get("ok"),
             pipe(
