@@ -96,10 +96,12 @@ export const SESV2DedicatedIpPool = ({ compare }) => ({
   },
   getByName: ({ getById }) =>
     pipe(({ name }) => ({ PoolName: name }), getById({})),
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,

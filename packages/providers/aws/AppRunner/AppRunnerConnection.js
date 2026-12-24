@@ -48,10 +48,12 @@ export const AppRunnerConnection = ({ compare }) => ({
   },
   getByName: ({ getById }) =>
     pipe(({ name }) => ({ ConnectionName: name }), getById({})),
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,

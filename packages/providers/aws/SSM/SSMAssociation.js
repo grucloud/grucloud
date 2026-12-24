@@ -35,7 +35,10 @@ const decorate = ({ endpoint }) =>
     assign({
       Tags: tryCatch(
         pipe(
-          all({ ResourceId: get("AssociationId"), ResourceType: "Association" }),
+          all({
+            ResourceId: get("AssociationId"),
+            ResourceType: "Association",
+          }),
           endpoint().listTagsForResource,
           get("TagList")
         ),
@@ -123,11 +126,13 @@ export const SSMAssociation = () => ({
   },
   destroy: { method: "deleteAssociation", pickId },
   getByName: getByNameCore,
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn(config),
       additionalParams: pipe(() => ({ ResourceType: "Association" })),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,

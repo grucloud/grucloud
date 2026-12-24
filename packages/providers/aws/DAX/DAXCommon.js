@@ -15,12 +15,7 @@ export const assignTags = ({ buildArn, endpoint }) =>
   pipe(
     assign({
       Tags: tryCatch(
-        pipe(
-          buildArn,
-          objOf("ResourceName"),
-          endpoint().listTags,
-          get("Tags")
-        ),
+        pipe(buildArn, objOf("ResourceName"), endpoint().listTags, get("Tags")),
         (error) => []
       ),
     })

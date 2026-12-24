@@ -275,8 +275,10 @@ export const RDSDBCluster = ({ compare }) => ({
                 port: Port,
               }),
             }),
-            createEndpoint({ packageName: "secrets-manager", entryPoint: "SecretsManager" })(config)()
-              .putSecretValue
+            createEndpoint({
+              packageName: "secrets-manager",
+              entryPoint: "SecretsManager",
+            })(config)().putSecretValue
           )
         )
       ),
@@ -286,10 +288,12 @@ export const RDSDBCluster = ({ compare }) => ({
     method: "deleteDBCluster",
   },
   getByName: getByNameCore,
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,

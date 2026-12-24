@@ -26,7 +26,12 @@ const decorate = ({ endpoint, config }) =>
     tap((params) => {
       assert(endpoint);
     }),
-    all({ GroupId: get("groupId"), GroupName: get("groupName"), GroupDesc: get("groupDesc"), UserRules: get("userRules") }),
+    all({
+      GroupId: get("groupId"),
+      GroupName: get("groupName"),
+      GroupDesc: get("groupDesc"),
+      UserRules: get("userRules"),
+    }),
     assignTags({ buildArn: buildArn(config), endpoint })
   );
 
@@ -94,10 +99,12 @@ export const WorkSpacesIpGroup = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,

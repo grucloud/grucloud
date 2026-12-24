@@ -391,7 +391,12 @@ const hostedZoneDestroy = ({ client, getById, config }) =>
                 logger.debug(`destroy ${tos(ResourceRecordSet)}`);
               }),
               filter(canDeleteRecord(live.Name)),
-              map(all({ Action: "DELETE", ResourceRecordSet: filterEmptyResourceRecords })),
+              map(
+                all({
+                  Action: "DELETE",
+                  ResourceRecordSet: filterEmptyResourceRecords,
+                })
+              ),
 
               tap.if(not(isEmpty), (Changes) =>
                 endpoint().changeResourceRecordSets({
@@ -453,7 +458,12 @@ const hostedZoneUpdate =
               pipe(
                 diff,
                 get("deletions"),
-                map(all({ Action: "DELETE", ResourceRecordSet: filterEmptyResourceRecords }))
+                map(
+                  all({
+                    Action: "DELETE",
+                    ResourceRecordSet: filterEmptyResourceRecords,
+                  })
+                )
               ),
             tap((Changes) => {
               logger.debug(`update changes ${tos(Changes)}`);

@@ -77,10 +77,12 @@ export const NetworkManagerSite = () => ({
     method: "deleteSite",
     pickId: pipe(pick(["GlobalNetworkId", "SiteId"])),
   },
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html#getSites-property
   getList: ({ client, endpoint, getById, config }) =>
     pipe(

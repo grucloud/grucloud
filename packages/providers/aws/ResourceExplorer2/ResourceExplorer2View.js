@@ -1,5 +1,14 @@
 import assert from "node:assert";
-import { assign, callProp, defaultsDeep, get, objOf, pick, pipe, tap } from "riocuru";
+import {
+  assign,
+  callProp,
+  defaultsDeep,
+  get,
+  objOf,
+  pick,
+  pipe,
+  tap,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTagsObject } from "@grucloud/core/Common.js";
@@ -102,10 +111,12 @@ export const ResourceExplorer2View = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,

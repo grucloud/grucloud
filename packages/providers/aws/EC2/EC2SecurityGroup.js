@@ -283,12 +283,7 @@ const getIpPermissions =
         )
       ),
       map(({ properties }) =>
-        pipe(
-          () => ({}),
-          properties,
-          addIcmpPorts,
-          omit(["UserIdGroupPairs"])
-        )()
+        pipe(() => ({}), properties, addIcmpPorts, omit(["UserIdGroupPairs"]))()
       ),
       sortByFromPort
     )();

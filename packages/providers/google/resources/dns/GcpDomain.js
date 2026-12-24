@@ -78,7 +78,10 @@ const getById =
         }),
         () => ({
           name: `getById ${id}`,
-          fn: pipe(() => `/locations/global/registrations/${id}`, httpClient.get),
+          fn: pipe(
+            () => `/locations/global/registrations/${id}`,
+            httpClient.get
+          ),
           config,
         }),
         retryCallOnError,
@@ -114,7 +117,10 @@ export const GcpDomain = pipe(
     configDefault: configDefault({ config }),
     getList: getList({ httpClient, config }),
     findName,
-    getByName: getByNameCore({ getList: getList({ httpClient, config }), findName }),
+    getByName: getByNameCore({
+      getList: getList({ httpClient, config }),
+      findName,
+    }),
     getById: getById({ httpClient, config }),
     isDownById: isDownByIdCore({
       getById: getById({ httpClient, config }),

@@ -113,10 +113,12 @@ export const DMSEventSubscription = ({ compare }) => ({
   },
   getByName: ({ getById }) =>
     pipe(({ name }) => ({ SubscriptionName: name }), getById({})),
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,

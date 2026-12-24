@@ -42,12 +42,7 @@ const configDefault = ({ config }) =>
         })
       ),
     tap((config) =>
-      pipe(
-        () => ({ config }),
-        tos,
-        prepend("configDefault "),
-        logger.debug
-      )()
+      pipe(() => ({ config }), tos, prepend("configDefault "), logger.debug)()
     )
   );
 

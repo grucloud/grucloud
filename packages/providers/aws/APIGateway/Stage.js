@@ -200,7 +200,11 @@ export const Stage = ({ compare }) => ({
             clientCertificate: pipe(
               switchCase(
                 get("clientCertificateId"),
-                all({ op: "replace", path: "/clientCertificateId", value: get("clientCertificateId") }),
+                all({
+                  op: "replace",
+                  path: "/clientCertificateId",
+                  value: get("clientCertificateId"),
+                }),
                 undefined
               )
             ),
@@ -234,10 +238,12 @@ export const Stage = ({ compare }) => ({
     pickId,
     method: "deleteStage",
   },
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,

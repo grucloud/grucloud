@@ -25,7 +25,12 @@ import { Tagger, assignTags } from "./AppConfigCommon.js";
 
 const managedByOther = () => pipe(get("Tags"), keys, includes("Owner"));
 
-const pickId = pipe(all({ ConfigurationProfileId: get("Id"), ApplicationId: get("ApplicationId") }));
+const pickId = pipe(
+  all({
+    ConfigurationProfileId: get("Id"),
+    ApplicationId: get("ApplicationId"),
+  })
+);
 
 const buildArn = () =>
   pipe(
@@ -125,7 +130,10 @@ export const AppConfigConfigurationProfile = () => ({
     preDestroy: ({ endpoint }) =>
       tap(
         pipe(
-          all({ ConfigurationProfileId: get("Id"), ApplicationId: get("ApplicationId") }),
+          all({
+            ConfigurationProfileId: get("Id"),
+            ApplicationId: get("ApplicationId"),
+          }),
           endpoint().listHostedConfigurationVersions,
           get("Items"),
           map(
@@ -143,10 +151,12 @@ export const AppConfigConfigurationProfile = () => ({
     method: "deleteConfigurationProfile",
     pickId,
   },
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,

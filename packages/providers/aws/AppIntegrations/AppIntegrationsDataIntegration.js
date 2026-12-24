@@ -89,8 +89,7 @@ export const AppIntegrationsDataIntegration = () => ({
   getList: {
     method: "listDataIntegrations",
     getParam: "DataIntegrations",
-    decorate: ({ getById }) =>
-      pipe(get("Arn"), arnToId, objOf("Id"), getById),
+    decorate: ({ getById }) => pipe(get("Arn"), arnToId, objOf("Id"), getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AppIntegrations.html#createDataIntegration-property
   create: {
@@ -114,10 +113,12 @@ export const AppIntegrationsDataIntegration = () => ({
     ),
   },
   getByName: getByNameCore,
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,

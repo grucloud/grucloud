@@ -76,10 +76,12 @@ export const LightsailDatabase = ({ compare }) => ({
     ),
   getByName: ({ getById }) =>
     pipe(({ name }) => ({ relationalDatabaseName: name }), getById({})),
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   ignoreErrorCodes: ["DoesNotExist"],
   configDefault: ({
     name,

@@ -93,10 +93,7 @@ export const ConfigConfigurationRecorder = ({}) => ({
   update: {
     method: "putConfigurationRecorder",
     filterParams: ({ payload, live }) =>
-      pipe(
-        () => payload,
-        objOf("ConfigurationRecorder")
-      )(),
+      pipe(() => payload, objOf("ConfigurationRecorder"))(),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ConfigService.html#deleteConfigurationRecorder-property
   destroy: {

@@ -79,10 +79,12 @@ export const AppRunnerVpcConnector = () => ({
     isInstanceDown: pipe(eq(get("Status"), "INACTIVE")),
   },
   getByName: getByNameCore,
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,

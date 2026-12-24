@@ -153,7 +153,7 @@ const buildDefaultSpec = all({
               //TODO keep the name and add inferName
               "name",
             ]),
-            omitIfEmpty(["properties"]),
+            omitIfEmpty(["properties"])
           ),
       }),
       compare

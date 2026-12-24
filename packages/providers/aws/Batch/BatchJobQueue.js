@@ -111,12 +111,12 @@ export const BatchJobQueue = ({}) => ({
             state: "DISABLED",
           }),
           endpoint().updateJobQueue,
-          () =>
-            ({
-              name: `describeJobQueues`,
-              fn: pipe(() => live, getById),
-              isExpectedResult: eq(get("status"), "VALID"),
-            }), retryCall
+          () => ({
+            name: `describeJobQueues`,
+            fn: pipe(() => live, getById),
+            isExpectedResult: eq(get("status"), "VALID"),
+          }),
+          retryCall
         )()
       ),
     method: "deleteJobQueue",
@@ -124,10 +124,12 @@ export const BatchJobQueue = ({}) => ({
       jobQueue: jobQueueName,
     }),
   },
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,

@@ -132,8 +132,7 @@ export const GlueDevEndpoint = () => ({
   getList: {
     method: "listDevEndpoints",
     getParam: "DevEndpointNames",
-    decorate: ({ getById }) =>
-      pipe(objOf("DevEndpointName"), getById),
+    decorate: ({ getById }) => pipe(objOf("DevEndpointName"), getById),
   },
 
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glue.html#createDevEndpoint-property
@@ -167,10 +166,12 @@ export const GlueDevEndpoint = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,

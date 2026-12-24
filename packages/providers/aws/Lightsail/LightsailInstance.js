@@ -109,10 +109,12 @@ export const LightsailInstance = ({ compare }) => ({
         assert(id);
       })
     ),
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   getByName: ({ getById }) =>
     pipe(({ name }) => ({ instanceName: name }), getById({})),
   update:

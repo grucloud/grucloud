@@ -120,7 +120,9 @@ export const AppConfigDeployment = () => ({
     pipe(
       {
         parent: { type: "Environment", group: "AppConfig" },
-        pickKey: pipe(all({ EnvironmentId: get("Id"), ApplicationId: get("ApplicationId") })),
+        pickKey: pipe(
+          all({ EnvironmentId: get("Id"), ApplicationId: get("ApplicationId") })
+        ),
         method: "listDeployments",
         getParam: "Items",
         config,
@@ -169,10 +171,12 @@ export const AppConfigDeployment = () => ({
     pickId,
     isInstanceDown: eq(get("State"), "ROLLED_BACK"),
   },
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,

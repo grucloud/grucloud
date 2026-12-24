@@ -81,10 +81,12 @@ export const NetworkManagerDevice = () => ({
     pickId: pipe(pick(["GlobalNetworkId", "SiteId", "DeviceId"])),
   },
   getByName: getByNameCore,
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html#getDevices-property
   getList: ({ client, endpoint, getById, config }) =>
     pipe(

@@ -256,10 +256,12 @@ export const CodePipelinePipeline = ({}) => ({
   },
   getByName: ({ getById }) =>
     pipe(({ name }) => ({ pipeline: { name } }), getById({})),
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,

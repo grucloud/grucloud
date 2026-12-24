@@ -220,10 +220,12 @@ export const CloudWatchMetricAlarm = ({ spec, config }) => ({
   },
   getByName: ({ getList, endpoint, getById }) =>
     pipe(({ name }) => ({ AlarmName: name }), getById({})),
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,

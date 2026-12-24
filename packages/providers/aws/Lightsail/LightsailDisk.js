@@ -74,10 +74,12 @@ export const LightsailDisk = ({ compare }) => ({
     ),
   getByName: ({ getById }) =>
     pipe(({ name }) => ({ diskName: name }), getById({})),
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,

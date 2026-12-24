@@ -552,43 +552,40 @@ const makePlanQuery =
       }),
       () => providers,
       listLives({ onStateChange }),
-      switchCase(
-        get("error"),
-        objOf("lives"),
-        (livesData) =>
-          pipe(
-            () => stacks,
-            map(({ provider, isProviderUp }) => ({
-              ...runnerParams({ provider, isProviderUp, stacks }),
-              executor: ({ results }) =>
-                pipe(
-                  tap(() => {
-                    assert(results);
-                  }),
-                  () => ({ livesData, onStateChange }),
-                  provider.planQuery
-                )(),
-            })),
-            Lister({
-              onStateChange: when(
-                pipe(get("nextState"), isIn(["DONE", "ERROR"])),
-                pipe(all({ providerName: get("key") }), getProvider, noop)
-              ),
-            }),
-            assign({
-              results: pipe(
-                get("results"),
-                callProp("sort", (a, b) =>
-                  a.providerName.localeCompare(b.providerName)
-                )
-              ),
-            }),
-            all({
-              lives: livesData,
-              resultQuery: identity,
-            }),
-            assignErrorToObject
-          )()
+      switchCase(get("error"), objOf("lives"), (livesData) =>
+        pipe(
+          () => stacks,
+          map(({ provider, isProviderUp }) => ({
+            ...runnerParams({ provider, isProviderUp, stacks }),
+            executor: ({ results }) =>
+              pipe(
+                tap(() => {
+                  assert(results);
+                }),
+                () => ({ livesData, onStateChange }),
+                provider.planQuery
+              )(),
+          })),
+          Lister({
+            onStateChange: when(
+              pipe(get("nextState"), isIn(["DONE", "ERROR"])),
+              pipe(all({ providerName: get("key") }), getProvider, noop)
+            ),
+          }),
+          assign({
+            results: pipe(
+              get("results"),
+              callProp("sort", (a, b) =>
+                a.providerName.localeCompare(b.providerName)
+              )
+            ),
+          }),
+          all({
+            lives: livesData,
+            resultQuery: identity,
+          }),
+          assignErrorToObject
+        )()
       )
     );
 
@@ -656,10 +653,7 @@ const makePlanApply =
                     );
                   }),
                   all({
-                    error: pipe(
-                      () => ({ error, name: "Apply" }),
-                      convertError
-                    ),
+                    error: pipe(() => ({ error, name: "Apply" }), convertError),
                     providerName,
                   })
                 )()

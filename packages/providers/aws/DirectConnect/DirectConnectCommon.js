@@ -38,7 +38,10 @@ const deleteSecret =
         assert(secretARN);
       }),
       () => config,
-      createEndpoint({ packageName: "secrets-manager", entryPoint: "SecretsManager" }),
+      createEndpoint({
+        packageName: "secrets-manager",
+        entryPoint: "SecretsManager",
+      }),
       tap((endpoint) => {
         assert(endpoint);
       }),

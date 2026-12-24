@@ -140,20 +140,22 @@ export const GlobalAcceleratorAccelerator = () => ({
             Enabled: false,
           }),
           endpoint().updateAccelerator,
-          () =>
-            ({
-              name: `describeAccelerator`,
-              fn: pipe(() => live, getById),
-              isExpectedResult: eq(get("Status"), "DEPLOYED"),
-            }), retryCall
+          () => ({
+            name: `describeAccelerator`,
+            fn: pipe(() => live, getById),
+            isExpectedResult: eq(get("Status"), "DEPLOYED"),
+          }),
+          retryCall
         )()
       ),
   },
   getByName: getByNameCore,
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GlobalAccelerator.html#updateAccelerator-property
   // TODO
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GlobalAccelerator.html#updateAcceleratorAttributes-property

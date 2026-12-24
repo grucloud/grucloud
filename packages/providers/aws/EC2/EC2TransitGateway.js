@@ -41,20 +41,20 @@ const deleteTransitGatewayPeeringAttachment = ({ endpoint }) =>
           () => livePeeringAttachment,
           pick(["TransitGatewayAttachmentId"]),
           endpoint().deleteTransitGatewayPeeringAttachment,
-          () =>
-            ({
-              name: `destroy EC2TransitGatewayPeeringAttachment`,
-              fn: pipe(
-                () => livePeeringAttachment,
-                ({ TransitGatewayAttachmentId }) => ({
-                  TransitGatewayAttachmentIds: [TransitGatewayAttachmentId],
-                }),
-                endpoint().describeTransitGatewayPeeringAttachments,
-                get("TransitGatewayPeeringAttachments"),
-                first,
-                or(isEmpty, eq(get("State"), "deleted"))
-              ),
-            }), retryCall
+          () => ({
+            name: `destroy EC2TransitGatewayPeeringAttachment`,
+            fn: pipe(
+              () => livePeeringAttachment,
+              ({ TransitGatewayAttachmentId }) => ({
+                TransitGatewayAttachmentIds: [TransitGatewayAttachmentId],
+              }),
+              endpoint().describeTransitGatewayPeeringAttachments,
+              get("TransitGatewayPeeringAttachments"),
+              first,
+              or(isEmpty, eq(get("State"), "deleted"))
+            ),
+          }),
+          retryCall
         )()
       )
     )

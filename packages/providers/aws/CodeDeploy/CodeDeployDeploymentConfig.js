@@ -76,8 +76,7 @@ export const CodeDeployDeploymentConfig = () => ({
       filterOut(pipe(callProp("startsWith", "CodeDeployDefault."))),
     method: "listDeploymentConfigs",
     getParam: "deploymentConfigsList",
-    decorate: ({ getById }) =>
-      pipe(objOf("deploymentConfigName"), getById),
+    decorate: ({ getById }) => pipe(objOf("deploymentConfigName"), getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeDeploy.html#createDeploymentConfig-property
   create: {

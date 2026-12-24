@@ -250,7 +250,10 @@ export const DocDBDBCluster = ({ compare }) => ({
             get("GlobalClusterIdentifier"),
             tryCatch(
               pipe(
-                all({ DbClusterIdentifier: get("DBClusterArn"), GlobalClusterIdentifier: get("GlobalClusterIdentifier") }),
+                all({
+                  DbClusterIdentifier: get("DBClusterArn"),
+                  GlobalClusterIdentifier: get("GlobalClusterIdentifier"),
+                }),
                 tap(({ DbClusterIdentifier }) => {
                   assert(DbClusterIdentifier);
                 }),
@@ -274,10 +277,12 @@ export const DocDBDBCluster = ({ compare }) => ({
     ],
   },
   getByName: getByNameCore,
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,

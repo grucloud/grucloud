@@ -175,10 +175,12 @@ export const MWAAEnvironment = () => ({
     ignoreErrorMessages: ["Environments with DELETED status cannot be deleted"],
   },
   getByName: getByNameCore,
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,

@@ -80,10 +80,12 @@ export const AppRunnerVpcIngressConnection = () => ({
     isInstanceDown: pipe(eq(get("Status"), "DELETED")),
     isInstanceError: pipe(eq(get("Status"), "FAILED_DELETION")),
   },
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,

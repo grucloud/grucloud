@@ -31,7 +31,11 @@ const decorate = ({ endpoint, config }) =>
       assert(ProvisioningArtifact.Id);
       assert(ServiceActionId);
     }),
-    all({ ProductId: get("ProductViewSummary.ProductId"), ProvisioningArtifactId: get("ProvisioningArtifact.Id"), ServiceActionId: get("ServiceActionId") })
+    all({
+      ProductId: get("ProductViewSummary.ProductId"),
+      ProvisioningArtifactId: get("ProvisioningArtifact.Id"),
+      ServiceActionId: get("ServiceActionId"),
+    })
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ServiceCatalog.html

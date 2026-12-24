@@ -381,7 +381,9 @@ const decorate = ({ endpoint, config }) =>
           () => ({ ParameterGroupName }),
           endpoint().describeParameters,
           get("Parameters"),
-          map(all({ ParameterName: get("Name"), ParameterValue: get("Value") })),
+          map(
+            all({ ParameterName: get("Name"), ParameterValue: get("Value") })
+          ),
           // Remove undefined
           map(pipe(JSON.stringify, JSON.parse)),
           (parameters) =>
@@ -472,10 +474,12 @@ export const MemoryDBParameterGroup = ({}) => ({
       }),
       getById({})
     ),
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,

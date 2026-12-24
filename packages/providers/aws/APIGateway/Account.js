@@ -70,11 +70,7 @@ export const Account = ({}) => ({
   update: {
     pickId: () => ({}),
     filterParams: ({ payload, live, diff }) =>
-      pipe(
-        () => ({ diff }),
-        diffToPatch,
-        objOf("patchOperations")
-      )(),
+      pipe(() => ({ diff }), diffToPatch, objOf("patchOperations"))(),
     method: "updateAccount",
     shouldRetryOnExceptionMessages: [
       "The role ARN does not have required permissions configured. Please grant trust permission for API Gateway and add the required role policy.",

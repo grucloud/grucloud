@@ -3,7 +3,8 @@ import { append, callProp, pipe, tap, when } from "riocuru";
 import { createEndpoint } from "../AwsCommon.js";
 import { createTagger } from "../AwsTagger.js";
 
-export const createRoute53 = () => createEndpoint({ packageName: "route-53", entryPoint: "Route53" });
+export const createRoute53 = () =>
+  createEndpoint({ packageName: "route-53", entryPoint: "Route53" });
 
 export const hostedZoneIdToResourceId = callProp("replace", "/hostedzone/", "");
 

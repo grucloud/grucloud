@@ -28,7 +28,8 @@ import {
   replaceOwner,
 } from "../AwsCommon.js";
 
-const createEC2 = () => createEndpoint({ packageName: "ec2", entryPoint: "EC2" });
+const createEC2 = () =>
+  createEndpoint({ packageName: "ec2", entryPoint: "EC2" });
 export { createEC2 };
 
 const getTargetTags = pipe(get("TagSpecifications"), first, get("Tags"));

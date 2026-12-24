@@ -20,7 +20,10 @@ const decorate = ({ endpoint, live }) =>
     }),
     switchCase(
       get("isAttached"),
-      all({ certificateName: get("name"), loadBalancerName: get("loadBalancerName") }),
+      all({
+        certificateName: get("name"),
+        loadBalancerName: get("loadBalancerName"),
+      }),
       undefined
     )
   );
@@ -113,7 +116,10 @@ export const LightsailLoadBalancerCertificateAttachment = ({ compare }) => ({
         }),
         switchCase(
           get("isAttached"),
-          all({ certificateName: get("name"), loadBalancerName: get("loadBalancerName") }),
+          all({
+            certificateName: get("name"),
+            loadBalancerName: get("loadBalancerName"),
+          }),
           undefined
         )
       ),

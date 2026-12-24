@@ -1,5 +1,15 @@
 import assert from "node:assert";
-import { assign, defaultsDeep, eq, get, objOf, omit, pick, pipe, tap } from "riocuru";
+import {
+  assign,
+  defaultsDeep,
+  eq,
+  get,
+  objOf,
+  omit,
+  pick,
+  pipe,
+  tap,
+} from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
@@ -114,10 +124,12 @@ export const GlueJob = () => ({
     method: "deleteJob",
     pickId,
   },
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,

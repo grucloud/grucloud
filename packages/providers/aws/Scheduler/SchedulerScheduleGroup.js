@@ -89,10 +89,12 @@ export const SchedulerScheduleGroup = ({ compare }) => ({
     pickId: pipe(pickId, assignClientToken),
   },
   getByName: ({ getById }) => pipe(({ name }) => ({ Name: name }), getById({})),
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,

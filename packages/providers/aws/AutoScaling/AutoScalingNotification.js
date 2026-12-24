@@ -149,10 +149,7 @@ export const AutoScalingNotification = () => ({
       })
     ),
     decorate: () =>
-      pipe(
-        formatNotificationConfigurations,
-        when(isEmpty, undefined)
-      ),
+      pipe(formatNotificationConfigurations, when(isEmpty, undefined)),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/AutoScaling.html#describeNotificationConfigurations-property
   getList: ({ endpoint }) =>

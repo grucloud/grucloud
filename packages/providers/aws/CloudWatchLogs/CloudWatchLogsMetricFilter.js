@@ -71,7 +71,12 @@ export const CloudWatchLogsMetricFilter = () => ({
   getById: {
     method: "describeMetricFilters",
     getField: "metricFilters",
-    pickId: pipe(all({ logGroupName: get("logGroupName"), filterNamePrefix: get("filterName") })),
+    pickId: pipe(
+      all({
+        logGroupName: get("logGroupName"),
+        filterNamePrefix: get("filterName"),
+      })
+    ),
     // TODO find exact destinationName
     decorate,
   },

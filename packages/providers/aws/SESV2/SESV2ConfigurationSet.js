@@ -82,8 +82,7 @@ export const SESV2ConfigurationSet = ({ compare }) => ({
   getList: {
     method: "listConfigurationSets",
     getParam: "ConfigurationSets",
-    decorate: ({ getById }) =>
-      pipe(objOf("ConfigurationSetName"), getById),
+    decorate: ({ getById }) => pipe(objOf("ConfigurationSetName"), getById),
   },
   create: {
     method: "createConfigurationSet",
@@ -106,11 +105,13 @@ export const SESV2ConfigurationSet = ({ compare }) => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
       additionalParams: pipe(pick(["InstanceArn"])),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,

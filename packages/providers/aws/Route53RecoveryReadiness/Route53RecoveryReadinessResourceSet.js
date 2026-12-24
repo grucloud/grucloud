@@ -212,10 +212,12 @@ export const Route53RecoveryReadinessResourceSet = ({}) => ({
     findDependenciesResourceSet({ live, lives, config }),
     findDependenciesReadinessScope({ live, lives, config }),
   ],
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,

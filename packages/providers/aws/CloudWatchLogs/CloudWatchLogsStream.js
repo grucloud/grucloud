@@ -119,7 +119,10 @@ export const CloudWatchLogsStream = ({ compare }) => ({
           logGroupName: pipe(logGroupNameFromArn),
           logStreamNamePrefix: pipe(logStreamNameFromArn),
         }),
-        all({ logGroupName: get("logGroupName"), logStreamNamePrefix: get("logStreamName") })
+        all({
+          logGroupName: get("logGroupName"),
+          logStreamNamePrefix: get("logStreamName"),
+        })
       )
     ),
   },

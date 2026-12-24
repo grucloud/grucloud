@@ -287,30 +287,30 @@ const createRouteVpcEndpoint =
       }),
       () => ({ VpcEndpointId, AddRouteTableIds: [RouteTableId] }),
       endpoint().modifyVpcEndpoint,
-      () =>
-        ({
-          name: `modifyVpcEndpoint ${name}`,
-          fn: pipe(
-            () => ({ RouteTableId, GatewayId: VpcEndpointId }),
-            getById({})
-          ),
-          config: { retryCount: 12 * 5, retryDelay: 5e3 },
-          isExpectedResult: not(isEmpty),
-        }), retryCall,
-      () =>
-        ({
-          name: `modifyVpcEndpoint routeTable ${name}`,
-          fn: pipe(
-            () => ({
-              lives,
-              resolvedDependencies,
-            }),
-            dependencies().routeTable.getLive,
-            findRoute({ RouteTableId, GatewayId: VpcEndpointId })
-          ),
-          config: { retryCount: 12 * 5, retryDelay: 5e3 },
-          isExpectedResult: not(isEmpty),
-        }), retryCall
+      () => ({
+        name: `modifyVpcEndpoint ${name}`,
+        fn: pipe(
+          () => ({ RouteTableId, GatewayId: VpcEndpointId }),
+          getById({})
+        ),
+        config: { retryCount: 12 * 5, retryDelay: 5e3 },
+        isExpectedResult: not(isEmpty),
+      }),
+      retryCall,
+      () => ({
+        name: `modifyVpcEndpoint routeTable ${name}`,
+        fn: pipe(
+          () => ({
+            lives,
+            resolvedDependencies,
+          }),
+          dependencies().routeTable.getLive,
+          findRoute({ RouteTableId, GatewayId: VpcEndpointId })
+        ),
+        config: { retryCount: 12 * 5, retryDelay: 5e3 },
+        isExpectedResult: not(isEmpty),
+      }),
+      retryCall
     )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html

@@ -48,8 +48,14 @@ export const serviceEnable = ({
       assert(region);
     }),
     all({
-      httpClientService: pipe(() => ({ accessToken, projectId }), createHttpClientService),
-      httpClient: pipe(() => ({ accessToken, projectId }), createHttpClientGeneric),
+      httpClientService: pipe(
+        () => ({ accessToken, projectId }),
+        createHttpClientService
+      ),
+      httpClient: pipe(
+        () => ({ accessToken, projectId }),
+        createHttpClientGeneric
+      ),
       servicesApis: () => keys(servicesApiMap),
     }),
     ({ httpClientService, httpClient, servicesApis }) =>
@@ -63,7 +69,10 @@ export const serviceEnable = ({
         }),
         () => ({
           name: `get("/services?filter=state:ENABLED")`,
-          fn: pipe(() => "/services?filter=state:ENABLED", httpClientService.get),
+          fn: pipe(
+            () => "/services?filter=state:ENABLED",
+            httpClientService.get
+          ),
           config: { retryCount: 20, retryDelay: 2e3 },
           shouldRetryOnException: ({ error }) =>
             [403].includes(error.response?.status),
@@ -129,7 +138,10 @@ export const serviceEnable = ({
 export const serviceDisable = ({ accessToken, projectId, servicesApiMap }) =>
   pipe(
     all({
-      httpClient: pipe(() => ({ accessToken, projectId }), createHttpClientService),
+      httpClient: pipe(
+        () => ({ accessToken, projectId }),
+        createHttpClientService
+      ),
       servicesApis: () => keys(servicesApiMap),
     }),
     ({ httpClient, servicesApis }) =>

@@ -139,20 +139,22 @@ export const GlobalAcceleratorCustomRoutingAccelerator = () => ({
             Enabled: false,
           }),
           endpoint().updateCustomRoutingAccelerator,
-          () =>
-            ({
-              name: `describeCustomRoutingAccelerator`,
-              fn: pipe(() => live, getById),
-              isExpectedResult: eq(get("Status"), "DEPLOYED"),
-            }), retryCall
+          () => ({
+            name: `describeCustomRoutingAccelerator`,
+            fn: pipe(() => live, getById),
+            isExpectedResult: eq(get("Status"), "DEPLOYED"),
+          }),
+          retryCall
         )()
       ),
   },
   getByName: getByNameCore,
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GlobalAccelerator.html#updateCustomRoutingAccelerator-property
   // TODO
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/GlobalAccelerator.html#updateCustomRoutingAcceleratorAttributes-property

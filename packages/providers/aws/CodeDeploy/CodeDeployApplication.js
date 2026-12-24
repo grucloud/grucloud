@@ -50,8 +50,7 @@ export const CodeDeployApplication = ({}) => ({
   getList: {
     method: "listApplications",
     getParam: "applications",
-    decorate: ({ getById }) =>
-      pipe(objOf("applicationName"), getById),
+    decorate: ({ getById }) => pipe(objOf("applicationName"), getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeDeploy.html#createApplication-property
   create: {
@@ -70,10 +69,12 @@ export const CodeDeployApplication = ({}) => ({
   destroy: { method: "deleteApplication", pickId },
   getByName: ({ getById }) =>
     pipe(({ name }) => ({ applicationName: name }), getById({})),
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,

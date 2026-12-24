@@ -295,10 +295,12 @@ export const ECSTaskSet = ({ compare }) => ({
         find(eq(get("externalId"), name)),
         decorate({ endpoint })
       )(),
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,

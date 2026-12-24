@@ -261,12 +261,12 @@ const s3ObjectCreate =
                 md5hash: ContentMD5,
               },
             }),
-            (params) =>
-              ({
-                name: `s3 putObject: ${name}`,
-                fn: () => s3().putObject(params),
-                config,
-              }), retryCall,
+            (params) => ({
+              name: `s3 putObject: ${name}`,
+              fn: () => s3().putObject(params),
+              config,
+            }),
+            retryCall,
             tap(
               pipe(
                 () => ({
@@ -348,7 +348,19 @@ export const AwsS3Object = ({ spec, config }) =>
       getList: s3ObjectGetList,
       create: s3ObjectCreate,
     }),
-    all({ spec: get("spec"), config: get("clientConfig"), findNamespace: get("findNamespace"), findId: get("findId"), getByName: get("getByName"), findName: get("findName"), create: get("create"), update: get("create"), destroy: get("destroy"), getList: get("getList"), configDefault: get("configDefault") })
+    all({
+      spec: get("spec"),
+      config: get("clientConfig"),
+      findNamespace: get("findNamespace"),
+      findId: get("findId"),
+      getByName: get("getByName"),
+      findName: get("findName"),
+      create: get("create"),
+      update: get("create"),
+      destroy: get("destroy"),
+      getList: get("getList"),
+      configDefault: get("configDefault"),
+    })
   );
 
 export const compareS3Object = pipe(

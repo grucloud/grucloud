@@ -73,8 +73,7 @@ export const RekognitionCollection = () => ({
   getList: {
     method: "listCollections",
     getParam: "CollectionIds",
-    decorate: ({ getById }) =>
-      pipe(objOf("CollectionId"), getById),
+    decorate: ({ getById }) => pipe(objOf("CollectionId"), getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Rekognition.html#createCollection-property
   create: {
@@ -88,10 +87,12 @@ export const RekognitionCollection = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,

@@ -146,10 +146,12 @@ export const GuardDutyIPSet = () => ({
     pickId,
     ignoreErrorMessages,
   },
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   getByName: getByNameCore,
   configDefault: ({
     name,

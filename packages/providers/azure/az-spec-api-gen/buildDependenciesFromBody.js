@@ -189,11 +189,7 @@ const buildDependenciesFromBody =
             pipe(
               all({
                 pathId: pipe(() => [...parentPath, key], callProp("join", ".")),
-                depId: pipe(
-                  () => parentPath,
-                  last,
-                  when(isEmpty, "id")
-                ),
+                depId: pipe(() => parentPath, last, when(isEmpty, "id")),
               }),
               (result) => [result]
             ),

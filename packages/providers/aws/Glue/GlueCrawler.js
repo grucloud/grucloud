@@ -208,10 +208,12 @@ export const GlueCrawler = () => ({
     method: "deleteCrawler",
     pickId,
   },
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   getByName: ({ getById }) => pipe(({ name }) => ({ Name: name }), getById({})),
   configDefault: ({
     name,

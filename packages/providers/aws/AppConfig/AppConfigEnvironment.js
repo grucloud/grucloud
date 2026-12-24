@@ -21,7 +21,9 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 
 import { Tagger, assignTags } from "./AppConfigCommon.js";
 
-const pickId = pipe(all({ EnvironmentId: get("Id"), ApplicationId: get("ApplicationId") }));
+const pickId = pipe(
+  all({ EnvironmentId: get("Id"), ApplicationId: get("ApplicationId") })
+);
 
 const buildArn = () =>
   pipe(
@@ -164,10 +166,12 @@ export const AppConfigEnvironment = () => ({
     method: "deleteEnvironment",
     pickId,
   },
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,

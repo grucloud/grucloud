@@ -78,11 +78,7 @@ export const CodeCommitApprovalRuleTemplate = () => ({
   getList: {
     method: "listApprovalRuleTemplates",
     getParam: "approvalRuleTemplateNames",
-    decorate: ({ getById }) =>
-      pipe(
-        objOf("approvalRuleTemplateName"),
-        getById
-      ),
+    decorate: ({ getById }) => pipe(objOf("approvalRuleTemplateName"), getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CodeCommit.html#createApprovalRuleTemplate-property
   create: {

@@ -221,7 +221,7 @@ export const unInit = ({
                     accessToken,
                     serviceAccountName,
                   }),
-                  serviceAccountDelete,
+                  serviceAccountDelete
                 )
               ),
               //() => billingDisable({ projectId, accessToken }),

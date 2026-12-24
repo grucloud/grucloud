@@ -179,10 +179,7 @@ export const GlacierVault = () => ({
     method: "listVaults",
     getParam: "VaultList",
     decorate: ({ getById }) =>
-      pipe(
-        all({ vaultName: get("VaultName"), accountId: "-" }),
-        getById
-      ),
+      pipe(all({ vaultName: get("VaultName"), accountId: "-" }), getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Glacier.html#createVault-property
   create: {

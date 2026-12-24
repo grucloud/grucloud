@@ -99,7 +99,9 @@ export const AppStreamUserStackAssociation = () => ({
     pipe(
       {
         parent: { type: "Stack", group: "AppStream" },
-        pickKey: pipe(all({ StackName: get("Name"), AuthenticationType: "USERPOOL" })),
+        pickKey: pipe(
+          all({ StackName: get("Name"), AuthenticationType: "USERPOOL" })
+        ),
         method: "describeUserStackAssociations",
         getParam: "UserStackAssociations",
         config,

@@ -185,7 +185,12 @@ export const AppConfigHostedConfigurationVersion = () => ({
     pipe(
       {
         parent: { type: "ConfigurationProfile", group: "AppConfig" },
-        pickKey: pipe(all({ ConfigurationProfileId: get("Id"), ApplicationId: get("ApplicationId") })),
+        pickKey: pipe(
+          all({
+            ConfigurationProfileId: get("Id"),
+            ApplicationId: get("ApplicationId"),
+          })
+        ),
         method: "listHostedConfigurationVersions",
         getParam: "Items",
         config,
@@ -215,10 +220,12 @@ export const AppConfigHostedConfigurationVersion = () => ({
         () => payload,
         endpoint().createHostedConfigurationVersion
       )(),
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   // TODO Tags
   configDefault: ({
     name,

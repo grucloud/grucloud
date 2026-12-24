@@ -34,7 +34,11 @@ const decorate = ({ endpoint }) =>
     }),
     switchCase(
       get("isAttached"),
-      all({ diskName: get("name"), instanceName: get("attachedTo"), diskPath: get("path") }),
+      all({
+        diskName: get("name"),
+        instanceName: get("attachedTo"),
+        diskPath: get("path"),
+      }),
       undefined
     )
   );

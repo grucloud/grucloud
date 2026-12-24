@@ -80,10 +80,12 @@ export const NetworkManagerLink = () => ({
     method: "deleteLink",
     pickId: pipe(pick(["GlobalNetworkId", "SiteId", "LinkId"])),
   },
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/NetworkManager.html#getLinks-property
   getList: ({ client, endpoint, getById, config }) =>
     pipe(

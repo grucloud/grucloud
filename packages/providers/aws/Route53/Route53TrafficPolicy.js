@@ -59,10 +59,7 @@ export const Route53TrafficPolicy = () => ({
     method: "listTrafficPolicies",
     getParam: "TrafficPolicySummaries",
     decorate: ({ getById }) =>
-      pipe(
-        all({ Id: get("Id"), Version: get("LatestVersion") }),
-        getById
-      ),
+      pipe(all({ Id: get("Id"), Version: get("LatestVersion") }), getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Route53.html#createTrafficPolicy-property
   create: {

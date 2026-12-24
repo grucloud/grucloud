@@ -215,11 +215,11 @@ export const AppStreamFleet = () => ({
           pickId,
           endpoint().startFleet,
           // isInstanceUp ?
-          () =>
-            ({
-              name: `describeFleets isInstanceUp`,
-              fn: pipe(() => payload, getById, isInstanceUp),
-            }), retryCall,
+          () => ({
+            name: `describeFleets isInstanceUp`,
+            fn: pipe(() => payload, getById, isInstanceUp),
+          }),
+          retryCall,
           // associateApplicationFleet
           () => payload,
           associateApplicationFleet({ endpoint, live })
@@ -244,10 +244,12 @@ export const AppStreamFleet = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,

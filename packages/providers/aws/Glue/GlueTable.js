@@ -144,7 +144,9 @@ export const GlueTable = () => ({
     pipe(
       {
         parent: { type: "Database", group: "Glue" },
-        pickKey: pipe(all({ DatabaseName: get("Name"), CatalogId: get("CatalogId") })),
+        pickKey: pipe(
+          all({ DatabaseName: get("Name"), CatalogId: get("CatalogId") })
+        ),
         method: "getTables",
         getParam: "TableList",
         config,
@@ -174,10 +176,12 @@ export const GlueTable = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,

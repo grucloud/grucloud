@@ -99,7 +99,9 @@ const lambdaRemovePermission = ({ endpoint, config }) =>
           StatementId: get("IntegrationId"),
         }),
         tryCatch(
-          createEndpoint({ packageName: "lambda", entryPoint: "Lambda" })(config)().removePermission,
+          createEndpoint({ packageName: "lambda", entryPoint: "Lambda" })(
+            config
+          )().removePermission,
           (error) =>
             pipe(
               tap(() => {

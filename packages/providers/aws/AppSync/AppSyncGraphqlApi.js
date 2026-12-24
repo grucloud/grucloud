@@ -346,10 +346,12 @@ export const AppSyncGraphqlApi = ({ compare }) => ({
     ignoreErrorCodes,
   },
   getByName: getByNameCore,
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,

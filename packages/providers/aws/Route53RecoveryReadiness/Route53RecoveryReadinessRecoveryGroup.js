@@ -68,10 +68,12 @@ export const Route53RecoveryReadinessRecoveryGroup = ({ spec, config }) => ({
   destroy: { method: "deleteRecoveryGroup", pickId },
   getByName: ({ getList, endpoint, getById }) =>
     pipe(({ name }) => ({ RecoveryGroupName: name }), getById({})),
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,

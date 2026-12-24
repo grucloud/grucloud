@@ -1,5 +1,14 @@
 import assert from "node:assert";
-import { assign, callProp, find, get, objOf, pipe, tap, tryCatch } from "riocuru";
+import {
+  assign,
+  callProp,
+  find,
+  get,
+  objOf,
+  pipe,
+  tap,
+  tryCatch,
+} from "riocuru";
 import { createTagger } from "../AwsTagger.js";
 
 export const Tagger = createTagger({

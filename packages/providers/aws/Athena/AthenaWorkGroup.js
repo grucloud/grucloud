@@ -118,10 +118,12 @@ export const AthenaWorkGroup = ({ compare }) => ({
   },
   getByName: ({ getById }) =>
     pipe(({ name }) => ({ WorkGroup: name }), getById({})),
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,

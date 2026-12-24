@@ -94,7 +94,13 @@ export const GluePartition = () => ({
     pipe(
       {
         parent: { type: "Table", group: "Glue" },
-        pickKey: pipe(all({ DatabaseName: get("DatabaseName"), TableName: get("Name"), CatalogId: get("CatalogId") })),
+        pickKey: pipe(
+          all({
+            DatabaseName: get("DatabaseName"),
+            TableName: get("Name"),
+            CatalogId: get("CatalogId"),
+          })
+        ),
         method: "getPartitions",
         getParam: "Partitions",
         config,

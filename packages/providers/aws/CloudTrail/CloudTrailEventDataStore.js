@@ -94,10 +94,12 @@ export const CloudTrailEventDataStore = ({}) => ({
   destroy: { method: "deleteEventDataStore", pickId },
   getByName: ({ getById }) =>
     pipe(({ name }) => ({ EventDataStoreArn: name }), getById({})),
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,

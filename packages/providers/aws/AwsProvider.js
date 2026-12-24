@@ -178,11 +178,13 @@ const createAwsProvider = ({
           ),
         }),
         assign({
-          information: ({ makeConfig }) => () => ({
-            accountId: state.accountId,
-            region,
-            config: pipe(makeConfig, omit(["accountId"]))(),
-          }),
+          information:
+            ({ makeConfig }) =>
+            () => ({
+              accountId: state.accountId,
+              region,
+              config: pipe(makeConfig, omit(["accountId"]))(),
+            }),
           init:
             ({ makeConfig }) =>
             ({ options, programOptions }) =>
@@ -202,31 +204,33 @@ const createAwsProvider = ({
                 }),
                 createProjectAws({})
               )(),
-          getListHof: () => ({ getList, spec }) =>
-            tryCatch(
-              pipe(
-                tap(() => {
-                  logger.debug(`getList ${spec.groupType}`);
-                }),
-                getList,
-                tap((items) => {
-                  Array.isArray(items);
-                }),
-                map(assignTagsSort),
-                filterOut(isEmpty),
-                all({ items: identity, total: size }),
-                tap(({ total, items }) => {
-                  logger.debug(`getList ${spec.groupType} total: ${total}`);
-                })
-              ),
-              (error) =>
+          getListHof:
+            () =>
+            ({ getList, spec }) =>
+              tryCatch(
                 pipe(
-                  tap((params) => {
-                    logger.error(`getList #${spec.groupType}, ${error}`);
+                  tap(() => {
+                    logger.debug(`getList ${spec.groupType}`);
                   }),
-                  () => Promise.reject(error)
-                )()
-            ),
+                  getList,
+                  tap((items) => {
+                    Array.isArray(items);
+                  }),
+                  map(assignTagsSort),
+                  filterOut(isEmpty),
+                  all({ items: identity, total: size }),
+                  tap(({ total, items }) => {
+                    logger.debug(`getList ${spec.groupType} total: ${total}`);
+                  })
+                ),
+                (error) =>
+                  pipe(
+                    tap((params) => {
+                      logger.error(`getList #${spec.groupType}, ${error}`);
+                    }),
+                    () => Promise.reject(error)
+                  )()
+              ),
         }),
         assign({
           start: ({ makeConfig, information }) =>

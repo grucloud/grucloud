@@ -168,7 +168,10 @@ export const createInfra =
         pipe(
           () => ({ stage }),
           assign({
-            config: pipe(() => ({ fileName: configFileName, stage }), requireConfig),
+            config: pipe(
+              () => ({ fileName: configFileName, stage }),
+              requireConfig
+            ),
           }),
           assign({
             createResources: pipe(

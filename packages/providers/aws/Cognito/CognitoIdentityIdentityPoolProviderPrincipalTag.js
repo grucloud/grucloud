@@ -127,7 +127,10 @@ export const CognitoIdentityIdentityPoolProviderPrincipalTag = ({
               () => CognitoIdentityProviders,
               map(
                 pipe(
-                  all({ IdentityPoolId, IdentityProviderName: get("ProviderName") }),
+                  all({
+                    IdentityPoolId,
+                    IdentityProviderName: get("ProviderName"),
+                  }),
                   tryCatch(
                     endpoint().getPrincipalTagAttributeMap,
                     (error) => undefined

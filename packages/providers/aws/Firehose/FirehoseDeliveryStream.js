@@ -351,8 +351,7 @@ export const FirehoseDeliveryStream = ({}) => ({
   getList: {
     method: "listDeliveryStreams",
     getParam: "DeliveryStreamNames",
-    decorate: ({ getById }) =>
-      pipe(objOf("DeliveryStreamName"), getById),
+    decorate: ({ getById }) => pipe(objOf("DeliveryStreamName"), getById),
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Firehose.html#createDeliveryStream-property
   create: {
@@ -377,10 +376,12 @@ export const FirehoseDeliveryStream = ({}) => ({
   },
   getByName: ({ getList, endpoint, getById }) =>
     pipe(({ name }) => ({ DeliveryStreamName: name }), getById({})),
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,

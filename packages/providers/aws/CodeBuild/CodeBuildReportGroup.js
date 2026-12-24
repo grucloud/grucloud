@@ -1,5 +1,15 @@
 import assert from "node:assert";
-import { defaultsDeep, eq, get, objOf, pick, pipe, set, tap, when } from "riocuru";
+import {
+  defaultsDeep,
+  eq,
+  get,
+  objOf,
+  pick,
+  pipe,
+  set,
+  tap,
+  when,
+} from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { buildTags } from "../AwsCommon.js";

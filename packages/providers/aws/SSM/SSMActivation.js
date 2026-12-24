@@ -94,11 +94,13 @@ export const SSMActivation = () => ({
   },
   destroy: { method: "deleteActivation", pickId },
   getByName: getByNameCore,
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn(config),
       additionalParams: pipe(() => ({ ResourceType: "Activation" })),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,

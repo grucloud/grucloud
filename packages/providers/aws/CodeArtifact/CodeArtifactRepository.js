@@ -49,7 +49,12 @@ const associateExternalConnection =
       }),
       () => externalConnections,
       first,
-      all({ externalConnection: get("externalConnectionName"), domain, repository, domainOwner }),
+      all({
+        externalConnection: get("externalConnectionName"),
+        domain,
+        repository,
+        domainOwner,
+      }),
 
       endpoint().associateExternalConnection
     )();
@@ -149,10 +154,12 @@ export const CodeArtifactRepository = () => ({
     pickId,
   },
   getByName: getByNameCore,
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,

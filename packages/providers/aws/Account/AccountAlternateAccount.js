@@ -56,10 +56,7 @@ export const AccountAlternateAccount = () => ({
       () => ["BILLING", "OPERATIONS", "SECURITY"],
       map(
         tryCatch(
-          pipe(
-            objOf("AlternateContactType"),
-            getById({})
-          ),
+          pipe(objOf("AlternateContactType"), getById({})),
           // TODO throw if not  "ResourceNotFoundException" or "AccessDeniedException",
           (error) =>
             pipe(

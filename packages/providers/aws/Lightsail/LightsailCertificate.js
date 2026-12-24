@@ -70,10 +70,12 @@ export const LightsailCertificate = () => ({
           assert(false, "cannot update certificate");
         })
       )(),
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,

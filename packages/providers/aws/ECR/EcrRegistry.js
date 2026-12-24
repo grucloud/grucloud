@@ -87,21 +87,21 @@ const deleteRegistryPolicy = ({ endpoint }) =>
       pipe(
         () => ({}),
         endpoint().deleteRegistryPolicy,
-        () =>
-          ({
-            name: `deleteRegistryPolicy is down ?`,
-            fn: pipe(
-              getRegistryPolicy({ endpoint }),
-              isEmpty,
-              tap((isDown) => {
-                logger.debug(`deleteRegistryPolicy isDown: ${isDown}`);
-              })
-            ),
-            config: {
-              retryCount: 60,
-              retryDelay: 2e3,
-            },
-          }), retryCall
+        () => ({
+          name: `deleteRegistryPolicy is down ?`,
+          fn: pipe(
+            getRegistryPolicy({ endpoint }),
+            isEmpty,
+            tap((isDown) => {
+              logger.debug(`deleteRegistryPolicy isDown: ${isDown}`);
+            })
+          ),
+          config: {
+            retryCount: 60,
+            retryDelay: 2e3,
+          },
+        }),
+        retryCall
       ),
       throwIfNotAwsError("RegistryPolicyNotFoundException")
     ),
@@ -124,14 +124,14 @@ const putRegistryPolicy = ({ endpoint }) =>
         JSON.stringify,
         objOf("policyText"),
         endpoint().putRegistryPolicy,
-        () =>
-          ({
-            name: `putRegistryPolicy is updated`,
-            fn: pipe(getRegistryPolicy({ endpoint }), (newPolicy) =>
-              isDeepEqual(newPolicy)(policyText)
-            ),
-            config: { retryCount: 60, retryDelay: 2e3 },
-          }), retryCall
+        () => ({
+          name: `putRegistryPolicy is updated`,
+          fn: pipe(getRegistryPolicy({ endpoint }), (newPolicy) =>
+            isDeepEqual(newPolicy)(policyText)
+          ),
+          config: { retryCount: 60, retryDelay: 2e3 },
+        }),
+        retryCall
       )()
   );
 
@@ -151,30 +151,30 @@ const putReplicationConfiguration = ({ endpoint, compare }) =>
       pipe(
         () => live,
         endpoint().putReplicationConfiguration,
-        () =>
-          ({
-            name: `putReplicationConfiguration is updated ?`,
-            fn: pipe(
-              identity,
-              endpoint().describeRegistry,
-              pick(["replicationConfiguration"]),
-              (liveNew) => ({
-                live: liveNew,
-                target: pipe(live, defaultsDeep(emptyReplication)),
-              }),
-              compare,
-              eq(get("hasDiff"), false),
-              tap((equal) => {
-                logger.debug(`putReplicationConfiguration equal: ${equal}`);
-              })
-            ),
-            config: {
-              repeatCount: 1,
-              repeatDelay: 5e3,
-              retryCount: 60,
-              retryDelay: 2e3,
-            },
-          }), retryCall
+        () => ({
+          name: `putReplicationConfiguration is updated ?`,
+          fn: pipe(
+            identity,
+            endpoint().describeRegistry,
+            pick(["replicationConfiguration"]),
+            (liveNew) => ({
+              live: liveNew,
+              target: pipe(live, defaultsDeep(emptyReplication)),
+            }),
+            compare,
+            eq(get("hasDiff"), false),
+            tap((equal) => {
+              logger.debug(`putReplicationConfiguration equal: ${equal}`);
+            })
+          ),
+          config: {
+            repeatCount: 1,
+            repeatDelay: 5e3,
+            retryCount: 60,
+            retryDelay: 2e3,
+          },
+        }),
+        retryCall
       )(),
     tap((params) => {
       logger.debug(`putReplicationConfiguration done`);

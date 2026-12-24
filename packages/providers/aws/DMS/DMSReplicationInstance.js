@@ -170,10 +170,12 @@ export const DMSReplicationInstance = ({ compare }) => ({
     shouldRetryOnExceptionMessages: ["is already being deleted"],
   },
   getByName: getByNameCore,
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,

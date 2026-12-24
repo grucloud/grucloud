@@ -27,7 +27,8 @@ export const Tagger = createTagger({
   UnTagsKey: "tagKeys",
 });
 
-export const createECS = () => createEndpoint({ packageName: "ecs", entryPoint: "ECS" });
+export const createECS = () =>
+  createEndpoint({ packageName: "ecs", entryPoint: "ECS" });
 
 export const buildTagsEcs = ({ name, config, namespace, tags }) =>
   buildTags({

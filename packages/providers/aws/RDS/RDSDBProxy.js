@@ -141,10 +141,12 @@ export const RDSDBProxy = () => ({
   destroy: { method: "deleteDBProxy", pickId },
   getByName: ({ getById }) =>
     pipe(({ name }) => ({ DBProxyName: name }), getById({})),
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,

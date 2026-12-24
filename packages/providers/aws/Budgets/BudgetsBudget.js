@@ -94,18 +94,18 @@ const deleteActions = ({ endpoint, live }) =>
         tap((params) => {
           assert(ActionId);
         }),
-        () =>
-          ({
-            name: `createBudgetAction`,
-            fn: pipe(
-              () => live,
-              pickId,
-              defaultsDeep({ ActionId }),
-              endpoint().deleteBudgetAction
-            ),
-            // ResourceLockedException: This method is not allowed during [ActionStatus: Execution_In_Progress]
-            shouldRetryOnException: pipe(() => true),
-          }), retryCall
+        () => ({
+          name: `createBudgetAction`,
+          fn: pipe(
+            () => live,
+            pickId,
+            defaultsDeep({ ActionId }),
+            endpoint().deleteBudgetAction
+          ),
+          // ResourceLockedException: This method is not allowed during [ActionStatus: Execution_In_Progress]
+          shouldRetryOnException: pipe(() => true),
+        }),
+        retryCall
       )()
     )
   );

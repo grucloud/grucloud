@@ -37,9 +37,7 @@ const deepOmitDefaultByPath =
               pipe(() => source),
               // has key
               pipe(
-                map(
-                  pipe(deepOmitDefaultByPath([remainingKeys, defaultValue]))
-                ),
+                map(pipe(deepOmitDefaultByPath([remainingKeys, defaultValue]))),
                 (childObj) =>
                   pipe(
                     () => source,

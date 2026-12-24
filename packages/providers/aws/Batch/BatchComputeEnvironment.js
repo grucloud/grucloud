@@ -177,15 +177,15 @@ export const BatchComputeEnvironment = ({}) => ({
                 state: "DISABLED",
               }),
               endpoint().updateComputeEnvironment,
-              () =>
-                ({
-                  name: `describeComputeEnvironments`,
-                  fn: pipe(() => live, getById),
-                  isExpectedResult: or(
-                    eq(get("status"), "VALID"),
-                    eq(get("status"), "INVALID")
-                  ),
-                }), retryCall
+              () => ({
+                name: `describeComputeEnvironments`,
+                fn: pipe(() => live, getById),
+                isExpectedResult: or(
+                  eq(get("status"), "VALID"),
+                  eq(get("status"), "INVALID")
+                ),
+              }),
+              retryCall
             )
           )
         )()
@@ -195,10 +195,12 @@ export const BatchComputeEnvironment = ({}) => ({
       computeEnvironment: computeEnvironmentName,
     }),
   },
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn({ config }),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,

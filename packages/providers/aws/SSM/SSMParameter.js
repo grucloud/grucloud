@@ -114,11 +114,13 @@ export const SSMParameter = () => ({
     ({ getById }) =>
     ({ name, lives, config }) =>
       pipe(() => ({ Name: name }), getById({ lives, config }))(),
-  tagger: pipe(({ config }) =>
-    ({
+  tagger: pipe(
+    ({ config }) => ({
       buildArn: buildArn(config),
       additionalParams: pipe(() => ({ ResourceType: "Parameter" })),
-    }), Tagger),
+    }),
+    Tagger
+  ),
   configDefault: ({
     name,
     namespace,

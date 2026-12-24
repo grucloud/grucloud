@@ -1,8 +1,30 @@
 import assert from "assert";
-import { append, callProp, eq, filter, filterOut, find, first, flatMap, get, isEmpty, isIn, last, map, or, pipe, prepend, reduce, set, some, switchCase, tap, tryCatch } from "riocuru";
+import {
+  append,
+  callProp,
+  eq,
+  filter,
+  filterOut,
+  find,
+  first,
+  flatMap,
+  get,
+  isEmpty,
+  isIn,
+  last,
+  map,
+  or,
+  pipe,
+  prepend,
+  reduce,
+  set,
+  some,
+  switchCase,
+  tap,
+  tryCatch,
+} from "riocuru";
 import fs from "fs/promises";
 import Path from "path";
-
 
 const ExcludeFiles = ["node_modules", "docker", "kops", "cloudwan"];
 
@@ -18,7 +40,7 @@ const walkDirectory =
       filter(
         or(
           callProp("isDirectory"),
-          pipe(get("name"), callProp("endsWith", includePattern)),
+          pipe(get("name"), callProp("endsWith", includePattern))
         )
       ),
       flatMap(
@@ -32,16 +54,16 @@ const walkDirectory =
                   includePattern,
                   onFile,
                   pathsNested: [...pathsNested, name],
-                }),
+                })
               )(),
             pipe(
               (dirent) => ({ dirent, pathsNested }),
               onFile,
-              (result) => [result],
-            ),
-          ),
+              (result) => [result]
+            )
+          )
         )
-      ),
+      )
     )();
 
 const findConfig = ({ dirent, packageJson }) => {
@@ -74,20 +96,18 @@ const findConfig = ({ dirent, packageJson }) => {
                         console.log("cannot find ", group, "in", dirent.path);
                       }
                     ),
-                    () => acc,
+                    () => acc
                   ),
-                  pipe(
-                    prepend("@aws-sdk/client-"),
-                    (pkg) =>
-                      pipe(
-                        () => acc,
-                        set(pkg, "3.332.0"),
-                        tap((params) => {
-                          assert(params);
-                        }),
-                      )(),
-                  ),
-                ),
+                  pipe(prepend("@aws-sdk/client-"), (pkg) =>
+                    pipe(
+                      () => acc,
+                      set(pkg, "3.332.0"),
+                      tap((params) => {
+                        assert(params);
+                      })
+                    )()
+                  )
+                )
               )(),
             {}
           ),
@@ -111,18 +131,18 @@ const findConfig = ({ dirent, packageJson }) => {
                 (error) => {
                   console.error(error);
                 }
-              ),
+              )
             )(),
           tap((newPackageJson) => {
             _content = newPackageJson;
-          }),
+          })
         ),
         (_error, _file) => {
           return false;
         }
       )
     ),
-    () => _content,
+    () => _content
   )();
 };
 
@@ -144,8 +164,8 @@ const onFile = ({ dirent, pathsNested }) =>
         tap.if(isEmpty, () => {
           //  console.log("no config for ", path);
         }),
-        () => path,
-      )(),
+        () => path
+      )()
   )();
 
 tryCatch(
@@ -158,7 +178,7 @@ tryCatch(
     callProp("join", "\n"),
     tap((params) => {
       // console.log(params);
-    }),
+    })
   ),
   (error) => {
     console.error(error);
