@@ -16,7 +16,7 @@
     "@grucloud/provider-aws": "^13.2.5",
     "@grucloud/provider-k8s": "^13.2.5",
     "@grucloud/yaml": "^13.2.5",
-    "riocuru": "0.10.3"
+    "riocuru": "0.10.4"
   },
   "devDependencies": {
     "@grucloud/k8s-manifest2code": "^12.14.1"

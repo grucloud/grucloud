@@ -15,7 +15,7 @@
   "author": "Frederic Heem",
   "license": "ISC",
   "dependencies": {
-    "riocuru": "0.10.3"
+    "riocuru": "0.10.4"
   },
   "publishConfig": {
     "access": "public"

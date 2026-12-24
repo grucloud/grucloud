@@ -19,7 +19,7 @@
     "@grucloud/commander": "^13.2.5",
     "@grucloud/yaml": "^13.2.5",
     "prettier": "2.8.8",
-    "riocuru": "0.10.3"
+    "riocuru": "0.10.4"
   },
   "keywords": [
     "iac",

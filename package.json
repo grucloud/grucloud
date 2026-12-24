@@ -39,7 +39,7 @@
     "espree": "9.6.1",
     "jscpd": "3.5.4",
     "prettier": "2.8.8",
-    "riocuru": "0.10.3"
+    "riocuru": "0.10.4"
   },
   "repository": {
     "type": "git",

@@ -17,7 +17,7 @@
     "@grucloud/core": "^13.2.5",
     "@grucloud/http-client": "^13.2.5",
     "@grucloud/yaml": "^13.2.5",
-    "riocuru": "0.10.3"
+    "riocuru": "0.10.4"
   },
   "repository": {
     "type": "git",
