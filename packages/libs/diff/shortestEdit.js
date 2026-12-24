@@ -28,14 +28,12 @@ import {
 
 // Yields state, next(state), next(next(state))... until next returns undefined.
 // This is the only loop of the package: recursion would overflow the stack on long files.
-/* eslint-disable riocuru/no-function-declaration, riocuru/no-imperative-control-flow */
 function* iterate({ state, next }) {
   while (state) {
     yield state;
     state = next(state);
   }
 }
-/* eslint-enable riocuru/no-function-declaration, riocuru/no-imperative-control-flow */
 
 const emptyPath = { end: { from: 0, to: 0 } };
 
