@@ -1,6 +1,7 @@
 import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import http from "node:http";
+import { text } from "node:stream/consumers";
 import {
   all,
   assign,
@@ -125,6 +126,22 @@ describe("httpClient", function () {
       tap(({ data }) => {
         assert.deepEqual(data, Buffer.from([0, 128, 255, 13, 10]));
       })
+    )
+  );
+
+  it(
+    "returns a stream",
+    pipe(
+      () =>
+        state.client.get("/text", {
+          baseURL: state.origin,
+          responseType: "stream",
+        }),
+      get("data"),
+      text,
+      (content) => {
+        assert.equal(content, "plain-ok");
+      }
     )
   );
 

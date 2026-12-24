@@ -3,27 +3,34 @@
 A lean implementation of a node client targeting the Docker API.
 
 ```sh
-npm i @grucloud/docker-axios
+npm i @grucloud/docker-client
 ```
 
-- Based on [axios](https://github.com/axios/axios) for commnucation with the docker API: UNIX socket and HTTP
-- Uses [Riocuru](https://www.npmjs.com/package/riocuru) to build Docker API operations from request specifications.
+- Uses [@grucloud/http-client](https://github.com/grucloud/grucloud/tree/main/packages/libs/http-client) to call the Docker API, through its UNIX socket or HTTP.
+- Uses [Riocuru](https://www.npmjs.com/package/riocuru) to build the operations from request specifications.
 
 ## Setup
 
 ### Create a Docker client
 
-Import the `DockerClient` from [@grucloud/docker-axios](https://www.npmjs.com/package/@grucloud/docker-axios).
-
-Create a client with _options_. These options are forwarded to [axios](https://github.com/axios/axios#request-config)
-
 ```js
-const { DockerClient } = require("@grucloud/docker-axios");
+import { DockerClient } from "@grucloud/docker-client";
 
 const docker = DockerClient({
-  baseURL: "http://localhost/v1.40",
+  baseURL: "http://localhost/v1.41",
   socketPath: "/var/run/docker.sock",
   timeout: 15e3,
+});
+```
+
+These options and the other ones of [@grucloud/http-client](https://github.com/grucloud/grucloud/tree/main/packages/libs/http-client) are optional. `dispatcher` is ignored: the client creates its own. The default timeout is 10 minutes, and does not apply to the logs.
+
+To use HTTP instead of the socket:
+
+```js
+const docker = DockerClient({
+  baseURL: "http://localhost:2375/v1.41",
+  socketPath: false,
 });
 ```
 
@@ -39,16 +46,16 @@ Examples of the docker container API:
 
 ### Create a container
 
-Please refer to the offical [ContainerCreate documentation](https://docs.docker.com/engine/api/v1.41/#operation/ContainerCreate) for a detailed list of the parameter.
+Please refer to the official [ContainerCreate documentation](https://docs.docker.com/engine/api/v1.41/#operation/ContainerCreate) for a detailed list of the parameter.
 
 ```js
-const { v4: uuidv4 } = require("uuid");
-const path = require("path");
+import { randomUUID } from "node:crypto";
+import path from "node:path";
 
 const containerImage = "grucloud-aws";
 const localVolume = "volume";
 const localVolumePath = path.resolve(localVolume);
-const containerName = `${containerImage}-${uuidv4()}`;
+const containerName = `${containerImage}-${randomUUID()}`;
 
 const createParam = {
   name: containerName,
@@ -77,7 +84,7 @@ await docker.container.start(startParam);
 
 ### Wait for a container
 
-Wait for a container to finished.
+Wait for a container to finish.
 
 ```js
 const waitParam = {
@@ -115,7 +122,7 @@ assert(result.State.Status);
 
 ### Retrieve container logs
 
-Obtaint the logs from the container by name. See all options at [ContainerLogs](https://docs.docker.com/engine/api/v1.41/#operation/ContainerLogs)
+Obtain the logs from the container by name. See all options at [ContainerLogs](https://docs.docker.com/engine/api/v1.41/#operation/ContainerLogs)
 
 ```js
 const logParam = {

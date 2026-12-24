@@ -9,6 +9,7 @@ const riocuruPackages = [
   "packages/libs/commander",
   "packages/libs/deep-object-diff",
   "packages/libs/diff",
+  "packages/libs/docker-client",
   "packages/libs/graph",
   "packages/libs/http-client",
   "packages/libs/jose",

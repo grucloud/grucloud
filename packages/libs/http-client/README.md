@@ -28,7 +28,7 @@ The methods are `get(url, config)`, `delete(url, config)`, `post(url, data, conf
 | `logger`      | logs nothing         | `{ debug, info }`                                                 |
 | `retry`       | tries once           | Gets `{ name, fn }` and calls `fn`. Only used by `get` and `post` |
 
-The `config` of a request can have `headers`, `baseURL`, `timeout`, `dispatcher`, and `responseType: "arraybuffer"` to get a `Buffer`.
+The `config` of a request can have `headers`, `baseURL`, `timeout`, `dispatcher`, and `responseType`: `"arraybuffer"` to get a `Buffer`, or `"stream"` to get a `Readable`. The timeout includes the time to read the answer.
 
 ## Errors
 

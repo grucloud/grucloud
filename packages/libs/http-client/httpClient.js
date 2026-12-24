@@ -1,3 +1,4 @@
+import { Readable } from "node:stream";
 import {
   all,
   and,
@@ -212,6 +213,8 @@ const executeRequest =
                   Object.fromEntries
                 ),
                 data: switchCase(
+                  and(get("ok"), eq(responseType, "stream")),
+                  pipe(get("body"), Readable.fromWeb),
                   eq(responseType, "arraybuffer"),
                   pipe(callProp("arrayBuffer"), Buffer.from),
                   pipe(callProp("text"), parseResponseData)
