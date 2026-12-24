@@ -413,7 +413,7 @@ export const EC2Subnet = ({ compare }) => ({
       }),
       when(
         and(
-          () => NewBits,
+          () => Number.isInteger(NewBits),
           () => vpc.live
         ),
         assign({
