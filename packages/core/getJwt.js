@@ -10,8 +10,8 @@ import {
   tap,
   when,
 } from "riocuru";
+import { decodeJwt } from "@grucloud/jose";
 import { httpRequest } from "./HttpClient.js";
-import { decodeJwt } from "jose";
 import createLogger from "./logger.js";
 const logger = createLogger({ prefix: "JWT" });
 
@@ -39,7 +39,7 @@ const requestJwt = ({ tokenUrl, subject, client_secret, audience }) =>
     tap((access_token) => {
       assert(access_token);
     }),
-    tap(pipe(decodeJwt))
+    tap(decodeJwt)
   )();
 
 export const getWebIdentityToken = ({ audience }) =>

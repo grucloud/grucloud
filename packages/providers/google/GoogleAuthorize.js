@@ -2,14 +2,13 @@ import assert from "node:assert";
 import { httpRequest } from "@grucloud/core/HttpClient.js";
 import { get, or, pipe, switchCase, tap } from "riocuru";
 import { getWebIdentityToken } from "@grucloud/core/getJwt.js";
-import { GeneralSign, importPKCS8 } from "jose";
+import { signJwt } from "@grucloud/jose";
 
 import Logger from "@grucloud/core/logger.js";
 const logger = Logger({ prefix: "GoogleAutorize" });
 
 const GOOGLE_TOKEN_URL = "https://www.googleapis.com/oauth2/v4/token";
 const SCOPE = "https://www.googleapis.com/auth/cloud-platform";
-const alg = "RS256";
 
 const GoogleAuthorizeServicePrincipal = ({
   credentials: { private_key, client_email, private_key_id },
@@ -30,27 +29,14 @@ const GoogleAuthorizeServicePrincipal = ({
       exp: iat + 3600,
       iat,
     }),
-    JSON.stringify,
-    (text) => new TextEncoder().encode(text),
-    (encoded) =>
-      pipe(
-        () => importPKCS8(private_key, alg),
-        (key) =>
-          new GeneralSign(encoded)
-            .addSignature(key)
-            .setProtectedHeader({ alg })
-            .sign()
-      )(),
-    tap((params) => {
-      assert(params);
-    }),
-    ({ signatures, payload }) => ({
+    signJwt({ privateKey: private_key }),
+    (assertion) => ({
       method: "POST",
       url: GOOGLE_TOKEN_URL,
       headers: { "content-type": "application/x-www-form-urlencoded" },
       data: new URLSearchParams({
         grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
-        assertion: `${signatures[0].protected}.${payload}.${signatures[0].signature}`,
+        assertion,
       }),
     }),
     httpRequest,

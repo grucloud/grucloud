@@ -1,0 +1,27 @@
+{
+  "name": "@grucloud/jose",
+  "version": "13.2.5",
+  "description": "Sign and decode JSON Web Tokens",
+  "type": "module",
+  "main": "jose.js",
+  "files": [
+    "jose.js"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 --test-coverage-include='*.js' --test-coverage-exclude='test/**'"
+  },
+  "author": "Frederic Heem",
+  "license": "ISC",
+  "dependencies": {
+    "riocuru": "0.10.2"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/grucloud/grucloud"
+  },
+  "homepage": "https://github.com/grucloud/grucloud/tree/main/packages/libs/jose#readme"
+}

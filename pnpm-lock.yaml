@@ -9906,6 +9906,9 @@ importers:
       '@grucloud/diff':
         specifier: ^13.2.5
         version: link:../libs/diff
+      '@grucloud/jose':
+        specifier: ^13.2.5
+        version: link:../libs/jose
       '@grucloud/mindmap':
         specifier: 0.4.0
         version: 0.4.0
@@ -9930,9 +9933,6 @@ importers:
       eslint-plugin-autofix:
         specifier: 1.1.0
         version: 1.1.0(eslint@8.54.0(supports-color@8.1.1))
-      jose:
-        specifier: 4.15.4
-        version: 4.15.4
       js-yaml:
         specifier: 4.1.0
         version: 4.1.0
@@ -10034,6 +10034,12 @@ importers:
       mocha:
         specifier: 12.0.3
         version: 12.0.3
+
+  packages/libs/jose:
+    dependencies:
+      riocuru:
+        specifier: 0.10.2
+        version: 0.10.2
 
   packages/libs/pluralize:
     dependencies:
@@ -10835,9 +10841,9 @@ importers:
       '@grucloud/core':
         specifier: ^13.2.5
         version: link:../../core
-      jose:
-        specifier: 4.15.4
-        version: 4.15.4
+      '@grucloud/jose':
+        specifier: ^13.2.5
+        version: link:../../libs/jose
       mime-types:
         specifier: 2.1.35
         version: 2.1.35
@@ -15363,9 +15369,6 @@ packages:
   istanbul-reports@3.2.0:
     resolution: {integrity: sha512-HGYWWS/ehqTV3xN10i23tkPkpH46MLCIMFNCaaKNavAXTF1RkqxawEPtnjnGZ6XKSInBKkiOA5BKS+aZiY3AvA==}
     engines: {node: '>=8'}
-
-  jose@4.15.4:
-    resolution: {integrity: sha512-W+oqK4H+r5sITxfxpSU+MMdr/YSWGvgZMQDIsNoBDGGy4i7GBPTtvFKibQzW06n3U3TqHjhvBJsirShsEJ6eeQ==}
 
   js-stringify@1.0.2:
     resolution: {integrity: sha512-rtS5ATOo2Q5k1G+DADISilDA6lv79zIiwFd6CcjuIxGKLFm5C+RLImRscVap9k55i+MOZwgliw+NejvkLuGD5g==}
@@ -28082,8 +28085,6 @@ snapshots:
     dependencies:
       html-escaper: 2.0.2
       istanbul-lib-report: 3.0.1
-
-  jose@4.15.4: {}
 
   js-stringify@1.0.2: {}
 
