@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="491.15" height="224" viewBox="-40 -72 491.15 224" font-family="Helvetica, Arial, sans-serif"><rect x="-40" y="-72" width="491.15" height="224" fill="#fafafa" stroke="#fafafa"></rect>
-<text x="142.61" y="-40" font-size="22" font-weight="bold" fill="#383838">Project oidc</text>
-<text x="146.9" y="-14" font-size="16" font-weight="bold" fill="#707070">Target Diagram</text>
-<g class="frame"><rect x="-24" y="0" width="459.15" height="136" fill="#f5f5f5" stroke="#f5f5f5"></rect>
+<svg xmlns="http://www.w3.org/2000/svg" width="508.16" height="224" viewBox="-40 -72 508.16 224" font-family="Helvetica, Arial, sans-serif"><rect x="-40" y="-72" width="508.16" height="224" fill="#fafafa" stroke="#fafafa"></rect>
+<text x="151.12" y="-40" font-size="22" font-weight="bold" fill="#383838">Project oidc</text>
+<text x="155.4" y="-14" font-size="16" font-weight="bold" fill="#707070">Target Diagram</text>
+<g class="frame"><rect x="-24" y="0" width="476.16" height="136" fill="#f5f5f5" stroke="#f5f5f5"></rect>
 <text x="-12" y="124" font-size="20" font-weight="bold" fill="#707070">Provider aws</text></g>
-<g class="frame"><rect x="-16" y="8" width="443.15" height="88" fill="#eeeeee" stroke="#eeeeee"></rect>
+<g class="frame"><rect x="-16" y="8" width="460.16" height="88" fill="#eeeeee" stroke="#eeeeee"></rect>
 <text x="-4" y="84" font-size="20" font-weight="bold" fill="#707070"></text></g>
-<g class="arrow"><title>Role::role-grucloud -&gt; OpenIDConnectProvider::oidp::demo.grucloud.com</title>
+<g class="arrow"><title>Role::role-grucloud -&gt; OpenIDConnectProvider::oidp::token.actions.githubusercontent.com</title>
 <path d="M117.36,52L117.36,52L151.36,52L151.36,52" fill="none" stroke="#707070"></path>
 <polygon points="161.36,52 151.36,48.5 151.36,55.5" fill="#707070"></polygon></g>
-<g class="box"><title>OpenIDConnectProvider::oidp::demo.grucloud.com</title>
-<rect x="161.36" y="24" width="249.79" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<g class="box"><title>OpenIDConnectProvider::oidp::token.actions.githubusercontent.com</title>
+<rect x="161.36" y="24" width="266.8" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
 <text x="173.36" y="46" font-size="16" font-weight="bold" fill="#707070">IAM::OpenIDConnectProvider</text>
-<text x="173.36" y="68" font-size="16" font-weight="normal" fill="#383838">oidp::demo.grucloud.com</text></g>
+<text x="173.36" y="68" font-size="16" font-weight="normal" fill="#383838">oidp::token.actions.githubuserco...</text></g>
 <g class="box"><title>Role::role-grucloud</title>
 <rect x="0" y="24" width="117.36" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
 <text x="12" y="46" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>

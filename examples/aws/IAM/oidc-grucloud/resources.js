@@ -6,7 +6,7 @@ export const createResources = () => [
     group: "IAM",
     properties: ({}) => ({
       ClientIDList: ["aws.workload.identity"],
-      Url: "demo.grucloud.com",
+      Url: "token.actions.githubusercontent.com",
     }),
   },
   {
@@ -23,7 +23,7 @@ export const createResources = () => [
               Federated: `${getId({
                 type: "OpenIDConnectProvider",
                 group: "IAM",
-                name: "oidp::demo.grucloud.com",
+                name: "oidp::token.actions.githubusercontent.com",
               })}`,
             },
             Action: "sts:AssumeRoleWithWebIdentity",
@@ -32,7 +32,7 @@ export const createResources = () => [
                 [`${getId({
                   type: "OpenIDConnectProvider",
                   group: "IAM",
-                  name: "oidp::demo.grucloud.com",
+                  name: "oidp::token.actions.githubusercontent.com",
                   path: "live.Url",
                 })}:aud`]: "aws.workload.identity",
               },
@@ -40,9 +40,9 @@ export const createResources = () => [
                 [`${getId({
                   type: "OpenIDConnectProvider",
                   group: "IAM",
-                  name: "oidp::demo.grucloud.com",
+                  name: "oidp::token.actions.githubusercontent.com",
                   path: "live.Url",
-                })}:sub`]: "organization:my-org:*",
+                })}:sub`]: "repo:grucloud/grucloud:ref:refs/heads/main",
               },
             },
           },
@@ -56,7 +56,7 @@ export const createResources = () => [
       ],
     }),
     dependencies: ({}) => ({
-      openIdConnectProvider: "oidp::demo.grucloud.com",
+      openIdConnectProvider: "oidp::token.actions.githubusercontent.com",
     }),
   },
 ];
