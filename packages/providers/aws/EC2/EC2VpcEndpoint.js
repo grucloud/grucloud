@@ -35,6 +35,7 @@ import {
   tagResource,
   untagResource,
   getResourceNameFromTag,
+  destroyAfterNetworkUsers,
 } from "./EC2Common.js";
 
 const pickId = pipe(
@@ -135,6 +136,7 @@ const decorate = () =>
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
 export const EC2VpcEndpoint = ({ compare }) => ({
   type: "VpcEndpoint",
+  destroyAfter: destroyAfterNetworkUsers,
   package: "ec2",
   client: "EC2",
   cannotBeDeleted,

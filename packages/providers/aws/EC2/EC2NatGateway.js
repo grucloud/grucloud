@@ -29,7 +29,12 @@ import { getByNameCore } from "@grucloud/core/Common.js";
 import { findNameInTagsOrId, buildTags } from "../AwsCommon.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
-import { tagResource, untagResource, compareEC2 } from "./EC2Common.js";
+import {
+  tagResource,
+  untagResource,
+  compareEC2,
+  destroyAfterNetworkUsers,
+} from "./EC2Common.js";
 
 const findId = () => get("NatGatewayId");
 const pickId = pick(["NatGatewayId"]);
@@ -146,6 +151,7 @@ const disassociateAddress = ({ endpoint }) =>
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MyModule.html
 export const EC2NatGateway = () => ({
   type: "NatGateway",
+  destroyAfter: destroyAfterNetworkUsers,
   package: "ec2",
   client: "EC2",
   propertiesDefault: { ConnectivityType: "public" },

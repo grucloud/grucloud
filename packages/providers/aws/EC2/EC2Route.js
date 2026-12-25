@@ -35,7 +35,12 @@ import { retryCall } from "@grucloud/core/Retry.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
 import { compareAws, findFirstName } from "../AwsCommon.js";
-import { tagResource, untagResource, appendCidrSuffix } from "./EC2Common.js";
+import {
+  tagResource,
+  untagResource,
+  appendCidrSuffix,
+  destroyAfterNetworkUsers,
+} from "./EC2Common.js";
 
 const ignoreErrorCodes = [
   "InvalidRouteTableID.NotFound",
@@ -316,6 +321,7 @@ const createRouteVpcEndpoint =
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
 export const EC2Route = ({ compare }) => ({
   type: "Route",
+  destroyAfter: destroyAfterNetworkUsers,
   package: "ec2",
   client: "EC2",
   findName,

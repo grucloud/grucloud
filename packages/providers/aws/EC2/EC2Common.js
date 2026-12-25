@@ -122,6 +122,11 @@ export const imageDescriptionFromId =
       pick(["Description"])
     )();
 
+// The ECS agent of an instance needs the network to stop the containers:
+// without it, the service stays in the DRAINING status.
+// The ingress rules matter too: the agent may go through a VPC endpoint, which has a security group.
+export const destroyAfterNetworkUsers = ["ECS::Service"];
+
 // Anybody can publish an image with the description of another one:
 // the images of these owners are searched first.
 // 099720109477 is Canonical

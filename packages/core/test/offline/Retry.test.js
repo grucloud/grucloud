@@ -193,6 +193,8 @@ describe("Retry", function () {
           })
         ),
         (error) => {
+          assert.equal(error.name, "RetryTimeout");
+          assert.equal(error.message, "retryCall timeout: not expected result");
           assert.equal(error.code, 503);
         }
       )

@@ -30,6 +30,7 @@ const attempt =
         () =>
           Promise.reject(
             lastError ?? {
+              name: "RetryTimeout",
               code: 503,
               type: "retryCall",
               message: `${params.name}: not expected result`,

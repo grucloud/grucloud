@@ -44,6 +44,7 @@ const logger = Logger({ prefix: "AwsSecGroupRule" });
 import { tos } from "@grucloud/core/tos.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildTags } from "../AwsCommon.js";
+import { destroyAfterNetworkUsers } from "./EC2Common.js";
 
 const omitPort = ({ port }) => when(eq(get(port), -1), omit([port]));
 
@@ -497,6 +498,7 @@ const update =
 
 export const EC2SecurityGroupRuleIngress = ({ spec, config }) => ({
   type: "SecurityGroupRuleIngress",
+  destroyAfter: destroyAfterNetworkUsers,
   package: "ec2",
   client: "EC2",
   findId: () =>
@@ -553,6 +555,7 @@ export const EC2SecurityGroupRuleIngress = ({ spec, config }) => ({
 
 export const EC2SecurityGroupRuleEgress = ({ spec, config }) => ({
   type: "SecurityGroupRuleEgress",
+  destroyAfter: destroyAfterNetworkUsers,
   package: "ec2",
   client: "EC2",
   findNamespace,

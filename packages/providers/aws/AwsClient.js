@@ -688,9 +688,6 @@ const clientDestroy =
     shouldRetryOnExceptionMessages = [],
     shouldRetryOnException = pipe(
       get("error.name"),
-      tap((name) => {
-        assert(name);
-      }),
       isIn(["ResourceInUseException", "DeleteConflict", "DependencyViolation"])
     ),
     isExpectedResult,

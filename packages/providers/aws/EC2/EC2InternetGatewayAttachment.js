@@ -14,6 +14,7 @@ import {
   unless,
 } from "riocuru";
 import { getField } from "@grucloud/core/ProviderCommon.js";
+import { destroyAfterNetworkUsers } from "./EC2Common.js";
 
 const pickId = pick(["VpcId", "InternetGatewayId"]);
 
@@ -29,6 +30,7 @@ const findId = () =>
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
 export const EC2InternetGatewayAttachment = () => ({
   type: "InternetGatewayAttachment",
+  destroyAfter: destroyAfterNetworkUsers,
   package: "ec2",
   client: "EC2",
   omitProperties: ["VpcId", "InternetGatewayId"],

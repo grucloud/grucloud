@@ -50,6 +50,9 @@ const SpecDefault = ({ providerName }) => ({
   // Removing them from the resource is an update, see omitLiveOnly
   propertiesRemovable: [],
   dependencies: {},
+  // The group types destroyed before this one, although they do not depend on it:
+  // they need it to stop properly.
+  destroyAfter: [],
   resourceKey: resourceKeyDefault,
   getAll: {},
   create: { postCreate: () => identity },

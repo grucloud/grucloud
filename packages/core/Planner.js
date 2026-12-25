@@ -18,6 +18,7 @@ import {
   isDeepEqual,
   isEmpty,
   isFunction,
+  isIn,
   isString,
   map,
   not,
@@ -157,6 +158,41 @@ const findDependsOnType = ({
     })
   )();
 
+const pickResource = pick([
+  "uri",
+  "name",
+  "id",
+  "group",
+  "type",
+  "groupType",
+  "providerName",
+]);
+
+// The resources to destroy before this one, although they do not depend on it: see destroyAfter in SpecDefault
+const findDestroyAfter = ({ plans, specs, groupType, providerName }) =>
+  pipe(
+    specs,
+    find(
+      and(
+        eq(get("groupType"), groupType),
+        eq(get("providerName"), providerName)
+      )
+    ),
+    get("destroyAfter", []),
+    (destroyAfter) =>
+      pipe(
+        plans,
+        pluck("resource"),
+        filter(
+          and(
+            eq(get("providerName"), providerName),
+            pipe(get("groupType"), isIn(destroyAfter))
+          )
+        ),
+        map(pickResource)
+      )
+  );
+
 const dependsOnInstanceReverse = ({ plans, specs }) =>
   pipe(
     tap((params) => {
@@ -191,17 +227,11 @@ const dependsOnInstanceReverse = ({ plans, specs }) =>
             find(eq(`${providerName}::${groupType}::${id}`))
           )()
         ),
-        map(
-          pick([
-            "uri",
-            "name",
-            "id",
-            "group",
-            "type",
-            "groupType",
-            "providerName",
-          ])
-        )
+        map(pickResource),
+        (dependsOn) => [
+          ...dependsOn,
+          ...findDestroyAfter({ plans, specs, groupType, providerName }),
+        ]
       )(),
     }))
   )();

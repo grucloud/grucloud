@@ -28,6 +28,7 @@ const logger = Logger({
 import {
   getResourceNameFromTag,
   findDefaultWithVpcDependency,
+  destroyAfterNetworkUsers,
 } from "./EC2Common.js";
 
 const extractRouteTableName = pipe(callProp("split", "::"), last);
@@ -80,6 +81,7 @@ const findName =
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
 export const EC2RouteTableAssociation = ({ compare }) => ({
   type: "RouteTableAssociation",
+  destroyAfter: destroyAfterNetworkUsers,
   package: "ec2",
   client: "EC2",
   inferName: ({ dependenciesSpec: { routeTable, subnet } }) =>
