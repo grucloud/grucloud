@@ -55,11 +55,13 @@ const isChosenByUser =
       some(eq(get("AllocationId"), AllocationId))
     );
 
-// AWS allocates the addresses of the internet-facing load balancers, and lists them with the others.
+// AWS allocates the addresses of the internet-facing load balancers and of the publicly accessible databases,
+// and lists them with the others.
 // The user can only choose the ones of the network load balancers.
 const managedByOther = ({ lives, config }) =>
   or(
     isAttachedTo("ELB app/"),
+    isAttachedTo("RDSNetworkInterface"),
     and(
       isAttachedTo("ELB net/"),
       pipe(get("Tags"), isEmpty),

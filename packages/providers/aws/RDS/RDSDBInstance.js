@@ -123,6 +123,9 @@ const decorate = ({ endpoint }) =>
     assignOptionGroup
   );
 
+// The rejected environment variables are not written in the env file either.
+const writeInEnvFile = () => () => false;
+
 export const RDSDBInstance = ({ compare }) => ({
   type: "DBInstance",
   package: "rds",
@@ -151,6 +154,7 @@ export const RDSDBInstance = ({ compare }) => ({
     dbSubnetGroup: {
       type: "DBSubnetGroup",
       group: "RDS",
+      excludeDefaultDependencies: true,
       dependencyId: ({ lives, config }) =>
         pipe(
           get("DBSubnetGroup.DBSubnetGroupName"),
@@ -290,12 +294,14 @@ export const RDSDBInstance = ({ compare }) => ({
       path: "MasterUsername",
       suffix: "MASTER_USERNAME",
       rejectEnvironmentVariable: () => pipe(or(get("DBClusterIdentifier"))),
+      writeInEnvFile,
     },
     {
       path: "MasterUserPassword",
       suffix: "MASTER_USER_PASSWORD",
       rejectEnvironmentVariable: () =>
         pipe(or(get("ManageMasterUserPassword"), get("DBClusterIdentifier"))),
+      writeInEnvFile,
     },
   ],
   getById: {

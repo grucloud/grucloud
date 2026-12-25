@@ -59,6 +59,13 @@ describe("EC2ElasticIpAddress", () => {
       assertManagedByOther(true)
     ));
 
+  it("the address of a publicly accessible database is managed by other", () =>
+    pipe(
+      { address, Description: "RDSNetworkInterface" },
+      listAddress,
+      assertManagedByOther(true)
+    ));
+
   it("the address of a NAT gateway is not", () =>
     pipe(
       { address, Description: "Interface for NAT Gateway nat-1" },
