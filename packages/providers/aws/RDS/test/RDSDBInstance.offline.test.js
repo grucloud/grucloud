@@ -79,6 +79,24 @@ const generateEnv = pipe(
   readEnv
 );
 
+const LIVE = {
+  DBInstanceIdentifier: "db",
+  MasterUsername: "admin",
+  VpcSecurityGroups: [{ VpcSecurityGroupId: "sg-1" }],
+};
+
+const lives = {
+  getByType: () => () =>
+    [{ id: "my-secret", live: { SecretString: { username: "admin" } } }],
+};
+
+const findSecurityGroups = dependencies.securityGroups.dependencyIds({
+  lives,
+  config,
+});
+
+const findSecret = dependencies.secret.dependencyId({ lives, config });
+
 const silence = (t) => tap(() => t.mock.method(console, "log", noop));
 
 describe("RDS::DBInstance", () => {
@@ -99,6 +117,26 @@ describe("RDS::DBInstance", () => {
       callProp("trim"),
       assertEqual("")
     ));
+
+  it("leaves the security groups to the cluster", () =>
+    pipe(
+      { ...LIVE, DBClusterIdentifier: "my-cluster" },
+      findSecurityGroups,
+      assertEqual([])
+    ));
+
+  it("depends on its security groups without a cluster", () =>
+    pipe(LIVE, findSecurityGroups, assertEqual(["sg-1"])));
+
+  it("leaves the secret to the cluster", () =>
+    pipe(
+      { ...LIVE, DBClusterIdentifier: "my-cluster" },
+      findSecret,
+      assertEqual(undefined)
+    ));
+
+  it("depends on its secret without a cluster", () =>
+    pipe(LIVE, findSecret, get("id"), assertEqual("my-secret")));
 
   // An account which never had a database has no "default" subnet group.
   it("does not depend on the subnet group created by AWS", () =>

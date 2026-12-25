@@ -123,6 +123,9 @@ const decorate = ({ endpoint }) =>
     assignOptionGroup
   );
 
+// The security groups and the credentials are the ones of the cluster.
+const isInCluster = get("DBClusterIdentifier");
+
 // The rejected environment variables are not written in the env file either.
 const writeInEnvFile = () => () => false;
 
@@ -177,16 +180,25 @@ export const RDSDBInstance = ({ compare }) => ({
       group: "EC2",
       list: true,
       dependencyIds: ({ lives, config }) =>
-        pipe(get("VpcSecurityGroups"), pluck("VpcSecurityGroupId")),
+        switchCase(
+          isInCluster,
+          () => [],
+          pipe(get("VpcSecurityGroups"), pluck("VpcSecurityGroupId"))
+        ),
     },
     secret: {
       type: "Secret",
       group: "SecretsManager",
       excludeDefaultDependencies: true,
-      dependencyId: findDependenciesSecret({
-        secretField: "username",
-        rdsUsernameField: "MasterUsername",
-      }),
+      dependencyId: ({ lives, config }) =>
+        switchCase(
+          isInCluster,
+          undefined,
+          findDependenciesSecret({
+            secretField: "username",
+            rdsUsernameField: "MasterUsername",
+          })({ lives, config })
+        ),
     },
     kmsKey: {
       type: "Key",
