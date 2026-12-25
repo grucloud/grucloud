@@ -159,6 +159,13 @@ const main = pipe(
     message: ({ input }) => `no examples in ${path.resolve(input)}`,
   }),
   assign({ profiles: selectProfiles }),
+  tap(({ command, examples, profiles }) =>
+    console.log(
+      `Running "${command}" in ${size(examples)} examples, on ${size(
+        profiles
+      )} AWS accounts`
+    )
+  ),
   assign({ logs: createLogs }),
   assign({
     checkProfile: () => checkProfile,
@@ -220,6 +227,7 @@ const program = {
       default: path.join(import.meta.dirname, "logs"),
     },
   ],
+  argumentHint: (argument) => `did you mean -c "${argument}"?`,
   run: pipe(get("programOptions"), main),
 };
 

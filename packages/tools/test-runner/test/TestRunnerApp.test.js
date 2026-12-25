@@ -497,6 +497,23 @@ describe("gc-test", () => {
       assertOutput(/resources not destroyed: killed by SIGTERM/)
     ));
 
+  it("shows the command before running it", () =>
+    pipe(
+      { names: ["a", "b"], command: "true" },
+      runApp,
+      assertCode(0),
+      assertOutput(/Running "true" in 2 examples, on 2 AWS accounts/)
+    ));
+
+  it("runs nothing when the command is given without -c", () =>
+    pipe(
+      { names: ["a"], command: "true", args: ["npm t"] },
+      runApp,
+      assertCode(1),
+      assertOutput(/unexpected argument 'npm t', did you mean -c "npm t"\?/),
+      ({ report }) => assert.equal(report, undefined)
+    ));
+
   it("runs a single example", () =>
     pipe(
       { names: ["a", "b"], command: "true", input: "examples/a" },
