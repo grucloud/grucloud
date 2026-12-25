@@ -11,7 +11,7 @@ describe(title, async function () {
   it(
     "run",
     {
-      timeout: 15 * 60e3,
+      timeout: 45 * 60e3,
     },
     async function () {
       await testEnd2End({
