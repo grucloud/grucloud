@@ -21,6 +21,11 @@ const buildArn =
   ({ id }) =>
     `arn:${config.partition}:apigateway:${config.region}::/usageplans/${id}`;
 
+// AWS returns them in any order.
+const toKey = ({ apiId, stage }) => `${apiId}:${stage}`;
+
+const sortByApi = callProp("sort", (a, b) => toKey(a).localeCompare(toKey(b)));
+
 const pickId = pipe(({ id }) => ({ usagePlanId: id }));
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/APIGateway.html
@@ -37,10 +42,7 @@ export const UsagePlan = ({ compare }) => ({
     filterAll: () =>
       pipe(
         assign({
-          apiStages: pipe(
-            get("apiStages"),
-            callProp("sort", (a, b) => a.apiId.localeCompare(b.apiId))
-          ),
+          apiStages: pipe(get("apiStages"), sortByApi),
         })
       ),
   }),
@@ -62,7 +64,8 @@ export const UsagePlan = ({ compare }) => ({
                 })
               ),
             })
-          )
+          ),
+          sortByApi
         ),
       })
     ),

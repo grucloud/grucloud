@@ -52,7 +52,6 @@ export const createResources = () => [
               "x-amazon-apigateway-integration": {
                 httpMethod: "POST",
                 passthroughBehavior: "WHEN_NO_MATCH",
-                responseTransferMode: "BUFFERED",
                 type: "AWS_PROXY",
                 uri: `arn:aws:apigateway:${
                   config.region
@@ -170,7 +169,6 @@ export const createResources = () => [
     group: "Lambda",
     properties: ({}) => ({
       Configuration: {
-        Code: {},
         FunctionName: "sam-app-AppFunction-GCg7wu2MTQor",
         Handler: "app.handler",
         Runtime: "nodejs22.x",
@@ -185,7 +183,6 @@ export const createResources = () => [
     group: "Lambda",
     properties: ({}) => ({
       Configuration: {
-        Code: {},
         FunctionName: "sam-app-TokenAuthorizerFunction-gI6jKEKAM1f5",
         Handler: "tokenauthorizer.handler",
         Runtime: "nodejs22.x",

@@ -52,6 +52,7 @@ import { flattenObject } from "@grucloud/core/Common.js";
 import { replaceAccountAndRegion } from "../AwsCommon.js";
 
 import { throwIfNotAwsError } from "../AwsCommon.js";
+import { updateRestApiSchema } from "./updateRestApiSchema.js";
 import {
   diffToPatch,
   ignoreErrorCodes,
@@ -239,6 +240,33 @@ const assignMethodIntegration = ({ method }) =>
       })
     )
   );
+
+const INTEGRATION = "x-amazon-apigateway-integration";
+
+const omitTransferMode = when(
+  eq(get([INTEGRATION, "responseTransferMode"]), "BUFFERED"),
+  omit([[INTEGRATION, "responseTransferMode"]])
+);
+
+const updatePaths = (transform) =>
+  when(
+    get("schema.paths"),
+    assign({
+      schema: pipe(
+        get("schema"),
+        assign({ paths: pipe(get("paths"), transform) })
+      ),
+    })
+  );
+
+// AWS adds the default value, "STREAM" being the other one.
+const omitDefaultTransferMode = updatePaths(map(map(omitTransferMode)));
+
+// AWS also adds the paths without any method: "/pets" for "/pets/{petId}"
+const normalizeSchema = pipe(
+  omitDefaultTransferMode,
+  updatePaths(filterOut(isEmpty))
+);
 
 const assignAuth = ({ method }) =>
   pipe(
@@ -690,6 +718,12 @@ const decorate = ({ endpoint, config }) =>
     })
   );
 
+const hasSchemaDiff = or(
+  get("liveDiff.updated.schema"),
+  get("liveDiff.added.schema"),
+  get("liveDiff.deleted.schema")
+);
+
 const putRestApi =
   ({ endpoint, payload }) =>
   ({ id }) =>
@@ -764,6 +798,7 @@ export const RestApi = ({ compare }) => ({
   },
   compare: compare({
     filterTarget: () => pipe(omit(["deployment"])),
+    filterAll: () => normalizeSchema,
   }),
   ignoreErrorCodes,
   getById: {
@@ -798,6 +833,26 @@ export const RestApi = ({ compare }) => ({
         )(),
   },
   update: {
+    // The update is over when the schema of AWS is the same.
+    preUpdate:
+      ({ endpoint, payload, diff }) =>
+      (live) =>
+        pipe(
+          diff,
+          when(
+            hasSchemaDiff,
+            pipe(
+              all({
+                endpoint: () => endpoint,
+                restApiId: () => live.id,
+                schema: () => payload.schema,
+                target: get("target.schema"),
+                live: get("live.schema"),
+              }),
+              updateRestApiSchema
+            )
+          )
+        ),
     postUpdate:
       ({ endpoint, name, payload, diff, programOptions }) =>
       (live) =>
@@ -808,11 +863,7 @@ export const RestApi = ({ compare }) => ({
           }),
           () => diff,
           when(
-            or(
-              get("liveDiff.updated.schema"),
-              get("liveDiff.added.schema"),
-              get("liveDiff.deleted.schema")
-            ),
+            hasSchemaDiff,
             pipe(
               //TODO
               () => ({ restApiId: live.id, ...payload.deployment }),
@@ -851,6 +902,7 @@ export const RestApi = ({ compare }) => ({
           assert(providerConfig);
         }),
         () => live,
+        omitDefaultTransferMode,
         assign({
           schema: pipe(
             get("schema"),
