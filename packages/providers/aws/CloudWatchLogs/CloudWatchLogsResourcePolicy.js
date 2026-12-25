@@ -44,7 +44,8 @@ export const CloudWatchLogsResourcePolicy = () => ({
   package: "cloudwatch-logs",
   client: "CloudWatchLogs",
   propertiesDefault: {},
-  omitProperties: ["lastUpdatedTime"],
+  // The scope cannot be set: it depends on the resourceArn.
+  omitProperties: ["lastUpdatedTime", "policyScope"],
   inferName: () =>
     pipe(
       get("policyName"),

@@ -49,6 +49,8 @@ export const LightsailDatabase = ({ compare }) => ({
     "parameterApplyStatus",
     "pendingModifiedValues",
     "latestRestorableTime",
+    // It comes from relationalDatabaseBlueprintId, and AWS upgrades it.
+    "engineVersion",
   ],
   inferName: () => get("relationalDatabaseName"),
   environmentVariables: [

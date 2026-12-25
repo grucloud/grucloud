@@ -119,6 +119,7 @@ export const CognitoIdentityServiceProviderUserPool = () => ({
         RequireUppercase: true,
         TemporaryPasswordValidityDays: 7,
       },
+      SignInPolicy: { AllowedFirstAuthFactors: ["PASSWORD"] },
     },
     UserAttributeUpdateSettings: {
       AttributesRequireVerificationBeforeUpdate: [],

@@ -7,7 +7,6 @@ export const createResources = () => [
     properties: ({ config }) => ({
       availabilityZone: `${config.region}a`,
       engine: "postgres",
-      engineVersion: "14.8",
       hardware: {
         cpuCount: 2,
         diskSizeInGb: 40,

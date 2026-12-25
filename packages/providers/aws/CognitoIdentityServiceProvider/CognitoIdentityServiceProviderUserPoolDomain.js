@@ -49,7 +49,7 @@ export const CognitoIdentityServiceProviderUserPoolDomain = () => ({
     "Version",
     "CustomDomainConfig",
   ],
-  propertiesDefault: {},
+  propertiesDefault: { ManagedLoginVersion: 1 },
   dependencies: {
     userPool: {
       type: "UserPool",

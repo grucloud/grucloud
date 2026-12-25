@@ -11,7 +11,7 @@ import {
   when,
 } from "riocuru";
 import { retryCall } from "@grucloud/core/Retry.js";
-import { buildTagsObject } from "@grucloud/core/Common.js";
+import { buildTagsObject, omitIfEmpty } from "@grucloud/core/Common.js";
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { replaceWithName } from "@grucloud/core/Common.js";
 
@@ -35,6 +35,8 @@ export const BatchJobQueue = ({}) => ({
     "statusReason",
     "jobQueueArn",
     "schedulingPolicyArn",
+    // AWS deduces it from the compute environments.
+    "jobQueueType",
   ],
 
   dependencies: {
@@ -70,7 +72,8 @@ export const BatchJobQueue = ({}) => ({
             })
           )
         ),
-      })
+      }),
+      omitIfEmpty(["jobStateTimeLimitActions", "serviceEnvironmentOrder"])
     ),
   getByName: getByNameCore,
   ignoreErrorCodes: ["ClientException"],
