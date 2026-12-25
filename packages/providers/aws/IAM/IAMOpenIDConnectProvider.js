@@ -21,6 +21,7 @@ import {
   tap,
   when,
 } from "riocuru";
+import { once } from "node:events";
 import tls from "node:tls";
 import { updateResourceArray } from "@grucloud/core/updateResourceArray.js";
 
@@ -69,6 +70,19 @@ const findLastCertificate = ({ certificate, seen }) =>
 
 const getLastCertificate = (certificate) =>
   findLastCertificate({ certificate, seen: new Set() });
+
+// Rejects when the connection fails
+const waitForConnection = (tlsStream) => once(tlsStream, "secureConnect");
+
+const readPeerCertificate = (tlsStream) =>
+  pipe(
+    tlsStream,
+    tap(waitForConnection),
+    all({ certificate: callProp("getPeerCertificate", true) }),
+    tap(() => tlsStream.destroy()),
+    get("certificate")
+  );
+
 // https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_create_oidc_verify-thumbprint.html
 const fetchThumbprint = ({ Url }) =>
   pipe(
@@ -81,14 +95,8 @@ const fetchThumbprint = ({ Url }) =>
       port: pipe(get("port"), when(isEmpty, 443)),
       rejectUnauthorized: false,
     }),
-    (tlsOptions) =>
-      new Promise((resolve) =>
-        pipe(tlsOptions, tls.connect, (tlsStream) =>
-          tlsStream.once("secureConnect", () =>
-            resolve(tlsStream.getPeerCertificate(true))
-          )
-        )
-      ),
+    tls.connect,
+    readPeerCertificate,
     getLastCertificate,
     formatThumbPrint,
     tap((fingerprint) => {
