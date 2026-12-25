@@ -13,18 +13,13 @@ import {
   pick,
   pipe,
   pluck,
-  size,
   tap,
-  tryCatch,
   unless,
   when,
 } from "riocuru";
 import assert from "node:assert";
 
 import { ipToInt32, ipDotFromInt32 } from "@grucloud/cidr";
-import Logger from "@grucloud/core/logger.js";
-const logger = Logger({ prefix: "AwsNatGateway" });
-import { tos } from "@grucloud/core/tos.js";
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { findNameInTagsOrId, buildTags } from "../AwsCommon.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
@@ -102,50 +97,6 @@ const decorate = ({ endpoint, lives, config }) =>
           unless(isEmpty, indexOfIpAddress(SubnetCidrBlock))
         )(),
     })
-  );
-
-const disassociateAddress = ({ endpoint }) =>
-  tap(
-    pipe(
-      tap((live) => {
-        assert(live);
-        assert(endpoint);
-      }),
-      get("NatGatewayAddresses"),
-      tap((NatGatewayAddresses) => {
-        logger.info(
-          `destroy nat #NatGatewayAddresses ${size(NatGatewayAddresses)}`
-        );
-      }),
-      map(
-        pipe(
-          ({ AllocationId }) => ({
-            Filters: [
-              {
-                Name: "allocation-id",
-                Values: [AllocationId],
-              },
-            ],
-          }),
-          endpoint().describeAddresses,
-          get("Addresses"),
-          map(
-            tryCatch(
-              pipe(pick(["AssociationId"]), endpoint().disassociateAddress),
-              // AuthFailure
-              // You do not have permission to access the specified resource.
-              (error, address) =>
-                pipe(
-                  tap(() => {
-                    logger.info(`error disassociateAddress  ${tos(error)}`);
-                  }),
-                  () => ({ error, address })
-                )()
-            )
-          )
-        )
-      )
-    )
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MyModule.html
@@ -235,7 +186,6 @@ export const EC2NatGateway = () => ({
     getErrorMessage: get("FailureMessage", "error"),
   },
   destroy: {
-    preDestroy: disassociateAddress,
     method: "deleteNatGateway",
     pickId,
     isInstanceDown,
