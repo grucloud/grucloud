@@ -133,6 +133,21 @@ const decorate = () =>
     )
   );
 
+// What AWS sets when the user does not, which depends on the type of endpoint.
+const DEFAULTS_BY_TYPE = {
+  Gateway: {
+    IpAddressType: "ipv4",
+    DnsOptions: { DnsRecordIpType: "service-defined" },
+  },
+  Interface: {
+    IpAddressType: "ipv4",
+    DnsOptions: { DnsRecordIpType: "ipv4" },
+  },
+};
+
+const defaultsOfType = ({ VpcEndpointType }) =>
+  pipe(DEFAULTS_BY_TYPE, get([VpcEndpointType], {}));
+
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html
 export const EC2VpcEndpoint = ({ compare }) => ({
   type: "VpcEndpoint",
@@ -254,13 +269,7 @@ export const EC2VpcEndpoint = ({ compare }) => ({
   compare: compare({
     filterAll: () =>
       pipe(
-        when(
-          eq(get("VpcEndpointType"), "Interface"),
-          defaultsDeep({
-            IpAddressType: "ipv4",
-            DnsOptions: { DnsRecordIpType: "ipv4" },
-          })
-        ),
+        (endpoint) => pipe(endpoint, defaultsDeep(defaultsOfType(endpoint))),
         differenceObject({
           PolicyDocument: {
             Version: "2008-10-17",
@@ -278,13 +287,7 @@ export const EC2VpcEndpoint = ({ compare }) => ({
   }),
   filterLive: ({ providerConfig, lives }) =>
     pipe(
-      when(
-        eq(get("VpcEndpointType"), "Interface"),
-        differenceObject({
-          IpAddressType: "ipv4",
-          DnsOptions: { DnsRecordIpType: "ipv4" },
-        })
-      ),
+      (endpoint) => pipe(endpoint, differenceObject(defaultsOfType(endpoint))),
       differenceObject({
         PolicyDocument: {
           Version: "2008-10-17",

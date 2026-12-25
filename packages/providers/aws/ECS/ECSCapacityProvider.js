@@ -10,6 +10,7 @@ import {
   tap,
   when,
 } from "riocuru";
+import { differenceObject } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 
 import {
@@ -84,7 +85,11 @@ export const ECSCapacityProvider = ({ compare }) => ({
   filterLive: () =>
     pipe(
       pick(["name", "autoScalingGroupProvider"]),
-      omit(["autoScalingGroupProvider.autoScalingGroupArn"])
+      omit(["autoScalingGroupProvider.autoScalingGroupArn"]),
+      // What AWS sets when the user does not
+      differenceObject({
+        autoScalingGroupProvider: { managedDraining: "ENABLED" },
+      })
     ),
   dependencies: {
     autoScalingGroup: {

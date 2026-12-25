@@ -8,6 +8,7 @@ import {
   first,
   get,
   identity,
+  isDeepEqual,
   last,
   map,
   omit,
@@ -16,7 +17,7 @@ import {
   when,
 } from "riocuru";
 
-import { omitIfEmpty } from "@grucloud/core/Common.js";
+import { differenceObject, omitIfEmpty } from "@grucloud/core/Common.js";
 import { getByNameCore } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { replaceWithName } from "@grucloud/core/Common.js";
@@ -67,6 +68,30 @@ const decorate = ({ endpoint, config }) =>
     when(eq(get("propagateTags"), "NONE"), omit(["propagateTags"]))
   );
 
+const THRESHOLD_PATH =
+  "deploymentConfiguration.deploymentCircuitBreaker.thresholdConfiguration";
+
+// What AWS sets when the user does not. They are not in propertiesDefault, which is sent to AWS:
+// a service with an external deployment controller has no strategy for instance.
+const omitDefaults = pipe(
+  // Its type and value go together.
+  when(
+    pipe(
+      get(THRESHOLD_PATH),
+      isDeepEqual({ type: "BOUNDED_PERCENT", value: 50 })
+    ),
+    omit([THRESHOLD_PATH])
+  ),
+  differenceObject({
+    healthCheckGracePeriodSeconds: 0,
+    deploymentConfiguration: {
+      bakeTimeInMinutes: 0,
+      strategy: "ROLLING",
+      deploymentCircuitBreaker: { resetOnHealthyTask: true },
+    },
+  })
+);
+
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ECS.html
 export const ECSService = ({ compare }) => ({
   type: "Service",
@@ -114,6 +139,7 @@ export const ECSService = ({ compare }) => ({
   }),
   filterLive: ({ lives, providerConfig }) =>
     pipe(
+      omitDefaults,
       when(
         get("loadBalancers"),
         assign({
