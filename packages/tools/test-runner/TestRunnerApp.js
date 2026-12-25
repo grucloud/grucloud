@@ -1,43 +1,201 @@
 #!/usr/bin/env node
-import assert from "node:assert";
-import { get, pipe, tap, tryCatch } from "riocuru";
 import path from "node:path";
+import { mkdir } from "node:fs/promises";
+import {
+  all,
+  assign,
+  callProp,
+  eq,
+  every,
+  filter,
+  first,
+  forEach,
+  get,
+  groupBy,
+  isEmpty,
+  lt,
+  map,
+  not,
+  pipe,
+  pluck,
+  size,
+  switchCase,
+  tap,
+  tryCatch,
+  unless,
+  when,
+} from "riocuru";
 import { run } from "@grucloud/commander";
+import {
+  checkProfiles,
+  checkWithSpinner,
+  displayTable,
+  isWorking,
+  listProfiles,
+} from "@grucloud/core/cli/providers/awsProfiles.js";
+import { createDisplay } from "./display.js";
+import { findExamples } from "./findExamples.js";
+import { report } from "./report.js";
+import { createTestRunner } from "./TestRunner.js";
 
-import { walkDirectory } from "./WalkDirectory.js";
-import { testRunner, environments } from "./TestRunner.js";
+const MINUTE = 60e3;
 
-const main = (options) =>
+// The accounts for the tests: the resources which are in the way are destroyed.
+const TEST_PROFILES = "e2e-";
+
+const rejectWith = pipe(Error, (error) => Promise.reject(error));
+
+const failWhen = ({ condition, message }) =>
+  when(condition, pipe(message, rejectWith));
+
+const toMilliseconds = pipe(
+  get("timeout"),
+  Number,
+  failWhen({
+    condition: not(lt(0)),
+    message: () => "--timeout must be a number of minutes",
+  }),
+  (minutes) => minutes * MINUTE
+);
+
+const selectExamples = pipe(
+  all({ root: get("input"), withExpensive: get("expensive") }),
+  findExamples,
+  tap.if(pipe(get("skipped"), not(isEmpty)), ({ skipped }) =>
+    console.log(
+      `Skipping ${size(
+        skipped
+      )} expensive examples, use --expensive to run them`
+    )
+  ),
+  get("examples")
+);
+
+const listTestProfiles = pipe(
+  listProfiles,
+  filter(callProp("startsWith", TEST_PROFILES)),
+  failWhen({
+    condition: isEmpty,
+    message: () =>
+      `no AWS profile starts with ${TEST_PROFILES}, use --profiles to choose them`,
+  })
+);
+
+// Two examples in the same account would destroy each other's resources.
+const onePerAccount = pipe(
+  groupBy("account"),
+  (accounts) => [...accounts.values()],
+  tap(
+    forEach(([{ profile }, ...others]) =>
+      pipe(
+        others,
+        forEach((other) =>
+          console.log(`Not using ${other.profile}, same account as ${profile}`)
+        )
+      )
+    )
+  ),
+  map(first)
+);
+
+const selectProfiles = pipe(
+  switchCase(get("profiles"), get("profiles"), listTestProfiles),
+  checkWithSpinner,
+  tap.if(not(every(isWorking)), displayTable),
+  filter(isWorking),
+  failWhen({ condition: isEmpty, message: () => "no AWS profile works" }),
+  onePerAccount,
+  pluck("profile")
+);
+
+// Why the profile does not work, or undefined
+const checkProfile = pipe(
+  (profile) => [profile],
+  checkProfiles,
+  first,
+  switchCase(isWorking, undefined, get("status"))
+);
+
+// "2026-12-25T12-30-00.123"
+const runName = pipe(
+  () => new Date().toISOString(),
+  callProp("slice", 0, 23),
+  callProp("replaceAll", ":", "-")
+);
+
+const createLogs = pipe(
+  assign({ name: runName }),
+  ({ logs, name }) => path.resolve(logs, name),
+  tap((logs) => mkdir(logs, { recursive: true }))
+);
+
+const SIGNALS = ["SIGINT", "SIGTERM"];
+
+const listenSignals = ({ stop }) =>
   pipe(
-    tap(() => {
-      assert(options);
-      assert(options.input);
-      assert(options.command);
-    }),
-    () => path.resolve(options.input),
-    walkDirectory({}),
-    tap((directory) => {
-      assert(directory);
-    }),
-    testRunner({
-      command: options.command,
-      environments,
-    })
-  )();
+    SIGNALS,
+    forEach((signal) => process.on(signal, stop))
+  );
+
+const setExitCode = pipe(
+  get("results"),
+  unless(every(eq(get("status"), "passed")), () => {
+    process.exitCode = 1;
+  })
+);
+
+const main = pipe(
+  assign({ timeout: toMilliseconds, examples: selectExamples }),
+  failWhen({
+    condition: pipe(get("examples"), isEmpty),
+    message: ({ input }) => `no examples in ${path.resolve(input)}`,
+  }),
+  assign({ profiles: selectProfiles }),
+  assign({ logs: createLogs }),
+  assign({
+    checkProfile: () => checkProfile,
+    display: pipe(get("examples"), size, createDisplay),
+  }),
+  assign({ runner: createTestRunner }),
+  tap(pipe(get("runner"), listenSignals)),
+  assign({ outcome: ({ runner }) => runner.run() }),
+  tap(({ display }) => display.end()),
+  tap(pipe(({ logs, outcome }) => ({ ...outcome, logs }), report)),
+  get("outcome"),
+  setExitCode
+);
 
 const program = {
   name: "gc-test",
   version: "1.0",
   options: [
     {
-      flags: "-i, --input <file>",
-      description: "input directory",
+      flags: "-i, --input <directory>",
+      description: "the directory of the examples, or of one example",
       default: process.cwd(),
     },
     {
       flags: "-c, --command <string>",
-      description: "command",
+      description: "the command to run in each example",
       default: "gc plan",
+    },
+    {
+      flags: "-p, --profiles <string...>",
+      description: `the AWS profiles, one example at a time runs in each (default: the ones starting with ${TEST_PROFILES})`,
+    },
+    {
+      flags: "--expensive",
+      description: "run the expensive examples too, for instance RDS or MSK",
+    },
+    {
+      flags: "--timeout <minutes>",
+      description: "kill the command of an example after this time",
+      default: 120,
+    },
+    {
+      flags: "--logs <directory>",
+      description: "where to write the logs",
+      default: path.join(import.meta.dirname, "logs"),
     },
   ],
   run: pipe(get("programOptions"), main),
@@ -45,19 +203,8 @@ const program = {
 
 pipe(
   process.argv,
-  tryCatch(
-    pipe(
-      run(program),
-      tap(() => {
-        console.log("done");
-      })
-    ),
-    pipe(
-      tap((error) => {
-        console.error("error");
-        console.error(error);
-      }),
-      (error) => Promise.reject(error)
-    )
-  )
+  tryCatch(run(program), (error) => {
+    console.error(`${error.message ?? error}`);
+    process.exitCode = 1;
+  })
 );

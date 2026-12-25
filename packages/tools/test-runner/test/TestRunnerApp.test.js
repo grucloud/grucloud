@@ -1,0 +1,376 @@
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import {
+  access,
+  chmod,
+  mkdir,
+  mkdtemp,
+  readFile,
+  readdir,
+  writeFile,
+} from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { describe, it } from "node:test";
+import { setTimeout as sleep } from "node:timers/promises";
+import {
+  all,
+  append,
+  assign,
+  callProp,
+  find,
+  forEach,
+  get,
+  includes,
+  map,
+  pipe,
+  pluck,
+  prepend,
+  tap,
+  tryCatch,
+  unless,
+} from "riocuru";
+
+const APP = path.join(import.meta.dirname, "../TestRunnerApp.js");
+
+const PREFIX = path.join(tmpdir(), "test-runner-");
+
+// No AWS account is used: this aws command knows the profiles below.
+// The ones which are named in the "revoked" file stop working.
+const AWS = `#!/bin/sh
+if [ "$2" = list-profiles ]; then printf 'default\\ne2e-a\\ne2e-b\\ne2e-same-as-a\\ne2e-old\\n'; exit; fi
+case "$1 $*" in
+  sts*e2e-old*) echo "InvalidClientTokenId" >&2; exit 254;;
+  sts*e2e-same-as-a*) echo '{"Account":"1","Arn":"arn:aws:iam::1:user/other"}';;
+  sts*e2e-a*) echo '{"Account":"1","Arn":"arn:aws:iam::1:user/a"}';;
+  sts*e2e-b*)
+    if [ -f "$ROOT/revoked" ]; then echo "ExpiredToken" >&2; exit 254; fi
+    echo '{"Account":"2","Arn":"arn:aws:iam::2:user/b"}';;
+  *) echo '{}';;
+esac
+`;
+
+const assertEqual = (expected) => (actual) =>
+  assert.deepEqual(actual, expected);
+
+const joinTo = (root) => (name) => path.join(root, name);
+
+const createDirectory = (directory) => mkdir(directory, { recursive: true });
+
+const writeTo = (name) => (text) => (directory) =>
+  writeFile(path.join(directory, name), text);
+
+const writeExample = pipe(
+  tap(createDirectory),
+  tap(writeTo("resources.js")("")),
+  tap(writeTo("package.json")("{}"))
+);
+
+const makeExecutable = (file) => chmod(file, 0o755);
+
+// { names } => the directory with the examples and the aws command
+const createRoot = ({ names }) =>
+  pipe(
+    () => mkdtemp(PREFIX),
+    tap(writeTo("aws")(AWS)),
+    tap((root) => pipe("aws", joinTo(root), makeExecutable)),
+    tap((root) => pipe("examples", joinTo(root), createDirectory)),
+    tap((root) =>
+      pipe(
+        names,
+        map(prepend("examples/")),
+        map(joinTo(root)),
+        forEach(writeExample)
+      )
+    )
+  )();
+
+const spawnApp = ({ root, command, input = "examples", args = [] }) =>
+  spawn(
+    process.execPath,
+    [
+      APP,
+      ...["--input", `${root}/${input}`],
+      ...["--command", command],
+      ...["--logs", `${root}/logs`],
+      ...args,
+    ],
+    {
+      env: {
+        ROOT: root,
+        PATH: `${root}${path.delimiter}${process.env.PATH}`,
+        AWS_CONFIG_FILE: "/dev/null",
+        AWS_SHARED_CREDENTIALS_FILE: "/dev/null",
+      },
+    }
+  );
+
+const collectOutput = (app) =>
+  pipe(
+    app,
+    get("child"),
+    all([get("stdout"), get("stderr")]),
+    forEach(
+      callProp("on", "data", (chunk) => {
+        app.output += chunk;
+      })
+    )
+  );
+
+const readText = (file) => readFile(file, "utf-8");
+
+const findResults = pipe(
+  (logs) => readdir(logs, { recursive: true }),
+  find(callProp("endsWith", "results.json"))
+);
+
+// { results, dropped }, or undefined when nothing was run
+const readReport = pipe(
+  get("root"),
+  append("/logs"),
+  tryCatch(
+    (logs) => pipe(logs, findResults, joinTo(logs), readText, JSON.parse),
+    () => undefined
+  )
+);
+
+const start = pipe(
+  assign({ root: createRoot }),
+  assign({ child: spawnApp, output: () => "" }),
+  tap(collectOutput)
+);
+
+const isClosed = pipe(get("child.exitCode"), Number.isInteger);
+
+const pause = () => sleep(20);
+
+const waitUntil = (condition) =>
+  unless(
+    condition,
+    pipe(tap(pause), (app) => waitUntil(condition)(app))
+  );
+
+const waitForText = (text) => waitUntil(pipe(get("output"), includes(text)));
+
+const waitForEnd = pipe(
+  waitUntil(isClosed),
+  assign({ code: get("child.exitCode"), report: readReport })
+);
+
+const runApp = pipe(start, waitForEnd);
+
+const interrupt = tap(({ child }) => child.kill("SIGINT"));
+
+const hasPid = tryCatch(
+  pipe(get("root"), append("/pid"), access, () => true),
+  () => false
+);
+
+const isAlive = tryCatch(
+  (pid) => process.kill(pid, 0),
+  () => false
+);
+
+const assertCode = (code) =>
+  tap((app) => assert.equal(app.code, code, app.output));
+
+const assertOutput = (expected) =>
+  tap(({ output }) => assert.match(output, expected));
+
+const assertStatuses = (expected) =>
+  tap(
+    pipe(
+      get("report.results"),
+      map(all([get("name"), get("status")])),
+      Object.fromEntries,
+      assertEqual(expected)
+    )
+  );
+
+// The commands below write the pid of their child in this file.
+const assertChildKilled = tap(
+  pipe(
+    get("root"),
+    append("/pid"),
+    readText,
+    Number,
+    isAlive,
+    assertEqual(false)
+  )
+);
+
+const assertLog = ({ log, profile }) =>
+  pipe(log, readText, assertEqual(`${profile} true\n`));
+
+describe("gc-test", () => {
+  it("exits with 0 when all the examples pass, one profile per account", () =>
+    pipe(
+      {
+        names: ["a", "b", "c"],
+        command: 'echo "$AWS_PROFILE $CONTINUOUS_INTEGRATION"',
+      },
+      runApp,
+      assertCode(0),
+      assertOutput(/3 passed, 0 failed, 0 not run/),
+      assertOutput(/Not using e2e-same-as-a, same account as e2e-a/),
+      assertStatuses({ a: "passed", b: "passed", c: "passed" }),
+      get("report.results"),
+      forEach(assertLog)
+    ));
+
+  it("exits with 1 and shows the failures", () =>
+    pipe(
+      {
+        names: ["a", "b", "killed"],
+        command:
+          'case "$PWD" in *b) echo first; echo boom >&2; exit 3;; *killed) kill -9 $$;; esac',
+      },
+      runApp,
+      assertCode(1),
+      assertOutput(/b \[e2e-[ab]\]: exit code 3, after \ds\n +boom\n/),
+      assertOutput(/killed \[e2e-[ab]\]: killed by SIGKILL/),
+      assertOutput(/1 passed, 2 failed, 0 not run/),
+      assertStatuses({ a: "passed", b: "failed", killed: "failed" })
+    ));
+
+  it("fails when the command does not exist", () =>
+    pipe(
+      { names: ["a"], command: "no-such-command" },
+      runApp,
+      assertCode(1),
+      assertOutput(/a \[e2e-a\]: exit code 127/)
+    ));
+
+  it("runs the example of a profile which stops working on another one", () =>
+    pipe(
+      {
+        names: ["a", "b", "c", "d"],
+        command:
+          'if [ "$AWS_PROFILE" = e2e-b ]; then touch "$ROOT/revoked"; exit 1; fi; sleep 0.2',
+      },
+      runApp,
+      assertCode(0),
+      assertOutput(/e2e-b: Session expired\. b may have left resources/),
+      assertStatuses({ a: "passed", b: "passed", c: "passed", d: "passed" }),
+      get("report.results"),
+      pluck("profile"),
+      assertEqual(["e2e-a", "e2e-a", "e2e-a", "e2e-a"])
+    ));
+
+  it("does not run the examples when no profile is left", () =>
+    pipe(
+      {
+        names: ["a", "b"],
+        command: 'touch "$ROOT/revoked"; exit 1',
+        args: ["--profiles", "e2e-b"],
+      },
+      runApp,
+      assertCode(1),
+      assertOutput(/Not run:\n  - a\n  - b\n/),
+      assertOutput(/0 passed, 0 failed, 2 not run/)
+    ));
+
+  it("kills the command and its children after the timeout", () =>
+    pipe(
+      {
+        names: ["a"],
+        command:
+          'sleep 60 & echo $! > "$ROOT/tmp"; mv "$ROOT/tmp" "$ROOT/pid"; wait',
+        args: ["--timeout", "0.01"],
+      },
+      runApp,
+      assertCode(1),
+      assertOutput(/a \[e2e-a\]: timeout/),
+      assertChildKilled
+    ));
+
+  it("waits for the running examples after Ctrl+C", () =>
+    pipe(
+      {
+        names: ["a", "b"],
+        command: 'until [ -f "$ROOT/go" ]; do sleep 0.05; done',
+        args: ["--profiles", "e2e-a"],
+      },
+      start,
+      waitForText("- a [e2e-a]"),
+      interrupt,
+      waitForText("Stopping"),
+      tap(pipe(get("root"), writeTo("go")(""))),
+      waitForEnd,
+      assertCode(1),
+      assertStatuses({ a: "passed", b: "not run" })
+    ));
+
+  it("kills the running examples after a second Ctrl+C", () =>
+    pipe(
+      {
+        names: ["a", "b"],
+        command:
+          'sleep 60 & echo $! > "$ROOT/tmp"; mv "$ROOT/tmp" "$ROOT/pid"; wait',
+        args: ["--profiles", "e2e-a"],
+      },
+      start,
+      waitUntil(hasPid),
+      interrupt,
+      waitForText("Stopping"),
+      interrupt,
+      waitForEnd,
+      assertCode(1),
+      assertOutput(/a \[e2e-a\]: killed by SIGTERM/),
+      assertStatuses({ a: "failed", b: "not run" }),
+      assertChildKilled
+    ));
+
+  it("runs a single example", () =>
+    pipe(
+      { names: ["a", "b"], command: "true", input: "examples/a" },
+      runApp,
+      assertCode(0),
+      assertStatuses({ a: "passed" })
+    ));
+
+  it("skips the expensive examples", () =>
+    pipe(
+      { names: ["RDS/postgres", "Lambda/simple"], command: "true" },
+      runApp,
+      assertCode(0),
+      assertOutput(/Skipping 1 expensive examples/),
+      assertStatuses({ "Lambda/simple": "passed" })
+    ));
+
+  it("runs the expensive examples with --expensive", () =>
+    pipe(
+      {
+        names: ["RDS/postgres", "Lambda/simple"],
+        command: "true",
+        args: ["--expensive"],
+      },
+      runApp,
+      assertCode(0),
+      assertStatuses({ "Lambda/simple": "passed", "RDS/postgres": "passed" })
+    ));
+
+  it("fails without examples", () =>
+    pipe(
+      { names: [], command: "true" },
+      runApp,
+      assertCode(1),
+      assertOutput(/no examples in /)
+    ));
+
+  it("fails without a profile which works", () =>
+    pipe(
+      { names: ["a"], command: "true", args: ["--profiles", "e2e-old"] },
+      runApp,
+      assertCode(1),
+      assertOutput(/no AWS profile works/)
+    ));
+
+  it("fails when the timeout is not a number", () =>
+    pipe(
+      { names: ["a"], command: "true", args: ["--timeout", "soon"] },
+      runApp,
+      assertCode(1),
+      assertOutput(/--timeout must be a number of minutes/)
+    ));
+});

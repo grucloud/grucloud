@@ -11202,9 +11202,6 @@ importers:
       '@aws-sdk/client-xray':
         specifier: 3.332.0
         version: 3.332.0
-      '@grucloud/cli-table':
-        specifier: ^13.2.5
-        version: link:../../libs/cli-table
       '@grucloud/commander':
         specifier: ^13.2.5
         version: link:../../libs/commander
@@ -11275,6 +11272,9 @@ importers:
       '@grucloud/commander':
         specifier: ^13.2.5
         version: link:../../libs/commander
+      '@grucloud/core':
+        specifier: ^13.2.5
+        version: link:../../core
       '@grucloud/spinnies':
         specifier: ^13.2.5
         version: link:../../libs/spinnies

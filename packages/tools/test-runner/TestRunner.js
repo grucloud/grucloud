@@ -1,238 +1,181 @@
-import assert from "node:assert";
+import path from "node:path";
 import {
+  all,
+  and,
+  assign,
   eq,
-  filter,
-  find,
   get,
   isEmpty,
-  isIn,
   map,
+  not,
   pipe,
-  size,
   switchCase,
   tap,
-  tryCatch,
-  unless,
+  when,
 } from "riocuru";
-import { spawn } from "node:child_process";
+import { killAll, runCommand } from "./runCommand.js";
 
-import { createSpinnies } from "./SpinniesUtils.js";
+// The state of a run, shared by its operations:
+// {
+//   queue: the examples to run, profiles: the ones which work,
+//   results, children: the processes which are running, isStopping
+// }
 
-const environments = [
-  //
-  //{ awsAccount: "default" },
-  { awsAccount: "e2e-alpha" },
-  { awsAccount: "e2e-bravo" },
-  { awsAccount: "e2e-charly" },
-  { awsAccount: "e2e-delta" },
-  { awsAccount: "e2e-echo" },
-  { awsAccount: "e2e-foxtrot" },
-  { awsAccount: "e2e-golf" },
-  { awsAccount: "e2e-hotel" },
-  { awsAccount: "e2e-india" },
-  { awsAccount: "e2e-juliett" },
-  { awsAccount: "e2e-kilo" },
-  { awsAccount: "e2e-lima" },
-  { awsAccount: "e2e-mike" },
-  { awsAccount: "e2e-november" },
-  { awsAccount: "e2e-oscar" },
-  { awsAccount: "e2e-papa" },
-];
-
-export { environments };
-
-const attachChildListeners =
-  ({ directory, resolve, reject }) =>
-  (child) => {
-    child.stderr.on("data", (x) => {
-      console.error(x.toString());
-    });
-    child.stdout.on("data", (x) => undefined);
-    child.on("error", (code) => {
-      console.error(directory, "error", code);
-      reject(code);
-    });
-    child.on("exit", (code) => {
-      console.log(directory, "exit", code);
-      pipe(code, switchCase(eq(0), resolve, reject));
-    });
-  };
-
-const executeCommand = ({ command, environment }) =>
+const takeNext = ({ state, profile }) =>
   pipe(
-    tap((directory) => {
-      assert(environment);
-      assert(command);
-      assert(directory);
-    }),
-    (directory) =>
-      new Promise((resolve, reject) =>
-        pipe(
-          () =>
-            spawn(command, {
-              //stdio: "inherit",
-              shell: true,
-              detached: true,
-              cwd: directory,
-              env: {
-                ...process.env,
-                AWS_PROFILE: environment.awsAccount,
-                CONTINUOUS_INTEGRATION: true,
-              },
-            }),
-          tap(attachChildListeners({ directory, resolve, reject }))
-        )()
-      )
+    state,
+    switchCase(get("isStopping"), undefined, ({ queue }) => queue.shift()),
+    when(Boolean, assign({ profile: () => profile }))
   );
 
-const buildContextSummary = ({ total, completed }) => ({
-  uri: "summary",
-  displayText: (state) => `${state.completed}/${state.total} tests `,
-  state: { completed, total },
-});
+const TEST_ENV = { CONTINUOUS_INTEGRATION: "true" };
 
-const buildContext = ({ directory, name, environment }) => ({
-  uri: directory,
-  displayText: () => `${name.padEnd(32, " ")} [${environment.awsAccount}]`,
-});
-
-const runCommandWrapper = ({
-  resultMap,
-  command,
-  environment,
-  onStateChange,
-}) =>
+const runCommandOf = (state) =>
   pipe(
-    tap(({ directory, name }) => {
-      assert(environment);
-      assert(command);
-      assert(directory);
-      assert(name);
-      assert(resultMap);
-      assert(onStateChange);
+    all({
+      command: () => state.command,
+      timeout: () => state.timeout,
+      children: () => state.children,
+      directory: get("directory"),
+      log: get("log"),
+      env: ({ profile }) => ({ ...TEST_ENV, AWS_PROFILE: profile }),
     }),
-    tryCatch(
-      ({ directory, name }) =>
-        pipe(
-          tap(() => {
-            resultMap.set(directory, { state: "running" });
-            onStateChange({
-              context: buildContext({ directory, name, environment }),
-              nextState: "WAITING",
-            });
-            onStateChange({
-              context: buildContext({ directory, name, environment }),
-              nextState: "RUNNING",
-            });
-          }),
-          () => directory,
-          executeCommand({ command, environment }),
-          tap(() => {
-            resultMap.set(directory, { state: "done" });
-            onStateChange({
-              context: buildContext({ name, directory, environment }),
-              nextState: "DONE",
-            });
-            onStateChange({
-              context: buildContextSummary({
-                completed: findCompletedCount({ resultMap }),
-                total: resultMap.size,
-              }),
-              nextState: "RUNNING",
-            });
-          })
-        )(),
-      (error, { directory, name }) =>
-        pipe(
-          tap(() => {
-            resultMap.set(directory, { state: "error", error });
-            onStateChange({
-              context: buildContext({ name, directory, environment }),
-              nextState: "ERROR",
-              error,
-            });
-          })
-        )()
-    ),
-    () => ({ resultMap, environment }),
-    findNextDirectory,
+    runCommand
+  );
+
+const runExample = ({ state, example }) =>
+  pipe(
+    example,
+    tap(state.display.started),
+    assign({
+      startedAt: () => Date.now(),
+      log: ({ name }) => path.join(state.logs, `${name}.log`),
+    }),
+    assign({ reason: runCommandOf(state) }),
+    all({
+      name: get("name"),
+      directory: get("directory"),
+      profile: get("profile"),
+      status: switchCase(get("reason"), "failed", "passed"),
+      reason: get("reason"),
+      log: get("log"),
+      seconds: ({ startedAt }) => Math.round((Date.now() - startedAt) / 1000),
+    })
+  );
+
+// A failure may come from the profile: its keys expired, or were revoked.
+const checkAfterFailure = ({ state, result }) =>
+  pipe(
+    result,
     switchCase(
-      isEmpty,
-      () => ({ resultMap }),
+      and(
+        eq(get("status"), "failed"),
+        not(() => state.isStopping)
+      ),
+      pipe(get("profile"), state.checkProfile),
+      undefined
+    )
+  );
+
+// The example goes back to the queue, for another profile.
+const dropProfile = ({ state, example, result, profileError }) => {
+  state.profiles.delete(result.profile);
+  state.queue.unshift(example);
+  state.dropped.push({
+    profile: result.profile,
+    reason: profileError,
+    example: result.name,
+  });
+  state.display.dropped({ ...result, reason: profileError });
+};
+
+const record = ({ state, result }) => {
+  state.results.push(result);
+  state.display.finished(result);
+};
+
+// Runs the examples one by one, until there are none left or the profile stops working.
+const runWithProfile = (state) => (profile) =>
+  pipe(
+    { state, profile },
+    takeNext,
+    when(Boolean, (example) =>
       pipe(
-        // Recursive
-        (params) =>
-          runCommandWrapper({ command, resultMap, environment, onStateChange })(
-            params
-          )
+        { state, example },
+        assign({ result: runExample }),
+        assign({ profileError: checkAfterFailure }),
+        switchCase(
+          get("profileError"),
+          dropProfile,
+          pipe(tap(record), () => profile, runWithProfile(state))
+        )
       )
     )
   );
 
-const findNextDirectory = ({ resultMap, environment }) =>
+// The other profiles may be done when an example comes back to the queue: they start again.
+const runQueue = (state) =>
   pipe(
-    //
-    () => [...resultMap.values()],
-    find(eq(get("state"), "init"))
-  )();
-
-const findCompletedCount = ({ resultMap }) =>
-  pipe(
-    () => [...resultMap.values()],
-    filter(pipe(get("state"), isIn(["done", "error"]))),
-    size
-  )();
-
-const testRunner =
-  ({ command, environments }) =>
-  (testSuite) =>
-    pipe(
-      tap((params) => {
-        assert(environments);
-        assert(command);
-        assert(testSuite);
-      }),
-      () => testSuite,
-      map(({ directory, name }) => [
-        directory,
-        { state: "init", directory, name },
-      ]),
-      (mapInit) => ({
-        resultMap: new Map(mapInit),
-        ...createSpinnies(),
-      }),
-      tap(({ resultMap, onStateChange }) =>
-        pipe(
-          tap((params) => {
-            onStateChange({
-              context: buildContextSummary({
-                completed: 0,
-                total: size(testSuite),
-              }),
-              nextState: "WAITING",
-            });
-          }),
-          () => environments,
-          map((environment) =>
-            pipe(
-              () => ({ resultMap, environment }),
-              findNextDirectory,
-              unless(
-                isEmpty,
-                runCommandWrapper({
-                  command,
-                  resultMap,
-                  environment,
-                  onStateChange,
-                })
-              )
-            )()
-          )
-        )()
+    [...state.profiles],
+    map(runWithProfile(state)),
+    () => state,
+    when(
+      and(
+        not(get("isStopping")),
+        not(pipe(get("queue"), isEmpty)),
+        get("profiles.size")
       ),
-      tap(({ spinnies, resultMap }) => {
-        spinnies.stopAll();
-      })
-    )();
+      runQueue
+    )
+  );
 
-export { testRunner };
+const toNotRun = all({
+  name: get("name"),
+  directory: get("directory"),
+  status: () => "not run",
+});
+
+const toResults = pipe(
+  assign({ notRun: pipe(get("queue"), map(toNotRun)) }),
+  ({ results, notRun }) => [...results, ...notRun]
+);
+
+// The first call waits for the examples which are running: their resources are destroyed at the end.
+// The second one kills them.
+const stop = (state) =>
+  pipe(
+    state,
+    switchCase(
+      get("isStopping"),
+      pipe(get("children"), killAll),
+      pipe(
+        tap(() => {
+          state.isStopping = true;
+        }),
+        ({ children }) => state.display.stopping(children.size)
+      )
+    )
+  );
+
+// createTestRunner({ examples, profiles, command, timeout, logs, checkProfile, display }) => { run, stop }
+// checkProfile(profile) returns why the profile does not work, or undefined.
+// run() => { results: [{ name, status, reason, profile, seconds, log }], dropped: [{ profile, reason, example }] }
+export const createTestRunner = pipe(
+  assign({
+    queue: ({ examples }) => [...examples],
+    profiles: ({ profiles }) => new Set(profiles),
+    results: () => [],
+    dropped: () => [],
+    children: () => new Set(),
+    isStopping: () => false,
+  }),
+  all({
+    run: (state) => () =>
+      pipe(
+        state,
+        runQueue,
+        all({ results: toResults, dropped: get("dropped") })
+      ),
+    stop: (state) => () => stop(state),
+  })
+);

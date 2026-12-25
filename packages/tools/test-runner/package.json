@@ -2,18 +2,14 @@
   "name": "@grucloud/test-runner",
   "version": "13.0.0-alpha.0",
   "description": "GruCloud Test Runner",
-  "main": "index.js",
   "type": "module",
   "private": true,
   "bin": {
     "gc-test": "./TestRunnerApp.js"
   },
-  "directories": {
-    "test": "test"
-  },
   "scripts": {
     "test": "node --test --test-timeout=300000 './test/*.test.js'",
-    "start": "node ./TestRunnerApp.js  -i ../../../examples/aws -c 'gc p'",
+    "start": "node ./TestRunnerApp.js -i ../../../examples/aws -c 'gc plan'",
     "apigateway": "node ./TestRunnerApp.js -i ../../../examples/aws/APIGateway -c 'npm t'"
   },
   "repository": {
@@ -32,6 +28,7 @@
   "homepage": "https://github.com/grucloud/grucloud#readme",
   "dependencies": {
     "@grucloud/commander": "^13.2.5",
+    "@grucloud/core": "^13.2.5",
     "@grucloud/spinnies": "^13.2.5",
     "riocuru": "0.10.4"
   }
