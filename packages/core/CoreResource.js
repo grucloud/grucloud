@@ -350,7 +350,20 @@ const makeResolveDependencies =
                   // TODO readOnly : spec.findResource, useDefault: spec.findDefault
                   () => dependency.filterLives,
                   pipe(() => ({ deep: true }), dependency.resolveConfig),
-                  pipe(() => ({}), dependency.findLive)
+                  pipe(
+                    () => ({}),
+                    dependency.findLive,
+                    // A default resource may only exist once it is asked for:
+                    // the keys of the AWS services for instance
+                    when(
+                      and(
+                        isEmpty,
+                        () => dependenciesMustBeUp,
+                        () => dependency.isDefault
+                      ),
+                      pipe(() => ({ deep: true }), dependency.getLive)
+                    )
+                  )
                 ),
                 tap.if(
                   and(
@@ -909,8 +922,11 @@ const makePlanUpsert =
 
 const makeWaitForResourceUp =
   ({
+    config,
     filterLives,
     getClient,
+    getId,
+    properties,
     toString,
     getResourceName,
     getDependencies,
@@ -923,6 +939,14 @@ const makeWaitForResourceUp =
         assert(lives);
       }),
       getClient,
+      // Some read only resources are never created by the cloud itself
+      tap.if(get("createReadOnly"), (client) =>
+        pipe(
+          { config, getId },
+          all({ name: () => getResourceName(), properties }),
+          client.createReadOnly
+        )
+      ),
       (client) => ({
         name: `waitForResourceUp ${toString()}`,
         fn: tryCatch(

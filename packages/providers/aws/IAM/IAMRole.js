@@ -49,6 +49,7 @@ import {
   sortStatements,
   dependenciesFromPolicies,
 } from "./IAMCommon.js";
+import { createServiceLinkedRole } from "./IAMServiceLinkedRole.js";
 
 const findName = () =>
   pipe(
@@ -556,6 +557,7 @@ export const IAMRole = ({ spec, config }) =>
       cannotBeDeleted,
       findName,
       create,
+      createReadOnly: createServiceLinkedRole({ endpoint: iam }),
       destroy,
       update,
       getList,

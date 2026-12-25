@@ -1,15 +1,21 @@
 import assert from "node:assert";
 import {
+  and,
   assign,
+  callProp,
   defaultsDeep,
   eq,
   filterOut,
   get,
+  isEmpty,
   map,
   omit,
   pick,
   pipe,
+  set,
   tap,
+  unless,
+  when,
 } from "riocuru";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -36,12 +42,34 @@ import {
   ignoreErrorCodes,
 } from "./KMSCommon.js";
 
+const isDefaultAlias = and(
+  get("isDefault"),
+  pipe(get("name"), callProp("startsWith", "alias/aws/"))
+);
+
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/KMS.html#createAlias-property
 const createAlias = ({ endpoint, name }) =>
   pipe(
     pickId,
     ({ KeyId }) => ({ AliasName: `alias/${name}`, TargetKeyId: KeyId }),
     endpoint().createAlias
+  );
+
+// The key of an AWS service, alias/aws/xray for instance, does not exist in a new account.
+// AWS creates it when its alias is described.
+// https://docs.aws.amazon.com/kms/latest/APIReference/API_DescribeKey.html
+const getByNameOrCreateDefault = (client) => (params) =>
+  pipe(
+    params,
+    getByNameCore(client),
+    when(
+      and(isEmpty, () => isDefaultAlias(params)),
+      pipe(
+        () => ({ KeyId: params.name }),
+        client.getById(params),
+        unless(isEmpty, set("Alias", params.name))
+      )
+    )
   );
 
 export const KmsKey = () => ({
@@ -105,7 +133,7 @@ export const KmsKey = () => ({
   update,
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/KMS.html#deleteMyResource-property
   destroy,
-  getByName: getByNameCore,
+  getByName: getByNameOrCreateDefault,
   tagger: ({ config }) => ({
     tagResource,
     untagResource,
