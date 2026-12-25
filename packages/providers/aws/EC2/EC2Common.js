@@ -125,7 +125,8 @@ export const imageDescriptionFromId =
 // The ECS agent of an instance needs the network to stop the containers:
 // without it, the service stays in the DRAINING status.
 // The ingress rules matter too: the agent may go through a VPC endpoint, which has a security group.
-export const destroyAfterNetworkUsers = ["ECS::Service"];
+// The nodes of an EKS node group need it too: their pods are evicted first.
+export const destroyAfterNetworkUsers = ["ECS::Service", "EKS::NodeGroup"];
 
 // Anybody can publish an image with the description of another one:
 // the images of these owners are searched first.

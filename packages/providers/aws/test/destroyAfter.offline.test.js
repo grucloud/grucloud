@@ -52,7 +52,7 @@ const specsDestroyAfter = pipe(
 );
 
 describe("destroyAfter", () => {
-  it("the network is destroyed after the ECS services", () =>
+  it("the network has types to destroy before it", () =>
     pipe(
       specsDestroyAfter,
       pluck("groupType"),
@@ -67,6 +67,16 @@ describe("destroyAfter", () => {
           "EC2::SecurityGroupRuleIngress",
           "EC2::VpcEndpoint",
         ]);
+      })
+    ));
+
+  it("the network is destroyed after the ECS services and the EKS nodes", () =>
+    pipe(
+      specsDestroyAfter,
+      flatMap(get("destroyAfter")),
+      uniq,
+      tap((types) => {
+        assert.deepEqual(types, ["ECS::Service", "EKS::NodeGroup"]);
       })
     ));
 
