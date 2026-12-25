@@ -198,6 +198,29 @@ const failUnknownCommand = pipe(
   fail
 );
 
+// A program without commands takes options only: ignoring the rest would hide a mistake,
+// such as a value whose option was forgotten.
+const isUnexpected = and(
+  pipe(get("program.commands"), isEmpty),
+  pipe(get("operands"), not(isEmpty))
+);
+
+const argumentHint = ({ program, operands: [argument] }) =>
+  pipe(
+    program,
+    switchCase(
+      get("argumentHint"),
+      ({ argumentHint }) => `, ${argumentHint(argument)}`,
+      ""
+    )
+  );
+
+const failUnexpected = pipe(
+  all({ argument: get("operands.0"), hint: argumentHint }),
+  ({ argument, hint }) => `unexpected argument '${argument}'${hint}`,
+  fail
+);
+
 const parseProgram = switchCase(
   namedCommand,
   parseNamed,
@@ -209,6 +232,8 @@ const parseProgram = switchCase(
   parseHelp,
   isHelpAsked,
   pipe(get("program"), showHelp),
+  isUnexpected,
+  failUnexpected,
   defaultCommand,
   parseDefault,
   pipe(get("operands"), not(isEmpty)),

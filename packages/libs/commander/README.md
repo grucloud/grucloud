@@ -55,5 +55,5 @@ An option is never the value of another one: `--name -f` is an error. Attach the
 ## Commands
 
 - `defaultCommand` is the name of the command to run when there is none in the arguments.
-- A program without `commands` has its own `run`.
+- A program without `commands` has its own `run`. It takes options only: another argument is an error. `argumentHint: (argument) => text` adds a hint to the message, such as the option which was forgotten.
 - `-h, --help`, `-V, --version` and `help [command]` are built in.

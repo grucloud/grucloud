@@ -340,6 +340,25 @@ describe("a program without commands", () => {
     assert.match(parseSimple("-i a --all").error, /unknown option '--all'/);
   });
 
+  it("unexpected argument", () => {
+    assert.equal(parseSimple("-i a b").error, "error: unexpected argument 'b'");
+  });
+
+  it("unexpected argument, with a hint", () => {
+    assert.equal(
+      pipe(
+        "b",
+        parseLine({
+          name: "convert",
+          argumentHint: (argument) => `did you mean -i ${argument}?`,
+          run: noop,
+        }),
+        get("error")
+      ),
+      "error: unexpected argument 'b', did you mean -i b?"
+    );
+  });
+
   it("help", () => {
     assert.match(parseSimple("--help").output, /^Usage: convert \[options\]\n/);
     assert.doesNotMatch(parseSimple("--help").output, /Commands/);
