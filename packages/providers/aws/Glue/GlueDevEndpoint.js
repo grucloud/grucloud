@@ -132,6 +132,14 @@ export const GlueDevEndpoint = () => ({
   getList: {
     method: "listDevEndpoints",
     getParam: "DevEndpointNames",
+    // The development endpoints only support Glue 0.9 and 1.0, which are at their end of life.
+    // AWS answers InternalFailure, even when there is none.
+    ignoreErrorCodes: [
+      "AccessDeniedException",
+      "ResourceNotFoundException",
+      "InvalidAction",
+      "InternalFailure",
+    ],
     decorate: ({ getById }) => pipe(objOf("DevEndpointName"), getById),
   },
 
