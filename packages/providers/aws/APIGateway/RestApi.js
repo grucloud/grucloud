@@ -28,7 +28,6 @@ import {
   size,
   switchCase,
   tap,
-  tryCatch,
   uniq,
   unless,
   values,
@@ -51,7 +50,6 @@ import {
 import { flattenObject } from "@grucloud/core/Common.js";
 import { replaceAccountAndRegion } from "../AwsCommon.js";
 
-import { throwIfNotAwsError } from "../AwsCommon.js";
 import { updateRestApiSchema } from "./updateRestApiSchema.js";
 import {
   diffToPatch,
@@ -598,6 +596,14 @@ const generateOpenApi2Schema =
       omitIfEmpty(["components.securitySchemes"])
     )();
 
+// { GET: { httpMethod: "GET", ... }, POST: ... }, missing on a path without any method
+const listResourceMethods = pipe(
+  get("resourceMethods", {}),
+  values,
+  callProp("sort", (a, b) => a.httpMethod.localeCompare(b.httpMethod))
+);
+
+// One request for all the methods: one by one, AWS answers TooManyRequestsException.
 const fetchRestApiChilds =
   ({ endpoint }) =>
   ({ restApiId }) =>
@@ -605,42 +611,11 @@ const fetchRestApiChilds =
       () => ({ restApiId }),
       all({
         resources: pipe(
+          assign({ embed: () => ["methods"], limit: () => 500 }),
           endpoint().getResources,
           get("items"),
           callProp("sort", (a, b) => a.path.localeCompare(b.path)),
-          map(
-            assign({
-              methods: ({ id: resourceId }) =>
-                pipe(
-                  () => [
-                    "ANY",
-                    "GET",
-                    "POST",
-                    "PUT",
-                    "PATCH",
-                    "DELETE",
-                    "OPTIONS",
-                  ],
-                  map((httpMethod) =>
-                    tryCatch(
-                      pipe(
-                        () => ({
-                          restApiId,
-                          resourceId,
-                          httpMethod,
-                        }),
-                        endpoint().getMethod
-                      ),
-                      throwIfNotAwsError("NotFoundException")
-                    )()
-                  ),
-                  filterOut(isEmpty),
-                  callProp("sort", (a, b) =>
-                    a.httpMethod.localeCompare(b.httpMethod)
-                  )
-                )(),
-            })
-          )
+          map(assign({ methods: listResourceMethods }))
         ),
         models: pipe(
           endpoint().getModels,
