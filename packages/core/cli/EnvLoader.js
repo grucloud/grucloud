@@ -4,6 +4,7 @@ import {
   first,
   forEach,
   get,
+  identity,
   isEmpty,
   last,
   map,
@@ -78,14 +79,15 @@ const envFromFile = (envFile) =>
         tap((params) => {
           logger.debug(`envFromFile: key: ${key}`);
         }),
-        () => process.env[key],
+        // Even when it is empty: this is how to ignore a variable of the file
+        () => key in process.env,
         switchCase(
-          isEmpty,
-          () => {
-            process.env[key] = value;
-          },
+          identity,
           () => {
             logger.debug(`envFromFile: key: ${key} already set`);
+          },
+          () => {
+            process.env[key] = value;
           }
         ),
         () => [key, value]
