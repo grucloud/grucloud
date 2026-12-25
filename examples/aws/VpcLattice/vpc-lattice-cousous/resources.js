@@ -9,7 +9,7 @@ export const createResources = () => [
     name: "lattice-ec2-testing-ec2",
     properties: ({ config, getId }) => ({
       Image: {
-        Description: "Amazon Linux 2 AMI 2.0.20230404.1 x86_64 HVM gp2",
+        Description: "Amazon Linux 2 AMI 2.0.20261223.0 x86_64 HVM gp2",
       },
       InstanceType: "t2.micro",
       NetworkInterfaces: [

@@ -27,7 +27,7 @@ exports.createResources = () => [
           "#!/bin/sh\nyum update -y\namazon-linux-extras install docker\nservice docker start\nusermod -a -G docker ec2-user\nchkconfig docker on",
         Image: {
           Description:
-            "Amazon Linux 2 LTS Arm64 AMI 2.0.20220606.1 arm64 HVM gp2",
+            "Amazon Linux 2 LTS Arm64 AMI 2.0.20261223.0 arm64 HVM gp2",
         },
       },
     }),

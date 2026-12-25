@@ -10,7 +10,7 @@ export const createResources = () => [
       EbsOptimized: true,
       Image: {
         Description:
-          "Amazon Linux 2023 AMI 2023.0.20230503.0 x86_64 HVM kernel-6.1",
+          "Amazon Linux 2023 AMI 2023.12.20261219.0 x86_64 HVM kernel-6.1",
       },
       InstanceType: "c4.large",
       MetadataOptions: {

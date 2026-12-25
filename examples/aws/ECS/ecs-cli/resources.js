@@ -25,7 +25,7 @@ export const createResources = () => [
       BlockDeviceMappings: [],
       EbsOptimized: false,
       Image: {
-        Description: "Amazon Linux AMI 2.0.20220209 x86_64 ECS HVM GP2",
+        Description: "Amazon Linux AMI 2.0.20261221 x86_64 ECS HVM GP2",
       },
       InstanceMonitoring: {
         Enabled: true,

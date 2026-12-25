@@ -39,7 +39,7 @@ export const createResources = () => [
         CpuCredits: "unlimited",
       },
       Image: {
-        Description: "Amazon Linux 2 AMI 2.0.20230119.1 x86_64 HVM gp2",
+        Description: "Amazon Linux 2 AMI 2.0.20261223.0 x86_64 HVM gp2",
       },
       InstanceType: "t3.micro",
       NetworkInterfaces: [
@@ -123,7 +123,7 @@ chmod +x /home/ec2-user/install-tools
     properties: ({}) => ({
       LaunchTemplateData: {
         Image: {
-          Description: "Amazon Linux 2 AMI 2.0.20230119.1 x86_64 HVM gp2",
+          Description: "Amazon Linux 2 AMI 2.0.20261223.0 x86_64 HVM gp2",
         },
         InstanceInitiatedShutdownBehavior: "terminate",
         InstanceType: "t2.medium",

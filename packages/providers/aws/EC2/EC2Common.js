@@ -1,8 +1,10 @@
 import assert from "node:assert";
 import {
+  all,
   and,
   append,
   assign,
+  callProp,
   eq,
   find,
   first,
@@ -11,6 +13,7 @@ import {
   isEmpty,
   last,
   map,
+  maxBy,
   objOf,
   pick,
   pipe,
@@ -20,6 +23,7 @@ import {
   unless,
   when,
 } from "riocuru";
+import createLogger from "@grucloud/core/logger.js";
 import {
   createEndpoint,
   compareAws,
@@ -27,6 +31,8 @@ import {
   replaceRegionAll,
   replaceOwner,
 } from "../AwsCommon.js";
+
+const logger = createLogger({ prefix: "EC2Common" });
 
 const createEC2 = () =>
   createEndpoint({ packageName: "ec2", entryPoint: "EC2" });
@@ -116,7 +122,40 @@ export const imageDescriptionFromId =
       pick(["Description"])
     )();
 
-export const fetchImageIdFromDescription = ({ config }) =>
+// Anybody can publish an image with the description of another one:
+// the images of these owners are searched first.
+// 099720109477 is Canonical
+const imageOwners = ["self", "amazon", "099720109477"];
+
+// "Amazon Linux 2 AMI 2.0.20220606.1 arm64 HVM gp2" => "Amazon Linux 2 AMI * arm64 HVM gp2"
+const replaceImageVersion = callProp(
+  "replace",
+  /(\d+\.)*20\d{6}(\.\d+)*|20\d{2}-\d{2}-\d{2}/g,
+  "*"
+);
+
+const findNewestImage = ({ describeImages }) =>
+  pipe(
+    ({ Description, Owners }) => ({
+      Owners,
+      // AWS hides the deprecated images, some after 3 months only
+      IncludeDeprecated: true,
+      Filters: [
+        { Name: "description", Values: [Description] },
+        { Name: "state", Values: ["available"] },
+      ],
+    }),
+    // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeImages-property
+    describeImages,
+    get("Images", []),
+    maxBy("CreationDate")
+  );
+
+// The image with this description, or its newest version when AWS has removed it.
+export const fetchImageIdFromDescription = ({
+  config,
+  describeImages = (params) => createEC2()(config)().describeImages(params),
+}) =>
   pipe(
     tap((params) => {
       assert(config);
@@ -126,22 +165,32 @@ export const fetchImageIdFromDescription = ({ config }) =>
         tap(() => {
           assert(Description);
         }),
-        // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/EC2.html#describeImages-property
-        () => ({
-          Filters: [
-            {
-              Name: "description",
-              Values: [Description],
-            },
-          ],
+        () => ({ Description, Owners: imageOwners }),
+        findNewestImage({ describeImages }),
+        // AWS has removed it: its newest version
+        when(
+          isEmpty,
+          pipe(
+            () => Description,
+            all({
+              Description: replaceImageVersion,
+              Owners: () => imageOwners,
+            }),
+            findNewestImage({ describeImages })
+          )
+        ),
+        // The image of another owner
+        when(
+          isEmpty,
+          pipe(() => ({ Description }), findNewestImage({ describeImages }))
+        ),
+        tap((image) => {
+          assert(image, `no ImageId for description ${Description}`);
+          logger.info(
+            `image '${Description}': ${image.ImageId} '${image.Description}'`
+          );
         }),
-        createEC2()(config)().describeImages,
-        get("Images"),
-        first,
-        get("ImageId"),
-        tap((ImageId) => {
-          assert(ImageId, `no ImageId for description ${Description}`);
-        })
+        get("ImageId")
       )()
     )
   );

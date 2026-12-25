@@ -67,7 +67,7 @@ export const createResources = () => [
       ],
       Image: {
         Description:
-          "Amazon Linux 2 Kernel 5.10 AMI 2.0.20220426.0 x86_64 HVM gp2",
+          "Amazon Linux 2 Kernel 5.10 AMI 2.0.20261223.0 x86_64 HVM gp2",
       },
       CreditSpecification: {
         CpuCredits: "unlimited",

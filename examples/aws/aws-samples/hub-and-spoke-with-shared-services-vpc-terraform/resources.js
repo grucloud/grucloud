@@ -86,7 +86,7 @@ export const createResources = () => [
     name: "spoke-vpc-1-instance-1-hubspoke-shared-services",
     properties: ({ config, getId }) => ({
       Image: {
-        Description: "Amazon Linux AMI 2018.03.0.20220609.0 x86_64 HVM gp2",
+        Description: "Amazon Linux 2 AMI 2.0.20261223.0 x86_64 HVM gp2",
       },
       InstanceType: "t2.micro",
       MetadataOptions: {
@@ -125,7 +125,7 @@ export const createResources = () => [
     name: "spoke-vpc-2-instance-1-hubspoke-shared-services",
     properties: ({ config, getId }) => ({
       Image: {
-        Description: "Amazon Linux AMI 2018.03.0.20220609.0 x86_64 HVM gp2",
+        Description: "Amazon Linux 2 AMI 2.0.20261223.0 x86_64 HVM gp2",
       },
       InstanceType: "t2.micro",
       MetadataOptions: {

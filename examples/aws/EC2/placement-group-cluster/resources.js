@@ -9,7 +9,7 @@ export const createResources = () => [
       EbsOptimized: true,
       Image: {
         Description:
-          "Amazon Linux 2 Kernel 5.10 AMI 2.0.20220606.1 x86_64 HVM gp2",
+          "Amazon Linux 2 Kernel 5.10 AMI 2.0.20261223.0 x86_64 HVM gp2",
       },
       InstanceType: "r6i.large",
       Placement: {

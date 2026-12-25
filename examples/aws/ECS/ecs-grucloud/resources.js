@@ -19,7 +19,7 @@ export const createResources = () => [
       EbsOptimized: true,
       Image: {
         Description:
-          "Canonical, Ubuntu, 22.04 LTS, arm64 jammy image build on 2023-09-19",
+          "Canonical, Ubuntu, 22.04 LTS, arm64 jammy image build on 2024-11-20",
       },
       InstanceType: "t4g.small",
       NetworkInterfaces: [
