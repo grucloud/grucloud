@@ -6,7 +6,6 @@ import {
   assign,
   callProp,
   defaultsDeep,
-  differenceWith,
   eq,
   filter,
   filterOut,
@@ -37,6 +36,7 @@ import {
   reduce,
   set,
   size,
+  some,
   switchCase,
   tap,
   tryCatch,
@@ -117,6 +117,17 @@ export const jsonParsePaths = (paths) => (obj) =>
     reduce((acc, path) => pipe(() => acc, jsonParsePath(path))(), obj)
   )();
 
+const isMissingIn = (list) => (item) =>
+  pipe(list, not(some(isDeepEqual(item))));
+
+// In any order
+const hasSameItems = (list) =>
+  and(
+    () => Array.isArray(list),
+    (items) => eq(size(items), size(list))(),
+    not(some(isMissingIn(list)))
+  );
+
 const differenceObject =
   (exclude = {}) =>
   (target = {}) =>
@@ -124,10 +135,8 @@ const differenceObject =
       () => target,
       switchCase(
         Array.isArray,
-        pipe(
-          () => exclude,
-          differenceWith((left, right) => isDeepEqual(left)(right), target)
-        ),
+        // resources.js replaces the default list: the list is complete, or left out when it is the same.
+        when(hasSameItems(exclude), () => []),
         pipe(
           keys,
           reduce(

@@ -19,6 +19,22 @@ describe("Common", function () {
     assert.equal(result[0], "toto");
   });
 
+  // The defaults are added back to resources.js, a list which is written replaces the default one.
+  [
+    { list: ["a", "b"], expected: {} },
+    { list: ["b", "a"], expected: {} },
+    { list: ["a", "b", "c"], expected: { list: ["a", "b", "c"] } },
+    { list: ["a"], expected: { list: ["a"] } },
+    { list: ["c"], expected: { list: ["c"] } },
+    { list: [{ a: 1 }], expected: { list: [{ a: 1 }] } },
+  ].forEach(({ list, expected }) =>
+    it(`differenceObject, the default being a,b: ${JSON.stringify(list)}`, () =>
+      assert.deepEqual(
+        differenceObject({ list: ["a", "b"] })({ list }),
+        expected
+      ))
+  );
+
   it("differenceObject 1", function () {
     const result = differenceObject({ b: true })({ a: true });
     assert(
@@ -55,7 +71,7 @@ describe("Common", function () {
     const result = differenceObject({ a: ["toto"] })({
       a: ["toto", "new"],
     });
-    assert(isDeepEqual(result)({ a: ["new"] }));
+    assert(isDeepEqual(result)({ a: ["toto", "new"] }));
   });
   it("compare detects a size or a length changed to 0", () =>
     pipe(
