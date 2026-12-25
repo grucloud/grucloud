@@ -14,8 +14,6 @@ export const createResources = () => [
     group: "EC2",
     name: "console-demo",
     properties: ({ config, getId }) => ({
-      BootMode: "uefi",
-      CurrentInstanceBootMode: "uefi",
       EbsOptimized: true,
       Image: {
         Description:

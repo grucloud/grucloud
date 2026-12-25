@@ -513,6 +513,9 @@ export const EC2Instance = () => ({
     "CpuOptions",
     "StateReason",
     "Placement.GroupId",
+    // Set by the image and the instance type
+    "BootMode",
+    "CurrentInstanceBootMode",
   ],
   propertiesDefault: {
     DisableApiStop: false,
@@ -550,9 +553,6 @@ export const EC2Instance = () => ({
     MaintenanceOptions: {
       AutoRecovery: "default",
     },
-    //Graviton instance types: UEFI
-    //Intel and AMD instance types: Legacy BIOS
-    CurrentInstanceBootMode: "legacy-bios",
   },
   filterLive:
     ({ lives, providerConfig }) =>

@@ -6,7 +6,6 @@ export const createResources = () => [
     group: "EC2",
     name: "my-source",
     properties: ({ config, getId }) => ({
-      BootMode: "uefi-preferred",
       EbsOptimized: true,
       Image: {
         Description:
