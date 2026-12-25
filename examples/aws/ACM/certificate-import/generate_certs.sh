@@ -1,54 +1,75 @@
-#!/bin/bash
+#!/bin/sh
+# Creates a certificate authority, and the server and client certificates it signs, for 10 years.
+# Usage: ./generate_certs.sh [directory], pki by default
+# Keeps the certificates of the directory when they are still valid for a month.
+set -eu
 
-echo "Enter directory name"
-read folder
-if [ -d "$folder" ] 
-then
-  echo "Directory exists"
-else
-  echo -e "mkdir ~/$folder/"
-  `mkdir ~/$folder`
-fi
+PKI=${1:-$(dirname "$0")/pki}
+DAYS=3650
 
-echo $folder
+# is_valid <common name>
+is_valid() {
+  [ -f "$PKI/$1.key" ] &&
+    openssl x509 -in "$PKI/$1.crt" -noout -checkend 2592000 &&
+    openssl verify -CAfile "$PKI/ca.crt" "$PKI/$1.crt"
+}
 
-echo -e "git clone https://github.com/OpenVPN/easy-rsa.git --depth 1"
-git clone https://github.com/OpenVPN/easy-rsa.git --depth 1
+if is_valid server && is_valid client1.domain.tld; then
+  exit
+fi >/dev/null 2>&1
 
-echo -e "cd easy-rsa/easyrsa3"
-cd easy-rsa/easyrsa3
+# The key of the authority is not kept: it only signs these two certificates.
+TMP=$(mktemp -d)
+trap 'rm -r "$TMP"' EXIT
+mkdir -p "$PKI"
 
-pwd
+# write_config <common name>
+write_config() {
+  cat > "$TMP/openssl.cnf" <<EOF
+[req]
+prompt = no
+distinguished_name = name
+[name]
+CN = $1
+[ca]
+basicConstraints = critical, CA:TRUE
+keyUsage = critical, keyCertSign, cRLSign
+subjectKeyIdentifier = hash
+[server]
+basicConstraints = CA:FALSE
+keyUsage = critical, digitalSignature, keyEncipherment
+extendedKeyUsage = serverAuth
+subjectAltName = DNS:$1
+subjectKeyIdentifier = hash
+authorityKeyIdentifier = keyid
+[client]
+basicConstraints = CA:FALSE
+keyUsage = critical, digitalSignature
+extendedKeyUsage = clientAuth
+subjectKeyIdentifier = hash
+authorityKeyIdentifier = keyid
+EOF
+}
 
-echo -e "./easyrsa init-pki"
-./easyrsa init-pki
+# A positive number of 16 bytes
+new_serial() {
+  echo "0x4$(openssl rand -hex 16 | cut -c 2-)"
+}
 
-echo -e "./easyrsa build-ca nopass"
-./easyrsa build-ca nopass
+# create_certificate <server or client> <common name>
+create_certificate() {
+  write_config "$2"
+  openssl req -new -newkey rsa:2048 -nodes -config "$TMP/openssl.cnf" \
+    -keyout "$PKI/$2.key" -out "$TMP/$2.csr"
+  openssl x509 -req -sha256 -days $DAYS -in "$TMP/$2.csr" \
+    -CA "$PKI/ca.crt" -CAkey "$TMP/ca.key" -set_serial "$(new_serial)" \
+    -extfile "$TMP/openssl.cnf" -extensions "$1" -out "$PKI/$2.crt"
+}
 
-echo -e "./easyrsa build-server-full server nopass"
-./easyrsa build-server-full server nopass
+write_config "GruCloud example CA"
+openssl req -x509 -newkey rsa:2048 -nodes -sha256 -days $DAYS \
+  -config "$TMP/openssl.cnf" -extensions ca \
+  -keyout "$TMP/ca.key" -out "$PKI/ca.crt"
 
-echo -e "./easyrsa build-client-full client1.domain.tld nopass"
-./easyrsa build-client-full client1.domain.tld nopass
-
-echo -e "cp pki/ca.crt ~/$folder/"
-cp pki/ca.crt ~/$folder/
-
-echo -e "cp pki/issued/server.crt ~/$folder/"
-cp pki/issued/server.crt ~/$folder/
-
-echo -e "cp pki/private/server.key ~/$folder/"
-cp pki/private/server.key ~/$folder/
-
-echo -e "cp pki/issued/client1.domain.tld.crt ~/$folder"
-cp pki/issued/client1.domain.tld.crt ~/$folder
-
-echo -e "cp pki/private/client1.domain.tld.key ~/$folder/"
-cp pki/private/client1.domain.tld.key ~/$folder/
-
-echo -e "cd ~/$folder/"
-cd ~/$folder/
-exec bash
-
-
+create_certificate server server
+create_certificate client client1.domain.tld
