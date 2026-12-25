@@ -65,7 +65,7 @@ export const SecretsManagerResourcePolicy = () => ({
       dependencyId: ({ lives, config }) => get("ARN"),
     },
   },
-  omitProperties: ["ARN", "Name"],
+  omitProperties: ["ARN", "Name", "PolicyName"],
   compare: compare({
     filterAll: () => pipe(omit(["SecretId", "Name"])),
   }),
