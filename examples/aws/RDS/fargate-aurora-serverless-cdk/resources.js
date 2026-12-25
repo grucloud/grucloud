@@ -674,6 +674,7 @@ export const createResources = () => [
       securityGroups: [
         "sg::CdkStack/Vpc::CdkStack-AuroraServerlessClusterSecurityGroup5A67466E-X9V6DZN5GHP3",
       ],
+      secret: "aurora-user-secret",
       dbCluster: "cdkstack-auroraserverlessclusterb4a18ef1-apxidhewyaz0",
     }),
   },
