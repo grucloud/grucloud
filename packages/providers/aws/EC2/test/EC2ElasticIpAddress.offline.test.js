@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 import { assign, pipe, tap } from "riocuru";
 import { EC2ElasticIpAddress } from "../EC2ElasticIpAddress.js";
 
-const { getList, managedByOther } = EC2ElasticIpAddress({});
+const { getList, managedByOther, cannotBeDeleted } = EC2ElasticIpAddress({});
 
 const config = {
   partition: "aws",
@@ -31,12 +31,17 @@ const listAddress = ({ address, Description }) =>
         ),
       }),
     }),
-    assign({ isManagedByOther: managedByOther({}) })
+    assign({
+      isManagedByOther: managedByOther({}),
+      isNotDeletable: cannotBeDeleted({}),
+    })
   );
 
 const assertManagedByOther = (expected) =>
-  tap(({ isManagedByOther }) => {
+  tap(({ isManagedByOther, isNotDeletable }) => {
     assert.equal(isManagedByOther, expected);
+    // gc-aws-nuke destroys the resources managed by other, unless they cannot be deleted
+    assert.equal(isNotDeletable, expected);
   });
 
 describe("EC2ElasticIpAddress", () => {

@@ -86,6 +86,7 @@ export const EC2ElasticIpAddress = ({ compare }) => ({
   findName: findNameInTagsOrId({ findId }),
   findId,
   managedByOther,
+  cannotBeDeleted: managedByOther,
   ignoreErrorCodes: ["InvalidAllocationID.NotFound"],
   getById: {
     method: "describeAddresses",
