@@ -1,10 +1,24 @@
 import assert from "node:assert";
-import { defaultsDeep, eq, get, pick, pipe, switchCase, tap } from "riocuru";
+import {
+  and,
+  defaultsDeep,
+  eq,
+  filter,
+  get,
+  isIn,
+  map,
+  omit,
+  pick,
+  pipe,
+  pluck,
+  tap,
+  when,
+} from "riocuru";
 
 import { getField } from "@grucloud/core/ProviderCommon.js";
-import { buildTags } from "../AwsCommon.js";
+import { buildTags, isOurMinionFactory } from "../AwsCommon.js";
 
-import { Tagger } from "./RDSCommon.js";
+import { Tagger, assignTags } from "./RDSCommon.js";
 
 const buildArn = () =>
   pipe(
@@ -25,19 +39,48 @@ const decorate = ({ endpoint }) =>
   pipe(
     tap((params) => {
       assert(endpoint);
-    })
+    }),
+    // Same names as the ones of createEventSubscription
+    ({ CustSubscriptionId, EventCategoriesList, SourceIdsList, ...other }) => ({
+      ...other,
+      SubscriptionName: CustSubscriptionId,
+      EventCategories: EventCategoriesList,
+      SourceIds: SourceIdsList,
+    }),
+    assignTags({ buildArn: buildArn(), endpoint })
   );
 
+// The sources are given by identifier, but the id of a DBInstance is its arn
 const buildSourceDependenciesId =
-  ({ SourceType }) =>
+  ({ SourceType, type, identifier }) =>
   ({ lives, config }) =>
+  (live) =>
     pipe(
-      switchCase([
-        eq(get("SourceType"), SourceType),
-        get("SourceIds"),
-        () => undefined,
-      ])
-    );
+      lives.getByType({
+        type,
+        group: "RDS",
+        providerName: config.providerName,
+      }),
+      filter(
+        and(
+          eq(() => live.SourceType, SourceType),
+          pipe(get(["live", identifier]), isIn(live.SourceIds ?? []))
+        )
+      ),
+      pluck("id")
+    )();
+
+// These sources are dependencies, the others are kept as they are
+const omitSourceIdsInDependencies = when(
+  pipe(get("SourceType"), isIn(["db-cluster", "db-instance"])),
+  omit(["SourceIds"])
+);
+
+const getSourceIds = ({ resources, identifier }) =>
+  pipe(
+    resources,
+    map((resource) => getField(resource, identifier))
+  );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html
 export const RDSEventSubscription = ({ compare }) => ({
@@ -48,17 +91,16 @@ export const RDSEventSubscription = ({ compare }) => ({
   propertiesDefault: { Enabled: true },
   omitProperties: [
     "CustomerAwsId",
-    "CustSubscriptionId",
     "SnsTopicArn",
     "Status",
     "SubscriptionCreationTime",
-    "SourceIdsList",
     "EventSubscriptionArn",
   ],
+  // modifyEventSubscription does not change the sources
+  omitPropertiesDiff: ["SourceIds"],
   inferName: () => get("SubscriptionName"),
-  // compare: compare({
-  //   filterTarget: () => pipe([omit(["compare"])]),
-  // }),
+  filterLive: () => omitSourceIdsInDependencies,
+  isOurMinion: isOurMinionFactory({}),
   dependencies: {
     snsTopic: {
       type: "Topic",
@@ -69,23 +111,23 @@ export const RDSEventSubscription = ({ compare }) => ({
       type: "DBCluster",
       group: "RDS",
       list: true,
-      dependencyIds: buildSourceDependenciesId({ SourceType: "db-cluster" }),
+      dependencyIds: buildSourceDependenciesId({
+        SourceType: "db-cluster",
+        type: "DBCluster",
+        identifier: "DBClusterIdentifier",
+      }),
     },
     dbInstances: {
       type: "DBInstance",
       group: "RDS",
       list: true,
-      dependencyIds: buildSourceDependenciesId({ SourceType: "db-instance" }),
-    },
-    dbParameterGroups: {
-      type: "DBClusterParameterGroup",
-      group: "RDS",
-      list: true,
       dependencyIds: buildSourceDependenciesId({
-        SourceType: "db-parameter-group",
+        SourceType: "db-instance",
+        type: "DBInstance",
+        identifier: "DBInstanceIdentifier",
       }),
     },
-    // TODO db-security-group | db-snapshot | db-cluster-snapshot
+    // TODO db-parameter-group | db-security-group | db-snapshot | db-cluster-snapshot
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/RDS.html#getEventSubscription-property
   getById: {
@@ -142,7 +184,7 @@ export const RDSEventSubscription = ({ compare }) => ({
     name,
     namespace,
     properties: { Tags, ...otherProps },
-    dependencies: { snsTopic },
+    dependencies: { snsTopic, dbClusters, dbInstances },
     config,
   }) =>
     pipe(
@@ -153,6 +195,24 @@ export const RDSEventSubscription = ({ compare }) => ({
       defaultsDeep({
         SnsTopicArn: getField(snsTopic, "Attributes.TopicArn"),
         Tags: buildTags({ name, config, namespace, UserTags: Tags }),
-      })
+      }),
+      when(
+        () => dbClusters,
+        defaultsDeep({
+          SourceIds: getSourceIds({
+            resources: dbClusters ?? [],
+            identifier: "DBClusterIdentifier",
+          }),
+        })
+      ),
+      when(
+        () => dbInstances,
+        defaultsDeep({
+          SourceIds: getSourceIds({
+            resources: dbInstances ?? [],
+            identifier: "DBInstanceIdentifier",
+          }),
+        })
+      )
     )(),
 });
