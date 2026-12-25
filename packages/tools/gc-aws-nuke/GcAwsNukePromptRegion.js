@@ -7,6 +7,7 @@ import {
   eq,
   get,
   identity,
+  isEmpty,
   includes,
   map,
   pipe,
@@ -60,7 +61,7 @@ const describeRegions = pipe(
   callProp("sort", (a, b) => a.localeCompare(b))
 );
 
-const selectRegions = ({ regionsAvailable, currentRegion }) =>
+const askRegions = ({ regionsAvailable, currentRegion }) =>
   pipe(
     tap((params) => {
       assert(regionsAvailable);
@@ -84,7 +85,7 @@ const selectRegions = ({ regionsAvailable, currentRegion }) =>
     promptOrExit
   )();
 
-export const promptRegion = pipe(
+const promptRegion = pipe(
   defaultsDeep({ profile: "default" }),
   assign({
     currentRegion: getCurrentRegion,
@@ -105,7 +106,7 @@ export const promptRegion = pipe(
       assign({
         regionsAvailable: describeRegions,
       }),
-      selectRegions
+      askRegions
     ),
     // Just choose the configured region
     pipe(
@@ -115,4 +116,10 @@ export const promptRegion = pipe(
       pipe(({ currentRegion }) => [currentRegion])
     )
   )
+);
+
+// The regions of the command line, or the ones chosen by the user, for the profile of the options
+export const selectRegions = when(
+  pipe(get("regions"), isEmpty),
+  assign({ regions: promptRegion })
 );

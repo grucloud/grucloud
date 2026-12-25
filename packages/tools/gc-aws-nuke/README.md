@@ -56,6 +56,30 @@ One can specify an AWS profile to use:
 gc-aws-nuke --profile my-profile
 ```
 
+Without `--profile`, `gc-aws-nuke` shows the AWS profiles and asks for one of those that work. When there is no terminal, for instance in a CI, or only one profile, it uses the `default` profile.
+
+### List the AWS profiles
+
+The `profiles` command lists the profiles configured on this machine, and checks that their keys still work. It never destroys anything.
+
+```sh
+gc-aws-nuke profiles
+```
+
+```txt
+┌──────────┬──────────────┬─────────────────┬────────────┐
+│ Profile  │ Account      │ Status          │ Name       │
+├──────────┼──────────────┼─────────────────┼────────────┤
+│ default  │ 123456789012 │ OK              │ my-company │
+├──────────┼──────────────┼─────────────────┼────────────┤
+│ old-demo │              │ Invalid key     │            │
+├──────────┼──────────────┼─────────────────┼────────────┤
+│ sso-dev  │              │ Session expired │            │
+└──────────┴──────────────┴─────────────────┴────────────┘
+```
+
+`OK` means that the keys are valid, not that they are allowed to destroy the resources. The name is the alias of the account, or its contact name, when the keys can read it.
+
 ### List the group of services
 
 The `groups` command list the group of the most common services
@@ -245,7 +269,7 @@ gc-aws-nuke --help
 ```txt
 Options:
   -V, --version                output the version number
-  -p, --profile <string>       the AWS profile (default: "default")
+  -p, --profile <string>       the AWS profile, asked when there are several (without a terminal: default)
   -r, --regions <string...>    regions, for instance us-east-1
   -a, --includeAllResources    Destroy all known services
   --includeGroups <string...>  include only the group of services, for instance EC2, RDS, ECS, SSM
@@ -253,6 +277,7 @@ Options:
 
 Commands:
   groups|g [options]           List the group of services
+  profiles|p                   List the AWS profiles, and check that their keys work
   nuke                         Destroy the resources
   help [command]               display help for command
 ```

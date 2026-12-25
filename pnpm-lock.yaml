@@ -11202,6 +11202,9 @@ importers:
       '@aws-sdk/client-xray':
         specifier: 3.332.0
         version: 3.332.0
+      '@grucloud/cli-table':
+        specifier: ^13.2.5
+        version: link:../../libs/cli-table
       '@grucloud/commander':
         specifier: ^13.2.5
         version: link:../../libs/commander
@@ -11214,6 +11217,10 @@ importers:
       riocuru:
         specifier: 0.10.4
         version: 0.10.4
+    devDependencies:
+      '@grucloud/prompts':
+        specifier: ^13.2.5
+        version: link:../../libs/prompts
 
   packages/tools/gc_ci_runner:
     dependencies:

@@ -1,13 +1,13 @@
 // The command line: gc-aws-nuke [options] [command]
-// commands: { listGroups, destroyResources }
+// commands: { listGroups, listProfiles, destroyResources }
 export const createProgram = ({ version = "1.0.test", commands }) => ({
   name: "gc-aws-nuke",
   version,
   options: [
     {
       flags: "-p, --profile <string>",
-      description: "the AWS profile",
-      default: "default",
+      description:
+        "the AWS profile, asked when there are several (without a terminal: default)",
     },
     {
       flags: "-r, --regions <string...>",
@@ -35,6 +35,12 @@ export const createProgram = ({ version = "1.0.test", commands }) => ({
         },
       ],
       run: commands.listGroups,
+    },
+    {
+      name: "profiles",
+      aliases: ["p"],
+      description: "List the AWS profiles, and check that their keys work",
+      run: commands.listProfiles,
     },
     {
       name: "nuke",

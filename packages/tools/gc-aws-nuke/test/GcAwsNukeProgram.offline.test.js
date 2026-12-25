@@ -6,7 +6,7 @@ import { forEach, noop, pick, pipe } from "riocuru";
 import { createProgram } from "../GcAwsNukeProgram.js";
 
 const program = createProgram({
-  commands: { listGroups: noop, destroyResources: noop },
+  commands: { listGroups: noop, listProfiles: noop, destroyResources: noop },
 });
 
 const testArguments = ({ args, expected }) =>
@@ -28,10 +28,7 @@ describe("GcAwsNukeProgram", () => {
         args: ["--regions", "us-east-1", "us-west-2"],
         expected: {
           command: "nuke",
-          programOptions: {
-            profile: "default",
-            regions: ["us-east-1", "us-west-2"],
-          },
+          programOptions: { regions: ["us-east-1", "us-west-2"] },
           commandOptions: {},
         },
       },
@@ -39,8 +36,24 @@ describe("GcAwsNukeProgram", () => {
         args: ["--regions=us-east-1", "groups", "--all"],
         expected: {
           command: "groups",
-          programOptions: { profile: "default", regions: ["us-east-1"] },
+          programOptions: { regions: ["us-east-1"] },
           commandOptions: { all: true },
+        },
+      },
+      {
+        args: ["profiles"],
+        expected: {
+          command: "profiles",
+          programOptions: {},
+          commandOptions: {},
+        },
+      },
+      {
+        args: ["--profile", "my-profile"],
+        expected: {
+          command: "nuke",
+          programOptions: { profile: "my-profile" },
+          commandOptions: {},
         },
       },
     ],

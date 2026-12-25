@@ -4,11 +4,9 @@ import {
   assign,
   callProp,
   get,
-  isEmpty,
   map,
   objOf,
   pipe,
-  set,
   tap,
   tryCatch,
   when,
@@ -27,7 +25,8 @@ const pkg = require("./package.json");
 
 import { run } from "@grucloud/commander";
 import { createProgram } from "./GcAwsNukeProgram.js";
-import { promptRegion } from "./GcAwsNukePromptRegion.js";
+import { selectRegions } from "./GcAwsNukePromptRegion.js";
+import { displayProfiles, selectProfile } from "./awsProfiles.js";
 import { getContactInformation } from "./GcAwsNukeContactInformation.js";
 
 const createStack = ({
@@ -65,6 +64,9 @@ const commands = {
       () => ({ options: programOptions }),
       isAwsPresent,
       assign({
+        options: pipe(get("options"), assign({ profile: selectProfile })),
+      }),
+      assign({
         sts: pipe(get("options"), isAuthenticated),
       }),
       when(
@@ -74,10 +76,7 @@ const commands = {
       assign({
         account: pipe(get("options"), getContactInformation),
       }),
-      when(
-        pipe(get("options.regions"), isEmpty),
-        set("options.regions", pipe(promptRegion))
-      ),
+      assign({ options: pipe(get("options"), selectRegions) }),
       all({
         commandOptions,
         programOptions: get("options"),
@@ -86,7 +85,7 @@ const commands = {
       Cli,
       callProp("planDestroy", { commandOptions: { all: true } })
     )(),
-  //
+  listProfiles: () => pipe({}, isAwsPresent, displayProfiles),
   listGroups: ({ commandOptions }) =>
     pipe(
       () => ({
