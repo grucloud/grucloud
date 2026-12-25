@@ -66,7 +66,7 @@ export const createResources = () => [
       DeliveryStreamName: "flowlogs-delivery-stream-s3",
       DeliveryStreamType: "DirectPut",
       ExtendedS3DestinationConfiguration: {
-        BucketARN: "arn:aws:s3:::gc-flowlogs-firehose-destination",
+        BucketARN: `arn:aws:s3:::gc-flowlogs-firehose-destination-${config.accountId()}`,
         BufferingHints: {
           IntervalInSeconds: 300,
           SizeInMBs: 5,
@@ -100,7 +100,7 @@ export const createResources = () => [
       ],
     }),
     dependencies: ({ config }) => ({
-      s3BucketDestination: "gc-flowlogs-firehose-destination",
+      s3BucketDestination: `gc-flowlogs-firehose-destination-${config.accountId()}`,
       roles: [
         `KinesisFirehoseServiceRole-delivery-stre-${config.region}-1667077117902`,
       ],
@@ -142,8 +142,8 @@ export const createResources = () => [
             ],
             Effect: "Allow",
             Resource: [
-              "arn:aws:s3:::gc-flowlogs-firehose-destination",
-              "arn:aws:s3:::gc-flowlogs-firehose-destination/*",
+              `arn:aws:s3:::gc-flowlogs-firehose-destination-${config.accountId()}`,
+              `arn:aws:s3:::gc-flowlogs-firehose-destination-${config.accountId()}/*`,
             ],
             Sid: "",
           },
@@ -257,8 +257,8 @@ export const createResources = () => [
   {
     type: "Bucket",
     group: "S3",
-    properties: ({}) => ({
-      Name: "gc-flowlogs-firehose-destination",
+    properties: ({ config }) => ({
+      Name: `gc-flowlogs-firehose-destination-${config.accountId()}`,
     }),
   },
 ];

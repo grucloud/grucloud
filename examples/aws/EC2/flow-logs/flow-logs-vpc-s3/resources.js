@@ -14,9 +14,9 @@ export const createResources = () => [
       MaxAggregationInterval: 600,
       TrafficType: "ALL",
     }),
-    dependencies: ({}) => ({
+    dependencies: ({ config }) => ({
       vpc: "my-vpc",
-      s3Bucket: "gc-flowlogs-my-vpc",
+      s3Bucket: `gc-flowlogs-my-vpc-${config.accountId()}`,
     }),
   },
   {
@@ -31,7 +31,7 @@ export const createResources = () => [
     type: "Bucket",
     group: "S3",
     properties: ({ config }) => ({
-      Name: "gc-flowlogs-my-vpc",
+      Name: `gc-flowlogs-my-vpc-${config.accountId()}`,
       Policy: {
         Version: "2012-10-17",
         Id: "AWSLogDeliveryWrite20150319",
@@ -43,7 +43,7 @@ export const createResources = () => [
               Service: "delivery.logs.amazonaws.com",
             },
             Action: "s3:PutObject",
-            Resource: `arn:aws:s3:::gc-flowlogs-my-vpc/AWSLogs/${config.accountId()}/*`,
+            Resource: `arn:aws:s3:::gc-flowlogs-my-vpc-${config.accountId()}/AWSLogs/${config.accountId()}/*`,
             Condition: {
               StringEquals: {
                 "aws:SourceAccount": `${config.accountId()}`,
@@ -63,7 +63,7 @@ export const createResources = () => [
               Service: "delivery.logs.amazonaws.com",
             },
             Action: "s3:GetBucketAcl",
-            Resource: "arn:aws:s3:::gc-flowlogs-my-vpc",
+            Resource: `arn:aws:s3:::gc-flowlogs-my-vpc-${config.accountId()}`,
             Condition: {
               StringEquals: {
                 "aws:SourceAccount": `${config.accountId()}`,
