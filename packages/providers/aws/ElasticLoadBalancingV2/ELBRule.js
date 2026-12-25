@@ -23,7 +23,11 @@ import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildTags } from "../AwsCommon.js";
 import { hasDependency } from "@grucloud/core/generatorUtils.js";
 
-import { tagResource, untagResource } from "./ELBCommon.js";
+import {
+  tagResource,
+  untagResource,
+  omitDefaultStickiness,
+} from "./ELBCommon.js";
 
 const pickId = pipe(
   tap(({ RuleArn }) => {
@@ -254,7 +258,13 @@ export const ElasticLoadBalancingV2Rule = ({ compare }) => ({
               get("Conditions"),
               map(omit(["PathPatternConfig"]))
             ),
-          })
+          }),
+          when(
+            get("Actions"),
+            assign({
+              Actions: pipe(get("Actions"), map(omitDefaultStickiness)),
+            })
+          )
         )()
   ),
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ElasticLoadBalancingV2.html#getRule-property

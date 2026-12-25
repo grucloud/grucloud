@@ -494,9 +494,6 @@ K8S_CLUSTER_DNS_IP=10.100.0.10
                 Weight: 1,
               },
             ],
-            TargetGroupStickinessConfig: {
-              Enabled: false,
-            },
           },
           TargetGroupArn: `${getId({
             type: "TargetGroup",
@@ -531,9 +528,6 @@ K8S_CLUSTER_DNS_IP=10.100.0.10
                 Weight: 1,
               },
             ],
-            TargetGroupStickinessConfig: {
-              Enabled: false,
-            },
           },
           TargetGroupArn: `${getId({
             type: "TargetGroup",

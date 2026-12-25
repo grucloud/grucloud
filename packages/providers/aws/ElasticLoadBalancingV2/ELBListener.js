@@ -23,7 +23,11 @@ import { replaceWithName } from "@grucloud/core/Common.js";
 import { getField } from "@grucloud/core/ProviderCommon.js";
 import { buildTags, hasKeyInTags } from "../AwsCommon.js";
 
-import { tagResource, untagResource } from "./ELBCommon.js";
+import {
+  omitDefaultStickiness,
+  tagResource,
+  untagResource,
+} from "./ELBCommon.js";
 
 const pickId = pipe(
   tap(({ ListenerArn }) => {
@@ -166,6 +170,7 @@ export const ElasticLoadBalancingV2Listener = ({ compare }) => ({
           get("DefaultActions"),
           map(
             pipe(
+              omitDefaultStickiness,
               when(
                 get("ForwardConfig.TargetGroups"),
                 assign({

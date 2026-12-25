@@ -1037,9 +1037,6 @@ nohup ./startup.sh &
                 Weight: 1,
               },
             ],
-            TargetGroupStickinessConfig: {
-              Enabled: false,
-            },
           },
           TargetGroupArn: `${getId({
             type: "TargetGroup",
@@ -1074,9 +1071,6 @@ nohup ./startup.sh &
                 Weight: 1,
               },
             ],
-            TargetGroupStickinessConfig: {
-              Enabled: false,
-            },
           },
           TargetGroupArn: `${getId({
             type: "TargetGroup",

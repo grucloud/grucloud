@@ -443,9 +443,6 @@ export const createResources = () => [
                 Weight: 100,
               },
             ],
-            TargetGroupStickinessConfig: {
-              Enabled: false,
-            },
           },
           TargetGroupArn: `${getId({
             type: "TargetGroup",
