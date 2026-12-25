@@ -52,7 +52,9 @@ To destroy what is left in the accounts of `config.json`, `pnpm run nuke` starts
 
 Each run has its own directory of logs, with one log per example and `results.json`.
 
-The report lists the examples which failed, with the last line of their log. The exit code is 1 unless all the examples passed.
+The report lists the examples which failed, with the last line of their log. The exit code is 1 when an example failed or was not run.
+
+An example is `skipped` when its tests ran nothing, because of `describe.skip` for instance.
 
 ## Cleanup
 

@@ -6,13 +6,13 @@ import {
   and,
   assign,
   callProp,
-  eq,
   every,
   filter,
   first,
   forEach,
   get,
   isEmpty,
+  isIn,
   lt,
   not,
   pipe,
@@ -137,7 +137,7 @@ const listenSignals = ({ stop }) =>
 
 const setExitCode = pipe(
   get("results"),
-  unless(every(eq(get("status"), "passed")), () => {
+  unless(every(pipe(get("status"), isIn(["passed", "skipped"]))), () => {
     process.exitCode = 1;
   })
 );

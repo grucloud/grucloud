@@ -1,4 +1,4 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import {
   all,
@@ -19,15 +19,11 @@ import {
   tap,
 } from "riocuru";
 import { cleanupText, formatSeconds } from "./display.js";
-
-const COLORS = /\x1b\[[0-9;?]*[A-Za-z]/g;
-
-const readUtf8 = (file) => readFile(file, "utf-8");
+import { readLog } from "./log.js";
 
 const lastLine = pipe(
   get("log"),
-  readUtf8,
-  callProp("replace", COLORS, ""),
+  readLog,
   callProp("split", /\r?\n/),
   map(callProp("trim")),
   filterOut(isEmpty),
@@ -66,23 +62,25 @@ const withTitle = (title) =>
 const withStatus = (status) =>
   pipe(get("results"), filter(eq(get("status"), status)));
 
-const countLine = ({ passed, failed, notRun }) =>
-  `${size(passed)} passed, ${size(failed)} failed, ${size(notRun)} not run`;
+const countLine = ({ passed, failed, notRun, skipped }) =>
+  `${size(passed)} passed, ${size(failed)} failed, ${size(
+    notRun
+  )} not run, ${size(skipped)} skipped`;
+
+const nameLine = ({ name }) => `  - ${name}`;
 
 const toLines = pipe(
   all({
     passed: withStatus("passed"),
     failed: withStatus("failed"),
     notRun: withStatus("not run"),
+    skipped: withStatus("skipped"),
     dropped: get("dropped"),
   }),
   all([
     pipe(get("failed"), flatMap(failureLines), withTitle("Failed:")),
-    pipe(
-      get("notRun"),
-      map(({ name }) => `  - ${name}`),
-      withTitle("Not run:")
-    ),
+    pipe(get("notRun"), map(nameLine), withTitle("Not run:")),
+    pipe(get("skipped"), map(nameLine), withTitle("Skipped by their tests:")),
     pipe(
       get("dropped"),
       map(droppedLine),

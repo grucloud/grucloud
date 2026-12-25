@@ -13,6 +13,7 @@ import {
   tap,
   when,
 } from "riocuru";
+import { isSkipped } from "./log.js";
 import { killAll, runCommand } from "./runCommand.js";
 
 // The state of a run, shared by its operations:
@@ -49,6 +50,14 @@ const runIn = ({ command, timeout, children }) =>
     runCommand
   );
 
+const toStatus = switchCase(
+  get("reason"),
+  "failed",
+  pipe(get("log"), isSkipped),
+  "skipped",
+  "passed"
+);
+
 const runExample = ({ state, example }) =>
   pipe(
     example,
@@ -62,7 +71,7 @@ const runExample = ({ state, example }) =>
       name: get("name"),
       directory: get("directory"),
       profile: get("profile"),
-      status: switchCase(get("reason"), "failed", "passed"),
+      status: toStatus,
       reason: get("reason"),
       log: get("log"),
       seconds: ({ startedAt }) => Math.round((Date.now() - startedAt) / 1000),

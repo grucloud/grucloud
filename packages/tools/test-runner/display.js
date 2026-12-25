@@ -65,6 +65,8 @@ const createLines = () => ({
   finished: switchCase(
     get("reason"),
     (result) => console.log(`✖ ${failedText(result)}`),
+    eq(get("status"), "skipped"),
+    (result) => console.log(`- ${titleOf(result)} skipped`),
     (result) => console.log(`✓ ${passedText(result)}`)
   ),
   dropped: (result) => console.log(`! ${droppedText(result)}`),

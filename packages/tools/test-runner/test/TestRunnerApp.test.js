@@ -285,6 +285,25 @@ describe("gc-test", () => {
       assertStatuses({ a: "passed", b: "failed", killed: "failed" })
     ));
 
+  it("does not count an example whose tests are skipped as passed", () =>
+    pipe(
+      {
+        names: ["a", "all-skipped", "one-skipped"],
+        command:
+          'case "$PWD" in *all-*) printf "ℹ tests 0\\nℹ pass 0\\nℹ fail 0\\n";; *one-*) printf "ℹ pass 0\\nℹ pass 1\\n";; esac',
+      },
+      runApp,
+      assertCode(0),
+      assertOutput(/- all-skipped \[e2e-[ab]\] skipped\n/),
+      assertOutput(/Skipped by their tests:\n  - all-skipped\n/),
+      assertOutput(/2 passed, 0 failed, 0 not run, 1 skipped/),
+      assertStatuses({
+        a: "passed",
+        "all-skipped": "skipped",
+        "one-skipped": "passed",
+      })
+    ));
+
   it("fails when the command does not exist", () =>
     pipe(
       { names: ["a"], command: "no-such-command" },
