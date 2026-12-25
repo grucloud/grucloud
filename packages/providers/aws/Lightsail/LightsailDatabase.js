@@ -123,6 +123,7 @@ export const LightsailDatabase = ({ compare }) => ({
     pickCreated: ({ payload }) => pipe(() => payload),
     isInstanceUp: pipe(eq(get("state"), "available")),
     isInstanceError: pipe(eq(get("state"), "error")),
+    configIsUp: { retryCount: 40 * 12, retryDelay: 5e3 },
     // getErrorMessage: get("StatusMessage", "error"),
   },
   // TODO update
@@ -134,9 +135,8 @@ export const LightsailDatabase = ({ compare }) => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lightsail.html#deleteRelationalDatabase-property
   destroy: {
-    //TODO skipFinalSnapshot:true and finalRelationalDatabaseSnapshotName
     method: "deleteRelationalDatabase",
-    pickId,
+    pickId: pipe(pickId, defaultsDeep({ skipFinalSnapshot: true })),
     shouldRetryOnExceptionMessages: [
       "Sorry, you can't delete a relational database in backing-up state; please try again later",
     ],
