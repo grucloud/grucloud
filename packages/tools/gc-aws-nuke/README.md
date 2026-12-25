@@ -67,16 +67,20 @@ gc-aws-nuke profiles
 ```
 
 ```txt
-┌──────────┬──────────────┬─────────────────┬────────────┐
-│ Profile  │ Account      │ Status          │ Name       │
-├──────────┼──────────────┼─────────────────┼────────────┤
-│ default  │ 123456789012 │ OK              │ my-company │
-├──────────┼──────────────┼─────────────────┼────────────┤
-│ old-demo │              │ Invalid key     │            │
-├──────────┼──────────────┼─────────────────┼────────────┤
-│ sso-dev  │              │ Session expired │            │
-└──────────┴──────────────┴─────────────────┴────────────┘
+┌──────────┬──────────────┬────────────┬─────────────────┬────────────┐
+│ Profile  │ Account      │ User       │ Status          │ Name       │
+├──────────┼──────────────┼────────────┼─────────────────┼────────────┤
+│ default  │ 123456789012 │ user/admin │ OK              │ my-company │
+├──────────┼──────────────┼────────────┼─────────────────┼────────────┤
+│ demo     │ 123456789012 │ role/demo  │ OK              │ my-company │
+├──────────┼──────────────┼────────────┼─────────────────┼────────────┤
+│ old-demo │              │            │ Invalid key     │            │
+├──────────┼──────────────┼────────────┼─────────────────┼────────────┤
+│ sso-dev  │              │            │ Session expired │            │
+└──────────┴──────────────┴────────────┴─────────────────┴────────────┘
 ```
+
+Several profiles can use the same account: the user or the role tells them apart.
 
 `OK` means that the keys are valid, not that they are allowed to destroy the resources. The name is the alias of the account, or its contact name, when the keys can read it.
 

@@ -26,8 +26,8 @@ case "$*" in *"--output json") eval "profile=\\\${$(($# - 2))}";; esac
 case "$1 $profile" in
   "configure old") echo eu-west-2;;
   "configure default") echo us-east-1;;
-  "sts default") echo '{"Account":"111111111111"}';;
-  "sts with space") echo '{"Account":"222222222222"}';;
+  "sts default") echo '{"Account":"111111111111","Arn":"arn:aws:iam::111111111111:user/admin"}';;
+  "sts with space") echo '{"Account":"222222222222","Arn":"arn:aws:sts::222222222222:assumed-role/dev/session"}';;
   "iam default") echo '{"AccountAliases":["my-company"]}';;
   "iam with space") echo '{"AccountAliases":[]}';;
   "account with space") echo '{"ContactInformation":{"FullName":"Jane"}}';;
@@ -87,12 +87,12 @@ const testRow = ([profile, ...cells]) =>
   );
 
 const ROWS = [
-  ["default", "111111111111", "OK", "my-company"],
-  ["with space", "222222222222", "OK", "Jane"],
-  ["old", "", "Invalid key", ""],
-  ["sso", "", "Session expired", ""],
-  ["empty", "", "No credentials", ""],
-  ["broken", "", "last line", ""],
+  ["default", "111111111111", "user/admin", "OK", "my-company"],
+  ["with space", "222222222222", "role/dev", "OK", "Jane"],
+  ["old", "", "", "Invalid key", ""],
+  ["sso", "", "", "Session expired", ""],
+  ["empty", "", "", "No credentials", ""],
+  ["broken", "", "", "last line", ""],
 ];
 
 describe("awsProfiles", () => {

@@ -147,6 +147,13 @@ const getContactName = optional(
   )
 );
 
+// arn:aws:iam::123456789012:user/admin => user/admin
+// arn:aws:sts::123456789012:assumed-role/admin/my-session => role/admin
+const arnToUser = pipe(
+  callProp("replace", /^([^:]*:){5}/, ""),
+  callProp("replace", /^assumed-role\/([^/]+).*/, "role/$1")
+);
+
 const checkProfile = (profile) =>
   pipe(
     { profile, command: ["sts", "get-caller-identity"] },
@@ -156,6 +163,7 @@ const checkProfile = (profile) =>
         all({
           profile: () => profile,
           account: get("Account"),
+          user: pipe(get("Arn", ""), arnToUser),
           status: () => OK,
         }),
         assign({ name: getAlias }),
@@ -165,7 +173,7 @@ const checkProfile = (profile) =>
     )
   );
 
-// [{ profile, status, account, name }], account and name being set when the keys work
+// [{ profile, status, account, user, name }], the last three being set when the keys work
 export const checkProfiles = pipe(
   map.pool(CONCURRENCY, checkProfile),
   filter(identity)
@@ -180,7 +188,7 @@ const checkWithSpinner = (profiles) =>
       `${textStart}: ${pipe(result, filter(isWorking), size)} working`,
   })(() => checkProfiles(profiles));
 
-const HEADER = ["Profile", "Account", "Status", "Name"];
+const HEADER = ["Profile", "Account", "User", "Status", "Name"];
 const MAX_WIDTH = 50;
 const PADDING = 2;
 
@@ -194,10 +202,19 @@ const colWidths = all([
   columnWidth(1),
   columnWidth(2),
   columnWidth(3),
+  columnWidth(4),
 ]);
 
 export const profilesTable = pipe(
-  map(all([get("profile"), get("account"), get("status"), get("name")])),
+  map(
+    all([
+      get("profile"),
+      get("account"),
+      get("user"),
+      get("status"),
+      get("name"),
+    ])
+  ),
   (rows) => [HEADER, ...rows],
   (rows) => pipe(rows, drawTable({ colWidths: colWidths(rows) }))
 );
@@ -221,9 +238,13 @@ export const displayProfiles = pipe(
   )
 );
 
-const toChoice = ({ profile, account, name }) => ({
+const toChoice = ({ profile, account, user, name }) => ({
   title: profile,
-  description: pipe([account, name], filterOut(isEmpty), callProp("join", " ")),
+  description: pipe(
+    [account, name, user],
+    filterOut(isEmpty),
+    callProp("join", " ")
+  ),
   value: profile,
 });
 
