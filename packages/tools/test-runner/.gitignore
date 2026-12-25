@@ -5,4 +5,4 @@ coverage
 .DS_Store
 test-results.xml
 logs/
-config.json
+config*.json
