@@ -50,6 +50,12 @@ case "$1 $*" in
 esac
 `;
 
+// Records its calls, and does what the test wants.
+const GC = `#!/bin/sh
+echo "$AWS_PROFILE $(basename "$PWD") $*" >> "$ROOT/gc.calls"
+eval "$ON_CLEANUP"
+`;
+
 const assertEqual = (expected) => (actual) =>
   assert.deepEqual(actual, expected);
 
@@ -60,11 +66,14 @@ const createDirectory = (directory) => mkdir(directory, { recursive: true });
 const writeTo = (name) => (text) => (directory) =>
   writeFile(path.join(directory, name), text);
 
-const writeExample = pipe(
-  tap(createDirectory),
-  tap(writeTo("resources.js")("")),
-  tap(writeTo("package.json")("{}"))
-);
+const toPackage = (test) => JSON.stringify({ scripts: { test } });
+
+const writeExample = (testScript) =>
+  pipe(
+    tap(createDirectory),
+    tap(writeTo("resources.js")("")),
+    tap(pipe(testScript, toPackage, writeTo("package.json")))
+  );
 
 const makeExecutable = (file) => chmod(file, 0o755);
 
@@ -72,20 +81,27 @@ const ALL_PROFILES = ["e2e-a", "e2e-b", "e2e-same-as-a", "e2e-old"];
 
 const toConfig = (profiles) => JSON.stringify({ profiles });
 
-// { names } => the directory with the examples, the aws command and the config file
-const createRoot = ({ names, configText = toConfig(ALL_PROFILES) }) =>
+// { names } => the directory with the examples, the aws and gc commands, and the config file
+const createRoot = ({
+  names,
+  configText = toConfig(ALL_PROFILES),
+  testScript = "true",
+}) =>
   pipe(
     () => mkdtemp(PREFIX),
     tap(writeTo("aws")(AWS)),
+    tap(writeTo("gc")(GC)),
     tap(writeTo("config.json")(configText)),
-    tap((root) => pipe("aws", joinTo(root), makeExecutable)),
+    tap((root) =>
+      pipe(["aws", "gc"], map(joinTo(root)), forEach(makeExecutable))
+    ),
     tap((root) => pipe("examples", joinTo(root), createDirectory)),
     tap((root) =>
       pipe(
         names,
         map(prepend("examples/")),
         map(joinTo(root)),
-        forEach(writeExample)
+        forEach(writeExample(testScript))
       )
     )
   )();
@@ -96,6 +112,7 @@ const spawnApp = ({
   command,
   input = "examples",
   config = "config.json",
+  onCleanup = "",
   args = [],
 }) =>
   spawn(
@@ -111,6 +128,7 @@ const spawnApp = ({
     {
       env: {
         ROOT: root,
+        ON_CLEANUP: onCleanup,
         PATH: `${root}${path.delimiter}${process.env.PATH}`,
         AWS_CONFIG_FILE: "/dev/null",
         AWS_SHARED_CREDENTIALS_FILE: "/dev/null",
@@ -211,6 +229,17 @@ const assertChildKilled = tap(
     assertEqual(false)
   )
 );
+
+const readCleanups = tryCatch(
+  pipe(get("root"), append("/gc.calls"), readText),
+  () => ""
+);
+
+const assertCleanups = (expected) =>
+  tap(pipe(readCleanups, assertEqual(expected)));
+
+const WAIT_FOR_EVER =
+  'sleep 60 & echo $! > "$ROOT/tmp"; mv "$ROOT/tmp" "$ROOT/pid"; wait';
 
 const assertLog = ({ log, profile }) =>
   pipe(log, readText, assertEqual(`${profile} true\n`));
@@ -332,6 +361,103 @@ describe("gc-test", () => {
       assertOutput(/a \[e2e-a\]: killed by SIGTERM/),
       assertStatuses({ a: "failed", b: "not run" }),
       assertChildKilled
+    ));
+
+  it("destroys the resources of the tests which fail, with the same profile", () =>
+    pipe(
+      {
+        names: ["a", "b"],
+        command: "npm t",
+        testScript: 'case "$PWD" in *b) exit 3;; esac',
+        args: ["--profiles", "e2e-a"],
+      },
+      runApp,
+      assertCode(1),
+      assertCleanups("e2e-a b destroy -f\n"),
+      assertOutput(
+        /b \[e2e-a\]: exit code \d+, after \d+s, resources destroyed\n/
+      ),
+      get("report.results"),
+      find(get("cleanup")),
+      get("cleanup.status"),
+      assertEqual("done")
+    ));
+
+  it("shows the log of a cleanup which fails", () =>
+    pipe(
+      {
+        names: ["a"],
+        command: "npm t",
+        testScript: "exit 3",
+        onCleanup: "exit 4",
+      },
+      runApp,
+      assertCode(1),
+      assertOutput(
+        /, resources not destroyed: exit code 4\n .+\n .+\/a\.log\n .+\/a\.cleanup\.log\n/
+      )
+    ));
+
+  it("keeps the resources with --no-cleanup", () =>
+    pipe(
+      {
+        names: ["a"],
+        command: "npm t",
+        testScript: "exit 3",
+        args: ["--no-cleanup"],
+      },
+      runApp,
+      assertCode(1),
+      assertCleanups("")
+    ));
+
+  it("never destroys the resources after another command than the tests", () =>
+    pipe(
+      { names: ["a"], command: "gc plan", onCleanup: "exit 3" },
+      runApp,
+      assertCode(1),
+      assertCleanups("e2e-a a plan\n")
+    ));
+
+  it("destroys the resources of the examples killed by a second Ctrl+C", () =>
+    pipe(
+      {
+        names: ["a", "b"],
+        command: "npm t",
+        testScript: WAIT_FOR_EVER,
+        args: ["--profiles", "e2e-a"],
+      },
+      start,
+      waitUntil(hasPid),
+      interrupt,
+      waitForText("and destroy their resources"),
+      interrupt,
+      waitForEnd,
+      assertCode(1),
+      assertChildKilled,
+      assertCleanups("e2e-a a destroy -f\n"),
+      assertStatuses({ a: "failed", b: "not run" })
+    ));
+
+  it("stops the cleanup with a third Ctrl+C", () =>
+    pipe(
+      {
+        names: ["a"],
+        command: "npm t",
+        testScript: "exit 3",
+        onCleanup: WAIT_FOR_EVER,
+      },
+      start,
+      waitUntil(hasPid),
+      interrupt,
+      waitForText("Stopping"),
+      interrupt,
+      waitForText("Killing the examples"),
+      interrupt,
+      waitForEnd,
+      assertCode(1),
+      assertChildKilled,
+      assertOutput(/resources not destroyed: killed by SIGTERM/)
     ));
 
   it("runs a single example", () =>

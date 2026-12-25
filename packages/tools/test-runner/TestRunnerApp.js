@@ -3,6 +3,7 @@ import path from "node:path";
 import { mkdir } from "node:fs/promises";
 import {
   all,
+  and,
   assign,
   callProp,
   eq,
@@ -114,6 +115,18 @@ const createLogs = pipe(
   tap((logs) => mkdir(logs, { recursive: true }))
 );
 
+// The tests destroy the resources of the example, so does the cleanup when they fail.
+// Another command, "gc plan" for instance, may run on resources which must stay.
+const IS_TEST = /^(npm|pnpm|yarn) (run )?(t|test)( |$)/;
+
+const CLEANUP = "gc destroy -f";
+
+const selectCleanup = switchCase(
+  and(get("cleanup"), pipe(get("command"), callProp("match", IS_TEST))),
+  CLEANUP,
+  undefined
+);
+
 const SIGNALS = ["SIGINT", "SIGTERM"];
 
 const listenSignals = ({ stop }) =>
@@ -130,7 +143,11 @@ const setExitCode = pipe(
 );
 
 const main = pipe(
-  assign({ timeout: toMilliseconds, examples: selectExamples }),
+  assign({
+    timeout: toMilliseconds,
+    examples: selectExamples,
+    cleanup: selectCleanup,
+  }),
   failWhen({
     condition: pipe(get("examples"), isEmpty),
     message: ({ input }) => `no examples in ${path.resolve(input)}`,
@@ -181,6 +198,10 @@ const program = {
       flags: "--timeout <minutes>",
       description: "kill the command of an example after this time",
       default: 120,
+    },
+    {
+      flags: "--no-cleanup",
+      description: `keep the resources of the examples whose tests fail, instead of running "${CLEANUP}"`,
     },
     {
       flags: "--logs <directory>",

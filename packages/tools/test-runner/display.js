@@ -1,4 +1,15 @@
-import { all, append, get, gt, pick, pipe, switchCase, tap } from "riocuru";
+import {
+  all,
+  append,
+  eq,
+  get,
+  gt,
+  not,
+  pick,
+  pipe,
+  switchCase,
+  tap,
+} from "riocuru";
 import { createSpinnies } from "@grucloud/spinnies";
 
 const MINUTE = 60;
@@ -14,14 +25,39 @@ const titleOf = ({ name, profile }) => `${name} [${profile}]`;
 const passedText = ({ seconds, ...result }) =>
   `${titleOf(result)} ${formatSeconds(seconds)}`;
 
+// What became of the resources of an example which failed
+export const cleanupText = switchCase(
+  not(get("cleanup")),
+  "",
+  eq(get("cleanup.status"), "done"),
+  ", resources destroyed",
+  ({ cleanup }) => `, resources not destroyed: ${cleanup.reason}`
+);
+
 const failedText = ({ reason, ...result }) =>
-  `${passedText(result)}: ${reason}`;
+  `${passedText(result)}: ${reason}${cleanupText(result)}`;
 
 const droppedText = ({ profile, reason, name }) =>
   `${profile} no longer works: ${reason}. Another profile takes ${name}`;
 
-const stoppingText = (count) =>
-  `Stopping, ${count} examples are still running. Ctrl+C again to kill them, their resources would stay on AWS`;
+const cleaningText = (result) =>
+  `${titleOf(result)} failed: ${result.reason}. Destroying its resources`;
+
+const stoppingText = pipe(
+  all({
+    count: get("count"),
+    consequence: switchCase(
+      get("hasCleanup"),
+      "and destroy their resources",
+      "their resources would stay on AWS"
+    ),
+  }),
+  ({ count, consequence }) =>
+    `Stopping, ${count} examples are still running. Ctrl+C again to kill them, ${consequence}`
+);
+
+const KILLING_TEXT =
+  "Killing the examples and destroying their resources. Ctrl+C again to leave them on AWS";
 
 // One line for each change, when the output is not a terminal
 const createLines = () => ({
@@ -32,7 +68,9 @@ const createLines = () => ({
     (result) => console.log(`✓ ${passedText(result)}`)
   ),
   dropped: (result) => console.log(`! ${droppedText(result)}`),
-  stopping: (count) => console.log(stoppingText(count)),
+  cleaning: (result) => console.log(`- ${cleaningText(result)}`),
+  stopping: pipe(stoppingText, tap(console.log)),
+  killing: () => console.log(KILLING_TEXT),
   end: () => undefined,
 });
 
@@ -87,8 +125,14 @@ const showDropped = (state) =>
     showError(state)
   );
 
+const showCleaning = ({ spinnies }) =>
+  pipe(all({ name: get("name"), text: cleaningText }), spinnies.update);
+
 const showStopping = (state) =>
   pipe(all({ name: () => "stopping", text: stoppingText }), showError(state));
+
+const showKilling = (state) => () =>
+  pipe({ name: "killing", text: KILLING_TEXT }, showError(state));
 
 const createAnimation = (total) =>
   pipe(
@@ -103,7 +147,9 @@ const createAnimation = (total) =>
       started: showStarted,
       finished: showFinished,
       dropped: showDropped,
+      cleaning: showCleaning,
       stopping: showStopping,
+      killing: showKilling,
       end: get("spinnies.stopAll"),
     })
   );

@@ -13,11 +13,12 @@ import {
   map,
   not,
   pipe,
+  prepend,
   size,
   switchCase,
   tap,
 } from "riocuru";
-import { formatSeconds } from "./display.js";
+import { cleanupText, formatSeconds } from "./display.js";
 
 const COLORS = /\x1b\[[0-9;?]*[A-Za-z]/g;
 
@@ -35,16 +36,25 @@ const lastLine = pipe(
 
 const failureLines = pipe(
   all({
-    title: ({ name, profile, reason, seconds }) =>
-      `  ✖ ${name} [${profile}]: ${reason}, after ${formatSeconds(seconds)}`,
+    title: ({ name, profile, reason, seconds, ...result }) =>
+      `  ✖ ${name} [${profile}]: ${reason}, after ${formatSeconds(
+        seconds
+      )}${cleanupText(result)}`,
     lastLine,
     log: get("log"),
+    cleanupLog: switchCase(
+      eq(get("cleanup.status"), "failed"),
+      get("cleanup.log"),
+      undefined
+    ),
   }),
-  ({ title, lastLine = "(no output)", log }) => [
-    title,
-    `      ${lastLine}`,
-    `      ${log}`,
-  ]
+  ({ title, lastLine = "(no output)", log, cleanupLog }) =>
+    pipe(
+      [lastLine, log, cleanupLog],
+      filter(Boolean),
+      map(prepend("      ")),
+      prepend([title])
+    )
 );
 
 const droppedLine = ({ profile, reason, example }) =>

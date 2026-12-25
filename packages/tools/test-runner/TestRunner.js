@@ -18,7 +18,8 @@ import { killAll, runCommand } from "./runCommand.js";
 // The state of a run, shared by its operations:
 // {
 //   queue: the examples to run, profiles: the ones which work,
-//   results, children: the processes which are running, isStopping
+//   results, isStopping, isAbandoned,
+//   children: the commands which are running, cleanups: the ones which destroy resources
 // }
 
 const takeNext = ({ state, profile }) =>
@@ -30,12 +31,12 @@ const takeNext = ({ state, profile }) =>
 
 const TEST_ENV = { CONTINUOUS_INTEGRATION: "true" };
 
-const runCommandOf = (state) =>
+const runIn = ({ command, timeout, children }) =>
   pipe(
     all({
-      command: () => state.command,
-      timeout: () => state.timeout,
-      children: () => state.children,
+      command: () => command,
+      timeout: () => timeout,
+      children: () => children,
       directory: get("directory"),
       log: get("log"),
       env: ({ profile }) => ({ ...TEST_ENV, AWS_PROFILE: profile }),
@@ -51,7 +52,7 @@ const runExample = ({ state, example }) =>
       startedAt: () => Date.now(),
       log: ({ name }) => path.join(state.logs, `${name}.log`),
     }),
-    assign({ reason: runCommandOf(state) }),
+    assign({ reason: runIn(state) }),
     all({
       name: get("name"),
       directory: get("directory"),
@@ -76,6 +77,46 @@ const checkAfterFailure = ({ state, result }) =>
       undefined
     )
   );
+
+const toCleanup = ({ state, result: { name, directory, profile } }) => ({
+  directory,
+  profile,
+  log: path.join(state.logs, `${name}.cleanup.log`),
+});
+
+const runCleanup = ({ state, ...input }) =>
+  pipe(
+    { state, ...input },
+    tap(({ result }) => state.display.cleaning(result)),
+    toCleanup,
+    assign({
+      reason: runIn({
+        command: state.cleanup,
+        timeout: state.timeout,
+        children: state.cleanups,
+      }),
+    }),
+    all({
+      status: switchCase(get("reason"), "failed", "done"),
+      reason: get("reason"),
+      log: get("log"),
+    })
+  );
+
+const skipCleanup = () => ({ status: "failed", reason: "skipped" });
+
+// Destroys what the example left in the account, before the next one uses it.
+const cleanUp = when(
+  and(get("state.cleanup"), eq(get("result.status"), "failed")),
+  assign({
+    result: pipe(
+      assign({
+        cleanup: switchCase(get("state.isAbandoned"), skipCleanup, runCleanup),
+      }),
+      ({ result, cleanup }) => ({ ...result, cleanup })
+    ),
+  })
+);
 
 // The example goes back to the queue, for another profile.
 const dropProfile = ({ state, example, result, profileError }) => {
@@ -107,7 +148,7 @@ const runWithProfile = (state) => (profile) =>
         switchCase(
           get("profileError"),
           dropProfile,
-          pipe(tap(record), () => profile, runWithProfile(state))
+          pipe(cleanUp, tap(record), () => profile, runWithProfile(state))
         )
       )
     )
@@ -140,26 +181,43 @@ const toResults = pipe(
   ({ results, notRun }) => [...results, ...notRun]
 );
 
-// The first call waits for the examples which are running: their resources are destroyed at the end.
-// The second one kills them.
-const stop = (state) =>
-  pipe(
-    state,
-    switchCase(
-      get("isStopping"),
-      pipe(get("children"), killAll),
-      pipe(
-        tap(() => {
-          state.isStopping = true;
-        }),
-        ({ children }) => state.display.stopping(children.size)
-      )
-    )
-  );
+// The examples which are running go on: they destroy their resources at the end.
+const waitForExamples = (state) => {
+  state.isStopping = true;
+  state.display.stopping({
+    count: state.children.size + state.cleanups.size,
+    hasCleanup: Boolean(state.cleanup),
+  });
+};
 
-// createTestRunner({ examples, profiles, command, timeout, logs, checkProfile, display }) => { run, stop }
+// Each command which is killed is a failure: its resources are destroyed.
+const killExamples = pipe(
+  tap((state) => {
+    state.isKilling = true;
+  }),
+  tap(pipe(get("children"), killAll)),
+  tap.if(get("cleanup"), ({ display }) => display.killing())
+);
+
+const abandon = (state) => {
+  state.isAbandoned = true;
+  killAll(state.children);
+  killAll(state.cleanups);
+};
+
+// Called for each Ctrl+C
+const stop = switchCase(
+  get("isKilling"),
+  abandon,
+  get("isStopping"),
+  killExamples,
+  waitForExamples
+);
+
+// createTestRunner({ examples, profiles, command, cleanup, timeout, logs, checkProfile, display }) => { run, stop }
+// cleanup is the command to run after a failure, if any.
 // checkProfile(profile) returns why the profile does not work, or undefined.
-// run() => { results: [{ name, status, reason, profile, seconds, log }], dropped: [{ profile, reason, example }] }
+// run() => { results: [{ name, status, reason, profile, seconds, log, cleanup: { status, reason, log } }], dropped: [{ profile, reason, example }] }
 export const createTestRunner = pipe(
   assign({
     queue: ({ examples }) => [...examples],
@@ -167,7 +225,10 @@ export const createTestRunner = pipe(
     results: () => [],
     dropped: () => [],
     children: () => new Set(),
+    cleanups: () => new Set(),
     isStopping: () => false,
+    isKilling: () => false,
+    isAbandoned: () => false,
   }),
   all({
     run: (state) => () =>

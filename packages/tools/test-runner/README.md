@@ -25,6 +25,7 @@ node TestRunnerApp.js -i ../../../examples/aws/Lambda/lambda-ssm-parameter -c "n
 | `--config <file>`            | the config file                                         | `config.json`, next to `TestRunnerApp.js` |
 | `--expensive`                | run the expensive examples too, for instance RDS or MSK |                                           |
 | `--timeout <minutes>`        | kill the command of an example after this time          | 120                                       |
+| `--no-cleanup`               | keep the resources of the examples whose tests fail     |                                           |
 | `--logs <directory>`         | where to write the logs                                 | `logs`, next to `TestRunnerApp.js`        |
 
 The expensive services, and the examples which cannot run on their own, are in [exclusions.js](./exclusions.js).
@@ -51,9 +52,19 @@ Each run has its own directory of logs, with one log per example and `results.js
 
 The report lists the examples which failed, with the last line of their log. The exit code is 1 unless all the examples passed.
 
+## Cleanup
+
+When the tests of an example fail, or are killed after the timeout, the runner destroys its resources with `gc destroy -f`, in the same account. The report says whether it worked, and the output is in `<example>.cleanup.log`, next to the log of the example.
+
+This is only done when the command is the tests, such as `npm t`, since they destroy the resources too. After any other command, `gc plan` for instance, nothing is destroyed. Use `--no-cleanup` to look at the resources of an example which failed.
+
+What `gc destroy` does not delete, such as the ACM certificates, stays in the account. So does everything when the keys of the profile have expired.
+
 ## Ctrl+C
 
-The first Ctrl+C starts no new example, and waits for the ones which are running so that they destroy their resources. The second one kills them, and their resources stay on AWS.
+1. The first Ctrl+C starts no new example, and waits for the ones which are running: they destroy their resources at the end.
+2. The second one kills them, and destroys their resources.
+3. The third one stops at once: the resources which are left stay on AWS.
 
 ## Tests
 
