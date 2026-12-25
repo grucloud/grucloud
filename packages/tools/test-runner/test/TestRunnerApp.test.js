@@ -26,6 +26,7 @@ import {
   pipe,
   pluck,
   prepend,
+  switchCase,
   tap,
   tryCatch,
   unless,
@@ -106,6 +107,13 @@ const createRoot = ({
     )
   )();
 
+// No --input when it is empty
+const toInput = switchCase(
+  get("input"),
+  ({ root, input }) => ["--input", `${root}/${input}`],
+  () => []
+);
+
 // Never the config.json of the developer
 const spawnApp = ({
   root,
@@ -119,7 +127,7 @@ const spawnApp = ({
     process.execPath,
     [
       APP,
-      ...["--input", `${root}/${input}`],
+      ...toInput({ root, input }),
       ...["--command", command],
       ...["--logs", `${root}/logs`],
       ...["--config", `${root}/${config}`],
@@ -516,6 +524,68 @@ describe("gc-test", () => {
       runApp,
       assertCode(0),
       assertStatuses({ "Lambda/simple": "passed", "RDS/postgres": "passed" })
+    ));
+
+  it("runs the services of the config file without --input", () =>
+    pipe(
+      {
+        names: [],
+        command: "true",
+        input: "",
+        configText: '{ "profiles": ["e2e-a"], "services": ["CloudTrail"] }',
+      },
+      runApp,
+      assertCode(0),
+      assertStatuses({ "CloudTrail/cloudtrail-simple": "passed" })
+    ));
+
+  it("prefers --input to the services of the config file", () =>
+    pipe(
+      {
+        names: ["a"],
+        command: "true",
+        configText: '{ "profiles": ["e2e-a"], "services": ["CloudTrail"] }',
+      },
+      runApp,
+      assertCode(0),
+      assertStatuses({ a: "passed" })
+    ));
+
+  it("runs the services of --services, even the expensive ones", () =>
+    pipe(
+      {
+        names: ["RDS/postgres", "Lambda/simple", "EC2/vpc"],
+        command: "true",
+        args: ["--services", "RDS", "EC2"],
+      },
+      runApp,
+      assertCode(0),
+      assertStatuses({ "RDS/postgres": "passed", "EC2/vpc": "passed" })
+    ));
+
+  it("fails when a service does not exist", () =>
+    pipe(
+      {
+        names: ["EC2/vpc"],
+        command: "true",
+        args: ["--services", "EC2", "Nope"],
+      },
+      runApp,
+      assertCode(1),
+      assertOutput(/no Nope in .*examples/)
+    ));
+
+  it("fails when the services of the config file are not a list", () =>
+    pipe(
+      {
+        names: [],
+        command: "true",
+        input: "",
+        configText: '{ "profiles": ["e2e-a"], "services": "EC2" }',
+      },
+      runApp,
+      assertCode(1),
+      assertOutput(/config\.json: "services" must be a list/)
     ));
 
   it("fails without examples", () =>

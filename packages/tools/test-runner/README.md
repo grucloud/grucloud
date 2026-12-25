@@ -17,18 +17,36 @@ node TestRunnerApp.js -i ../../../examples/aws/Lambda/lambda-ssm-parameter -c "n
 
 ## Options
 
-| Option                       | Description                                             | Default                                   |
-| ---------------------------- | ------------------------------------------------------- | ----------------------------------------- |
-| `-i, --input <directory>`    | the directory of the examples, or of one example        | the current directory                     |
-| `-c, --command <string>`     | the command to run in each example                      | `gc plan`                                 |
-| `-p, --profiles <string...>` | the AWS profiles                                        | the ones of the config file               |
-| `--config <file>`            | the config file                                         | `config.json`, next to `TestRunnerApp.js` |
-| `--expensive`                | run the expensive examples too, for instance RDS or MSK |                                           |
-| `--timeout <minutes>`        | kill the command of an example after this time          | 120                                       |
-| `--no-cleanup`               | keep the resources of the examples whose tests fail     |                                           |
-| `--logs <directory>`         | where to write the logs                                 | `logs`, next to `TestRunnerApp.js`        |
+| Option                       | Description                                             | Default                                                   |
+| ---------------------------- | ------------------------------------------------------- | --------------------------------------------------------- |
+| `-i, --input <directory>`    | the directory of the examples, or of one example        | the services of the config file, or the current directory |
+| `-s, --services <string...>` | only the examples of these services                     | the ones of the config file, without `--input`            |
+| `-c, --command <string>`     | the command to run in each example                      | `gc plan`                                                 |
+| `-p, --profiles <string...>` | the AWS profiles                                        | the ones of the config file                               |
+| `--config <file>`            | the config file                                         | `config.json`, next to `TestRunnerApp.js`                 |
+| `--expensive`                | run the expensive examples too, for instance RDS or MSK |                                                           |
+| `--timeout <minutes>`        | kill the command of an example after this time          | 120                                                       |
+| `--no-cleanup`               | keep the resources of the examples whose tests fail     |                                                           |
+| `--logs <directory>`         | where to write the logs                                 | `logs`, next to `TestRunnerApp.js`                        |
 
 The expensive services, and the examples which cannot run on their own, are in [exclusions.js](./exclusions.js).
+
+## Services
+
+List the services to test in `config.json`, and run the tests without `--input`:
+
+```json
+{ "profiles": ["e2e-alpha", "e2e-bravo"], "services": ["EC2", "IAM", "S3"] }
+```
+
+```sh
+node TestRunnerApp.js -c "npm t"
+
+# Other services, for once
+node TestRunnerApp.js -c "npm t" --services Lambda ECS
+```
+
+They are the names of the directories of [examples/aws](../../../examples/aws). An expensive service which is listed is run, no need for `--expensive`. With `--input`, the services of the config file are ignored.
 
 ## Profiles
 

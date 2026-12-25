@@ -33,7 +33,7 @@ import {
   listProfiles,
   onePerAccount,
 } from "@grucloud/core/cli/providers/awsProfiles.js";
-import { readConfigProfiles } from "./config.js";
+import { readConfigProfiles, selectInput } from "./config.js";
 import { createDisplay } from "./display.js";
 import { findExamples } from "./findExamples.js";
 import { report } from "./report.js";
@@ -60,7 +60,11 @@ const toMilliseconds = pipe(
 );
 
 const selectExamples = pipe(
-  all({ root: get("input"), withExpensive: get("expensive") }),
+  all({
+    root: get("input"),
+    services: get("services"),
+    withExpensive: get("expensive"),
+  }),
   findExamples,
   tap.if(pipe(get("skipped"), not(isEmpty)), ({ skipped }) =>
     console.log(
@@ -143,6 +147,8 @@ const setExitCode = pipe(
 );
 
 const main = pipe(
+  (options) =>
+    pipe(options, selectInput, (input) => ({ ...options, ...input })),
   assign({
     timeout: toMilliseconds,
     examples: selectExamples,
@@ -173,8 +179,13 @@ const program = {
   options: [
     {
       flags: "-i, --input <directory>",
-      description: "the directory of the examples, or of one example",
-      default: process.cwd(),
+      description:
+        "the directory of the examples, or of one example (default: the services of the config file, or the current directory)",
+    },
+    {
+      flags: "-s, --services <string...>",
+      description:
+        "only run the examples of these services, the directories of examples/aws or of --input",
     },
     {
       flags: "-c, --command <string>",
@@ -188,7 +199,7 @@ const program = {
     {
       flags: "--config <file>",
       description:
-        'a JSON file with { "profiles": ["my-profile"] } (default: config.json next to TestRunnerApp.js)',
+        'a JSON file with { "profiles": ["my-profile"], "services": ["EC2"] } (default: config.json next to TestRunnerApp.js)',
     },
     {
       flags: "--expensive",

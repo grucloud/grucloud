@@ -11,6 +11,7 @@ import {
   get,
   identity,
   includes,
+  isEmpty,
   isIn,
   map,
   not,
@@ -19,8 +20,11 @@ import {
   pluck,
   some,
   switchCase,
+  tap,
+  unless,
 } from "riocuru";
 import { EXCLUDED, EXPENSIVE } from "./exclusions.js";
+import { exists } from "./exists.js";
 
 const isExample = pipe(
   pluck("name"),
@@ -53,7 +57,28 @@ const toExample = (root) =>
     directory: identity,
   });
 
-const findIn = (root) => pipe(root, findDirectories, map(toExample(root)));
+const resolveFrom = (base) => (directory) => path.resolve(base, directory);
+
+const checkServices = ({ root, services }) =>
+  pipe(
+    services,
+    filterOut(pipe(resolveFrom(root), exists)),
+    unless(isEmpty, (missing) =>
+      Promise.reject(new Error(`no ${missing.join(", ")} in ${root}`))
+    )
+  );
+
+const findInServices = ({ root, services }) =>
+  pipe(services, map(resolveFrom(root)), flatMap(findDirectories));
+
+const findIn = pipe(
+  switchCase(
+    get("services"),
+    pipe(tap(checkServices), all({ root: get("root"), found: findInServices })),
+    all({ root: get("root"), found: pipe(get("root"), findDirectories) })
+  ),
+  ({ root, found }) => pipe(found, map(toExample(root)))
+);
 
 const isExpensive = pipe(
   get("name"),
@@ -61,21 +86,28 @@ const isExpensive = pipe(
   some(isIn(EXPENSIVE))
 );
 
-const resolveFrom = (base) => (directory) => path.resolve(base, directory);
-
 // findExamples({ root: "examples/aws" }) => { examples: [{ name, directory }], skipped: [the expensive ones] }
 // Only the names under the root count: the root "examples/aws/RDS" skips nothing.
-export const findExamples = ({ root, withExpensive = false }) =>
+// services: only search these directories of the root, even the expensive ones.
+export const findExamples = ({ root, services, withExpensive = false }) =>
   pipe(
     root,
     resolveFrom(process.cwd()),
+    (root) => ({ root, services }),
     findIn,
     all({
-      examples: filter(or(not(isExpensive), () => withExpensive)),
+      examples: filter(
+        or(
+          not(isExpensive),
+          () => withExpensive,
+          () => services
+        )
+      ),
       skipped: filter(
         and(
           isExpensive,
-          not(() => withExpensive)
+          not(() => withExpensive),
+          not(() => services)
         )
       ),
     })
