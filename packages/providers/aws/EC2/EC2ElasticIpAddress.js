@@ -1,4 +1,13 @@
-import { assign, defaultsDeep, get, pick, pipe, tap } from "riocuru";
+import {
+  assign,
+  callProp,
+  defaultsDeep,
+  get,
+  pick,
+  pipe,
+  tap,
+  when,
+} from "riocuru";
 import assert from "node:assert";
 
 import { getByNameCore } from "@grucloud/core/Common.js";
@@ -8,6 +17,24 @@ import { tagResource, untagResource } from "./EC2Common.js";
 
 const findId = () => get("AllocationId");
 const pickId = pick(["AllocationId"]);
+
+// "ELB app/my-load-balancer/50dc6c495c0c9188" for an application load balancer
+const fetchNetworkInterfaceDescription = ({ endpoint }) =>
+  pipe(
+    ({ NetworkInterfaceId }) => ({
+      Filters: [{ Name: "network-interface-id", Values: [NetworkInterfaceId] }],
+    }),
+    endpoint().describeNetworkInterfaces,
+    get("NetworkInterfaces[0].Description")
+  );
+
+// AWS allocates the addresses of the application load balancers, and lists them with the others.
+// The user cannot choose these addresses, contrary to the ones of the network load balancers.
+const managedByOther = () =>
+  pipe(
+    get("NetworkInterfaceDescription", ""),
+    callProp("startsWith", "ELB app/")
+  );
 
 const decorate = ({ endpoint, lives, config }) =>
   pipe(
@@ -23,7 +50,15 @@ const decorate = ({ endpoint, lives, config }) =>
             config.region
           }:${config.accountId()}:eip-allocation/${AllocationId}`
       ),
-    })
+    }),
+    when(
+      get("NetworkInterfaceId"),
+      assign({
+        NetworkInterfaceDescription: fetchNetworkInterfaceDescription({
+          endpoint,
+        }),
+      })
+    )
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/MyModule.html
@@ -39,6 +74,7 @@ export const EC2ElasticIpAddress = ({ compare }) => ({
     "AllocationId",
     "AssociationId",
     "NetworkInterfaceId",
+    "NetworkInterfaceDescription",
     "NetworkInterfaceOwnerId",
     "PrivateIpAddress",
     "PublicIpv4Pool",
@@ -49,6 +85,7 @@ export const EC2ElasticIpAddress = ({ compare }) => ({
   dependencies: {},
   findName: findNameInTagsOrId({ findId }),
   findId,
+  managedByOther,
   ignoreErrorCodes: ["InvalidAllocationID.NotFound"],
   getById: {
     method: "describeAddresses",
