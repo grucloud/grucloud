@@ -1,6 +1,7 @@
 import assert from "node:assert";
 import {
   all,
+  and,
   assign,
   callProp,
   eq,
@@ -11,6 +12,7 @@ import {
   isObject,
   isString,
   map,
+  not,
   omit,
   or,
   pipe,
@@ -309,7 +311,10 @@ export const generateCode = ({
       generatorMain,
 
       tap.if(
-        () => commandOptions.download,
+        pipe(
+          () => commandOptions,
+          and(get("download"), not(get("skipAssets")))
+        ),
         () =>
           downloadAssets({
             specs,

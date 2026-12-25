@@ -10,6 +10,7 @@ import {
   get,
   includes,
   map,
+  not,
   pipe,
   tap,
   when,
@@ -157,10 +158,8 @@ export const generateCode = ({
       filterModel: pipe(() => ({ providerConfig }), azFilterModel),
     }),
     generatorMain,
-    () => ({
-      specs,
-      commandOptions,
-      programOptions,
-    }),
-    downloadAssets
+    tap.if(
+      pipe(() => commandOptions, not(get("skipAssets"))),
+      () => downloadAssets({ specs, commandOptions, programOptions })
+    )
   )();
