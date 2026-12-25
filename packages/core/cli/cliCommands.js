@@ -1024,9 +1024,9 @@ const processDestroyPlans = ({
         }),
         doPlansDestroy
       ),
-      tap(() => {
+      () => {
         console.log("Abort destroying plan");
-      })
+      }
     )
   )();
 
@@ -1131,19 +1131,24 @@ const planDestroy = ({
             ),
           }),
           assign({ error: some(get("error")) }),
+          // What is left. When nothing was destroyed, the lives of the query are still right.
           assign({
-            lives: pipe(
-              () => infra,
-              listDoOk({
-                ws,
-                mapGloblalNameToResource,
-                commandOptions,
-                programOptions,
-              }),
-              tap((result) => {
-                assert(result);
-              }),
-              get("lives")
+            lives: switchCase(
+              pipe(get("resultDestroy"), isEmpty),
+              pipe(get("lives"), when(get("results"), filterShow)),
+              pipe(
+                () => infra,
+                listDoOk({
+                  ws,
+                  mapGloblalNameToResource,
+                  commandOptions,
+                  programOptions,
+                }),
+                tap((result) => {
+                  assert(result);
+                }),
+                get("lives")
+              )
             ),
           }),
           saveToJson({

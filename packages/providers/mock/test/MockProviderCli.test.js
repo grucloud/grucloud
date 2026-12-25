@@ -44,6 +44,22 @@ const answer = (value) =>
   });
 const apply = callProp("planApply", {});
 
+const countListings = (t) =>
+  tap((provider) => {
+    t.listLives = t.mock.method(provider, "spinnersStartListLives").mock;
+  });
+const testDestroy = ({ t, options, expected }) =>
+  pipe(
+    tap(() => {
+      t.listLives.resetCalls();
+    }),
+    command("planDestroy")({ force: true, ...options }),
+    ({ lives }) => {
+      assert(lives.results);
+      assert.equal(t.listLives.callCount(), expected);
+    }
+  );
+
 describe("MockProviderCli", function () {
   it(
     "init and uninit error",
@@ -139,4 +155,14 @@ describe("MockProviderCli", function () {
       assert
     )
   );
+  it("destroy lists what is left, unless nothing was destroyed", (t) =>
+    pipe(
+      createCli(countListings(t)),
+      tap(force("planApply")),
+      tap(testDestroy({ t, options: { name: "not-found" }, expected: 0 })),
+      answer(false),
+      tap(testDestroy({ t, options: { force: false }, expected: 0 })),
+      tap(testDestroy({ t, options: { name: "volume" }, expected: 1 })),
+      force("planDestroy")
+    )());
 });
