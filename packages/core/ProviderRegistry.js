@@ -55,9 +55,9 @@ const makeRegisterPass = ({ register }) =>
     )
   );
 
-// The name of a resource may come from its dependencies, which may be declared after it:
+// Registers all the resources. The name of a resource may come from its dependencies, which may be declared after it:
 // try again as long as it registers other resources. What remains is an error.
-const makeRegisterPending =
+const makeRegisterAll =
   ({ register, registerPass }) =>
   (resources) =>
     pipe(
@@ -68,7 +68,7 @@ const makeRegisterPending =
         undefined,
         eq(size, size(resources)),
         forEach(register),
-        makeRegisterPending({ register, registerPass })
+        makeRegisterAll({ register, registerPass })
       )
     );
 
@@ -89,17 +89,11 @@ const buildTree = reduce(
 export const createRegistry = pipe(
   pick(["mapGloblalNameToResource"]),
   assign({
-    // The resources in the order of their declaration, before they have a name
-    declared: () => new Set(),
     resourceMap: () => new Map(),
     state: () => ({ tree: undefined }),
   }),
   assign({
     register: makeRegister,
-    targetResourcesAdd: ({ declared }) =>
-      tap((resource) => {
-        declared.add(resource);
-      }),
     getTargetResources:
       ({ resourceMap }) =>
       () =>
@@ -136,12 +130,10 @@ export const createRegistry = pipe(
       pipe(() => getTargetResources(), pluck("groupType"), uniq),
   }),
   assign({
-    registerDeclared: ({ declared, ...registry }) =>
-      pipe(() => [...declared], makeRegisterPending(registry)),
+    registerAll: makeRegisterAll,
   }),
   pick([
-    "targetResourcesAdd",
-    "registerDeclared",
+    "registerAll",
     "getTargetResources",
     "getResourcesTree",
     "getResourcesByType",

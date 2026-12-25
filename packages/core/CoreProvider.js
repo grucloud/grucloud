@@ -27,8 +27,6 @@ import {
   pipe,
   pluck,
   prepend,
-  reduce,
-  set,
   size,
   switchCase,
   tap,
@@ -60,32 +58,6 @@ import { createPlans } from "./ProviderPlans.js";
 import { createRegistry } from "./ProviderRegistry.js";
 import { createSpinners } from "./ProviderSpinners.js";
 const logger = createLogger({ prefix: "CoreProvider" });
-
-const groupName = switchCase(isEmpty, "", pipe(append(".")));
-
-// Creates the functions which declare the resources, by group: { Compute: { makeDisk } }
-// They are part of the provider, hence they look it up when they are called.
-const createResourceMakers = ({ getProvider, getSpecs, getProgramOptions }) =>
-  pipe(
-    getSpecs,
-    filterOut(get("listOnly")),
-    reduce(
-      (makers, spec) =>
-        pipe(
-          makers,
-          set(
-            `${groupName(spec.group)}make${spec.type}`,
-            () => (params) =>
-              spec.makeResource({
-                provider: getProvider(),
-                spec,
-                programOptions: getProgramOptions(),
-              })(params)
-          )
-        ),
-      {}
-    )
-  )();
 
 const buildProviderConfig = ({ config = {}, providerName, programOptions }) =>
   pipe(
@@ -152,20 +124,14 @@ const makeGetProviderConfig =
     buildProviderConfig({ config: makeConfig(), providerName, programOptions });
 
 const makeTargetResourcesBuildMap =
-  ({
-    getSpecs,
-    getProvider,
-    getProgramOptions,
-    targetResourcesAdd,
-    registerDeclared,
-  }) =>
+  ({ getSpecs, getProvider, getProgramOptions, registerAll }) =>
   (resourcesSpec = []) =>
     pipe(
       tap(() => {
         assert(resourcesSpec);
       }),
       () => resourcesSpec,
-      map(({ type, group, ...other }) =>
+      map(({ type, group = "", ...other }) =>
         pipe(
           tap(() => {
             assert(type);
@@ -179,11 +145,10 @@ const makeTargetResourcesBuildMap =
             programOptions: getProgramOptions(),
             spec,
           }),
-          ResourceMaker,
-          targetResourcesAdd
+          ResourceMaker
         )()
       ),
-      registerDeclared
+      registerAll
     )();
 
 const makeGetSpecs = ({ getProviderConfig, fnSpecs }) =>
@@ -568,7 +533,6 @@ const buildProvider = ({
   listLives,
   listTargets,
   listConfig,
-  targetResourcesAdd,
   getClient,
   getResource,
   getResourcesByType,
@@ -584,7 +548,6 @@ const buildProvider = ({
   getSpecs,
   generateCode,
   getListHof,
-  resourceMakers,
 }) => ({
   toString,
   directory,
@@ -607,7 +570,6 @@ const buildProvider = ({
   listLives,
   listTargets,
   listConfig,
-  targetResourcesAdd,
   getClient,
   getResource,
   getResourcesByType,
@@ -634,7 +596,6 @@ const buildProvider = ({
   getSpecs,
   generateCode,
   getListHof,
-  ...resourceMakers,
 });
 
 const CoreProvider = ({
@@ -741,7 +702,6 @@ const CoreProvider = ({
     }),
     assign({
       startBase: makeStartBase,
-      resourceMakers: createResourceMakers,
     }),
     (ctx) =>
       pipe(

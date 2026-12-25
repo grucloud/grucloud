@@ -850,6 +850,8 @@ export const fnSpecs = pipe(
         namespace: {
           type: "Namespace",
         },
+        // The AWS role that the pods assume: { name: "my-role", provider: "aws" }
+        role: { type: "Role", group: "IAM", providerType: "aws" },
       },
       inferName: inferNameNamespace,
       Client: createResourceNamespace({

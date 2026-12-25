@@ -4,10 +4,7 @@ import { before, describe, it } from "node:test";
 import { GoogleProvider } from "../GoogleProvider.js";
 import { Cli } from "@grucloud/core/cli/cliCommands.js";
 
-import {
-  testPlanDeploy,
-  testPlanDestroy,
-} from "@grucloud/core/E2ETestUtils.js";
+import { testPlanDeploy } from "@grucloud/core/E2ETestUtils.js";
 
 describe.skip("GcpServiceAccount", function () {
   const types = ["ServiceAccount"];
@@ -21,15 +18,20 @@ describe.skip("GcpServiceAccount", function () {
       config: () => ({
         projectId: "grucloud-test",
       }),
-    });
-
-    state.serviceAccount = state.provider.iam.makeServiceAccount({
-      name: serviceAccountName,
-      properties: () => ({
-        serviceAccount: {
-          displayName: serviceAccountDisplayName,
-        },
-      }),
+      createResources: [
+        () => [
+          {
+            type: "ServiceAccount",
+            group: "iam",
+            properties: () => ({
+              accountId: serviceAccountName,
+              serviceAccount: {
+                displayName: serviceAccountDisplayName,
+              },
+            }),
+          },
+        ],
+      ],
     });
   });
 
@@ -42,7 +44,10 @@ describe.skip("GcpServiceAccount", function () {
         planResult: { create: 1, destroy: 0 },
       }),
       testPlanDeploy,
-      () => state.serviceAccount.getLive(),
+      () =>
+        state.provider
+          .resources()
+          .iam.ServiceAccount[serviceAccountName].getLive(),
       tap((serviceAccountLive) => {
         assert(serviceAccountLive);
       }),

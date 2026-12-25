@@ -18,7 +18,6 @@ import {
   unless,
   values,
 } from "riocuru";
-import { ResourceMaker } from "./CoreResource.js";
 const buildGroupKey = unless(isEmpty, prepend("::"));
 
 const resourceKeyDefault = pipe(
@@ -39,9 +38,6 @@ const resourceKeyDefault = pipe(
     live,
   }) => `${providerName}${buildGroupKey(group)}::${type}::${name ?? id}`
 );
-
-const defaultConfig = ({ config = {}, provider }) =>
-  pipe(() => config, defaultsDeep(provider.getConfig()))();
 
 const SpecDefault = ({ providerName }) => ({
   providerName,
@@ -86,23 +82,6 @@ const SpecDefault = ({ providerName }) => ({
         assert(live, `Cannot find default resource`);
       })
     )(),
-  makeResource:
-    ({ provider, spec, programOptions }) =>
-    (params) =>
-      pipe(
-        params,
-        assign({
-          spec,
-          provider,
-          config: pipe(
-            () => ({ provider, config: params.config }),
-            defaultConfig
-          ),
-          programOptions,
-        }),
-        ResourceMaker,
-        tap(provider.targetResourcesAdd)
-      ),
 });
 const buildGroupType = ({ group, type }) => `${group}::${type}`;
 

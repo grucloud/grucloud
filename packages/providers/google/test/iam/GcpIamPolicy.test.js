@@ -2,11 +2,10 @@ import assert from "node:assert";
 import { GoogleProvider } from "../../GoogleProvider.js";
 import {
   callProp,
-  filter,
   find,
   get,
   isDeepEqual,
-  map,
+  last,
   pipe,
   prepend,
   tap,
@@ -27,35 +26,42 @@ describe.skip("GcpIamPolicy", function () {
     members: ["serviceAccount:grucloud@grucloud-test.iam.gserviceaccount.com"],
   };
   before(function () {
+    const saName = pipe(randomUUID, callProp("slice", 0, 15), prepend("sa-"))();
     state.provider = GoogleProvider({
       config: () => ({
         projectId: "grucloud-test",
       }),
-    });
-
-    const saName = pipe(randomUUID, callProp("slice", 0, 15), prepend("sa-"))();
-    state.serviceAccount = state.provider.iam.makeServiceAccount({
-      name: saName,
-      properties: () => ({
-        accountId: saName,
-        serviceAccount: {
-          displayName: saName,
-        },
-      }),
-    });
-    state.iamPolicy = state.provider.iam.makePolicy({
-      name: "iam-policy",
-      dependencies: { serviceAccount: state.serviceAccount },
-      properties: ({ dependencies: { serviceAccount } }) => ({
-        policy: {
-          bindings: [
-            {
-              role: "roles/editor",
-              members: [`serviceAccount:${serviceAccount.live?.email}`],
-            },
-          ],
-        },
-      }),
+      createResources: [
+        () => [
+          {
+            type: "ServiceAccount",
+            group: "iam",
+            properties: () => ({
+              accountId: saName,
+              serviceAccount: {
+                displayName: saName,
+              },
+            }),
+          },
+          {
+            type: "Policy",
+            group: "iam",
+            name: "iam-policy",
+            properties: () => ({
+              policy: {
+                bindings: [
+                  {
+                    role: "roles/editor",
+                    members: [
+                      `serviceAccount:${saName}@grucloud-test.iam.gserviceaccount.com`,
+                    ],
+                  },
+                ],
+              },
+            }),
+          },
+        ],
+      ],
     });
 
     return state.provider.start();
@@ -79,7 +85,9 @@ describe.skip("GcpIamPolicy", function () {
     pipe(
       () => ({ provider: state.provider, types }),
       testPlanDeploy,
-      () => state.iamPolicy.getLive(),
+      () => state.provider.getTargetResources(),
+      last,
+      callProp("getLive"),
       tap((live) => {
         assert(
           pipe(

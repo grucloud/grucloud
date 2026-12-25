@@ -142,15 +142,11 @@ describe("CoreProvider start", function () {
       })
     ));
 
-  it("gives itself to the resources made with its make functions", () =>
+  it("gives itself to its resources", () =>
     pipe(
       {
         createResources: [
-          pipe(
-            get("provider.Compute"),
-            callProp("makeDisk", { name: "disk" }),
-            () => []
-          ),
+          () => [{ type: "Disk", group: "Compute", name: "disk" }],
         ],
       },
       createProvider,

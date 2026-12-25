@@ -1,15 +1,7 @@
-import assert from "node:assert";
-import { before, describe, it } from "node:test";
-import { pipe } from "riocuru";
-import { K8sProvider } from "../K8sProvider.js";
-import {
-  testPlanDeploy,
-  testPlanDestroy,
-} from "@grucloud/core/E2ETestUtils.js";
+import { describe, it } from "node:test";
+import { applyAndDestroy } from "./applyAndDestroy.js";
 
 describe("K8sProvider", function () {
-  const state = {};
-
   const myNamespace = "test";
 
   const deploymentWebName = "web-deployment";
@@ -37,31 +29,157 @@ describe("K8sProvider", function () {
     label: "db",
   };
 
-  before(function () {
-    state.provider = K8sProvider({
-      config: () => ({}),
-    });
-
-    state.namespace = state.provider.makeNamespace({
-      properties: ({}) => ({
-        metadata: {
-          name: myNamespace,
+  const deploymentContent = {
+    metadata: {
+      name: deploymentWebName,
+      namespace: myNamespace,
+      labels: {
+        app: labelApp,
+      },
+    },
+    spec: {
+      replicas: 3,
+      selector: {
+        matchLabels: {
+          app: labelApp,
         },
+      },
+      template: {
+        metadata: {
+          labels: {
+            app: labelApp,
+          },
+        },
+        spec: {
+          containers: [
+            {
+              name: "nginx",
+              image: "nginx:1.14.2",
+              ports: [
+                {
+                  containerPort: 80,
+                },
+              ],
+            },
+          ],
+        },
+      },
+    },
+  };
+
+  const statefulPostgresContent = {
+    metadata: {
+      name: postgres.statefulSetName,
+      namespace: myNamespace,
+      labels: {
+        app: postgres.label,
+      },
+    },
+    spec: {
+      serviceName: "postgres",
+      replicas: 1,
+      selector: {
+        matchLabels: {
+          app: postgres.label,
+        },
+      },
+      template: {
+        metadata: {
+          labels: {
+            app: postgres.label,
+          },
+        },
+        spec: {
+          containers: [
+            {
+              name: "postgres",
+              image: "postgres:10-alpine",
+              ports: [
+                {
+                  containerPort: 5432,
+                  name: "postgres",
+                },
+              ],
+              volumeMounts: [
+                {
+                  name: pv.name,
+                  mountPath: "/var/lib/postgresql",
+                },
+              ],
+              env: [
+                {
+                  name: "POSTGRES_USER",
+                  valueFrom: {
+                    configMapKeyRef: {
+                      name: configMapName,
+                      key: "POSTGRES_USER",
+                    },
+                  },
+                },
+
+                {
+                  name: "POSTGRES_PASSWORD",
+                  valueFrom: {
+                    configMapKeyRef: {
+                      name: configMapName,
+                      key: "POSTGRES_PASSWORD",
+                    },
+                  },
+                },
+                {
+                  name: "POSTGRES_DB",
+                  valueFrom: {
+                    configMapKeyRef: {
+                      name: configMapName,
+                      key: "POSTGRES_DB",
+                    },
+                  },
+                },
+              ],
+            },
+          ],
+        },
+      },
+      volumeClaimTemplates: [
+        {
+          metadata: {
+            name: pv.name,
+          },
+          spec: {
+            accessModes: ["ReadWriteOnce"],
+            resources: {
+              requests: {
+                storage: "1Gi",
+              },
+            },
+          },
+        },
+      ],
+    },
+  };
+
+  const createResources = () => [
+    {
+      type: "Namespace",
+      properties: ({}) => ({
+        metadata: { name: myNamespace },
       }),
-    });
+    },
 
-    state.serviceAccount = state.provider.makeServiceAccount({
-      name: serviceAccountName,
-      dependencies: { namespace: state.namespace },
-      properties: () => ({}),
-    });
+    {
+      type: "ServiceAccount",
+      properties: () => ({
+        metadata: { name: serviceAccountName, namespace: myNamespace },
+      }),
+    },
 
-    state.clusterRole = state.provider.makeClusterRole({
-      name: clusterRoleName,
+    {
+      type: "ClusterRole",
       properties: () => ({
         apiVersion: "rbac.authorization.k8s.io/v1",
         kind: "ClusterRole",
         metadata: {
+          name: clusterRoleName,
           labels: {
             "app.kubernetes.io/name": "alb-ingress-controller",
           },
@@ -87,16 +205,13 @@ describe("K8sProvider", function () {
           },
         ],
       }),
-    });
+    },
 
-    state.clusterRoleBinding = state.provider.makeClusterRole({
-      name: clusterRoleBindingName,
-      dependencies: {
-        clusterRole: state.clusterRole,
-        serviceAccount: state.serviceAccount,
-      },
+    {
+      type: "ClusterRole",
       properties: () => ({
         metadata: {
+          name: clusterRoleBindingName,
           labels: {
             "app.kubernetes.io/name": "alb-ingress-controller",
           },
@@ -104,53 +219,55 @@ describe("K8sProvider", function () {
         roleRef: {
           apiGroup: "rbac.authorization.k8s.io",
           kind: "ClusterRole",
-          name: state.clusterRole.name,
+          name: clusterRoleName,
         },
         subjects: [
           {
             kind: "ServiceAccount",
-            name: state.serviceAccount.name,
+            name: serviceAccountName,
             namespace: "kube-system",
           },
         ],
       }),
-    });
+    },
 
-    state.role = state.provider.makeClusterRole({
-      name: roleName,
-      properties: () => ({}),
-    });
+    {
+      type: "ClusterRole",
+      properties: () => ({ metadata: { name: roleName } }),
+    },
 
-    state.secret = state.provider.makeSecret({
-      name: secretName,
-      dependencies: { namespace: state.namespace },
-      properties: () => ({}),
-    });
-
-    state.configMap = state.provider.makeConfigMap({
-      name: configMapName,
-      dependencies: { namespace: state.namespace },
+    {
+      type: "Secret",
       properties: () => ({
+        metadata: { name: secretName, namespace: myNamespace },
+      }),
+    },
+
+    {
+      type: "ConfigMap",
+      properties: () => ({
+        metadata: { name: configMapName, namespace: myNamespace },
         data: {
           POSTGRES_USER: "dbuser",
           POSTGRES_PASSWORD: "peggy went to the market",
           POSTGRES_DB: "main",
         },
       }),
-    });
+    },
 
-    state.storageClass = state.provider.makeStorageClass({
-      name: storageClassName,
+    {
+      type: "StorageClass",
       properties: () => ({
+        metadata: { name: storageClassName },
         provisioner: "kubernetes.io/no-provisioner",
         volumeBindingMode: "WaitForFirstConsumer",
       }),
-    });
+    },
 
-    state.serviceWeb = state.provider.makeService({
-      name: serviceWebName,
-      dependencies: { namespace: state.namespace },
+    {
+      type: "Service",
       properties: () => ({
+        metadata: { name: serviceWebName, namespace: myNamespace },
         spec: {
           selector: {
             app: labelApp,
@@ -164,44 +281,12 @@ describe("K8sProvider", function () {
           ],
         },
       }),
-    });
+    },
 
-    state.ingress = state.provider.makeIngress({
-      name: "ingress",
-      dependencies: {
-        namespace: state.namespace,
-        serviceWeb: state.serviceWeb,
-      },
+    {
+      type: "PersistentVolume",
       properties: () => ({
-        spec: {
-          rules: [
-            {
-              http: {
-                paths: [
-                  {
-                    path: "/",
-                    pathType: "Prefix",
-                    backend: {
-                      service: {
-                        name: serviceWebName,
-                        port: {
-                          number: 80,
-                        },
-                      },
-                    },
-                  },
-                ],
-              },
-            },
-          ],
-        },
-      }),
-    });
-
-    state.persistentVolume = state.provider.makePersistentVolume({
-      name: pv.name,
-      dependencies: { namespace: state.namespace },
-      properties: () => ({
+        metadata: { name: pv.name },
         spec: {
           accessModes: ["ReadWriteOnce"],
           capacity: {
@@ -212,170 +297,19 @@ describe("K8sProvider", function () {
           },
         },
       }),
-    });
+    },
 
-    const deploymentContent = ({ labelApp }) => ({
-      metadata: {
-        labels: {
-          app: labelApp,
-        },
-      },
-      spec: {
-        replicas: 3,
-        selector: {
-          matchLabels: {
-            app: labelApp,
-          },
-        },
-        template: {
-          metadata: {
-            labels: {
-              app: labelApp,
-            },
-          },
-          spec: {
-            containers: [
-              {
-                name: "nginx",
-                image: "nginx:1.14.2",
-                ports: [
-                  {
-                    containerPort: 80,
-                  },
-                ],
-              },
-            ],
-          },
-        },
-      },
-    });
+    {
+      type: "Deployment",
+      properties: () => deploymentContent,
+    },
 
-    state.deployment = state.provider.makeDeployment({
-      name: deploymentWebName,
-      dependencies: {
-        namespace: state.namespace,
-        configMap: state.configMap,
-      },
-      properties: ({ dependencies: { configMap } }) =>
-        pipe(() => ({ labelApp, configMap }), deploymentContent)(),
-    });
+    {
+      type: "StatefulSet",
+      properties: () => statefulPostgresContent,
+    },
+  ];
 
-    const statefulPostgresContent = ({ label, pvName }) => ({
-      metadata: {
-        labels: {
-          app: label,
-        },
-      },
-      spec: {
-        serviceName: "postgres",
-        replicas: 1,
-        selector: {
-          matchLabels: {
-            app: label,
-          },
-        },
-        template: {
-          metadata: {
-            labels: {
-              app: label,
-            },
-          },
-          spec: {
-            containers: [
-              {
-                name: "postgres",
-                image: "postgres:10-alpine",
-                ports: [
-                  {
-                    containerPort: 5432,
-                    name: "postgres",
-                  },
-                ],
-                volumeMounts: [
-                  {
-                    name: pvName,
-                    mountPath: "/var/lib/postgresql",
-                  },
-                ],
-                env: [
-                  {
-                    name: "POSTGRES_USER",
-                    valueFrom: {
-                      configMapKeyRef: {
-                        name: configMapName,
-                        key: "POSTGRES_USER",
-                      },
-                    },
-                  },
-
-                  {
-                    name: "POSTGRES_PASSWORD",
-                    valueFrom: {
-                      configMapKeyRef: {
-                        name: configMapName,
-                        key: "POSTGRES_PASSWORD",
-                      },
-                    },
-                  },
-                  {
-                    name: "POSTGRES_DB",
-                    valueFrom: {
-                      configMapKeyRef: {
-                        name: configMapName,
-                        key: "POSTGRES_DB",
-                      },
-                    },
-                  },
-                ],
-              },
-            ],
-          },
-        },
-        volumeClaimTemplates: [
-          {
-            metadata: {
-              name: pvName,
-            },
-            spec: {
-              accessModes: ["ReadWriteOnce"],
-              resources: {
-                requests: {
-                  storage: "1Gi",
-                },
-              },
-            },
-          },
-        ],
-      },
-    });
-
-    state.statefulSetPostgres = state.provider.makeStatefulSet({
-      name: postgres.statefulSetName,
-      dependencies: {
-        namespace: state.namespace,
-        configMap: state.configMap,
-        persistentVolume: state.persistentVolume,
-      },
-      properties: ({ dependencies: { configMap } }) =>
-        pipe(
-          () => ({
-            label: postgres.label,
-            configMap,
-            pvName: pv.name,
-          }),
-          statefulPostgresContent
-        )(),
-    });
-    return state.provider.start();
-  });
-
-  it(
-    "k8s deployment apply and destroy",
-    pipe(
-      () => ({ provider: state.provider }),
-      testPlanDeploy,
-      () => ({ provider: state.provider }),
-      testPlanDestroy
-    )
-  );
+  it("k8s deployment apply and destroy", () =>
+    applyAndDestroy(createResources));
 });

@@ -1,15 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert";
-import {
-  assign,
-  callProp,
-  forEach,
-  get,
-  keys,
-  pipe,
-  pluck,
-  tap,
-} from "riocuru";
+import { assign, callProp, get, keys, pipe, pluck, tap } from "riocuru";
 import CoreProvider from "../CoreProvider.js";
 import { createRegistry } from "../ProviderRegistry.js";
 
@@ -87,13 +78,7 @@ const createResource = ({ name }) => ({
 const one = createResource({ name: "one" });
 const two = createResource({ name: "two" });
 
-const registerAll = (resources) => (registry) =>
-  pipe(
-    resources,
-    forEach(registry.targetResourcesAdd),
-    registry.registerDeclared,
-    () => registry
-  );
+const registerAll = (resources) => tap(callProp("registerAll", resources));
 
 // Creates a registry with these resources.
 const createRegistryWith = (resources) =>

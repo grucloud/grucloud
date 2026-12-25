@@ -5,58 +5,57 @@ import { randomUUID } from "node:crypto";
 import { before, describe, it } from "node:test";
 import { Cli } from "@grucloud/core/cli/cliCommands.js";
 
-import {
-  testPlanDeploy,
-  testPlanDestroy,
-} from "@grucloud/core/E2ETestUtils.js";
+import { testPlanDestroy } from "@grucloud/core/E2ETestUtils.js";
 
 describe.skip("GcpIamBinding", function () {
   const state = {};
   const types = ["Binding"];
   const roleEditor = "roles/editor";
 
-  const addSaAndBinding = (provider) =>
-    pipe(
-      randomUUID,
-      callProp("slice", 0, 15),
-      prepend("sa-"),
-      (saName) =>
-        provider.iam.makeServiceAccount({
-          name: saName,
-          properties: () => ({
-            accountId: saName,
-          }),
-        }),
-      (serviceAccount) =>
-        provider.iam.makeBinding({
-          name: roleEditor,
-          dependencies: { serviceAccounts: [serviceAccount] },
-          properties: ({}) => ({}),
-        })
-    )();
+  const createSaName = pipe(
+    randomUUID,
+    callProp("slice", 0, 15),
+    prepend("sa-")
+  );
 
-  before(function () {
-    state.provider = GoogleProvider({
+  const createResourcesOf = (saName) => () =>
+    [
+      {
+        type: "ServiceAccount",
+        group: "iam",
+        properties: () => ({ accountId: saName }),
+      },
+      {
+        type: "Binding",
+        group: "iam",
+        properties: () => ({ role: roleEditor }),
+        dependencies: () => ({ serviceAccounts: [saName] }),
+      },
+    ];
+
+  // Each provider has its own service account, with the same role.
+  const createProvider = pipe(
+    createSaName,
+    createResourcesOf,
+    (createResources) => ({
       config: () => ({
         projectId: "grucloud-test",
       }),
-    });
+      createResources: [createResources],
+    }),
+    GoogleProvider
+  );
 
-    const saName = pipe(randomUUID, callProp("slice", 0, 15), prepend("sa-"))();
-    state.serviceAccount = state.provider.iam.makeServiceAccount({
-      name: saName,
-      properties: () => ({
-        accountId: saName,
+  before(
+    pipe(
+      createProvider,
+      tap((provider) => {
+        state.provider = provider;
       }),
-    });
-    state.iamBindingServiceAccount = state.provider.iam.makeBinding({
-      name: roleEditor,
-      dependencies: { serviceAccounts: [state.serviceAccount] },
-      properties: ({}) => ({}),
-    });
+      callProp("start")
+    )
+  );
 
-    return state.provider.start();
-  });
   it(
     "iamBinding apply and destroy",
     pipe(
@@ -67,30 +66,22 @@ describe.skip("GcpIamBinding", function () {
       callProp("planApply", {
         commandOptions: { force: true },
       }),
-      () => state.iamBindingServiceAccount.getLive(),
+      () => state.provider.resources().iam.Binding[roleEditor].getLive(),
       tap((live) => {
         assert(live.members);
         assert(live.role);
       }),
       // A new provider with the same binding plans an update.
-      pipe(
-        () => ({
-          config: () => ({
-            projectId: "grucloud-test",
+      pipe(createProvider, (provider) =>
+        pipe(
+          () => ({
+            createStack: () => ({ provider }),
           }),
-        }),
-        GoogleProvider,
-        (provider) =>
-          pipe(
-            () => ({
-              createStack: () => ({ provider }),
-            }),
-            Cli,
-            tap(() => addSaAndBinding(provider)),
-            callProp("planQuery", {
-              commandOptions: { force: true },
-            })
-          )()
+          Cli,
+          callProp("planQuery", {
+            commandOptions: { force: true },
+          })
+        )()
       ),
       tap(({ error, resultQuery }) => {
         assert(!error, "planQuery failed");
@@ -104,23 +95,26 @@ describe.skip("GcpIamBinding", function () {
   );
 
   it("iamBindingEmail", function () {
+    const email = "user:joe@gmail.com";
     const provider = GoogleProvider({
       config: () => ({
         projectId: "grucloud-test",
       }),
+      createResources: [
+        () => [
+          {
+            type: "Binding",
+            group: "iam",
+            properties: () => ({ role: roleEditor, members: [email] }),
+          },
+        ],
+      ],
     });
-    const email = "user:joe@gmail.com";
     return pipe(
       () => ({
         createStack: () => ({ provider }),
       }),
       Cli,
-      tap(() => {
-        provider.iam.makeBinding({
-          name: roleEditor,
-          properties: ({}) => ({ members: [email] }),
-        });
-      }),
       tryCatch(
         callProp("planApply", {
           commandOptions: { force: true },
