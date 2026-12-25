@@ -48,7 +48,7 @@ export const createResources = () => [
           cpu: 0,
           essential: true,
           image: "nginx",
-          memory: 1024,
+          memory: 256,
           name: "nginx",
           portMappings: [
             {
@@ -83,7 +83,7 @@ export const createResources = () => [
           rollback: false,
         },
         maximumPercent: 150,
-        minimumHealthyPercent: 100,
+        minimumHealthyPercent: 0,
       },
       desiredCount: 1,
       enableECSManagedTags: true,

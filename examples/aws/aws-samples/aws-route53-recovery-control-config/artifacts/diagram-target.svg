@@ -58,11 +58,11 @@
 <g class="arrow"><title>AutoScalingGroup::tf-arc-asg -&gt; Subnet::tf-arc-VPC::tf-arc-PrivateSubnet-2</title>
 <path d="M323.62,1489.24L377.89,1489.24C409.55,1489.24 409.55,1710.07 441.22,1710.07L506.95,1710.07" fill="none" stroke="#707070"></path>
 <polygon points="516.95,1710.07 506.95,1706.57 506.95,1713.57" fill="#707070"></polygon></g>
-<g class="arrow"><title>AutoScalingGroup::tf-arc-asg -&gt; LaunchConfiguration::tf-arc-launch-config</title>
-<path d="M323.62,1489.24L377.89,1489.24C409.55,1489.24 409.55,1340.07 441.22,1340.07L493.66,1340.07" fill="none" stroke="#707070"></path>
-<polygon points="503.66,1340.07 493.66,1336.57 493.66,1343.57" fill="#707070"></polygon></g>
-<g class="arrow"><title>LaunchConfiguration::tf-arc-launch-config -&gt; SecurityGroup::sg::tf-arc-VPC::tf-arc-asg-sg</title>
-<path d="M793.43,1340.07L845.87,1340.07C862.87,1340.07 862.87,1395.91 879.87,1395.91L956.75,1395.91" fill="none" stroke="#707070"></path>
+<g class="arrow"><title>AutoScalingGroup::tf-arc-asg -&gt; LaunchTemplate::tf-arc-launch-template</title>
+<path d="M323.62,1489.24L377.89,1489.24C409.55,1489.24 409.55,1340.07 441.22,1340.07L542.09,1340.07" fill="none" stroke="#707070"></path>
+<polygon points="552.09,1340.07 542.09,1336.57 542.09,1343.57" fill="#707070"></polygon></g>
+<g class="arrow"><title>LaunchTemplate::tf-arc-launch-template -&gt; SecurityGroup::sg::tf-arc-VPC::tf-arc-asg-sg</title>
+<path d="M745,1340.07L845.87,1340.07C862.87,1340.07 862.87,1395.91 879.87,1395.91L956.75,1395.91" fill="none" stroke="#707070"></path>
 <polygon points="966.75,1395.91 956.75,1392.41 956.75,1399.41" fill="#707070"></polygon></g>
 <g class="arrow"><title>InternetGatewayAttachment::ig-attach::tf-arc-IGW::tf-arc-VPC -&gt; Vpc::tf-arc-VPC</title>
 <path d="M787.67,1636.07L845.87,1636.07C867.87,1636.07 867.87,1583.91 889.87,1583.91L1266.79,1583.91C1284.42,1583.91 1284.42,1519.57 1302.06,1519.57L1418.96,1519.57" fill="none" stroke="#707070"></path>
@@ -296,10 +296,10 @@
 <rect x="54.27" y="1461.24" width="269.34" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
 <text x="66.27" y="1483.24" font-size="16" font-weight="bold" fill="#707070">AutoScaling::AutoScalingGroup</text>
 <text x="66.27" y="1505.24" font-size="16" font-weight="normal" fill="#383838">tf-arc-asg</text></g>
-<g class="box"><title>LaunchConfiguration::tf-arc-launch-config</title>
-<rect x="503.66" y="1312.07" width="289.78" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="515.66" y="1334.07" font-size="16" font-weight="bold" fill="#707070">AutoScaling::LaunchConfiguration</text>
-<text x="515.66" y="1356.07" font-size="16" font-weight="normal" fill="#383838">tf-arc-launch-config</text></g>
+<g class="box"><title>LaunchTemplate::tf-arc-launch-template</title>
+<rect x="552.09" y="1312.07" width="192.91" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="564.09" y="1334.07" font-size="16" font-weight="bold" fill="#707070">EC2::LaunchTemplate</text>
+<text x="564.09" y="1356.07" font-size="16" font-weight="normal" fill="#383838">tf-arc-launch-template</text></g>
 <g class="box"><title>Table::nodejs-tutorial</title>
 <rect x="107.61" y="1866.62" width="162.67" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
 <text x="119.61" y="1888.62" font-size="16" font-weight="bold" fill="#707070">DynamoDB::Table</text>

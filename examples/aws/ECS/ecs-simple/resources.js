@@ -13,49 +13,7 @@ export const createResources = () => [
     }),
     dependencies: ({}) => ({
       subnets: ["Vpc::PubSubnetAz1", "Vpc::PubSubnetAz2"],
-      launchConfiguration:
-        "EC2ContainerService-cluster-EcsInstanceLc-COYK3CQZ0QRJ",
-    }),
-  },
-  {
-    type: "LaunchConfiguration",
-    group: "AutoScaling",
-    properties: ({}) => ({
-      BlockDeviceMappings: [
-        {
-          DeviceName: "/dev/xvda",
-          Ebs: {
-            VolumeSize: 30,
-            VolumeType: "gp2",
-          },
-        },
-      ],
-      EbsOptimized: false,
-      Image: {
-        Description: "Amazon Linux 2 AMI 2.0.20261223.0 x86_64 HVM gp2",
-      },
-      InstanceMonitoring: {
-        Enabled: true,
-      },
-      InstanceType: "t2.micro",
-      LaunchConfigurationName:
-        "EC2ContainerService-cluster-EcsInstanceLc-COYK3CQZ0QRJ",
-      UserData: `Content-Type: multipart/mixed; boundary="1f15191e3fe7ebb2094282e32ea108217183e16f27f6e8aa0b886ee04ec3"
-MIME-Version: 1.0
-
---1f15191e3fe7ebb2094282e32ea108217183e16f27f6e8aa0b886ee04ec3
-Content-Type: text/text/x-shellscript; charset="utf-8"
-Mime-Version: 1.0
-
-
-#!/bin/bash
-echo ECS_CLUSTER=cluster >> /etc/ecs/ecs.config
-echo 'ECS_CONTAINER_INSTANCE_TAGS={"my-tag":"my-value"}' >> /etc/ecs/ecs.config
---1f15191e3fe7ebb2094282e32ea108217183e16f27f6e8aa0b886ee04ec3--`,
-    }),
-    dependencies: ({}) => ({
-      instanceProfile: "ecsInstanceRole",
-      securityGroups: ["sg::Vpc::EcsSecurityGroup"],
+      launchTemplate: "EcsInstanceLt",
     }),
   },
   {
@@ -87,6 +45,47 @@ echo 'ECS_CONTAINER_INSTANCE_TAGS={"my-tag":"my-value"}' >> /etc/ecs/ecs.config
     dependencies: ({}) => ({
       vpc: "Vpc",
       internetGateway: "InternetGateway",
+    }),
+  },
+  {
+    type: "LaunchTemplate",
+    group: "EC2",
+    name: "EcsInstanceLt",
+    properties: ({}) => ({
+      LaunchTemplateData: {
+        BlockDeviceMappings: [
+          {
+            DeviceName: "/dev/xvda",
+            Ebs: {
+              VolumeSize: 30,
+              VolumeType: "gp2",
+            },
+          },
+        ],
+        Image: {
+          Description: "Amazon Linux AMI 2.0.20261221 x86_64 ECS HVM GP2",
+        },
+        InstanceType: "t2.micro",
+        Monitoring: {
+          Enabled: true,
+        },
+        UserData: `Content-Type: multipart/mixed; boundary="1f15191e3fe7ebb2094282e32ea108217183e16f27f6e8aa0b886ee04ec3"
+MIME-Version: 1.0
+
+--1f15191e3fe7ebb2094282e32ea108217183e16f27f6e8aa0b886ee04ec3
+Content-Type: text/text/x-shellscript; charset="utf-8"
+Mime-Version: 1.0
+
+
+#!/bin/bash
+echo ECS_CLUSTER=cluster >> /etc/ecs/ecs.config
+echo 'ECS_CONTAINER_INSTANCE_TAGS={"my-tag":"my-value"}' >> /etc/ecs/ecs.config
+--1f15191e3fe7ebb2094282e32ea108217183e16f27f6e8aa0b886ee04ec3--`,
+      },
+    }),
+    dependencies: ({}) => ({
+      iamInstanceProfile: "ecsInstanceRole",
+      securityGroups: ["sg::Vpc::EcsSecurityGroup"],
     }),
   },
   {

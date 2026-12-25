@@ -13,45 +13,7 @@ export const createResources = () => [
     }),
     dependencies: ({}) => ({
       subnets: ["Vpc::PubSubnetAz1", "Vpc::PubSubnetAz2"],
-      launchConfiguration:
-        "amazon-ecs-cli-setup-my-cluster-EcsInstanceLc-HWVeTO3QcmK1",
-    }),
-  },
-  {
-    type: "LaunchConfiguration",
-    group: "AutoScaling",
-    properties: ({}) => ({
-      AssociatePublicIpAddress: true,
-      BlockDeviceMappings: [],
-      EbsOptimized: false,
-      Image: {
-        Description: "Amazon Linux AMI 2.0.20261221 x86_64 ECS HVM GP2",
-      },
-      InstanceMonitoring: {
-        Enabled: true,
-      },
-      InstanceType: "t2.small",
-      LaunchConfigurationName:
-        "amazon-ecs-cli-setup-my-cluster-EcsInstanceLc-HWVeTO3QcmK1",
-      UserData: `Content-Type: multipart/mixed; boundary="9d473c52461ae3bbe1e3ac2cf352ccaee391db0c1d2135a7967b4fe54feb"
-MIME-Version: 1.0
-
---9d473c52461ae3bbe1e3ac2cf352ccaee391db0c1d2135a7967b4fe54feb
-Content-Type: text/text/x-shellscript; charset="utf-8"
-Mime-Version: 1.0
-
-
-#!/bin/bash
-echo ECS_CLUSTER=my-cluster >> /etc/ecs/ecs.config
-echo 'ECS_CONTAINER_INSTANCE_TAGS={"my-tag":"my-value"}' >> /etc/ecs/ecs.config
---9d473c52461ae3bbe1e3ac2cf352ccaee391db0c1d2135a7967b4fe54feb--`,
-    }),
-    dependencies: ({}) => ({
-      instanceProfile:
-        "amazon-ecs-cli-setup-my-cluster-EcsInstanceProfile-1V2DBJVUCN7IT",
-      securityGroups: [
-        "sg::Vpc::amazon-ecs-cli-setup-my-cluster-EcsSecurityGroup-1M3ZGBGN81ILF",
-      ],
+      launchTemplate: "amazon-ecs-cli-setup-my-cluster-EcsInstanceLt",
     }),
   },
   {
@@ -73,6 +35,54 @@ echo 'ECS_CONTAINER_INSTANCE_TAGS={"my-tag":"my-value"}' >> /etc/ecs/ecs.config
     dependencies: ({}) => ({
       vpc: "Vpc",
       internetGateway: "InternetGateway",
+    }),
+  },
+  {
+    type: "LaunchTemplate",
+    group: "EC2",
+    name: "amazon-ecs-cli-setup-my-cluster-EcsInstanceLt",
+    properties: ({ getId }) => ({
+      LaunchTemplateData: {
+        Image: {
+          Description: "Amazon Linux AMI 2.0.20261221 x86_64 ECS HVM GP2",
+        },
+        InstanceType: "t2.small",
+        Monitoring: {
+          Enabled: true,
+        },
+        NetworkInterfaces: [
+          {
+            AssociatePublicIpAddress: true,
+            DeviceIndex: 0,
+            Groups: [
+              `${getId({
+                type: "SecurityGroup",
+                group: "EC2",
+                name: "sg::Vpc::amazon-ecs-cli-setup-my-cluster-EcsSecurityGroup-1M3ZGBGN81ILF",
+              })}`,
+            ],
+          },
+        ],
+        UserData: `Content-Type: multipart/mixed; boundary="9d473c52461ae3bbe1e3ac2cf352ccaee391db0c1d2135a7967b4fe54feb"
+MIME-Version: 1.0
+
+--9d473c52461ae3bbe1e3ac2cf352ccaee391db0c1d2135a7967b4fe54feb
+Content-Type: text/text/x-shellscript; charset="utf-8"
+Mime-Version: 1.0
+
+
+#!/bin/bash
+echo ECS_CLUSTER=my-cluster >> /etc/ecs/ecs.config
+echo 'ECS_CONTAINER_INSTANCE_TAGS={"my-tag":"my-value"}' >> /etc/ecs/ecs.config
+--9d473c52461ae3bbe1e3ac2cf352ccaee391db0c1d2135a7967b4fe54feb--`,
+      },
+    }),
+    dependencies: ({}) => ({
+      iamInstanceProfile:
+        "amazon-ecs-cli-setup-my-cluster-EcsInstanceProfile-1V2DBJVUCN7IT",
+      securityGroups: [
+        "sg::Vpc::amazon-ecs-cli-setup-my-cluster-EcsSecurityGroup-1M3ZGBGN81ILF",
+      ],
     }),
   },
   {

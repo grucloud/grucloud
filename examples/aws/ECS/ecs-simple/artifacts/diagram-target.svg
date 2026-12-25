@@ -1,65 +1,65 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1804.66" height="711.64" viewBox="-40 -72 1804.66 711.64" font-family="Helvetica, Arial, sans-serif"><rect x="-40" y="-72" width="1804.66" height="711.64" fill="#fafafa" stroke="#fafafa"></rect>
-<text x="765.12" y="-40" font-size="22" font-weight="bold" fill="#383838">Project ecs-simple</text>
-<text x="803.65" y="-14" font-size="16" font-weight="bold" fill="#707070">Target Diagram</text>
-<g class="frame"><rect x="-24" y="0" width="1772.66" height="623.64" fill="#f5f5f5" stroke="#f5f5f5"></rect>
+<svg xmlns="http://www.w3.org/2000/svg" width="1793.14" height="711.64" viewBox="-40 -72 1793.14 711.64" font-family="Helvetica, Arial, sans-serif"><rect x="-40" y="-72" width="1793.14" height="711.64" fill="#fafafa" stroke="#fafafa"></rect>
+<text x="759.36" y="-40" font-size="22" font-weight="bold" fill="#383838">Project ecs-simple</text>
+<text x="797.89" y="-14" font-size="16" font-weight="bold" fill="#707070">Target Diagram</text>
+<g class="frame"><rect x="-24" y="0" width="1761.14" height="623.64" fill="#f5f5f5" stroke="#f5f5f5"></rect>
 <text x="-12" y="611.64" font-size="20" font-weight="bold" fill="#707070">Provider aws</text></g>
-<g class="frame"><rect x="-16" y="8" width="1756.66" height="575.64" fill="#eeeeee" stroke="#eeeeee"></rect>
+<g class="frame"><rect x="-16" y="8" width="1745.14" height="575.64" fill="#eeeeee" stroke="#eeeeee"></rect>
 <text x="-4" y="571.64" font-size="20" font-weight="bold" fill="#707070"></text></g>
 <g class="arrow"><title>AutoScalingGroup::EcsInstanceAsg -&gt; Subnet::Vpc::PubSubnetAz1</title>
-<path d="M945.42,398.87L945.42,398.87C967.42,398.87 967.42,386 989.42,386L1279.2,386C1296.2,386 1296.2,261.9 1313.2,261.9L1337.19,261.9" fill="none" stroke="#707070"></path>
-<polygon points="1347.19,261.9 1337.19,258.4 1337.19,265.4" fill="#707070"></polygon></g>
+<path d="M945.42,398.87L945.42,398.87C967.42,398.87 967.42,386 989.42,386L1267.68,386C1284.68,386 1284.68,261.9 1301.68,261.9L1325.67,261.9" fill="none" stroke="#707070"></path>
+<polygon points="1335.67,261.9 1325.67,258.4 1325.67,265.4" fill="#707070"></polygon></g>
 <g class="arrow"><title>AutoScalingGroup::EcsInstanceAsg -&gt; Subnet::Vpc::PubSubnetAz2</title>
-<path d="M945.42,398.87L945.42,398.87C967.42,398.87 967.42,396 989.42,396L1279.2,396C1296.2,396 1296.2,335.9 1313.2,335.9L1337.19,335.9" fill="none" stroke="#707070"></path>
-<polygon points="1347.19,335.9 1337.19,332.4 1337.19,339.4" fill="#707070"></polygon></g>
-<g class="arrow"><title>AutoScalingGroup::EcsInstanceAsg -&gt; LaunchConfiguration::EC2ContainerService-cluster-EcsInstanceLc-COYK3CQZ0QRJ</title>
-<path d="M945.42,398.87L945.42,398.87C962.42,398.87 962.42,434 979.42,434L979.42,434" fill="none" stroke="#707070"></path>
-<polygon points="989.42,434 979.42,430.5 979.42,437.5" fill="#707070"></polygon></g>
-<g class="arrow"><title>LaunchConfiguration::EC2ContainerService-cluster-EcsInstanceLc-COYK3CQZ0QRJ -&gt; InstanceProfile::ecsInstanceRole</title>
-<path d="M1279.2,434L1279.2,434C1296.2,434 1296.2,483.9 1313.2,483.9L1331.45,483.9" fill="none" stroke="#707070"></path>
-<polygon points="1341.45,483.9 1331.45,480.4 1331.45,487.4" fill="#707070"></polygon></g>
-<g class="arrow"><title>LaunchConfiguration::EC2ContainerService-cluster-EcsInstanceLc-COYK3CQZ0QRJ -&gt; SecurityGroup::sg::Vpc::EcsSecurityGroup</title>
-<path d="M1279.2,434L1279.2,434C1296.2,434 1296.2,409.9 1313.2,409.9L1313.2,409.9" fill="none" stroke="#707070"></path>
-<polygon points="1323.2,409.9 1313.2,406.4 1313.2,413.4" fill="#707070"></polygon></g>
+<path d="M945.42,398.87L945.42,398.87C967.42,398.87 967.42,396 989.42,396L1267.68,396C1284.68,396 1284.68,335.9 1301.68,335.9L1325.67,335.9" fill="none" stroke="#707070"></path>
+<polygon points="1335.67,335.9 1325.67,332.4 1325.67,339.4" fill="#707070"></polygon></g>
+<g class="arrow"><title>AutoScalingGroup::EcsInstanceAsg -&gt; LaunchTemplate::EcsInstanceLt</title>
+<path d="M945.42,398.87L945.42,398.87C962.42,398.87 962.42,434 979.42,434L1022.1,434" fill="none" stroke="#707070"></path>
+<polygon points="1032.1,434 1022.1,430.5 1022.1,437.5" fill="#707070"></polygon></g>
 <g class="arrow"><title>InternetGatewayAttachment::ig-attach::InternetGateway::Vpc -&gt; Vpc::Vpc</title>
-<path d="M1273.44,52L1279.2,52C1301.2,52 1301.2,149.9 1323.2,149.9L1538.38,149.9C1555.38,149.9 1555.38,249.31 1572.38,249.31L1595.96,249.31" fill="none" stroke="#707070"></path>
-<polygon points="1605.96,249.31 1595.96,245.81 1595.96,252.81" fill="#707070"></polygon></g>
+<path d="M1267.68,52L1267.68,52C1289.68,52 1289.68,149.9 1311.68,149.9L1526.86,149.9C1543.86,149.9 1543.86,249.31 1560.86,249.31L1584.44,249.31" fill="none" stroke="#707070"></path>
+<polygon points="1594.44,249.31 1584.44,245.81 1584.44,252.81" fill="#707070"></polygon></g>
 <g class="arrow"><title>InternetGatewayAttachment::ig-attach::InternetGateway::Vpc -&gt; InternetGateway::InternetGateway</title>
-<path d="M1273.44,52L1279.2,52C1296.2,52 1296.2,89.15 1313.2,89.15L1325.66,89.15" fill="none" stroke="#707070"></path>
-<polygon points="1335.66,89.15 1325.66,85.65 1325.66,92.65" fill="#707070"></polygon></g>
+<path d="M1267.68,52L1267.68,52C1284.68,52 1284.68,89.15 1301.68,89.15L1314.14,89.15" fill="none" stroke="#707070"></path>
+<polygon points="1324.14,89.15 1314.14,85.65 1314.14,92.65" fill="#707070"></polygon></g>
+<g class="arrow"><title>LaunchTemplate::EcsInstanceLt -&gt; InstanceProfile::ecsInstanceRole</title>
+<path d="M1225.01,434L1267.68,434C1284.68,434 1284.68,483.9 1301.68,483.9L1319.93,483.9" fill="none" stroke="#707070"></path>
+<polygon points="1329.93,483.9 1319.93,480.4 1319.93,487.4" fill="#707070"></polygon></g>
+<g class="arrow"><title>LaunchTemplate::EcsInstanceLt -&gt; SecurityGroup::sg::Vpc::EcsSecurityGroup</title>
+<path d="M1225.01,434L1267.68,434C1284.68,434 1284.68,409.9 1301.68,409.9L1301.68,409.9" fill="none" stroke="#707070"></path>
+<polygon points="1311.68,409.9 1301.68,406.4 1301.68,413.4" fill="#707070"></polygon></g>
 <g class="arrow"><title>Route::Vpc::RouteViaIgw::igw::0.0.0.0/0 -&gt; InternetGateway::InternetGateway</title>
-<path d="M1268.6,126L1279.2,126C1296.2,126 1296.2,89.15 1313.2,89.15L1325.66,89.15" fill="none" stroke="#707070"></path>
-<polygon points="1335.66,89.15 1325.66,85.65 1325.66,92.65" fill="#707070"></polygon></g>
+<path d="M1262.84,126L1267.68,126C1284.68,126 1284.68,89.15 1301.68,89.15L1314.14,89.15" fill="none" stroke="#707070"></path>
+<polygon points="1324.14,89.15 1314.14,85.65 1314.14,92.65" fill="#707070"></polygon></g>
 <g class="arrow"><title>Route::Vpc::RouteViaIgw::igw::0.0.0.0/0 -&gt; RouteTable::Vpc::RouteViaIgw</title>
-<path d="M1268.6,126L1279.2,126C1296.2,126 1296.2,187.9 1313.2,187.9L1344.34,187.9" fill="none" stroke="#707070"></path>
-<polygon points="1354.34,187.9 1344.34,184.4 1344.34,191.4" fill="#707070"></polygon></g>
+<path d="M1262.84,126L1267.68,126C1284.68,126 1284.68,187.9 1301.68,187.9L1332.82,187.9" fill="none" stroke="#707070"></path>
+<polygon points="1342.82,187.9 1332.82,184.4 1332.82,191.4" fill="#707070"></polygon></g>
 <g class="arrow"><title>RouteTable::Vpc::RouteViaIgw -&gt; Vpc::Vpc</title>
-<path d="M1507.24,187.9L1538.38,187.9C1555.38,187.9 1555.38,249.31 1572.38,249.31L1595.96,249.31" fill="none" stroke="#707070"></path>
-<polygon points="1605.96,249.31 1595.96,245.81 1595.96,252.81" fill="#707070"></polygon></g>
+<path d="M1495.72,187.9L1526.86,187.9C1543.86,187.9 1543.86,249.31 1560.86,249.31L1584.44,249.31" fill="none" stroke="#707070"></path>
+<polygon points="1594.44,249.31 1584.44,245.81 1584.44,252.81" fill="#707070"></polygon></g>
 <g class="arrow"><title>RouteTableAssociation::rt-assoc::Vpc::RouteViaIgw::Vpc::PubSubnetAz1 -&gt; RouteTable::Vpc::RouteViaIgw</title>
-<path d="M1269.92,200L1279.2,200C1296.2,200 1296.2,187.9 1313.2,187.9L1344.34,187.9" fill="none" stroke="#707070"></path>
-<polygon points="1354.34,187.9 1344.34,184.4 1344.34,191.4" fill="#707070"></polygon></g>
+<path d="M1264.16,200L1267.68,200C1284.68,200 1284.68,187.9 1301.68,187.9L1332.82,187.9" fill="none" stroke="#707070"></path>
+<polygon points="1342.82,187.9 1332.82,184.4 1332.82,191.4" fill="#707070"></polygon></g>
 <g class="arrow"><title>RouteTableAssociation::rt-assoc::Vpc::RouteViaIgw::Vpc::PubSubnetAz1 -&gt; Subnet::Vpc::PubSubnetAz1</title>
-<path d="M1269.92,200L1279.2,200C1296.2,200 1296.2,261.9 1313.2,261.9L1337.19,261.9" fill="none" stroke="#707070"></path>
-<polygon points="1347.19,261.9 1337.19,258.4 1337.19,265.4" fill="#707070"></polygon></g>
+<path d="M1264.16,200L1267.68,200C1284.68,200 1284.68,261.9 1301.68,261.9L1325.67,261.9" fill="none" stroke="#707070"></path>
+<polygon points="1335.67,261.9 1325.67,258.4 1325.67,265.4" fill="#707070"></polygon></g>
 <g class="arrow"><title>RouteTableAssociation::rt-assoc::Vpc::RouteViaIgw::Vpc::PubSubnetAz2 -&gt; RouteTable::Vpc::RouteViaIgw</title>
-<path d="M1269.92,274L1279.2,274C1296.2,274 1296.2,187.9 1313.2,187.9L1344.34,187.9" fill="none" stroke="#707070"></path>
-<polygon points="1354.34,187.9 1344.34,184.4 1344.34,191.4" fill="#707070"></polygon></g>
+<path d="M1264.16,274L1267.68,274C1284.68,274 1284.68,187.9 1301.68,187.9L1332.82,187.9" fill="none" stroke="#707070"></path>
+<polygon points="1342.82,187.9 1332.82,184.4 1332.82,191.4" fill="#707070"></polygon></g>
 <g class="arrow"><title>RouteTableAssociation::rt-assoc::Vpc::RouteViaIgw::Vpc::PubSubnetAz2 -&gt; Subnet::Vpc::PubSubnetAz2</title>
-<path d="M1269.92,274L1279.2,274C1296.2,274 1296.2,335.9 1313.2,335.9L1337.19,335.9" fill="none" stroke="#707070"></path>
-<polygon points="1347.19,335.9 1337.19,332.4 1337.19,339.4" fill="#707070"></polygon></g>
+<path d="M1264.16,274L1267.68,274C1284.68,274 1284.68,335.9 1301.68,335.9L1325.67,335.9" fill="none" stroke="#707070"></path>
+<polygon points="1335.67,335.9 1325.67,332.4 1325.67,339.4" fill="#707070"></polygon></g>
 <g class="arrow"><title>SecurityGroup::sg::Vpc::EcsSecurityGroup -&gt; Vpc::Vpc</title>
-<path d="M1538.38,409.9L1538.38,409.9C1555.38,409.9 1555.38,249.31 1572.38,249.31L1595.96,249.31" fill="none" stroke="#707070"></path>
-<polygon points="1605.96,249.31 1595.96,245.81 1595.96,252.81" fill="#707070"></polygon></g>
+<path d="M1526.86,409.9L1526.86,409.9C1543.86,409.9 1543.86,249.31 1560.86,249.31L1584.44,249.31" fill="none" stroke="#707070"></path>
+<polygon points="1594.44,249.31 1584.44,245.81 1584.44,252.81" fill="#707070"></polygon></g>
 <g class="arrow"><title>SecurityGroupRuleIngress::sg::Vpc::EcsSecurityGroup-rule-ingress-tcp-80 -&gt; SecurityGroup::sg::Vpc::EcsSecurityGroup</title>
-<path d="M1269.02,348L1279.2,348C1296.2,348 1296.2,409.9 1313.2,409.9L1313.2,409.9" fill="none" stroke="#707070"></path>
-<polygon points="1323.2,409.9 1313.2,406.4 1313.2,413.4" fill="#707070"></polygon></g>
+<path d="M1263.26,348L1267.68,348C1284.68,348 1284.68,409.9 1301.68,409.9L1301.68,409.9" fill="none" stroke="#707070"></path>
+<polygon points="1311.68,409.9 1301.68,406.4 1301.68,413.4" fill="#707070"></polygon></g>
 <g class="arrow"><title>Subnet::Vpc::PubSubnetAz1 -&gt; Vpc::Vpc</title>
-<path d="M1514.39,261.9L1538.38,261.9C1555.38,261.9 1555.38,249.31 1572.38,249.31L1595.96,249.31" fill="none" stroke="#707070"></path>
-<polygon points="1605.96,249.31 1595.96,245.81 1595.96,252.81" fill="#707070"></polygon></g>
+<path d="M1502.87,261.9L1526.86,261.9C1543.86,261.9 1543.86,249.31 1560.86,249.31L1584.44,249.31" fill="none" stroke="#707070"></path>
+<polygon points="1594.44,249.31 1584.44,245.81 1584.44,252.81" fill="#707070"></polygon></g>
 <g class="arrow"><title>Subnet::Vpc::PubSubnetAz2 -&gt; Vpc::Vpc</title>
-<path d="M1514.39,335.9L1538.38,335.9C1555.38,335.9 1555.38,249.31 1572.38,249.31L1595.96,249.31" fill="none" stroke="#707070"></path>
-<polygon points="1605.96,249.31 1595.96,245.81 1595.96,252.81" fill="#707070"></polygon></g>
+<path d="M1502.87,335.9L1526.86,335.9C1543.86,335.9 1543.86,249.31 1560.86,249.31L1584.44,249.31" fill="none" stroke="#707070"></path>
+<polygon points="1594.44,249.31 1584.44,245.81 1584.44,252.81" fill="#707070"></polygon></g>
 <g class="arrow"><title>CapacityProvider::cp -&gt; AutoScalingGroup::EcsInstanceAsg</title>
 <path d="M632.08,395.18L632.08,395.18C649.08,395.18 649.08,398.87 666.08,398.87L666.08,398.87" fill="none" stroke="#707070"></path>
 <polygon points="676.08,398.87 666.08,395.37 666.08,402.37" fill="#707070"></polygon></g>
@@ -76,64 +76,64 @@
 <path d="M124.48,465.64L124.48,465.64C141.48,465.64 141.48,539.64 158.48,539.64L179.81,539.64" fill="none" stroke="#707070"></path>
 <polygon points="189.81,539.64 179.81,536.14 179.81,543.14" fill="#707070"></polygon></g>
 <g class="arrow"><title>InstanceProfile::ecsInstanceRole -&gt; Role::ecsInstanceRole</title>
-<path d="M1520.14,483.9L1538.38,483.9C1555.38,483.9 1555.38,483.97 1572.38,483.97L1572.38,483.97" fill="none" stroke="#707070"></path>
-<polygon points="1582.38,483.97 1572.38,480.47 1572.38,487.47" fill="#707070"></polygon></g>
+<path d="M1508.62,483.9L1526.86,483.9C1543.86,483.9 1543.86,483.97 1560.86,483.97L1560.86,483.97" fill="none" stroke="#707070"></path>
+<polygon points="1570.86,483.97 1560.86,480.47 1560.86,487.47" fill="#707070"></polygon></g>
 <g class="box"><title>AutoScalingGroup::EcsInstanceAsg</title>
 <rect x="676.08" y="370.87" width="269.34" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
 <text x="688.08" y="392.87" font-size="16" font-weight="bold" fill="#707070">AutoScaling::AutoScalingGroup</text>
 <text x="688.08" y="414.87" font-size="16" font-weight="normal" fill="#383838">EcsInstanceAsg</text></g>
-<g class="box"><title>LaunchConfiguration::EC2ContainerService-cluster-EcsInstanceLc-COYK3CQZ0QRJ</title>
-<rect x="989.42" y="406" width="289.78" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="1001.42" y="428" font-size="16" font-weight="bold" fill="#707070">AutoScaling::LaunchConfiguration</text>
-<text x="1001.42" y="450" font-size="16" font-weight="normal" fill="#383838">EC2ContainerService-cluster-EcsI...</text></g>
 <g class="box"><title>MetricAlarm::alarm-ecs-cpu</title>
 <rect x="168.48" y="437.64" width="220.45" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
 <text x="180.48" y="459.64" font-size="16" font-weight="bold" fill="#707070">CloudWatch::MetricAlarm</text>
 <text x="180.48" y="481.64" font-size="16" font-weight="normal" fill="#383838">alarm-ecs-cpu</text></g>
 <g class="box"><title>InternetGateway::InternetGateway</title>
-<rect x="1335.66" y="61.15" width="190.26" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="1347.66" y="83.15" font-size="16" font-weight="bold" fill="#707070">EC2::InternetGateway</text>
-<text x="1347.66" y="105.15" font-size="16" font-weight="normal" fill="#383838">InternetGateway</text></g>
+<rect x="1324.14" y="61.15" width="190.26" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1336.14" y="83.15" font-size="16" font-weight="bold" fill="#707070">EC2::InternetGateway</text>
+<text x="1336.14" y="105.15" font-size="16" font-weight="normal" fill="#383838">InternetGateway</text></g>
 <g class="box"><title>InternetGatewayAttachment::ig-attach::InternetGateway::Vpc</title>
-<rect x="995.18" y="24" width="278.26" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="1007.18" y="46" font-size="16" font-weight="bold" fill="#707070">EC2::InternetGatewayAttachment</text>
-<text x="1007.18" y="68" font-size="16" font-weight="normal" fill="#383838">ig-attach::InternetGateway::Vpc</text></g>
+<rect x="989.42" y="24" width="278.26" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1001.42" y="46" font-size="16" font-weight="bold" fill="#707070">EC2::InternetGatewayAttachment</text>
+<text x="1001.42" y="68" font-size="16" font-weight="normal" fill="#383838">ig-attach::InternetGateway::Vpc</text></g>
+<g class="box"><title>LaunchTemplate::EcsInstanceLt</title>
+<rect x="1032.1" y="406" width="192.91" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1044.1" y="428" font-size="16" font-weight="bold" fill="#707070">EC2::LaunchTemplate</text>
+<text x="1044.1" y="450" font-size="16" font-weight="normal" fill="#383838">EcsInstanceLt</text></g>
 <g class="box"><title>Route::Vpc::RouteViaIgw::igw::0.0.0.0/0</title>
-<rect x="1000.02" y="98" width="268.58" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="1012.02" y="120" font-size="16" font-weight="bold" fill="#707070">EC2::Route</text>
-<text x="1012.02" y="142" font-size="16" font-weight="normal" fill="#383838">Vpc::RouteViaIgw::igw::0.0.0.0/0...</text></g>
+<rect x="994.26" y="98" width="268.58" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1006.26" y="120" font-size="16" font-weight="bold" fill="#707070">EC2::Route</text>
+<text x="1006.26" y="142" font-size="16" font-weight="normal" fill="#383838">Vpc::RouteViaIgw::igw::0.0.0.0/0...</text></g>
 <g class="box"><title>RouteTable::Vpc::RouteViaIgw</title>
-<rect x="1354.34" y="159.9" width="152.9" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="1366.34" y="181.9" font-size="16" font-weight="bold" fill="#707070">EC2::RouteTable</text>
-<text x="1366.34" y="203.9" font-size="16" font-weight="normal" fill="#383838">Vpc::RouteViaIgw</text></g>
+<rect x="1342.82" y="159.9" width="152.9" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1354.82" y="181.9" font-size="16" font-weight="bold" fill="#707070">EC2::RouteTable</text>
+<text x="1354.82" y="203.9" font-size="16" font-weight="normal" fill="#383838">Vpc::RouteViaIgw</text></g>
 <g class="box"><title>RouteTableAssociation::rt-assoc::Vpc::RouteViaIgw::Vpc::PubSubnetAz1</title>
-<rect x="998.7" y="172" width="271.22" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="1010.7" y="194" font-size="16" font-weight="bold" fill="#707070">EC2::RouteTableAssociation</text>
-<text x="1010.7" y="216" font-size="16" font-weight="normal" fill="#383838">rt-assoc::Vpc::RouteViaIgw::Vpc:...</text></g>
+<rect x="992.94" y="172" width="271.22" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1004.94" y="194" font-size="16" font-weight="bold" fill="#707070">EC2::RouteTableAssociation</text>
+<text x="1004.94" y="216" font-size="16" font-weight="normal" fill="#383838">rt-assoc::Vpc::RouteViaIgw::Vpc:...</text></g>
 <g class="box"><title>RouteTableAssociation::rt-assoc::Vpc::RouteViaIgw::Vpc::PubSubnetAz2</title>
-<rect x="998.7" y="246" width="271.22" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="1010.7" y="268" font-size="16" font-weight="bold" fill="#707070">EC2::RouteTableAssociation</text>
-<text x="1010.7" y="290" font-size="16" font-weight="normal" fill="#383838">rt-assoc::Vpc::RouteViaIgw::Vpc:...</text></g>
+<rect x="992.94" y="246" width="271.22" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1004.94" y="268" font-size="16" font-weight="bold" fill="#707070">EC2::RouteTableAssociation</text>
+<text x="1004.94" y="290" font-size="16" font-weight="normal" fill="#383838">rt-assoc::Vpc::RouteViaIgw::Vpc:...</text></g>
 <g class="box"><title>SecurityGroup::sg::Vpc::EcsSecurityGroup</title>
-<rect x="1323.2" y="381.9" width="215.18" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="1335.2" y="403.9" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroup</text>
-<text x="1335.2" y="425.9" font-size="16" font-weight="normal" fill="#383838">sg::Vpc::EcsSecurityGroup</text></g>
+<rect x="1311.68" y="381.9" width="215.18" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1323.68" y="403.9" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroup</text>
+<text x="1323.68" y="425.9" font-size="16" font-weight="normal" fill="#383838">sg::Vpc::EcsSecurityGroup</text></g>
 <g class="box"><title>SecurityGroupRuleIngress::sg::Vpc::EcsSecurityGroup-rule-ingress-tcp-80</title>
-<rect x="999.61" y="320" width="269.41" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="1011.61" y="342" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
-<text x="1011.61" y="364" font-size="16" font-weight="normal" fill="#383838">sg::Vpc::EcsSecurityGroup-rule-i...</text></g>
+<rect x="993.85" y="320" width="269.41" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1005.85" y="342" font-size="16" font-weight="bold" fill="#707070">EC2::SecurityGroupRuleIngress</text>
+<text x="1005.85" y="364" font-size="16" font-weight="normal" fill="#383838">sg::Vpc::EcsSecurityGroup-rule-i...</text></g>
 <g class="box"><title>Subnet::Vpc::PubSubnetAz1</title>
-<rect x="1347.19" y="233.9" width="167.2" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="1359.19" y="255.9" font-size="16" font-weight="bold" fill="#707070">EC2::Subnet</text>
-<text x="1359.19" y="277.9" font-size="16" font-weight="normal" fill="#383838">Vpc::PubSubnetAz1</text></g>
+<rect x="1335.67" y="233.9" width="167.2" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1347.67" y="255.9" font-size="16" font-weight="bold" fill="#707070">EC2::Subnet</text>
+<text x="1347.67" y="277.9" font-size="16" font-weight="normal" fill="#383838">Vpc::PubSubnetAz1</text></g>
 <g class="box"><title>Subnet::Vpc::PubSubnetAz2</title>
-<rect x="1347.19" y="307.9" width="167.2" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="1359.19" y="329.9" font-size="16" font-weight="bold" fill="#707070">EC2::Subnet</text>
-<text x="1359.19" y="351.9" font-size="16" font-weight="normal" fill="#383838">Vpc::PubSubnetAz2</text></g>
+<rect x="1335.67" y="307.9" width="167.2" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1347.67" y="329.9" font-size="16" font-weight="bold" fill="#707070">EC2::Subnet</text>
+<text x="1347.67" y="351.9" font-size="16" font-weight="normal" fill="#383838">Vpc::PubSubnetAz2</text></g>
 <g class="box"><title>Vpc::Vpc</title>
-<rect x="1605.96" y="221.31" width="95.12" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="1617.96" y="243.31" font-size="16" font-weight="bold" fill="#707070">EC2::Vpc</text>
-<text x="1617.96" y="265.31" font-size="16" font-weight="normal" fill="#383838">Vpc</text></g>
+<rect x="1594.44" y="221.31" width="95.12" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1606.44" y="243.31" font-size="16" font-weight="bold" fill="#707070">EC2::Vpc</text>
+<text x="1606.44" y="265.31" font-size="16" font-weight="normal" fill="#383838">Vpc</text></g>
 <g class="box"><title>CapacityProvider::cp</title>
 <rect x="432.93" y="367.18" width="199.15" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
 <text x="444.93" y="389.18" font-size="16" font-weight="bold" fill="#707070">ECS::CapacityProvider</text>
@@ -151,10 +151,10 @@
 <text x="201.81" y="533.64" font-size="16" font-weight="bold" fill="#707070">ECS::TaskDefinition</text>
 <text x="201.81" y="555.64" font-size="16" font-weight="normal" fill="#383838">nginx</text></g>
 <g class="box"><title>InstanceProfile::ecsInstanceRole</title>
-<rect x="1341.45" y="455.9" width="178.69" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="1353.45" y="477.9" font-size="16" font-weight="bold" fill="#707070">IAM::InstanceProfile</text>
-<text x="1353.45" y="499.9" font-size="16" font-weight="normal" fill="#383838">ecsInstanceRole</text></g>
+<rect x="1329.93" y="455.9" width="178.69" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1341.93" y="477.9" font-size="16" font-weight="bold" fill="#707070">IAM::InstanceProfile</text>
+<text x="1341.93" y="499.9" font-size="16" font-weight="normal" fill="#383838">ecsInstanceRole</text></g>
 <g class="box"><title>Role::ecsInstanceRole</title>
-<rect x="1582.38" y="455.97" width="142.27" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
-<text x="1594.38" y="477.97" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
-<text x="1594.38" y="499.97" font-size="16" font-weight="normal" fill="#383838">ecsInstanceRole</text></g></svg>
+<rect x="1570.86" y="455.97" width="142.27" height="56" fill="#e5e5e5" stroke="#dddddd"></rect>
+<text x="1582.86" y="477.97" font-size="16" font-weight="bold" fill="#707070">IAM::Role</text>
+<text x="1582.86" y="499.97" font-size="16" font-weight="normal" fill="#383838">ecsInstanceRole</text></g></svg>
