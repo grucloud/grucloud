@@ -19,7 +19,6 @@ import {
   map,
   not,
   or,
-  pick,
   pipe,
   size,
   some,
@@ -37,6 +36,7 @@ import { deepReject } from "@grucloud/core/utils/deepReject.js";
 import { deepSortKey } from "@grucloud/core/utils/deepSortKey.js";
 import { retryCall } from "@grucloud/core/Retry.js";
 import { assignTagsSort, createEndpoint } from "./AwsCommon.js";
+import { createWaitLogger } from "./waitLogger.js";
 
 const shouldRetryOnExceptionMessagesDefaults = [
   "Service Unavailable. Please try again later",
@@ -511,6 +511,10 @@ const clientCreate =
                 fn: pipe(
                   () => params,
                   getById({ lives, config }),
+                  createWaitLogger({
+                    title: `isUpById ${groupType} ${name}`,
+                    logger,
+                  }),
                   switchCase(
                     isInstanceUp,
                     identity,
@@ -621,7 +625,10 @@ const clientUpdate =
                 fn: pipe(
                   () => live,
                   getById({ lives, config }),
-
+                  createWaitLogger({
+                    title: `isUpdated ${type} ${name}`,
+                    logger,
+                  }),
                   filterAll({ name }),
                   and(
                     isInstanceUp,
@@ -686,17 +693,6 @@ const rejectUnsuccessful = pipe(
     )
   )
 );
-
-const logDestroyState = ({ type, name }) =>
-  unless(
-    isEmpty,
-    pipe(
-      pick(["State", "ServiceState", "LastError"]),
-      unless(isEmpty, (state) => {
-        logger.debug(`isDestroyed ${type} ${name} ${JSON.stringify(state)}`);
-      })
-    )
-  );
 
 const clientDestroy =
   ({
@@ -771,7 +767,13 @@ const clientDestroy =
                       () => live,
 
                       getById({ lives, config }),
-                      tap(logDestroyState({ type, name })),
+                      unless(
+                        isEmpty,
+                        createWaitLogger({
+                          title: `isDestroyed ${type} ${name}`,
+                          logger,
+                        })
+                      ),
                       tap.if(
                         isInstanceError,
                         pipe(
