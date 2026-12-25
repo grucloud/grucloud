@@ -1,5 +1,6 @@
+import assert from "node:assert";
 import { describe, it } from "node:test";
-import { callProp, pipe } from "riocuru";
+import { callProp, get, identity, pipe, pluck, tryCatch } from "riocuru";
 import { checkSuccess } from "./commands.js";
 import { MockProvider } from "../MockProvider.js";
 import { MockCloud } from "../MockCloud.js";
@@ -32,6 +33,47 @@ describe("MockProvider errors", function () {
       Cli,
       callProp("planQuery", {}),
       checkSuccess
+    )
+  );
+  it(
+    "the error of a dependency is reported",
+    pipe(
+      () => ({
+        createStack: ({ createProvider }) => ({
+          provider: createProvider(MockProvider, {
+            name: "mock",
+            config,
+            createResources: () => [
+              {
+                type: "Volume",
+                group: "Compute",
+                name: "volume1",
+                properties: pipe(
+                  () => "no size for volume1",
+                  Error,
+                  (error) => Promise.reject(error)
+                ),
+              },
+              {
+                type: "Server",
+                group: "Compute",
+                name: "web-server",
+                dependencies: () => ({ volume: "volume1" }),
+                properties: () => ({ diskSizeGb: "20" }),
+              },
+            ],
+          }),
+        }),
+      }),
+      Cli,
+      tryCatch(callProp("planQuery", {}), identity),
+      get("error.resultQuery.results[0].resultCreate"),
+      pluck("error.message"),
+      (messages) =>
+        assert.deepStrictEqual(messages, [
+          "no size for volume1",
+          "no size for volume1",
+        ])
     )
   );
   it(

@@ -392,6 +392,8 @@ const makeResolveDependencies =
             );
           }),
           filter(get("error")),
+          // The dependencies are an object: { subnets, launchConfiguration }
+          values,
           all({
             message: pipe(
               pluck("error.message"),
