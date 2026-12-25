@@ -1,10 +1,17 @@
 import {
+  and,
   assign,
   callProp,
   defaultsDeep,
+  eq,
+  flatMap,
   get,
+  isEmpty,
+  not,
+  or,
   pick,
   pipe,
+  some,
   tap,
   when,
 } from "riocuru";
@@ -28,12 +35,36 @@ const fetchNetworkInterfaceDescription = ({ endpoint }) =>
     get("NetworkInterfaces[0].Description")
   );
 
-// AWS allocates the addresses of the application load balancers, and lists them with the others.
-// The user cannot choose these addresses, contrary to the ones of the network load balancers.
-const managedByOther = () =>
-  pipe(
-    get("NetworkInterfaceDescription", ""),
-    callProp("startsWith", "ELB app/")
+const isAttachedTo = (prefix) =>
+  pipe(get("NetworkInterfaceDescription", ""), callProp("startsWith", prefix));
+
+// A network load balancer only gives the AllocationId of the addresses chosen by the user.
+const isChosenByUser =
+  ({ lives, config }) =>
+  ({ AllocationId }) =>
+    pipe(
+      config,
+      ({ providerName }) => ({
+        type: "LoadBalancer",
+        group: "ElasticLoadBalancingV2",
+        providerName,
+      }),
+      lives.getByType,
+      flatMap(get("live.AvailabilityZones", [])),
+      flatMap(get("LoadBalancerAddresses", [])),
+      some(eq(get("AllocationId"), AllocationId))
+    );
+
+// AWS allocates the addresses of the internet-facing load balancers, and lists them with the others.
+// The user can only choose the ones of the network load balancers.
+const managedByOther = ({ lives, config }) =>
+  or(
+    isAttachedTo("ELB app/"),
+    and(
+      isAttachedTo("ELB net/"),
+      pipe(get("Tags"), isEmpty),
+      not(isChosenByUser({ lives, config }))
+    )
   );
 
 const decorate = ({ endpoint, lives, config }) =>

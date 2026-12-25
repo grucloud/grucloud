@@ -13,8 +13,15 @@ const config = {
 
 const address = { AllocationId: "eipalloc-1", NetworkInterfaceId: "eni-1" };
 
+// The network load balancer, with the addresses chosen by the user
+const createLives = (LoadBalancerAddresses) => ({
+  getByType: () => [
+    { live: { AvailabilityZones: [{ LoadBalancerAddresses }] } },
+  ],
+});
+
 // Lists the address, attached to a network interface with the given description
-const listAddress = ({ address, Description }) =>
+const listAddress = ({ address, Description, chosen = [] }) =>
   pipe(
     address,
     getList.decorate({
@@ -32,8 +39,8 @@ const listAddress = ({ address, Description }) =>
       }),
     }),
     assign({
-      isManagedByOther: managedByOther({}),
-      isNotDeletable: cannotBeDeleted({}),
+      isManagedByOther: managedByOther({ lives: createLives(chosen), config }),
+      isNotDeletable: cannotBeDeleted({ lives: createLives(chosen), config }),
     })
   );
 
@@ -59,9 +66,30 @@ describe("EC2ElasticIpAddress", () => {
       assertManagedByOther(false)
     ));
 
-  it("the address of a network load balancer is not", () =>
+  it("the address allocated by AWS for a network load balancer is", () =>
     pipe(
       { address, Description: "ELB net/my-lb/50dc6c495c0c9188" },
+      listAddress,
+      assertManagedByOther(true)
+    ));
+
+  it("the address chosen by the user for a network load balancer is not", () =>
+    pipe(
+      {
+        address,
+        Description: "ELB net/my-lb/50dc6c495c0c9188",
+        chosen: [{ AllocationId: "eipalloc-1" }],
+      },
+      listAddress,
+      assertManagedByOther(false)
+    ));
+
+  it("a tagged address of a network load balancer is not", () =>
+    pipe(
+      {
+        address: { ...address, Tags: [{ Key: "Name", Value: "myip" }] },
+        Description: "ELB net/my-lb/50dc6c495c0c9188",
+      },
       listAddress,
       assertManagedByOther(false)
     ));
