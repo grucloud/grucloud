@@ -308,22 +308,15 @@ export const createResources = ({ riocuru: { pipe, get, eq, and, find } }) => [
   {
     type: "IdentityProviderConfig",
     group: "EKS",
-    properties: ({ getId }) => ({
+    properties: ({}) => ({
       clusterName: "my-cluster",
       oidc: {
-        clientId: `${getId({
-          type: "Cluster",
-          group: "EKS",
-          name: "my-cluster",
-          path: "live.identity.oidc.clientId",
-        })}`,
+        clientId: "my-cluster",
         identityProviderConfigName: "my-oicd",
-        issuerUrl: `${getId({
-          type: "Cluster",
-          group: "EKS",
-          name: "my-cluster",
-          path: "live.identity.oidc.issuer",
-        })}`,
+        issuerUrl: "https://token.actions.githubusercontent.com",
+        requiredClaims: {
+          repository: "grucloud/grucloud",
+        },
       },
     }),
     dependencies: ({}) => ({
