@@ -362,55 +362,55 @@ const isNumeric = and(
   not(pipe(Number, Number.isNaN))
 );
 
-const printPropertiesDo = (value) =>
+// "name-123456789012" => `name-${config.accountId()}`
+const printWithAccountId = (accountId) =>
   pipe(
-    () => value,
-    switchCase(
-      isFunction,
-      applyTo(),
-      isString,
-      pipe(
-        switchCase(
-          and(includes("\n"), includes("${"), not(includes("/**"))),
-          pipe((value) => `multiline(()=>{/*\n${value}\n*/})`),
-          includes("\n"),
-          pipe(callProp("replaceAll", "`", "\\`"), (value) => `\`${value}\``),
-          // One value only: switchCase gets the value alone, so no replacer or space reaches JSON.stringify.
-          JSON.stringify
-        )
-      ),
-      isNumeric,
-      pipe(identity),
-      Array.isArray,
-      pipe(
-        map(printPropertiesDo),
-        callProp("join", ","),
-        (result) => `[${result}]`
-      ),
-      isObject,
-      pipe(
-        Object.entries,
-        map(([key, value]) =>
-          pipe(
-            () => key,
-            switchCase(
-              callProp("startsWith", "`"),
-              () => `[${key}]`,
-              `"${key}"`
-            ),
-            append(": "),
-            append(`${printPropertiesDo(value)}`),
-            append(",")
-          )()
-        ),
-        callProp("join", "\n"),
-        (result) => `{\n${result}}`
-      ),
-      pipe(identity)
-    )
-  )();
+    callProp("replace", /[\\`]|\$\{/g, "\\$&"),
+    callProp("replaceAll", accountId, "${config.accountId()}"),
+    (text) => `\`${text}\``
+  );
 
-const printProperties = (value) => pipe(() => value, printPropertiesDo)();
+// accountId is undefined for the providers without accounts.
+const printProperties = ({ accountId }) =>
+  switchCase(
+    isFunction,
+    applyTo(),
+    isString,
+    switchCase(
+      and(includes("\n"), includes("${"), not(includes("/**"))),
+      (value) => `multiline(()=>{/*\n${value}\n*/})`,
+      includes("\n"),
+      pipe(callProp("replaceAll", "`", "\\`"), (value) => `\`${value}\``),
+      and(() => accountId, includes(accountId)),
+      printWithAccountId(accountId),
+      // One value only: switchCase gets the value alone, so no replacer or space reaches JSON.stringify.
+      JSON.stringify
+    ),
+    isNumeric,
+    identity,
+    Array.isArray,
+    pipe(
+      map((value) => printProperties({ accountId })(value)),
+      callProp("join", ","),
+      (result) => `[${result}]`
+    ),
+    isObject,
+    pipe(
+      Object.entries,
+      map(([key, value]) =>
+        pipe(
+          () => key,
+          switchCase(callProp("startsWith", "`"), () => `[${key}]`, `"${key}"`),
+          append(": "),
+          append(`${printProperties({ accountId })(value)}`),
+          append(",")
+        )()
+      ),
+      callProp("join", "\n"),
+      (result) => `{\n${result}}`
+    ),
+    identity
+  );
 
 const configBuildPropertiesDefault = ({
   resource,
@@ -432,7 +432,7 @@ const configBuildPropertiesDefault = ({
         not(() => hasNoProperty)
       ),
       pipe(
-        printProperties,
+        printProperties({ accountId: providerConfig.accountId?.() }),
         prepend(
           "\nproperties: ({config, getId, generatePassword, multiline}) => ("
         ),
