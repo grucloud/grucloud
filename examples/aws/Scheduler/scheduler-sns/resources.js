@@ -44,7 +44,7 @@ export const createResources = () => [
                 "aws:SourceAccount": `${config.accountId()}`,
                 "aws:SourceArn": `arn:aws:scheduler:${
                   config.region
-                }:${config.accountId()}:schedule/default/schedule-sns`,
+                }:${config.accountId()}:schedule-group/default`,
               },
             },
           },

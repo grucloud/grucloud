@@ -115,7 +115,7 @@ export const createResources = () => [
         desiredvCpus: 0,
         ec2Configuration: [
           {
-            imageType: "ECS_AL2",
+            imageType: "ECS_AL2023",
           },
         ],
         instanceTypes: ["optimal"],
