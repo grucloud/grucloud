@@ -32,17 +32,22 @@ exports.createResources = () => [
     type: "Certificate",
     group: "ACM",
     properties: () => ({
-      privateKeyFile: path.resolve(__dirname, "pki/client1.domain.tld.key"),
-      certificateFile: path.resolve(__dirname, "pki/client1.domain.tld.crt"),
-      certificateChainFile: path.resolve(__dirname, "pki/ca.crt"),
+      privateKeyFile: "pki/client1.domain.tld.key",
+      certificateFile: "pki/client1.domain.tld.crt",
+      certificateChainFile: "pki/client1.domain.tld.ca.crt",
     }),
   },
 ];
 ```
 
+The files are relative to the directory of the project, and in the PEM format.
+
+`gc gencode` writes these properties for the imported certificates, and saves the certificate and its chain in `pki`, unless the files are already there. AWS never returns the private key: copy it to `privateKeyFile` before deploying the certificate to another account or region. Do not commit it.
+
 ## Source Code Examples
 
 - [certificate validated by DNS](https://github.com/grucloud/grucloud/blob/main/examples/aws/ACM/certificate/resources.js)
+- [imported certificate](https://github.com/grucloud/grucloud/blob/main/examples/aws/ACM/certificate-import/resources.js)
 - [https static website](https://github.com/grucloud/grucloud/blob/main/examples/aws/CloudFront/website-https/resources.js)
 - [client-vpn-endpoint](https://github.com/grucloud/grucloud/blob/main/examples/aws/EC2/client-vpn-endpoint)
 

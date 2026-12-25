@@ -14,9 +14,16 @@ is_valid() {
     openssl verify -CAfile "$PKI/ca.crt" "$PKI/$1.crt"
 }
 
-if is_valid server && is_valid client1.domain.tld; then
+# The authority which signed each certificate, under the name gencode gives it
+copy_ca() {
+  cp "$PKI/ca.crt" "$PKI/server.ca.crt"
+  cp "$PKI/ca.crt" "$PKI/client1.domain.tld.ca.crt"
+}
+
+if (is_valid server && is_valid client1.domain.tld) >/dev/null 2>&1; then
+  copy_ca
   exit
-fi >/dev/null 2>&1
+fi
 
 # The key of the authority is not kept: it only signs these two certificates.
 TMP=$(mktemp -d)
@@ -73,3 +80,4 @@ openssl req -x509 -newkey rsa:2048 -nodes -sha256 -days $DAYS \
 
 create_certificate server server
 create_certificate client client1.domain.tld
+copy_ca

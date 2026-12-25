@@ -5,14 +5,18 @@ export const createResources = () => [
     type: "Certificate",
     group: "ACM",
     properties: ({}) => ({
-      DomainName: "client1.domain.tld",
+      privateKeyFile: "pki/client1.domain.tld.key",
+      certificateFile: "pki/client1.domain.tld.crt",
+      certificateChainFile: "pki/client1.domain.tld.ca.crt",
     }),
   },
   {
     type: "Certificate",
     group: "ACM",
     properties: ({}) => ({
-      DomainName: "server",
+      privateKeyFile: "pki/server.key",
+      certificateFile: "pki/server.crt",
+      certificateChainFile: "pki/server.ca.crt",
     }),
   },
   {

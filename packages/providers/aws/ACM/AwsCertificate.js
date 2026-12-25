@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import {
+  all,
   and,
   assign,
   callProp,
@@ -8,9 +9,12 @@ import {
   find,
   first,
   get,
+  identity,
   isEmpty,
   isString,
   last,
+  map,
+  not,
   omit,
   pick,
   pipe,
@@ -20,7 +24,6 @@ import {
   when,
 } from "riocuru";
 import fs from "node:fs";
-import fsAsync from "node:fs/promises";
 
 // The name of a resource is needed at once: inferName cannot return a promise.
 // eslint-disable-next-line riocuru/no-sync
@@ -33,6 +36,12 @@ import { getByNameCore } from "@grucloud/core/Common.js";
 
 import { buildTags } from "../AwsCommon.js";
 import { tagResource, untagResource } from "./ACMCommon.js";
+import {
+  importedProperties,
+  readCertificate,
+  resolveIn,
+  saveCertificate,
+} from "./certificateFiles.js";
 
 //const buildArn = () => get("CertificateArn");
 
@@ -75,6 +84,22 @@ const getCommonNameFromCertificate = pipe(
 
 export { getCommonNameFromCertificate };
 
+const isImported = eq(get("Type"), "IMPORTED");
+
+// Adds { Certificate, CertificateChain }, for gencode to write them
+const assignCertificate = ({ endpoint }) =>
+  pipe(
+    all([
+      identity,
+      pipe(
+        pickId,
+        endpoint().getCertificate,
+        pick(["Certificate", "CertificateChain"])
+      ),
+    ]),
+    ([live, certificate]) => ({ ...live, ...certificate })
+  );
+
 const decorate = ({ endpoint }) =>
   pipe(
     assign({
@@ -83,7 +108,8 @@ const decorate = ({ endpoint }) =>
         endpoint().listTagsForCertificate,
         get("Tags")
       ),
-    })
+    }),
+    when(isImported, assignCertificate({ endpoint }))
   );
 
 const isInstanceUp = pipe(
@@ -105,20 +131,29 @@ const requestCertificate = ({ endpoint, getById }) =>
   );
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ACM.html#importCertificate-property
-const importCertificate = ({ endpoint }) =>
-  pipe(
-    assign({
-      Certificate: pipe(get("Certificate"), Buffer.from),
-      PrivateKey: pipe(get("PrivateKey"), Buffer.from),
-    }),
-    when(
-      get("CertificateChain"),
-      assign({
-        CertificateChain: pipe(get("CertificateChain"), Buffer.from),
-      })
-    ),
-    endpoint().importCertificate
-  );
+// The files are only read here: the private key is neither in the plan nor in the logs.
+const importCertificate =
+  ({ endpoint }) =>
+  ({ payload, programOptions }) =>
+    pipe(
+      payload,
+      readCertificate(programOptions),
+      map((text) => Buffer.from(text)),
+      assign({ Tags: () => payload.Tags }),
+      endpoint().importCertificate
+    );
+
+const requestedProperties = pipe(
+  pick(["DomainName", "SubjectAlternativeNames"]),
+  when(
+    ({ DomainName, SubjectAlternativeNames }) =>
+      pipe(
+        () => SubjectAlternativeNames,
+        and(eq(size, 1), pipe(first, eq(DomainName)))
+      )(),
+    omit(["SubjectAlternativeNames"])
+  )
+);
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ACM.html
 export const AwsCertificate = ({ compare }) => ({
@@ -133,13 +168,16 @@ export const AwsCertificate = ({ compare }) => ({
     //TODO recreate
     filterLive: () => pipe(pick([])),
   }),
-  ignoreResource: ({ lives }) => pipe(get("usedBy"), isEmpty),
-  inferName: () =>
+  // The certificates of the account which have nothing to do with the project
+  ignoreResource: () =>
+    and(pipe(get("usedBy"), isEmpty), not(get("managedByUs"))),
+  inferName: ({ programOptions: { workingDirectory } }) =>
     pipe(
       switchCase(
         get("certificateFile"),
         pipe(
           get("certificateFile"),
+          resolveIn(workingDirectory),
           readUtf8,
           getCommonNameFromCertificate,
           tap((CN) => {
@@ -154,28 +192,19 @@ export const AwsCertificate = ({ compare }) => ({
         )
       )
     ),
-  filterLive: () =>
-    pipe(
-      pick(["DomainName", "SubjectAlternativeNames"]),
-      when(
-        ({ DomainName, SubjectAlternativeNames }) =>
-          pipe(
-            () => SubjectAlternativeNames,
-            and(eq(size, 1), pipe(first, eq(DomainName)))
-          )(),
-        omit(["SubjectAlternativeNames"])
-      )
+  filterLive: ({ programOptions }) =>
+    switchCase(
+      isImported,
+      pipe(tap(saveCertificate(programOptions)), importedProperties),
+      requestedProperties
     ),
   getByName: getByNameCore,
   cannotBeDeleted: () => () => true,
   create: ({ endpoint, getById }) =>
-    pipe(
-      get("payload"),
-      switchCase(
-        get("Certificate"),
-        importCertificate({ endpoint }),
-        requestCertificate({ endpoint, getById })
-      )
+    switchCase(
+      get("payload.privateKeyFile"),
+      importCertificate({ endpoint }),
+      pipe(get("payload"), requestCertificate({ endpoint, getById }))
     ),
   ignoreErrorCodes: ["ResourceNotFoundException"],
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/ACM.html#describeCertificate-property
@@ -200,13 +229,7 @@ export const AwsCertificate = ({ compare }) => ({
   configDefault: ({
     name,
     namespace,
-    properties: {
-      privateKeyFile,
-      certificateFile,
-      certificateChainFile,
-      Tags,
-      ...otherProps
-    },
+    properties: { Tags, ...otherProps },
     config,
   }) =>
     pipe(
@@ -215,25 +238,11 @@ export const AwsCertificate = ({ compare }) => ({
         Tags: buildTags({ name, namespace, config, UserTags: Tags }),
       }),
       switchCase(
-        () => privateKeyFile,
+        get("privateKeyFile"),
         // Import certificate
-        pipe(
-          tap((params) => {
-            assert(certificateFile);
-          }),
-          assign({
-            Certificate: pipe(() => fsAsync.readFile(certificateFile, "utf-8")),
-            PrivateKey: pipe(() => fsAsync.readFile(privateKeyFile, "utf-8")),
-          }),
-          when(
-            () => certificateChainFile,
-            assign({
-              CertificateChain: pipe(() =>
-                fsAsync.readFile(certificateChainFile, "utf-8")
-              ),
-            })
-          )
-        ),
+        tap(({ certificateFile }) => {
+          assert(certificateFile);
+        }),
         // AWS issued certificate
         defaultsDeep({
           DomainName: name,

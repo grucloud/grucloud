@@ -211,6 +211,7 @@ const makeGetResourceName = ({
   properties,
   provider,
   groupType,
+  programOptions,
 }) =>
   memoize()(
     pipe(
@@ -225,6 +226,7 @@ const makeGetResourceName = ({
             assert(
               isFunction(
                 spec.inferName({
+                  programOptions,
                   resourceName: resourceNameToString(resourceName),
                   dependenciesSpec: dependencies({ config }),
                   dependencies: getDependencies(),
@@ -245,6 +247,7 @@ const makeGetResourceName = ({
               }),
               properties,
               spec.inferName({
+                programOptions,
                 resourceName: resourceNameString,
                 dependenciesSpec: dependencies({ config }),
                 dependencies: getDependencies(),
