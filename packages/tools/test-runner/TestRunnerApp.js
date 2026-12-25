@@ -11,10 +11,8 @@ import {
   first,
   forEach,
   get,
-  groupBy,
   isEmpty,
   lt,
-  map,
   not,
   pipe,
   pluck,
@@ -32,6 +30,7 @@ import {
   displayTable,
   isWorking,
   listProfiles,
+  onePerAccount,
 } from "@grucloud/core/cli/providers/awsProfiles.js";
 import { readConfigProfiles } from "./config.js";
 import { createDisplay } from "./display.js";
@@ -82,23 +81,6 @@ const listTestProfiles = pipe(
   })
 );
 
-// Two examples in the same account would destroy each other's resources.
-const onePerAccount = pipe(
-  groupBy("account"),
-  (accounts) => [...accounts.values()],
-  tap(
-    forEach(([{ profile }, ...others]) =>
-      pipe(
-        others,
-        forEach((other) =>
-          console.log(`Not using ${other.profile}, same account as ${profile}`)
-        )
-      )
-    )
-  ),
-  map(first)
-);
-
 const selectProfiles = pipe(
   switchCase(get("profiles"), get("profiles"), readConfigProfiles),
   unless(Boolean, listTestProfiles),
@@ -106,6 +88,7 @@ const selectProfiles = pipe(
   tap.if(not(every(isWorking)), displayTable),
   filter(isWorking),
   failWhen({ condition: isEmpty, message: () => "no AWS profile works" }),
+  // Two examples in the same account would destroy each other's resources.
   onePerAccount,
   pluck("profile")
 );

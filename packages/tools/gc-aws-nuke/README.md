@@ -58,6 +58,30 @@ gc-aws-nuke --profile my-profile
 
 Without `--profile`, `gc-aws-nuke` shows the AWS profiles and asks for one of those that work. When there is no terminal, for instance in a CI, or only one profile, it uses the `default` profile.
 
+### Several AWS profiles
+
+`--config` destroys the resources of all the profiles of a JSON file, one after the other:
+
+```json
+{ "profiles": ["e2e-alpha", "e2e-bravo"] }
+```
+
+```sh
+gc-aws-nuke --config config.json
+```
+
+The keys are checked first: the profiles which do not work are reported, and the others are still done. When two profiles have the same account, only the first one is used. Without `--regions`, each profile uses the region of its configuration.
+
+The resources to destroy are shown for each profile, with a question to confirm. Canceling it, with Ctrl+C, stops there; answering no goes to the next profile.
+
+### Without confirmation
+
+`--force` destroys the resources without asking. With `--config`, that is in all the accounts of the file: they cannot be recovered.
+
+```sh
+gc-aws-nuke --config config.json --force
+```
+
 ### List the AWS profiles
 
 The `profiles` command lists the profiles configured on this machine, and checks that their keys still work. It never destroys anything.
@@ -274,6 +298,8 @@ gc-aws-nuke --help
 Options:
   -V, --version                output the version number
   -p, --profile <string>       the AWS profile, asked when there are several (without a terminal: default)
+  --config <file>              destroy the resources of all the AWS profiles of this JSON file, one after the other
+  -f, --force                  do not ask to confirm before destroying
   -r, --regions <string...>    regions, for instance us-east-1
   -a, --includeAllResources    Destroy all known services
   --includeGroups <string...>  include only the group of services, for instance EC2, RDS, ECS, SSM

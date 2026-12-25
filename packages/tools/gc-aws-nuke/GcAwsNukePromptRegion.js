@@ -22,7 +22,8 @@ import { EOL } from "node:os";
 import { awsExecCommand } from "@grucloud/core/cli/providers/createProjectAws.js";
 import { promptOrExit } from "@grucloud/core/cli/providers/createProjectCommon.js";
 
-const getCurrentRegion = pipe(
+// The region configured for { profile }, or undefined
+export const getCurrentRegion = pipe(
   tryCatch(
     pipe(
       tap(({ profile }) => {

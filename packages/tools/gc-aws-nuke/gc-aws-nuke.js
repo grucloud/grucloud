@@ -1,6 +1,11 @@
 #!/usr/bin/env node
-import { get, objOf, pipe, switchCase, tap, tryCatch } from "riocuru";
+import { get, objOf, pipe, tap, tryCatch, when } from "riocuru";
 import { GcAwsNuke } from "./GcAwsNuke.js";
+
+const setExitCode = (code) =>
+  tap(() => {
+    process.exitCode = code;
+  });
 
 pipe(
   process.argv,
@@ -8,14 +13,13 @@ pipe(
   tryCatch(
     pipe(
       GcAwsNuke,
-      switchCase(
+      when(
         get("error"),
         pipe(
           get("error.message"),
           tap.if(Boolean, (message) => console.error(message)),
-          () => -1
-        ),
-        0
+          setExitCode(1)
+        )
       )
     ),
     pipe(
@@ -23,7 +27,7 @@ pipe(
         console.error("error");
         console.error(error);
       }),
-      () => -2
+      setExitCode(2)
     )
   )
 );

@@ -10,6 +10,15 @@ export const createProgram = ({ version = "1.0.test", commands }) => ({
         "the AWS profile, asked when there are several (without a terminal: default)",
     },
     {
+      flags: "--config <file>",
+      description:
+        "destroy the resources of all the AWS profiles of this JSON file, one after the other",
+    },
+    {
+      flags: "-f, --force",
+      description: "do not ask to confirm before destroying",
+    },
+    {
       flags: "-r, --regions <string...>",
       description: "regions, for instance us-east-1",
     },

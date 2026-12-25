@@ -7,6 +7,7 @@ import {
   map,
   objOf,
   pipe,
+  switchCase,
   tap,
   tryCatch,
   when,
@@ -27,6 +28,7 @@ import { run } from "@grucloud/commander";
 import { createProgram } from "./GcAwsNukeProgram.js";
 import { selectRegions } from "./GcAwsNukePromptRegion.js";
 import { displayProfiles, selectProfile } from "./awsProfiles.js";
+import { nukeProfiles } from "./nukeProfiles.js";
 import { getContactInformation } from "./GcAwsNukeContactInformation.js";
 
 const createStack = ({
@@ -58,33 +60,43 @@ const createStack = ({
     objOf("stacks")
   );
 
+const nukeProfile = ({ programOptions, commandOptions }) =>
+  pipe(
+    () => ({ options: programOptions }),
+    assign({
+      options: pipe(get("options"), assign({ profile: selectProfile })),
+    }),
+    assign({
+      sts: pipe(get("options"), isAuthenticated),
+    }),
+    when(
+      get("sts.error"),
+      pipe(get("sts.error"), Error, (err) => Promise.reject(err))
+    ),
+    assign({
+      account: pipe(get("options"), getContactInformation),
+    }),
+    assign({ options: pipe(get("options"), selectRegions) }),
+    all({
+      commandOptions,
+      programOptions: get("options"),
+      createStack: pipe(get("options"), createStack),
+    }),
+    Cli,
+    callProp("planDestroy", {
+      commandOptions: { all: true, force: programOptions.force },
+    })
+  )();
+
 const commands = {
-  destroyResources: ({ programOptions, commandOptions }) =>
-    pipe(
-      () => ({ options: programOptions }),
-      isAwsPresent,
-      assign({
-        options: pipe(get("options"), assign({ profile: selectProfile })),
-      }),
-      assign({
-        sts: pipe(get("options"), isAuthenticated),
-      }),
-      when(
-        get("sts.error"),
-        pipe(get("sts.error"), Error, (err) => Promise.reject(err))
-      ),
-      assign({
-        account: pipe(get("options"), getContactInformation),
-      }),
-      assign({ options: pipe(get("options"), selectRegions) }),
-      all({
-        commandOptions,
-        programOptions: get("options"),
-        createStack: pipe(get("options"), createStack),
-      }),
-      Cli,
-      callProp("planDestroy", { commandOptions: { all: true } })
-    )(),
+  destroyResources: pipe(
+    tap(isAwsPresent),
+    switchCase(
+      get("programOptions.config"),
+      pipe(get("programOptions"), nukeProfiles),
+      nukeProfile
+    )
+  ),
   listProfiles: () => pipe({}, isAwsPresent, displayProfiles),
   listGroups: ({ commandOptions }) =>
     pipe(

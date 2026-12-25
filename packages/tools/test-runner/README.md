@@ -43,6 +43,8 @@ The profiles are checked first, the ones which don't work are not used. When two
 
 A profile is checked again when an example fails. When it no longer works, another profile takes the example. The report lists these profiles, since the example may have left resources in their account.
 
+To destroy what is left in the accounts of `config.json`, `pnpm run nuke` starts [gc-aws-nuke](../gc-aws-nuke/README.md) for each profile. It asks to confirm for each of them.
+
 ## Results
 
 Each run has its own directory of logs, with one log per example and `results.json`.

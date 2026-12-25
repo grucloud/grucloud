@@ -10,7 +10,8 @@
   "scripts": {
     "test": "node --test --test-timeout=300000 './test/*.test.js'",
     "start": "node ./TestRunnerApp.js -i ../../../examples/aws -c 'gc plan'",
-    "apigateway": "node ./TestRunnerApp.js -i ../../../examples/aws/APIGateway -c 'npm t'"
+    "apigateway": "node ./TestRunnerApp.js -i ../../../examples/aws/APIGateway -c 'npm t'",
+    "nuke": "node ../gc-aws-nuke/gc-aws-nuke.js --config ./config.json"
   },
   "repository": {
     "type": "git",

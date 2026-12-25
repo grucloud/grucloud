@@ -11,7 +11,9 @@ import {
   filterOut,
   find,
   first,
+  forEach,
   get,
+  groupBy,
   identity,
   isEmpty,
   last,
@@ -217,4 +219,21 @@ export const displayTable = tap(
     profilesTable,
     tap((table) => console.log(table))
   )
+);
+
+// The first profile of each account, from the result of checkProfiles
+export const onePerAccount = pipe(
+  groupBy("account"),
+  (accounts) => [...accounts.values()],
+  tap(
+    forEach(([{ profile }, ...others]) =>
+      pipe(
+        others,
+        forEach((other) =>
+          console.log(`Not using ${other.profile}, same account as ${profile}`)
+        )
+      )
+    )
+  ),
+  map(first)
 );
