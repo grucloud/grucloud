@@ -4,11 +4,16 @@ import {
   assign,
   callProp,
   defaultsDeep,
+  eq,
+  filterOut,
   get,
+  map,
   omit,
   pick,
   pipe,
+  pluck,
   size,
+  switchCase,
   tap,
   tryCatch,
   when,
@@ -24,37 +29,86 @@ import { fetchZip, createZipBuffer, computeHash256, openZip } from "../zip.js";
 
 const pickId = pick(["LayerName"]);
 
+// Listing the layers no longer returns the description.
+const getVersion = ({ endpoint }) =>
+  pipe(
+    tap(({ LayerVersionArn }) => {
+      assert(LayerVersionArn);
+    }),
+    all({ Arn: get("LayerVersionArn") }),
+    endpoint().getLayerVersionByArn,
+    pick(["Content", "Description", "LicenseInfo"]),
+    when(
+      get("Content.Location"),
+      assign({
+        Content: pipe(
+          get("Content"),
+          assign({ Data: pipe(get("Location"), fetchZip()) })
+        ),
+      })
+    )
+  );
+
+const mergeVersion =
+  ({ endpoint }) =>
+  (live) =>
+    pipe(live, getVersion({ endpoint }), defaultsDeep(live));
+
 const decorate = ({ endpoint }) =>
-  assign({
-    Content: ({ LayerVersionArn }) =>
-      pipe(
-        tap((params) => {
-          assert(LayerVersionArn);
-        }),
-        () => ({ Arn: LayerVersionArn }),
-        endpoint().getLayerVersionByArn,
-        get("Content"),
-        when(
-          get("Location"),
-          assign({
-            Data: pipe(get("Location"), fetchZip()),
-          })
-        )
-      )(),
-    Policy: tryCatch(
-      pipe(
-        tap(({ LayerName, Version }) => {
-          assert(LayerName);
-          assert(Version);
-        }),
-        all({ LayerName: get("LayerName"), VersionNumber: get("Version") }),
-        endpoint().getLayerVersionPolicy,
-        get("Policy"),
-        sortStatements
+  pipe(
+    mergeVersion({ endpoint }),
+    assign({
+      Policy: tryCatch(
+        pipe(
+          tap(({ LayerName, Version }) => {
+            assert(LayerName);
+            assert(Version);
+          }),
+          all({ LayerName: get("LayerName"), VersionNumber: get("Version") }),
+          endpoint().getLayerVersionPolicy,
+          get("Policy"),
+          JSON.parse,
+          sortStatements
+        ),
+        throwIfNotAwsError("ResourceNotFoundException")
       ),
-      throwIfNotAwsError("ResourceNotFoundException")
-    ),
-  });
+    })
+  );
+
+const listVersions = ({ endpoint, LayerName, Marker }) =>
+  pipe(
+    { LayerName, Marker },
+    endpoint().listLayerVersions,
+    assign({
+      nextVersions: switchCase(
+        get("NextMarker"),
+        pipe(
+          all({
+            endpoint: () => endpoint,
+            LayerName: () => LayerName,
+            Marker: get("NextMarker"),
+          }),
+          listVersions
+        ),
+        () => []
+      ),
+    }),
+    ({ LayerVersions, nextVersions }) => [...LayerVersions, ...nextVersions]
+  );
+
+// Each update publishes a version, and the layer exists until all are deleted.
+const deletePreviousVersions = ({ endpoint }) =>
+  tap(({ LayerName, Version }) =>
+    pipe(
+      { endpoint, LayerName },
+      listVersions,
+      pluck("Version"),
+      filterOut(eq(Version)),
+      map.series((VersionNumber) =>
+        endpoint().deleteLayerVersion({ LayerName, VersionNumber })
+      )
+    )
+  );
 
 //CloudWatch Synthetics
 const managedByOther = ({ lives, config }) =>
@@ -158,6 +212,7 @@ export const LambdaLayer = () => ({
   },
   // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/Lambda.html#deleteLayer-property
   destroy: {
+    preDestroy: deletePreviousVersions,
     pickId: all({ VersionNumber: get("Version"), LayerName: get("LayerName") }),
     method: "deleteLayerVersion",
   },
