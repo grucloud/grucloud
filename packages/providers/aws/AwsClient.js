@@ -19,6 +19,7 @@ import {
   map,
   not,
   or,
+  pick,
   pipe,
   size,
   some,
@@ -664,6 +665,39 @@ const clientUpdate =
       })
     )();
 
+// Some EC2 calls succeed and list what they refused to delete in Unsuccessful.
+// The code is the name of the error, as for the errors that the SDK throws.
+// The deletion is tried again, unless the resource is already gone.
+const rejectUnsuccessful = pipe(
+  get("Unsuccessful"),
+  unless(
+    isEmpty,
+    pipe(
+      first,
+      ({ ResourceId, Error: { Code, Message } }) =>
+        Object.assign(new Error(`${ResourceId}: ${Code}, ${Message}`), {
+          name: Code,
+          isUnsuccessful: true,
+        }),
+      tap(({ message }) => {
+        logger.info(`refused to delete ${message}`);
+      }),
+      (error) => Promise.reject(error)
+    )
+  )
+);
+
+const logDestroyState = ({ type, name }) =>
+  unless(
+    isEmpty,
+    pipe(
+      pick(["State", "ServiceState", "LastError"]),
+      unless(isEmpty, (state) => {
+        logger.debug(`isDestroyed ${type} ${name} ${JSON.stringify(state)}`);
+      })
+    )
+  );
+
 const clientDestroy =
   ({
     spec: { type, groupType },
@@ -725,6 +759,7 @@ const clientDestroy =
               () => params,
 
               endpoint(getEndpointConfig(getContext()))[method],
+              tap(rejectUnsuccessful),
               () => live,
               tap(postDestroy({ name, endpoint, lives, config })),
               when(
@@ -736,7 +771,7 @@ const clientDestroy =
                       () => live,
 
                       getById({ lives, config }),
-
+                      tap(logDestroyState({ type, name })),
                       tap.if(
                         isInstanceError,
                         pipe(
@@ -769,6 +804,10 @@ const clientDestroy =
             isExpectedResult,
             shouldRetryOnException: or(
               shouldRetryOnException,
+              and(
+                get("error.isUnsuccessful"),
+                not(pipe(get("error.name"), isIn(ignoreErrorCodes)))
+              ),
               shouldRetryOnExceptionDefault({
                 shouldRetryOnExceptionCodes,
                 shouldRetryOnExceptionMessages,
