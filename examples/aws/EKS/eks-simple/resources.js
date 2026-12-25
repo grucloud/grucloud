@@ -176,11 +176,11 @@ export const createResources = ({ riocuru: { pipe, get, eq, and, find } }) => [
             find(
               and(
                 eq(get("Key"), "aws:eks:cluster-name"),
-                eq(get("Value"), "my-cluster")
-              )
-            )
-          )
-        )
+                eq(get("Value"), "my-cluster"),
+              ),
+            ),
+          ),
+        ),
       )(),
     dependencies: ({}) => ({
       vpc: "VPC",
