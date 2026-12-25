@@ -9,12 +9,16 @@ import {
   filterOut,
   flatMap,
   get,
+  gt,
   identity,
+  isEmpty,
   isIn,
+  last,
   lt,
   map,
   pipe,
   prepend,
+  reduce,
   size,
   switchCase,
   unless,
@@ -49,7 +53,7 @@ const paintText =
   (text) =>
     styleText(color, text, { stream });
 
-// The lines of a spinner: { line, markEnd, markColor, color, status }
+// The lines of a spinner: { line, markEnd, markColor, color, status, indent }
 const layoutSpinner =
   ({ frame, breakLines }) =>
   ({ text, status, color, indent = 0 }) =>
@@ -59,6 +63,7 @@ const layoutSpinner =
       ({ mark, ...colors }) => ({
         ...colors,
         status,
+        indent,
         prefix: mark.padStart(indent + size(mark)),
       }),
       ({ prefix, ...colors }) =>
@@ -121,11 +126,39 @@ const PRIORITIES = [
   { status: "succeed", label: "done" },
 ];
 
+const linesAbove = (lines) => (line) => lines.slice(0, lines.indexOf(line));
+
+const isLessIndented = ({ indent }) => pipe(get("indent"), gt(indent));
+
+// The closest line above with a smaller indent
+const parentOf = (lines) => (line) =>
+  pipe(line, linesAbove(lines), filter(isLessIndented(line)), last);
+
+// The line after the ones it belongs to: the name of the provider for instance
+const toBranch = (lines) => (line) =>
+  pipe(
+    line,
+    parentOf(lines),
+    switchCase(isEmpty, [], (parent) => toBranch(lines)(parent)),
+    append([line])
+  );
+
+// A branch is only kept when there is enough room for all its lines.
 const pickLines = (count) => (lines) =>
   pipe(
     PRIORITIES,
     flatMap(({ status }) => pipe(lines, filter(eq(get("status"), status)))),
-    callProp("slice", 0, count)
+    map(toBranch(lines)),
+    reduce(
+      (kept, branch) =>
+        pipe(
+          branch,
+          filterOut(isIn(kept)),
+          (added) => [...kept, ...added],
+          when(gt(size, count), () => kept)
+        ),
+      []
+    )
   );
 
 // "9 waiting, 4 done"

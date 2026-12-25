@@ -265,6 +265,65 @@ describe("createSpinnies", () => {
       ],
     },
     {
+      name: "keeps the lines above which tell what a line belongs to",
+      columns: 40,
+      rows: 7,
+      steps: [
+        {
+          run: ({ add, update, tick }) => {
+            pipe(
+              ["a", "b", "c"],
+              forEach((name) => {
+                add({ name, text: name });
+                add({ name: `${name}1`, text: "Listing", indent: 2 });
+                update({ name: `${name}1` });
+              })
+            );
+            add({ name: "c2", text: "Type", indent: 4 });
+            update({ name: "c2" });
+            tick(300);
+          },
+          expected: `${HIDE}${frame(
+            "⠋ a",
+            "  ⠋ Listing",
+            "⠋ b",
+            "  ⠋ Listing",
+            "⠋ c",
+            "… 2 more: 2 running"
+          )}`,
+        },
+        {
+          run: ({ succeed, tick }) => {
+            pipe(
+              ["a", "a1", "b1"],
+              forEach((name) => succeed({ name }))
+            );
+            tick(300);
+          },
+          expected: frame(
+            "✓ a",
+            "⠙ b",
+            "⠙ c",
+            "  ⠙ Listing",
+            "    ⠙ Type",
+            "… 2 more: 2 done"
+          ),
+        },
+        {
+          run: ({ stopAll }) => stopAll(),
+          expected: last(
+            "✓ a",
+            "  ✓ Listing",
+            "b",
+            "  ✓ Listing",
+            "c",
+            "  Listing",
+            "    Type"
+          ),
+        },
+      ],
+    },
+    {
       name: "a terminal without a known width",
       columns: 0,
       steps: [
