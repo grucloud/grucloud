@@ -11,10 +11,10 @@ secrets
 .travis.yml
 .circleci
 .github
-test/**test.js
-cli/test/**test.js
+/test/
+/cli/test/
+/utils/test/
 *.log
 gc.result.json
 *.dot
-cli/test/uploadDir
 build

@@ -14,7 +14,8 @@
     "url": "https://github.com/grucloud/grucloud"
   },
   "scripts": {
-    "test": "node --test --test-force-exit --test-timeout=300000 './test/**/*.test.js'"
+    "test": "node --test --test-force-exit --test-timeout=300000 './test/**/*.test.js'",
+    "test:offline": "node --test --test-force-exit './{,!(node_modules)/**}/*.offline.test.js'"
   },
   "author": "Frederic Heem",
   "license": "ISC",

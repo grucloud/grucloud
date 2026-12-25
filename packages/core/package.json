@@ -11,6 +11,8 @@
   "homepage": "https://www.grucloud.com",
   "scripts": {
     "test": "node --env-file-if-exists=../../secrets/default.env --test --test-timeout=300000 './cli/**/*.test.js' './test/**/*.test.js' './utils/**/*.test.js'",
+    "test:offline": "node --test --test-timeout=300000 './{,cli/,utils/}test/offline/*.test.js'",
+    "test:online": "node --env-file-if-exists=../../secrets/default.env --test --test-timeout=300000 './{,cli/,utils/}test/online/*.test.js'",
     "coverage": "node --env-file-if-exists=../../secrets/default.env --experimental-test-coverage --test-coverage-exclude='**/test/**' --test --test-timeout=300000 './cli/**/*.test.js' './test/**/*.test.js' './utils/**/*.test.js'",
     "build": "bun build ./ProviderGru.js --outdir ./build",
     "lint": "pnpm -w exec eslint packages/core"

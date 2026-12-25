@@ -7,7 +7,7 @@
   "homepage": "https://github.com/grucloud/grucloud/tree/main/packages/providers/google",
   "scripts": {
     "test": "node --test --test-force-exit --test-concurrency=1 --test-timeout=1000000 './test/**/*.test.js' '../../../examples/google/**/iac.test.js'",
-    "test:offline": "node --test --test-force-exit test/GoogleOffline.test.js",
+    "test:offline": "node --test --test-force-exit './{,!(node_modules)/**}/*.offline.test.js'",
     "coverage": "node --test --experimental-test-coverage --test-force-exit --test-concurrency=1 --test-timeout=1000000 './test/**/*.test.js' '../../../examples/google/**/iac.test.js'"
   },
   "author": "",

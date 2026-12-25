@@ -10,7 +10,8 @@
     "test": "NODE_PATH=. node --test --test-force-exit --test-concurrency=1 --test-timeout=300000 './test/**/*.test.js' '../../modules/k8s/**/iac.test.js' '../../../examples/k8s/**/iac.test.js'",
     "kind:start": "scripts/kind.sh start",
     "kind:stop": "scripts/kind.sh stop",
-    "test:kind": "node --test --test-force-exit --test-timeout=300000 --test-concurrency=1 test/K8sOffline.test.js test/K8sCluster.test.js test/K8sProvider.test.js test/K8sCustomResourceDefinition.test.js",
+    "test:offline": "node --test --test-force-exit './test/offline/*.test.js'",
+    "test:kind": "node --test --test-force-exit --test-timeout=300000 --test-concurrency=1 './test/kind/*.test.js'",
     "coverage": "NODE_PATH=. node --test --experimental-test-coverage --test-force-exit --test-concurrency=1 --test-timeout=300000 './test/**/*.test.js' '../../modules/k8s/**/iac.test.js' '../../../examples/k8s/**/iac.test.js'"
   },
   "author": "",
