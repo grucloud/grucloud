@@ -1652,7 +1652,7 @@ export const createResources = ({ riocuru: { pipe, get, eq, and, find } }) => [
     properties: ({}) => ({
       Name: "/mq/mq_application_password",
       Type: "SecureString",
-      Value: "01kgCsH1Xak9TwnNkh4w2Lgt",
+      Value: process.env.MQ_MQ_APPLICATION_PASSWORD_VALUE,
       Description: "AMQ password for the application user",
       DataType: "text",
     }),

@@ -3154,7 +3154,7 @@ export const createResources = () => [
     properties: ({}) => ({
       Name: "/ipam/pool/id",
       Type: "SecureString",
-      Value: "ipam-pool-04b2c06e3db63a2ba",
+      Value: process.env.IPAM_POOL_ID_VALUE,
       Description:
         "IPAM pool ID in central account for corresponding enviornment",
       DataType: "text",

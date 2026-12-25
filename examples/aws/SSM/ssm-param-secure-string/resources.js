@@ -7,7 +7,7 @@ export const createResources = () => [
     properties: ({}) => ({
       Name: "/path/to/param",
       Type: "SecureString",
-      Value: "toto2",
+      Value: process.env.PATH_TO_PARAM_VALUE,
       Description: "my secret param 4",
       DataType: "text",
     }),
