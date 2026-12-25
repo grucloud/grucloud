@@ -6,6 +6,7 @@ import {
   forEach,
   get,
   map,
+  objOf,
   omit,
   pick,
   pipe,
@@ -21,6 +22,7 @@ import {
   tagResourceIam,
   untagResourceIam,
   ignoreErrorCodes,
+  ignoreNotFound,
   filterAttachedPolicies,
 } from "./IAMCommon.js";
 
@@ -157,12 +159,13 @@ const destroyAccessKey =
       () => ({ UserName }),
       endpoint().listAccessKeys,
       get("AccessKeyMetadata"),
-      forEach(({ AccessKeyId }) => {
-        endpoint().deleteAccessKey({
-          AccessKeyId,
-          UserName,
-        });
-      })
+      forEach(
+        pipe(
+          pick(["AccessKeyId"]),
+          defaultsDeep({ UserName }),
+          ignoreNotFound(endpoint().deleteAccessKey)
+        )
+      )
     )();
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#deleteSSHPublicKey-property
@@ -214,12 +217,13 @@ const deleteUserPolicy =
       () => ({ UserName, MaxItems: 1e3 }),
       endpoint().listUserPolicies,
       get("PolicyNames"),
-      forEach((PolicyName) => {
-        endpoint().deleteUserPolicy({
-          PolicyName,
-          UserName,
-        });
-      })
+      forEach(
+        pipe(
+          objOf("PolicyName"),
+          defaultsDeep({ UserName }),
+          ignoreNotFound(endpoint().deleteUserPolicy)
+        )
+      )
     )();
 
 const detachUserPolicy =
@@ -233,12 +237,13 @@ const detachUserPolicy =
       () => ({ UserName, MaxItems: 1e3 }),
       endpoint().listAttachedUserPolicies,
       get("AttachedPolicies"),
-      forEach(({ PolicyArn }) => {
-        endpoint().detachUserPolicy({
-          PolicyArn,
-          UserName,
-        });
-      })
+      forEach(
+        pipe(
+          pick(["PolicyArn"]),
+          defaultsDeep({ UserName }),
+          ignoreNotFound(endpoint().detachUserPolicy)
+        )
+      )
     )();
 
 const removeUserFromGroup =
@@ -252,12 +257,13 @@ const removeUserFromGroup =
       () => ({ UserName }),
       endpoint().listGroupsForUser,
       get("Groups"),
-      forEach(({ GroupName }) => {
-        endpoint().removeUserFromGroup({
-          GroupName,
-          UserName,
-        });
-      })
+      forEach(
+        pipe(
+          pick(["GroupName"]),
+          defaultsDeep({ UserName }),
+          ignoreNotFound(endpoint().removeUserFromGroup)
+        )
+      )
     )();
 
 export const IAMUser = ({}) => ({

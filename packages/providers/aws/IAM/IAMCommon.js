@@ -16,6 +16,7 @@ import {
   isObject,
   keys,
   map,
+  omit,
   pipe,
   some,
   switchCase,
@@ -33,6 +34,7 @@ import {
   replaceDependency,
   replaceArnWithAccountAndRegion,
   sortObject,
+  throwIfNotAwsError,
 } from "../AwsCommon.js";
 import { omitIfEmpty, replaceWithName } from "@grucloud/core/Common.js";
 
@@ -40,6 +42,11 @@ import Logger from "@grucloud/core/logger.js";
 const logger = Logger({ prefix: "IamCommon" });
 
 export const ignoreErrorCodes = ["NoSuchEntity", "NoSuchEntityException"];
+
+// For the deletions which precede the one of a user or a role: another resource
+// may have deleted the entity already
+export const ignoreNotFound = (method) =>
+  tryCatch(method, throwIfNotAwsError("NoSuchEntityException"));
 
 const dependenciesFromPolicies = {
   apiGatewayAuthorizers: {
@@ -438,6 +445,24 @@ const sortStatements = pipe(
 
 export { sortStatements };
 
+const omitSidIfEmpty = when(eq(get("Sid"), ""), omit(["Sid"]));
+
+// { Version, Statement } => the same without the empty "Sid", which mean nothing.
+// The AWS Emulator refuses a policy with several of them, AWS does not.
+export const omitEmptySids = when(
+  get("Statement"),
+  assign({
+    Statement: pipe(
+      get("Statement"),
+      switchCase(Array.isArray, map(omitSidIfEmpty), omitSidIfEmpty)
+    ),
+  })
+);
+
+// The document of a resource is in the property "key"
+export const omitEmptySidsIn = (key) =>
+  when(get(key), assign({ [key]: pipe(get(key), omitEmptySids) }));
+
 export const createIAM = createEndpoint({
   packageName: "iam",
   entryPoint: "IAM",
@@ -491,7 +516,8 @@ export const createFetchPolicyDocument =
       first,
       tryCatch(JSON.parse, (error, document) => {
         logger.error(`FetchPolicyDocument ${error}, ${document}`);
-      })
+      }),
+      omitEmptySids
     )();
 
 export const assignAttachedPolicies = ({ policies = [] }) =>

@@ -46,6 +46,9 @@ import {
   findInStatement,
   sortPolicies,
   ignoreErrorCodes,
+  ignoreNotFound,
+  omitEmptySids,
+  omitEmptySidsIn,
   sortStatements,
   dependenciesFromPolicies,
 } from "./IAMCommon.js";
@@ -198,20 +201,23 @@ const listInlinePolicies =
               querystring.decode,
               keys,
               first,
-              JSON.parse
+              JSON.parse,
+              omitEmptySids
             ),
           })
         )
       )
     )();
 
-const decorate = ({ endpoint }) =>
+// Exported for the tests
+export const decorateRole = ({ endpoint }) =>
   pipe(
     assign({
       AssumeRolePolicyDocument: pipe(
         get("AssumeRolePolicyDocument"),
         querystring.unescape,
         JSON.parse,
+        omitEmptySids,
         sortStatements
       ),
       Policies: listInlinePolicies({ endpoint }),
@@ -326,7 +332,7 @@ const iamRoleGetList = ({ client }) =>
       )
     ),
     ignoreErrorCodes: ["NoSuchEntityException"],
-    decorate,
+    decorate: decorateRole,
   });
 
 const iamRoleGetByName = ({ getList }) => getByNameCore({ getList, findName });
@@ -419,60 +425,65 @@ const iamRoleUpdate =
       })
     )();
 
+// Exported for the tests
+export const iamRolePreDestroy = ({ endpoint }) =>
+  tap((live) =>
+    pipe(
+      () => live,
+      ({ RoleName }) =>
+        pipe(
+          () => ({ RoleName, MaxItems: 1e3 }),
+          endpoint().listInstanceProfilesForRole,
+          get("InstanceProfiles"),
+          forEach(
+            tryCatch(
+              pipe(
+                all({
+                  RoleName: () => RoleName,
+                  InstanceProfileName: get("InstanceProfileName"),
+                }),
+                removeRoleFromInstanceProfile({ endpoint })
+              ),
+              (error, { InstanceProfileName }) =>
+                pipe(
+                  tap(() => {
+                    logger.error(
+                      `error removeRoleFromInstanceProfile ${RoleName}, ${error}`
+                    );
+                  }),
+                  () => ({ error, RoleName, InstanceProfileName })
+                )()
+            )
+          ),
+          () => ({ RoleName, MaxItems: 1e3 }),
+          endpoint().listAttachedRolePolicies,
+          get("AttachedPolicies"),
+          forEach(
+            pipe(
+              pick(["PolicyArn"]),
+              defaultsDeep({ RoleName }),
+              ignoreNotFound(endpoint().detachRolePolicy)
+            )
+          ),
+          () => ({ RoleName, MaxItems: 1e3 }),
+          endpoint().listRolePolicies,
+          get("PolicyNames"),
+          forEach(
+            pipe(
+              objOf("PolicyName"),
+              defaultsDeep({ RoleName }),
+              ignoreNotFound(endpoint().deleteRolePolicy)
+            )
+          )
+        )()
+    )()
+  );
+
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#deleteRole-property
 const iamRoleDestroy = ({ client, getById, config }) =>
   client.destroy({
     pickId,
-    preDestroy: ({ endpoint }) =>
-      tap((live) =>
-        pipe(
-          () => live,
-          ({ RoleName }) =>
-            pipe(
-              () => ({ RoleName, MaxItems: 1e3 }),
-              endpoint().listInstanceProfilesForRole,
-              get("InstanceProfiles"),
-              forEach(
-                tryCatch(
-                  pipe(
-                    all({
-                      RoleName: () => RoleName,
-                      InstanceProfileName: get("InstanceProfileName"),
-                    }),
-                    removeRoleFromInstanceProfile({ endpoint })
-                  ),
-                  (error, { InstanceProfileName }) =>
-                    pipe(
-                      tap(() => {
-                        logger.error(
-                          `error removeRoleFromInstanceProfile ${RoleName}, ${error}`
-                        );
-                      }),
-                      () => ({ error, RoleName, InstanceProfileName })
-                    )()
-                )
-              ),
-              () => ({ RoleName, MaxItems: 1e3 }),
-              endpoint().listAttachedRolePolicies,
-              get("AttachedPolicies"),
-              forEach(({ PolicyArn }) => {
-                endpoint().detachRolePolicy({
-                  PolicyArn,
-                  RoleName,
-                });
-              }),
-              () => ({ RoleName, MaxItems: 1e3 }),
-              endpoint().listRolePolicies,
-              get("PolicyNames"),
-              forEach((PolicyName) => {
-                endpoint().deleteRolePolicy({
-                  PolicyName,
-                  RoleName,
-                });
-              })
-            )()
-        )()
-      ),
+    preDestroy: iamRolePreDestroy,
     method: "deleteRole",
     ignoreErrorCodes,
     shouldRetryOnExceptionCodes: ["DeleteConflictException"],
@@ -492,6 +503,13 @@ const iamRoleConfigDefault = ({
       assert(name);
     }),
     () => otherProps,
+    omitEmptySidsIn("AssumeRolePolicyDocument"),
+    when(
+      get("Policies"),
+      assign({
+        Policies: pipe(get("Policies"), map(omitEmptySidsIn("PolicyDocument"))),
+      })
+    ),
     defaultsDeep({
       Tags: buildTags({
         name,

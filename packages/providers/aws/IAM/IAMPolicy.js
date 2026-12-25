@@ -33,6 +33,7 @@ import {
   untagResourceIam,
   createFetchPolicyDocument,
   ignoreErrorCodes,
+  omitEmptySidsIn,
 } from "./IAMCommon.js";
 
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/IAM.html#tagPolicy-property
@@ -357,6 +358,7 @@ const iamPolicyConfigDefault = ({
 }) =>
   pipe(
     () => otherProps,
+    omitEmptySidsIn("PolicyDocument"),
     defaultsDeep({
       PolicyName: name,
       Tags: buildTags({ name, namespace, config, UserTags: Tags }),

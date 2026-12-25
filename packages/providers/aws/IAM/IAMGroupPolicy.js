@@ -8,6 +8,8 @@ import {
   ignoreErrorCodes,
   buildDependenciesPolicy,
   assignPolicyAccountAndRegion,
+  omitEmptySids,
+  omitEmptySidsIn,
 } from "./IAMCommon.js";
 
 const pickId = pipe(
@@ -27,7 +29,8 @@ const decorate = ({ endpoint, live }) =>
       PolicyDocument: pipe(
         get("PolicyDocument"),
         decodeURIComponent,
-        JSON.parse
+        JSON.parse,
+        omitEmptySids
       ),
     })
   );
@@ -160,6 +163,7 @@ export const IAMGroupPolicy = () => ({
         assert(otherProps.PolicyName);
       }),
       () => otherProps,
+      omitEmptySidsIn("PolicyDocument"),
       defaultsDeep({
         GroupName: getField(group, "GroupName"),
       })
