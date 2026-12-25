@@ -7,16 +7,18 @@ export const createResources = () => [
     properties: ({ config }) => ({
       Command: {
         Name: "glueetl",
-        PythonVersion: "2",
+        PythonVersion: "3",
         ScriptLocation: `s3://gc-glue-job-bucket-${config.accountId()}/glue-python-assets/script.py`,
       },
       ExecutionProperty: {
         MaxConcurrentRuns: 1,
       },
-      GlueVersion: "0.9",
+      GlueVersion: "5.0",
       MaxRetries: 0,
       Name: "cdk-glue-etl-job",
+      NumberOfWorkers: 2,
       Timeout: 2880,
+      WorkerType: "G.1X",
     }),
     dependencies: ({}) => ({
       role: "CdkLambdaGlueS3Stack-GlueJobRoleD29FD79E-1KWHI77IFZMTG",

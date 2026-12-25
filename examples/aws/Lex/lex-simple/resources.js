@@ -23,9 +23,9 @@ export const createResources = () => [
       },
       AttachedPolicies: [
         {
-          PolicyName: "AmazonLexV2BotPolicy",
           PolicyArn:
             "arn:aws:iam::aws:policy/aws-service-role/AmazonLexV2BotPolicy",
+          PolicyName: "AmazonLexV2BotPolicy",
         },
       ],
     }),
