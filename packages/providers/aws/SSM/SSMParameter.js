@@ -3,7 +3,9 @@ import {
   assign,
   callProp,
   defaultsDeep,
+  eq,
   get,
+  not,
   omit,
   pick,
   pipe,
@@ -47,6 +49,8 @@ const decorate =
       // }),
     )();
 
+const isSecure = eq(get("Type"), "SecureString");
+
 const ignoreErrorCodes = ["ParameterNotFound"];
 // https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSM.html
 export const SSMParameter = () => ({
@@ -79,6 +83,15 @@ export const SSMParameter = () => ({
     "LastModifiedUser",
     "KeyId",
     "Policies",
+  ],
+  // The value of a SecureString is decrypted by getParameter: never write it in resources.js
+  environmentVariables: [
+    {
+      path: "Value",
+      suffix: "VALUE",
+      rejectEnvironmentVariable: () => not(isSecure),
+      writeInEnvFile: () => isSecure,
+    },
   ],
   filterLive: () =>
     pick(["Name", "Type", "Value", "Description", "Tier", "DataType"]),
